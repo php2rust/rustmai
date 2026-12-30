@@ -6,7 +6,7 @@ $_SERVER['DATABASE_URL'] = $_ENV['DATABASE_URL'] = getenv('DATABASE_URL');
 require '/opt/kimai/vendor/autoload.php';
 
 use App\Entity\{Activity, Customer, Project, Tag, Team, Timesheet, User};
-use App\Repository\Query\{ActivityQuery, CustomerQuery, ProjectQuery, TimesheetQuery};
+use App\Repository\Query\{ActivityQuery, CustomerQuery, ProjectQuery, TagQuery, TeamQuery, TimesheetQuery};
 use App\Repository\TimesheetRepository;
 use App\Utils\SearchTerm;
 
@@ -233,6 +233,40 @@ foreach ($activities as $name => $change) {
     $query->setCurrentUser($user(2));
     $change($query);
     $out['activity_list'][$name] = $describe($method->invoke($em->getRepository(Activity::class), $query)) + ['filters' => $query->countFilter()];
+}
+// The list of the tags.
+$tags = [
+    'default' => fn (TagQuery $q) => null,
+    'hidden' => fn (TagQuery $q) => $q->setVisibility(TagQuery::SHOW_HIDDEN),
+    'both' => fn (TagQuery $q) => $q->setVisibility(TagQuery::SHOW_BOTH),
+    'search' => fn (TagQuery $q) => $q->setSearchTerm(new SearchTerm('foo !bar a:b baz')),
+    'search_excluded' => fn (TagQuery $q) => $q->setSearchTerm(new SearchTerm('!bar')),
+];
+foreach (TagQuery::TAG_ORDER_ALLOWED as $column) {
+    $tags["order_$column"] = fn (TagQuery $q) => $q->setOrderBy($column)->setOrder('DESC');
+}
+$method = new ReflectionMethod(App\Repository\TagRepository::class, 'getQueryBuilderForQuery');
+foreach ($tags as $name => $change) {
+    $query = new TagQuery();
+    $change($query);
+    $out['tag_list'][$name] = $describe($method->invoke($em->getRepository(Tag::class), $query)) + ['filters' => $query->countFilter()];
+}
+// The list of the teams.
+$teams = [
+    'default' => fn (TeamQuery $q) => null,
+    'users' => function (TeamQuery $q) use ($user) { $q->addUser($user(4)); $q->addUser($user(5)); },
+    'super_admin' => fn (TeamQuery $q) => $q->setCurrentUser($boss),
+    'super_admin_users' => function (TeamQuery $q) use ($user, $boss) { $q->setCurrentUser($boss); $q->addUser($user(4)); },
+    'search' => fn (TeamQuery $q) => $q->setSearchTerm(new SearchTerm('foo !bar a:b b%_z')),
+    'search_excluded' => fn (TeamQuery $q) => $q->setSearchTerm(new SearchTerm('!bar')),
+    'order' => fn (TeamQuery $q) => $q->setOrder('DESC'),
+];
+$method = new ReflectionMethod(App\Repository\TeamRepository::class, 'getQueryBuilderForQuery');
+foreach ($teams as $name => $change) {
+    $query = new TeamQuery();
+    $query->setCurrentUser($user(2));
+    $change($query);
+    $out['team_list'][$name] = $describe($method->invoke($em->getRepository(Team::class), $query)) + ['filters' => $query->countFilter()];
 }
 // The members of a team after each change.
 $changed = new Team('changed');

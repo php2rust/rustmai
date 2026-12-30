@@ -171,22 +171,26 @@ pub fn one_team(entity: &Object) -> Result<Value, Thrown> {
     let color = safe_color(entity, &read_text(entity, "name")?)?;
     fields.insert("color-safe", color);
     add(&mut fields, entity, &["id", "name"])?;
-    let parts: [(&str, fn(&Object) -> Result<PhpArray, Thrown>); 4] = [
-        ("members", member),
-        ("customers", customer),
-        ("projects", project_of_team),
-        ("activities", activity_of_team),
-    ];
-    for (name, write) in parts {
-        let entities = items(entity, name)?;
-        let entities = entities
-            .iter()
-            .map(|entity| write(entity).map(Value::Array));
-        let entities: Vec<_> = entities.collect::<Result<_, _>>()?;
-        fields.insert(name, Value::Array(PhpArray::list(entities)));
-    }
+    fields.insert("members", each(entity, "members", member)?);
+    fields.insert("customers", each(entity, "customers", customer)?);
+    fields.insert("projects", each(entity, "projects", project_of_team)?);
+    fields.insert("activities", each(entity, "activities", activity_of_team)?);
     add(&mut fields, entity, &["color"])?;
     Ok(Value::Array(fields))
+}
+
+/// The entities of a collection.
+fn each(
+    entity: &Object,
+    collection: &str,
+    write: impl Fn(&Object) -> Result<PhpArray, Thrown>,
+) -> Result<Value, Thrown> {
+    let entities = items(entity, collection)?;
+    let entities = entities
+        .iter()
+        .map(|entity| write(entity).map(Value::Array));
+    let entities: Vec<_> = entities.collect::<Result<_, _>>()?;
+    Ok(Value::Array(PhpArray::list(entities)))
 }
 
 /// `TeamMember` as a part of a team.
