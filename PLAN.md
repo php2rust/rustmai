@@ -8,7 +8,7 @@ is corrected in the repository of that port, not here.
 
 1. **Sign-in: done.** Routes, locales, settings, users, sessions, login form,
    remember-me cookie, throttling, logout, wizard redirect, error pages.
-2. **Timesheet pages: done, without the PDF file.** The page layout, the
+2. **Timesheet pages: done.** The page layout, the
    menu, the permissions of the roles, the About page, and the list of the user's own
    times with its search form, stored search, columns, pages and buttons, and
    the forms to create, edit and duplicate a record, the start, the stop and
@@ -91,14 +91,26 @@ is corrected in the repository of that port, not here.
 
 ## Not ported in the export
 
-- The PDF file (`/timesheet/export/pdf` and stored templates for PDF). Kimai
-  makes it from HTML with mPDF. The route answers with status 501 until there
-  is a Rust program for this step that fits.
 - The columns with the own fields of plugins.
 - The records of an export are all in the memory, as in Kimai.
 - An XLSX file has the same cells, formulas, formats and widths, but not the
   same bytes. The cells with sums also have their result, for programs that do
   not calculate them.
+
+## Different in the PDF files
+
+Kimai makes them from HTML with mPDF, and the port with `fulgur`. The texts,
+the paper, the headers and the footers are the same. The lines of a text and
+the pages can end at another place.
+
+- mPDF brings its own fonts. The port takes the fonts of the computer, so
+  install the DejaVu fonts, and a font with the letters of each language. mPDF
+  prints boxes for Japanese texts, and the port prints the letters.
+- The files do not obey PDF/A, and there is no watermark.
+- An image must be in the HTML as `data:`. The port never opens an address or
+  a file that a template names.
+- The program keeps only the first letter of a sign that joins letters (`fl`,
+  and some Arabic letters) for a search in the file. The picture is correct.
 
 ## Different in the list of the customers
 

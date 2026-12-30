@@ -9,6 +9,7 @@ mod entities;
 mod exports;
 mod formats;
 mod locales;
+mod pdf;
 mod project_list;
 mod qr_code;
 mod queries;

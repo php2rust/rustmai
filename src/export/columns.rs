@@ -86,10 +86,15 @@ impl Column {
     /// What the database reports.
     pub fn extract(&self, record: &Timesheet) -> Result<Value, Thrown> {
         let date = |date: Option<DateTimeImmutable>| date.map_or(Value::Null, DateTime::object);
+        let number = |number: Option<f64>| number.map_or(Value::Null, Value::from);
         match self.id.as_str() {
             "begin" => return Ok(date(record.begin()?)),
             "end" => return Ok(date(record.end()?)),
             "description" => return read(record.object(), "description"),
+            "rate" => return Ok(record.rate()?.into()),
+            "internal_rate" => return Ok(number(record.internal_rate()?)),
+            "hourly_rate" => return Ok(number(record.hourly_rate()?)),
+            "fixed_rate" => return Ok(number(record.fixed_rate()?)),
             "duration_decimal" => return Ok(record.duration()?.map_or(Value::Null, Value::Int)),
             "break_decimal" => return Ok(record.pause()?.into()),
             "tags" => {

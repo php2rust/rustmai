@@ -23,6 +23,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 import unicodedata
 import urllib.error
 
@@ -70,8 +71,10 @@ def document(body: bytes) -> list[str]:
         return subprocess.run(command, input=body, capture_output=True, check=True).stdout.decode()
 
     facts = dict(line.split(":", 1) for line in run("pdfinfo", "-").splitlines() if ":" in line)
-    # One program writes "fi" as one letter, the other joins Arabic letters.
+    # The programs draw "fi" and some Arabic letters as one sign. One keeps the
+    # sign as the text, and the other keeps only the first letter.
     text = unicodedata.normalize("NFKC", run("pdftotext", "-", "-")).replace("Rustmai", "Kimai")
+    text = re.sub("f[fil]+", "f", text)
     words = collections.Counter(re.findall(r"[^\W\u0600-\u06ff\ufb50-\ufeff]+", text))
     lines = [f"{name}: {html.unescape(facts.get(name, '')).strip()}" for name in ("Title", "Page size", "Pages")]
     return lines + [f"{word} {count}" for word, count in sorted(words.items())]
@@ -129,7 +132,11 @@ def fetch(browser: Browser, path: str) -> list[str]:
 
 def compare(name: str, browsers: list[Browser], path: str) -> bool:
     """Compares one path."""
-    reference, port = (fetch(browser, path) for browser in browsers)
+    minute = None
+    # Some files have the time on each page.
+    while minute != time.localtime().tm_min:
+        minute = time.localtime().tm_min
+        reference, port = (fetch(browser, path) for browser in browsers)
     if "Content-Type: application/pdf" in reference and "Content-Type: application/pdf" in port:
         without_repeated(reference, port)
     lines = list(difflib.unified_diff(reference, port, "Kimai", "port", lineterm="", n=0))
