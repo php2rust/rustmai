@@ -4,7 +4,7 @@ version = "0.1.0+2.78.0"
 edition = "2024"
 license = "AGPL-3.0-or-later"
 publish = false
-repository = "https://github.com/php2rust/kimai--kimai-rs"
+repository = "https://github.com/php2rust/rustmai"
 description = "Unofficial Rust port of a time-tracking application, based on Kimai"
 autotests = false
 
