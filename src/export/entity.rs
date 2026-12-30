@@ -1,0 +1,298 @@
+//! `src/Export/Spreadsheet/SpreadsheetExporter.php`,
+//! `src/Export/Spreadsheet/Writer/XlsxWriter.php` and the attributes
+//! `Exporter\Expose` of the entities: a workbook with all properties of the
+//! entities of a list.
+//!
+//! The columns for the fields of plugins are not ported yet.
+
+use php2rs_compatibility_tools::value::ops::{to_float, to_int};
+use php2rs_compatibility_tools::value::{Object, Value};
+use rust_xlsxwriter::{
+    ColNum, Format, FormatAlign, Formula, RowNum, Workbook, Worksheet, XlsxError,
+};
+use symfony_http_kernel::exception::Throwable;
+use unicode_width::UnicodeWidthChar as _;
+
+use super::format::harmless_text;
+use crate::doctrine::entity::{read, text};
+use crate::error::throwable;
+
+const SECONDS_PER_DAY: i64 = 86_400;
+const DURATION_FORMAT: &str = "[hh]:mm";
+/// The largest whole number that a cell can show with all its digits.
+const LARGEST_NUMBER: f64 = 999_999_999_999_999.0;
+/// The width of the space that `rust_xlsxwriter` adds to a column.
+const COLUMN_SPACE: f64 = 5.0 / 7.0;
+
+/// The formatter of a column (`src/Export/Spreadsheet/CellFormatter`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    Text,
+    Boolean,
+    /// Some seconds.
+    Duration,
+    /// A number, which has no formatter.
+    Number,
+}
+
+/// `ColumnDefinition`: a property that the file shows.
+#[derive(Debug, Clone, Copy)]
+pub struct Column {
+    pub property: &'static str,
+    /// The name of the title.
+    pub label: &'static str,
+    pub kind: Kind,
+    /// A user with one of these permissions for the entity sees the value.
+    /// Without any name here, each user sees it.
+    pub permissions: &'static [&'static str],
+}
+
+impl Column {
+    const fn new(property: &'static str, label: &'static str, kind: Kind) -> Self {
+        Self {
+            property,
+            label,
+            kind,
+            permissions: &[],
+        }
+    }
+
+    const fn text(property: &'static str, label: &'static str) -> Self {
+        Self::new(property, label, Kind::Text)
+    }
+
+    const fn with_permissions(self, permissions: &'static [&'static str]) -> Self {
+        Self {
+            permissions,
+            ..self
+        }
+    }
+}
+
+/// The columns for `App\Entity\Customer`.
+pub const CUSTOMER_COLUMNS: [Column; 30] = [
+    Column::new("id", "id", Kind::Number),
+    Column::text("name", "name"),
+    Column::text("company", "company"),
+    Column::text("number", "number"),
+    Column::text("vatId", "vat_id"),
+    Column::text("address", "address"),
+    Column::text("contact", "contact"),
+    Column::text("email", "email"),
+    Column::text("phone", "phone"),
+    Column::text("mobile", "mobile"),
+    Column::text("fax", "fax"),
+    Column::text("homepage", "homepage"),
+    Column::text("addressLine1", "address_line1"),
+    Column::text("addressLine2", "address_line2"),
+    Column::text("addressLine3", "address_line3"),
+    Column::text("postCode", "postcode"),
+    Column::text("city", "city"),
+    Column::text("country", "country"),
+    Column::text("language", "language"),
+    Column::text("currency", "currency"),
+    Column::text("timezone", "timezone"),
+    Column::new("budget", "budget", Kind::Number).with_permissions(&["budget"]),
+    Column::new("timeBudget", "timeBudget", Kind::Duration).with_permissions(&["time"]),
+    Column::text("budgetType", "budgetType").with_permissions(&["time", "budget"]),
+    Column::text("color", "color"),
+    Column::new("visible", "visible", Kind::Boolean),
+    Column::text("comment", "comment"),
+    Column::new("billable", "billable", Kind::Boolean),
+    Column::text("invoiceEmail", "invoice_email"),
+    Column::text("buyerReference", "buyerReference"),
+];
+
+/// The value of a cell.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Cell {
+    Empty,
+    Text(String),
+    Number(f64),
+    Bool(bool),
+    /// Some seconds.
+    Duration(i64),
+}
+
+impl Cell {
+    /// The cell for a value of an entity. `None` is a value that the user
+    /// must not see.
+    pub fn new(kind: Kind, value: Option<&Value>) -> Self {
+        let Some(value) = value else {
+            return Self::Empty;
+        };
+        match kind {
+            Kind::Duration => Self::Duration(to_int(value)),
+            _ if value.is_null() => Self::Empty,
+            Kind::Boolean => Self::Bool(value.is_truthy()),
+            Kind::Number => Self::Number(to_float(value)),
+            Kind::Text => Self::of_text(&harmless_text(&text(value).unwrap_or_default())),
+        }
+    }
+
+    /// `DefaultValueBinder::bindValue()`: a text with a number becomes a
+    /// number, if it does not lose digits.
+    fn of_text(text: &str) -> Self {
+        match number_in(text) {
+            Some(number) => Self::Number(number),
+            // An XML parser reads each line end as a line feed.
+            None => Self::Text(text.replace("\r\n", "\n").replace('\r', "\n")),
+        }
+    }
+
+    /// The text that a program shows in the cell.
+    pub fn shown(&self) -> String {
+        match self {
+            Self::Empty => String::new(),
+            Self::Text(text) => text.clone(),
+            Self::Number(number) => number.to_string(),
+            Self::Bool(value) => value.to_string().to_uppercase(),
+            Self::Duration(seconds) => {
+                let minutes = seconds / 60;
+                format!("{:02}:{:02}", minutes / 60, minutes % 60)
+            }
+        }
+    }
+}
+
+/// The number that is the whole text, if a cell can hold it.
+fn number_in(text: &str) -> Option<f64> {
+    let is_number = text
+        .chars()
+        .all(|letter| letter.is_ascii_digit() || ".eE+-".contains(letter));
+    let starts_with_zero = text.starts_with('0') && text.len() > 1 && !text.starts_with("0.");
+    if !is_number || starts_with_zero {
+        return None;
+    }
+    let number: f64 = text.parse().ok()?;
+    let is_whole = !text.contains(['.', 'e', 'E']);
+    let is_too_long = is_whole && number > LARGEST_NUMBER;
+    (number.is_finite() && !is_too_long).then_some(number)
+}
+
+/// `Font::calculateColumnWidth()` for Calibri with 11 points: the width that
+/// a text needs. A title also has space for the button of the filter.
+pub fn width(text: &str, is_title: bool) -> f64 {
+    // The width of a letter in pixels, and of the space around the text.
+    let pixels = |letters: usize| {
+        let letters = i64::try_from(letters).unwrap_or(i64::MAX);
+        (to_float(&Value::Int(letters)) * 8.26).floor()
+    };
+    let space = pixels(if is_title { 3 } else { 1 });
+    // As in `mb_strwidth()`, a letter has one or two columns.
+    let columns = |line: &str| {
+        let widths = line.chars().map(|letter| letter.width() == Some(2));
+        widths.map(|is_wide| if is_wide { 2 } else { 1 }).sum()
+    };
+    let longest = text.split('\n').map(columns).max().unwrap_or(0);
+    // This font has 64 pixels in a column with the default width.
+    (pixels(longest) + space) * 9.140_625 / 64.0
+}
+
+/// The titles and the cells of a file.
+#[derive(Debug, Clone)]
+pub struct Table {
+    /// The translated titles.
+    pub titles: Vec<String>,
+    pub rows: Vec<Vec<Cell>>,
+}
+
+impl Table {
+    /// Reads the cells of the entities. `translate` gives the title for a
+    /// label, and `is_granted` tells if the user has a permission for an
+    /// entity.
+    ///
+    /// # Errors
+    ///
+    /// What the two functions or the database report.
+    pub fn new(
+        columns: &[Column],
+        entities: &[Object],
+        translate: impl Fn(&str) -> Result<String, Throwable>,
+        is_granted: impl Fn(&str, &Object) -> Result<bool, Throwable>,
+    ) -> Result<Self, Throwable> {
+        let is_visible = |column: &Column, entity: &Object| {
+            for permission in column.permissions {
+                if is_granted(permission, entity)? {
+                    return Ok(true);
+                }
+            }
+            Ok::<_, Throwable>(column.permissions.is_empty())
+        };
+        let cell = |column: &Column, entity: &Object| {
+            if !is_visible(column, entity)? {
+                return Ok(Cell::Empty);
+            }
+            let value = read(entity, column.property).map_err(throwable)?;
+            Ok::<_, Throwable>(Cell::new(column.kind, Some(&value)))
+        };
+        let titles = columns.iter().map(|column| translate(column.label));
+        let row = |entity| columns.iter().map(|column| cell(column, entity)).collect();
+        Ok(Self {
+            titles: titles.collect::<Result<_, Throwable>>()?,
+            rows: entities.iter().map(row).collect::<Result<_, Throwable>>()?,
+        })
+    }
+
+    /// The width of a column, which its longest text needs.
+    fn column_width(&self, index: usize) -> f64 {
+        let title = self.titles.get(index).map(|title| width(title, true));
+        let cells = self.rows.iter().filter_map(|row| row.get(index));
+        let widths = cells
+            .map(Cell::shown)
+            .filter(|text| !text.is_empty())
+            .map(|text| width(&text, false));
+        title.into_iter().chain(widths).fold(0.0, f64::max)
+    }
+}
+
+fn write_cell(
+    sheet: &mut Worksheet,
+    (row, column): (RowNum, ColNum),
+    cell: &Cell,
+    style: &Format,
+) -> Result<(), XlsxError> {
+    match cell {
+        Cell::Empty => sheet.write_blank(row, column, style)?,
+        Cell::Text(text) => sheet.write_string_with_format(row, column, text, style)?,
+        Cell::Number(number) => sheet.write_number_with_format(row, column, *number, style)?,
+        Cell::Bool(value) => sheet.write_boolean_with_format(row, column, *value, style)?,
+        Cell::Duration(seconds) => {
+            let number = |value| to_float(&Value::Int(value));
+            let days = number(*seconds) / number(SECONDS_PER_DAY);
+            // Some programs show this result and do not calculate it again.
+            let formula = Formula::new(format!("={seconds}/{SECONDS_PER_DAY}"));
+            let formula = formula.set_result(days.to_string());
+            let style = style.clone().set_num_format(DURATION_FORMAT);
+            sheet.write_formula_with_format(row, column, formula, &style)?
+        }
+    };
+    Ok(())
+}
+
+/// The file.
+///
+/// # Errors
+///
+/// There are too many rows.
+pub fn file(table: &Table) -> Result<Vec<u8>, XlsxError> {
+    let mut workbook = Workbook::new();
+    let style = Format::new()
+        .set_align(FormatAlign::Top)
+        .set_align(FormatAlign::Left);
+    let sheet = workbook.add_worksheet();
+    let mut last_column = 0;
+    for (index, title) in table.titles.iter().enumerate() {
+        let column = ColNum::try_from(index).map_err(|_| XlsxError::RowColumnLimitError)?;
+        sheet.set_column_width(column, table.column_width(index) - COLUMN_SPACE)?;
+        sheet.write_string(0, column, title)?;
+        last_column = column;
+    }
+    sheet.autofilter(0, 0, 0, last_column)?;
+    for (row, cells) in (1..).zip(&table.rows) {
+        for (column, cell) in (0..).zip(cells) {
+            write_cell(sheet, (row, column), cell, &style)?;
+        }
+    }
+    workbook.save_to_buffer()
+}

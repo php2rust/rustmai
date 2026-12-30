@@ -6,6 +6,7 @@
 mod cell;
 pub mod columns;
 pub mod csv;
+pub mod entity;
 pub mod filename;
 pub mod format;
 pub mod xlsx;
