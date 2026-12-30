@@ -23,9 +23,11 @@ use super::date_range::{DATE_RANGE_TYPE, DateRange};
 use super::search::{BILLABLE_SEARCH_TYPE, PAGE_SIZE_TYPE, SEARCH_TERM_TYPE};
 use super::select::{ACTIVITY_TYPE, CUSTOMER_TYPE, PROJECT_TYPE, TAGS_TYPE};
 use super::{FormContext, option, query, set_defaults, text_option};
+use crate::doctrine::entity::id_of;
 use crate::repository::choices;
 use crate::repository::query::{Order, State, TimesheetQuery};
 use crate::search_term::SearchTerm;
+use crate::timesheet::record::elements;
 
 /// `TimesheetToolbarForm::class`.
 pub const TIMESHEET_TOOLBAR_FORM: &str = "App\\Form\\Toolbar\\TimesheetToolbarForm";
@@ -235,6 +237,24 @@ fn selected_ids(field: &FormRef) -> Result<Vec<i64>, Error> {
     })
 }
 
+/// The ids of the tags, which come from a select box or from a text.
+fn tag_ids(tags: &Value) -> Result<Vec<i64>, Error> {
+    let tags = match tags {
+        Value::Array(tags) => tags
+            .values()
+            .filter_map(Value::as_object)
+            .cloned()
+            .collect(),
+        Value::Object(_) => elements(tags)?,
+        _ => Vec::new(),
+    };
+    let mut ids = Vec::new();
+    for tag in &tags {
+        ids.extend(id_of(tag)?);
+    }
+    Ok(ids)
+}
+
 /// Puts the submitted data in the query. A field with an error keeps its
 /// default value (`resetByFormError()`).
 ///
@@ -252,7 +272,7 @@ pub fn apply(form: &FormRef, query: &mut TimesheetQuery) -> Result<(), Error> {
             "customers" => query.customers = selected_ids(&field)?,
             "projects" => query.projects = selected_ids(&field)?,
             "activities" => query.activities = selected_ids(&field)?,
-            "tags" => query.tags = selected_ids(&field)?,
+            "tags" => query.tags = tag_ids(&field.get_data()?)?,
             _ => values.insert(name.as_str(), field.get_data()?),
         }
     }

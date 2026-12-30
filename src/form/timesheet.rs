@@ -373,14 +373,14 @@ fn add_end(builder: &dyn FormBuilderInterface, options: &PhpArray) -> Result<(),
     builder.add_event_listener(form_events::SUBMIT, apply, 0)
 }
 
-/// `addDuration()`. With `sets_end`, the duration always gives the end,
-/// because the user cannot change the times.
+/// `addDuration()`. The duration always gives the end when the user cannot
+/// change the times.
 fn add_duration(
     builder: &dyn FormBuilderInterface,
     options: &PhpArray,
-    sets_end: bool,
     has_focus: bool,
 ) -> Result<(), Error> {
+    let sets_end = !is_on(options, "allow_begin_datetime") || !is_on(options, "allow_end_datetime");
     let mut attributes = php_array!["placeholder" => "0:00"];
     if has_focus {
         attributes.insert("autofocus", "autofocus".into());
@@ -509,7 +509,7 @@ impl TimesheetEditForm {
             add_end(builder, &zone)?;
         }
         if is_on(options, "allow_duration") {
-            add_duration(builder, options, !has_begin || !has_end, is_new)?;
+            add_duration(builder, options, is_new)?;
         }
         if self.0.configuration.is_break_time_enabled() {
             let pause = php_array!["label" => "break", "required" => false, "icon" => "break"];

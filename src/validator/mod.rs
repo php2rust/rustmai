@@ -2,6 +2,7 @@
 //! original.
 
 mod budget;
+mod tag;
 pub mod timesheet;
 
 use std::sync::Arc;
@@ -14,10 +15,11 @@ use symfony_translation_contracts::TranslatorInterface;
 use symfony_validator::constraint::{ConstraintBase, Target, Targets};
 use symfony_validator::constraint_validator_factory::ConstraintValidatorFactory;
 use symfony_validator::constraints::Common;
-use symfony_validator::constraints::abstract_comparison::ZeroComparisonOptions;
-use symfony_validator::constraints::comparisons::PositiveOrZero;
+use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
+use symfony_validator::constraints::comparisons::GreaterThanOrEqual;
 use symfony_validator::constraints::not_null::NotNull;
 use symfony_validator::constraints::timezone::{Timezone, TimezoneOptions};
+use symfony_validator::constraints::valid::Valid;
 use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::exception::Error;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
@@ -28,7 +30,7 @@ use symfony_validator::validator_builder::ValidatorBuilder;
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::id_of;
-use crate::doctrine::mapping::TIMESHEET;
+use crate::doctrine::mapping::{TAG, TIMESHEET};
 use crate::repository::query::Viewer;
 use crate::user::User;
 
@@ -109,8 +111,10 @@ struct Attributes;
 
 impl LoaderInterface for Attributes {
     fn load_class_metadata(&self, metadata: &mut ClassMetadata) -> Result<bool, Error> {
-        if metadata.get_class_name() != TIMESHEET {
-            return Ok(false);
+        match metadata.get_class_name() {
+            TIMESHEET => {}
+            TAG => return tag::add_constraints(metadata).map(|()| true),
+            _ => return Ok(false),
         }
         metadata.add_constraint(TimesheetConstraint::new(timesheet::Scope::All))?;
         metadata.add_constraint(TimesheetConstraint::new(timesheet::Scope::Deactivated))?;
@@ -123,12 +127,14 @@ impl LoaderInterface for Attributes {
         metadata
             .add_property_constraint("billableMode", Arc::new(NotNull::default_constraint()))?;
         for property in ["break", "rate", "fixedRate", "hourlyRate"] {
-            let constraint = PositiveOrZero::new(ZeroComparisonOptions {
-                common: Common::default(),
-                ..ZeroComparisonOptions::default()
-            });
+            let constraint = GreaterThanOrEqual::new(ComparisonOptions {
+                value: Value::Int(0),
+                ..ComparisonOptions::default()
+            })?;
             metadata.add_property_constraint(property, Arc::new(constraint))?;
         }
+        let valid = Valid::new(Common::default(), None);
+        metadata.add_property_constraint("tags", Arc::new(valid))?;
         let timezone = Timezone::new(TimezoneOptions::default())?;
         metadata.add_property_constraint("timezone", Arc::new(timezone))?;
         Ok(true)
@@ -142,7 +148,13 @@ pub fn validator(
 ) -> Arc<RecursiveValidator> {
     let rules = Arc::new(timesheet::TimesheetValidator(Arc::clone(context)));
     let name = format!("{}Validator", TimesheetConstraint::CLASS);
-    let factory = ConstraintValidatorFactory::new([(name, rules as _)]);
+    let factory = ConstraintValidatorFactory::new([
+        (name, rules as _),
+        (
+            format!("{}Validator", tag::NoSpecialCharacters::CLASS),
+            Arc::new(tag::NoSpecialCharactersValidator) as _,
+        ),
+    ]);
     let mut builder = ValidatorBuilder::new();
     builder
         .set_constraint_validator_factory(Arc::new(factory))

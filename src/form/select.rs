@@ -22,7 +22,7 @@ use symfony_form::form_view::FormViewRef;
 use symfony_options_resolver::{DefaultValue, OptionsResolver};
 
 use super::fields::TAGS_INPUT_TYPE;
-use super::{FormContext, is_on, merge_attributes, option, set_defaults};
+use super::{FormContext, is_on, merge_attributes, set_defaults};
 use crate::color;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{id, read, read_text, related, text};
@@ -56,7 +56,11 @@ pub fn types(context: &Arc<FormContext>) -> Result<Vec<FormTypeRef>, Thrown> {
         Arc::new(TagsSelectType(Arc::clone(context))),
         Arc::new(TagsType {
             can_create: context.can_create_tags,
-            is_text: tag::are_many(&context.database)?,
+            parent: if tag::are_many(&context.database)? {
+                TAGS_INPUT_TYPE
+            } else {
+                TAGS_SELECT_TYPE
+            },
         }),
     ])
 }
@@ -443,7 +447,7 @@ impl FormTypeInterface for TagsSelectType {
 /// one.
 struct TagsType {
     can_create: bool,
-    is_text: bool,
+    parent: &'static str,
 }
 
 impl FormTypeInterface for TagsType {
@@ -452,12 +456,7 @@ impl FormTypeInterface for TagsType {
     }
 
     fn get_parent(&self) -> Option<String> {
-        let parent = if self.is_text {
-            TAGS_INPUT_TYPE
-        } else {
-            TAGS_SELECT_TYPE
-        };
-        Some(parent.to_owned())
+        Some(self.parent.to_owned())
     }
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {

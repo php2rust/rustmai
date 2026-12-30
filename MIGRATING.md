@@ -42,3 +42,14 @@ Kimai: use them for other applications built on Symfony too.
   start of each request.
 - **Shared data.** The original and the port can run at the same time on one
   database, so an application can move page by page.
+- **Dates of entities.** Doctrine takes and gives the date objects of
+  `value::datetime`. The objects of `date::object` are for all other code. A
+  setter of an entity must convert the date, or the query fails.
+- **Class tables.** The ORM, the validator and the form component each have
+  their own table of declared classes. Declare an entity in all three (see
+  `declare_for_symfony` in `src/doctrine/mapping/mod.rs`).
+- **Nested rules.** `#[Assert\Valid]` on an association brings the rules of
+  the other entity. Look for it before you write the rules of a form.
+- **Forms.** Compare the rows of the database after each submission, not only
+  the answer (`compare/forms.py`). Bring the rows back before the other server
+  gets the same submission, so that both use the same ids.
