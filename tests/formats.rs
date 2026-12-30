@@ -6,6 +6,7 @@ use std::sync::LazyLock;
 
 use kimai_rs::configuration::SystemConfiguration;
 use kimai_rs::date_time_factory::DateTimeFactory;
+use kimai_rs::export::format::hours;
 use kimai_rs::lockdown::Lockdown;
 use kimai_rs::pagination::Pagination;
 use kimai_rs::{format, number_generator};
@@ -17,7 +18,7 @@ use serde_json::{Map, Value as Json, json};
 static FORMATS: LazyLock<Json> =
     LazyLock::new(|| serde_json::from_str(include_str!("recorded/formats.json")).unwrap());
 
-/// The locales whose amounts changed between ICU 76.1, which the recording has,
+/// The locales whose numbers changed between ICU 76.1, which the recording has,
 /// and ICU 78.3, whose data the port has.
 const CHANGED_AMOUNTS: [&str; 26] = [
     "de_CH", "de_LI", "en_CH", "en_CZ", "en_EE", "en_ES", "en_FR", "en_GE", "en_GS", "en_HU",
@@ -55,6 +56,15 @@ fn dates() {
             format::month_and_year(locale, &date).unwrap(),
             format::short_day(locale, &date).unwrap(),
         ])
+    });
+}
+
+#[test]
+fn decimal_durations() {
+    assert_locales("decimal_durations", &CHANGED_AMOUNTS, |locale| {
+        json!(
+            [5000, 123_456_789, 0].map(|seconds| format::decimal(locale, hours(seconds)).unwrap())
+        )
     });
 }
 

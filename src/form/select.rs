@@ -23,7 +23,7 @@ use symfony_options_resolver::{DefaultValue, OptionsResolver};
 
 use super::fields::TAGS_INPUT_TYPE;
 use super::timesheet::current_projects;
-use super::{FormContext, is_on, merge_attributes, query, set_defaults};
+use super::{CREATE_TAG, FormContext, is_on, merge_attributes, query, set_defaults};
 use crate::color;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{id, read, read_text, related, text};
@@ -56,7 +56,7 @@ pub fn types(context: &Arc<FormContext>) -> Result<Vec<FormTypeRef>, Thrown> {
         Arc::new(ActivityType(Arc::clone(context))),
         Arc::new(TagsSelectType(Arc::clone(context))),
         Arc::new(TagsType {
-            can_create: context.can_create_tags,
+            can_create: context.permissions.contains(&CREATE_TAG),
             parent: if tag::are_many(&context.database)? {
                 TAGS_INPUT_TYPE
             } else {

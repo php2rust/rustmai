@@ -22,11 +22,12 @@ use super::AppExtension;
 use super::encore::FileKind;
 use super::object::view_object;
 use super::translator::RequestTranslator;
+use crate::export::format::{hours, sanitize};
 use crate::json::{self, Document};
 use crate::menu::{self, MainMenu, MenuItem};
 use crate::user::User;
 use crate::widget::WidgetObject;
-use crate::{color, constants, locales, page_actions, theme, timesheet};
+use crate::{color, constants, format, locales, page_actions, theme, timesheet};
 
 /// `tabler.icons` of `config/packages/tabler.yaml`; `-` is `_` in a name.
 static ICONS: Document = LazyLock::new(|| json::object(include_str!("../../config/icons.json")));
@@ -485,6 +486,11 @@ pub fn javascript_translations(call: &Call<'_>, _: Vec<Value>) -> R {
     })
 }
 
+/// `$text|sanitize_dde`.
+pub fn sanitize_dde(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    Ok(Value::from(sanitize(&text(&arguments, 0))))
+}
+
 /// `$color|colorize($identifier)`: the color, or else one for the text.
 pub fn colorize(_: &Call<'_>, arguments: Vec<Value>) -> R {
     match arguments.as_slice() {
@@ -532,12 +538,15 @@ pub fn date_format(_: &Call<'_>, arguments: Vec<Value>) -> R {
 }
 
 /// `$duration|duration($decimal)`.
-pub fn duration(_: &Call<'_>, arguments: Vec<Value>) -> R {
-    if arguments.get(1).is_some_and(Value::is_truthy) {
-        return Err(Error::logic("A decimal duration is not ported."));
-    }
+pub fn duration(call: &Call<'_>, arguments: Vec<Value>) -> R {
     let seconds = timesheet::seconds_of(arguments.first().unwrap_or(&Value::Null))?;
-    Ok(Value::from(timesheet::duration::format(seconds)))
+    if !arguments.get(1).is_some_and(Value::is_truthy) {
+        return Ok(Value::from(timesheet::duration::format(seconds)));
+    }
+    with_extension(call, |extension| {
+        let hours = format::decimal(extension.format_locale(), hours(seconds))?;
+        Ok(hours.map_or(Value::Null, Value::from))
+    })
 }
 
 /// `$url|docu_link($medium)`: a page of the documentation of Kimai. The

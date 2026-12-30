@@ -34,7 +34,7 @@ use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::{Database, RequestDatabase};
 use crate::error::{message, throwable};
 use crate::form::label::Labels;
-use crate::form::{self, FormContext};
+use crate::form::{self, FormContext, PERMISSIONS};
 use crate::kernel::LateKernel;
 use crate::project::duplication::ProjectDuplicationService;
 use crate::project::service::ProjectService;
@@ -242,6 +242,12 @@ impl Services {
         let (locale, timezone) = (user.locale(), user.timezone());
         let translator = RequestTranslator::new(request_locale(request));
         let rules = self.rules(user)?;
+        let mut permissions = Vec::new();
+        for permission in PERMISSIONS {
+            if self.is_granted(permission)? {
+                permissions.push(permission);
+            }
+        }
         let context = FormContext {
             configuration: self.configuration.clone(),
             validator: validator::validator(&rules, Arc::new(translator.clone()))
@@ -255,7 +261,7 @@ impl Services {
             timezone: timezone.to_owned(),
             translator,
             csrf_tokens: Arc::clone(&self.csrf_tokens),
-            can_create_tags: self.is_granted("create_tag")?,
+            permissions,
             rules,
         };
         form::factory(&Arc::new(context)).map_err(throwable)

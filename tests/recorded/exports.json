@@ -932,5 +932,84 @@
             73050.99998842593,
             "2099-12-31"
         ]
+    ],
+    "reports": [
+        [
+            "<html><body><table><thead><tr><th>Name</th><th><strong>Sum</strong></th><th>&nbsp;</th><th></th></tr></thead><tbody><tr>\n<td>\n    Two   words\n  </td><td>1.50</td><td>007</td><td>1,234.50</td></tr><tr><td><strong>12</strong></td><td>a<br>b</td><td><span>x</span> <b>y</b></td><td> <a href=\"#\">Ümläut 東京 🙂</a> </td></tr><tr><td>-3</td><td>0</td><td>1e5</td><td>&lt;b&gt; &amp; \"q\"</td></tr></tbody></table></body></html>",
+            [
+                [
+                    [
+                        "Name",
+                        false
+                    ],
+                    [
+                        "Sum",
+                        true
+                    ],
+                    [
+                        null,
+                        false
+                    ],
+                    [
+                        null,
+                        false
+                    ]
+                ],
+                [
+                    [
+                        "Two words",
+                        false
+                    ],
+                    [
+                        1.5,
+                        false
+                    ],
+                    [
+                        "007",
+                        false
+                    ],
+                    [
+                        "1,234.50",
+                        false
+                    ]
+                ],
+                [
+                    [
+                        12.0,
+                        true
+                    ],
+                    [
+                        "a\nb",
+                        false
+                    ],
+                    [
+                        "xy",
+                        true
+                    ],
+                    [
+                        "Ümläut 東京 🙂",
+                        false
+                    ]
+                ],
+                [
+                    [
+                        -3.0,
+                        false
+                    ],
+                    [
+                        0.0,
+                        false
+                    ],
+                    [
+                        100000.0,
+                        false
+                    ],
+                    [
+                        "<b> & \"q\"",
+                        false
+                    ]
+                ]
+            ]
+        ]
     ]
 }

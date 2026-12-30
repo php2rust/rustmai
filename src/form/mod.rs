@@ -8,9 +8,11 @@ pub mod extensions;
 pub mod fields;
 pub mod label;
 pub mod multi_update;
+pub mod period;
 pub mod project;
 pub mod quick_entry;
 mod rate;
+pub mod reporting;
 pub mod search;
 pub mod select;
 pub mod tag;
@@ -68,9 +70,16 @@ pub struct FormContext {
     pub validator: Arc<RecursiveValidator>,
     /// The permissions for the records.
     pub rules: Arc<RuleContext>,
-    /// `create_tag`: the user can type a tag that does not exist.
-    pub can_create_tags: bool,
+    /// Those of [`PERMISSIONS`] that the user has.
+    pub permissions: Vec<&'static str>,
 }
+
+/// The user can type a tag that does not exist.
+const CREATE_TAG: &str = "create_tag";
+/// The user can see amounts in a report.
+const VIEW_OTHER_RATES: &str = "view_rate_other_timesheet";
+/// The permissions that change a form.
+pub const PERMISSIONS: [&str; 2] = [CREATE_TAG, VIEW_OTHER_RATES];
 
 /// `form.factory` of a request.
 ///
@@ -105,6 +114,8 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(entity::types(context))
         .add_types(timesheet::types(context))
         .add_types(quick_entry::types(context))
+        .add_types(period::types(context))
+        .add_types(reporting::types(context))
         .add_types(customer::types())
         .add_types(project::types(context))
         .add_types(activity::types(context))

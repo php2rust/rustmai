@@ -1,4 +1,4 @@
-//! `src/Doctrine/Extensions/Date.php`: a function that DQL does not have.
+//! `src/Doctrine/Extensions/`: the functions that DQL does not have.
 
 use std::sync::Arc;
 
@@ -8,16 +8,28 @@ use php2rs_doctrine_orm::query::ast::Node;
 use php2rs_doctrine_orm::query::ast::functions::FunctionNode;
 use php2rs_doctrine_orm::query::{Parser, SqlWalker, TokenType};
 
-/// `DATE(x)`: the day of a date in the database.
+/// The functions with their classes. All of them read a part of one date.
+const FUNCTIONS: [(&str, &str); 4] = [
+    ("DATE", "App\\Doctrine\\Extensions\\Date"),
+    ("DAY", "App\\Doctrine\\Extensions\\Day"),
+    ("MONTH", "App\\Doctrine\\Extensions\\Month"),
+    ("YEAR", "App\\Doctrine\\Extensions\\Year"),
+];
+
+/// A part of a date in the database, such as `DATE(x)`.
 #[derive(Debug)]
-struct Date {
+struct DatePart {
+    /// The name in the query.
     name: String,
+    /// The name in SQL.
+    function: &'static str,
+    class: &'static str,
     argument: Option<Node>,
 }
 
-impl FunctionNode for Date {
+impl FunctionNode for DatePart {
     fn class(&self) -> &'static str {
-        "App\\Doctrine\\Extensions\\Date"
+        self.class
     }
 
     fn name(&self) -> &str {
@@ -26,9 +38,12 @@ impl FunctionNode for Date {
 
     fn get_sql(&self, walker: &mut dyn SqlWalker<'_>) -> Result<String, Thrown> {
         let argument = self.argument.as_ref();
-        let error = || Thrown::new("LogicException", "DATE() has no argument.", 0);
+        let error = || {
+            let message = format!("{}() has no argument.", self.function);
+            Thrown::new("LogicException", message, 0)
+        };
         let argument = walker.walk_arithmetic_primary(argument.ok_or_else(error)?)?;
-        Ok(format!("DATE({argument})"))
+        Ok(format!("{}({argument})", self.function))
     }
 
     fn parse(&mut self, parser: &mut Parser<'_>) -> Result<(), Thrown> {
@@ -41,13 +56,15 @@ impl FunctionNode for Date {
 
 /// Declares the functions (`doctrine.orm.dql`).
 pub(super) fn register(configuration: &Configuration) {
-    configuration.add_custom_datetime_function_callable(
-        "DATE",
-        Arc::new(|name| {
-            Box::new(Date {
+    for (function, class) in FUNCTIONS {
+        let factory = move |name: &str| {
+            Box::new(DatePart {
                 name: name.to_owned(),
+                function,
+                class,
                 argument: None,
-            })
-        }),
-    );
+            }) as Box<dyn FunctionNode>
+        };
+        configuration.add_custom_datetime_function_callable(function, Arc::new(factory));
+    }
 }

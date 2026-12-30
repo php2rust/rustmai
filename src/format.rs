@@ -207,6 +207,25 @@ pub fn date_short(
         .map_err(|error| Thrown::new("IntlException", error.to_string(), 0))
 }
 
+/// A number with two decimals.
+///
+/// # Errors
+///
+/// The locale is not known.
+pub fn decimal(locale: &str, number: f64) -> Result<Option<String>, Thrown> {
+    let error = |error: php2rs_compatibility_tools::intl_format::Error| {
+        Thrown::new("IntlException", error.to_string(), 0)
+    };
+    let mut formatter =
+        NumberFormatter::new(Some(locale), NumberFormatter::DECIMAL).map_err(error)?;
+    formatter
+        .set_attribute(NumberFormatter::FRACTION_DIGITS, Number::Int(2))
+        .map_err(error)?;
+    formatter
+        .format(Number::Float(number), NumberFormatter::TYPE_DEFAULT)
+        .map_err(error)
+}
+
 /// `money($amount, $currency, $withCurrency)`: an amount in a locale. It is
 /// `None` for a currency that is not valid.
 ///

@@ -7,6 +7,7 @@ use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
+use php2rs_doctrine_orm::query::Expr;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use php2rs_doctrine_orm::run_now::run_now;
 
@@ -34,6 +35,19 @@ impl TeamEntity {
             Self::Customer => "c.teams",
             Self::Activity => "a.teams",
         }
+    }
+
+    /// The condition for an entity with a prefix before its name.
+    fn condition(self, expr: Expr, prefix: &str, teams: &[i64]) -> Result<Value, Thrown> {
+        let property = format!("{prefix}{}", self.teams());
+        let has_no_team = format!("SIZE({property}) = 0");
+        if teams.is_empty() {
+            return Ok(has_no_team.into());
+        }
+        let is_member = expr.is_member_of(&format!(":{prefix}teams"), &property);
+        Ok(expr
+            .or_x(vec![has_no_team.into(), is_member.into()])?
+            .into())
     }
 }
 
@@ -98,15 +112,51 @@ fn add_permission_criteria(
         if !restricted.contains(&entity) {
             continue;
         }
-        let has_no_team = format!("SIZE({}) = 0", entity.teams());
-        if teams.is_empty() {
-            builder.and_where(vec![has_no_team.into()])?;
-        } else {
-            let is_member = expr.is_member_of(":teams", entity.teams());
-            let either = expr.or_x(vec![has_no_team.into(), is_member.into()])?;
-            builder.and_where(vec![either.into()])?;
+        builder.and_where(vec![entity.condition(expr, "", teams)?])?;
+        if !teams.is_empty() {
             builder.set_parameter("teams", list(teams), None);
         }
+    }
+    Ok(())
+}
+
+/// `addPermissionCriteriaForUser($qb, $user)`: all records of the viewer, and
+/// of other users only those whose project, customer and activity the viewer
+/// has access to.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn add_permission_criteria_for_user(
+    database: &RequestDatabase,
+    builder: &mut QueryBuilder,
+    viewer: &Viewer,
+) -> Result<(), Thrown> {
+    let restricted = team_restrictions(database)?;
+    if viewer.sees_all_data || restricted.is_empty() {
+        return Ok(());
+    }
+    let (expr, prefix, teams) = (builder.expr(), "permission_", viewer.team_ids());
+    let conditions = restricted.iter();
+    let conditions = conditions.map(|entity| entity.condition(expr, prefix, &teams));
+    let has_access = expr.and_x(conditions.collect::<Result<_, _>>()?)?;
+    let is_own = expr.eq("t.user", ":permission_user");
+    let either = expr.or_x(vec![is_own.into(), has_access.into()])?;
+    builder
+        .and_where(vec![either.into()])?
+        .set_parameter("permission_user", viewer.id, None);
+    if !teams.is_empty() {
+        builder.set_parameter("permission_teams", list(&teams), None);
+    }
+    let has = |entity| restricted.contains(&entity);
+    if has(TeamEntity::Project) || has(TeamEntity::Customer) {
+        builder.left_join("t.project", "permission_p", None, None, None)?;
+    }
+    if has(TeamEntity::Customer) {
+        builder.left_join("permission_p.customer", "permission_c", None, None, None)?;
+    }
+    if has(TeamEntity::Activity) {
+        builder.left_join("t.activity", "permission_a", None, None, None)?;
     }
     Ok(())
 }
