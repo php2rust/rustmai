@@ -4,6 +4,7 @@
 mod api;
 mod configuration;
 mod entities;
+mod exports;
 mod formats;
 mod locales;
 mod routing;
@@ -26,6 +27,10 @@ static ENTITIES: LazyLock<Json> =
 /// Which requests use the firewall of the API (`record_api.php`).
 static API: LazyLock<Json> =
     LazyLock::new(|| serde_json::from_str(include_str!("recorded/api.json")).unwrap());
+
+/// The cells and the names of exported files (`record_exports.php`).
+static EXPORTS: LazyLock<Json> =
+    LazyLock::new(|| serde_json::from_str(include_str!("recorded/exports.json")).unwrap());
 
 /// The database of the tests, which no test connects to.
 const DATABASE_URL: &str = "mysql://user:password@localhost/kimai?serverVersion=8.0.36";

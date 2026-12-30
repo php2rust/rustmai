@@ -66,7 +66,10 @@ impl Application {
             fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
         Ok(Self {
             database: Arc::new(Database::new(&config.database_url)?),
-            entrypoints: Arc::new(Entrypoints::new(json::object(&content)?)),
+            entrypoints: Arc::new(Entrypoints::new(
+                json::object(&content)?,
+                config.static_dir.clone(),
+            )),
             config,
         })
     }

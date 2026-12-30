@@ -1,0 +1,26 @@
+-- The formats that are always there, for all records and for a search.
+-- /en/timesheet/export/csv
+-- /en/timesheet/export/xlsx
+-- /en/timesheet/export/print
+-- /de/timesheet/export/csv
+-- /de/timesheet/export/xlsx
+-- /de/timesheet/export/print
+-- /ja/timesheet/export/print
+-- /en/timesheet/export/nothing
+-- /en/timesheet/export/1
+-- /en/timesheet/export/csv?daterange=3/1/2026+-+3/31/2026&size=10&page=3
+-- /en/timesheet/export/print?daterange=3/1/2026+-+3/31/2026&order=DESC
+-- /en/timesheet/export/csv?customers[]=1
+-- /en/timesheet/export/csv?projects[]=2
+-- /en/timesheet/export/xlsx?customers[]=2&projects[]=2
+-- /en/timesheet/export/csv?customers[]=1&customers[]=2&projects[]=3
+-- /en/timesheet/export/csv?state=2
+-- /en/timesheet/export/xlsx?state=2
+-- /en/timesheet/export/print?state=2
+-- /en/timesheet/export/csv?searchTerm=nothing-has-this
+-- /en/timesheet/export/xlsx?searchTerm=nothing-has-this
+-- /en/timesheet/export/print?searchTerm=nothing-has-this
+-- /en/timesheet/export/csv?orderBy=customer&order=DESC&tags[]=1
+-- /en/timesheet/export/csv?daterange=nonsense&size=7
+-- /en/timesheet/export/csv?removeDefaultQuery=x&_token=wrong
+SELECT 1;

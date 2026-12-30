@@ -238,6 +238,11 @@ impl Timesheet {
         self.set("rate", Value::Float(rate))
     }
 
+    /// `getInternalRate()`.
+    pub fn internal_rate(&self) -> Result<Option<f64>, Thrown> {
+        Ok(optional_float(&self.get("internalRate")?))
+    }
+
     /// `setInternalRate($rate)`.
     pub fn set_internal_rate(&self, rate: Option<f64>) -> Result<(), Thrown> {
         self.set("internalRate", nullable(rate))

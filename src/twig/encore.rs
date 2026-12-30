@@ -3,6 +3,8 @@
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
+use std::fs;
+use std::path::PathBuf;
 
 use serde_json::{Map, Value as Json};
 
@@ -17,12 +19,46 @@ pub enum FileKind {
 #[derive(Debug, Clone, Default)]
 pub struct Entrypoints {
     document: Map<String, Json>,
+    /// The folder with the files.
+    folder: PathBuf,
 }
 
 impl Entrypoints {
-    /// The entry points of a parsed `entrypoints.json`.
-    pub const fn new(document: Map<String, Json>) -> Self {
-        Self { document }
+    /// The entry points of a parsed `entrypoints.json`, for the files in a
+    /// folder.
+    pub const fn new(document: Map<String, Json>, folder: PathBuf) -> Self {
+        Self { document, folder }
+    }
+
+    /// The files of one kind of an entry point.
+    fn files(&self, entry: &str, kind: FileKind) -> Result<impl Iterator<Item = &str>, String> {
+        let entry_files = self
+            .document
+            .get("entrypoints")
+            .and_then(|entries| entries.get(entry))
+            .ok_or_else(|| {
+                format!("Could not find the entry \"{entry}\" in \"entrypoints.json\".")
+            })?;
+        let name = match kind {
+            FileKind::Script => "js",
+            FileKind::Style => "css",
+        };
+        let files = entry_files.get(name).and_then(Json::as_array);
+        Ok(files.into_iter().flatten().filter_map(Json::as_str))
+    }
+
+    /// The text of the style sheets of an entry point.
+    ///
+    /// # Errors
+    ///
+    /// The entry point does not exist, or a file cannot be read.
+    pub fn style_source(&self, entry: &str) -> Result<String, String> {
+        self.files(entry, FileKind::Style)?
+            .map(|file| {
+                let path = self.folder.join(file.trim_start_matches('/'));
+                fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))
+            })
+            .collect()
     }
 
     /// The tags of an entry point. A file that is in `rendered` has a tag on
@@ -37,20 +73,8 @@ impl Entrypoints {
         kind: FileKind,
         rendered: &mut HashSet<String>,
     ) -> Result<String, String> {
-        let entry_files = self
-            .document
-            .get("entrypoints")
-            .and_then(|entries| entries.get(entry))
-            .ok_or_else(|| {
-                format!("Could not find the entry \"{entry}\" in \"entrypoints.json\".")
-            })?;
-        let name = match kind {
-            FileKind::Script => "js",
-            FileKind::Style => "css",
-        };
-        let files = entry_files.get(name).and_then(Json::as_array);
         let mut tags = String::new();
-        for file in files.into_iter().flatten().filter_map(Json::as_str) {
+        for file in self.files(entry, kind)? {
             if !rendered.insert(file.to_owned()) {
                 continue;
             }

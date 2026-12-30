@@ -1,5 +1,7 @@
 //! `src/Repository/TimesheetRepository.php`: the query of a list.
 
+use std::collections::BTreeSet;
+
 use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
@@ -12,7 +14,8 @@ use super::list;
 use super::query::{State, TimesheetQuery};
 use super::search::{self, add_search_term};
 use crate::doctrine::RequestDatabase;
-use crate::doctrine::mapping::{TIMESHEET, TIMESHEET_META};
+use crate::doctrine::entity::{id_of, related};
+use crate::doctrine::mapping::{ACTIVITY, PROJECT, TIMESHEET, TIMESHEET_META};
 use crate::pagination::Pagination;
 
 /// An entity that can be given to teams.
@@ -271,17 +274,89 @@ pub fn find(database: &RequestDatabase, query: &TimesheetQuery) -> Result<Timesh
     let mut page = query_builder(manager, query, &restricted)?;
     page.set_first_result(Some(pagination.offset()))
         .set_max_results(Some(query.page_size))?;
-    let records = run_now(page.get_query()?.get_result(HYDRATE_OBJECT))?;
-    let records = match records {
-        Value::Array(records) => records,
-        _ => PhpArray::new(),
-    };
-    let records = records.values().filter_map(Value::as_object).cloned();
     Ok(TimesheetResult {
         pagination,
         duration,
-        records: records.collect(),
+        records: records_of(manager, &page)?,
     })
+}
+
+/// `getTimesheetResult($query)->getResults()`: all records that match, not
+/// only those of a page.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn find_all(database: &RequestDatabase, query: &TimesheetQuery) -> Result<Vec<Object>, Thrown> {
+    let manager = database.manager()?;
+    let builder = query_builder(manager, query, &team_restrictions(database)?)?;
+    records_of(manager, &builder)
+}
+
+/// The objects that a query finds.
+fn objects(builder: &QueryBuilder) -> Result<Vec<Object>, Thrown> {
+    let result = run_now(builder.get_query()?.get_result(HYDRATE_OBJECT))?;
+    let Value::Array(objects) = result else {
+        return Ok(Vec::new());
+    };
+    let objects = objects.values().filter_map(Value::as_object);
+    Ok(objects.cloned().collect())
+}
+
+/// The records of a query, with what the lists show of them.
+fn records_of(manager: &EntityManager, builder: &QueryBuilder) -> Result<Vec<Object>, Thrown> {
+    let records = objects(builder)?;
+    load_related(manager, &records)?;
+    Ok(records)
+}
+
+/// The ids of the entities that a property names, each one time.
+fn related_ids(entities: &[Object], property: &str) -> Result<Vec<i64>, Thrown> {
+    let mut ids = BTreeSet::new();
+    for entity in entities {
+        let related = related(entity, property)?;
+        ids.extend(related.as_ref().map(id_of).transpose()?.flatten());
+    }
+    Ok(ids.into_iter().collect())
+}
+
+/// `TimesheetLoader`: loads the tags, the activities, the projects and their
+/// customers with one query each. Without it, each record would need a query
+/// for its tags.
+fn load_related(manager: &EntityManager, records: &[Object]) -> Result<(), Thrown> {
+    let ids: Vec<_> = records.iter().map(id_of).collect::<Result<_, _>>()?;
+    for (class, selection, joined, ids) in [
+        (
+            TIMESHEET,
+            "PARTIAL e.{id}",
+            Some("e.tags"),
+            ids.into_iter().flatten().collect(),
+        ),
+        (
+            PROJECT,
+            "e",
+            Some("e.customer"),
+            related_ids(records, "project")?,
+        ),
+        (ACTIVITY, "e", None, related_ids(records, "activity")?),
+    ] {
+        if ids.is_empty() {
+            continue;
+        }
+        let mut builder = manager.create_query_builder();
+        let is_wanted = builder.expr().r#in("e.id", list(&ids))?;
+        builder
+            .select(vec![Value::from(selection)])?
+            .from(class, "e", None)?
+            .and_where(vec![is_wanted.into()])?;
+        if let Some(property) = joined {
+            builder
+                .add_select(vec![Value::from("joined")])?
+                .left_join(property, "joined", None, None, None)?;
+        }
+        objects(&builder)?;
+    }
+    Ok(())
 }
 
 /// `getActiveEntries($user)`: the records of a user that run, the newest one
@@ -300,13 +375,5 @@ pub fn active_entries(manager: &EntityManager, user_id: i64) -> Result<Vec<Objec
         .and_where(vec![Value::from("t.user = :user")])?
         .set_parameter("user", user_id, None)
         .order_by("t.begin", Some("DESC".into()))?;
-    let records = run_now(builder.get_query()?.get_result(HYDRATE_OBJECT))?;
-    let Value::Array(records) = records else {
-        return Ok(Vec::new());
-    };
-    Ok(records
-        .values()
-        .filter_map(Value::as_object)
-        .cloned()
-        .collect())
+    objects(&builder)
 }
