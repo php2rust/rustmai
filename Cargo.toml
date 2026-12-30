@@ -156,6 +156,7 @@ symfony-translation = { package = "php2rs-rustfony-translation", git = "https://
 symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-type-info = { package = "php2rs-rustfony-type-info", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-validator = { package = "php2rs-rustfony-validator", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-yaml = { package = "php2rs-rustfony-yaml", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony_twig_bridge = { package = "php2rs-rustfony-twig-bridge", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 php2rs-compatibility-tools = { git = "https://github.com/php2rust/compatibility-tools", branch = "main", features = ["dom", "dom-html"] }
 php2rs-doctrine-dbal = { git = "https://github.com/php2rust/doctrine--dbal-rs", branch = "main", default-features = false, features = ["pdo_mysql"] }
@@ -172,6 +173,7 @@ qrcodegen = "1.8.0"
 rust_xlsxwriter = "0.107.0"
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "sync"] }
+totp-rs = { version = "6.0.0", default-features = false, features = ["alloc"] }
 tower-http = { version = "0.7.1", features = ["fs"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
@@ -185,6 +187,7 @@ tower = { version = "0.5.3", features = ["util"] }
 symfony-security-http = { package = "php2rs-rustfony-security-http", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-asset = { package = "php2rs-rustfony-asset", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-routing = { package = "php2rs-rustfony-routing", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-yaml = { package = "php2rs-rustfony-yaml", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony_twig_bridge = { package = "php2rs-rustfony-twig-bridge", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 twig = { package = "php2rs-twigphp-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
 twig_intl_extra = { package = "php2rs-twigphp-intl-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }

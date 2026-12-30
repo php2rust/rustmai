@@ -132,6 +132,8 @@ pub struct User {
     password: String,
     is_enabled: bool,
     kind: AccountKind,
+    /// The secret of the authenticator app, if the user has one.
+    totp_secret: Option<String>,
     roles: Vec<String>,
     auth: Option<String>,
     last_login: Option<i64>,
@@ -313,6 +315,11 @@ impl User {
             } else {
                 AccountKind::Person
             },
+            totp_secret: if read(entity, "totpEnabled")?.is_truthy() {
+                Some(string("totpSecret")?.unwrap_or_default())
+            } else {
+                None
+            },
             roles,
             auth: string("auth")?,
             last_login: date_of(&read(entity, "lastLogin")?).map(|date| date.get_timestamp()),
@@ -359,6 +366,7 @@ impl User {
             password: text(&field("password")).unwrap_or_default(),
             is_enabled: field("enabled").is_truthy(),
             kind: AccountKind::Person,
+            totp_secret: None,
             roles: Vec::new(),
             auth: None,
             last_login: None,
@@ -494,6 +502,12 @@ impl User {
     /// `isEnabled()`.
     pub const fn is_enabled(&self) -> bool {
         self.is_enabled
+    }
+
+    /// `getTotpSecret()`, if the login of the user needs a code: an empty text
+    /// if there is no secret.
+    pub fn totp_secret(&self) -> Option<&str> {
+        self.totp_secret.as_deref()
     }
 
     /// `getPreferenceValue($name)`: `None` for a preference that is not set.

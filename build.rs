@@ -165,23 +165,29 @@ fn walk(root: &Path) -> BuildResult<Vec<PathBuf>> {
 /// The source of `THEME` and `APPLICATION`, the messages of the two
 /// directories: locale, domain and the text of each XLIFF file.
 fn translations() -> BuildResult<String> {
-    let theme = Path::new("translations/tabler");
-    let (theme_files, application_files): (Vec<_>, Vec<_>) = walk(Path::new("translations"))?
+    // The files of the application replace those of the bundles.
+    let bundles = ["translations/scheb", "translations/tabler"];
+    let (bundle_files, application_files): (Vec<_>, Vec<_>) = walk(Path::new("translations"))?
         .into_iter()
-        .partition(|path| path.starts_with(theme));
+        .partition(|path| bundles.iter().any(|bundle| path.starts_with(bundle)));
     let mut code = String::new();
-    for (table, paths) in [("THEME", theme_files), ("APPLICATION", application_files)] {
+    for (table, paths) in [
+        ("BUNDLES", bundle_files),
+        ("APPLICATION", application_files),
+    ] {
         let mut rows = String::new();
         for path in &paths {
             let name = path.file_name().unwrap_or_default().to_string_lossy();
-            let [domain, locale, "xlf"] = name.split('.').collect::<Vec<_>>()[..] else {
+            let [domain, locale, format @ ("xlf" | "yml")] =
+                name.split('.').collect::<Vec<_>>()[..]
+            else {
                 return Err(format!("{name} is not <domain>.<locale>.xlf").into());
             };
             let path = path.canonicalize()?;
             let path = path.to_str().ok_or("a path is not UTF-8")?;
             writeln!(
                 rows,
-                "    ({locale:?}, {domain:?}, include_str!({path:?})),"
+                "    ({format:?}, {locale:?}, {domain:?}, include_str!({path:?})),"
             )?;
         }
         writeln!(code, "pub static {table}: &[Messages] = &[\n{rows}];")?;

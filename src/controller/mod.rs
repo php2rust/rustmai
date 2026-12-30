@@ -38,6 +38,7 @@ pub mod timesheet;
 mod timesheet_batch;
 mod timesheet_export;
 mod timesheet_form;
+mod two_factor;
 mod user;
 
 use std::sync::Arc;
@@ -86,6 +87,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         redirect::framework_class(services),
         redirect::routing_class(services),
         security::class(services),
+        security::two_factor_class(services),
         team::class(services),
         timesheet::class(services),
         user::class(services),

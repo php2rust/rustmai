@@ -22,7 +22,7 @@ use super::form_page::{UPDATE_SUCCESS, is_sent};
 use super::page_setup::PageSetup;
 use super::{
     Body, access_token, action, deny_access_unless_granted, deny_access_unless_granted_on, flash,
-    locale, redirect_to, render, url,
+    locale, redirect_to, render, two_factor, url,
 };
 use crate::date_time_factory::{DateTimeFactory, end_of_month, start_of_month, year_of};
 use crate::doctrine::entity::{id, items, read, read_text, text};
@@ -56,6 +56,12 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
         .with_method(action("teamsAction", name(), teams))
         .with_method(action("createAccessToken", name(), access_token::create))
         .with_method(action("apiTokenAction", name(), access_token::list))
+        .with_method(action("twoFactorAction", name(), two_factor::show))
+        .with_method(action(
+            "deactivateTwoFactorAction",
+            name(),
+            two_factor::deactivate,
+        ))
 }
 
 /// The attribute `IsGranted` of the class.
@@ -72,7 +78,7 @@ pub(super) struct Profile<'a> {
     request: &'a RequestHandle,
     pub(super) user: Object,
     pub(super) viewer: User,
-    is_own: bool,
+    pub(super) is_own: bool,
 }
 
 /// A form of a profile, with what is different in each of them.
@@ -163,7 +169,7 @@ impl<'a> Profile<'a> {
 
     /// `getPageSetup($profile, $view)`, and the variables that each template
     /// has.
-    fn parameters(&self, tab: &'static str) -> PhpArray {
+    pub(super) fn parameters(&self, tab: &'static str) -> PhpArray {
         self.parameters_with_help(tab, "users.html")
     }
 
@@ -197,7 +203,7 @@ impl<'a> Profile<'a> {
     }
 
     /// The other parts of the page show the changes of the signed-in user too.
-    fn update_viewer(&self) -> Result<(), Throwable> {
+    pub(super) fn update_viewer(&self) -> Result<(), Throwable> {
         if self.is_own {
             self.services.update_user(&self.user)?;
         }
@@ -231,6 +237,13 @@ impl<'a> Profile<'a> {
         flash(self.request, "success", UPDATE_SUCCESS)?;
         let address = self.url(page.route, locale)?;
         redirect_to(address.to_php_string().unwrap_or_default(), 302)
+    }
+
+    /// `saveUser($user)` of the service.
+    pub(super) fn save(&self) -> Result<(), Throwable> {
+        let service = self.services.user_service(self.request, &self.viewer)?;
+        let saved = service.save(&self.user);
+        saved.map_err(|error| throwable(error.into_thrown()))
     }
 
     /// `saveUser($user)` of the repository.
@@ -364,9 +377,7 @@ fn password(
     ];
     let form = profile.form(&PASSWORD, options)?;
     if is_sent(request, &form)? {
-        let service = services.user_service(request, &profile.viewer)?;
-        let saved = service.save(&profile.user);
-        saved.map_err(|error| throwable(error.into_thrown()))?;
+        profile.save()?;
         return profile.saved(&PASSWORD, None);
     }
     profile.show(&PASSWORD, &form)

@@ -1,8 +1,7 @@
 //! `config/packages/security.yaml`: the firewall `secured_area`. The firewall
 //! for clients with an access token is in [`api`].
 //!
-//! Not ported: two-factor authentication, SAML, LDAP and
-//! login links.
+//! Not ported: SAML, LDAP and login links.
 
 mod activity;
 pub mod api;
@@ -13,6 +12,7 @@ pub mod provider;
 mod team;
 pub mod teams;
 pub mod timesheet;
+pub mod two_factor;
 pub mod voter;
 
 use std::sync::{Arc, LazyLock};
@@ -36,11 +36,10 @@ use symfony_property_access::property_accessor::{
 };
 use symfony_rate_limiter::rate_limiter_factory::RateLimiterFactory;
 use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
-use symfony_security_core::authentication::AuthenticationTrustResolver;
 use symfony_security_core::authentication::token::storage::TokenStorageInterface;
 use symfony_security_core::authorization::access_decision_manager::AccessDecisionManager;
 use symfony_security_core::authorization::strategy::{AllAbstain, UnanimousStrategy};
-use symfony_security_core::authorization::voter::{AuthenticatedVoter, RoleVoter};
+use symfony_security_core::authorization::voter::RoleVoter;
 use symfony_security_core::php::allow_classes;
 use symfony_security_core::role::RoleHierarchy;
 use symfony_security_core::signature::SignatureHasher;
@@ -85,6 +84,10 @@ use symfony_security_http::session::SessionAuthenticationStrategy;
 
 use self::permissions::RolePermissionManager;
 use self::provider::{UserChecker, UserProvider};
+use self::two_factor::{
+    TOKEN_CLASS, TrustResolver, TwoFactor, TwoFactorInProgressVoter, authenticated_voter,
+    token_from_session,
+};
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::mapping::USER;
 use crate::error::throwable;
@@ -142,9 +145,8 @@ pub fn access_decision_manager(
         .map(|(role, includes)| ((*role).to_owned(), vec![(*includes).to_owned()]))
         .collect();
     let mut voters = voter::voters(permissions, configuration);
-    voters.push(Box::new(AuthenticatedVoter::new(Box::new(
-        AuthenticationTrustResolver::default(),
-    ))));
+    voters.push(Box::new(TwoFactorInProgressVoter));
+    voters.push(authenticated_voter());
     voters.push(Box::new(RoleVoter::with_hierarchy(
         Box::new(RoleHierarchy::new(hierarchy)),
         "ROLE_",
@@ -328,6 +330,7 @@ fn context_listener(
                 User::from_session(&data).map(|user| Arc::new(user) as Object)
             }),
         );
+        classes.allow_with_try(TOKEN_CLASS, Arc::new(|data| token_from_session(&data)));
         classes.allow_with_try("DateTimeImmutable", Arc::new(|data| stored_date(&data)));
     });
     let response_listener = Arc::clone(&listener);
@@ -415,9 +418,13 @@ pub fn register(
         REMEMBER_ME,
         None,
     ));
+    let access_map = Arc::new(access_map());
+    let two_factor = Arc::new(TwoFactor::new(services, Arc::clone(&access_map) as _));
+    two_factor.register(&**dispatcher)?;
     let manager = AuthenticatorManager::new(
         vec![
             AuthenticatorObject::value(&form_login),
+            AuthenticatorObject::value(&two_factor.authenticator()),
             AuthenticatorObject::value(&remembered),
         ],
         Arc::clone(token_storage) as _,
@@ -431,12 +438,12 @@ pub fn register(
     let access = AccessListener::new(
         Arc::clone(token_storage) as _,
         Arc::clone(&services.access_decision_manager) as _,
-        Arc::new(access_map()),
+        access_map,
         false,
     )?;
     let exception = ExceptionListener::new(
         Arc::clone(token_storage) as _,
-        Arc::new(AuthenticationTrustResolver::default()),
+        Arc::new(TrustResolver::default()),
         Arc::clone(http_utils),
         FIREWALL,
         ExceptionListenerOptions {
@@ -465,6 +472,7 @@ pub fn register(
             authentication: vec![
                 context_listener(services, dispatcher, &provider)?,
                 Arc::new(AuthenticatorManagerListener::new(Arc::new(manager))),
+                two_factor.access_listener(),
                 Arc::new(access),
             ],
             exception: Some(exception),

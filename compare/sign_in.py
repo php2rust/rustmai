@@ -21,8 +21,6 @@ ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "compare" / "out"
 REFERENCE = os.environ.get("REFERENCE_URL", "http://127.0.0.1:8001")
 PORT = os.environ.get("PORT_URL", "http://127.0.0.1:8002")
-USER = os.environ["COMPARE_USER"]
-PASSWORD = os.environ["COMPARE_PASSWORD"]
 
 # Headers of the web server or of a container, not of the application.
 IGNORED_HEADERS = {
@@ -132,7 +130,7 @@ class Comparison:
     def check(self, name, clients, answers):
         self.count += 1
         expected, actual = (
-            view(client, answer) for client, answer in zip(clients, answers)
+            self.view(client, answer) for client, answer in zip(clients, answers)
         )
         if expected == actual:
             return
@@ -143,6 +141,9 @@ class Comparison:
         file = re.sub(r"[^A-Za-z0-9_.-]+", "_", name) + ".diff"
         (OUTPUT / file).write_text("\n".join(lines) + "\n")
 
+    def view(self, client, answer):
+        return view(client, answer)
+
     def both(self, name, clients, method, path, forms=(None, None), headers=None):
         answers = [
             client.request(method, path, form, headers)
@@ -150,6 +151,15 @@ class Comparison:
         ]
         self.check(name, clients, answers)
         return answers
+
+    def report(self):
+        """Prints the result and gives the exit status."""
+        passed = self.count - len(self.failed)
+        print(f"{passed} of {self.count} answers are the same.")
+        for name in self.failed:
+            reason = VERSION_DIFFERENCES.get(name)
+            print(f"  different: {name}" + (f" (expected: {reason})" if reason else ""))
+        return 1 if set(self.failed) - set(VERSION_DIFFERENCES) else 0
 
 
 def new_clients():
@@ -168,6 +178,7 @@ def forms(clients, pages, user, password):
 
 
 def main():
+    user, password = os.environ["COMPARE_USER"], os.environ["COMPARE_PASSWORD"]
     comparison = Comparison()
     locales = json.loads((ROOT / "config" / "locales.json").read_text())
     translated = sorted(
@@ -201,10 +212,10 @@ def main():
     clients = new_clients()
     comparison.both("before the login", clients, "GET", "/en/dashboard")
     pages = comparison.both("login page", clients, "GET", "/en/login")
-    wrong = forms(clients, pages, USER, "not-the-password")
+    wrong = forms(clients, pages, user, "not-the-password")
     comparison.both("wrong password", clients, "POST", "/en/login_check", wrong)
     pages = comparison.both("page after wrong password", clients, "GET", "/en/login")
-    right = forms(clients, pages, USER, PASSWORD)
+    right = forms(clients, pages, user, password)
     comparison.both("right password", clients, "POST", "/en/login_check", right)
     for path in ["/", "/en/login", "/de/login", "/en/homepage", "/en/dashboard", "/en"]:
         comparison.both(f"signed in {path}", clients, "GET", path)
@@ -216,12 +227,7 @@ def main():
     comparison.both("logout", clients, "GET", "/en/logout")
     comparison.both("after the logout", clients, "GET", "/en/homepage")
 
-    passed = comparison.count - len(comparison.failed)
-    print(f"{passed} of {comparison.count} answers are the same.")
-    for name in comparison.failed:
-        reason = VERSION_DIFFERENCES.get(name)
-        print(f"  different: {name}" + (f" (expected: {reason})" if reason else ""))
-    return 1 if set(comparison.failed) - set(VERSION_DIFFERENCES) else 0
+    return comparison.report()
 
 
 if __name__ == "__main__":

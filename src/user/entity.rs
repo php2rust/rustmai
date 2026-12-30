@@ -227,6 +227,7 @@ pub fn register() {
         ("getPassword", "password"),
         ("getPlainPassword", "plainPassword"),
         ("getSignatureDate", "signatureDate"),
+        ("isTotpAuthenticationEnabled", "totpEnabled"),
     ] {
         getter(USER, name, property);
     }

@@ -23,6 +23,7 @@ pub mod tag;
 pub mod team;
 pub mod timesheet;
 pub mod toolbar;
+pub mod two_factor;
 pub mod user;
 pub mod user_access;
 pub mod user_edit;
@@ -135,6 +136,7 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(team::types())
         .add_type(Arc::new(tag::TagEditForm))
         .add_type(Arc::new(role::RoleType))
+        .add_type(Arc::new(two_factor::UserTwoFactorType))
         .add_type(Arc::new(access_token::AccessTokenForm(Arc::clone(context))))
         .add_type(Arc::new(toolbar::calendar::CalendarToolbarForm::new(
             context,
