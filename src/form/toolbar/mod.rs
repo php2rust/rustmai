@@ -8,6 +8,7 @@
 //! breaks a rule.
 
 pub mod activity;
+pub mod calendar;
 pub mod customer;
 pub mod project;
 pub mod tag;

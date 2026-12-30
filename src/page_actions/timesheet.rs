@@ -45,11 +45,7 @@ pub(super) fn entity(context: &Context<'_>, record: &Object) -> Result<Actions, 
     let id = id(record)?;
     let path = |route: &str| context.path(route, php_array!["id" => id]);
     let is_running = read(record, "end")?.is_null();
-    let modal = if context.is_index() {
-        "modal-ajax-form"
-    } else {
-        ""
-    };
+    let modal = context.form_class("edit");
 
     let mut actions = Actions::default();
     if is_running && is_granted("stop")? {
@@ -109,7 +105,8 @@ pub(super) fn entity(context: &Context<'_>, record: &Object) -> Result<Actions, 
     if !actions.items.is_empty() {
         actions.add_divider();
     }
-    if context.is_index() && is_granted("delete")? {
+    let has_reload = context.is_index() || context.view == "calendar";
+    if has_reload && is_granted("delete")? {
         let attributes = api_attributes([
             ("data-event", "kimai.timesheetDelete".into()),
             ("data-method", "DELETE".into()),

@@ -66,6 +66,7 @@ $queries += [
     'not_billable' => [$none, $own(fn ($q) => $q->setBillable(false))],
     'dates' => [$none, $own(function ($q) { $q->setBegin(new DateTime('2026-03-01 12:00', new DateTimeZone('Asia/Tokyo'))); $q->setEnd(new DateTime('2026-03-31 12:00', new DateTimeZone('Asia/Tokyo'))); })],
     'selected' => [$none, $own(function ($q) { $q->addActivity(entity(Activity::class, 3)); $q->addProject(entity(Project::class, 4)); $q->addProject(entity(Project::class, 5)); $q->addCustomer(entity(Customer::class, 6)); $q->addTag(entity(Tag::class, 7)); })],
+    'modified_after' => [$none, $own(fn ($q) => $q->setModifiedAfter(new DateTimeImmutable('2026-03-01 12:00', new DateTimeZone('UTC'))))],
     'teams_all_no_team' => [$all, $own()],
     'teams_project_no_team' => [$only(Project::class), $own()],
     'teams_customer_no_team' => [$only(Customer::class), $own()],
@@ -80,6 +81,8 @@ $leadQuery = new TimesheetQuery(); $leadQuery->setCurrentUser($other);
 $queries['everyone_teamlead'] = [$all, $leadQuery];
 $plainQuery = new TimesheetQuery(); $plainQuery->setCurrentUser($member);
 $queries['everyone_member'] = [$all, $plainQuery];
+$usersQuery = new TimesheetQuery(); $usersQuery->setCurrentUser($other); $usersQuery->addUser($user(4)); $usersQuery->addUser($user(5));
+$queries['two_users_teamlead'] = [$all, $usersQuery];
 $boss = $user(1); $boss->addRole('ROLE_SUPER_ADMIN');
 $bossQuery = new TimesheetQuery(); $bossQuery->setCurrentUser($boss);
 $queries['everyone_super_admin'] = [$all, $bossQuery];

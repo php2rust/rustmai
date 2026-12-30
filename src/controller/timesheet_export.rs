@@ -70,7 +70,7 @@ pub(super) fn export(
     if form.is_submitted() {
         toolbar::apply(&form, &mut query).map_err(throwable)?;
     }
-    query.user = Some(user.id());
+    query.users = vec![user.id()];
 
     let records = timesheet::find_all(&services.database, &query).map_err(throwable)?;
     match exporter.kind {

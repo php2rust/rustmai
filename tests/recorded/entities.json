@@ -418,6 +418,12 @@
                 ]
             }
         },
+        "modified_after": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) AND t.modifiedAt >= :modified_at ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "modified_at": "2026-03-01T12:00:00+00:00"
+            }
+        },
         "teams_all_no_team": {
             "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.project p LEFT JOIN p.customer c LEFT JOIN t.activity a WHERE t.user IN(2) AND SIZE(c.teams) = 0 AND SIZE(p.teams) = 0 AND SIZE(a.teams) = 0 ORDER BY t.begin DESC, t.id DESC",
             "parameters": {}
@@ -488,6 +494,14 @@
                 "teams": [
                     10,
                     11
+                ]
+            }
+        },
+        "two_users_teamlead": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.project p LEFT JOIN p.customer c LEFT JOIN t.activity a WHERE t.user IN(4, 5) AND (SIZE(p.teams) = 0 OR :teams MEMBER OF p.teams) AND (SIZE(c.teams) = 0 OR :teams MEMBER OF c.teams) AND (SIZE(a.teams) = 0 OR :teams MEMBER OF a.teams) ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "teams": [
+                    10
                 ]
             }
         },

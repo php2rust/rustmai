@@ -1,0 +1,125 @@
+[
+ {
+  "name": "worker timesheet/1/index/en",
+  "method": "GET",
+  "path": "/api/actions/timesheet/1/index/en"
+ },
+ {
+  "name": "worker timesheet/1/calendar/en",
+  "method": "GET",
+  "path": "/api/actions/timesheet/1/calendar/en"
+ },
+ {
+  "name": "worker timesheet/1/custom/de",
+  "method": "GET",
+  "path": "/api/actions/timesheet/1/custom/de"
+ },
+ {
+  "name": "worker timesheet/2/calendar/en",
+  "method": "GET",
+  "path": "/api/actions/timesheet/2/calendar/en"
+ },
+ {
+  "name": "worker timesheet/190/calendar/ja",
+  "method": "GET",
+  "path": "/api/actions/timesheet/190/calendar/ja"
+ },
+ {
+  "name": "worker timesheet/190/edit/xx",
+  "method": "GET",
+  "path": "/api/actions/timesheet/190/edit/xx"
+ },
+ {
+  "name": "worker timesheet/5/index/en",
+  "method": "GET",
+  "path": "/api/actions/timesheet/5/index/en"
+ },
+ {
+  "name": "worker timesheet/999/index/en",
+  "method": "GET",
+  "path": "/api/actions/timesheet/999/index/en"
+ },
+ {
+  "name": "worker activity/1/index/en",
+  "method": "GET",
+  "path": "/api/actions/activity/1/index/en"
+ },
+ {
+  "name": "lead timesheet/1/calendar/en",
+  "method": "GET",
+  "path": "/api/actions/timesheet/1/calendar/en",
+  "user": "lead"
+ },
+ {
+  "name": "lead customer/1/index/en",
+  "method": "GET",
+  "path": "/api/actions/customer/1/index/en",
+  "user": "lead"
+ },
+ {
+  "name": "lead project/1/index/de",
+  "method": "GET",
+  "path": "/api/actions/project/1/index/de",
+  "user": "lead"
+ },
+ {
+  "name": "lead activity/1/index/fr",
+  "method": "GET",
+  "path": "/api/actions/activity/1/index/fr",
+  "user": "lead"
+ },
+ {
+  "name": "boss timesheet/1/calendar/en",
+  "method": "GET",
+  "path": "/api/actions/timesheet/1/calendar/en",
+  "user": "boss"
+ },
+ {
+  "name": "boss customer/1/index/en",
+  "method": "GET",
+  "path": "/api/actions/customer/1/index/en",
+  "user": "boss"
+ },
+ {
+  "name": "boss customer/1/customer_details/ar",
+  "method": "GET",
+  "path": "/api/actions/customer/1/customer_details/ar",
+  "user": "boss"
+ },
+ {
+  "name": "boss customer/2/custom/en",
+  "method": "GET",
+  "path": "/api/actions/customer/2/custom/en",
+  "user": "boss"
+ },
+ {
+  "name": "boss project/1/index/en",
+  "method": "GET",
+  "path": "/api/actions/project/1/index/en",
+  "user": "boss"
+ },
+ {
+  "name": "boss project/1/project_details/de",
+  "method": "GET",
+  "path": "/api/actions/project/1/project_details/de",
+  "user": "boss"
+ },
+ {
+  "name": "boss activity/1/index/en",
+  "method": "GET",
+  "path": "/api/actions/activity/1/index/en",
+  "user": "boss"
+ },
+ {
+  "name": "boss activity/2/activity_details/en",
+  "method": "GET",
+  "path": "/api/actions/activity/2/activity_details/en",
+  "user": "boss"
+ },
+ {
+  "name": "boss activity/99/index/en",
+  "method": "GET",
+  "path": "/api/actions/activity/99/index/en",
+  "user": "boss"
+ }
+]

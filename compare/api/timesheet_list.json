@@ -1,0 +1,499 @@
+[
+ {
+  "name": "worker /api/timesheets",
+  "method": "GET",
+  "path": "/api/timesheets"
+ },
+ {
+  "name": "worker /api/timesheets?size=3",
+  "method": "GET",
+  "path": "/api/timesheets?size=3"
+ },
+ {
+  "name": "worker /api/timesheets?size=3&page=2",
+  "method": "GET",
+  "path": "/api/timesheets?size=3&page=2"
+ },
+ {
+  "name": "worker /api/timesheets?size=0",
+  "method": "GET",
+  "path": "/api/timesheets?size=0"
+ },
+ {
+  "name": "worker /api/timesheets?size=600&page=1",
+  "method": "GET",
+  "path": "/api/timesheets?size=600&page=1"
+ },
+ {
+  "name": "worker /api/timesheets?size=3&page=99",
+  "method": "GET",
+  "path": "/api/timesheets?size=3&page=99"
+ },
+ {
+  "name": "worker /api/timesheets?page=0&size=2",
+  "method": "GET",
+  "path": "/api/timesheets?page=0&size=2"
+ },
+ {
+  "name": "worker /api/timesheets?page=x",
+  "method": "GET",
+  "path": "/api/timesheets?page=x"
+ },
+ {
+  "name": "worker /api/timesheets?size=-1",
+  "method": "GET",
+  "path": "/api/timesheets?size=-1"
+ },
+ {
+  "name": "worker /api/timesheets?size=",
+  "method": "GET",
+  "path": "/api/timesheets?size="
+ },
+ {
+  "name": "worker /api/timesheets?size[]=1",
+  "method": "GET",
+  "path": "/api/timesheets?size[]=1"
+ },
+ {
+  "name": "worker /api/timesheets?size=5&orderBy=id&order=ASC",
+  "method": "GET",
+  "path": "/api/timesheets?size=5&orderBy=id&order=ASC"
+ },
+ {
+  "name": "worker /api/timesheets?size=5&orderBy=rate",
+  "method": "GET",
+  "path": "/api/timesheets?size=5&orderBy=rate"
+ },
+ {
+  "name": "worker /api/timesheets?size=5&orderBy=begin&order=DESC",
+  "method": "GET",
+  "path": "/api/timesheets?size=5&orderBy=begin&order=DESC"
+ },
+ {
+  "name": "worker /api/timesheets?size=5&orderBy=end&order=ASC",
+  "method": "GET",
+  "path": "/api/timesheets?size=5&orderBy=end&order=ASC"
+ },
+ {
+  "name": "worker /api/timesheets?orderBy=project",
+  "method": "GET",
+  "path": "/api/timesheets?orderBy=project"
+ },
+ {
+  "name": "worker /api/timesheets?order=asc",
+  "method": "GET",
+  "path": "/api/timesheets?order=asc"
+ },
+ {
+  "name": "worker /api/timesheets?orderBy=&order=&size=2",
+  "method": "GET",
+  "path": "/api/timesheets?orderBy=&order=&size=2"
+ },
+ {
+  "name": "worker /api/timesheets?size=3&full=1",
+  "method": "GET",
+  "path": "/api/timesheets?size=3&full=1"
+ },
+ {
+  "name": "worker /api/timesheets?size=3&full=true",
+  "method": "GET",
+  "path": "/api/timesheets?size=3&full=true"
+ },
+ {
+  "name": "worker /api/timesheets?size=3&full=0",
+  "method": "GET",
+  "path": "/api/timesheets?size=3&full=0"
+ },
+ {
+  "name": "worker /api/timesheets?size=3&full=false",
+  "method": "GET",
+  "path": "/api/timesheets?size=3&full=false"
+ },
+ {
+  "name": "worker /api/timesheets?full=yes",
+  "method": "GET",
+  "path": "/api/timesheets?full=yes"
+ },
+ {
+  "name": "worker /api/timesheets?begin=2026-04-01T00:00:00&end=2026-04-10T23:59:59",
+  "method": "GET",
+  "path": "/api/timesheets?begin=2026-04-01T00:00:00&end=2026-04-10T23:59:59"
+ },
+ {
+  "name": "worker /api/timesheets?begin=2026-04-01",
+  "method": "GET",
+  "path": "/api/timesheets?begin=2026-04-01"
+ },
+ {
+  "name": "worker /api/timesheets?begin=2026-02-31T00:00:00",
+  "method": "GET",
+  "path": "/api/timesheets?begin=2026-02-31T00:00:00"
+ },
+ {
+  "name": "worker /api/timesheets?begin=&end=",
+  "method": "GET",
+  "path": "/api/timesheets?begin=&end="
+ },
+ {
+  "name": "worker /api/timesheets?end=2026-03-25T00:00:00",
+  "method": "GET",
+  "path": "/api/timesheets?end=2026-03-25T00:00:00"
+ },
+ {
+  "name": "worker /api/timesheets?active=1",
+  "method": "GET",
+  "path": "/api/timesheets?active=1"
+ },
+ {
+  "name": "worker /api/timesheets?active=0&size=2",
+  "method": "GET",
+  "path": "/api/timesheets?active=0&size=2"
+ },
+ {
+  "name": "worker /api/timesheets?active=2",
+  "method": "GET",
+  "path": "/api/timesheets?active=2"
+ },
+ {
+  "name": "worker /api/timesheets?exported=1&size=4",
+  "method": "GET",
+  "path": "/api/timesheets?exported=1&size=4"
+ },
+ {
+  "name": "worker /api/timesheets?exported=0&size=4",
+  "method": "GET",
+  "path": "/api/timesheets?exported=0&size=4"
+ },
+ {
+  "name": "worker /api/timesheets?billable=1&size=4",
+  "method": "GET",
+  "path": "/api/timesheets?billable=1&size=4"
+ },
+ {
+  "name": "worker /api/timesheets?billable=0&size=4",
+  "method": "GET",
+  "path": "/api/timesheets?billable=0&size=4"
+ },
+ {
+  "name": "worker /api/timesheets?term=long&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?term=long&size=3"
+ },
+ {
+  "name": "worker /api/timesheets?term=nothing-has-this",
+  "method": "GET",
+  "path": "/api/timesheets?term=nothing-has-this"
+ },
+ {
+  "name": "worker /api/timesheets?term[]=long&size=2",
+  "method": "GET",
+  "path": "/api/timesheets?term[]=long&size=2"
+ },
+ {
+  "name": "worker /api/timesheets?term=",
+  "method": "GET",
+  "path": "/api/timesheets?term="
+ },
+ {
+  "name": "worker /api/timesheets?customer=1&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?customer=1&size=3"
+ },
+ {
+  "name": "worker /api/timesheets?customers[]=1&customers[]=2&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?customers[]=1&customers[]=2&size=3"
+ },
+ {
+  "name": "worker /api/timesheets?customers=1",
+  "method": "GET",
+  "path": "/api/timesheets?customers=1"
+ },
+ {
+  "name": "worker /api/timesheets?customers[]=x",
+  "method": "GET",
+  "path": "/api/timesheets?customers[]=x"
+ },
+ {
+  "name": "worker /api/timesheets?customers[][]=1",
+  "method": "GET",
+  "path": "/api/timesheets?customers[][]=1"
+ },
+ {
+  "name": "worker /api/timesheets?customer=2",
+  "method": "GET",
+  "path": "/api/timesheets?customer=2"
+ },
+ {
+  "name": "worker /api/timesheets?project=1&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?project=1&size=3"
+ },
+ {
+  "name": "worker /api/timesheets?project=2&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?project=2&size=3"
+ },
+ {
+  "name": "worker /api/timesheets?project=99&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?project=99&size=3"
+ },
+ {
+  "name": "worker /api/timesheets?project=0&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?project=0&size=3"
+ },
+ {
+  "name": "worker /api/timesheets?activity=1&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?activity=1&size=3"
+ },
+ {
+  "name": "worker /api/timesheets?activities[]=1&activities[]=2&activity=3&size=4",
+  "method": "GET",
+  "path": "/api/timesheets?activities[]=1&activities[]=2&activity=3&size=4"
+ },
+ {
+  "name": "worker /api/timesheets?tags[]=urgent&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?tags[]=urgent&size=3"
+ },
+ {
+  "name": "worker /api/timesheets?tags[]=remote",
+  "method": "GET",
+  "path": "/api/timesheets?tags[]=remote"
+ },
+ {
+  "name": "worker /api/timesheets?tags[]=urgent&tags[]=unknown&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?tags[]=urgent&tags[]=unknown&size=3"
+ },
+ {
+  "name": "worker /api/timesheets?tags[]=nope",
+  "method": "GET",
+  "path": "/api/timesheets?tags[]=nope"
+ },
+ {
+  "name": "worker /api/timesheets?tags=urgent",
+  "method": "GET",
+  "path": "/api/timesheets?tags=urgent"
+ },
+ {
+  "name": "worker /api/timesheets?modified_after=2026-05-01T10:00:00&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?modified_after=2026-05-01T10:00:00&size=3"
+ },
+ {
+  "name": "worker /api/timesheets?modified_after=2026-05-02T00:00:00",
+  "method": "GET",
+  "path": "/api/timesheets?modified_after=2026-05-02T00:00:00"
+ },
+ {
+  "name": "worker /api/timesheets?modified_after=",
+  "method": "GET",
+  "path": "/api/timesheets?modified_after="
+ },
+ {
+  "name": "worker /api/timesheets?modified_after=x",
+  "method": "GET",
+  "path": "/api/timesheets?modified_after=x"
+ },
+ {
+  "name": "worker /api/timesheets?user=3&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?user=3&size=3"
+ },
+ {
+  "name": "worker /api/timesheets?user=all&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?user=all&size=3"
+ },
+ {
+  "name": "worker /api/timesheets?user=x",
+  "method": "GET",
+  "path": "/api/timesheets?user=x"
+ },
+ {
+  "name": "worker /api/timesheets?unknown=1&size=2",
+  "method": "GET",
+  "path": "/api/timesheets?unknown=1&size=2"
+ },
+ {
+  "name": "lead /api/timesheets?size=3",
+  "method": "GET",
+  "path": "/api/timesheets?size=3",
+  "user": "lead"
+ },
+ {
+  "name": "lead /api/timesheets?user=2&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?user=2&size=3",
+  "user": "lead"
+ },
+ {
+  "name": "lead /api/timesheets?user=all&size=5",
+  "method": "GET",
+  "path": "/api/timesheets?user=all&size=5",
+  "user": "lead"
+ },
+ {
+  "name": "lead /api/timesheets?user=4",
+  "method": "GET",
+  "path": "/api/timesheets?user=4",
+  "user": "lead"
+ },
+ {
+  "name": "lead /api/timesheets?users[]=2&users[]=3&size=5&orderBy=id",
+  "method": "GET",
+  "path": "/api/timesheets?users[]=2&users[]=3&size=5&orderBy=id",
+  "user": "lead"
+ },
+ {
+  "name": "lead /api/timesheets?users[]=2&user=3&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?users[]=2&user=3&size=3",
+  "user": "lead"
+ },
+ {
+  "name": "lead /api/timesheets?users[]=4&user=all&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?users[]=4&user=all&size=3",
+  "user": "lead"
+ },
+ {
+  "name": "lead /api/timesheets?user=99&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?user=99&size=3",
+  "user": "lead"
+ },
+ {
+  "name": "lead /api/timesheets?users[]=&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?users[]=&size=3",
+  "user": "lead"
+ },
+ {
+  "name": "lead /api/timesheets?user=&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?user=&size=3",
+  "user": "lead"
+ },
+ {
+  "name": "lead /api/timesheets?user=0&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?user=0&size=3",
+  "user": "lead"
+ },
+ {
+  "name": "lead /api/timesheets?project=2",
+  "method": "GET",
+  "path": "/api/timesheets?project=2",
+  "user": "lead"
+ },
+ {
+  "name": "lead /api/timesheets?customer=1&user=2&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?customer=1&user=2&size=3",
+  "user": "lead"
+ },
+ {
+  "name": "lead /api/timesheets?activity=3&user=2&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?activity=3&user=2&size=3",
+  "user": "lead"
+ },
+ {
+  "name": "lead /api/timesheets?user=2&size=3&full=1",
+  "method": "GET",
+  "path": "/api/timesheets?user=2&size=3&full=1",
+  "user": "lead"
+ },
+ {
+  "name": "boss /api/timesheets?user=all&size=5",
+  "method": "GET",
+  "path": "/api/timesheets?user=all&size=5",
+  "user": "boss"
+ },
+ {
+  "name": "boss /api/timesheets?user=all&size=2&full=1",
+  "method": "GET",
+  "path": "/api/timesheets?user=all&size=2&full=1",
+  "user": "boss"
+ },
+ {
+  "name": "boss /api/timesheets?users[]=2&users[]=3&size=5&orderBy=id",
+  "method": "GET",
+  "path": "/api/timesheets?users[]=2&users[]=3&size=5&orderBy=id",
+  "user": "boss"
+ },
+ {
+  "name": "boss /api/timesheets?user=2&size=2&page=3",
+  "method": "GET",
+  "path": "/api/timesheets?user=2&size=2&page=3",
+  "user": "boss"
+ },
+ {
+  "name": "boss /api/timesheets?project=2&user=all&size=3",
+  "method": "GET",
+  "path": "/api/timesheets?project=2&user=all&size=3",
+  "user": "boss"
+ },
+ {
+  "name": "worker /api/timesheets/recent",
+  "method": "GET",
+  "path": "/api/timesheets/recent"
+ },
+ {
+  "name": "worker /api/timesheets/recent?size=2",
+  "method": "GET",
+  "path": "/api/timesheets/recent?size=2"
+ },
+ {
+  "name": "worker /api/timesheets/recent?size=0",
+  "method": "GET",
+  "path": "/api/timesheets/recent?size=0"
+ },
+ {
+  "name": "worker /api/timesheets/recent?size=1000",
+  "method": "GET",
+  "path": "/api/timesheets/recent?size=1000"
+ },
+ {
+  "name": "worker /api/timesheets/recent?size=x",
+  "method": "GET",
+  "path": "/api/timesheets/recent?size=x"
+ },
+ {
+  "name": "worker /api/timesheets/recent?begin=2026-04-20T00:00:00",
+  "method": "GET",
+  "path": "/api/timesheets/recent?begin=2026-04-20T00:00:00"
+ },
+ {
+  "name": "worker /api/timesheets/recent?begin=2026-04-20",
+  "method": "GET",
+  "path": "/api/timesheets/recent?begin=2026-04-20"
+ },
+ {
+  "name": "worker /api/timesheets/recent?begin=",
+  "method": "GET",
+  "path": "/api/timesheets/recent?begin="
+ },
+ {
+  "name": "worker /api/timesheets/recent?size=",
+  "method": "GET",
+  "path": "/api/timesheets/recent?size="
+ },
+ {
+  "name": "lead /api/timesheets/recent",
+  "method": "GET",
+  "path": "/api/timesheets/recent",
+  "user": "lead"
+ },
+ {
+  "name": "boss /api/timesheets/recent",
+  "method": "GET",
+  "path": "/api/timesheets/recent",
+  "user": "boss"
+ }
+]

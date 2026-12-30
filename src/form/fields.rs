@@ -14,7 +14,8 @@ use symfony_doctrine_bridge::form::data_transformer::CollectionToArrayTransforme
 use symfony_form::callback_transformer::CallbackTransformer;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::{
-    checkbox_type, choice_type, collection_type, date_type, money_type, text_type, textarea_type,
+    checkbox_type, choice_type, collection_type, date_time_type, date_type, money_type, text_type,
+    textarea_type,
 };
 use symfony_form::form_builder_interface::FormBuilderInterface;
 use symfony_form::form_event::listener;
@@ -41,6 +42,8 @@ use crate::{format, locales};
 pub const DURATION_TYPE: &str = "App\\Form\\Type\\DurationType";
 /// `DatePickerType::class`.
 pub const DATE_PICKER_TYPE: &str = "App\\Form\\Type\\DatePickerType";
+/// `DayPickerType::class`.
+pub const DAY_PICKER_TYPE: &str = "App\\Form\\Type\\DayPickerType";
 /// `TimePickerType::class`.
 pub const TIME_PICKER_TYPE: &str = "App\\Form\\Type\\TimePickerType";
 /// `TimesheetBillableType::class`.
@@ -55,6 +58,10 @@ pub const FIXED_RATE_TYPE: &str = "App\\Form\\Type\\FixedRateType";
 pub const HOURLY_RATE_TYPE: &str = "App\\Form\\Type\\HourlyRateType";
 /// `TagsInputType::class`.
 pub const TAGS_INPUT_TYPE: &str = "App\\Form\\Type\\TagsInputType";
+/// `BillableType::class`.
+pub const BILLABLE_TYPE: &str = "App\\Form\\Type\\BillableType";
+/// `DateTimeApiType::class`.
+pub const DATE_TIME_API_TYPE: &str = "App\\Form\\Type\\DateTimeApiType";
 /// `MetaFieldsCollectionType::class`.
 pub const META_FIELDS_TYPE: &str = "App\\Form\\Type\\MetaFieldsCollectionType";
 
@@ -97,6 +104,17 @@ pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
             class: META_FIELDS_TYPE,
             parent: collection_type::CLASS,
             defaults: || php_array!["label" => false],
+        }),
+        Arc::new(DayPickerType(Arc::clone(context))),
+        Arc::new(SimpleType {
+            class: BILLABLE_TYPE,
+            parent: YES_NO_TYPE,
+            defaults: || php_array!["label" => "billable", "help" => "help.billable"],
+        }),
+        Arc::new(SimpleType {
+            class: DATE_TIME_API_TYPE,
+            parent: date_time_type::CLASS,
+            defaults: || php_array!["widget" => "single_text", "html5" => true, "with_seconds" => false],
         }),
         Arc::new(TagsInputType(Arc::clone(context))),
     ]
@@ -348,6 +366,43 @@ impl FormTypeInterface for DatePickerType {
             move |value| Ok(with_time(value, &time)?),
         );
         builder.add_model_transformer(Arc::new(transformer), false)
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `DayPickerType`: a day in the format of HTML 5, for a browser or a script.
+struct DayPickerType(Arc<FormContext>);
+
+impl FormTypeInterface for DayPickerType {
+    fn class(&self) -> &'static str {
+        DAY_PICKER_TYPE
+    }
+
+    fn get_parent(&self) -> Option<String> {
+        Some(date_type::CLASS.to_owned())
+    }
+
+    fn get_block_prefix(&self) -> String {
+        "day".to_owned()
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        let timezone = self.0.timezone.as_str();
+        set_defaults(
+            resolver,
+            [
+                ("label", "date".into()),
+                ("widget", "single_text".into()),
+                ("html5", true.into()),
+                ("format", date_type::HTML5_FORMAT.into()),
+                ("model_timezone", timezone.into()),
+                ("view_timezone", timezone.into()),
+                ("datepicker", false.into()),
+            ],
+        )
     }
 
     fn as_any(&self) -> &dyn Any {

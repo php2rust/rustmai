@@ -19,7 +19,7 @@ const ALL_ENTITIES: [TeamEntity; 3] = [
 /// The records of the user.
 fn own(viewer: Viewer) -> TimesheetQuery {
     TimesheetQuery {
-        user: Some(viewer.id),
+        users: vec![viewer.id],
         ..TimesheetQuery::new(Some(viewer))
     }
 }
@@ -274,10 +274,37 @@ fn tag_choices() {
 #[rstest]
 fn own_records_have_no_team_limit() {
     let query = TimesheetQuery {
-        user: Some(2),
+        users: vec![2],
         ..TimesheetQuery::new(None)
     };
     assert_query("default", &query, &ALL_ENTITIES);
+}
+
+#[rstest]
+fn changed_records(viewer: Viewer) {
+    let zone = DateTimeZone::new("UTC").unwrap();
+    let time = DateTimeImmutable::new("2026-03-01 12:00", Some(&zone)).unwrap();
+    let query = TimesheetQuery {
+        modified_after: Some(time),
+        ..own(viewer)
+    };
+    assert_query("modified_after", &query, &[]);
+}
+
+/// With users in the query, the teams of the user do not add more users.
+#[rstest]
+fn selected_users(mut viewer: Viewer) {
+    viewer.id = 3;
+    viewer.teams = vec![Team {
+        id: 10,
+        is_led: true,
+        members: vec![3, 2],
+    }];
+    let query = TimesheetQuery {
+        users: vec![4, 5],
+        ..TimesheetQuery::new(Some(viewer))
+    };
+    assert_query("two_users_teamlead", &query, &ALL_ENTITIES);
 }
 
 fn default_base() -> BaseQuery {

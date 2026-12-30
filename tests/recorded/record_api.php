@@ -27,4 +27,13 @@ foreach ($cases as $name => [$uri, $headers]) {
     $request->headers->add($headers);
     $out['firewall'][$name] = ['uri' => $uri, 'headers' => (object) $headers, 'matches' => $matcher->matches($request)];
 }
+$date = new Symfony\Component\Validator\Constraints\DateTime(format: 'Y-m-d\TH:i:s');
+$rules = ['any' => null, 'digits' => '\d+', 'digits or all' => '\d+|all', 'one of' => 'ASC|DESC', 'date' => [$date]];
+$texts = ['', '0', '12', '-1', '1.5', ' 1', "12\n", "12\n\n", '٣', 'all', 'All', 'all1', 'ASC', 'asc', "ASC\n", 'ASC|DESC', '2026-03-01T08:00:00', '2026-02-31T08:00:00', '2026-03-01', '2026-03-01T08:00', '2026-3-1T8:0:0', '2026-03-01T24:00:00', "2026-03-01T08:00:00\n"];
+$validator = Symfony\Component\Validator\Validation::createValidator();
+foreach ($rules as $rule => $requirements) {
+    $constraints = (new FOS\RestBundle\Controller\Annotations\QueryParam(name: 'a', requirements: $requirements, strict: true, nullable: true))->getConstraints();
+    $isValid = fn ($text) => count($validator->validate($text, $constraints)) === 0;
+    $out['rules'][$rule] = ['texts' => $texts, 'accepted' => array_values(array_filter($texts, $isValid))];
+}
 echo json_encode($out, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR), "\n";

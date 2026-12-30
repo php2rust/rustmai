@@ -102,6 +102,10 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(user::types(context))
         .add_types(team::types())
         .add_type(Arc::new(tag::TagEditForm))
+        .add_type(Arc::new(toolbar::calendar::CalendarToolbarForm::new(
+            context,
+        )))
+        .add_type(Arc::new(toolbar::calendar::CalendarViewType))
         .add_type(Arc::new(toolbar::tag::TagToolbarForm))
         .add_type(Arc::new(toolbar::team::TeamToolbarForm))
         .add_types(multi_update::types(context))

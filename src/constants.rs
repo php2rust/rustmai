@@ -24,6 +24,9 @@ pub const COOKIE_PROFILE: &str = "K2P";
 /// `BookmarkController::DATATABLE_TOKEN`: the token to store the columns.
 pub const DATATABLE_TOKEN: &str = "datatable_update";
 
+/// `BaseApiController::MAX_PAGE_SIZE`: the most entities in one answer.
+pub const MAX_PAGE_SIZE: i64 = 500;
+
 /// The constants that the templates read, by their PHP names.
 pub const TEMPLATE_CONSTANTS: [(&str, &str); 19] = [
     ("App\\Constants::SOFTWARE", SOFTWARE),

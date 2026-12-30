@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::json::decode_assoc;
 use php2rs_compatibility_tools::value::url::rawurldecode;
-use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_event_dispatcher::EventDispatcherInterface;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::{ContentValue, Request};
@@ -63,7 +63,7 @@ fn as_form(data: &PhpArray) -> PhpArray {
     let values = data.iter().map(|(name, value)| {
         let value = match value {
             Value::Array(items) => Value::Array(as_form(items)),
-            Value::Bool(false) | Value::Null => Value::Null,
+            Value::Bool(false) => Value::Null,
             value => Value::String(value.to_php_string().unwrap_or_default()),
         };
         (name.clone(), value)
@@ -71,45 +71,113 @@ fn as_form(data: &PhpArray) -> PhpArray {
     values.collect()
 }
 
+/// `CamelKeysNormalizer`: `fixed_rate` is the same name as `fixedRate`.
+fn with_camel_keys(data: &PhpArray) -> Result<PhpArray, Throwable> {
+    let mut normalized = PhpArray::new();
+    for (name, value) in data.iter() {
+        let text = String::from_utf8_lossy(&name.bytes()).into_owned();
+        let camel = camel_key(&text);
+        let is_new = camel != text;
+        let key = if is_new {
+            Key::from(camel.as_str())
+        } else {
+            name.clone()
+        };
+        if is_new && normalized.contains_key(&key) {
+            let error = format!(
+                "The key \"{text}\" is invalid as it will override the existing key \"{camel}\""
+            );
+            return Err(HttpException::bad_request(HttpArgs::message(error)).throwable());
+        }
+        let value = match value {
+            Value::Array(items) => Value::Array(with_camel_keys(items)?),
+            value => value.clone(),
+        };
+        normalized.insert(key, value);
+    }
+    Ok(normalized)
+}
+
+/// The name without the underscores before letters and digits.
+fn camel_key(name: &str) -> String {
+    let mut camel = String::with_capacity(name.len());
+    let mut characters = name.chars().peekable();
+    while let Some(character) = characters.next() {
+        match characters.next_if(char::is_ascii_alphanumeric) {
+            Some(next) if character == '_' => camel.push(next.to_ascii_uppercase()),
+            Some(next) => {
+                camel.push(character);
+                camel.push(next);
+            }
+            None => camel.push(character),
+        }
+    }
+    camel
+}
+
 fn header(request: &Request, name: &str) -> Option<String> {
     let value = request.headers().get(name, None)?;
     Some(value.to_string_lossy().into_owned())
 }
 
-/// The format of the body; `None` when the body is not for this listener.
-fn body_format(request: &mut Request) -> Result<Option<PhpString>, Throwable> {
+/// The format of the body.
+enum BodyFormat {
+    /// The body is not for this listener.
+    Unknown,
+    /// PHP read the fields of the form.
+    Form,
+    Json,
+}
+
+fn body_format(request: &mut Request) -> Result<BodyFormat, Throwable> {
     let method = request.get_method().map_err(throwable)?;
     let has_body = [&b"POST"[..], b"PUT", b"PATCH", b"DELETE"].contains(&method.as_bytes());
     if !has_body || !is_api_path(request)? {
-        return Ok(None);
+        return Ok(BodyFormat::Unknown);
     }
-    let Some(kind) = header(request, "Content-Type") else {
-        return request.get_request_format(None).map_err(throwable);
+    let format = match header(request, "Content-Type") {
+        Some(kind) => {
+            let name = kind.split(';').next().unwrap_or_default();
+            if FORM_TYPES.contains(&name) {
+                return Ok(BodyFormat::Form);
+            }
+            request.get_format(Some(kind.as_bytes()), false)
+        }
+        None => request.get_request_format(None).map_err(throwable)?,
     };
-    let name = kind.split(';').next().unwrap_or_default();
-    if FORM_TYPES.contains(&name) {
+    Ok(match format {
+        Some(format) if format.as_bytes() == b"json" => BodyFormat::Json,
+        _ => BodyFormat::Unknown,
+    })
+}
+
+/// The parameters of a JSON body; `None` for an empty body.
+fn json_parameters(request: &mut Request) -> Result<Option<PhpArray>, Throwable> {
+    let ContentValue::String(body) = request.get_content(false).map_err(throwable)? else {
+        return Ok(None);
+    };
+    if ["", "0"].contains(&&*body.to_string_lossy()) {
         return Ok(None);
     }
-    Ok(request.get_format(Some(kind.as_bytes()), false))
+    let Ok(Value::Array(data)) = decode_assoc(body.as_bytes(), DEPTH, false) else {
+        let arguments = HttpArgs::message("Invalid json message received");
+        return Err(HttpException::bad_request(arguments).throwable());
+    };
+    Ok(Some(as_form(&data)))
 }
 
 /// `BodyListener`: a JSON body gives the parameters of the request.
 fn read_body(_: &Services, event: &mut RequestEvent) -> Result<(), Throwable> {
     event.get_request().with_mut(|request| {
-        if body_format(request)?.is_none_or(|format| format.as_bytes() != b"json") {
-            return Ok(());
-        }
-        let ContentValue::String(body) = request.get_content(false).map_err(throwable)? else {
+        let data = match body_format(request)? {
+            BodyFormat::Unknown => None,
+            BodyFormat::Form => Some(request.request().all().clone()),
+            BodyFormat::Json => json_parameters(request)?,
+        };
+        let Some(data) = data else {
             return Ok(());
         };
-        if ["", "0"].contains(&&*body.to_string_lossy()) {
-            return Ok(());
-        }
-        let Ok(Value::Array(data)) = decode_assoc(body.as_bytes(), DEPTH, false) else {
-            let arguments = HttpArgs::message("Invalid json message received");
-            return Err(HttpException::bad_request(arguments).throwable());
-        };
-        let data = as_form(&data);
+        let data = with_camel_keys(&data)?;
         request.request_mut().replace(data).map_err(throwable)
     })
 }

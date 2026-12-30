@@ -152,7 +152,7 @@ fn index(
     if form.is_submitted() {
         toolbar::apply(&form, &mut query).map_err(throwable)?;
     }
-    query.user = Some(user.id());
+    query.users = vec![user.id()];
 
     let result = timesheet::find(&services.database, &query).map_err(throwable)?;
     let shows_rates = services.is_granted("view_rate_own_timesheet")?;

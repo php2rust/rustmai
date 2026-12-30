@@ -137,7 +137,18 @@ impl RolePermissionManager {
         *self.viewer.lock().unwrap_or_else(PoisonError::into_inner) = None;
     }
 
-    /// The user with the teams, and `canSeeAllData()`.
+    /// Reads another user with the teams, and `canSeeAllData()`.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn viewer_of(&self, user: &User) -> Result<Viewer, Thrown> {
+        let sees_all_data = user.is_super_admin() || self.has(user, "view_all_data")?;
+        Viewer::load(&self.database, user.id(), sees_all_data)
+    }
+
+    /// The signed-in user with the teams, and `canSeeAllData()`. They are read
+    /// only one time.
     ///
     /// # Errors
     ///
@@ -147,8 +158,7 @@ impl RolePermissionManager {
         if let Some(viewer) = known.as_ref().filter(|viewer| viewer.id == user.id()) {
             return Ok(Arc::clone(viewer));
         }
-        let sees_all_data = user.is_super_admin() || self.has(user, "view_all_data")?;
-        let viewer = Arc::new(Viewer::load(&self.database, user.id(), sees_all_data)?);
+        let viewer = Arc::new(self.viewer_of(user)?);
         *known = Some(Arc::clone(&viewer));
         Ok(viewer)
     }
