@@ -1,0 +1,194 @@
+{
+    "nearest": {
+        "en": "en",
+        "en_GB": "en",
+        "en_US": "en",
+        "de": "de",
+        "de_AT": "de",
+        "de_LI": "de",
+        "de_CH": "de_CH",
+        "de_XX": "de",
+        "zh_Hant_TW": "zh_Hant_TW",
+        "zh_Hant_HK": "en",
+        "zh_Hans": "en",
+        "zh_CN": "zh_CN",
+        "zh": "en",
+        "pt": "pt",
+        "pt_PT": "pt",
+        "pt_BR": "pt_BR",
+        "nb": "en",
+        "nb_NO": "nb_NO",
+        "no": "en",
+        "nn_NO": "en",
+        "xx": "en",
+        "xx_YY": "en",
+        "fr_CA": "fr",
+        "sr_Latn": "sr",
+        "": "en",
+        "EN": "en"
+    },
+    "matches": {
+        "/en/login": {
+            "_controller": "App\\Controller\\Security\\SecurityController::loginAction",
+            "_locale": "en",
+            "_route": "login"
+        },
+        "/de_CH/login": {
+            "_controller": "App\\Controller\\Security\\SecurityController::loginAction",
+            "_locale": "de_CH",
+            "_route": "login"
+        },
+        "/en/homepage": {
+            "_controller": "App\\Controller\\HomepageController::homepage",
+            "_locale": "en",
+            "_route": "homepage"
+        },
+        "/en/login/": {
+            "_controller": "Symfony\\Bundle\\FrameworkBundle\\Controller\\RedirectController::urlRedirectAction",
+            "_locale": "en",
+            "_route": "login",
+            "httpPort": 80,
+            "httpsPort": 443,
+            "path": "/en/login",
+            "permanent": true,
+            "scheme": null
+        },
+        "/en": {
+            "_controller": "Symfony\\Bundle\\FrameworkBundle\\Controller\\RedirectController::redirectAction",
+            "_locale": "en",
+            "_route": "homeLocale",
+            "permanent": true,
+            "route": "homepage"
+        },
+        "/": {
+            "_controller": "Symfony\\Bundle\\FrameworkBundle\\Controller\\RedirectController::redirectAction",
+            "_route": "home",
+            "permanent": true,
+            "route": "homepage"
+        },
+        "/login": {
+            "_controller": "Symfony\\Bundle\\FrameworkBundle\\Controller\\RedirectController::redirectAction",
+            "_locale": "en",
+            "_route": "loginFallback",
+            "permanent": true,
+            "route": "login"
+        },
+        "/en/timesheet/": {
+            "_controller": "App\\Controller\\TimesheetController::indexAction",
+            "_locale": "en",
+            "_route": "timesheet",
+            "page": 1
+        },
+        "/en/timesheet": {
+            "_controller": "Symfony\\Bundle\\FrameworkBundle\\Controller\\RedirectController::urlRedirectAction",
+            "_locale": "en",
+            "_route": "timesheet",
+            "httpPort": 80,
+            "httpsPort": 443,
+            "page": 1,
+            "path": "/en/timesheet/",
+            "permanent": true,
+            "scheme": null
+        },
+        "/en/timesheet/2": null,
+        "/en/admin/customer/": {
+            "_controller": "App\\Controller\\CustomerController::indexAction",
+            "_locale": "en",
+            "_route": "admin_customer",
+            "page": 1
+        },
+        "/en/wizard/intro": {
+            "_controller": "App\\Controller\\WizardController::intro",
+            "_locale": "en",
+            "_route": "wizard_intro"
+        },
+        "/api/version": {
+            "_controller": "App\\API\\StatusController::versionAction",
+            "_route": "app_api_status_version"
+        },
+        "/api/timesheets/5": {
+            "_controller": "App\\API\\TimesheetController::getAction",
+            "_route": "get_timesheet",
+            "id": "5"
+        },
+        "/xx/login": null,
+        "/EN/login": null,
+        "/en/nope": null,
+        "/en/invoice/": {
+            "_controller": "App\\Controller\\InvoiceController::indexAction",
+            "_locale": "en",
+            "_route": "invoice"
+        },
+        "/en/profile/admin/edit": {
+            "_controller": "App\\Controller\\ProfileController::editAction",
+            "_locale": "en",
+            "_route": "user_profile_edit",
+            "username": "admin"
+        },
+        "/auth/2fa": null
+    },
+    "urls": [
+        {
+            "route": "homepage",
+            "parameters": {
+                "_locale": "de"
+            },
+            "url": "/de/homepage"
+        },
+        {
+            "route": "timesheet",
+            "parameters": {
+                "_locale": "pt_BR"
+            },
+            "url": "/pt_BR/timesheet/"
+        },
+        {
+            "route": "timesheet_edit",
+            "parameters": {
+                "_locale": "en",
+                "id": 5
+            },
+            "url": "/en/timesheet/5/edit"
+        },
+        {
+            "route": "security_check",
+            "parameters": {
+                "_locale": "en"
+            },
+            "url": "/en/login_check"
+        },
+        {
+            "route": "user_profile",
+            "parameters": {
+                "_locale": "en",
+                "username": "a b/c"
+            },
+            "url": "/en/profile/a%20b/c"
+        },
+        {
+            "route": "resetting_request",
+            "parameters": {
+                "_locale": "fr",
+                "x": "1 2"
+            },
+            "url": "/fr/resetting/request?x=1%202"
+        },
+        {
+            "route": "homepage",
+            "parameters": {},
+            "url": "/en/homepage"
+        },
+        {
+            "route": "homepage",
+            "parameters": {
+                "_locale": "xx"
+            },
+            "url": "/xx/homepage"
+        },
+        {
+            "route": "nope",
+            "parameters": {},
+            "url": null
+        }
+    ]
+}
