@@ -149,9 +149,13 @@ fn count(conditions: impl IntoIterator<Item = bool>) -> i64 {
 #[derive(Debug, Clone)]
 pub struct TimesheetQuery {
     pub base: BaseQuery,
+    /// The user whose list it is (`getUser()`).
+    pub user: Option<i64>,
     /// The users whose records are in the list. Without them, it has the
     /// records of all users that the viewer can see.
     pub users: Vec<i64>,
+    /// The teams whose members are in the list too.
+    pub teams: Vec<Team>,
     /// The user whose teams limit the list. The list with the own records has
     /// no such limit.
     pub viewer: Option<Viewer>,
@@ -177,7 +181,9 @@ impl TimesheetQuery {
     pub fn new(viewer: Option<Viewer>) -> Self {
         Self {
             base: Self::default_base(),
+            user: None,
             users: Vec::new(),
+            teams: Vec::new(),
             viewer,
             begin: None,
             end: None,
@@ -205,6 +211,7 @@ impl TimesheetQuery {
                 !self.activities.is_empty(),
                 !self.projects.is_empty(),
                 !self.customers.is_empty(),
+                !self.users.is_empty(),
             ])
     }
 }

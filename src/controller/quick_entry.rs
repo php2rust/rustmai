@@ -355,7 +355,7 @@ fn show(
     let current = signed_in(services)?;
     let dates = DateTimeFactory::for_user(&current).map_err(throwable)?;
     let today = DateTime::object(dates.date("now").map_err(throwable)?);
-    let page = FormPage::new(services, request)?;
+    let page = FormPage::new(&super::timesheet::OWN, services, request)?;
     let week_form = week_form(services, request, &page, &current, &today)?;
     let profile = Profile::of(services, &data(&week_form, "user", Value::Null)?)?;
     let dates = DateTimeFactory::for_user(&profile.user).map_err(throwable)?;

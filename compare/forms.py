@@ -13,7 +13,10 @@ rows of the database, and it brings the rows back after each submission. The
 key `action` is an address in place of that of the form, `then` has the fields
 of the form on the next page, `opens` has the pages that the browser opens
 at the end, and `signs_in` is true for an action that a
-remember-me cookie does not permit. In place of a form, `json` has the values
+remember-me cookie does not permit. `denied` is true for a submission that must
+not reach its form or its action. The script reports each other submission that
+ends at a closed page, because two equal refusals say nothing about the form.
+In place of a form, `json` has the values
 that a script sends to `action` with the token of the page. The text
 `{password:worker}` in a field stands for the password of this account. See
 `scenarios.py` for the variables; `SHOW=1` also prints the errors and the new
@@ -51,6 +54,8 @@ TABLES = ["kimai2_users", "kimai2_roles", "kimai2_roles_permissions", "kimai2_ta
 JOIN_TABLES = {"kimai2_timesheet_tags", "kimai2_customers_teams", "kimai2_projects_teams", "kimai2_activities_teams"}
 # To delete the rows of this table is to delete rows of tables that are not in the list.
 USERS = "kimai2_users"
+# The target of an answer whose page does not have the form.
+NO_FORM = "(no form)"
 # The page that changes the settings.
 SETTINGS = "/admin/system-config/"
 ROWS = r"""
@@ -238,7 +243,8 @@ def send(browser: Browser, submission: dict, page) -> list[tuple[int, str, str]]
     form = Fields(submission.get("form", FORM))
     form.feed(page[2])
     if form.action is None:
-        return [page]
+        # The page has no such form, thus nothing is sent.
+        return [(page[0], page[1] or NO_FORM, page[2])]
     changes = {f"{form.name}[{key}]" if "[" not in key else f"{form.name}{key}": value
                for key, value in submission.get("fields", {}).items()}
     fields = [field for field in form.fields if field[0] not in changes]
@@ -254,6 +260,12 @@ def send(browser: Browser, submission: dict, page) -> list[tuple[int, str, str]]
         answers.append(request(browser, answers[0][1], None, {}))
     answers.extend(request(browser, path, None, {}) for path in submission.get("opens", []))
     return answers
+
+
+def is_closed(answer: tuple[int, str, str]) -> bool:
+    """Tells if the server refused the request or did not show the form."""
+    status, target, _ = answer
+    return status in (403, 404, 405) or target == NO_FORM or target.endswith("/login")
 
 
 def compare(name: str, submission: dict, accounts: dict[str, str], cookies: dict[str, str]) -> bool:
@@ -279,6 +291,9 @@ def compare(name: str, submission: dict, accounts: dict[str, str], cookies: dict
             print(f"skipped   {title}, next page: not ported")
             continue
         same &= is_same(title if step == 0 else f"{title}, next page", list(answers))
+    if any(map(is_closed, results[0])) != submission.get("denied", False):
+        print(f"UNEXPECTED {title}: Kimai", "opens" if submission.get("denied") else "does not open", "the form or the action")
+        same = False
     if rows[0] != rows[1]:
         lines = [set(text.splitlines()) for text in rows]
         print("  the database is different:")

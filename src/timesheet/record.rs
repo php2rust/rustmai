@@ -352,6 +352,13 @@ impl Timesheet {
         clone_object(&self.0).map(Self)
     }
 
+    /// `createCopy()`: a new record with all values of this one.
+    pub fn create_copy(&self) -> Result<Self, Thrown> {
+        let copy = self.duplicate()?;
+        copy.set_exported(self.is_exported()?)?;
+        Ok(copy)
+    }
+
     /// Takes the project and the activity of another record.
     pub fn copy_work(&self, source: &Self) -> Result<(), Thrown> {
         ["activity", "project"]

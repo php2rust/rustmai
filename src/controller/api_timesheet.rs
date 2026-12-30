@@ -76,7 +76,7 @@ fn record(
     arguments: &[Value],
     attribute: &str,
 ) -> Result<Timesheet, Throwable> {
-    let record = granted_record(services, arguments, attribute)?;
+    let record = granted_record(services, arguments, None, attribute)?;
     deny_access_unless_granted(services, "API")?;
     Ok(record)
 }

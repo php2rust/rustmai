@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::object::StdClass;
 use php2rs_compatibility_tools::value::ops::to_int;
-use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::choice_type;
 use symfony_form::form_builder_interface::FormBuilderInterface;
@@ -20,17 +20,26 @@ use super::{
     CustomerChoice, ProjectDates, add_customers, add_page_and_order, add_projects, apply_base,
     base_data, is_valid, selected_ids, set_toolbar_defaults, submitted_ids,
 };
-use crate::doctrine::entity::id_of;
+use crate::doctrine::entity::{id, id_of};
 use crate::form::date_range::{DATE_RANGE_TYPE, DateRange};
+use crate::form::entity::TEAM_TYPE;
 use crate::form::search::{BILLABLE_SEARCH_TYPE, SEARCH_TERM_TYPE};
 use crate::form::select::{ACTIVITY_TYPE, CUSTOMER_TYPE, PROJECT_TYPE, TAGS_TYPE};
-use crate::form::{FormContext, option, query};
-use crate::repository::choices;
-use crate::repository::query::{State, TimesheetQuery};
+use crate::form::user::USER_TYPE;
+use crate::form::{FormContext, define, is_on, option, query};
+use crate::repository::query::{State, Team, TimesheetQuery};
+use crate::repository::{choices, team, user};
+use crate::team::users as members;
 use crate::timesheet::record::elements;
 
 /// `TimesheetToolbarForm::class`.
 pub const TIMESHEET_TOOLBAR_FORM: &str = "App\\Form\\Toolbar\\TimesheetToolbarForm";
+
+/// The option for the fields with the users and the teams.
+pub const INCLUDE_USER: &str = "include_user";
+/// The option for a list that can have the order of the users
+/// (`addAllowedOrderColumns('user')`).
+pub const ORDER_BY_USER: &str = "order_by_user";
 
 /// `TimesheetQuery::STATE_ALL` and the other states.
 const STATE_ALL: i64 = 1;
@@ -92,6 +101,21 @@ impl TimesheetToolbarForm {
     pub fn new(context: &Arc<FormContext>) -> Self {
         Self(Arc::clone(context))
     }
+
+    /// The fields for the users and for the teams, if there are some to
+    /// select (`ToolbarHelper::cleanupForm()`).
+    fn people(&self) -> Result<Vec<(&'static str, &'static str, PhpArray)>, Error> {
+        let manager = self.0.database.manager()?;
+        let many = |label| php_array!["label" => label, "multiple" => true, "required" => false];
+        let mut fields = Vec::new();
+        if user::count_enabled(manager)? > 1 {
+            fields.push(("users", USER_TYPE, many("user")));
+        }
+        if team::exist(manager)? {
+            fields.push(("teams", TEAM_TYPE, many("team")));
+        }
+        Ok(fields)
+    }
 }
 
 impl FormTypeInterface for TimesheetToolbarForm {
@@ -99,7 +123,11 @@ impl FormTypeInterface for TimesheetToolbarForm {
         TIMESHEET_TOOLBAR_FORM
     }
 
-    fn build_form(&self, builder: &dyn FormBuilderInterface, _: &PhpArray) -> Result<(), Error> {
+    fn build_form(
+        &self,
+        builder: &dyn FormBuilderInterface,
+        options: &PhpArray,
+    ) -> Result<(), Error> {
         // These three only keep the position in the form.
         let empty = || php_array!["choices" => PhpArray::new(), "multiple" => true];
         let mut optional = empty();
@@ -129,6 +157,8 @@ impl FormTypeInterface for TimesheetToolbarForm {
                 TAGS_TYPE,
                 php_array!["required" => false, "allow_create" => false],
             ),
+        ];
+        let last = [
             (
                 "state",
                 choice_type::CLASS,
@@ -141,10 +171,17 @@ impl FormTypeInterface for TimesheetToolbarForm {
                 php_array!["label" => "exported", "choices" => exported],
             ),
         ];
-        for (name, class, options) in fields {
-            builder.add(name.into(), Some(class), options)?;
+        let add = |(name, class, options): (&str, _, _)| {
+            builder.add(name.into(), Some(class), options).map(drop)
+        };
+        fields.into_iter().try_for_each(add)?;
+        if is_on(options, INCLUDE_USER) {
+            self.people()?.into_iter().try_for_each(add)?;
         }
-        add_page_and_order(builder, ORDER_COLUMNS.map(|name| (name, name)))?;
+        last.into_iter().try_for_each(add)?;
+        let by_user = is_on(options, ORDER_BY_USER).then_some("user");
+        let columns = ORDER_COLUMNS.into_iter().chain(by_user);
+        add_page_and_order(builder, columns.map(|name| (name, name)))?;
 
         let context = Arc::clone(&self.0);
         let listener = form_event::listener(move |event| add_entities(&context, event));
@@ -152,6 +189,8 @@ impl FormTypeInterface for TimesheetToolbarForm {
     }
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        define(resolver, INCLUDE_USER, &["bool"], false)?;
+        define(resolver, ORDER_BY_USER, &["bool"], false)?;
         set_toolbar_defaults(resolver)
     }
 
@@ -169,6 +208,8 @@ pub fn data(query: &TimesheetQuery) -> Value {
         ("projects", PhpArray::new().into()),
         ("activities", PhpArray::new().into()),
         ("tags", PhpArray::new().into()),
+        ("users", PhpArray::new().into()),
+        ("teams", PhpArray::new().into()),
         ("state", STATE_ALL.into()),
         ("billable", Value::Null),
         ("exported", STATE_ALL.into()),
@@ -178,20 +219,37 @@ pub fn data(query: &TimesheetQuery) -> Value {
     StdClass::object(data)
 }
 
-/// The ids of the tags, which come from a select box or from a text.
-fn tag_ids(tags: &Value) -> Result<Vec<i64>, Error> {
-    let tags = match tags {
-        Value::Array(tags) => tags
-            .values()
-            .filter_map(Value::as_object)
-            .cloned()
-            .collect(),
-        Value::Object(_) => elements(tags)?,
+/// The entities that are selected in a field.
+pub fn selected(data: &Value) -> Result<Vec<Object>, Error> {
+    Ok(match data {
+        Value::Array(entities) => {
+            let entities = entities.values().filter_map(Value::as_object);
+            entities.cloned().collect()
+        }
+        Value::Object(_) => elements(data)?,
         _ => Vec::new(),
-    };
+    })
+}
+
+/// The teams with the ids of their members.
+fn selected_teams(teams: &Value) -> Result<Vec<Team>, Error> {
+    let mut selection = Vec::new();
+    for team in selected(teams)? {
+        let users = members(&team)?;
+        selection.push(Team {
+            id: id(&team)?,
+            is_led: false,
+            members: ids(&users)?,
+        });
+    }
+    Ok(selection)
+}
+
+/// The ids of stored entities.
+fn ids(entities: &[Object]) -> Result<Vec<i64>, Error> {
     let mut ids = Vec::new();
-    for tag in &tags {
-        ids.extend(id_of(tag)?);
+    for entity in entities {
+        ids.extend(id_of(entity)?);
     }
     Ok(ids)
 }
@@ -205,14 +263,25 @@ fn tag_ids(tags: &Value) -> Result<Vec<i64>, Error> {
 pub fn apply(form: &FormRef, query: &mut TimesheetQuery) -> Result<(), Error> {
     let mut values = PhpArray::new();
     for (name, field) in form.all() {
-        if !is_valid(&field)? {
-            continue;
+        // Kimai does not reset these two: a user that the viewer cannot see
+        // does not remove the others from the search.
+        match name.as_str() {
+            "users" if field.is_synchronized() => {
+                query.users = ids(&selected(&field.get_data()?)?)?;
+                continue;
+            }
+            "teams" if field.is_synchronized() => {
+                query.teams = selected_teams(&field.get_data()?)?;
+                continue;
+            }
+            _ if !is_valid(&field)? => continue,
+            _ => {}
         }
         match name.as_str() {
             "customers" => query.customers = selected_ids(&field)?,
             "projects" => query.projects = selected_ids(&field)?,
             "activities" => query.activities = selected_ids(&field)?,
-            "tags" => query.tags = tag_ids(&field.get_data()?)?,
+            "tags" => query.tags = ids(&selected(&field.get_data()?)?)?,
             _ => values.insert(name.as_str(), field.get_data()?),
         }
     }

@@ -13,8 +13,7 @@ use symfony_http_foundation::response::Response;
 use symfony_http_kernel::exception::Throwable;
 use symfony_security_core::exception::Error as SecurityError;
 
-use super::page_setup::PageSetup;
-use super::timesheet::{ROUTE, batch_form};
+use super::timesheet::{Records, batch_form};
 use super::timesheet_form::FormPage;
 use super::{deny_access_unless_granted, flash, redirect_to_route, render, url};
 use crate::error::throwable;
@@ -45,13 +44,15 @@ fn records(entities: &Value) -> Vec<Timesheet> {
 
 /// `getMultiUpdateForm($dto)`.
 fn update_form(page: &FormPage<'_>, selected: Value) -> Result<FormRef, Throwable> {
-    let services = page.services;
+    let (services, records) = (page.services, page.records);
+    let is_granted = |action| services.is_granted(&records.permission(action));
     let options = php_array![
-        "action" => url(services, "timesheet_multi_update", PhpArray::new())?,
+        "action" => url(services, &records.route_of("multi_update"), PhpArray::new())?,
         "method" => "POST",
-        "include_exported" => services.is_granted("edit_export_own_timesheet")?,
-        "include_billable" => services.is_granted("edit_billable_own_timesheet")?,
-        "include_rate" => services.is_granted("edit_rate_own_timesheet")?,
+        "include_exported" => is_granted("edit_export")?,
+        "include_billable" => is_granted("edit_billable")?,
+        "include_rate" => is_granted("edit_rate")?,
+        "include_user" => records.is_team(),
     ];
     let data = multi_update::timesheet_data(selected);
     let form = page.factory.create(TIMESHEET_MULTI_UPDATE, data, options);
@@ -61,13 +62,14 @@ fn update_form(page: &FormPage<'_>, selected: Value) -> Result<FormRef, Throwabl
 /// `multiUpdateAction()`. The list sends only the ids; then the page sends
 /// them again with the changes.
 pub(super) fn update(
+    kind: &'static Records,
     services: &Arc<Services>,
     request: &RequestHandle,
     _: &[Value],
 ) -> Result<Response, Throwable> {
-    deny_access_unless_granted(services, "edit_own_timesheet")?;
-    let page = FormPage::new(services, request)?;
-    let list = batch_form(services, &*page.factory)?;
+    deny_access_unless_granted(services, &kind.permission("edit"))?;
+    let page = FormPage::new(kind, services, request)?;
+    let list = batch_form(kind, services, &*page.factory)?;
     let selected = if page.is_sent(&list)? {
         entities(&data_of(&list)?)
     } else {
@@ -88,7 +90,7 @@ pub(super) fn update(
         }
     }
     if records.is_empty() {
-        return redirect_to_route(services, request, ROUTE);
+        return redirect_to_route(services, request, kind.route);
     }
 
     if is_sent {
@@ -96,7 +98,7 @@ pub(super) fn update(
         if changes.is_empty() {
             let message = format!("No changes for {} entries detected.", records.len());
             flash(request, "success", &message)?;
-            return redirect_to_route(services, request, ROUTE);
+            return redirect_to_route(services, request, kind.route);
         }
         for record in &records {
             changes.apply(record).map_err(throwable)?;
@@ -108,12 +110,11 @@ pub(super) fn update(
     }
 
     let view = form.create_view(None).map_err(throwable)?;
-    let setup = PageSetup::new("timesheet.title").with_help("timesheet.html");
     let parameters = php_array![
-        "page_setup" => setup.value(),
+        "page_setup" => kind.page_setup().value(),
         "form" => view_object(&view),
         "dto" => php_array!["entities" => selected],
-        "back" => ROUTE,
+        "back" => kind.route,
     ];
     let template = "timesheet/multi-update.html.twig";
     render(services, request, template, parameters)
@@ -121,14 +122,15 @@ pub(super) fn update(
 
 /// `multiDeleteAction()`. A record that the user cannot delete stays.
 pub(super) fn delete(
+    kind: &'static Records,
     services: &Arc<Services>,
     request: &RequestHandle,
     _: &[Value],
 ) -> Result<Response, Throwable> {
     deny_access_unless_granted(services, "IS_AUTHENTICATED_FULLY")?;
-    deny_access_unless_granted(services, "delete_own_timesheet")?;
-    let page = FormPage::new(services, request)?;
-    let form = batch_form(services, &*page.factory)?;
+    deny_access_unless_granted(services, &kind.permission("delete"))?;
+    let page = FormPage::new(kind, services, request)?;
+    let form = batch_form(kind, services, &*page.factory)?;
     if page.is_sent(&form)? {
         let mut selected = Vec::new();
         for record in records(&entities(&data_of(&form)?)) {
@@ -141,5 +143,5 @@ pub(super) fn delete(
             Err(error) => page.flash_error(&error.into(), "action.delete.error")?,
         }
     }
-    redirect_to_route(services, request, ROUTE)
+    redirect_to_route(services, request, kind.route)
 }

@@ -189,16 +189,22 @@ def main() -> int:
         scenario = (FILES / f"{name}.sql").read_text(encoding="utf-8")
         paths = re.findall(r"^-- (/.*)$", scenario, re.MULTILINE)
         change(reset + scenario)
+        closed = dict.fromkeys(paths, True)
         try:
             for user, password in accounts:
                 browsers = browsers_of(scenario, user, password, cookies[user])
                 for path in paths:
                     answers = [browser.get(path) for browser in browsers]
                     results.append(is_same(f"{name}: {user} {path}", answers))
+                    status, target, _ = answers[0]
+                    closed[path] &= status == 403 or target.endswith("/login")
             if name == "reset":
                 results.extend(compare_stored_search(next(iter(cookies.values()))))
         finally:
             change(reset)
+        # Two equal refusals say nothing about a page.
+        for path in (path for path, is_closed in closed.items() if is_closed):
+            print(f"CLOSED for all users: {name}: {path}")
     print(f"{results.count(True)} of {len(results)} answers are the same")
     return 0 if all(results) else 1
 

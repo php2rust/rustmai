@@ -11,7 +11,7 @@ use php2rs_doctrine_orm::query::Expr;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use php2rs_doctrine_orm::run_now::run_now;
 
-use super::query::{State, TimesheetQuery, Viewer};
+use super::query::{State, Team, TimesheetQuery, Viewer};
 use super::search::{self, MetaFields, add_search_term};
 use super::{list, objects};
 use crate::doctrine::RequestDatabase;
@@ -246,15 +246,16 @@ pub fn query_builder(
 
     // For a user who sees all data, there is no other condition.
     let viewer = query.viewer.as_ref().filter(|viewer| !viewer.sees_all_data);
-    let mut users: Vec<i64> = query.users.clone();
-    let mut teams = Vec::new();
+    let users = query.user.iter().chain(&query.users);
+    let mut users: Vec<i64> = users.copied().collect();
+    let mut teams: Vec<&Team> = query.teams.iter().collect();
     if let Some(viewer) = viewer.filter(|_| users.is_empty()) {
         users.push(viewer.id);
-        for team in viewer.teams.iter().filter(|team| team.is_led) {
-            teams.push(team.id);
-            users.extend(&team.members);
+        if teams.is_empty() {
+            teams.extend(viewer.teams.iter().filter(|team| team.is_led));
         }
     }
+    users.extend(teams.iter().flat_map(|team| &team.members));
     let users = unique(users);
     if !users.is_empty() {
         builder.and_where(vec![expr.r#in("t.user", list(&users))?.into()])?;
@@ -264,7 +265,7 @@ pub fn query_builder(
 
     let restricted = if viewer.is_some() { restricted } else { &[] };
     let own_teams = viewer.into_iter().flat_map(|viewer| &viewer.teams);
-    let teams = unique(teams.into_iter().chain(own_teams.map(|team| team.id)));
+    let teams = unique(teams.into_iter().chain(own_teams).map(|team| team.id));
     add_permission_criteria(&mut builder, &teams, restricted)?;
     if let Some(search) = &query.base.search_term {
         let configuration = search::Configuration {

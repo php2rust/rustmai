@@ -98,6 +98,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         security::two_factor_class(services),
         team::class(services),
         timesheet::class(services),
+        timesheet::team_class(services),
         user::class(services),
     ];
     let classes = classes
