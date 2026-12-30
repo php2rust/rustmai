@@ -244,8 +244,11 @@ impl Cell {
 }
 
 /// `StringHelper::convertToString($value)`: PHP gives 14 digits of a number,
-/// and here the fraction has 14 digits of its own.
+/// and here the fraction has 14 digits of its own. An integer has all digits.
 fn shown_number(number: f64) -> String {
+    if number.fract() == 0.0 && number.abs() <= LARGEST_NUMBER {
+        return number.to_string();
+    }
     let string = |number| text(&Value::Float(number)).unwrap_or_default();
     let shown = string(number);
     let whole = number.abs().floor();

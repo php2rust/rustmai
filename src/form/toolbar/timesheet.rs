@@ -17,8 +17,8 @@ use symfony_form::form_type_interface::FormTypeInterface;
 use symfony_options_resolver::OptionsResolver;
 
 use super::{
-    CustomerChoice, add_customers, add_page_and_order, add_projects, apply_base, base_data,
-    is_valid, selected_ids, set_toolbar_defaults, submitted_ids,
+    CustomerChoice, ProjectDates, add_customers, add_page_and_order, add_projects, apply_base,
+    base_data, is_valid, selected_ids, set_toolbar_defaults, submitted_ids,
 };
 use crate::doctrine::entity::id_of;
 use crate::form::date_range::{DATE_RANGE_TYPE, DateRange};
@@ -62,7 +62,7 @@ fn add_entities(context: &Arc<FormContext>, event: &FormEvent) -> Result<(), Err
         event,
         CustomerChoice {
             projects: "projects",
-            ignores_date: true,
+            dates: ProjectDates::Any,
             keeps_selected: true,
         },
     )?;

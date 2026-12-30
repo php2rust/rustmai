@@ -137,19 +137,13 @@ fn team(entity: &Object) -> Result<Value, Thrown> {
     Ok(Value::Array(fields))
 }
 
-/// The budgets that a user can see (`BudgetExclusionStrategy`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Budgets {
-    pub shows_money: bool,
-    pub shows_time: bool,
-}
-
-/// One project in the groups `GROUPS_ENTITY`.
+/// One project in the groups `GROUPS_ENTITY`, with the properties of the
+/// budget that the user can see (`BudgetExclusionStrategy`).
 ///
 /// # Errors
 ///
 /// What the database reports.
-pub fn one_project(entity: &Object, budgets: Budgets) -> Result<Value, Thrown> {
+pub fn one_project(entity: &Object, budget: &[&str]) -> Result<Value, Thrown> {
     let mut fields = PhpArray::new();
     let owner = related(entity, "customer")?;
     let title = owner.as_ref().map(|owner| read(owner, "name"));
@@ -162,15 +156,7 @@ pub fn one_project(entity: &Object, budgets: Budgets) -> Result<Value, Thrown> {
     let teams: Result<Vec<_>, _> = items(entity, "teams")?.iter().map(team).collect();
     fields.insert("teams", Value::Array(PhpArray::list(teams?)));
     add(&mut fields, entity, &["globalActivities", "number"])?;
-    if budgets.shows_money {
-        add(&mut fields, entity, &["budget"])?;
-    }
-    if budgets.shows_time {
-        add(&mut fields, entity, &["timeBudget"])?;
-    }
-    if budgets.shows_money || budgets.shows_time {
-        add(&mut fields, entity, &["budgetType"])?;
-    }
+    add(&mut fields, entity, budget)?;
     add(&mut fields, entity, &["color"])?;
     Ok(Value::Array(fields))
 }

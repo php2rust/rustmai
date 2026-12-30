@@ -500,6 +500,41 @@
             "true",
             8.141,
             5.856
+        ],
+        [
+            "12345.678",
+            "n",
+            12345.678,
+            26.993,
+            24.708
+        ],
+        [
+            "-1234567.891",
+            "s",
+            "' -1234567.891",
+            19.852,
+            17.567
+        ],
+        [
+            "0.1",
+            "n",
+            0.1,
+            6.856,
+            4.57
+        ],
+        [
+            "1e-7",
+            "n",
+            1.0e-7,
+            10.426,
+            8.141
+        ],
+        [
+            "1.5e15",
+            "n",
+            1500000000000000.0,
+            11.569,
+            9.283
         ]
     ],
     "customer_columns": [
@@ -791,6 +826,81 @@
         ],
         [
             "project_number",
+            "string",
+            [],
+            "messages"
+        ]
+    ],
+    "activity_columns": [
+        [
+            "id",
+            "integer",
+            [],
+            "messages"
+        ],
+        [
+            "name",
+            "string",
+            [],
+            "messages"
+        ],
+        [
+            "project",
+            "string",
+            [],
+            "messages"
+        ],
+        [
+            "budget",
+            "float",
+            [
+                "budget"
+            ],
+            "messages"
+        ],
+        [
+            "timeBudget",
+            "duration",
+            [
+                "time"
+            ],
+            "messages"
+        ],
+        [
+            "budgetType",
+            "string",
+            [
+                "time",
+                "budget"
+            ],
+            "messages"
+        ],
+        [
+            "color",
+            "string",
+            [],
+            "messages"
+        ],
+        [
+            "visible",
+            "boolean",
+            [],
+            "messages"
+        ],
+        [
+            "comment",
+            "string",
+            [],
+            "messages"
+        ],
+        [
+            "billable",
+            "boolean",
+            [],
+            "messages"
+        ],
+        [
+            "activity_number",
             "string",
             [],
             "messages"

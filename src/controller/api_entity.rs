@@ -17,7 +17,6 @@ use symfony_security_core::exception::Error as SecurityError;
 use super::entity_pages::signed_in;
 use super::timesheet_form::find;
 use super::{action, deny_access_unless_granted, deny_access_unless_granted_on};
-use crate::api::entity::Budgets;
 use crate::api::error::ValidationFailed;
 use crate::api::{entity, no_content, response, response_with};
 use crate::doctrine::entity::{id, read, read_text, related, write};
@@ -106,11 +105,15 @@ fn duplicate_project(
         .duplicate(&project, &format!("{name} [COPY]"))
         .map_err(save_error)?;
     let value = Value::Object(copy.clone());
-    let budgets = Budgets {
-        shows_money: services.is_granted_on("budget", &value)?,
-        shows_time: services.is_granted_on("time", &value)?,
+    let shows_money = services.is_granted_on("budget", &value)?;
+    let shows_time = services.is_granted_on("time", &value)?;
+    let budget: &[&str] = match (shows_money, shows_time) {
+        (true, true) => &["budget", "timeBudget", "budgetType"],
+        (true, false) => &["budget", "budgetType"],
+        (false, true) => &["timeBudget", "budgetType"],
+        (false, false) => &[],
     };
-    let copy = entity::one_project(&copy, budgets).map_err(throwable)?;
+    let copy = entity::one_project(&copy, budget).map_err(throwable)?;
     response_with(&copy, 201)
 }
 

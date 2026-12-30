@@ -15,8 +15,8 @@ use symfony_form::{form_event, form_events};
 use symfony_options_resolver::OptionsResolver;
 
 use super::{
-    CustomerChoice, add_customers, add_page_and_order, apply_base, base_data, is_valid,
-    selected_ids, set_toolbar_defaults,
+    CustomerChoice, ProjectDates, add_customers, add_page_and_order, apply_base, base_data,
+    is_valid, selected_ids, set_toolbar_defaults,
 };
 use crate::form::FormContext;
 use crate::form::search::{SEARCH_TERM_TYPE, VISIBILITY_TYPE};
@@ -73,7 +73,7 @@ impl FormTypeInterface for ProjectToolbarForm {
                 event,
                 CustomerChoice {
                     projects: "project",
-                    ignores_date: false,
+                    dates: ProjectDates::Searched,
                     keeps_selected: false,
                 },
             )

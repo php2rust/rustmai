@@ -109,13 +109,20 @@ fn submitted_ids(data: &Value, name: &str) -> Vec<i64> {
     }
 }
 
+/// The projects that a selected customer offers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ProjectDates {
+    Any,
+    /// Those of the dates in the search.
+    Searched,
+}
+
 /// The options of `addCustomerMultiChoice()`.
 #[derive(Debug, Clone, Copy)]
 struct CustomerChoice {
     /// The field that depends on the customers.
     projects: &'static str,
-    /// The projects can have each date.
-    ignores_date: bool,
+    dates: ProjectDates,
     /// A customer that is selected can be hidden.
     keeps_selected: bool,
 }
@@ -145,7 +152,7 @@ fn add_customers(
         "start_date_param" => "%daterange%",
         "query_builder" => customers,
     ];
-    if choice.ignores_date {
+    if choice.dates == ProjectDates::Any {
         options.insert("ignore_date", true.into());
     }
     event

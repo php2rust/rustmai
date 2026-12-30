@@ -36,6 +36,7 @@ fn select(
         "CustomerRate",
         "ProjectComment",
         "ProjectRate",
+        "ActivityRate",
         "Tag",
         "Team",
         "TeamMember"
@@ -67,6 +68,7 @@ fn fields(
         "CustomerRate",
         "ProjectComment",
         "ProjectRate",
+        "ActivityRate",
         "Tag",
         "Team",
         "TeamMember"
