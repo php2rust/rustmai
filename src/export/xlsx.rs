@@ -14,9 +14,9 @@ use super::{Cell, Table};
 use crate::constants;
 
 /// The color of the titles.
-const TITLE_BACKGROUND: u32 = 0x00ee_eeee;
+pub(super) const TITLE_BACKGROUND: u32 = 0x00ee_eeee;
 /// The size of the font, in points.
-const FONT_SIZE: u8 = 12;
+pub(super) const FONT_SIZE: u8 = 12;
 const SECONDS_PER_DAY: i64 = 86_400;
 /// The day of the Unix epoch, as the number of a day in a workbook.
 const EPOCH: i64 = 25_569;
@@ -43,7 +43,7 @@ fn with_number_format(style: &Format, cell: &Cell) -> Format {
 }
 
 /// Some seconds as days.
-fn days(seconds: i64) -> f64 {
+pub(super) fn days(seconds: i64) -> f64 {
     let number = |value| to_float(&Value::Int(value));
     number(seconds) / number(SECONDS_PER_DAY)
 }

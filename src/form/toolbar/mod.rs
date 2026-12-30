@@ -100,7 +100,7 @@ fn selected_ids(field: &FormRef) -> Result<Vec<i64>, Error> {
 }
 
 /// The ids that a field of the submitted data has.
-fn submitted_ids(data: &Value, name: &str) -> Vec<i64> {
+pub(super) fn submitted_ids(data: &Value, name: &str) -> Vec<i64> {
     let Value::Array(data) = data else {
         return Vec::new();
     };

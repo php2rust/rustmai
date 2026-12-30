@@ -10,6 +10,7 @@ pub mod label;
 pub mod multi_update;
 pub mod period;
 pub mod project;
+pub mod project_reporting;
 pub mod quick_entry;
 mod rate;
 pub mod reporting;
@@ -115,6 +116,7 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(timesheet::types(context))
         .add_types(quick_entry::types(context))
         .add_types(period::types(context))
+        .add_types(project_reporting::types(context))
         .add_types(reporting::types(context))
         .add_types(customer::types())
         .add_types(project::types(context))

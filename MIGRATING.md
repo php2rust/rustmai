@@ -78,9 +78,9 @@ Kimai: use them for other applications built on Symfony too.
   that end in different ways, also a form with an error. One request that is
   not freed keeps one connection, long before the memory grows visibly.
 - **Files for other programs.** Compare what the file means, not its bytes:
-  the cells, the formats and the widths of a workbook (`compare/exports.py`).
-  Two libraries write different XML for the same workbook. A text format such
-  as CSV must have the same bytes.
+  the cells, the formats, the widths, the merged cells and the frozen rows of a
+  workbook (`compare/exports.py`). Two libraries write different XML for the
+  same workbook. A text format such as CSV must have the same bytes.
 - **Loaders.** An original often loads the related entities of a list before
   the page reads them. Without that step the answer is the same, but each
   record needs more queries (see `load_related` in

@@ -8,7 +8,7 @@
 Each file `NAME.sql` in `compare/exports` changes the test database, and its
 first comments have the paths to compare, each one for all users. The script
 compares the status, the headers and the body. For an XLSX file, it compares
-the cells, the formulas, the formats and the widths of the columns, because
+the cells, the formulas, the formats and the sizes of the table, because
 two programs write different XML for the same workbook. It needs
 `pip install openpyxl`. Use only a test database.
 """
@@ -37,7 +37,8 @@ def workbook(body: bytes) -> list[str]:
     book = openpyxl.load_workbook(io.BytesIO(body))
     sheet = book.active
     lines = [f"filter {sheet.auto_filter.ref}",
-             f"size {sheet.max_row} {sheet.max_column}"]
+             f"size {sheet.max_row} {sheet.max_column}", f"frozen {sheet.freeze_panes}"]
+    lines += sorted(f"merged {cells.coord}" for cells in sheet.merged_cells.ranges)
     # One entry can be for some columns, and a program can add the space around
     # the text to the width, or give it as a whole number of pixels.
     for entry in sheet.column_dimensions.values():

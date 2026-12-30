@@ -5,7 +5,7 @@ use kimai_rs::export::columns::columns;
 use kimai_rs::export::entity::{
     self, ACTIVITY_COLUMNS, CUSTOMER_COLUMNS, Column, Kind, PROJECT_COLUMNS,
 };
-use kimai_rs::export::{Cell, Table, Template, csv, filename, format, html};
+use kimai_rs::export::{Cell, Table, Template, csv, filename, format, html, project_report};
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::Value;
@@ -208,5 +208,12 @@ fn tables_of_reports() {
             cells.collect::<Vec<_>>()
         };
         json!([entry[0], rows.iter().map(row).collect::<Vec<_>>()])
+    });
+}
+
+#[test]
+fn formats_of_amounts() {
+    assert_recorded("money_formats", |entry| {
+        json!([entry[0], project_report::money_format(entry[0].as_str())])
     });
 }

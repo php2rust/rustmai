@@ -24,12 +24,13 @@ is corrected in the repository of that port, not here.
    no comments; the list, the forms and the actions for selected rows of the
    tags; the list of the teams, the forms to create, copy and edit a team, and
    its access to customers and projects.
-4. Dashboard, calendar, quick entry and reports. Done: the calendar with its
+4. Dashboard, calendar, quick entry and reports (done): the calendar with its
    settings, the calendar of another user, and the records to drag; the quick
    entry of the times of a week; the dashboard with its boxes; the
    reports about the work of a user and of all users in a week, a month and a
-   year, with their Excel files. Next: the reports about projects and
-   customers.
+   year; the reports about the budgets, the months and the details of the
+   projects, about projects without new work, and about the projects of the
+   customers in a month; the Excel files of the reports.
 5. Users, profiles, permissions and system settings.
 6. JSON API. Done: the firewall with the access tokens, and the routes to
    list, create, read, change, stop, restart, duplicate, export and delete time
@@ -162,13 +163,17 @@ is corrected in the repository of that port, not here.
 
 - The reports that plugins add, and their changes to the queries. `src/reporting/mod.rs`
   and `query()` in `src/repository/statistic.rs` are the places for them.
+- The changes of plugins to the budgets of projects
+  (`ProjectBudgetStatisticEvent`). `src/reporting/project.rs` is the place for
+  them.
 
 ## Different in the reports
 
 - A name that starts with `=` is a text in the Excel file. Kimai writes it as a
   formula, which a spreadsheet program then calculates.
-- An address with an empty `date` (`?date=`) shows the current period. Kimai
-  answers with status 500. The page never makes this address.
+- An address with an empty `date`, `lastChange` or `sumType` (`?date=`) shows
+  the report with the usual value. Kimai answers with status 500. The pages
+  never make these addresses.
 
 ## Not ported in the API
 

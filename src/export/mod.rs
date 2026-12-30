@@ -10,6 +10,7 @@ pub mod entity;
 pub mod filename;
 pub mod format;
 pub mod html;
+pub mod project_report;
 pub mod xlsx;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};

@@ -25,7 +25,7 @@ const SEARCH: search::Configuration = search::Configuration {
 };
 
 /// The projects `p`, with their customers `c` for the conditions.
-fn projects(manager: &EntityManager) -> Result<QueryBuilder, Thrown> {
+pub(super) fn projects(manager: &EntityManager) -> Result<QueryBuilder, Thrown> {
     let mut builder = manager.create_query_builder();
     builder
         .select(vec![Value::from("p")])?
@@ -35,7 +35,10 @@ fn projects(manager: &EntityManager) -> Result<QueryBuilder, Thrown> {
 }
 
 /// Loads the projects with their customers and teams (`ProjectLoader`).
-fn load(manager: &EntityManager, mut builder: QueryBuilder) -> Result<Vec<Object>, Thrown> {
+pub(super) fn load(
+    manager: &EntityManager,
+    mut builder: QueryBuilder,
+) -> Result<Vec<Object>, Thrown> {
     builder.add_select(vec![Value::from("c")])?;
     let projects = objects(&builder)?;
     load_teams(manager, PROJECT, &projects)?;

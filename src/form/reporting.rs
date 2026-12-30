@@ -31,7 +31,7 @@ pub const MONTHLY_USER_LIST_FORM: &str = "App\\Reporting\\MonthlyUserList\\Month
 /// `YearlyUserListForm::class`.
 pub const YEARLY_USER_LIST_FORM: &str = "App\\Reporting\\YearlyUserList\\YearlyUserListForm";
 /// `ReportSumType::class`.
-const REPORT_SUM_TYPE: &str = "App\\Form\\Type\\ReportSumType";
+pub(super) const REPORT_SUM_TYPE: &str = "App\\Form\\Type\\ReportSumType";
 
 /// The types of this file.
 pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
