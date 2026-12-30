@@ -82,7 +82,7 @@ FROM kimai2_projects_comments ORDER BY id;
 SELECT id, user_id, project_id, rate, fixed, internal_rate FROM kimai2_projects_rates ORDER BY id;
 SELECT id, user_id, activity_id, rate, fixed, internal_rate FROM kimai2_activities_rates ORDER BY id;
 SELECT user_id, name, value FROM kimai2_user_preferences WHERE name = '_latest_approval' ORDER BY 1;
-SELECT user_id, name, content FROM kimai2_bookmarks WHERE type = 'favorite' ORDER BY 1, 2;
+SELECT user_id, type, name, content FROM kimai2_bookmarks WHERE type IN ('favorite', 'dashboard') ORDER BY 1, 2, 3;
 """
 FORM = "timesheet_edit_form"
 # The status that the port has for a page of a later phase.

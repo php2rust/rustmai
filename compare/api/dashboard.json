@@ -1,0 +1,12 @@
+[
+ {"name": "add a box", "method": "POST", "path": "/api/dashboard/widgets/userDurationWeek", "user": "worker"},
+ {"name": "add a box that is there", "method": "POST", "path": "/api/dashboard/widgets/PaginatedWorkingTimeChart", "user": "worker"},
+ {"name": "add an internal box", "method": "POST", "path": "/api/dashboard/widgets/DailyWorkingTimeChart", "user": "worker"},
+ {"name": "add a box without the permission", "method": "POST", "path": "/api/dashboard/widgets/AmountToday", "user": "worker"},
+ {"name": "add an unknown box", "method": "POST", "path": "/api/dashboard/widgets/x%20y", "user": "worker"},
+ {"name": "add to stored boxes", "method": "POST", "path": "/api/dashboard/widgets/UserTeams", "user": "lead"},
+ {"name": "add for a super admin", "method": "POST", "path": "/api/dashboard/widgets/AmountToday", "user": "boss"},
+ {"name": "reset stored boxes", "method": "DELETE", "path": "/api/dashboard/widgets", "user": "lead"},
+ {"name": "reset without stored boxes", "method": "DELETE", "path": "/api/dashboard/widgets", "user": "worker"},
+ {"name": "wrong method", "method": "GET", "path": "/api/dashboard/widgets", "user": "worker"}
+]

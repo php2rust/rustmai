@@ -1,0 +1,11 @@
+[
+  {"name": "select boxes", "user": "boss", "form": "form", "path": "/en/dashboard/edit/", "fields": {"[widgets][]": ["UserTeams", "AmountToday", "PaginatedWorkingTimeChart"]}},
+  {"name": "select no box", "user": "worker", "form": "form", "path": "/en/dashboard/edit/"},
+  {"name": "keep the options", "user": "lead", "form": "form", "path": "/en/dashboard/edit/", "fields": {"[widgets][]": ["userDurationWeek", "PaginatedWorkingTimeChart"]}},
+  {"name": "select an internal box", "user": "worker", "form": "form", "path": "/en/dashboard/edit/", "fields": {"[widgets][]": ["DailyWorkingTimeChart"]}},
+  {"name": "select a box two times", "user": "worker", "form": "form", "path": "/en/dashboard/edit/", "fields": {"[widgets][]": ["userDurationWeek", "userDurationWeek"]}},
+  {"name": "box without the permission", "user": "worker", "form": "form", "path": "/en/dashboard/edit/", "fields": {"[widgets][]": ["userDurationWeek", "AmountToday"]}},
+  {"name": "unknown box", "user": "worker", "form": "form", "path": "/de/dashboard/edit/", "fields": {"[widgets][]": ["x"]}},
+  {"name": "wrong token", "user": "worker", "form": "form", "path": "/en/dashboard/edit/", "fields": {"_token": "x"}},
+  {"name": "no list", "user": "worker", "form": "form", "path": "/en/dashboard/edit/", "fields": {"widgets": "x"}}
+]

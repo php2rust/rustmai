@@ -127,3 +127,12 @@ Kimai: use them for other applications built on Symfony too.
   A listener that runs only for changed entities, such as one that calculates
   an amount, then does not run. Send each form also without a change, and
   compare the calculated columns.
+- **Translated messages of fields.** The choice type and the file type translate
+  their messages when a value arrives. Give the core extension of the form
+  component a translator (`src/form/mod.rs`), or these messages stay English.
+  Send wrong values in a second language too.
+- **Stored JSON.** Write a stored value with the port of `json_encode()`
+  (`json::encode`). Another writer can escape other characters.
+- **Lists of services.** An original can find a list of classes in a folder and
+  read their properties. Record the properties of all of them in one test
+  (`tests/widgets.rs`), because a page shows only the ones of its user.

@@ -9,7 +9,7 @@ use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_arr
 use crate::color;
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
-use crate::doctrine::entity::{id_of, items, read, read_text, related, text};
+use crate::doctrine::entity::{id_of, items, read, read_text, related};
 use crate::repository::query::Viewer;
 use crate::repository::timesheet::{find_by_ids, recent_activity_ids};
 
@@ -51,25 +51,6 @@ pub fn google(configuration: &SystemConfiguration) -> Value {
     php_array!["apiKey" => key, "sources" => PhpArray::new()].into()
 }
 
-/// `getTimesheetColor($timesheet)`: the color of the activity, or that of the
-/// project, or that of the customer.
-fn color_of(record: &Object) -> Result<String, Thrown> {
-    let project = related(record, "project")?;
-    let customer = project.as_ref().map(|project| related(project, "customer"));
-    let entities = [
-        related(record, "activity")?,
-        project,
-        customer.transpose()?.flatten(),
-    ];
-    for entity in entities.iter().flatten() {
-        let color = text(&read(entity, "color")?);
-        if let Some(color) = color.filter(|color| color != color::DEFAULT) {
-            return Ok(color);
-        }
-    }
-    Ok(color::DEFAULT.to_owned())
-}
-
 /// `TimesheetEntry`: an entry that the user can drag into the calendar, to
 /// make a record with the same work.
 fn entry(record: &Object, copies_details: bool) -> Result<Value, Thrown> {
@@ -101,7 +82,7 @@ fn entry(record: &Object, copies_details: bool) -> Result<Value, Thrown> {
     let entry = php_array![
         "data" => data,
         "title" => title,
-        "color" => color_of(record)?,
+        "color" => color::of_record(record)?,
         "blockName" => "dd_timesheet",
         "activity" => value(activity),
         "project" => value(project),

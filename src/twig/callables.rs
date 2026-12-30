@@ -104,6 +104,15 @@ fn page_functions() -> Vec<TwigCallable> {
                 Parameter::with_default("reverseColors", Attr::Bool(false)),
             ],
         ),
+        TwigCallable::function("render_widget", None)
+            .rust(
+                "crate::twig::functions::render_widget",
+                vec![
+                    Parameter::required("widget"),
+                    Parameter::with_default("options", Attr::Array(Vec::new())),
+                ],
+            )
+            .safe(&["html"]),
         TwigCallable::function("tabler_theme", None)
             .rust("crate::twig::functions::tabler_theme", vec![]),
     ]
@@ -200,6 +209,13 @@ pub fn filters() -> Vec<TwigCallable> {
             vec![
                 Parameter::required("color"),
                 Parameter::optional_null("identifier"),
+            ],
+        ),
+        TwigCallable::filter("color", None).rust(
+            "crate::twig::functions::color_of",
+            vec![
+                Parameter::required("entity"),
+                Parameter::with_default("defaultColor", Attr::Bool(false)),
             ],
         ),
         TwigCallable::filter("font_contrast", None).rust(

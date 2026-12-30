@@ -52,11 +52,13 @@ use self::object::view_object;
 use self::tables::Tables;
 use self::translator::RequestTranslator;
 use crate::configuration::SystemConfiguration;
-use crate::constants;
+use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::RequestDatabase;
+use crate::repository::query::Viewer;
 use crate::routing::Router;
 use crate::theme::Theme;
 use crate::user::User;
+use crate::{constants, widget};
 
 /// The templates that `build.rs` compiled.
 #[expect(clippy::all, reason = "generated code")]
@@ -127,6 +129,20 @@ impl AppExtension {
 }
 
 impl AppExtension {
+    /// What the boxes of the dashboard read.
+    fn widget_context(&self) -> Result<widget::Context<'_>, Error> {
+        let user = self.page.user.as_ref().and_then(User::of);
+        let user = user.ok_or_else(|| Error::logic("The box needs a user."))?;
+        let sees_all_data =
+            user.is_super_admin() || self.is_granted("view_all_data", &Value::Null)?;
+        Ok(widget::Context {
+            database: &self.database,
+            user,
+            viewer: Viewer::load(&self.database, user.id(), sees_all_data)?,
+            dates: DateTimeFactory::for_user(user)?,
+        })
+    }
+
     /// The locale of dates and numbers: that of the user, not of the page.
     /// An embedded page has that of the page, because
     /// `UserEnvironmentSubscriber` ignores sub-requests.

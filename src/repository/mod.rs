@@ -10,6 +10,8 @@ mod search;
 pub mod tag;
 pub mod team;
 pub mod timesheet;
+pub mod timesheet_statistic;
+pub mod user;
 
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
