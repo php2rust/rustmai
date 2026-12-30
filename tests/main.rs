@@ -4,6 +4,7 @@
 mod configuration;
 mod locales;
 mod routing;
+mod view;
 
 use std::sync::LazyLock;
 

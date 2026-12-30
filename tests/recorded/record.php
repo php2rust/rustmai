@@ -22,4 +22,20 @@ foreach ([['homepage',['_locale'=>'de']],['timesheet',['_locale'=>'pt_BR']],['ti
     try { $u = $router->generate($n,$p); } catch (Exception $e) { $u = null; }
     $out['urls'][] = ['route'=>$n,'parameters'=>(object)$p,'url'=>$u];
 }
+$color = new App\Utils\Color();
+foreach (['', 'a', 'boss', 'Zoë', '日本語', 'Ärger & Co', 'a longer name with 123'] as $text) {
+    $out['colors'][$text] = $color->getRandom($text);
+}
+foreach (['#000000', '#ffffff', '#fff', '#d2d6de', '#0074D9', '#7f8080', '#808080', 'red', '#12', '#zz00ff', ''] as $value) {
+    $out['contrasts'][$value] = $color->getFontContrastColor($value);
+}
+$duration = new App\Utils\Duration();
+foreach ([0, 59, 60, 3599, 3600, 36000, 360059, -1, -59, -60, -3661] as $seconds) {
+    $out['durations'][] = ['seconds' => $seconds, 'text' => $duration->format($seconds)];
+}
+foreach (['boss', 'x', 'Anna Bee', 'Anna Bee Cee', 'anna.bee', 'Zoë Ünal', '日本 語', 'anna-bee', ' a b ', 'anna@example.com'] as $name) {
+    $user = new App\Entity\User();
+    $user->setAlias($name);
+    $out['initials'][$name] = $user->getInitials();
+}
 echo json_encode($out, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE), "\n";
