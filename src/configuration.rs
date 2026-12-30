@@ -1,0 +1,92 @@
+//! Ports `src/Configuration/SystemConfiguration.php`: the default settings
+//! of `kimai.yaml`, and over them the rows of `kimai2_configuration`.
+
+use std::sync::LazyLock;
+
+use php2rs_compatibility_tools::value::ops::to_int;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+
+use crate::json::{self, Document};
+
+/// `%kimai.config%`.
+static DEFAULTS: Document = LazyLock::new(|| json::object(include_str!("../config/kimai.json")));
+
+/// `SystemConfiguration`.
+#[derive(Debug, Clone)]
+pub struct SystemConfiguration {
+    settings: PhpArray,
+}
+
+impl SystemConfiguration {
+    /// The defaults, changed by the stored settings (name and value).
+    ///
+    /// # Errors
+    ///
+    /// The file with the defaults is not valid.
+    pub fn new(stored: &PhpArray) -> Result<Self, String> {
+        let mut configuration = Self {
+            settings: json::php_array(DEFAULTS.as_ref().map_err(Clone::clone)?),
+        };
+        for (name, value) in stored.iter() {
+            let name = String::from_utf8_lossy(&name.bytes()).into_owned();
+            configuration.set(&name, value.clone());
+        }
+        Ok(configuration)
+    }
+
+    /// `set($key, $value)`: the value gets the type of the setting that it
+    /// replaces, if that is a boolean or an integer.
+    pub fn set(&mut self, name: &str, value: Value) {
+        let key = Key::from_bytes(name.as_bytes());
+        let value = match self.settings.get(&key) {
+            Some(Value::Bool(_)) => Value::Bool(value.is_truthy()),
+            Some(Value::Int(_)) => Value::Int(to_int(&value)),
+            _ => value,
+        };
+        self.settings.insert(key, value);
+    }
+
+    /// `find($key)`.
+    pub fn find(&self, name: &str) -> Value {
+        self.settings
+            .get(&Key::from_bytes(name.as_bytes()))
+            .cloned()
+            .unwrap_or(Value::Null)
+    }
+
+    fn is_on(&self, name: &str) -> bool {
+        self.find(name).is_truthy()
+    }
+
+    /// `isSamlActive()`.
+    pub fn is_saml_active(&self) -> bool {
+        self.is_on("saml.activate")
+    }
+
+    /// `isLoginFormActive()`: the form can be off only if SAML is active and
+    /// LDAP is not.
+    pub fn is_login_form_active(&self) -> bool {
+        self.is_on("ldap.activate") || !self.is_saml_active() || self.is_on("user.login")
+    }
+
+    /// `isPasswordResetActive()`.
+    pub fn is_password_reset_active(&self) -> bool {
+        self.is_login_form_active() && self.is_on("user.password_reset")
+    }
+
+    /// `isSelfRegistrationActive()`.
+    pub fn is_self_registration_active(&self) -> bool {
+        self.is_login_form_active() && self.is_on("user.registration")
+    }
+
+    /// What the template function `config($name)` gives: the value of a
+    /// getter, or else of a setting.
+    pub fn template_value(&self, name: &str) -> Value {
+        match name {
+            "loginFormActive" => Value::Bool(self.is_login_form_active()),
+            "passwordResetActive" => Value::Bool(self.is_password_reset_active()),
+            "selfRegistrationActive" => Value::Bool(self.is_self_registration_active()),
+            _ => self.find(name),
+        }
+    }
+}

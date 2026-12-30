@@ -1,0 +1,43 @@
+//! The configuration files that are part of the program, and their values as
+//! PHP values.
+
+use std::sync::LazyLock;
+
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use serde_json::{Map, Value as Json};
+
+/// A JSON object that is read when it is first used.
+pub type Document = LazyLock<Result<Map<String, Json>, String>>;
+
+/// Reads a JSON object.
+///
+/// # Errors
+///
+/// The text is not a JSON object.
+pub fn object(text: &str) -> Result<Map<String, Json>, String> {
+    serde_json::from_str(text).map_err(|error| error.to_string())
+}
+
+/// A JSON value as `json_decode($json, true)` gives it.
+pub fn php_value(json: &Json) -> Value {
+    match json {
+        Json::Null => Value::Null,
+        Json::Bool(value) => Value::Bool(*value),
+        Json::Number(number) => number.as_i64().map_or_else(
+            || Value::Float(number.as_f64().unwrap_or_default()),
+            Value::Int,
+        ),
+        Json::String(text) => Value::from(text.as_str()),
+        Json::Array(items) => Value::Array(PhpArray::list(items.iter().map(php_value))),
+        Json::Object(map) => Value::Array(php_array(map)),
+    }
+}
+
+/// A JSON object as a PHP array.
+pub fn php_array(map: &Map<String, Json>) -> PhpArray {
+    let mut array = PhpArray::new();
+    for (name, value) in map {
+        array.insert(Key::from_bytes(name.as_bytes()), php_value(value));
+    }
+    array
+}

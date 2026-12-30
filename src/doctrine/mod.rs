@@ -1,0 +1,143 @@
+//! Doctrine and the database (`config/packages/doctrine.yaml`).
+
+pub mod mapping;
+
+use std::fmt::Display;
+use std::sync::{Arc, OnceLock};
+
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
+use php2rs_doctrine_dbal::driver::poll_now;
+use php2rs_doctrine_dbal::tools::DsnParser;
+use php2rs_doctrine_dbal::{DriverManager, ParameterTypes};
+use php2rs_doctrine_orm::cache::pool::ArrayAdapter;
+use php2rs_doctrine_orm::configuration::Configuration;
+use php2rs_doctrine_orm::entity_manager::EntityManager;
+use php2rs_doctrine_orm::entity_manager_interface::EntityManagerInterface as _;
+use php2rs_doctrine_orm::mapping::UnderscoreNamingStrategy;
+use php2rs_doctrine_orm::mapping::driver::AttributeDriver;
+use php2rs_doctrine_orm::run_now::run_now;
+
+fn exception(error: impl Display) -> Thrown {
+    Thrown::new("Doctrine\\DBAL\\Exception", error.to_string(), 0)
+}
+
+/// The database that `DATABASE_URL` names, and the configuration of its
+/// entity managers, which keeps the metadata and the parsed DQL.
+pub struct Database {
+    parameters: PhpArray,
+    configuration: Configuration,
+}
+
+impl Database {
+    /// The database for a URL. No connection is opened.
+    ///
+    /// # Errors
+    ///
+    /// The URL is not for MySQL or MariaDB, or the mapping is not valid.
+    pub fn new(url: &str) -> Result<Self, Thrown> {
+        let mut parameters = DsnParser::new([("mysql", "pdo_mysql"), ("mariadb", "pdo_mysql")])
+            .parse(url.as_bytes())
+            .map_err(exception)?;
+        let driver = parameters.get(&Key::from("driver"));
+        if driver.and_then(Value::to_php_string).as_deref() != Some(b"pdo_mysql") {
+            return Err(exception("DATABASE_URL is not a MySQL or MariaDB URL"));
+        }
+        if !parameters.contains_key(&Key::from("charset")) {
+            parameters.insert("charset", Value::from("utf8mb4"));
+        }
+
+        mapping::register();
+        let configuration = Configuration::new();
+        let driver = AttributeDriver::new(mapping::paths(), true)?;
+        configuration.set_metadata_driver_impl(Arc::new(driver));
+        configuration.set_naming_strategy(Arc::new(UnderscoreNamingStrategy::default()));
+        configuration.enable_native_lazy_objects(true)?;
+        configuration.set_metadata_cache(Arc::new(ArrayAdapter::new()));
+        configuration.set_query_cache(Arc::new(ArrayAdapter::new()));
+        Ok(Self {
+            parameters,
+            configuration,
+        })
+    }
+
+    /// A connection parameter as text.
+    fn parameter(&self, name: &str) -> Option<String> {
+        let value = self.parameters.get(&Key::from(name))?.to_php_string()?;
+        Some(value.to_string_lossy().into_owned())
+    }
+
+    /// A new entity manager with a new connection.
+    fn connect(&self) -> Result<Arc<EntityManager>, Thrown> {
+        let connection =
+            DriverManager::get_connection(self.parameters.clone(), None).map_err(exception)?;
+        let manager =
+            EntityManager::create(Arc::new(connection), self.configuration.clone(), None)?;
+        run_now(manager.connect())?;
+        Ok(manager)
+    }
+
+    /// The connection of the session handler: the DSN for PDO, the user and
+    /// the password.
+    pub fn pdo(&self) -> (String, Option<String>, Option<String>) {
+        let parameters: Vec<String> = ["host", "port", "dbname", "charset"]
+            .into_iter()
+            .filter_map(|name| Some(format!("{name}={}", self.parameter(name)?)))
+            .collect();
+        let dsn = format!("mysql:{}", parameters.join(";"));
+        (dsn, self.parameter("user"), self.parameter("password"))
+    }
+}
+
+/// The entity manager of one request. It connects when it is first used.
+pub struct RequestDatabase {
+    database: Arc<Database>,
+    manager: OnceLock<Result<Arc<EntityManager>, Thrown>>,
+}
+
+impl RequestDatabase {
+    /// The entity manager of a new request.
+    pub const fn new(database: Arc<Database>) -> Self {
+        Self {
+            database,
+            manager: OnceLock::new(),
+        }
+    }
+
+    /// `doctrine.orm.entity_manager`.
+    ///
+    /// # Errors
+    ///
+    /// The server refuses the connection.
+    pub fn manager(&self) -> Result<&Arc<EntityManager>, Thrown> {
+        self.manager
+            .get_or_init(|| self.database.connect())
+            .as_ref()
+            .map_err(Thrown::clone)
+    }
+
+    /// `Connection::executeStatement($sql, $parameters)`.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn execute(&self, sql: &str, parameters: &PhpArray) -> Result<i64, Thrown> {
+        let types = ParameterTypes::default();
+        let connection = self.manager()?.get_connection();
+        poll_now(connection.execute_statement(sql, parameters, &types))
+            .ok_or_else(|| exception("the connection is not synchronous"))?
+            .map_err(exception)
+    }
+
+    /// `Connection::fetchAllKeyValue($sql)`.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn key_value(&self, sql: &str) -> Result<PhpArray, Thrown> {
+        let (parameters, types) = (PhpArray::default(), ParameterTypes::default());
+        let connection = self.manager()?.get_connection();
+        poll_now(connection.fetch_all_key_value(sql, &parameters, &types))
+            .ok_or_else(|| exception("the connection is not synchronous"))?
+            .map_err(exception)
+    }
+}

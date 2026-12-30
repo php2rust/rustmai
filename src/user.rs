@@ -1,0 +1,326 @@
+//! `src/Entity/User.php` as the security component and the pages use it, and
+//! the queries of `src/Repository/UserRepository.php`.
+
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{
+    Key, Object, PhpArray, PhpObject, Thrown, Value, php_array,
+};
+use php2rs_doctrine_orm::collection_object;
+use php2rs_doctrine_orm::object::EntityObject;
+use php2rs_doctrine_orm::run_now::run_now;
+use symfony_security_core::user::user_interface::{
+    EQUATABLE_INTERFACE, EquatableInterface, PASSWORD_AUTHENTICATED_USER_INTERFACE,
+    PasswordAuthenticatedUserInterface, USER_INTERFACE, UserInterface, UserRef,
+};
+
+use crate::doctrine::RequestDatabase;
+use crate::doctrine::mapping::USER;
+use crate::locales;
+
+/// `User::DEFAULT_ROLE`.
+pub const ROLE_USER: &str = "ROLE_USER";
+/// The time in seconds before a new login changes `last_login` again.
+const LAST_LOGIN_INTERVAL: i64 = 15 * 60;
+
+/// A user, as it was when it was read.
+#[derive(Debug, Clone)]
+pub struct User {
+    id: i64,
+    username: String,
+    email: String,
+    password: String,
+    is_enabled: bool,
+    roles: Vec<String>,
+    auth: Option<String>,
+    last_login: Option<i64>,
+    /// A `\DateTimeImmutable`, or `null`.
+    signature_date: Value,
+    preferences: Vec<(String, Option<String>)>,
+}
+
+/// `(string) $value`, or `None` for `null`.
+fn text(value: &Value) -> Option<String> {
+    if value.is_null() {
+        return None;
+    }
+    let text = value.to_php_string()?;
+    Some(text.to_string_lossy().into_owned())
+}
+
+/// The value of a property of an entity.
+fn read(entity: &Object, property: &str) -> Result<Value, Thrown> {
+    let object = entity
+        .downcast_ref::<EntityObject>()
+        .ok_or_else(|| Thrown::new("TypeError", "The object is not an entity.", 0))?;
+    Ok(object.read(property)?.unwrap_or(Value::Null))
+}
+
+/// The timestamp of a date object.
+fn timestamp(value: &Value) -> Option<i64> {
+    let date = value.as_object()?;
+    match date.call_method("getTimestamp", &[])? {
+        Ok(Value::Int(timestamp)) => Some(timestamp),
+        _ => None,
+    }
+}
+
+impl User {
+    /// Reads a `User` entity and its preferences.
+    fn from_entity(entity: &Object) -> Result<Self, Thrown> {
+        let string = |property| Ok::<_, Thrown>(text(&read(entity, property)?));
+        let roles = match read(entity, "roles")? {
+            Value::Array(roles) => roles.values().filter_map(text).collect(),
+            _ => Vec::new(),
+        };
+        let mut preferences = Vec::new();
+        let collection = read(entity, "preferences")?;
+        for item in run_now(collection_object::get_values(&collection))? {
+            if let Value::Object(item) = item
+                && let Some(name) = text(&read(&item, "name")?)
+            {
+                preferences.push((name, text(&read(&item, "value")?)));
+            }
+        }
+        Ok(Self {
+            id: match read(entity, "id")? {
+                Value::Int(id) => id,
+                _ => return Err(Thrown::new("LogicException", "The user has no id.", 0)),
+            },
+            username: string("username")?.unwrap_or_default(),
+            email: string("email")?.unwrap_or_default(),
+            password: string("password")?.unwrap_or_default(),
+            is_enabled: read(entity, "enabled")?.is_truthy(),
+            roles,
+            auth: string("auth")?,
+            last_login: timestamp(&read(entity, "lastLogin")?),
+            signature_date: read(entity, "signatureDate")?,
+            preferences,
+        })
+    }
+
+    /// `loadUserByIdentifier($identifier)`: the user with this name or e-mail
+    /// address, if there is one.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn find(database: &RequestDatabase, identifier: &str) -> Result<Option<Self>, Thrown> {
+        let mut query = database
+            .manager()?
+            .get_repository(USER)?
+            .create_query_builder("u", None)?;
+        query
+            .r#where(vec![Value::from("u.username = :username")])?
+            .or_where(vec![Value::from("u.email = :username")])?
+            .set_parameter("username", Value::from(identifier), None);
+        match run_now(query.get_query()?.get_one_or_null_result(None))? {
+            Value::Object(entity) => Self::from_entity(&entity).map(Some),
+            _ => Ok(None),
+        }
+    }
+
+    /// `__unserialize($data)`: the user as the session has it. The
+    /// preferences are not in the session.
+    ///
+    /// # Errors
+    ///
+    /// The data is not of a user.
+    pub fn from_session(data: &PhpArray) -> Result<Self, Thrown> {
+        let field = |name: &str| data.get(&Key::from(name)).cloned().unwrap_or(Value::Null);
+        let Value::Int(id) = field("id") else {
+            return Err(Thrown::new(
+                "UnexpectedValueException",
+                "The user has no id.",
+                0,
+            ));
+        };
+        Ok(Self {
+            id,
+            username: text(&field("username")).unwrap_or_default(),
+            email: text(&field("email")).unwrap_or_default(),
+            password: text(&field("password")).unwrap_or_default(),
+            is_enabled: field("enabled").is_truthy(),
+            roles: Vec::new(),
+            auth: None,
+            last_login: None,
+            signature_date: field("signatureDate"),
+            preferences: Vec::new(),
+        })
+    }
+
+    /// The application's user of a token.
+    pub fn of(user: &UserRef) -> Option<&Self> {
+        let object: &dyn PhpObject = &**user;
+        object.downcast_ref::<Self>()
+    }
+
+    /// `isEnabled()`.
+    pub const fn is_enabled(&self) -> bool {
+        self.is_enabled
+    }
+
+    /// `getPreferenceValue($name)`: `None` for a preference that is not set.
+    pub fn preference(&self, name: &str) -> Option<&str> {
+        let found = self.preferences.iter().find(|(known, _)| known == name)?;
+        found.1.as_deref()
+    }
+
+    /// `getLanguage()`.
+    pub fn language(&self) -> &str {
+        self.preference("language").unwrap_or(locales::DEFAULT)
+    }
+
+    /// `getSkin()`.
+    pub fn skin(&self) -> &str {
+        self.preference("skin").unwrap_or("default")
+    }
+
+    /// `hasSeenWizard($wizard)`.
+    pub fn has_seen_wizard(&self, wizard: &str) -> bool {
+        self.preference("__wizards__")
+            .is_some_and(|seen| seen.split(',').any(|name| name == wizard))
+    }
+
+    /// `requiresPasswordReset()`.
+    pub fn requires_password_reset(&self) -> bool {
+        self.is_enabled
+            && self.auth.as_deref().is_none_or(|auth| auth == "kimai")
+            && self.preference("__pw_reset__") == Some("1")
+    }
+
+    /// `getSignatureDate()`.
+    pub fn signature_date(&self) -> String {
+        self.signature_date
+            .as_object()
+            .and_then(|date| date.downcast_ref::<DateTimeImmutable>())
+            .map_or_default(|date| date.format("Y-m-d\\TH:i:sP"))
+    }
+
+    /// `LastLoginSubscriber`: saves the time of a login, but not more than
+    /// one time in 15 minutes.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn update_last_login(&self, database: &RequestDatabase) -> Result<(), Thrown> {
+        let now = DateTimeImmutable::now();
+        if let Some(last_login) = self.last_login
+            && now.get_timestamp() - last_login < LAST_LOGIN_INTERVAL
+        {
+            return Ok(());
+        }
+        let parameters = php_array![now.format("Y-m-d H:i:s").as_str(), self.id];
+        let sql = "UPDATE kimai2_users SET last_login = ? WHERE id = ?";
+        database.execute(sql, &parameters).map(drop)
+    }
+}
+
+impl UserInterface for User {
+    fn get_roles(&self) -> Vec<String> {
+        let mut roles: Vec<String> = Vec::new();
+        for role in self.roles.iter().map(String::as_str).chain([ROLE_USER]) {
+            if !roles.iter().any(|known| known == role) {
+                roles.push(role.to_owned());
+            }
+        }
+        roles
+    }
+
+    fn get_user_identifier(&self) -> String {
+        self.username.clone()
+    }
+
+    fn as_equatable(&self) -> Option<&dyn EquatableInterface> {
+        Some(self)
+    }
+
+    fn as_password_authenticated(&self) -> Option<&dyn PasswordAuthenticatedUserInterface> {
+        Some(self)
+    }
+}
+
+impl PasswordAuthenticatedUserInterface for User {
+    fn get_password(&self) -> Option<String> {
+        Some(self.password.clone())
+    }
+}
+
+impl EquatableInterface for User {
+    fn is_equal_to(&self, user: &dyn UserInterface) -> bool {
+        let object: &dyn PhpObject = user;
+        object.downcast_ref::<Self>().is_some_and(|user| {
+            self.id == user.id
+                && self.password == user.password
+                && self.username == user.username
+                && self.is_enabled == user.is_enabled
+                && self.signature_date() == user.signature_date()
+        })
+    }
+}
+
+impl PhpObject for User {
+    fn class(&self) -> &str {
+        USER
+    }
+
+    /// The properties are private.
+    fn properties(&self) -> PhpArray {
+        PhpArray::default()
+    }
+
+    fn magic_serialize(&self) -> Option<PhpArray> {
+        Some(php_array![
+            "id" => self.id,
+            "username" => self.username.as_str(),
+            "enabled" => self.is_enabled,
+            "email" => self.email.as_str(),
+            "password" => self.password.as_str(),
+            "signatureDate" => self.signature_date.clone(),
+        ])
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        [
+            USER_INTERFACE,
+            EQUATABLE_INTERFACE,
+            PASSWORD_AUTHENTICATED_USER_INTERFACE,
+        ]
+        .iter()
+        .any(|name| name.eq_ignore_ascii_case(class))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        [
+            "getId",
+            "getUsername",
+            "getUserIdentifier",
+            "getEmail",
+            "getPassword",
+            "getRoles",
+            "getSignatureDate",
+            "getLanguage",
+            "getSkin",
+            "isEnabled",
+        ]
+        .map(str::to_owned)
+        .into()
+    }
+
+    fn call_method(&self, name: &str, _: &[Value]) -> Option<Result<Value, Thrown>> {
+        let value = match name.to_ascii_lowercase().as_str() {
+            "getid" => Value::Int(self.id),
+            "getusername" | "getuseridentifier" => Value::from(self.username.as_str()),
+            "getemail" => Value::from(self.email.as_str()),
+            "getpassword" => Value::from(self.password.as_str()),
+            "getroles" => Value::Array(PhpArray::list(
+                self.get_roles().into_iter().map(Value::from),
+            )),
+            "getsignaturedate" => Value::from(self.signature_date()),
+            "getlanguage" => Value::from(self.language()),
+            "getskin" => Value::from(self.skin()),
+            "isenabled" => Value::Bool(self.is_enabled),
+            _ => return None,
+        };
+        Some(Ok(value))
+    }
+}

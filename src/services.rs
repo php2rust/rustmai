@@ -1,0 +1,198 @@
+//! The services of the application and of one request: what the container of
+//! Symfony builds.
+
+use std::fs;
+use std::sync::Arc;
+
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use symfony_http_foundation::request_stack::RequestStack;
+use symfony_http_kernel::exception::Throwable;
+use symfony_security_core::authentication::token::storage::usage_tracking_token_storage::UsageTrackingTokenStorage;
+use symfony_security_core::authentication::token::storage::{
+    TokenStorage, TokenStorageInterface as _,
+};
+use symfony_security_core::authorization::access_decision_manager::AccessDecisionManager;
+use symfony_security_core::authorization::{
+    AuthorizationChecker, AuthorizationCheckerInterface as _,
+};
+use symfony_security_core::user::UserRef;
+use symfony_security_csrf::CsrfTokenManagerRef;
+use symfony_security_csrf::csrf_token_manager::{CsrfTokenManager, Namespace};
+use symfony_security_csrf::token_storage::session_token_storage::SessionTokenStorage;
+use symfony_security_http::http_utils::HttpUtils;
+
+use crate::config::Config;
+use crate::configuration::SystemConfiguration;
+use crate::doctrine::{Database, RequestDatabase};
+use crate::error::{message, throwable};
+use crate::routing::{self, RouteMatcher, Router};
+use crate::twig::Renderer;
+use crate::twig::encore::Entrypoints;
+use crate::user::User;
+use crate::{json, security};
+
+/// The entry points of the assets, below the static directory.
+const ENTRYPOINTS: &str = "build/entrypoints.json";
+
+/// What all requests share.
+pub struct Application {
+    config: Config,
+    database: Arc<Database>,
+    entrypoints: Arc<Entrypoints>,
+}
+
+impl Application {
+    /// The application with these settings.
+    ///
+    /// # Errors
+    ///
+    /// The database URL or the routes are not valid, or the file with the
+    /// entry points of the assets cannot be read.
+    pub fn new(config: Config) -> Result<Self, Box<dyn std::error::Error>> {
+        routing::routes()?;
+        let path = config.static_dir.join(ENTRYPOINTS);
+        let content =
+            fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
+        Ok(Self {
+            database: Arc::new(Database::new(&config.database_url)?),
+            entrypoints: Arc::new(Entrypoints::new(json::object(&content)?)),
+            config,
+        })
+    }
+
+    /// The database.
+    pub fn database(&self) -> &Database {
+        &self.database
+    }
+}
+
+/// The services of one request.
+pub struct Services {
+    pub application: Arc<Application>,
+    pub request_stack: RequestStack,
+    pub router: Arc<Router>,
+    pub http_utils: Arc<HttpUtils>,
+    pub database: Arc<RequestDatabase>,
+    /// `security.untracked_token_storage`.
+    pub untracked_token_storage: Arc<TokenStorage>,
+    /// `security.token_storage`: to read the token is to use the session.
+    pub token_storage: Arc<UsageTrackingTokenStorage>,
+    pub access_decision_manager: Arc<AccessDecisionManager>,
+    pub checker: Arc<AuthorizationChecker>,
+    pub csrf_storage: Arc<SessionTokenStorage>,
+    pub csrf_tokens: CsrfTokenManagerRef,
+    pub configuration: SystemConfiguration,
+    pub renderer: Renderer,
+}
+
+impl Services {
+    /// Builds the services for a new request.
+    ///
+    /// # Errors
+    ///
+    /// The database does not answer.
+    pub fn new(application: Arc<Application>) -> Result<Self, Throwable> {
+        let request_stack = RequestStack::default();
+        let router = Arc::new(Router::new().map_err(message)?);
+        let matcher = &routing::routes().map_err(message)?.matcher;
+        let http_utils = HttpUtils::new(
+            Some(Arc::clone(&router) as _),
+            Some(Arc::new(RouteMatcher(Arc::clone(matcher)))),
+            None,
+            None,
+        );
+        let database = Arc::new(RequestDatabase::new(Arc::clone(&application.database)));
+        let stored = database
+            .key_value("SELECT name, value FROM kimai2_configuration")
+            .map_err(throwable)?;
+        let configuration = SystemConfiguration::new(&stored).map_err(message)?;
+
+        let untracked_token_storage = Arc::new(TokenStorage::new());
+        let token_storage = Arc::new(UsageTrackingTokenStorage::new(
+            Arc::clone(&untracked_token_storage) as _,
+            request_stack.clone(),
+        ));
+        let access_decision_manager = Arc::new(security::access_decision_manager());
+        let checker = Arc::new(AuthorizationChecker::new(
+            Arc::clone(&token_storage) as _,
+            Arc::clone(&access_decision_manager) as _,
+        ));
+        let csrf_storage = Arc::new(SessionTokenStorage::new(request_stack.clone(), None));
+        let csrf_tokens: CsrfTokenManagerRef = Arc::new(CsrfTokenManager::new(
+            None,
+            Some(Arc::clone(&csrf_storage) as _),
+            Namespace::RequestStack(request_stack.clone()),
+        ));
+        let renderer = Renderer {
+            configuration: configuration.clone(),
+            entrypoints: Arc::clone(&application.entrypoints),
+            router: Arc::clone(&router),
+            csrf_tokens: Arc::clone(&csrf_tokens),
+            checker: Arc::clone(&checker),
+        };
+        Ok(Self {
+            application,
+            request_stack,
+            router,
+            http_utils: Arc::new(http_utils),
+            database,
+            untracked_token_storage,
+            token_storage,
+            access_decision_manager,
+            checker,
+            csrf_storage,
+            csrf_tokens,
+            configuration,
+            renderer,
+        })
+    }
+
+    /// `kernel.secret`.
+    pub fn secret(&self) -> &str {
+        &self.application.config.secret
+    }
+
+    /// The user of the token, if there is one.
+    ///
+    /// # Errors
+    ///
+    /// What the token storage reports.
+    pub fn user(&self) -> Result<Option<UserRef>, Throwable> {
+        let token = self.token_storage.get_token().map_err(throwable)?;
+        Ok(token.and_then(|token| token.get_user()))
+    }
+
+    /// The user of the token, for a token of this application.
+    ///
+    /// # Errors
+    ///
+    /// See [`Self::user`].
+    pub fn current_user(&self) -> Result<Option<User>, Throwable> {
+        Ok(self.user()?.as_ref().and_then(User::of).cloned())
+    }
+
+    /// `isGranted($attribute)`.
+    ///
+    /// # Errors
+    ///
+    /// What a voter reports.
+    pub fn is_granted(&self, attribute: &str) -> Result<bool, Throwable> {
+        self.checker
+            .is_granted(&Value::from(attribute), &Value::Null, None)
+            .map_err(throwable)
+    }
+}
+
+/// `framework.session`, as the storage and the session listener read it.
+pub fn session_options() -> PhpArray {
+    php_array![
+        // No header from PHP: the session listener sets `Cache-Control`.
+        "cache_limiter" => "0",
+        "name" => "KIMAI_SESSION",
+        "cookie_samesite" => "lax",
+        "cookie_httponly" => true,
+        "gc_probability" => 1,
+        // The value that Kimai's container image gives to PHP: a week.
+        "gc_maxlifetime" => 604_800,
+    ]
+}

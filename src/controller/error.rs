@@ -1,0 +1,94 @@
+//! `error_controller`: the error pages of `templates/bundles/TwigBundle`.
+
+use std::sync::Arc;
+
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
+use symfony_error_handler::error_renderer::ErrorRendererInterface;
+use symfony_error_handler::error_renderer::html_error_renderer::{Debug, HtmlErrorRenderer};
+use symfony_error_handler::{Error, FlattenException, Throwable as ErrorThrowable};
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::response::Response;
+use symfony_http_kernel::controller::Parameter;
+use symfony_http_kernel::controller_resolver::Class;
+use symfony_http_kernel::error_controller::ErrorController;
+use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::throwable_object::throwable_of;
+
+use super::{action, locale, theme};
+use crate::error::{message, throwable};
+use crate::kernel::LateKernel;
+use crate::services::Services;
+
+/// The name of the controller in the options of the error listener.
+pub const CLASS: &str = "Symfony\\Component\\HttpKernel\\Controller\\ErrorController";
+/// The method of the controller.
+pub const METHOD: &str = "__invoke";
+/// The status codes that have a template of their own.
+const TEMPLATES: [i64; 3] = [403, 404, 500];
+
+pub(super) fn class(services: &Arc<Services>) -> Class {
+    let parameters = vec![Parameter::new("exception").typed("Throwable")];
+    Class::new(CLASS).with_method(action(services, CLASS, METHOD, parameters, show))
+}
+
+fn show(
+    services: &Arc<Services>,
+    request: &RequestHandle,
+    arguments: &[Value],
+) -> Result<Response, Throwable> {
+    let exception = arguments
+        .get(1)
+        .and_then(throwable_of)
+        .ok_or_else(|| message("the error controller got no exception"))?;
+    let renderer = ErrorRenderer {
+        services: Arc::clone(services),
+        locale: locale(request),
+    };
+    // The kernel of `ErrorController` is only for `preview()`.
+    let kernel = Arc::new(LateKernel::default());
+    ErrorController::new(kernel, Value::Null, Arc::new(renderer)).invoke(&exception)
+}
+
+/// `TwigErrorRenderer`: an error as a page of the theme, or the plain page of
+/// the error handler when the templates fail.
+struct ErrorRenderer {
+    services: Arc<Services>,
+    locale: String,
+}
+
+impl ErrorRenderer {
+    fn page(&self, exception: &FlattenException) -> Result<Vec<u8>, Throwable> {
+        let status = exception.get_status_code();
+        let template = if TEMPLATES.contains(&status) {
+            format!("@Twig/Exception/error{status}.html.twig")
+        } else {
+            "@Twig/Exception/error.html.twig".to_owned()
+        };
+        let context = php_array![
+            "exception" => Value::new_object(exception.clone()),
+            "status_code" => status,
+            "status_text" => exception.get_status_text().clone(),
+        ];
+        let theme = theme(&self.services, &self.locale)?;
+        self.services
+            .renderer
+            .render(&template, context, &self.locale, theme)
+            .map_err(throwable)
+    }
+}
+
+impl ErrorRendererInterface for ErrorRenderer {
+    fn render(&self, exception: &dyn ErrorThrowable) -> Result<FlattenException, Error> {
+        let mut flat = FlattenException::create_from_throwable(exception, None, PhpArray::new());
+        match self.page(&flat) {
+            Ok(page) => {
+                flat.set_as_string(Some(PhpString::from(page)));
+                Ok(flat)
+            }
+            Err(error) => {
+                tracing::error!(%error, "the error page cannot be rendered");
+                HtmlErrorRenderer::new(Debug::Bool(false)).render(exception)
+            }
+        }
+    }
+}

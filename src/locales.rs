@@ -1,0 +1,78 @@
+//! The locales of the application (`src/Configuration/LocaleService.php`).
+
+use std::sync::LazyLock;
+
+use serde_json::Value as Json;
+
+use crate::json::{self, Document};
+
+/// `Constants::DEFAULT_LOCALE` and `framework.default_locale`.
+pub const DEFAULT: &str = "en";
+
+/// Every known locale with its formats, from the `APP_LOCALES` table that
+/// Kimai's kernel creates.
+static LOCALES: Document = LazyLock::new(|| json::object(include_str!("../config/locales.json")));
+
+/// The locales with a translation, in the order of the table.
+static TRANSLATED: LazyLock<Vec<&'static str>> = LazyLock::new(|| {
+    LOCALES.as_ref().map_or_else(
+        |_| vec![DEFAULT],
+        |locales| {
+            locales
+                .iter()
+                .filter(|(_, settings)| flag(settings, "translation"))
+                .map(|(locale, _)| locale.as_str())
+                .collect()
+        },
+    )
+});
+
+fn flag(settings: &Json, name: &str) -> bool {
+    settings.get(name).and_then(Json::as_bool).unwrap_or(false)
+}
+
+fn setting(locale: &str) -> Option<&'static Json> {
+    LOCALES.as_ref().ok()?.get(locale)
+}
+
+/// `getTranslatedLocales()`.
+pub fn translated() -> &'static [&'static str] {
+    &TRANSLATED
+}
+
+/// `isKnownLocale($locale)`.
+pub fn is_known(locale: &str) -> bool {
+    setting(locale).is_some()
+}
+
+/// `isTranslated($locale)`.
+pub fn is_translated(locale: &str) -> bool {
+    setting(locale).is_some_and(|settings| flag(settings, "translation"))
+}
+
+/// `isRightToLeft($locale)`.
+pub fn is_right_to_left(locale: &str) -> bool {
+    setting(locale).is_some_and(|settings| flag(settings, "rtl"))
+}
+
+/// The part of a locale before its first `_`.
+pub fn base(locale: &str) -> &str {
+    locale.split_once('_').map_or(locale, |(base, _)| base)
+}
+
+/// `getNearestTranslationLocale($locale)`: the locale if it is translated,
+/// or else its language, or else English.
+pub fn nearest_translation(locale: &str) -> &str {
+    let language = base(locale);
+    let known = if is_known(locale) {
+        locale
+    } else if locale.split('_').count() == 2 && language.len() == 2 && is_known(language) {
+        language
+    } else {
+        return DEFAULT;
+    };
+    [known, base(known)]
+        .into_iter()
+        .find(|candidate| is_translated(candidate))
+        .unwrap_or(DEFAULT)
+}

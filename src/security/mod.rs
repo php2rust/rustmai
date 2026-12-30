@@ -1,0 +1,412 @@
+//! `config/packages/security.yaml`: the firewall `secured_area`.
+//!
+//! Not ported: the firewall `api`, two-factor authentication, SAML, LDAP and
+//! login links.
+
+pub mod provider;
+
+use std::sync::{Arc, LazyLock};
+
+use php2rs_compatibility_tools::value::{Object, PhpArray, php_array};
+use symfony_event_dispatcher::{EventDispatcherInterface, Listener, Object as ListenerObject};
+use symfony_http_foundation::request_matcher::path_request_matcher::PathRequestMatcher;
+use symfony_http_foundation::session::storage::mock_file_session_storage::register_classes;
+use symfony_http_kernel::event::ResponseEvent;
+use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
+use symfony_password_hasher::hasher::password_hasher_factory::{
+    HasherConfig, PasswordHasherFactory,
+};
+use symfony_property_access::property_accessor::{
+    MAGIC_GET, MAGIC_SET, PropertyAccessor, THROW_ON_INVALID_PROPERTY_PATH,
+};
+use symfony_rate_limiter::rate_limiter_factory::RateLimiterFactory;
+use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
+use symfony_security_core::authentication::AuthenticationTrustResolver;
+use symfony_security_core::authorization::access_decision_manager::AccessDecisionManager;
+use symfony_security_core::authorization::strategy::{AllAbstain, UnanimousStrategy};
+use symfony_security_core::authorization::voter::{AuthenticatedVoter, RoleVoter};
+use symfony_security_core::php::allow_classes;
+use symfony_security_core::role::RoleHierarchy;
+use symfony_security_core::signature::SignatureHasher;
+use symfony_security_core::user::user_interface::register_user_class;
+use symfony_security_core::user::user_provider_interface::UserProviderInterface;
+use symfony_security_http::access_map::AccessMap;
+use symfony_security_http::authentication::authenticator_manager::{
+    AuthenticatorEntryPoint, AuthenticatorInterface, AuthenticatorManager, AuthenticatorObject,
+};
+use symfony_security_http::authentication::default_authentication_failure_handler::DefaultAuthenticationFailureHandler;
+use symfony_security_http::authentication::default_authentication_success_handler::DefaultAuthenticationSuccessHandler;
+use symfony_security_http::authentication::expose_security_level::ExposeSecurityLevel;
+use symfony_security_http::authenticator::form_login_authenticator::FormLoginAuthenticator;
+use symfony_security_http::authenticator::remember_me_authenticator::RememberMeAuthenticator;
+use symfony_security_http::event::CheckPassportEvent;
+use symfony_security_http::event_listener::check_credentials_listener::CheckCredentialsListener;
+use symfony_security_http::event_listener::check_remember_me_conditions_listener::CheckRememberMeConditionsListener;
+use symfony_security_http::event_listener::csrf_protection_listener::CsrfProtectionListener;
+use symfony_security_http::event_listener::csrf_token_clearing_logout_listener::CsrfTokenClearingLogoutListener;
+use symfony_security_http::event_listener::default_logout_listener::DefaultLogoutListener;
+use symfony_security_http::event_listener::login_throttling_listener::LoginThrottlingListener;
+use symfony_security_http::event_listener::remember_me_listener::RememberMeListener;
+use symfony_security_http::event_listener::session_logout_listener::SessionLogoutListener;
+use symfony_security_http::event_listener::session_strategy_listener::SessionStrategyListener;
+use symfony_security_http::event_listener::user_checker_listener::UserCheckerListener;
+use symfony_security_http::event_listener::user_provider_listener::UserProviderListener;
+use symfony_security_http::firewall::Firewall;
+use symfony_security_http::firewall::access_listener::AccessListener;
+use symfony_security_http::firewall::authenticator_manager_listener::AuthenticatorManagerListener;
+use symfony_security_http::firewall::context_listener::ContextListener;
+use symfony_security_http::firewall::exception_listener::{
+    ExceptionListener, ExceptionListenerOptions,
+};
+use symfony_security_http::firewall::logout_listener::{LogoutListener, LogoutOptions};
+use symfony_security_http::firewall_map::{FirewallListeners, FirewallMap};
+use symfony_security_http::rate_limiter::DefaultLoginRateLimiter;
+use symfony_security_http::remember_me::abstract_remember_me_handler::RememberMeOptions;
+use symfony_security_http::remember_me::response_listener::ResponseListener as RememberMeResponseListener;
+use symfony_security_http::remember_me::signature_remember_me_handler::SignatureRememberMeHandler;
+use symfony_security_http::session::SessionAuthenticationStrategy;
+
+use self::provider::{UserChecker, UserProvider};
+use crate::doctrine::mapping::USER;
+use crate::error::throwable;
+use crate::services::Services;
+use crate::user::User;
+
+/// The name of the firewall and of its context in the session.
+const FIREWALL: &str = "secured_area";
+/// The name of the remember-me cookie.
+const REMEMBER_ME: &str = "KIMAI_REMEMBER";
+/// The lifetime of the remember-me cookie in seconds.
+const REMEMBER_ME_LIFETIME: i64 = 604_800;
+/// The failed logins that a user name and an address have in five minutes.
+const MAX_LOGIN_ATTEMPTS: i64 = 5;
+
+/// `security.access_control`, in the order in which the rules match.
+const ACCESS_CONTROL: [(&str, &str); 11] = [
+    ("^/auth/2fa", "IS_AUTHENTICATED_2FA_IN_PROGRESS"),
+    ("^/auth", "PUBLIC_ACCESS"),
+    ("^/login", "PUBLIC_ACCESS"),
+    ("^/logout", "PUBLIC_ACCESS"),
+    ("^/api", "IS_AUTHENTICATED_REMEMBERED"),
+    ("^/[a-z]{2,3}(?:_[A-Za-z]{2,4})*$", "PUBLIC_ACCESS"),
+    ("^/[a-z]{2,3}(?:_[A-Za-z]{2,4})*/auth", "PUBLIC_ACCESS"),
+    ("^/[a-z]{2,3}(?:_[A-Za-z]{2,4})*/login", "PUBLIC_ACCESS"),
+    ("^/[a-z]{2,3}(?:_[A-Za-z]{2,4})*/register", "PUBLIC_ACCESS"),
+    ("^/[a-z]{2,3}(?:_[A-Za-z]{2,4})*/resetting", "PUBLIC_ACCESS"),
+    ("^/[a-z]{2,3}(?:_[A-Za-z]{2,4})*/", "ROLE_USER"),
+];
+
+/// `security.role_hierarchy`.
+const ROLE_HIERARCHY: [(&str, &str); 3] = [
+    ("ROLE_TEAMLEAD", "ROLE_USER"),
+    ("ROLE_ADMIN", "ROLE_TEAMLEAD"),
+    ("ROLE_SUPER_ADMIN", "ROLE_ADMIN"),
+];
+
+/// The failed logins of this process. All requests count in the same storage.
+static LOGIN_ATTEMPTS: LazyLock<Arc<InMemoryStorage>> = LazyLock::new(Arc::default);
+
+/// `security.access.decision_manager` with the strategy `unanimous`.
+pub fn access_decision_manager() -> AccessDecisionManager {
+    let hierarchy = ROLE_HIERARCHY
+        .iter()
+        .map(|(role, includes)| ((*role).to_owned(), vec![(*includes).to_owned()]))
+        .collect();
+    AccessDecisionManager::new(
+        vec![
+            Box::new(AuthenticatedVoter::new(Box::new(
+                AuthenticationTrustResolver::default(),
+            ))),
+            Box::new(RoleVoter::with_hierarchy(
+                Box::new(RoleHierarchy::new(hierarchy)),
+                "ROLE_",
+            )),
+        ],
+        Some(Box::new(UnanimousStrategy::new(AllAbstain::Deny))),
+    )
+}
+
+/// `security.access_map`.
+fn access_map() -> AccessMap {
+    let mut map = AccessMap::new();
+    for (path, attribute) in ACCESS_CONTROL {
+        map.add(
+            Some(Arc::new(PathRequestMatcher::new(path))),
+            php_array![attribute],
+            None,
+        );
+    }
+    map
+}
+
+/// The signed remember-me cookies.
+fn remember_me_handler(
+    services: &Services,
+    provider: &Arc<dyn UserProviderInterface>,
+) -> Result<Arc<SignatureRememberMeHandler>, Throwable> {
+    let accessor = PropertyAccessor::new(
+        MAGIC_GET | MAGIC_SET,
+        THROW_ON_INVALID_PROPERTY_PATH,
+        None,
+        None,
+        None,
+    );
+    let secret = format!("{}_remember_me", services.secret());
+    let hasher = SignatureHasher::new(
+        Arc::new(accessor),
+        ["id", "email", "password", "signatureDate"]
+            .map(str::to_owned)
+            .into(),
+        secret.as_bytes(),
+        None,
+        None,
+    )
+    .map_err(throwable)?;
+    let options = RememberMeOptions {
+        name: REMEMBER_ME.to_owned(),
+        lifetime: REMEMBER_ME_LIFETIME,
+        // As `framework.session`: secure on HTTPS, and `lax`.
+        secure: None,
+        samesite: Some("lax".to_owned()),
+        always_remember_me: true,
+        ..RememberMeOptions::default()
+    };
+    Ok(Arc::new(SignatureRememberMeHandler::new(
+        Arc::new(hasher),
+        Arc::clone(provider),
+        services.request_stack.clone(),
+        options,
+        None,
+    )))
+}
+
+/// `login_throttling`.
+fn login_throttling(services: &Services) -> Result<LoginThrottlingListener, Throwable> {
+    let factory = |id: &str, limit: i64| {
+        let config = php_array![
+            "id" => id,
+            "policy" => "sliding_window",
+            "limit" => limit,
+            "interval" => "5 minutes",
+        ];
+        RateLimiterFactory::new(&config, Arc::clone(&*LOGIN_ATTEMPTS) as _)
+            .map(Arc::new)
+            .map_err(throwable)
+    };
+    let limiter = DefaultLoginRateLimiter::new(
+        factory("_login_global_secured_area", 5 * MAX_LOGIN_ATTEMPTS)?,
+        factory("_login_local_secured_area", MAX_LOGIN_ATTEMPTS)?,
+        services.secret(),
+    )
+    .map_err(throwable)?;
+    Ok(LoginThrottlingListener::new(
+        services.request_stack.clone(),
+        Arc::new(limiter),
+        false,
+        None,
+    ))
+}
+
+/// Adds the listeners of a login and of a logout.
+fn subscribe(
+    services: &Services,
+    dispatcher: &dyn EventDispatcherInterface,
+    provider: &Arc<dyn UserProviderInterface>,
+    remember_me: &Arc<SignatureRememberMeHandler>,
+) -> Result<(), Throwable> {
+    let hashers = Arc::new(PasswordHasherFactory::new([(
+        USER,
+        HasherConfig::options(php_array!["algorithm" => "auto"]),
+    )]));
+    let provider_listener: ListenerObject =
+        Arc::new(UserProviderListener::new(Arc::clone(provider)));
+    dispatcher
+        .add_listener(
+            CheckPassportEvent::CLASS,
+            Listener::method(&provider_listener, "checkPassport"),
+            2048,
+        )
+        .map_err(throwable)?;
+
+    let csrf_storage = Arc::clone(&services.csrf_storage);
+    let strategy = SessionAuthenticationStrategy::new(
+        SessionAuthenticationStrategy::MIGRATE,
+        Some(Arc::clone(&csrf_storage) as _),
+    );
+    let subscribers: [Arc<dyn symfony_event_dispatcher::EventSubscriber>; 11] = [
+        Arc::new(CheckCredentialsListener::new(hashers)),
+        Arc::new(UserCheckerListener::new(Arc::new(UserChecker), None, false)),
+        Arc::new(CsrfProtectionListener::new(Arc::clone(
+            &services.csrf_tokens,
+        ))),
+        Arc::new(login_throttling(services)?),
+        Arc::new(SessionStrategyListener::new(Arc::new(strategy))),
+        Arc::new(CheckRememberMeConditionsListener::new(true, None, None)),
+        Arc::new(RememberMeListener::new(Arc::clone(remember_me) as _, None)),
+        Arc::new(RememberMeResponseListener),
+        Arc::new(DefaultLogoutListener::new(
+            Arc::clone(&services.http_utils),
+            Some("homepage"),
+        )),
+        Arc::new(SessionLogoutListener),
+        Arc::new(CsrfTokenClearingLogoutListener::new(csrf_storage)),
+    ];
+    for subscriber in subscribers {
+        dispatcher.add_subscriber(subscriber).map_err(throwable)?;
+    }
+    Ok(())
+}
+
+/// The firewall's listener that keeps the token in the session.
+fn context_listener(
+    services: &Services,
+    dispatcher: &Arc<dyn EventDispatcherInterface>,
+    provider: &Arc<dyn UserProviderInterface>,
+) -> Result<Arc<ContextListener>, Throwable> {
+    let tracked = Arc::clone(&services.token_storage);
+    let listener = ContextListener::new(
+        Arc::clone(&services.untracked_token_storage) as _,
+        vec![Arc::clone(provider)],
+        FIREWALL,
+        None,
+        Some(Arc::clone(dispatcher)),
+        None,
+        Some(Arc::new(move || tracked.enable_usage_tracking())),
+    )?
+    .with_classes(|classes| {
+        classes.allow_with_try(
+            USER,
+            Arc::new(|data: PhpArray| {
+                User::from_session(&data).map(|user| Arc::new(user) as Object)
+            }),
+        );
+    });
+    let response_listener = Arc::clone(&listener);
+    dispatcher
+        .add_listener(
+            KernelEvents::RESPONSE,
+            Listener::closure(move |event, _, _| {
+                let Some(event) = event.downcast_mut::<ResponseEvent>() else {
+                    return Ok(());
+                };
+                response_listener
+                    .on_kernel_response(event)
+                    .map_err(|error| Box::new(error) as _)
+            }),
+            0,
+        )
+        .map_err(throwable)?;
+    Ok(listener)
+}
+
+/// The options that `form_login` shares with its two handlers.
+fn login_options() -> PhpArray {
+    php_array![
+        "login_path" => "login",
+        "check_path" => "security_check",
+        "enable_csrf" => true,
+    ]
+}
+
+/// Adds the firewall to the dispatcher of a request.
+///
+/// # Errors
+///
+/// A part of the configuration is not valid.
+pub fn register(
+    services: &Services,
+    dispatcher: &Arc<dyn EventDispatcherInterface>,
+    kernel: Arc<dyn HttpKernelInterface>,
+) -> Result<(), Throwable> {
+    register_user_class::<User>();
+    // A failed login keeps its exception in the session.
+    register_classes(|classes| {
+        allow_classes(classes);
+    });
+    let provider: Arc<dyn UserProviderInterface> =
+        Arc::new(UserProvider::new(Arc::clone(&services.database)));
+    let remember_me = remember_me_handler(services, &provider)?;
+    subscribe(services, &**dispatcher, &provider, &remember_me)?;
+
+    let http_utils = &services.http_utils;
+    let token_storage = &services.token_storage;
+    let options = login_options();
+    let success = DefaultAuthenticationSuccessHandler::new(Arc::clone(http_utils), &options, None);
+    success.set_firewall_name(FIREWALL);
+    let failure = DefaultAuthenticationFailureHandler::new(
+        kernel,
+        Arc::clone(http_utils),
+        &options,
+        None,
+        Some(FIREWALL.to_owned()),
+    );
+    let form_login: Arc<dyn AuthenticatorInterface> = Arc::new(FormLoginAuthenticator::new(
+        Arc::clone(http_utils),
+        Arc::clone(&provider),
+        Arc::new(success),
+        Arc::new(failure),
+        &options,
+    ));
+    let remembered: Arc<dyn AuthenticatorInterface> = Arc::new(RememberMeAuthenticator::new(
+        remember_me,
+        Arc::clone(token_storage) as _,
+        REMEMBER_ME,
+        None,
+    ));
+    let manager = AuthenticatorManager::new(
+        vec![
+            AuthenticatorObject::value(&form_login),
+            AuthenticatorObject::value(&remembered),
+        ],
+        Arc::clone(token_storage) as _,
+        Arc::clone(dispatcher),
+        FIREWALL,
+        None,
+        ExposeSecurityLevel::None,
+        Vec::new(),
+    );
+
+    let access = AccessListener::new(
+        Arc::clone(token_storage) as _,
+        Arc::clone(&services.access_decision_manager) as _,
+        Arc::new(access_map()),
+        false,
+    )?;
+    let exception = ExceptionListener::new(
+        Arc::clone(token_storage) as _,
+        Arc::new(AuthenticationTrustResolver::default()),
+        Arc::clone(http_utils),
+        FIREWALL,
+        ExceptionListenerOptions {
+            authentication_entry_point: Some(Arc::new(AuthenticatorEntryPoint(form_login))),
+            ..ExceptionListenerOptions::default()
+        },
+    );
+    let logout = LogoutListener::new(
+        Arc::clone(token_storage) as _,
+        Arc::clone(http_utils),
+        Arc::clone(dispatcher),
+        LogoutOptions {
+            logout_path: Some("logout".to_owned()),
+            ..LogoutOptions::default()
+        },
+        None,
+    );
+    let mut map = FirewallMap::new();
+    map.add(
+        None,
+        FirewallListeners {
+            authentication: vec![
+                context_listener(services, dispatcher, &provider)?,
+                Arc::new(AuthenticatorManagerListener::new(Arc::new(manager))),
+                Arc::new(access),
+            ],
+            exception: Some(exception),
+            logout: Some(Arc::new(logout)),
+        },
+    );
+    dispatcher
+        .add_subscriber(Arc::new(Firewall::new(Arc::new(map))))
+        .map_err(throwable)
+}
