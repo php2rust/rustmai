@@ -106,6 +106,17 @@ pub fn find(manager: &EntityManager, query: &CustomerQuery) -> Result<CustomerRe
     })
 }
 
+/// `getCustomersForQuery($query)`: all customers, not only those of a page.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn find_all(manager: &EntityManager, query: &CustomerQuery) -> Result<Vec<Object>, Thrown> {
+    let customers = objects(&query_builder(manager, query)?)?;
+    load_teams(manager, CUSTOMER, &customers)?;
+    Ok(customers)
+}
+
 /// The codes of the countries that customers have.
 ///
 /// # Errors

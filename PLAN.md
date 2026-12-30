@@ -18,8 +18,8 @@ is corrected in the repository of that port, not here.
    customers with its search form, stored search, columns, pages, buttons and
    the rules for teams; the forms to create, edit and delete a customer and to
    select its teams; the page of a customer with its budgets, projects, teams,
-   comments and rates. Next: the form for a new team, and the export of the
-   list.
+   comments and rates; the form for a new team of a customer; the export of
+   the list. Next: the projects.
 4. Dashboard, calendar, quick entry and reports.
 5. Users, profiles, permissions and system settings.
 6. JSON API. Done: the firewall with the access tokens, and the routes to
@@ -88,6 +88,12 @@ is corrected in the repository of that port, not here.
 - An empty `visibility` in the URL (`?visibility=`) shows the visible
   customers. Kimai answers with status 500, because `setVisibility()` refuses
   `null`. The search form never sends this value.
+
+## Not ported in the export of the customers
+
+- The columns with the own fields of plugins. `export::entity::Table` takes
+  its columns as an argument, so they have a place.
+- A text such as `#N/A` is a text. Kimai writes it as the error of a formula.
 
 ## Not ported in the forms of a customer
 

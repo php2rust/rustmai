@@ -42,4 +42,22 @@ foreach ([',', ';'] as $separator) {
     $out['csv'][$separator] = file_get_contents($file);
     unlink($file);
 }
+// The workbook with all properties of the entities.
+$formatter = new App\Export\Spreadsheet\CellFormatter\StringFormatter();
+foreach (['plain', '', 'two words', '東京', 'ｆｕｌｌ', "e\u{301}", '🙂', "one\nthe second line", "a\r\nb", '=1+1', '+49 30', '-', '0', '00', '0012', '0.5', '.5', '5.', '.', '1.50', '-1', '1e5', '1E+05', '1e400', '0e3', '1.2.3', '1 000', '999999999999999', '1000000000000000', '12345678901234567.5', 'e5', 'DE', 'true'] as $text) {
+    foreach ([1, 2] as $row) {
+        $workbook = new PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $sheet = $workbook->getActiveSheet();
+        $formatter->setFormattedValue($sheet, 1, $row, $text);
+        $sheet->setAutoFilter('A1:A1');
+        $sheet->getColumnDimension('A')->setAutoSize(true);
+        $sheet->calculateColumnWidths();
+        $cell = $sheet->getCell('A' . $row);
+        $widths[$row] = $text === '' ? null : $sheet->getColumnDimension('A')->getWidth();
+    }
+    $out['entity_cells'][] = [$text, $cell->getDataType(), $cell->getValue(), $widths[1], $widths[2]];
+}
+foreach ((new App\Export\Spreadsheet\Extractor\AnnotationExtractor())->extract(App\Entity\Customer::class) as $column) {
+    $out['customer_columns'][] = [$column->getLabel(), $column->getType(), $column->getPermissions(), $column->getTranslationDomain()];
+}
 echo json_encode($out, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_PRESERVE_ZERO_FRACTION|JSON_THROW_ON_ERROR), "\n";

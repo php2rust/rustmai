@@ -7,12 +7,12 @@ use php2rs_compatibility_tools::date::object::thrown;
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
-use php2rs_doctrine_orm::collection_object::{self, ArrayCollectionObject};
-use php2rs_doctrine_orm::object::{Call, register_method, void_method};
-use php2rs_doctrine_orm::run_now::run_now;
+use php2rs_doctrine_orm::collection_object::ArrayCollectionObject;
+use php2rs_doctrine_orm::object::{register_method, void_method};
 
-use crate::doctrine::entity::{read, write};
+use crate::doctrine::entity::{change, write};
 use crate::doctrine::mapping::{CUSTOMER, TEAM};
+use crate::doctrine::methods::entity;
 
 /// `Customer::__construct($name)`.
 fn construct(customer: &Object, name: Value) -> Result<(), Thrown> {
@@ -26,35 +26,16 @@ fn construct(customer: &Object, name: Value) -> Result<(), Thrown> {
     write(customer, "createdAt", Value::new_object(now))
 }
 
-/// Adds an entity to the collection of another one, or removes it. The
-/// result tells if the collection changed.
-fn change(entity: &Object, property: &str, other: &Object, adds: bool) -> Result<bool, Thrown> {
-    let (collection, other) = (read(entity, property)?, Value::Object(other.clone()));
-    if run_now(collection_object::contains(&collection, &other))? == adds {
-        return Ok(false);
-    }
-    if adds {
-        collection_object::add(&collection, other)?;
-    } else {
-        run_now(collection_object::remove_element(&collection, &other))?;
-    }
-    Ok(true)
-}
-
 /// `addTeam()`, `removeTeam()` and the same methods of the team: both sides
 /// know each other.
-fn link(customer: &Object, team: &Object, adds: bool) -> Result<(), Thrown> {
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn link(customer: &Object, team: &Object, adds: bool) -> Result<(), Thrown> {
     change(customer, "teams", team, adds)?;
     change(team, "customers", customer, adds)?;
     Ok(())
-}
-
-/// The entity of an argument.
-fn entity(call: Call<'_>) -> Result<Object, Thrown> {
-    match call.argument(0) {
-        Value::Object(entity) => Ok(entity),
-        _ => Err(Thrown::new("TypeError", "The argument is no entity.", 0)),
-    }
 }
 
 /// `setBudgetType($budgetType)`.

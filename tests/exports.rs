@@ -2,7 +2,9 @@
 //! (`tests/recorded/record_exports.php`).
 
 use kimai_rs::export::columns::columns;
+use kimai_rs::export::entity::{self, CUSTOMER_COLUMNS, Kind};
 use kimai_rs::export::{Cell, Table, Template, csv, filename, format};
+use php2rs_compatibility_tools::value::Value;
 use rstest::rstest;
 use serde_json::{Value as Json, json};
 
@@ -119,4 +121,55 @@ fn a_file_needs_a_column() {
         "At least one column is required",
         error.message.to_string_lossy()
     );
+}
+
+/// The type and the value of a cell, and the width of its column as a title
+/// and as a value.
+#[test]
+fn cells_and_widths_of_a_workbook_of_entities() {
+    assert_recorded("entity_cells", |entry| {
+        let text = entry[0].as_str().unwrap();
+        let cell = entity::Cell::new(Kind::Text, Some(&text.into()));
+        let shown = cell.shown();
+        let width = |is_title| (!shown.is_empty()).then(|| entity::width(&shown, is_title));
+        let widths = [width(true), width(false)];
+        let (kind, value) = match cell {
+            // PHP has some of these numbers as integers.
+            entity::Cell::Number(number) if entry[2].as_f64() == Some(number) => {
+                ("n", entry[2].clone())
+            }
+            entity::Cell::Number(number) => ("n", json!(number)),
+            _ => ("s", json!(shown)),
+        };
+        json!([text, kind, value, widths[0], widths[1]])
+    });
+}
+
+#[test]
+fn columns_of_the_customers() {
+    let columns: Vec<Json> = CUSTOMER_COLUMNS
+        .iter()
+        .map(|column| {
+            let kind = match (column.kind, column.property) {
+                (Kind::Text, _) => "string",
+                (Kind::Boolean, _) => "boolean",
+                (Kind::Duration, _) => "duration",
+                (Kind::Number, "id") => "integer",
+                (Kind::Number, _) => "float",
+            };
+            json!([column.label, kind, column.permissions, "messages"])
+        })
+        .collect();
+    assert_eq!(EXPORTS["customer_columns"], json!(columns));
+}
+
+#[rstest]
+#[case::hidden(None, entity::Cell::Empty)]
+#[case::no_value(Some(Value::Null), entity::Cell::Duration(0))]
+#[case::a_value(Some(Value::Int(360_060)), entity::Cell::Duration(360_060))]
+fn a_duration_in_a_workbook_of_entities(
+    #[case] value: Option<Value>,
+    #[case] expected: entity::Cell,
+) {
+    assert_eq!(expected, entity::Cell::new(Kind::Duration, value.as_ref()));
 }

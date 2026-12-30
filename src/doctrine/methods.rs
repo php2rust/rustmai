@@ -5,20 +5,28 @@ use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::ops::to_float;
 use php2rs_compatibility_tools::value::{Object, Thrown, Value};
-use php2rs_doctrine_orm::object::{method, register_method, void_method};
+use php2rs_doctrine_orm::object::{Call, method, register_method, void_method};
 
 use super::entity::{read, write};
 use super::mapping::{CUSTOMER_COMMENT, CUSTOMER_RATE};
 
 /// Declares a method that gives the value of a property.
-fn getter(class: &str, name: &str, property: &'static str) {
+pub(crate) fn getter(class: &str, name: &str, property: &'static str) {
     register_method(class, name, method(move |this, _| read(this, property)));
 }
 
 /// Declares a method that changes a property.
-fn setter(class: &str, name: &str, property: &'static str) {
+pub(crate) fn setter(class: &str, name: &str, property: &'static str) {
     let body = void_method(move |this, call| write(this, property, call.argument(0)));
     register_method(class, name, body);
+}
+
+/// The entity of an argument.
+pub(crate) fn entity(call: Call<'_>) -> Result<Object, Thrown> {
+    match call.argument(0) {
+        Value::Object(entity) => Ok(entity),
+        _ => Err(Thrown::new("TypeError", "The argument is no entity.", 0)),
+    }
 }
 
 /// `__construct($entity)` of a comment.

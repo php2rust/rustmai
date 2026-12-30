@@ -39,19 +39,21 @@ def workbook(body: bytes) -> list[str]:
     lines = [f"filter {sheet.auto_filter.ref}",
              f"size {sheet.max_row} {sheet.max_column}"]
     # One entry can be for some columns, and a program can add the space around
-    # the text to the width.
+    # the text to the width, or give it as a whole number of pixels.
     for entry in sheet.column_dimensions.values():
-        lines += [f"width {number} {int(entry.width)}" for number in range(entry.min, entry.max + 1)]
+        lines += [f"width {number} {int(entry.width + 0.05)}" for number in range(entry.min, entry.max + 1)]
     for row in sheet.iter_rows():
         for cell in row:
             value = cell.value
             borders = [getattr(side, "style", None) for side in (cell.border.top, cell.border.bottom)]
             if value in (None, "") and not borders[0]:
                 continue
-            value = f"{value:.9f}" if isinstance(value, float) else str(value or "")
+            is_number = isinstance(value, (int, float)) and not isinstance(value, bool)
+            value = f"{value:.9f}" if is_number else str("" if value is None else value)
             style = [cell.number_format, bool(cell.font.b), cell.font.sz, cell.font.name,
                      cell.fill.fgColor.rgb[2:] if cell.fill.fill_type else "", *borders,
-                     bool(cell.alignment.shrink_to_fit), bool(cell.alignment.wrap_text)]
+                     bool(cell.alignment.shrink_to_fit), bool(cell.alignment.wrap_text),
+                     cell.alignment.horizontal, cell.alignment.vertical]
             lines.append(f"{cell.coordinate} {cell.data_type} {value!r} {style}")
     return lines
 
@@ -65,7 +67,8 @@ def fetch(browser: Browser, path: str) -> list[str]:
     headers = [f"{name}: {answer.headers.get(name)}" for name in HEADERS]
     headers = [line.replace(browser.address, "") for line in headers]
     # The port names its files after itself.
-    headers = [re.sub("kimai-export|rustmai-export", "export", line) for line in headers]
+    headers = [re.sub("(?:kimai|rustmai)-(export|customers)", r"\1", line) for line in headers]
+    headers = [re.sub(r"_\d{14}\.", "_TIME.", line) for line in headers]
     body = answer.read()
     kind = answer.headers.get("Content-Type") or ""
     if "spreadsheet" in kind:

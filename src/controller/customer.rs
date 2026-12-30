@@ -4,6 +4,7 @@
 
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
@@ -14,20 +15,26 @@ use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::Parameter;
 use symfony_http_kernel::controller_resolver::Class;
 use symfony_http_kernel::exception::Throwable;
+use symfony_translation_contracts::TranslatorInterface as _;
 
 use super::data_table::{Columns, DataTable, SortBy};
 use super::page_setup::PageSetup;
 use super::search::{handle_search, query_object};
+use super::timesheet_export::attachment;
 use super::{
     action, customer_details, customer_form, deny_access_unless_granted_on, locale,
     redirect_to_route, render, url,
 };
+use crate::constants::SOFTWARE;
 use crate::date_time_factory::DateTimeFactory;
 use crate::error::{message, throwable};
+use crate::export::FileFormat;
+use crate::export::entity::{self, CUSTOMER_COLUMNS, Table};
 use crate::form::toolbar::customer::{self as toolbar, CUSTOMER_TOOLBAR_FORM};
 use crate::repository::customer;
 use crate::repository::query::CustomerQuery;
 use crate::services::Services;
+use crate::twig::translator::RequestTranslator;
 
 const CLASS: &str = "App\\Controller\\CustomerController";
 /// The name of the class of the query, which is also that of its default
@@ -72,6 +79,8 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
             vec![id_of("id"), id_of("rate")],
             customer_details::edit_rate,
         ))
+        .with_method(action("createTeam", id(), customer_form::create_team))
+        .with_method(action("exportAction", vec![], export))
 }
 
 /// `createPageSetup()`.
@@ -187,4 +196,41 @@ fn index(
         "now" => DateTime::object(now),
     ];
     render(services, request, "customer/index.html.twig", parameters)
+}
+
+/// `exportAction()`: a workbook with all customers that the search finds.
+fn export(
+    services: &Arc<Services>,
+    request: &RequestHandle,
+    _: &[Value],
+) -> Result<Response, Throwable> {
+    deny_access_unless_granted_on(services, "listing", &"customer".into())?;
+    let user = services.current_user()?;
+    let user = user.ok_or_else(|| message("the export needs a user"))?;
+
+    let mut query = CustomerQuery::new(services.viewer(&user)?);
+    let factory = services.form_factory(request, &user)?;
+    let form = toolbar_form(services, request, &*factory, &query)?;
+    let parameters = request.with(|request| request.query().all().clone());
+    form.submit(Value::Array(parameters), false)
+        .map_err(throwable)?;
+    toolbar::apply(&form, &mut query).map_err(throwable)?;
+
+    let manager = services.database.manager().map_err(throwable)?;
+    let customers = customer::find_all(manager, &query).map_err(throwable)?;
+    let translator = RequestTranslator::new(locale(request));
+    let table = Table::new(
+        &CUSTOMER_COLUMNS,
+        &customers,
+        |label| {
+            let title = translator.trans(Some(label.as_bytes()), &PhpArray::new(), None, None);
+            Ok(title.map_err(throwable)?.to_string_lossy().into_owned())
+        },
+        |permission, customer| services.is_granted_on(permission, &Value::Object(customer.clone())),
+    )?;
+    let content = entity::file(&table).map_err(throwable)?;
+    // Kimai also writes the month after the minutes.
+    let time = DateTimeImmutable::now().format("YmdHim");
+    let name = format!("{}-customers_{time}.xlsx", SOFTWARE.to_lowercase());
+    attachment(content, &name, FileFormat::Xlsx)
 }
