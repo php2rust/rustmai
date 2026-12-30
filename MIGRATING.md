@@ -143,6 +143,18 @@ Kimai: use them for other applications built on Symfony too.
 - **Fields that a form type extension removes.** An extension can remove a
   field when the system has no data for it, for example the teams. Compare each
   form also with an empty system.
+- **Imported macros.** Two `{% from %}` tags with other macros in one template
+  need twig-rs PR 141 or later. Update `Cargo.lock` before you look for a
+  defect in the template.
+- **Preferences of a page.** Settings that the original keeps in rows of names
+  and values have no column types. Compare the stored text, because `false`
+  can be `0`, an empty text or no row.
+- **Examples that depend on the version of ICU.** A page can show a number for
+  each locale. Compare its cells one time by hand, then leave out only the
+  cells that come from the data of ICU.
+- **Second codes.** A login with a code has a time limit, a limit for wrong
+  codes and a memory of used codes. A comparison needs a script that makes the
+  codes itself (`compare/two_factor.py`), and a rest between two runs.
 - **Listeners of the entity manager.** Look for all classes that listen to
   `onFlush` before you port the page that stores an entity. In Kimai, a new
   password ends the other sessions of the user only because a listener changes

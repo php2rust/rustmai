@@ -31,12 +31,13 @@ is corrected in the repository of that port, not here.
    year; the reports about the budgets, the months and the details of the
    projects, about projects without new work, and about the projects of the
    customers in a month; the Excel files of the reports.
-5. Users, profiles, permissions and system settings. Done: the page of the
+5. **Users, profiles, permissions and system settings: done.** The page of the
    permissions with its roles; the list of the users with its Excel file, new
    users and the deletion of a user; the page of a user with the statistics,
-   and the forms for the account, the password, the roles and the teams.
-   Next: the settings, the access tokens, the two-factor login and the contract
-   of a user, and the system settings.
+   and the forms for the account, the password, the roles, the teams, the
+   settings, the access tokens with their QR code, the two-factor login and
+   the contract; the working times of a year; the system settings; the list of
+   the locales; the first steps of a new user.
 6. JSON API. Done: the firewall with the access tokens, and the routes to
    list, create, read, change, stop, restart, duplicate, export and delete time
    records, to read the recent ones, to read the buttons of a record, a
@@ -66,7 +67,7 @@ is corrected in the repository of that port, not here.
 
 ## Not ported in phase 1
 
-- Two-factor sign-in, SAML, LDAP and login links.
+- SAML, LDAP and login links.
 - The limit for unknown session ids (250 each hour) and trusted proxies.
 - The new hash of an old password at the sign-in.
 
