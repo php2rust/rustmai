@@ -2,12 +2,16 @@
 //! the queries of `src/Customer/CustomerStatisticService.php` and its
 //! counterparts: what the records of an entity use of its budget.
 
+use std::collections::BTreeMap;
+
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
-use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 
 use crate::date_time_factory::{end_of_month, start_of_month};
 use crate::doctrine::RequestDatabase;
+use crate::doctrine::entity::read;
+use crate::doctrine::getters::is_monthly_budget;
 use crate::twig::object::view_object;
 
 /// An entity that can have a budget.
@@ -28,12 +32,12 @@ impl Owner {
         }
     }
 
-    /// The records of an entity.
-    const fn condition(self) -> &'static str {
+    /// The column with the owner of a record.
+    const fn column(self) -> &'static str {
         match self {
-            Self::Activity => "t.activity_id = ?",
-            Self::Project => "t.project_id = ?",
-            Self::Customer => "p.customer_id = ?",
+            Self::Activity => "t.activity_id",
+            Self::Project => "t.project_id",
+            Self::Customer => "p.customer_id",
         }
     }
 }
@@ -49,6 +53,9 @@ pub struct Statistic {
     pub rate: f64,
     pub rate_billable: f64,
     pub internal_rate: f64,
+    /// Of the billable records, those that are exported.
+    pub duration_exported: i64,
+    pub rate_exported: f64,
 }
 
 /// A date as the database has it.
@@ -71,25 +78,57 @@ impl Statistic {
         id: i64,
         month: Option<&DateTimeImmutable>,
     ) -> Result<Self, Thrown> {
+        let dates = match month {
+            Some(date) => (Some(start_of_month(date)?), Some(end_of_month(date)?)),
+            None => (None, None),
+        };
+        let mut found = Self::load_all(database, owner, &[id], &dates)?;
+        Ok(found.remove(&id).unwrap_or_default())
+    }
+
+    /// `getBudgetStatistic($projects, $begin, $end)`: the records of each
+    /// entity that begin between two dates.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn load_all(
+        database: &RequestDatabase,
+        owner: Owner,
+        ids: &[i64],
+        (begin, end): &(Option<DateTimeImmutable>, Option<DateTimeImmutable>),
+    ) -> Result<BTreeMap<i64, Self>, Thrown> {
+        let mut statistics: BTreeMap<_, _> = ids.iter().map(|id| (*id, Self::default())).collect();
+        if ids.is_empty() {
+            return Ok(statistics);
+        }
+        let column = owner.column();
         let mut sql = format!(
-            "SELECT t.billable, COUNT(t.id) AS counter, COALESCE(SUM(t.duration), 0) AS duration, \
-             COALESCE(SUM(t.rate), 0) AS rate, COALESCE(SUM(t.internal_rate), 0) AS internal_rate \
+            "SELECT {column} AS id, t.billable, t.exported, COUNT(t.id) AS counter, \
+             COALESCE(SUM(t.duration), 0) AS duration, COALESCE(SUM(t.rate), 0) AS rate, \
+             COALESCE(SUM(t.internal_rate), 0) AS internal_rate \
              FROM kimai2_timesheet t INNER JOIN kimai2_projects p ON p.id = t.project_id \
-             WHERE {} AND t.end_time IS NOT NULL",
-            owner.condition()
+             WHERE {column} IN (?{}) AND t.end_time IS NOT NULL",
+            ", ?".repeat(ids.len() - 1)
         );
-        let mut parameters = vec![Value::Int(id)];
-        if let Some(date) = month {
-            sql.push_str(" AND t.start_time >= ? AND t.start_time <= ?");
-            parameters.push(in_utc(&start_of_month(date)?)?);
-            parameters.push(in_utc(&end_of_month(date)?)?);
+        let mut parameters: Vec<_> = ids.iter().copied().map(Value::Int).collect();
+        for (date, condition) in [
+            (begin, " AND t.start_time >= ?"),
+            (end, " AND t.start_time <= ?"),
+        ] {
+            if let Some(date) = date {
+                sql.push_str(condition);
+                parameters.push(in_utc(date)?);
+            }
         }
-        sql.push_str(" GROUP BY t.billable, t.exported");
-        let mut statistic = Self::default();
+        sql.push_str(" GROUP BY id, t.billable, t.exported");
         for row in database.rows(&sql, &PhpArray::list(parameters))? {
-            statistic.add(&row);
+            let id = row.get(&Key::from("id")).map_or(0, to_int);
+            if let Some(statistic) = statistics.get_mut(&id) {
+                statistic.add(&row);
+            }
         }
-        Ok(statistic)
+        Ok(statistics)
     }
 
     /// Adds the sums of some records.
@@ -103,6 +142,10 @@ impl Statistic {
         if field("billable").is_truthy() {
             self.duration_billable += duration;
             self.rate_billable += rate;
+            if field("exported").is_truthy() {
+                self.duration_exported += duration;
+                self.rate_exported += rate;
+            }
         }
     }
 
@@ -119,5 +162,64 @@ impl Statistic {
                 ("getInternalRate", self.internal_rate.into()),
             ],
         )
+    }
+}
+
+/// `BudgetStatisticModel`: an entity with what its records use of its budget.
+#[derive(Debug, Clone)]
+pub struct Budget {
+    pub entity: Object,
+    /// The records of a period.
+    pub period: Option<Statistic>,
+    /// All records.
+    pub total: Option<Statistic>,
+}
+
+impl Budget {
+    /// The object for the templates, with the class of the model of a project.
+    ///
+    /// # Errors
+    ///
+    /// The entity has no budget.
+    pub fn value(&self) -> Result<Value, Thrown> {
+        let amount = to_float(&read(&self.entity, "budget")?);
+        let time = to_int(&read(&self.entity, "timeBudget")?);
+        let is_monthly = is_monthly_budget(&self.entity)?;
+        let used = if is_monthly { self.period } else { self.total };
+        let used = used.unwrap_or_default();
+        let entity = Value::Object(self.entity.clone());
+        let statistic = |statistic: Option<Statistic>| statistic.as_ref().map(Statistic::value);
+        Ok(view_object(
+            "App\\Model\\ProjectBudgetStatisticModel",
+            [
+                ("getEntity", entity.clone()),
+                ("getProject", entity),
+                ("getStatistic", statistic(self.period).unwrap_or_default()),
+                (
+                    "getStatisticTotal",
+                    statistic(self.total).unwrap_or_default(),
+                ),
+                ("isMonthlyBudget", is_monthly.into()),
+                ("hasBudget", (amount > 0.0).into()),
+                ("getBudget", amount.into()),
+                ("getBudgetSpent", used.rate_billable.into()),
+                (
+                    "getBudgetOpen",
+                    (amount - used.rate_billable).max(0.0).into(),
+                ),
+                ("hasTimeBudget", (time > 0).into()),
+                ("getTimeBudget", time.into()),
+                ("getTimeBudgetSpent", used.duration_billable.into()),
+                (
+                    "getTimeBudgetOpen",
+                    (time - used.duration_billable).max(0).into(),
+                ),
+                ("getDuration", used.duration.into()),
+                ("getDurationBillable", used.duration_billable.into()),
+                ("getRate", used.rate.into()),
+                ("getRateBillable", used.rate_billable.into()),
+                ("getInternalRate", used.internal_rate.into()),
+            ],
+        ))
     }
 }

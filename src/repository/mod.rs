@@ -5,6 +5,7 @@ pub mod choices;
 pub mod customer;
 mod details;
 pub mod project;
+pub mod project_report;
 pub mod query;
 mod search;
 pub mod statistic;

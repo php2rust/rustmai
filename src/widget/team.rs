@@ -1,15 +1,14 @@
 //! `src/Widget/Type/UserTeams.php` and `UserTeamProjects.php`.
 
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
-use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 
 use super::{Context, Widget};
-use crate::budget::{Owner, Statistic};
+use crate::budget::{Budget, Owner, Statistic};
 use crate::doctrine::entity::{id, items, read};
 use crate::doctrine::getters::is_monthly_budget;
 use crate::project::is_visible_at;
 use crate::repository::team;
-use crate::twig::object::view_object;
 
 /// `UserTeams`: the teams of the user.
 pub(super) struct Teams;
@@ -48,37 +47,6 @@ impl Widget for Teams {
 
 /// `UserTeamProjects`: the budgets of the projects of these teams.
 pub(super) struct Projects;
-
-/// `BudgetStatisticModel`: a project with what its records use of its budget.
-struct Budget<'a> {
-    project: &'a Object,
-    used: Statistic,
-    is_monthly: bool,
-    amount: f64,
-    time: i64,
-}
-
-impl Budget<'_> {
-    /// The object for the template.
-    fn value(&self) -> Value {
-        let (amount, time) = (self.used.rate_billable, self.used.duration_billable);
-        view_object(
-            "App\\Model\\ProjectBudgetStatisticModel",
-            [
-                ("getEntity", Value::Object(self.project.clone())),
-                ("isMonthlyBudget", self.is_monthly.into()),
-                ("hasBudget", (self.amount > 0.0).into()),
-                ("getBudget", self.amount.into()),
-                ("getBudgetSpent", amount.into()),
-                ("getBudgetOpen", (self.amount - amount).max(0.0).into()),
-                ("hasTimeBudget", (self.time > 0).into()),
-                ("getTimeBudget", self.time.into()),
-                ("getTimeBudgetSpent", time.into()),
-                ("getTimeBudgetOpen", (self.time - time).max(0).into()),
-            ],
-        )
-    }
-}
 
 impl Widget for Projects {
     fn id(&self) -> &'static str {
@@ -124,16 +92,14 @@ impl Widget for Projects {
                     continue;
                 }
                 let id = id(&project)?;
-                let is_monthly = is_monthly_budget(&project)?;
-                let month = is_monthly.then_some(&now);
+                let month = is_monthly_budget(&project)?.then_some(&now);
+                let used = Statistic::load(context.database, Owner::Project, id, month)?;
                 let budget = Budget {
-                    project: &project,
-                    used: Statistic::load(context.database, Owner::Project, id, month)?,
-                    is_monthly,
-                    amount,
-                    time,
+                    entity: project,
+                    period: Some(used),
+                    total: Some(used),
                 };
-                budgets.insert(id, budget.value());
+                budgets.insert(id, budget.value()?);
             }
         }
         Ok(budgets.into())

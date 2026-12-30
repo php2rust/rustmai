@@ -76,10 +76,10 @@ fn query(
 }
 
 /// A row of the result.
-struct Row(PhpArray);
+pub(super) struct Row(PhpArray);
 
 impl Row {
-    fn all(builder: &QueryBuilder) -> Result<Vec<Self>, Thrown> {
+    pub(super) fn all(builder: &QueryBuilder) -> Result<Vec<Self>, Thrown> {
         let rows = run_now(builder.get_query()?.get_result(HYDRATE_OBJECT))?;
         let Value::Array(rows) = rows else {
             return Ok(Vec::new());
@@ -88,11 +88,11 @@ impl Row {
         Ok(rows.cloned().map(Self).collect())
     }
 
-    fn field(&self, name: &str) -> Value {
+    pub(super) fn field(&self, name: &str) -> Value {
         self.0.get(&Key::from(name)).cloned().unwrap_or_default()
     }
 
-    fn number(&self, name: &str) -> i64 {
+    pub(super) fn number(&self, name: &str) -> i64 {
         to_int(&self.field(name))
     }
 
@@ -105,12 +105,17 @@ impl Row {
         }
     }
 
-    fn add_to(&self, date: &mut StatisticDate) {
-        let amounts = Amounts {
+    /// The sums of the records.
+    pub(super) fn amounts(&self) -> Amounts {
+        Amounts {
             duration: self.number("duration"),
             rate: to_float(&self.field("rate")),
             internal_rate: to_float(&self.field("internalRate")),
-        };
+        }
+    }
+
+    fn add_to(&self, date: &mut StatisticDate) {
+        let amounts = self.amounts();
         date.total.add(amounts);
         if self.field("billable").is_truthy() {
             date.billable = amounts;

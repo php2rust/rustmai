@@ -131,6 +131,41 @@ impl RolePermissionManager {
             .iter()
             .any(|role| permissions.has(role, permission)))
     }
+
+    /// `checkUserAccess($subject, $user, $onlyEnabled)`: the access to an
+    /// account, which is stricter than that to a time record.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn can_access(
+        &self,
+        subject: &User,
+        user: &User,
+        needs_enabled: bool,
+    ) -> Result<bool, Thrown> {
+        if subject.id() == user.id() {
+            return Ok(true);
+        }
+        let viewer = self.viewer(user)?;
+        if viewer.sees_all_data {
+            return Ok(true);
+        }
+        if needs_enabled && !subject.is_enabled()
+            || subject.is_system_account() && !user.is_system_account()
+        {
+            return Ok(false);
+        }
+        if viewer.leads(subject.id()) {
+            return Ok(true);
+        }
+        // With this rule, the teams are optional for a small company.
+        if (user.is_teamlead() || user.is_admin()) && subject.has_only_default_role() {
+            return Ok(self.viewer_of(subject)?.teams.is_empty());
+        }
+        Ok(false)
+    }
+
     /// Reads the teams of the user again when they are needed. Call it after a
     /// team of the user is stored.
     pub fn forget_viewer(&self) {

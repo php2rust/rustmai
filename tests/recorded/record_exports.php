@@ -82,4 +82,10 @@ foreach ($sheet->getRowIterator() as $row) {
     $rows[] = $cells;
 }
 $out['reports'][] = [$html, $rows];
+// The formats of amounts in the reports about projects.
+$exporter = (new ReflectionClass(App\Reporting\ProjectDateRange\ProjectDateRangeExporter::class))->newInstanceWithoutConstructor();
+$format = new ReflectionMethod($exporter, 'getMoneyFormat');
+foreach ([null, '', 'EUR', 'jpy', 'E1U"', '€', 'ÄBC'] as $currency) {
+    $out['money_formats'][] = [$currency, $format->invoke($exporter, $currency)];
+}
 echo json_encode($out, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_PRESERVE_ZERO_FRACTION|JSON_THROW_ON_ERROR), "\n";

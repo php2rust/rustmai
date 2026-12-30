@@ -1,9 +1,13 @@
 //! `src/Controller/ReportingController.php` and `src/Controller/Reporting/`:
 //! the reports.
 
+mod customer;
+mod project;
+mod project_details;
 mod user;
 mod users;
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
@@ -16,11 +20,12 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller_resolver::Class;
 use symfony_http_kernel::exception::Throwable;
+use symfony_translation_contracts::TranslatorInterface as _;
 
 use super::entity_pages::signed_in;
 use super::page_setup::PageSetup;
 use super::timesheet_export::attachment;
-use super::{action, deny_access_unless_granted, render, render_view};
+use super::{action, deny_access_unless_granted, locale, render, render_view};
 use crate::constants::SOFTWARE;
 use crate::date_time_factory::{DateTimeFactory, end_of_month, start_of_month, year_of};
 use crate::error::{message, throwable};
@@ -32,12 +37,16 @@ use crate::form::reporting::{
 use crate::reporting::available;
 use crate::reporting::statistic::Unit;
 use crate::services::Services;
+use crate::twig::translator::RequestTranslator;
 
 const CLASS: &str = "App\\Controller\\ReportingController";
 
 pub(super) fn classes(services: &Arc<Services>) -> Vec<Class> {
     let index = action(services, CLASS, "defaultReport", vec![], index);
     let mut classes = vec![Class::new(CLASS).with_method(index)];
+    classes.push(customer::class(services));
+    classes.push(project_details::class(services));
+    classes.extend(project::classes(services));
     for period in [Period::Week, Period::Month, Period::Year] {
         classes.push(user::class(services, period));
         classes.push(users::class(services, period));
@@ -149,14 +158,19 @@ struct Range {
 struct Values(Value);
 
 impl Values {
+    /// The data of a form with other fields.
+    fn of(values: PhpArray) -> Self {
+        Self(StdClass::object(values))
+    }
+
     fn new(date: DateTimeImmutable, user: Value) -> Self {
-        Self(StdClass::object(php_array![
+        Self::of(php_array![
             "date" => DateTime::object(date),
             "user" => user,
             "team" => Value::Null,
             "project" => Value::Null,
             "sumType" => "duration",
-        ]))
+        ])
     }
 
     fn get(&self, name: &str) -> Value {
@@ -185,6 +199,34 @@ fn sent_form(
     let query = request.with(|request| request.query().all().clone());
     form.submit(query.into(), false).map_err(throwable)?;
     Ok(form)
+}
+
+/// `trans($text)` for the texts of a workbook.
+fn translations(
+    request: &RequestHandle,
+    texts: &[&str],
+) -> Result<BTreeMap<String, String>, Throwable> {
+    let translator = RequestTranslator::new(locale(request));
+    let texts = texts.iter().map(|text| {
+        let translated = translator.trans(Some(text.as_bytes()), &PhpArray::new(), None, None);
+        let translated = translated.map_err(throwable)?;
+        Ok((
+            (*text).to_owned(),
+            translated.to_string_lossy().into_owned(),
+        ))
+    });
+    texts.collect()
+}
+
+/// A workbook with the name of a report and a month.
+fn month_file(
+    content: Vec<u8>,
+    name: &str,
+    month: &DateTimeImmutable,
+) -> Result<Response, Throwable> {
+    let (software, month) = (SOFTWARE.to_lowercase(), month.format("Y-m"));
+    let name = format!("{software}-export-{name}_{month}.xlsx");
+    attachment(content, &name, FileFormat::Xlsx)
 }
 
 /// The template as an XLSX file (`BinaryFileResponseWriter`).

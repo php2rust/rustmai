@@ -137,36 +137,6 @@ impl UserAccess {
             .iter()
             .all(|role| user.can_assign_role(role))
     }
-
-    /// `checkUserAccess($subject, $user, $onlyEnabled)`: the access to an
-    /// account, which is stricter than that to a time record.
-    fn check_access(
-        &self,
-        subject: &User,
-        user: &User,
-        needs_enabled: bool,
-    ) -> Result<bool, Thrown> {
-        if subject.id() == user.id() {
-            return Ok(true);
-        }
-        let viewer = self.0.viewer(user)?;
-        if viewer.sees_all_data {
-            return Ok(true);
-        }
-        if needs_enabled && !subject.is_enabled()
-            || subject.is_system_account() && !user.is_system_account()
-        {
-            return Ok(false);
-        }
-        if viewer.leads(subject.id()) {
-            return Ok(true);
-        }
-        // With this rule, the teams are optional for a small company.
-        if (user.is_teamlead() || user.is_admin()) && subject.has_only_default_role() {
-            return Ok(self.0.viewer_of(subject)?.teams.is_empty());
-        }
-        Ok(false)
-    }
 }
 
 impl Rule for UserAccess {
@@ -184,14 +154,14 @@ impl Rule for UserAccess {
         match attribute {
             "contract" => return self.0.has(user, "contract_other_profile"),
             "access_user" => {
-                return self.check_access(subject, user, true);
+                return self.0.can_access(subject, user, true);
             }
             "view_team_member" => return Ok(is_own && self.0.has(user, "view_team_member")?),
             "delete" => {
                 return Ok(!is_own
                     && self.0.has(user, "delete_user")?
                     && Self::can_manage_roles(subject, user)
-                    && self.check_access(subject, user, false)?);
+                    && self.0.can_access(subject, user, false)?);
             }
             "password" if !subject.is_internal() => return Ok(false),
             "2fa" => return Ok(is_own || user.is_super_admin()),
@@ -205,7 +175,7 @@ impl Rule for UserAccess {
             return self.0.has(user, &format!("{attribute}_own_profile"));
         }
         Ok(self.0.has(user, &format!("{attribute}_other_profile"))?
-            && self.check_access(subject, user, false)?)
+            && self.0.can_access(subject, user, false)?)
     }
 }
 

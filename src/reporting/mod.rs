@@ -1,5 +1,8 @@
 //! `src/Reporting/ReportingService.php`: the reports.
 
+pub mod customer_projects;
+pub mod project;
+pub mod project_details;
 pub mod statistic;
 pub mod user;
 
