@@ -1,0 +1,82 @@
+[
+ {
+  "name": "copy a project with activities",
+  "method": "POST",
+  "path": "/api/projects/1/duplicate",
+  "user": "boss"
+ },
+ {
+  "name": "copy a project with an end",
+  "method": "POST",
+  "path": "/api/projects/2/duplicate",
+  "user": "boss"
+ },
+ {
+  "name": "copy an empty project",
+  "method": "POST",
+  "path": "/api/projects/4/duplicate",
+  "user": "boss"
+ },
+ {
+  "name": "copy a hidden project",
+  "method": "POST",
+  "path": "/api/projects/3/duplicate",
+  "user": "boss"
+ },
+ {
+  "name": "copy a project with a long name",
+  "method": "POST",
+  "path": "/api/projects/5/duplicate",
+  "user": "boss"
+ },
+ {
+  "name": "copy a project with a wrong activity",
+  "method": "POST",
+  "path": "/api/projects/6/duplicate",
+  "user": "boss"
+ },
+ {
+  "name": "copy as the lead",
+  "method": "POST",
+  "path": "/api/projects/1/duplicate",
+  "user": "lead"
+ },
+ {
+  "name": "copy a project of another team as the lead",
+  "method": "POST",
+  "path": "/api/projects/2/duplicate",
+  "user": "lead"
+ },
+ {
+  "name": "copy as the worker",
+  "method": "POST",
+  "path": "/api/projects/1/duplicate",
+  "user": "worker"
+ },
+ {
+  "name": "copy an unknown project",
+  "method": "POST",
+  "path": "/api/projects/99/duplicate",
+  "user": "boss"
+ },
+ {
+  "name": "copy with a cookie",
+  "method": "POST",
+  "path": "/api/projects/1/duplicate",
+  "user": "boss",
+  "session": "remembered"
+ },
+ {
+  "name": "copy without a session",
+  "method": "POST",
+  "path": "/api/projects/1/duplicate",
+  "user": "boss",
+  "session": "none"
+ },
+ {
+  "name": "wrong method",
+  "method": "GET",
+  "path": "/api/projects/1/duplicate",
+  "user": "boss"
+ }
+]

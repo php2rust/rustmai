@@ -16,7 +16,7 @@ use super::details::{add_budget, add_not_null, check_number};
 use super::hex_color::HexColor;
 use super::tag::NoSpecialCharacters;
 use super::{RuleContext, violate};
-use crate::doctrine::entity::read;
+use crate::doctrine::getters::project_date;
 use crate::doctrine::mapping::PROJECT;
 use crate::repository::project;
 
@@ -62,7 +62,7 @@ impl ConstraintValidatorInterface for ProjectValidator {
         let Some(project) = value.as_object() else {
             return Err(Error::unexpected_type(value, PROJECT));
         };
-        let date = |property| read(project, property).map(|date| date_of(&date));
+        let date = |property| project_date(project, property).map(|date| date_of(&date));
         if let (Some(start), Some(end)) = (date("start")?, date("end")?)
             && start.get_timestamp() > end.get_timestamp()
         {

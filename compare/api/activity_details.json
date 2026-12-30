@@ -1,0 +1,52 @@
+[
+ {
+  "name": "delete a rate",
+  "method": "DELETE",
+  "path": "/api/activities/1/rates/1",
+  "user": "boss"
+ },
+ {
+  "name": "delete a rate as the lead",
+  "method": "DELETE",
+  "path": "/api/activities/1/rates/2",
+  "user": "lead"
+ },
+ {
+  "name": "delete a rate as the worker",
+  "method": "DELETE",
+  "path": "/api/activities/1/rates/1",
+  "user": "worker"
+ },
+ {
+  "name": "delete a rate of another activity",
+  "method": "DELETE",
+  "path": "/api/activities/1/rates/3",
+  "user": "boss"
+ },
+ {
+  "name": "delete an unknown rate",
+  "method": "DELETE",
+  "path": "/api/activities/1/rates/99",
+  "user": "boss"
+ },
+ {
+  "name": "delete a rate of an unknown activity",
+  "method": "DELETE",
+  "path": "/api/activities/99/rates/1",
+  "user": "boss"
+ },
+ {
+  "name": "delete a rate with a cookie",
+  "method": "DELETE",
+  "path": "/api/activities/1/rates/1",
+  "user": "boss",
+  "session": "remembered"
+ },
+ {
+  "name": "delete a rate without a session",
+  "method": "DELETE",
+  "path": "/api/activities/1/rates/1",
+  "user": "boss",
+  "session": "none"
+ }
+]

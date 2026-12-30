@@ -1,28 +1,33 @@
-//! What `src/API/CustomerController.php` and `src/API/ProjectController.php`
-//! have in common.
+//! What `src/API/CustomerController.php`, `ProjectController.php` and
+//! `ActivityController.php` have in common, and the copy of a project.
 //!
-//! Only the routes that the page of an entity uses for its rates and comments
-//! are ported.
+//! Only the routes that the pages of an entity use are ported.
 
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Object, Thrown, Value};
+use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::Parameter;
 use symfony_http_kernel::controller_resolver::Class;
 use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
 use symfony_security_core::exception::Error as SecurityError;
 
+use super::entity_pages::signed_in;
 use super::timesheet_form::find;
 use super::{action, deny_access_unless_granted, deny_access_unless_granted_on};
-use crate::api::{entity, no_content, response};
-use crate::doctrine::entity::{id, read, related, write};
+use crate::api::entity::Budgets;
+use crate::api::error::ValidationFailed;
+use crate::api::{entity, no_content, response, response_with};
+use crate::doctrine::entity::{id, read, read_text, related, write};
 use crate::doctrine::mapping::{
-    CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE, PROJECT, PROJECT_COMMENT, PROJECT_RATE,
+    ACTIVITY, ACTIVITY_RATE, CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE, PROJECT, PROJECT_COMMENT,
+    PROJECT_RATE,
 };
 use crate::error::throwable;
 use crate::services::Services;
+use crate::validator::SaveError;
 
 /// The API for the entities of one class.
 struct EntityApi {
@@ -31,7 +36,8 @@ struct EntityApi {
     class: &'static str,
     /// The property of a comment and of a rate that has the entity.
     name: &'static str,
-    comment: &'static str,
+    /// The class of a comment, if the entity has comments.
+    comment: Option<&'static str>,
     rate: &'static str,
 }
 
@@ -40,7 +46,7 @@ const CUSTOMERS: EntityApi = EntityApi {
     controller: "App\\API\\CustomerController",
     class: CUSTOMER,
     name: "customer",
-    comment: CUSTOMER_COMMENT,
+    comment: Some(CUSTOMER_COMMENT),
     rate: CUSTOMER_RATE,
 };
 
@@ -49,12 +55,63 @@ const PROJECTS: EntityApi = EntityApi {
     controller: "App\\API\\ProjectController",
     class: PROJECT,
     name: "project",
-    comment: PROJECT_COMMENT,
+    comment: Some(PROJECT_COMMENT),
     rate: PROJECT_RATE,
 };
 
-pub(super) fn classes(services: &Arc<Services>) -> [Class; 2] {
-    [&CUSTOMERS, &PROJECTS].map(|api| api.class(services))
+/// `src/API/ActivityController.php`.
+const ACTIVITIES: EntityApi = EntityApi {
+    controller: "App\\API\\ActivityController",
+    class: ACTIVITY,
+    name: "activity",
+    comment: None,
+    rate: ACTIVITY_RATE,
+};
+
+pub(super) fn classes(services: &Arc<Services>) -> [Class; 3] {
+    let id = vec![Parameter::new("id").typed("int")];
+    let name = "duplicateAction";
+    let copy = action(services, PROJECTS.controller, name, id, duplicate_project);
+    [
+        CUSTOMERS.class(services),
+        PROJECTS.class(services).with_method(copy),
+        ACTIVITIES.class(services),
+    ]
+}
+
+/// An error of a service as the exception that PHP throws.
+fn save_error(error: SaveError) -> Throwable {
+    match error {
+        SaveError::Invalid(violations) => throwable(ValidationFailed {
+            message: "Validation Failed".to_owned(),
+            violations,
+        }),
+        SaveError::Other(thrown) => throwable(thrown),
+    }
+}
+
+/// `duplicateAction()` of `src/API/ProjectController.php`.
+fn duplicate_project(
+    services: &Arc<Services>,
+    request: &RequestHandle,
+    arguments: &[Value],
+) -> Result<Response, Throwable> {
+    let project = find(services, PROJECT, arguments.get(1).map_or(0, to_int))?;
+    deny_unless_granted(services, &project, &["edit"])?;
+    deny_access_unless_granted(services, "create_project")?;
+    deny_access_unless_granted(services, "create_activity")?;
+    let name = read_text(&project, "name").map_err(throwable)?;
+    let service = services.project_duplication(request, &signed_in(services)?)?;
+    let copy = service
+        .duplicate(&project, &format!("{name} [COPY]"))
+        .map_err(save_error)?;
+    let value = Value::Object(copy.clone());
+    let budgets = Budgets {
+        shows_money: services.is_granted_on("budget", &value)?,
+        shows_time: services.is_granted_on("time", &value)?,
+    };
+    let copy = entity::one_project(&copy, budgets).map_err(throwable)?;
+    response_with(&copy, 201)
 }
 
 impl EntityApi {
@@ -72,8 +129,15 @@ impl EntityApi {
                 move |s, _, a| body(self, s, a),
             )
         };
-        Class::new(self.controller)
-            .with_method(action("deleteRateAction", "rateId", Self::delete_rate))
+        let class = Class::new(self.controller).with_method(action(
+            "deleteRateAction",
+            "rateId",
+            Self::delete_rate,
+        ));
+        if self.comment.is_none() {
+            return class;
+        }
+        class
             .with_method(action("toggleCommentPin", "comment", Self::toggle_pin))
             .with_method(action(
                 "deleteCommentAction",
@@ -109,7 +173,8 @@ impl EntityApi {
         services: &Services,
         arguments: &[Value],
     ) -> Result<Object, Throwable> {
-        let (entity, comment) = self.entities(services, arguments, self.comment)?;
+        let class = self.comment.unwrap_or_default();
+        let (entity, comment) = self.entities(services, arguments, class)?;
         deny_unless_granted(services, &entity, &["view", "edit", "comments"])?;
         if self.belongs(&comment, &entity).map_err(throwable)? {
             return Ok(comment);

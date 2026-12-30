@@ -41,12 +41,22 @@ impl ProjectService {
     /// answer.
     pub fn create(&self, customer: Option<&Object>) -> Result<Object, Thrown> {
         let project = construct(PROJECT, &[])?;
-        let number = self.next_number()?.map_or(Value::Null, Value::from);
-        write(&project, "number", number)?;
+        self.set_next_number(&project)?;
         if let Some(customer) = customer {
             write(&project, "customer", Value::Object(customer.clone()))?;
         }
         Ok(project)
+    }
+
+    /// Gives a new project the next number, or no number without a format.
+    ///
+    /// # Errors
+    ///
+    /// The format of the number is not valid, or the database does not
+    /// answer.
+    pub fn set_next_number(&self, project: &Object) -> Result<(), Thrown> {
+        let number = self.next_number()?.map_or(Value::Null, Value::from);
+        write(project, "number", number)
     }
 
     /// `calculateNextProjectNumber()`: a number that no project has.
@@ -91,6 +101,17 @@ impl ProjectService {
         if id_of(project)?.is_none() {
             self.copy_teams(project)?;
         }
+        Ok(self.rules.database.store(project)?)
+    }
+
+    /// `saveProject($project)` without a context: a new project does not get
+    /// the teams of the user.
+    ///
+    /// # Errors
+    ///
+    /// See [`Self::save`].
+    pub fn save_for_nobody(&self, project: &Object) -> Result<(), SaveError> {
+        check(&self.validator, project)?;
         Ok(self.rules.database.store(project)?)
     }
 }
