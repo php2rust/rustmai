@@ -185,6 +185,24 @@ is corrected in the repository of that port, not here.
   the report with the usual value. Kimai answers with status 500. The pages
   never make these addresses.
 
+## Different in the actions for many users
+
+- Kimai compares the users of the form by their display names, so it removes
+  one of two users with the same name. The port compares their ids.
+
+## Not ported in the mails
+
+- The logo in the mails, which belongs to Kimai.
+- The events before a mail goes out (`EmailSelfRegistrationEvent`,
+  `EmailPasswordResetEvent` and others), which only plugins use.
+- The special value `REMOTE_ADDR` in `TRUSTED_PROXIES`.
+
+## Different in the login links and the limits
+
+- The port counts the uses of a login link, and the requests for a new
+  password, in the memory of the process. A new start sets them to zero. With
+  more than one process, each has its own count.
+
 ## Not ported in the API
 
 - The old tokens (`X-AUTH-USER` and `X-AUTH-TOKEN`), which Kimai removes in a

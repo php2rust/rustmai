@@ -87,6 +87,18 @@ impl SystemConfiguration {
         self.is_login_form_active() && self.is_on("user.registration")
     }
 
+    /// `getPasswordResetTokenLifetime()`: the seconds in which a login link of
+    /// a mail is valid.
+    pub fn password_reset_token_lifetime(&self) -> i64 {
+        to_int(&self.find("user.password_reset_token_ttl"))
+    }
+
+    /// `getPasswordResetRetryLifetime()`: the seconds before a user can ask
+    /// for a new password again.
+    pub fn password_reset_retry_lifetime(&self) -> i64 {
+        to_int(&self.find("user.password_reset_retry_ttl"))
+    }
+
     /// `getTimesheetIncrementMinutes()`: the minutes between two times that a
     /// field offers.
     pub fn time_increment_minutes(&self) -> i64 {

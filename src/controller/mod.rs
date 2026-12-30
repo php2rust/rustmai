@@ -26,6 +26,7 @@ mod form_page;
 mod help;
 pub mod homepage;
 mod page_setup;
+mod password_reset;
 mod permission;
 mod profile;
 mod project;
@@ -33,6 +34,7 @@ mod project_details;
 mod project_form;
 mod quick_entry;
 pub mod redirect;
+mod registration;
 mod reporting;
 mod search;
 pub mod security;
@@ -92,11 +94,13 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         homepage::class(services),
         wizard::class(services),
         profile::class(services),
+        password_reset::class(services),
         project::class(services),
         quick_entry::class(services),
         system_configuration::class(services),
         redirect::framework_class(services),
         redirect::routing_class(services),
+        registration::class(services),
         security::class(services),
         security::two_factor_class(services),
         team::class(services),

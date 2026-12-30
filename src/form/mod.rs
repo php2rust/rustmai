@@ -16,6 +16,7 @@ pub mod project;
 pub mod project_reporting;
 pub mod quick_entry;
 mod rate;
+pub mod registration;
 pub mod reporting;
 pub mod role;
 pub mod search;
@@ -141,6 +142,7 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(team::types())
         .add_type(Arc::new(tag::TagEditForm))
         .add_type(Arc::new(role::RoleType))
+        .add_type(Arc::new(registration::SelfRegistrationForm))
         .add_type(Arc::new(two_factor::UserTwoFactorType))
         .add_type(Arc::new(contract::UserContractType))
         .add_type(Arc::new(access_token::AccessTokenForm(Arc::clone(context))))

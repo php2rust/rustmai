@@ -179,6 +179,23 @@ Kimai: use them for other applications built on Symfony too.
 - **Types of setters.** `setUsername(string $name)` refuses `null` with a
   `TypeError`. The bodies of the entity methods have no types, so write this
   check where a form can send an empty text.
+- **Two equal refusals.** A comparison of a form is also "the same" when both
+  sides send the browser to the sign-in page, for example because the test
+  data has a lock or the user has no permission. Let the script report each
+  case that does not open its form, and mark the few that must stay closed
+  (`denied` in `compare/forms.py`). This check found 25 cases that tested
+  less than their names said.
+- **Mails.** Start both programs with a local mail server of the comparison
+  script (`compare/mails.py`). Compare the envelope, the headers and the
+  decoded parts, open the links of the mails, and let the server refuse one
+  address.
+- **Static values of a request.** `Request::setTrustedHosts()` and
+  `setTrustedProxies()` change static properties. The port keeps them for each
+  thread, so set them in each thread that answers requests
+  (`src/trusted_hosts.rs`). Send a request with a wrong `Host` to check it.
+- **Errors in the session.** The login page reads the last error from the
+  session. The class table needs all error classes:
+  `symfony_security_http::php::allow_classes()`.
 - **Periods with two time zones.** The begin and the end of a period can have
   different time zones. Compare statistics with a user in the east and a viewer
   in the west (`tests/statistic.rs`).

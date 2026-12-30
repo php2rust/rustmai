@@ -63,7 +63,8 @@ ROWS = r"""
 SELECT id, name FROM kimai2_roles ORDER BY id;
 SELECT id, role_id, permission, allowed FROM kimai2_roles_permissions ORDER BY id;
 SELECT id, username, email, LEFT(password, 7) AS password, alias, enabled, title, avatar, roles, auth, color, account,
-  system_account, supervisor_id, password_requested_at, totp_enabled,
+  system_account, supervisor_id, totp_enabled,
+  IF(TIMESTAMPDIFF(MINUTE, password_requested_at, UTC_TIMESTAMP()) IN (0, 1), 'now', password_requested_at) AS password_requested_at,
   IF(TIMESTAMPDIFF(MINUTE, signature_date, UTC_TIMESTAMP()) IN (0, 1), 'now', signature_date) AS signature_date,
   IF(TIMESTAMPDIFF(MINUTE, registration_date, UTC_TIMESTAMP()) IN (0, 1), 'now', registration_date) AS registration_date
 FROM kimai2_users ORDER BY id;

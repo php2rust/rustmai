@@ -1,11 +1,13 @@
 //! `config/packages/security.yaml`: the firewall `secured_area`. The firewall
 //! for clients with an access token is in [`api`].
 //!
-//! Not ported: SAML, LDAP and login links.
+//! Not ported: SAML and LDAP.
 
 mod activity;
 pub mod api;
 mod customer;
+pub mod login_link;
+pub mod login_manager;
 pub mod permissions;
 mod project;
 pub mod provider;
@@ -40,7 +42,6 @@ use symfony_security_core::authentication::token::storage::TokenStorageInterface
 use symfony_security_core::authorization::access_decision_manager::AccessDecisionManager;
 use symfony_security_core::authorization::strategy::{AllAbstain, UnanimousStrategy};
 use symfony_security_core::authorization::voter::RoleVoter;
-use symfony_security_core::php::allow_classes;
 use symfony_security_core::role::RoleHierarchy;
 use symfony_security_core::signature::SignatureHasher;
 use symfony_security_core::user::user_interface::register_user_class;
@@ -76,6 +77,7 @@ use symfony_security_http::firewall::exception_listener::{
 use symfony_security_http::firewall::logout_listener::{LogoutListener, LogoutOptions};
 use symfony_security_http::firewall_map::{FirewallListeners, FirewallMap};
 use symfony_security_http::logout::LogoutUrlGenerator;
+use symfony_security_http::php::allow_classes;
 use symfony_security_http::rate_limiter::DefaultLoginRateLimiter;
 use symfony_security_http::remember_me::abstract_remember_me_handler::RememberMeOptions;
 use symfony_security_http::remember_me::response_listener::ResponseListener as RememberMeResponseListener;
@@ -170,21 +172,25 @@ fn access_map() -> AccessMap {
     map
 }
 
-/// The signed remember-me cookies.
-fn remember_me_handler(
-    services: &Services,
-    provider: &Arc<dyn UserProviderInterface>,
-) -> Result<Arc<SignatureRememberMeHandler>, Throwable> {
-    let accessor = PropertyAccessor::new(
+/// `property_accessor`, for the properties of a signature.
+fn property_accessor() -> PropertyAccessor {
+    PropertyAccessor::new(
         MAGIC_GET | MAGIC_SET,
         THROW_ON_INVALID_PROPERTY_PATH,
         None,
         None,
         None,
-    );
+    )
+}
+
+/// The signed remember-me cookies.
+fn remember_me_handler(
+    services: &Services,
+    provider: &Arc<dyn UserProviderInterface>,
+) -> Result<Arc<SignatureRememberMeHandler>, Throwable> {
     let secret = format!("{}_remember_me", services.secret());
     let hasher = SignatureHasher::new(
-        Arc::new(accessor),
+        Arc::new(property_accessor()),
         ["id", "email", "password", "signatureDate"]
             .map(str::to_owned)
             .into(),
@@ -371,6 +377,23 @@ pub fn logout_urls(
     generator
 }
 
+/// The listener of the page that ends a session.
+fn logout_listener(
+    services: &Services,
+    dispatcher: &Arc<dyn EventDispatcherInterface>,
+) -> LogoutListener {
+    LogoutListener::new(
+        Arc::clone(&services.token_storage) as _,
+        Arc::clone(&services.http_utils),
+        Arc::clone(dispatcher),
+        LogoutOptions {
+            logout_path: Some(LOGOUT_ROUTE.to_owned()),
+            ..LogoutOptions::default()
+        },
+        None,
+    )
+}
+
 /// Adds the firewall to the dispatcher of a request.
 ///
 /// # Errors
@@ -405,11 +428,13 @@ pub fn register(
         None,
         Some(FIREWALL.to_owned()),
     );
+    let failure = Arc::new(failure);
+    let login_links = login_link::authenticator(services, Arc::clone(&failure) as _)?;
     let form_login: Arc<dyn AuthenticatorInterface> = Arc::new(FormLoginAuthenticator::new(
         Arc::clone(http_utils),
         Arc::clone(&provider),
         Arc::new(success),
-        Arc::new(failure),
+        failure,
         &options,
     ));
     let remembered: Arc<dyn AuthenticatorInterface> = Arc::new(RememberMeAuthenticator::new(
@@ -423,6 +448,7 @@ pub fn register(
     two_factor.register(&**dispatcher)?;
     let manager = AuthenticatorManager::new(
         vec![
+            AuthenticatorObject::value(&login_links),
             AuthenticatorObject::value(&form_login),
             AuthenticatorObject::value(&two_factor.authenticator()),
             AuthenticatorObject::value(&remembered),
@@ -451,16 +477,6 @@ pub fn register(
             ..ExceptionListenerOptions::default()
         },
     );
-    let logout = LogoutListener::new(
-        Arc::clone(token_storage) as _,
-        Arc::clone(http_utils),
-        Arc::clone(dispatcher),
-        LogoutOptions {
-            logout_path: Some(LOGOUT_ROUTE.to_owned()),
-            ..LogoutOptions::default()
-        },
-        None,
-    );
     let mut map = FirewallMap::new();
     map.add(
         Some(Arc::new(api::ApiRequestMatcher)),
@@ -476,7 +492,7 @@ pub fn register(
                 Arc::new(access),
             ],
             exception: Some(exception),
-            logout: Some(Arc::new(logout)),
+            logout: Some(Arc::new(logout_listener(services, dispatcher))),
         },
     );
     dispatcher

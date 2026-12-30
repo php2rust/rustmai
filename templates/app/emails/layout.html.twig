@@ -1,0 +1,38 @@
+{% apply inky_to_html|inline_css(source('emails/css/emails.css'), source('emails/css/layout.css')) %}
+
+    <wrapper class="kimai-body">
+
+        <spacer size="32"></spacer>
+
+        <container class="kimai-container">
+            <row>
+                <columns>
+                    <spacer size="16"></spacer>
+
+                    {# The original has the logo of its product here. #}
+                    {% block logo %}{% endblock %}
+
+                    <h5 class="kimai-title">{% block title %}{% endblock %}</h5>
+
+                    {% block body %}{% endblock %}
+
+                    <spacer size="16"></spacer>
+                </columns>
+            </row>
+        </container>
+
+        <container class="kimai-footer">
+            <row>
+                <columns>
+                    <spacer size="8"></spacer>
+                    {% block footer_reason %}<p>{{ 'footer.registered_user'|trans({}, 'email') }}</p>{% endblock %}
+                    {% block no_answer %}<p>{{ 'automated_email_dont_answer'|trans({}, 'email') }}</p>{% endblock %}
+                </columns>
+            </row>
+        </container>
+
+        <spacer size="32"></spacer>
+
+    </wrapper>
+
+{% endapply %}

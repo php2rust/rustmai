@@ -1,0 +1,6 @@
+[
+  {"name": "registration", "mails": 1, "steps": [{"path": "/en/register/", "form": "user_registration_form", "fields": {"email": "new@example.com", "username": "new-user", "[plainPassword][first]": "long-password", "[plainPassword][second]": "long-password"}}]},
+  {"name": "password reset", "mails": 0, "steps": [{"path": "/en/resetting/request", "form": null, "plain_fields": {"username": "worker"}}]},
+  {"name": "mail about an address", "mails": 2, "steps": [{"path": "/en/profile/worker/edit", "form": "user_edit", "signs_in": true, "fields": {"email": "other@example.com"}}], "user": "boss"},
+  {"name": "mail about a password", "mails": 1, "steps": [{"path": "/en/profile/worker/password", "form": "user_password", "signs_in": true, "fields": {"[plainPassword][first]": "long-password", "[plainPassword][second]": "long-password"}}], "user": "boss"}
+]

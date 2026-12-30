@@ -20,6 +20,7 @@ use symfony_routing::url_generator::{
     ConfigurableRequirementsInterface as _, ReferenceType, UrlGeneratorInterface,
 };
 use symfony_security_http::http_utils::{UrlGenerator, UrlMatcher};
+use symfony_security_http::login_link::login_link_handler::LoginLinkUrlGenerator;
 
 use crate::json;
 
@@ -185,6 +186,25 @@ impl UrlGenerator for Router {
         self.context.with_mut(|context| {
             context.set_base_url(base_url);
         });
+    }
+}
+
+impl LoginLinkUrlGenerator for Router {
+    fn generate(
+        &self,
+        name: &[u8],
+        parameters: PhpArray,
+        reference_type: ReferenceType,
+    ) -> Result<PhpString, Error> {
+        Self::generate(self, name, parameters, reference_type)
+    }
+
+    fn get_context(&self) -> RequestContext {
+        self.context.with(RequestContext::clone)
+    }
+
+    fn set_context(&self, context: RequestContext) {
+        self.context.with_mut(|current| *current = context);
     }
 }
 

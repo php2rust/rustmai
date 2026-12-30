@@ -33,6 +33,8 @@ use symfony_twig_bridge::extension::{
 use twig::environment::Autoescape;
 use twig::extension::Extension;
 use twig::{Environment, EnvironmentOptions, TwigCallable, compiler};
+use twig_cssinliner_extra::CssInlinerExtension;
+use twig_inky_extra::InkyExtension;
 use twig_intl_extra::IntlExtension;
 
 type BuildResult<T> = Result<T, Box<dyn Error>>;
@@ -88,6 +90,8 @@ fn environment() -> BuildResult<Environment> {
         Rc::new(CsrfExtension),
         Rc::new(FormExtension::new(None)),
         Rc::new(HttpKernelExtension),
+        Rc::new(CssInlinerExtension::new()),
+        Rc::new(InkyExtension::new()),
         Rc::new(IntlExtension::new()),
         Rc::new(LogoutUrlExtension::new(Arc::new(LogoutUrlGenerator::new(
             None, None, None,

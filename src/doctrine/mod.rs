@@ -6,6 +6,7 @@ pub mod getters;
 pub mod mapping;
 pub(crate) mod methods;
 pub mod registry;
+mod security_notification;
 mod security_signature;
 
 use std::fmt::Display;
@@ -27,8 +28,10 @@ use php2rs_doctrine_orm::mapping::UnderscoreNamingStrategy;
 use php2rs_doctrine_orm::mapping::driver::AttributeDriver;
 use php2rs_doctrine_orm::run_now::run_now;
 
+use self::security_notification::SecurityNotificationSubscriber;
 use self::security_signature::UserSecuritySignatureSubscriber;
 use crate::configuration::SystemConfiguration;
+use crate::mail::notification::SecurityNotificationMailer;
 use crate::timesheet::calculators::TimesheetSubscriber;
 use crate::timesheet::record;
 use crate::{access_token, activity, customer, project, role, tag, team, user};
@@ -201,6 +204,21 @@ impl RequestDatabase {
         let subscriber = Arc::new(TimesheetSubscriber::new(configuration));
         let events = self.manager()?.get_event_manager();
         events.add_event_listener(&[events::ON_FLUSH], subscriber);
+        Ok(())
+    }
+
+    /// Tells the users about the changes of their accounts.
+    ///
+    /// # Errors
+    ///
+    /// The server refuses the connection.
+    pub fn listen_for_accounts(
+        &self,
+        mailer: &Arc<SecurityNotificationMailer>,
+    ) -> Result<(), Thrown> {
+        let subscriber = Arc::new(SecurityNotificationSubscriber::new(mailer));
+        let events = self.manager()?.get_event_manager();
+        events.add_event_listener(&[events::ON_FLUSH, events::POST_FLUSH], subscriber);
         Ok(())
     }
 
