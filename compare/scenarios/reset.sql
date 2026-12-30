@@ -23,7 +23,7 @@ DELETE FROM kimai2_user_preferences WHERE user_id IN (@worker, @lead)
   AND name IN ('locale', 'timezone', 'first_weekday', 'daily_stats', 'calendar_initial_view');
 DELETE FROM kimai2_user_preferences WHERE user_id IN (@worker, @lead)
   AND name IN ('hourly_rate', 'internal_rate');
-DELETE FROM kimai2_user_preferences WHERE name IN ('_latest_approval', '__pw_reset__');
+DELETE FROM kimai2_user_preferences WHERE name IN ('_latest_approval', '__pw_reset__', '__internal', 'own_field');
 -- All users have seen the first steps, or each page is only a redirect.
 INSERT INTO kimai2_user_preferences (user_id, name, value)
 SELECT id, '__wizards__', 'intro,profile' FROM kimai2_users WHERE id > 1
@@ -35,9 +35,12 @@ DELETE FROM kimai2_customers_rates;
 DELETE FROM kimai2_projects_rates;
 DELETE FROM kimai2_activities_rates;
 DELETE FROM kimai2_export_templates;
-UPDATE kimai2_users SET alias = NULL, account = NULL, color = NULL;
+UPDATE kimai2_users SET alias = NULL, account = NULL, color = NULL, supervisor_id = NULL;
 DELETE FROM kimai2_customers WHERE id > 3;
 DELETE FROM kimai2_customers_meta;
+DELETE FROM kimai2_projects_meta;
+DELETE FROM kimai2_activities_meta;
+DELETE FROM kimai2_timesheet_meta;
 DELETE FROM kimai2_projects_meta;
 DELETE FROM kimai2_activities_meta;
 DELETE FROM kimai2_invoice_templates;

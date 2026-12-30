@@ -315,6 +315,8 @@ impl User {
         Ok(Self {
             id: match read(entity, "id")? {
                 Value::Int(id) => id,
+                // A new user is not the one of any other id.
+                Value::Null => 0,
                 _ => return Err(Thrown::new("LogicException", "The user has no id.", 0)),
             },
             username: string("username")?.unwrap_or_default(),

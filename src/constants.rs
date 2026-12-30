@@ -6,6 +6,10 @@
 pub const SOFTWARE: &str = "Rustmai";
 /// The version of Kimai that this port follows.
 pub const VERSION: &str = "2.78.0";
+/// `Constants::VERSION_ID`.
+pub const VERSION_ID: i64 = 27_800;
+/// The notice about the authors in the answer with the version.
+pub const COPYRIGHT: &str = "Rustmai, based on Kimai 2.78.0 by Kevin Papst.";
 
 /// The site of Kimai, with the documentation.
 pub const HOMEPAGE: &str = "https://www.kimai.org";

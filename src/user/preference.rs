@@ -9,7 +9,9 @@ use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_arr
 use php2rs_doctrine_orm::object::{method, register_method, void_method};
 use symfony_form::extension::core::types::{checkbox_type, integer_type, money_type, number_type};
 use symfony_validator::constraint::Constraint;
+use symfony_validator::constraints::Common;
 use symfony_validator::constraints::choice::{Choice, ChoiceOptions};
+use symfony_validator::constraints::date::Date;
 use symfony_validator::constraints::length::{Length, LengthOptions};
 use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
 use symfony_validator::constraints::range::{Range, RangeOptions};
@@ -17,7 +19,7 @@ use symfony_validator::constraints::timezone::{Timezone, TimezoneOptions};
 use symfony_validator::exception::Error;
 use symfony_validator::validator::ConstraintObject;
 
-use super::entity::preference;
+use super::entity::{WORK_CONTRACT_TYPE, preference};
 use super::service::{WORK_CONTRACT, add_default_preferences, add_missing_preference};
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::entity::{read, write};
@@ -30,6 +32,7 @@ use crate::form::preferences::{
 };
 use crate::form::toolbar::calendar::{CALENDAR_VIEW_TYPE, CALENDAR_VIEWS};
 use crate::locales;
+use crate::working_time::mode::{LONGEST_DAY, modes};
 
 /// The longest name of a page, and of a list of pages.
 const LONGEST_VIEW: i64 = 150;
@@ -47,7 +50,11 @@ fn value(preference: &Object) -> Result<Value, Thrown> {
 
 /// `setValue($value)`: an unchecked box is `0`, because the database cannot
 /// find an empty text.
-fn set_value(preference: &Object, value: &Value) -> Result<(), Thrown> {
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn set_value(preference: &Object, value: &Value) -> Result<(), Thrown> {
     let is_scalar = !matches!(value, Value::Null | Value::Array(_) | Value::Object(_));
     let is_box = matches!(
         field_type(preference)?.as_deref(),
@@ -118,15 +125,6 @@ struct Field {
     class: &'static str,
     options: PhpArray,
     constraints: Vec<Arc<dyn Constraint>>,
-}
-
-/// What the signed-in user can change.
-#[derive(Debug, Clone, Copy)]
-pub struct Rights {
-    /// `hourly-rate`.
-    pub rates: Right,
-    /// `contract`.
-    pub contract: Right,
 }
 
 /// If the signed-in user can change a part of the preferences.
@@ -284,8 +282,50 @@ fn behaviour_fields(menu: impl Fn(&[&str]) -> PhpArray) -> Result<Vec<Field>, Er
     ])
 }
 
-/// `PrepareUserEvent($user, false)`: the user gets all preferences, and each
-/// one gets its field. `menu` gives the pages of the main menu without some
+/// `registerUserPreferences($user)` of `WorkContractPreferenceSubscriber`: the
+/// user gets the preferences for the contract. `right` is the permission
+/// `contract`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn prepare_contract(user: &Object, right: Right) -> Result<(), Error> {
+    let range = |max| {
+        Range::new(RangeOptions {
+            min: Value::Int(0),
+            max,
+            ..RangeOptions::default()
+        })
+    };
+    let hours: Arc<dyn Constraint> = Arc::new(range(Value::Int(LONGEST_DAY))?);
+    let holidays: Arc<dyn Constraint> = Arc::new(range(Value::Null)?);
+    let group = Length::new(LengthOptions {
+        max: Some(250),
+        ..LengthOptions::default()
+    })?;
+    let group: Arc<dyn Constraint> = Arc::new(group);
+    let day: Arc<dyn Constraint> = Arc::new(Date::new(None, Common::default()));
+    for (name, value) in WORK_CONTRACT {
+        let constraints = match name {
+            WORK_CONTRACT_TYPE => required_value(one_of(modes().iter().map(|mode| mode.id()))),
+            "holidays" => vec![Arc::clone(&holidays)],
+            "public_holiday_group" => vec![Arc::clone(&group)],
+            "work_start_day" | "work_last_day" => vec![Arc::clone(&day)],
+            _ => vec![Arc::clone(&hours)],
+        };
+        add_missing_preference(user, name, value)?;
+        if let Some(preference) = preference(user, name)? {
+            write(&preference, "enabled", (right == Right::Granted).into())?;
+            let constraints = ConstraintObject::list(&constraints);
+            write(&preference, "constraints", constraints)?;
+        }
+    }
+    Ok(())
+}
+
+/// `PrepareUserEvent($user)`: the user gets all preferences but those for the
+/// contract, and each one gets its field. `rates` is the permission
+/// `hourly-rate`, and `menu` gives the pages of the main menu without some
 /// items.
 ///
 /// # Errors
@@ -294,19 +334,12 @@ fn behaviour_fields(menu: impl Fn(&[&str]) -> PhpArray) -> Result<Vec<Field>, Er
 pub fn prepare(
     configuration: &SystemConfiguration,
     user: &Object,
-    rights: Rights,
+    rates: Right,
     menu: impl Fn(&[&str]) -> PhpArray,
 ) -> Result<(), Error> {
-    for (name, value) in WORK_CONTRACT {
-        add_missing_preference(user, name, value)?;
-        if let Some(preference) = preference(user, name)? {
-            let is_enabled = rights.contract == Right::Granted;
-            write(&preference, "enabled", is_enabled.into())?;
-        }
-    }
     add_default_preferences(configuration, user)?;
 
-    let can_edit_rates = rights.rates == Right::Granted;
+    let can_edit_rates = rates == Right::Granted;
     let currency = can_edit_rates.then(|| configuration.default_currency());
     let rates = rate_fields(currency.as_deref())?;
     let others = look_fields()?.into_iter().chain(behaviour_fields(menu)?);

@@ -1,0 +1,61 @@
+[
+ {
+  "name": "/ping",
+  "method": "GET",
+  "path": "/api/ping",
+  "user": "worker"
+ },
+ {
+  "name": "/ping, no user",
+  "method": "GET",
+  "path": "/api/ping",
+  "user": "worker",
+  "session": "none"
+ },
+ {
+  "name": "/plugins",
+  "method": "GET",
+  "path": "/api/plugins",
+  "user": "worker"
+ },
+ {
+  "name": "/plugins, no user",
+  "method": "GET",
+  "path": "/api/plugins",
+  "user": "worker",
+  "session": "none"
+ },
+ {
+  "name": "/config/timesheet",
+  "method": "GET",
+  "path": "/api/config/timesheet",
+  "user": "worker"
+ },
+ {
+  "name": "/config/timesheet, no user",
+  "method": "GET",
+  "path": "/api/config/timesheet",
+  "user": "worker",
+  "session": "none"
+ },
+ {
+  "name": "/config/colors",
+  "method": "GET",
+  "path": "/api/config/colors",
+  "user": "worker"
+ },
+ {
+  "name": "/config/colors, no user",
+  "method": "GET",
+  "path": "/api/config/colors",
+  "user": "worker",
+  "session": "none"
+ },
+ {
+  "name": "version, no user",
+  "method": "GET",
+  "path": "/api/version",
+  "user": "worker",
+  "session": "none"
+ }
+]

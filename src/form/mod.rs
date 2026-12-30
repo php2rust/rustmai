@@ -2,6 +2,7 @@
 
 pub mod access_token;
 pub mod activity;
+pub mod api;
 pub mod contract;
 pub mod customer;
 pub mod date_range;
@@ -140,6 +141,7 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(setting::types(context))
         .add_types(system_configuration::types())
         .add_types(team::types())
+        .add_types(api::types())
         .add_type(Arc::new(tag::TagEditForm))
         .add_type(Arc::new(role::RoleType))
         .add_type(Arc::new(registration::SelfRegistrationForm))

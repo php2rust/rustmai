@@ -1,0 +1,449 @@
+[
+ {
+  "name": "projects, own field, value",
+  "method": "PATCH",
+  "path": "/api/projects/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": "red"
+  }
+ },
+ {
+  "name": "projects, own field, same value",
+  "method": "PATCH",
+  "path": "/api/projects/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": "blue"
+  }
+ },
+ {
+  "name": "projects, own field, other case",
+  "method": "PATCH",
+  "path": "/api/projects/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "COLOR",
+   "value": "red"
+  }
+ },
+ {
+  "name": "projects, own field, number",
+  "method": "PATCH",
+  "path": "/api/projects/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": 5
+  }
+ },
+ {
+  "name": "projects, own field, true",
+  "method": "PATCH",
+  "path": "/api/projects/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": true
+  }
+ },
+ {
+  "name": "projects, own field, false",
+  "method": "PATCH",
+  "path": "/api/projects/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": false
+  }
+ },
+ {
+  "name": "projects, own field, empty",
+  "method": "PATCH",
+  "path": "/api/projects/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": ""
+  }
+ },
+ {
+  "name": "projects, own field, null",
+  "method": "PATCH",
+  "path": "/api/projects/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": null
+  }
+ },
+ {
+  "name": "projects, own field, no value",
+  "method": "PATCH",
+  "path": "/api/projects/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color"
+  }
+ },
+ {
+  "name": "projects, own field, no name",
+  "method": "PATCH",
+  "path": "/api/projects/1/meta",
+  "user": "boss",
+  "json": {
+   "value": "x"
+  }
+ },
+ {
+  "name": "projects, own field, list",
+  "method": "PATCH",
+  "path": "/api/projects/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": [
+    "a"
+   ]
+  }
+ },
+ {
+  "name": "projects, own field, name is a list",
+  "method": "PATCH",
+  "path": "/api/projects/1/meta",
+  "user": "boss",
+  "json": {
+   "name": [
+    "color"
+   ],
+   "value": "a"
+  }
+ },
+ {
+  "name": "projects, own field, name is a number",
+  "method": "PATCH",
+  "path": "/api/projects/1/meta",
+  "user": "boss",
+  "json": {
+   "name": 5,
+   "value": "a"
+  }
+ },
+ {
+  "name": "projects, own field, unknown",
+  "method": "PATCH",
+  "path": "/api/projects/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "foo",
+   "value": "a"
+  }
+ },
+ {
+  "name": "projects, own field, internal",
+  "method": "PATCH",
+  "path": "/api/projects/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "_foo",
+   "value": "a"
+  }
+ },
+ {
+  "name": "projects, own field, hidden",
+  "method": "PATCH",
+  "path": "/api/projects/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "secret",
+   "value": "y"
+  }
+ },
+ {
+  "name": "projects, own field, nothing",
+  "method": "PATCH",
+  "path": "/api/projects/1/meta",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "projects, own field, lead",
+  "method": "PATCH",
+  "path": "/api/projects/1/meta",
+  "user": "lead",
+  "json": {
+   "name": "color",
+   "value": "red"
+  }
+ },
+ {
+  "name": "projects, own field, worker",
+  "method": "PATCH",
+  "path": "/api/projects/1/meta",
+  "user": "worker",
+  "json": {
+   "name": "color",
+   "value": "red"
+  }
+ },
+ {
+  "name": "projects, own field, unknown entity",
+  "method": "PATCH",
+  "path": "/api/projects/99/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": "red"
+  }
+ },
+ {
+  "name": "projects, rates, boss",
+  "method": "GET",
+  "path": "/api/projects/1/rates",
+  "user": "boss"
+ },
+ {
+  "name": "projects, new rate, boss",
+  "method": "POST",
+  "path": "/api/projects/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": 12.5
+  }
+ },
+ {
+  "name": "projects, rates, lead",
+  "method": "GET",
+  "path": "/api/projects/1/rates",
+  "user": "lead"
+ },
+ {
+  "name": "projects, new rate, lead",
+  "method": "POST",
+  "path": "/api/projects/1/rates",
+  "user": "lead",
+  "json": {
+   "rate": 12.5
+  }
+ },
+ {
+  "name": "projects, rates, worker",
+  "method": "GET",
+  "path": "/api/projects/1/rates",
+  "user": "worker"
+ },
+ {
+  "name": "projects, new rate, worker",
+  "method": "POST",
+  "path": "/api/projects/1/rates",
+  "user": "worker",
+  "json": {
+   "rate": 12.5
+  }
+ },
+ {
+  "name": "projects, rates, none",
+  "method": "GET",
+  "path": "/api/projects/2/rates",
+  "user": "boss"
+ },
+ {
+  "name": "projects, rates, unknown",
+  "method": "GET",
+  "path": "/api/projects/99/rates",
+  "user": "boss"
+ },
+ {
+  "name": "projects, new rate, all fields",
+  "method": "POST",
+  "path": "/api/projects/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": 10,
+   "internalRate": 5.5,
+   "isFixed": true,
+   "user": 1
+  }
+ },
+ {
+  "name": "projects, new rate, fixed as text",
+  "method": "POST",
+  "path": "/api/projects/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": "10",
+   "isFixed": "false"
+  }
+ },
+ {
+  "name": "projects, new rate, no rate",
+  "method": "POST",
+  "path": "/api/projects/1/rates",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "projects, new rate, negative",
+  "method": "POST",
+  "path": "/api/projects/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": -1
+  }
+ },
+ {
+  "name": "projects, new rate, wrong",
+  "method": "POST",
+  "path": "/api/projects/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": "x"
+  }
+ },
+ {
+  "name": "projects, new rate, unknown user",
+  "method": "POST",
+  "path": "/api/projects/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": 1,
+   "user": 99
+  }
+ },
+ {
+  "name": "projects, new rate, known user",
+  "method": "POST",
+  "path": "/api/projects/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": 1,
+   "user": 2
+  }
+ },
+ {
+  "name": "projects, new rate, unknown field",
+  "method": "POST",
+  "path": "/api/projects/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": 1,
+   "foo": 1
+  }
+ },
+ {
+  "name": "projects, comments, boss",
+  "method": "GET",
+  "path": "/api/projects/1/comments",
+  "user": "boss"
+ },
+ {
+  "name": "projects, new comment, boss",
+  "method": "POST",
+  "path": "/api/projects/1/comments",
+  "user": "boss",
+  "json": {
+   "message": "Hello"
+  }
+ },
+ {
+  "name": "projects, comments, lead",
+  "method": "GET",
+  "path": "/api/projects/1/comments",
+  "user": "lead"
+ },
+ {
+  "name": "projects, new comment, lead",
+  "method": "POST",
+  "path": "/api/projects/1/comments",
+  "user": "lead",
+  "json": {
+   "message": "Hello"
+  }
+ },
+ {
+  "name": "projects, comments, worker",
+  "method": "GET",
+  "path": "/api/projects/1/comments",
+  "user": "worker"
+ },
+ {
+  "name": "projects, new comment, worker",
+  "method": "POST",
+  "path": "/api/projects/1/comments",
+  "user": "worker",
+  "json": {
+   "message": "Hello"
+  }
+ },
+ {
+  "name": "projects, comments, none",
+  "method": "GET",
+  "path": "/api/projects/2/comments",
+  "user": "boss"
+ },
+ {
+  "name": "projects, comments, unknown",
+  "method": "GET",
+  "path": "/api/projects/99/comments",
+  "user": "boss"
+ },
+ {
+  "name": "projects, new comment, pinned",
+  "method": "POST",
+  "path": "/api/projects/1/comments",
+  "user": "boss",
+  "json": {
+   "message": "Hi",
+   "pinned": true
+  }
+ },
+ {
+  "name": "projects, new comment, not pinned",
+  "method": "POST",
+  "path": "/api/projects/1/comments",
+  "user": "boss",
+  "json": {
+   "message": "Hi",
+   "pinned": false
+  }
+ },
+ {
+  "name": "projects, new comment, empty",
+  "method": "POST",
+  "path": "/api/projects/1/comments",
+  "user": "boss",
+  "json": {
+   "message": ""
+  }
+ },
+ {
+  "name": "projects, new comment, nothing",
+  "method": "POST",
+  "path": "/api/projects/1/comments",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "projects, new comment, unknown field",
+  "method": "POST",
+  "path": "/api/projects/1/comments",
+  "user": "boss",
+  "json": {
+   "message": "Hi",
+   "foo": 1
+  }
+ },
+ {
+  "name": "projects, new comment, a list",
+  "method": "POST",
+  "path": "/api/projects/1/comments",
+  "user": "boss",
+  "json": {
+   "message": [
+    "a"
+   ]
+  }
+ }
+]

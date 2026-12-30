@@ -45,6 +45,18 @@ def without_now(body: str) -> str:
     return re.sub(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d{4}", write, body)
 
 
+def with_ordered_preferences(body: str) -> str:
+    """The body with the preferences of each user by their names. Kimai asks the
+    database for them without an order."""
+    text = r'"(?:[^"\\]|\\.)*"'
+    item = rf'\{{"name":{text},"value":(?:{text}|[^,}}"]*)\}}'
+
+    def order(found: re.Match) -> str:
+        return f'"preferences":[{",".join(sorted(re.findall(item, found[1])))}]'
+
+    return re.sub(rf'"preferences":\[({item}(?:,{item})*)\]', order, body)
+
+
 def send(opener: urllib.request.OpenerDirector, address: str, case: dict) -> tuple[int, dict, str]:
     """The status, the headers and the body of the answer."""
     headers = {"X-Requested-With": "Kimai", **case.get("headers", {})}
@@ -69,7 +81,7 @@ def send(opener: urllib.request.OpenerDirector, address: str, case: dict) -> tup
     # Symfony 8 also gives the reason of a refused token in the body.
     if "www-authenticate" in kept:
         body, kept["content-type"] = "", ""
-    return answer.status, kept, without_now(body)
+    return answer.status, kept, with_ordered_preferences(without_now(body))
 
 
 def compare(name: str, case: dict, browsers: dict) -> bool:

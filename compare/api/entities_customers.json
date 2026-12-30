@@ -1,0 +1,337 @@
+[
+ {
+  "name": "customers, one, boss",
+  "method": "GET",
+  "path": "/api/customers/1",
+  "user": "boss"
+ },
+ {
+  "name": "customers, new, boss",
+  "method": "POST",
+  "path": "/api/customers",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "country": "DE",
+   "currency": "EUR",
+   "timezone": "Europe/Berlin"
+  }
+ },
+ {
+  "name": "customers, change, boss",
+  "method": "PATCH",
+  "path": "/api/customers/1",
+  "user": "boss",
+  "json": {
+   "comment": "Changed",
+   "visible": false
+  }
+ },
+ {
+  "name": "customers, delete, boss",
+  "method": "DELETE",
+  "path": "/api/customers/2",
+  "user": "boss"
+ },
+ {
+  "name": "customers, one, lead",
+  "method": "GET",
+  "path": "/api/customers/1",
+  "user": "lead"
+ },
+ {
+  "name": "customers, new, lead",
+  "method": "POST",
+  "path": "/api/customers",
+  "user": "lead",
+  "json": {
+   "name": "New one",
+   "country": "DE",
+   "currency": "EUR",
+   "timezone": "Europe/Berlin"
+  }
+ },
+ {
+  "name": "customers, change, lead",
+  "method": "PATCH",
+  "path": "/api/customers/1",
+  "user": "lead",
+  "json": {
+   "comment": "Changed",
+   "visible": false
+  }
+ },
+ {
+  "name": "customers, delete, lead",
+  "method": "DELETE",
+  "path": "/api/customers/2",
+  "user": "lead"
+ },
+ {
+  "name": "customers, one, worker",
+  "method": "GET",
+  "path": "/api/customers/1",
+  "user": "worker"
+ },
+ {
+  "name": "customers, new, worker",
+  "method": "POST",
+  "path": "/api/customers",
+  "user": "worker",
+  "json": {
+   "name": "New one",
+   "country": "DE",
+   "currency": "EUR",
+   "timezone": "Europe/Berlin"
+  }
+ },
+ {
+  "name": "customers, change, worker",
+  "method": "PATCH",
+  "path": "/api/customers/1",
+  "user": "worker",
+  "json": {
+   "comment": "Changed",
+   "visible": false
+  }
+ },
+ {
+  "name": "customers, delete, worker",
+  "method": "DELETE",
+  "path": "/api/customers/2",
+  "user": "worker"
+ },
+ {
+  "name": "customers, one, no user",
+  "method": "GET",
+  "path": "/api/customers/1",
+  "user": "worker",
+  "session": "none"
+ },
+ {
+  "name": "customers, unknown",
+  "method": "GET",
+  "path": "/api/customers/99",
+  "user": "boss"
+ },
+ {
+  "name": "customers, delete unknown",
+  "method": "DELETE",
+  "path": "/api/customers/99",
+  "user": "boss"
+ },
+ {
+  "name": "customers, delete, remembered",
+  "method": "DELETE",
+  "path": "/api/customers/2",
+  "user": "boss",
+  "session": "remembered"
+ },
+ {
+  "name": "customers, change unknown",
+  "method": "PATCH",
+  "path": "/api/customers/99",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "customers, new, empty",
+  "method": "POST",
+  "path": "/api/customers",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "customers, new, no name",
+  "method": "POST",
+  "path": "/api/customers",
+  "user": "boss",
+  "json": {
+   "name": "",
+   "country": "DE",
+   "currency": "EUR",
+   "timezone": "Europe/Berlin"
+  }
+ },
+ {
+  "name": "customers, new, short name",
+  "method": "POST",
+  "path": "/api/customers",
+  "user": "boss",
+  "json": {
+   "name": "x",
+   "country": "DE",
+   "currency": "EUR",
+   "timezone": "Europe/Berlin"
+  }
+ },
+ {
+  "name": "customers, new, unknown field",
+  "method": "POST",
+  "path": "/api/customers",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "country": "DE",
+   "currency": "EUR",
+   "timezone": "Europe/Berlin",
+   "foo": "bar"
+  }
+ },
+ {
+  "name": "customers, new, all fields",
+  "method": "POST",
+  "path": "/api/customers",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "country": "DE",
+   "currency": "EUR",
+   "timezone": "Europe/Berlin",
+   "number": "N-1",
+   "comment": "Text",
+   "visible": true,
+   "billable": false,
+   "color": "#aabbcc",
+   "budget": 12.5,
+   "timeBudget": "01:30",
+   "budgetType": "month",
+   "invoiceText": "Inv"
+  }
+ },
+ {
+  "name": "customers, new, wrong values",
+  "method": "POST",
+  "path": "/api/customers",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "country": "DE",
+   "currency": "EUR",
+   "timezone": "Europe/Berlin",
+   "color": "red",
+   "budget": -1,
+   "timeBudget": "x",
+   "budgetType": "year"
+  }
+ },
+ {
+  "name": "customers, change, empty",
+  "method": "PATCH",
+  "path": "/api/customers/1",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "customers, change, budget",
+  "method": "PATCH",
+  "path": "/api/customers/1",
+  "user": "boss",
+  "json": {
+   "budget": 7,
+   "timeBudget": 7200,
+   "budgetType": null
+  }
+ },
+ {
+  "name": "customers, change, no name",
+  "method": "PATCH",
+  "path": "/api/customers/1",
+  "user": "boss",
+  "json": {
+   "name": ""
+  }
+ },
+ {
+  "name": "customers, change, a list",
+  "method": "PATCH",
+  "path": "/api/customers/1",
+  "user": "boss",
+  "json": {
+   "name": [
+    "a"
+   ]
+  }
+ },
+ {
+  "name": "customers, removed route",
+  "method": "POST",
+  "path": "/api/customers/1/team",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "customers, removed route, worker",
+  "method": "POST",
+  "path": "/api/customers/99/team",
+  "user": "worker",
+  "json": {}
+ },
+ {
+  "name": "customers, body with an error",
+  "method": "POST",
+  "path": "/api/customers",
+  "user": "boss",
+  "body": "{\"name\":",
+  "headers": {
+   "Content-Type": "application/json"
+  }
+ },
+ {
+  "name": "customers, body of a form",
+  "method": "POST",
+  "path": "/api/customers",
+  "user": "boss",
+  "body": "name=Of+a+form&customer=1&project=1",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  }
+ },
+ {
+  "name": "customers, change, address",
+  "method": "PATCH",
+  "path": "/api/customers/1",
+  "user": "boss",
+  "json": {
+   "address": "Street 1",
+   "addressLine1": "One",
+   "addressLine2": "Two",
+   "addressLine3": "Three",
+   "postCode": "123",
+   "city": "Town",
+   "contact": "Me",
+   "email": "me@example.com",
+   "homepage": "https://example.com",
+   "mobile": "1",
+   "phone": "2",
+   "fax": "3",
+   "vatId": "V1",
+   "company": "C",
+   "invoiceEmail": "i@example.com",
+   "buyerReference": "B",
+   "language": "de"
+  }
+ },
+ {
+  "name": "customers, change, wrong address",
+  "method": "PATCH",
+  "path": "/api/customers/1",
+  "user": "boss",
+  "json": {
+   "email": "x",
+   "country": "XX",
+   "currency": "XXX",
+   "timezone": "Mars",
+   "language": "xx"
+  }
+ },
+ {
+  "name": "customers, change, invoice template",
+  "method": "PATCH",
+  "path": "/api/customers/1",
+  "user": "boss",
+  "json": {
+   "invoiceTemplate": 1
+  }
+ }
+]

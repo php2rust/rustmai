@@ -1,0 +1,159 @@
+[
+ {
+  "name": "customers, boss",
+  "method": "GET",
+  "path": "/api/customers",
+  "user": "boss"
+ },
+ {
+  "name": "customers, lead",
+  "method": "GET",
+  "path": "/api/customers",
+  "user": "lead"
+ },
+ {
+  "name": "customers, worker",
+  "method": "GET",
+  "path": "/api/customers",
+  "user": "worker"
+ },
+ {
+  "name": "customers, no user",
+  "method": "GET",
+  "path": "/api/customers",
+  "user": "worker",
+  "session": "none"
+ },
+ {
+  "name": "customers, visible 1",
+  "method": "GET",
+  "path": "/api/customers?visible=1",
+  "user": "boss"
+ },
+ {
+  "name": "customers, visible 2",
+  "method": "GET",
+  "path": "/api/customers?visible=2",
+  "user": "boss"
+ },
+ {
+  "name": "customers, visible 3",
+  "method": "GET",
+  "path": "/api/customers?visible=3",
+  "user": "boss"
+ },
+ {
+  "name": "customers, visible empty",
+  "method": "GET",
+  "path": "/api/customers?visible=",
+  "user": "boss"
+ },
+ {
+  "name": "customers, visible 4",
+  "method": "GET",
+  "path": "/api/customers?visible=4",
+  "user": "boss"
+ },
+ {
+  "name": "customers, order by id",
+  "method": "GET",
+  "path": "/api/customers?orderBy=id&order=DESC",
+  "user": "boss"
+ },
+ {
+  "name": "customers, order by name",
+  "method": "GET",
+  "path": "/api/customers?orderBy=name&order=DESC",
+  "user": "boss"
+ },
+ {
+  "name": "customers, unknown order",
+  "method": "GET",
+  "path": "/api/customers?order=up",
+  "user": "boss"
+ },
+ {
+  "name": "customers, unknown column",
+  "method": "GET",
+  "path": "/api/customers?orderBy=comment",
+  "user": "boss"
+ },
+ {
+  "name": "customers, search",
+  "method": "GET",
+  "path": "/api/customers?term=a&visible=3",
+  "user": "boss"
+ },
+ {
+  "name": "customers, search a field",
+  "method": "GET",
+  "path": "/api/customers?term=color:blue",
+  "user": "boss"
+ },
+ {
+  "name": "customers, first page",
+  "method": "GET",
+  "path": "/api/customers?page=1&size=2",
+  "user": "boss"
+ },
+ {
+  "name": "customers, second page",
+  "method": "GET",
+  "path": "/api/customers?page=2&size=1",
+  "user": "boss"
+ },
+ {
+  "name": "customers, only a page",
+  "method": "GET",
+  "path": "/api/customers?page=1",
+  "user": "boss"
+ },
+ {
+  "name": "customers, only a size",
+  "method": "GET",
+  "path": "/api/customers?size=1",
+  "user": "boss"
+ },
+ {
+  "name": "customers, page after the last",
+  "method": "GET",
+  "path": "/api/customers?page=99&size=2",
+  "user": "boss"
+ },
+ {
+  "name": "customers, page 0",
+  "method": "GET",
+  "path": "/api/customers?page=0&size=0",
+  "user": "boss"
+ },
+ {
+  "name": "customers, wrong page",
+  "method": "GET",
+  "path": "/api/customers?page=x",
+  "user": "boss"
+ },
+ {
+  "name": "customers, full 1",
+  "method": "GET",
+  "path": "/api/customers?full=1",
+  "user": "boss"
+ },
+ {
+  "name": "customers, full 0",
+  "method": "GET",
+  "path": "/api/customers?full=0",
+  "user": "boss"
+ },
+ {
+  "name": "customers, full true",
+  "method": "GET",
+  "path": "/api/customers?full=true",
+  "user": "boss"
+ },
+ {
+  "name": "customers, full for a worker",
+  "method": "GET",
+  "path": "/api/customers?full=1",
+  "user": "worker"
+ }
+]

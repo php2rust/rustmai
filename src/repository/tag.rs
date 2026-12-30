@@ -11,6 +11,7 @@ use php2rs_doctrine_orm::run_now::run_now;
 
 use super::choices::BOOLEAN;
 use super::details::in_transaction;
+use super::objects;
 use super::query::TagQuery;
 use super::search::{Configuration, add_search_term};
 use crate::doctrine::RequestDatabase;
@@ -80,6 +81,29 @@ pub fn visible_ids(database: &RequestDatabase, names: &[String]) -> Result<Vec<i
         ids.extend(first(&rows, "id").as_ref().map(to_int));
     }
     Ok(ids)
+}
+
+/// `findAllTags($filter)`: the visible tags, by their names. In a filter, `%`
+/// and `_` are wildcards, as in the original.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn visible(manager: &EntityManager, filter: Option<&str>) -> Result<Vec<Object>, Thrown> {
+    let mut builder = manager.create_query_builder();
+    let is_visible = builder.expr().eq("t.visible", ":visible");
+    builder
+        .select(vec![Value::from("t")])?
+        .from(TAG, "t", None)?
+        .add_order_by("t.name", Some("ASC".into()))?
+        .and_where(vec![is_visible.into()])?
+        .set_parameter("visible", true, Some(BOOLEAN.into()));
+    if let Some(filter) = filter {
+        builder
+            .and_where(vec!["t.name LIKE :filter".into()])?
+            .set_parameter("filter", format!("%{filter}%"), None);
+    }
+    objects(&builder)
 }
 
 /// Stores a new tag.

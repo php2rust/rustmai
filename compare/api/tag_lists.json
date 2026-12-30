@@ -1,0 +1,219 @@
+[
+ {
+  "name": "/tags, boss",
+  "method": "GET",
+  "path": "/api/tags",
+  "user": "boss"
+ },
+ {
+  "name": "/tags, worker",
+  "method": "GET",
+  "path": "/api/tags",
+  "user": "worker"
+ },
+ {
+  "name": "/tags, part",
+  "method": "GET",
+  "path": "/api/tags?name=a",
+  "user": "boss"
+ },
+ {
+  "name": "/tags, none",
+  "method": "GET",
+  "path": "/api/tags?name=zzz",
+  "user": "boss"
+ },
+ {
+  "name": "/tags, empty",
+  "method": "GET",
+  "path": "/api/tags?name=",
+  "user": "boss"
+ },
+ {
+  "name": "/tags, percent",
+  "method": "GET",
+  "path": "/api/tags?name=%25",
+  "user": "boss"
+ },
+ {
+  "name": "/tags, underscore",
+  "method": "GET",
+  "path": "/api/tags?name=_",
+  "user": "boss"
+ },
+ {
+  "name": "/tags, no user",
+  "method": "GET",
+  "path": "/api/tags",
+  "user": "worker",
+  "session": "none"
+ },
+ {
+  "name": "/tags/find, boss",
+  "method": "GET",
+  "path": "/api/tags/find",
+  "user": "boss"
+ },
+ {
+  "name": "/tags/find, worker",
+  "method": "GET",
+  "path": "/api/tags/find",
+  "user": "worker"
+ },
+ {
+  "name": "/tags/find, part",
+  "method": "GET",
+  "path": "/api/tags/find?name=a",
+  "user": "boss"
+ },
+ {
+  "name": "/tags/find, none",
+  "method": "GET",
+  "path": "/api/tags/find?name=zzz",
+  "user": "boss"
+ },
+ {
+  "name": "/tags/find, empty",
+  "method": "GET",
+  "path": "/api/tags/find?name=",
+  "user": "boss"
+ },
+ {
+  "name": "/tags/find, percent",
+  "method": "GET",
+  "path": "/api/tags/find?name=%25",
+  "user": "boss"
+ },
+ {
+  "name": "/tags/find, underscore",
+  "method": "GET",
+  "path": "/api/tags/find?name=_",
+  "user": "boss"
+ },
+ {
+  "name": "/tags/find, list",
+  "method": "GET",
+  "path": "/api/tags/find?name[]=a",
+  "user": "boss"
+ },
+ {
+  "name": "/tags/find, no user",
+  "method": "GET",
+  "path": "/api/tags/find",
+  "user": "worker",
+  "session": "none"
+ },
+ {
+  "name": "new, boss",
+  "method": "POST",
+  "path": "/api/tags",
+  "user": "boss",
+  "json": {
+   "name": "Fresh"
+  }
+ },
+ {
+  "name": "new, lead",
+  "method": "POST",
+  "path": "/api/tags",
+  "user": "lead",
+  "json": {
+   "name": "Fresh"
+  }
+ },
+ {
+  "name": "new, worker",
+  "method": "POST",
+  "path": "/api/tags",
+  "user": "worker",
+  "json": {
+   "name": "Fresh"
+  }
+ },
+ {
+  "name": "new, all",
+  "method": "POST",
+  "path": "/api/tags",
+  "user": "boss",
+  "json": {
+   "name": "Fresh",
+   "color": "#aabbcc",
+   "visible": true
+  }
+ },
+ {
+  "name": "new, not visible",
+  "method": "POST",
+  "path": "/api/tags",
+  "user": "boss",
+  "json": {
+   "name": "Fresh",
+   "visible": false
+  }
+ },
+ {
+  "name": "new, empty",
+  "method": "POST",
+  "path": "/api/tags",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "new, short",
+  "method": "POST",
+  "path": "/api/tags",
+  "user": "boss",
+  "json": {
+   "name": "x"
+  }
+ },
+ {
+  "name": "new, comma",
+  "method": "POST",
+  "path": "/api/tags",
+  "user": "boss",
+  "json": {
+   "name": "a,b"
+  }
+ },
+ {
+  "name": "new, known",
+  "method": "POST",
+  "path": "/api/tags",
+  "user": "boss",
+  "json": {
+   "name": "Alpha"
+  }
+ },
+ {
+  "name": "new, wrong color",
+  "method": "POST",
+  "path": "/api/tags",
+  "user": "boss",
+  "json": {
+   "name": "Fresh",
+   "color": "red"
+  }
+ },
+ {
+  "name": "new, unknown field",
+  "method": "POST",
+  "path": "/api/tags",
+  "user": "boss",
+  "json": {
+   "name": "Fresh",
+   "foo": 1
+  }
+ },
+ {
+  "name": "new, list",
+  "method": "POST",
+  "path": "/api/tags",
+  "user": "boss",
+  "json": {
+   "name": [
+    "a"
+   ]
+  }
+ }
+]

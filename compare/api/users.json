@@ -1,0 +1,720 @@
+[
+ {
+  "name": "list, boss",
+  "method": "GET",
+  "path": "/api/users",
+  "user": "boss"
+ },
+ {
+  "name": "me, boss",
+  "method": "GET",
+  "path": "/api/users/me",
+  "user": "boss"
+ },
+ {
+  "name": "user 1, boss",
+  "method": "GET",
+  "path": "/api/users/1",
+  "user": "boss"
+ },
+ {
+  "name": "user 2, boss",
+  "method": "GET",
+  "path": "/api/users/2",
+  "user": "boss"
+ },
+ {
+  "name": "user 3, boss",
+  "method": "GET",
+  "path": "/api/users/3",
+  "user": "boss"
+ },
+ {
+  "name": "user 4, boss",
+  "method": "GET",
+  "path": "/api/users/4",
+  "user": "boss"
+ },
+ {
+  "name": "new, boss",
+  "method": "POST",
+  "path": "/api/users",
+  "user": "boss",
+  "json": {
+   "username": "fresh",
+   "email": "fresh@example.com",
+   "plainPassword": "long-enough-1",
+   "language": "en",
+   "locale": "en",
+   "timezone": "UTC"
+  }
+ },
+ {
+  "name": "change another, boss",
+  "method": "PATCH",
+  "path": "/api/users/2",
+  "user": "boss",
+  "json": {
+   "title": "Changed"
+  }
+ },
+ {
+  "name": "change, own, boss",
+  "method": "PATCH",
+  "path": "/api/users/4",
+  "user": "boss",
+  "json": {
+   "title": "Changed",
+   "alias": "Me"
+  }
+ },
+ {
+  "name": "list, lead",
+  "method": "GET",
+  "path": "/api/users",
+  "user": "lead"
+ },
+ {
+  "name": "me, lead",
+  "method": "GET",
+  "path": "/api/users/me",
+  "user": "lead"
+ },
+ {
+  "name": "user 1, lead",
+  "method": "GET",
+  "path": "/api/users/1",
+  "user": "lead"
+ },
+ {
+  "name": "user 2, lead",
+  "method": "GET",
+  "path": "/api/users/2",
+  "user": "lead"
+ },
+ {
+  "name": "user 3, lead",
+  "method": "GET",
+  "path": "/api/users/3",
+  "user": "lead"
+ },
+ {
+  "name": "user 4, lead",
+  "method": "GET",
+  "path": "/api/users/4",
+  "user": "lead"
+ },
+ {
+  "name": "new, lead",
+  "method": "POST",
+  "path": "/api/users",
+  "user": "lead",
+  "json": {
+   "username": "fresh",
+   "email": "fresh@example.com",
+   "plainPassword": "long-enough-1",
+   "language": "en",
+   "locale": "en",
+   "timezone": "UTC"
+  }
+ },
+ {
+  "name": "change another, lead",
+  "method": "PATCH",
+  "path": "/api/users/2",
+  "user": "lead",
+  "json": {
+   "title": "Changed"
+  }
+ },
+ {
+  "name": "change, own, lead",
+  "method": "PATCH",
+  "path": "/api/users/3",
+  "user": "lead",
+  "json": {
+   "title": "Changed",
+   "alias": "Me"
+  }
+ },
+ {
+  "name": "list, worker",
+  "method": "GET",
+  "path": "/api/users",
+  "user": "worker"
+ },
+ {
+  "name": "me, worker",
+  "method": "GET",
+  "path": "/api/users/me",
+  "user": "worker"
+ },
+ {
+  "name": "user 1, worker",
+  "method": "GET",
+  "path": "/api/users/1",
+  "user": "worker"
+ },
+ {
+  "name": "user 2, worker",
+  "method": "GET",
+  "path": "/api/users/2",
+  "user": "worker"
+ },
+ {
+  "name": "user 3, worker",
+  "method": "GET",
+  "path": "/api/users/3",
+  "user": "worker"
+ },
+ {
+  "name": "user 4, worker",
+  "method": "GET",
+  "path": "/api/users/4",
+  "user": "worker"
+ },
+ {
+  "name": "new, worker",
+  "method": "POST",
+  "path": "/api/users",
+  "user": "worker",
+  "json": {
+   "username": "fresh",
+   "email": "fresh@example.com",
+   "plainPassword": "long-enough-1",
+   "language": "en",
+   "locale": "en",
+   "timezone": "UTC"
+  }
+ },
+ {
+  "name": "change another, worker",
+  "method": "PATCH",
+  "path": "/api/users/3",
+  "user": "worker",
+  "json": {
+   "title": "Changed"
+  }
+ },
+ {
+  "name": "change, own, worker",
+  "method": "PATCH",
+  "path": "/api/users/2",
+  "user": "worker",
+  "json": {
+   "title": "Changed",
+   "alias": "Me"
+  }
+ },
+ {
+  "name": "list, no user",
+  "method": "GET",
+  "path": "/api/users",
+  "user": "worker",
+  "session": "none"
+ },
+ {
+  "name": "list, remembered",
+  "method": "GET",
+  "path": "/api/users",
+  "user": "boss",
+  "session": "remembered"
+ },
+ {
+  "name": "me, no user",
+  "method": "GET",
+  "path": "/api/users/me",
+  "user": "worker",
+  "session": "none"
+ },
+ {
+  "name": "unknown",
+  "method": "GET",
+  "path": "/api/users/99",
+  "user": "boss"
+ },
+ {
+  "name": "list, full=1",
+  "method": "GET",
+  "path": "/api/users?full=1",
+  "user": "boss"
+ },
+ {
+  "name": "list, full=true",
+  "method": "GET",
+  "path": "/api/users?full=true",
+  "user": "boss"
+ },
+ {
+  "name": "list, full=0",
+  "method": "GET",
+  "path": "/api/users?full=0",
+  "user": "boss"
+ },
+ {
+  "name": "list, full=x",
+  "method": "GET",
+  "path": "/api/users?full=x",
+  "user": "boss"
+ },
+ {
+  "name": "list, visible=2",
+  "method": "GET",
+  "path": "/api/users?visible=2",
+  "user": "boss"
+ },
+ {
+  "name": "list, visible=3",
+  "method": "GET",
+  "path": "/api/users?visible=3",
+  "user": "boss"
+ },
+ {
+  "name": "list, visible=3&full=1",
+  "method": "GET",
+  "path": "/api/users?visible=3&full=1",
+  "user": "boss"
+ },
+ {
+  "name": "list, orderBy=id&order=DESC",
+  "method": "GET",
+  "path": "/api/users?orderBy=id&order=DESC",
+  "user": "boss"
+ },
+ {
+  "name": "list, orderBy=alias",
+  "method": "GET",
+  "path": "/api/users?orderBy=alias",
+  "user": "boss"
+ },
+ {
+  "name": "list, orderBy=email",
+  "method": "GET",
+  "path": "/api/users?orderBy=email",
+  "user": "boss"
+ },
+ {
+  "name": "list, orderBy=title",
+  "method": "GET",
+  "path": "/api/users?orderBy=title",
+  "user": "boss"
+ },
+ {
+  "name": "list, term=lead",
+  "method": "GET",
+  "path": "/api/users?term=lead",
+  "user": "boss"
+ },
+ {
+  "name": "list, term=zz",
+  "method": "GET",
+  "path": "/api/users?term=zz",
+  "user": "boss"
+ },
+ {
+  "name": "list, page=1&size=2",
+  "method": "GET",
+  "path": "/api/users?page=1&size=2",
+  "user": "boss"
+ },
+ {
+  "name": "list, page=2&size=2",
+  "method": "GET",
+  "path": "/api/users?page=2&size=2",
+  "user": "boss"
+ },
+ {
+  "name": "list, page=9",
+  "method": "GET",
+  "path": "/api/users?page=9",
+  "user": "boss"
+ },
+ {
+  "name": "list, full=1&page=1&size=1",
+  "method": "GET",
+  "path": "/api/users?full=1&page=1&size=1",
+  "user": "boss"
+ },
+ {
+  "name": "new, empty",
+  "method": "POST",
+  "path": "/api/users",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "new, minimum",
+  "method": "POST",
+  "path": "/api/users",
+  "user": "boss",
+  "json": {
+   "username": "fresh",
+   "email": "fresh@example.com",
+   "plainPassword": "long-enough-1"
+  }
+ },
+ {
+  "name": "new, all",
+  "method": "POST",
+  "path": "/api/users",
+  "user": "boss",
+  "json": {
+   "username": "fresh",
+   "email": "fresh@example.com",
+   "plainPassword": "long-enough-1",
+   "language": "en",
+   "locale": "en",
+   "timezone": "UTC",
+   "alias": "Al",
+   "title": "T",
+   "accountNumber": "9",
+   "color": "#aabbcc",
+   "enabled": true,
+   "plainApiToken": "long-token-1",
+   "roles": [
+    "ROLE_TEAMLEAD"
+   ],
+   "supervisor": 3,
+   "systemAccount": false
+  }
+ },
+ {
+  "name": "new, roles of an admin",
+  "method": "POST",
+  "path": "/api/users",
+  "user": "boss",
+  "json": {
+   "username": "fresh",
+   "email": "fresh@example.com",
+   "plainPassword": "long-enough-1",
+   "language": "en",
+   "locale": "en",
+   "timezone": "UTC",
+   "roles": [
+    "ROLE_SUPER_ADMIN"
+   ]
+  }
+ },
+ {
+  "name": "new, unknown role",
+  "method": "POST",
+  "path": "/api/users",
+  "user": "boss",
+  "json": {
+   "username": "fresh",
+   "email": "fresh@example.com",
+   "plainPassword": "long-enough-1",
+   "language": "en",
+   "locale": "en",
+   "timezone": "UTC",
+   "roles": [
+    "ROLE_X"
+   ]
+  }
+ },
+ {
+  "name": "new, known name",
+  "method": "POST",
+  "path": "/api/users",
+  "user": "boss",
+  "json": {
+   "username": "worker",
+   "email": "fresh@example.com",
+   "plainPassword": "long-enough-1",
+   "language": "en",
+   "locale": "en",
+   "timezone": "UTC"
+  }
+ },
+ {
+  "name": "new, known mail",
+  "method": "POST",
+  "path": "/api/users",
+  "user": "boss",
+  "json": {
+   "username": "fresh",
+   "email": "worker@example.test",
+   "plainPassword": "long-enough-1",
+   "language": "en",
+   "locale": "en",
+   "timezone": "UTC"
+  }
+ },
+ {
+  "name": "new, short password",
+  "method": "POST",
+  "path": "/api/users",
+  "user": "boss",
+  "json": {
+   "username": "fresh",
+   "email": "fresh@example.com",
+   "plainPassword": "x",
+   "language": "en",
+   "locale": "en",
+   "timezone": "UTC"
+  }
+ },
+ {
+  "name": "new, wrong mail",
+  "method": "POST",
+  "path": "/api/users",
+  "user": "boss",
+  "json": {
+   "username": "fresh",
+   "email": "x",
+   "plainPassword": "long-enough-1",
+   "language": "en",
+   "locale": "en",
+   "timezone": "UTC"
+  }
+ },
+ {
+  "name": "new, wrong settings",
+  "method": "POST",
+  "path": "/api/users",
+  "user": "boss",
+  "json": {
+   "username": "fresh",
+   "email": "fresh@example.com",
+   "plainPassword": "long-enough-1",
+   "language": "xx",
+   "locale": "xx",
+   "timezone": "Mars"
+  }
+ },
+ {
+  "name": "new, unknown field",
+  "method": "POST",
+  "path": "/api/users",
+  "user": "boss",
+  "json": {
+   "username": "fresh",
+   "email": "fresh@example.com",
+   "plainPassword": "long-enough-1",
+   "language": "en",
+   "locale": "en",
+   "timezone": "UTC",
+   "foo": 1
+  }
+ },
+ {
+  "name": "new, password as an object",
+  "method": "POST",
+  "path": "/api/users",
+  "user": "boss",
+  "json": {
+   "username": "fresh",
+   "email": "fresh@example.com",
+   "plainPassword": {
+    "first": "a",
+    "second": "b"
+   },
+   "language": "en",
+   "locale": "en",
+   "timezone": "UTC"
+  }
+ },
+ {
+  "name": "new, hourly rate",
+  "method": "POST",
+  "path": "/api/users",
+  "user": "boss",
+  "json": {
+   "username": "fresh",
+   "email": "fresh@example.com",
+   "plainPassword": "long-enough-1",
+   "language": "en",
+   "locale": "en",
+   "timezone": "UTC",
+   "hourly_rate": 5
+  }
+ },
+ {
+  "name": "new, requires a new password",
+  "method": "POST",
+  "path": "/api/users",
+  "user": "boss",
+  "json": {
+   "username": "fresh",
+   "email": "fresh@example.com",
+   "plainPassword": "long-enough-1",
+   "language": "en",
+   "locale": "en",
+   "timezone": "UTC",
+   "requiresPasswordReset": true
+  }
+ },
+ {
+  "name": "new, not enabled",
+  "method": "POST",
+  "path": "/api/users",
+  "user": "boss",
+  "json": {
+   "username": "fresh",
+   "email": "fresh@example.com",
+   "plainPassword": "long-enough-1",
+   "language": "en",
+   "locale": "en",
+   "timezone": "UTC",
+   "enabled": false
+  }
+ },
+ {
+  "name": "change, empty",
+  "method": "PATCH",
+  "path": "/api/users/2",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "change, all",
+  "method": "PATCH",
+  "path": "/api/users/2",
+  "user": "boss",
+  "json": {
+   "alias": "Al",
+   "title": "T",
+   "accountNumber": "9",
+   "color": "#aabbcc",
+   "email": "new@example.com",
+   "language": "de",
+   "locale": "de",
+   "timezone": "Europe/Berlin",
+   "enabled": false,
+   "systemAccount": true,
+   "supervisor": 3,
+   "roles": [
+    "ROLE_TEAMLEAD"
+   ],
+   "requiresPasswordReset": true
+  }
+ },
+ {
+  "name": "change, no roles",
+  "method": "PATCH",
+  "path": "/api/users/2",
+  "user": "boss",
+  "json": {
+   "roles": []
+  }
+ },
+ {
+  "name": "change, wrong mail",
+  "method": "PATCH",
+  "path": "/api/users/2",
+  "user": "boss",
+  "json": {
+   "email": "x"
+  }
+ },
+ {
+  "name": "change, known mail",
+  "method": "PATCH",
+  "path": "/api/users/2",
+  "user": "boss",
+  "json": {
+   "email": "lead@example.test"
+  }
+ },
+ {
+  "name": "change, password",
+  "method": "PATCH",
+  "path": "/api/users/2",
+  "user": "boss",
+  "json": {
+   "plainPassword": "long-enough-1"
+  }
+ },
+ {
+  "name": "change, name",
+  "method": "PATCH",
+  "path": "/api/users/2",
+  "user": "boss",
+  "json": {
+   "username": "other"
+  }
+ },
+ {
+  "name": "change, unknown role",
+  "method": "PATCH",
+  "path": "/api/users/2",
+  "user": "boss",
+  "json": {
+   "roles": [
+    "ROLE_X"
+   ]
+  }
+ },
+ {
+  "name": "change, no supervisor",
+  "method": "PATCH",
+  "path": "/api/users/2",
+  "user": "boss",
+  "json": {
+   "supervisor": null
+  }
+ },
+ {
+  "name": "change, unknown supervisor",
+  "method": "PATCH",
+  "path": "/api/users/2",
+  "user": "boss",
+  "json": {
+   "supervisor": 99
+  }
+ },
+ {
+  "name": "change, wrong language",
+  "method": "PATCH",
+  "path": "/api/users/2",
+  "user": "boss",
+  "json": {
+   "language": "xx"
+  }
+ },
+ {
+  "name": "change, own mail",
+  "method": "PATCH",
+  "path": "/api/users/2",
+  "user": "worker",
+  "json": {
+   "email": "new@example.com"
+  }
+ },
+ {
+  "name": "change, own flag",
+  "method": "PATCH",
+  "path": "/api/users/4",
+  "user": "boss",
+  "json": {
+   "enabled": false
+  }
+ },
+ {
+  "name": "change, own language",
+  "method": "PATCH",
+  "path": "/api/users/2",
+  "user": "worker",
+  "json": {
+   "language": "de",
+   "locale": "de"
+  }
+ },
+ {
+  "name": "change, unknown",
+  "method": "PATCH",
+  "path": "/api/users/99",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "change, remembered",
+  "method": "PATCH",
+  "path": "/api/users/2",
+  "user": "boss",
+  "json": {
+   "title": "x"
+  },
+  "session": "remembered"
+ }
+]

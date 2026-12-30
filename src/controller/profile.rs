@@ -38,7 +38,7 @@ use crate::repository::timesheet_statistic::{first_date, visible_duration};
 use crate::repository::user::find_by_identifier;
 use crate::services::Services;
 use crate::user::entity::{add_role, work_starting_day};
-use crate::user::preference::{Rights, prepare};
+use crate::user::preference::{prepare, prepare_contract};
 use crate::user::service::add_default_preferences;
 use crate::user::{ROLE_SUPER_ADMIN, User, preference_of, stored_roles, timezone_of};
 
@@ -439,6 +439,16 @@ fn sections(user: &Object) -> Result<PhpArray, Thrown> {
     Ok(sections)
 }
 
+/// `PrepareUserEvent($user)`: the user gets all preferences and their fields,
+/// but not those for the contract.
+pub(super) fn prepare_preferences(services: &Services, user: &Object) -> Result<(), Throwable> {
+    let is_granted = |attribute: &str, subject: &Value| services.is_granted_on(attribute, subject);
+    let menu = MainMenu::new(&Value::new_object(signed_in(services)?), &is_granted)?;
+    let rates = is_granted("hourly-rate", &Value::Object(user.clone()))?.into();
+    let configuration = &services.configuration;
+    prepare(configuration, user, rates, |filter| menu.choices(filter)).map_err(throwable)
+}
+
 /// `preferencesAction($profile)`.
 fn preferences(
     services: &Arc<Services>,
@@ -447,16 +457,9 @@ fn preferences(
 ) -> Result<Response, Throwable> {
     let profile = Profile::find(services, request, arguments)?;
     deny_access_unless_granted_on(services, "preferences", &profile.value())?;
-    let is_granted = |attribute: &str, subject: &Value| services.is_granted_on(attribute, subject);
-    let menu = MainMenu::new(&Value::new_object(profile.viewer.clone()), &is_granted)?;
-    let rights = Rights {
-        rates: is_granted("hourly-rate", &profile.value())?.into(),
-        contract: is_granted("contract", &profile.value())?.into(),
-    };
-    prepare(&services.configuration, &profile.user, rights, |filter| {
-        menu.choices(filter)
-    })
-    .map_err(throwable)?;
+    let has_contract = services.is_granted_on("contract", &profile.value())?;
+    prepare_contract(&profile.user, has_contract.into()).map_err(throwable)?;
+    prepare_preferences(services, &profile.user)?;
 
     let form = profile.form(&PREFERENCES, PhpArray::new())?;
     if is_sent(request, &form)? {

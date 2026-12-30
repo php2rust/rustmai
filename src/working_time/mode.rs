@@ -22,7 +22,7 @@ use crate::user::User;
 /// `WorkingTimeModeNone::ID`.
 pub const NONE: &str = "none";
 /// The seconds of a day.
-const LONGEST_DAY: i64 = 86400;
+pub const LONGEST_DAY: i64 = 86400;
 
 /// A field in the form of the contract.
 #[derive(Clone, Copy, Debug)]

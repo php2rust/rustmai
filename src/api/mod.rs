@@ -2,6 +2,7 @@
 //! the JMS serializer (`config/packages/fos_rest.yaml`,
 //! `config/packages/jms_serializer.yaml`).
 
+pub mod details;
 pub mod entity;
 pub mod error;
 pub mod parameters;

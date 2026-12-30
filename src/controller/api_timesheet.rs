@@ -1,11 +1,8 @@
 //! `src/API/TimesheetController.php`: the time records in the API.
-//!
-//! Not ported: the route that changes an own field.
 
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_array};
-use php2rs_doctrine_orm::run_now::run_now;
 use symfony_form::extension::core::types::date_time_type;
 use symfony_form::form_error::FormError;
 use symfony_form::form_factory_interface::FormFactoryInterface as _;
@@ -17,21 +14,23 @@ use symfony_http_kernel::controller_resolver::Class;
 use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
 use symfony_security_core::exception::Error as SecurityError;
 
+use super::api_entity_lists::accessible;
+use super::api_form::change_field;
+use super::api_list::{Listed, base_query, render_all};
 use super::timesheet_form::{find, granted_record};
 use super::{action, deny_access_unless_granted, locale};
 use crate::api::entity::{self, Rates, expanded_timesheet};
 use crate::api::error::ValidationFailed;
 use crate::api::parameters::{Parameters, Rule};
-use crate::api::{add_pages, form_errors, no_content, response};
-use crate::constants::MAX_PAGE_SIZE;
+use crate::api::{form_errors, no_content, response};
 use crate::date_time_factory::{DateTimeFactory, utc_date};
 use crate::doctrine::mapping::{ACTIVITY, CUSTOMER, PROJECT, USER};
 use crate::error::throwable;
 use crate::form::timesheet::TIMESHEET_API_EDIT_FORM;
-use crate::repository::query::{BaseQuery, DEFAULT_PAGE_SIZE, Order, State, TimesheetQuery};
+use crate::pagination::Page;
+use crate::repository::query::{State, TimesheetQuery};
 use crate::repository::tag;
 use crate::repository::timesheet::{self, active_entries, find_by_ids, recent_activity_ids};
-use crate::search_term::SearchTerm;
 use crate::services::Services;
 use crate::timesheet::TrackingMode;
 use crate::timesheet::record::Timesheet;
@@ -59,6 +58,7 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
         .with_method(action(services, CLASS, "duplicateAction", id(), duplicate))
         .with_method(action(services, CLASS, "exportAction", id(), export))
         .with_method(action(services, CLASS, "deleteAction", id(), delete))
+        .with_method(action(services, CLASS, "metaAction", id(), change_meta))
 }
 
 fn current_user(services: &Services) -> Result<User, Throwable> {
@@ -111,19 +111,23 @@ fn render(services: &Services, record: &Timesheet) -> Result<Response, Throwable
     response(&entity::timesheet(record, rates).map_err(throwable)?)
 }
 
+/// Gives a record with the rates that the user can see.
+type Write = fn(&Timesheet, Rates) -> Result<Value, Thrown>;
+
 /// `renderCollection($timesheets, $groups)`: the records as `write` gives them.
 fn render_list(
     services: &Services,
-    records: Vec<Object>,
-    write: fn(&Timesheet, Rates) -> Result<Value, Thrown>,
+    records: &[Object],
+    write: Write,
 ) -> Result<Response, Throwable> {
-    let mut answer = Vec::new();
-    for entity in records {
-        let record = Timesheet::from_object(entity);
-        let rates = rates(services, &record, Rates::Totals)?;
-        answer.push(write(&record, rates).map_err(throwable)?);
-    }
-    response(&Value::Array(PhpArray::list(answer)))
+    render_all(records, |entity| one_of_list(services, entity, write))
+}
+
+/// A record of a list.
+fn one_of_list(services: &Services, entity: &Object, write: Write) -> Result<Value, Throwable> {
+    let record = Timesheet::from_object(entity.clone());
+    let rates = rates(services, &record, Rates::Totals)?;
+    write(&record, rates).map_err(throwable)
 }
 
 /// The records with all their details, as other controllers of the API give
@@ -133,32 +137,7 @@ pub(super) fn render_expanded(
     records: impl IntoIterator<Item = Timesheet>,
 ) -> Result<Response, Throwable> {
     let records = records.into_iter().map(|record| record.object().clone());
-    render_list(services, records.collect(), expanded_timesheet)
-}
-
-/// The entities with these ids, if the user has access to them. Kimai ignores
-/// an id that does not exist.
-fn accessible(services: &Services, class: &str, ids: &[i64]) -> Result<Vec<i64>, Throwable> {
-    let manager = services.database.manager().map_err(throwable)?;
-    let mut known = Vec::new();
-    for id in ids {
-        let entity = run_now(manager.find(class, Value::Int(*id))).map_err(throwable)?;
-        let Some(entity) = entity else {
-            continue;
-        };
-        let is_granted = if class == USER {
-            let user = User::from_entity(&entity).map_err(throwable)?;
-            services.is_granted_on("access_user", &Value::new_object(user))?
-        } else {
-            services.is_granted_on("access", &Value::Object(entity))?
-        };
-        if !is_granted {
-            let name = class.rsplit('\\').next().unwrap_or(class);
-            return Err(denied(format!("Cannot access {name}: {id}")));
-        }
-        known.push(*id);
-    }
-    Ok(known)
+    render_list(services, &records.collect::<Vec<_>>(), expanded_timesheet)
 }
 
 /// The users whose records a client wants; none for the records of all users
@@ -185,38 +164,12 @@ fn users_of(
     })
 }
 
-/// The page, the order and the search of a list (`prepareQuery()`).
-fn base_query(parameters: &Parameters, query: &mut BaseQuery) -> Result<(), Throwable> {
-    if let Some(page) = parameters.number("page")?.filter(|page| *page > 0) {
-        query.page = page;
-    }
-    if let Some(size) = parameters.number("size")? {
-        query.page_size = if size < 1 {
-            DEFAULT_PAGE_SIZE
-        } else {
-            size.min(MAX_PAGE_SIZE)
-        };
-    }
-    match parameters.filled("order", Rule::OneOf(&["ASC", "DESC"]))? {
-        Some(order) if order.starts_with("ASC") => query.order = Order::Ascending,
-        Some(_) => query.order = Order::Descending,
-        None => {}
-    }
-    let columns = Rule::OneOf(&["id", "begin", "end", "rate"]);
-    if let Some(column) = parameters.filled("orderBy", columns)? {
-        column.trim_end().clone_into(&mut query.order_by);
-    }
-    let term = parameters.filled("term", Rule::Any)?;
-    query.search_term = term.as_deref().map(SearchTerm::new);
-    Ok(())
-}
-
 /// The records that a client wants.
 fn query_of(services: &Services, parameters: &Parameters) -> Result<TimesheetQuery, Throwable> {
     let user = current_user(services)?;
     let dates = DateTimeFactory::for_user(&user).map_err(throwable)?;
     let mut query = TimesheetQuery::new(Some(services.viewer(&user)?));
-    base_query(parameters, &mut query.base)?;
+    base_query(parameters, &mut query.base, &["id", "begin", "end", "rate"])?;
 
     // All parameters must be valid before the access to the entities matters.
     let customers = parameters.ids("customer", "customers")?;
@@ -273,20 +226,18 @@ fn list(
     let full = parameters.text("full", full)?;
     let query = query_of(services, &parameters)?;
     let result = timesheet::find(&services.database, &query).map_err(throwable)?;
-    if result.pagination.page != query.base.page {
-        // Pagerfanta has an exception for a page that does not exist.
-        let arguments = HttpArgs::message("The page does not exist.");
-        return Err(HttpException::not_found(arguments).throwable());
-    }
+    let found = Page {
+        pagination: result.pagination,
+        records: result.records,
+    };
+    let listed = Listed::of_page(found, query.base.page)?;
     let is_full = full.is_some_and(|full| ["1", "true"].contains(&full.as_str()));
-    let write = if is_full {
+    let write: Write = if is_full {
         expanded_timesheet
     } else {
         entity::timesheet
     };
-    let mut response = render_list(services, result.records, write)?;
-    add_pages(&mut response, &result.pagination)?;
-    Ok(response)
+    listed.render(|entity| one_of_list(services, entity, write))
 }
 
 /// `getAction($timesheet)`.
@@ -305,7 +256,7 @@ fn active(services: &Arc<Services>, _: &RequestHandle, _: &[Value]) -> Result<Re
     let user = current_user(services)?;
     let manager = services.database.manager().map_err(throwable)?;
     let records = active_entries(manager, user.id()).map_err(throwable)?;
-    render_list(services, records, expanded_timesheet)
+    render_list(services, &records, expanded_timesheet)
 }
 
 /// `recentAction($paramFetcher)`: the newest record of the user for each
@@ -330,7 +281,7 @@ fn recent(
     let size = size.min(MAX_RECENT);
     let ids = recent_activity_ids(database, user.id(), begin.as_ref(), size, &viewer);
     let records = find_by_ids(database, &viewer, &ids.map_err(throwable)?);
-    render_list(services, records.map_err(throwable)?, expanded_timesheet)
+    render_list(services, &records.map_err(throwable)?, expanded_timesheet)
 }
 
 /// `new TimesheetApiEditForm()` for a record, with the data of the request. It
@@ -498,6 +449,19 @@ fn export(
     service(services, request)?
         .save(&record)
         .map_err(exception)?;
+    render(services, &record)
+}
+
+/// `metaAction($timesheet)`: changes an own field.
+fn change_meta(
+    services: &Arc<Services>,
+    request: &RequestHandle,
+    arguments: &[Value],
+) -> Result<Response, Throwable> {
+    let record = record(services, arguments, "edit")?;
+    change_field(services, request, record.object())?;
+    let saved = service(services, request)?.save(&record);
+    saved.map_err(exception)?;
     render(services, &record)
 }
 

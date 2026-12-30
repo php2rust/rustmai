@@ -81,13 +81,17 @@ fn add_account(
 ) -> Result<(), Error> {
     let has_avatar = context.configuration.find("theme.avatar_url").is_truthy();
     add_person(builder, has_avatar)?;
-    builder.add("email".into(), Some(MAIL_TYPE), PhpArray::new())?;
-    for (name, class) in [
-        ("language", USER_LANGUAGE_TYPE),
-        ("locale", USER_LOCALE_TYPE),
-        ("timezone", TIMEZONE_TYPE),
-    ] {
-        builder.add(name.into(), Some(class), php_array!["required" => true])?;
+    if is_on(options, "include_email") {
+        builder.add("email".into(), Some(MAIL_TYPE), PhpArray::new())?;
+    }
+    if is_on(options, "include_preferences") {
+        for (name, class) in [
+            ("language", USER_LANGUAGE_TYPE),
+            ("locale", USER_LOCALE_TYPE),
+            ("timezone", TIMEZONE_TYPE),
+        ] {
+            builder.add(name.into(), Some(class), php_array!["required" => true])?;
+        }
     }
     if is_on(options, "include_active_flag") {
         let enabled = php_array!["label" => "active", "help" => "active.help"];
@@ -122,7 +126,9 @@ fn set_common_defaults(resolver: &OptionsResolver, groups: &[&str]) -> Result<()
             ("csrf_field_name", "_token".into()),
             ("csrf_token_id", "edit_user_profile".into()),
             ("include_active_flag", true.into()),
+            ("include_preferences", true.into()),
             ("include_supervisor", true.into()),
+            ("include_email", true.into()),
         ],
     )
 }

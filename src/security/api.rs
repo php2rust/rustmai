@@ -57,7 +57,7 @@ use crate::user::User;
 /// The name of the firewall.
 const FIREWALL: &str = "api";
 /// The attribute of a token that came from an access token.
-const TOKEN_ATTRIBUTE: &str = "api-token";
+pub const TOKEN_ATTRIBUTE: &str = "api-token";
 /// The seconds before a new request changes `last_usage` again.
 const USAGE_INTERVAL: i64 = 60;
 

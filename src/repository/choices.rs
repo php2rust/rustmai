@@ -197,14 +197,23 @@ pub fn invoice_templates(manager: &EntityManager) -> Result<QueryBuilder, Thrown
 }
 
 /// `addProjectStartAndEndDate()`: the project has begun and has not ended on
-/// a day.
-fn add_day(builder: &mut QueryBuilder, main: &Andx, day: &DateTimeImmutable) -> Result<(), Thrown> {
+/// the first and on the last day of a period.
+pub(super) fn add_period(
+    builder: &mut QueryBuilder,
+    main: &Andx,
+    start: Option<&DateTimeImmutable>,
+    end: Option<&DateTimeImmutable>,
+) -> Result<(), Thrown> {
     let expr = builder.expr();
     let begun = ("DATE(p.start) <= DATE", "p.start");
     let not_ended = ("DATE(p.end) >= DATE", "p.end");
-    // The original has one condition for the begin and one for the end of a
-    // period. For a day they are the same.
-    for (parameter, rules) in [("start", [begun, not_ended]), ("end", [not_ended, begun])] {
+    for (parameter, day, rules) in [
+        ("start", start, [begun, not_ended]),
+        ("end", end, [not_ended, begun]),
+    ] {
+        let Some(day) = day else {
+            continue;
+        };
         let period = expr.and_x(Vec::new())?;
         for (comparison, column) in rules {
             period.add(expr.or_x(vec![
@@ -248,7 +257,7 @@ pub fn projects(
     ])?;
     if let Some(day) = day {
         builder.add_select(vec![Value::from("c")])?;
-        add_day(&mut builder, &main, day)?;
+        add_period(&mut builder, &main, Some(day), Some(day))?;
     }
     if !customers.is_empty() {
         main.add(expr.r#in("p.customer", ":customer")?)?;

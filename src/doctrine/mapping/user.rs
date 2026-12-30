@@ -50,6 +50,8 @@ fn user_properties() -> Vec<Property> {
         ),
         // It is not stored.
         Property::nullable("plainPassword", "string", vec![]),
+        // It is not stored.
+        Property::nullable("plainApiToken", "string", vec![]),
         Property::optional("lastLogin", "DateTime", "last_login", "datetime"),
         Property::nullable(
             "confirmationToken",

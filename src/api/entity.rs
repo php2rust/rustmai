@@ -29,7 +29,7 @@ pub enum Rates {
 }
 
 /// Adds properties with their values as they are.
-fn add(fields: &mut PhpArray, entity: &Object, names: &[&str]) -> Result<(), Thrown> {
+pub(super) fn add(fields: &mut PhpArray, entity: &Object, names: &[&str]) -> Result<(), Thrown> {
     for name in names {
         fields.insert(*name, read(entity, name)?);
     }
@@ -37,14 +37,14 @@ fn add(fields: &mut PhpArray, entity: &Object, names: &[&str]) -> Result<(), Thr
 }
 
 /// `getColorSafe()`: the color of the entity, or one that comes from the name.
-fn safe_color(entity: &Object, name: &str) -> Result<Value, Thrown> {
+pub(super) fn safe_color(entity: &Object, name: &str) -> Result<Value, Thrown> {
     let color = text(&read(entity, "color")?).filter(|color| color != color::DEFAULT);
     Ok(color.map_or_else(|| color::for_text(name).into(), Value::from))
 }
 
 /// `getVisibleMetaFields()`: the names and the values of the own fields that
 /// the API shows.
-fn meta_fields(entity: &Object) -> Result<Value, Thrown> {
+pub(super) fn meta_fields(entity: &Object) -> Result<Value, Thrown> {
     let mut fields = Vec::new();
     for meta in elements(&read(entity, "meta")?)? {
         if read(&meta, "visible")?.is_truthy() {
@@ -57,7 +57,7 @@ fn meta_fields(entity: &Object) -> Result<Value, Thrown> {
 }
 
 /// An entity in the group `Expanded`, or `null`.
-fn expanded(
+pub(super) fn expanded(
     entity: Option<Object>,
     write: fn(&Object) -> Result<PhpArray, Thrown>,
 ) -> Result<Value, Thrown> {
@@ -65,12 +65,12 @@ fn expanded(
 }
 
 /// The id of an entity in the group `Not_Expanded`, or `null`.
-fn reference(entity: Option<&Object>) -> Result<Value, Thrown> {
+pub(super) fn reference(entity: Option<&Object>) -> Result<Value, Thrown> {
     let id = entity.map(id_of).transpose()?.flatten();
     Ok(id.map_or(Value::Null, Value::Int))
 }
 
-/// `Customer`.
+/// `Customer` as a part of another entity.
 fn customer(entity: &Object) -> Result<PhpArray, Thrown> {
     let mut fields = PhpArray::new();
     let color = safe_color(entity, &read_text(entity, "name")?)?;
@@ -101,7 +101,7 @@ fn project_day(entity: &Object, property: &str) -> Result<Value, Thrown> {
 }
 
 /// The properties of a project from the name to the own fields.
-fn add_project(fields: &mut PhpArray, entity: &Object) -> Result<(), Thrown> {
+pub(super) fn add_project(fields: &mut PhpArray, entity: &Object) -> Result<(), Thrown> {
     add(fields, entity, &["name", "orderNumber"])?;
     for name in ["orderDate", "start", "end"] {
         fields.insert(name, project_day(entity, name)?);
@@ -128,36 +128,12 @@ fn project(entity: &Object) -> Result<PhpArray, Thrown> {
     Ok(fields)
 }
 
-/// `Team` as a part of another entity.
-fn team(entity: &Object) -> Result<Value, Thrown> {
+/// `Team` in a list or as a part of another entity.
+pub fn team(entity: &Object) -> Result<Value, Thrown> {
     let mut fields = PhpArray::new();
     let color = safe_color(entity, &read_text(entity, "name")?)?;
     fields.insert("color-safe", color);
     add(&mut fields, entity, &["id", "name", "color"])?;
-    Ok(Value::Array(fields))
-}
-
-/// One project in the groups `GROUPS_ENTITY`, with the properties of the
-/// budget that the user can see (`BudgetExclusionStrategy`).
-///
-/// # Errors
-///
-/// What the database reports.
-pub fn one_project(entity: &Object, budget: &[&str]) -> Result<Value, Thrown> {
-    let mut fields = PhpArray::new();
-    let owner = related(entity, "customer")?;
-    let title = owner.as_ref().map(|owner| read(owner, "name"));
-    fields.insert("parentTitle", title.transpose()?.unwrap_or_default());
-    fields.insert("customer", reference(owner.as_ref())?);
-    let color = safe_color(entity, &read_text(entity, "name")?)?;
-    fields.insert("color-safe", color);
-    add(&mut fields, entity, &["id"])?;
-    add_project(&mut fields, entity)?;
-    let teams: Result<Vec<_>, _> = items(entity, "teams")?.iter().map(team).collect();
-    fields.insert("teams", Value::Array(PhpArray::list(teams?)));
-    add(&mut fields, entity, &["globalActivities", "number"])?;
-    add(&mut fields, entity, budget)?;
-    add(&mut fields, entity, &["color"])?;
     Ok(Value::Array(fields))
 }
 
@@ -224,15 +200,16 @@ fn activity_of_team(entity: &Object) -> Result<PhpArray, Thrown> {
     fields.insert("color-safe", color);
     add(&mut fields, entity, &["id"])?;
     add_activity(&mut fields, entity)?;
+    add(&mut fields, entity, &["number", "color"])?;
     Ok(fields)
 }
 
-/// The properties of an activity from the name to the color.
-fn add_activity(fields: &mut PhpArray, entity: &Object) -> Result<(), Thrown> {
+/// The properties of an activity from the name to the own fields.
+pub(super) fn add_activity(fields: &mut PhpArray, entity: &Object) -> Result<(), Thrown> {
     let names = ["name", "comment", "visible", "billable"];
     add(fields, entity, &names)?;
     fields.insert("metaFields", meta_fields(entity)?);
-    add(fields, entity, &["number", "color"])
+    Ok(())
 }
 
 /// `Activity`.
@@ -244,11 +221,12 @@ fn activity(entity: &Object) -> Result<PhpArray, Thrown> {
     let owner = expanded(related(entity, "project")?, project)?;
     fields.insert("project", owner);
     add_activity(&mut fields, entity)?;
+    add(&mut fields, entity, &["number", "color"])?;
     Ok(fields)
 }
 
 /// `User`.
-fn user(entity: &Object) -> Result<PhpArray, Thrown> {
+pub(super) fn user(entity: &Object) -> Result<PhpArray, Thrown> {
     let user = User::from_entity(entity)?;
     let name = user.display_name();
     let has_token = !read(entity, "apiToken")?.is_null();

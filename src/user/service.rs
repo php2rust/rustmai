@@ -98,8 +98,8 @@ impl UserService {
             &[]
         };
         check_groups(&self.validator, user, groups)?;
-        let has_new_password = Self::hash_password(user)?;
-        write(user, "plainPassword", Value::Null)?;
+        let has_new_password = Self::hash(user, "plainPassword", "password")?;
+        Self::hash(user, "plainApiToken", "apiToken")?;
         self.database.store(user)?;
         if has_new_password && !is_new && is_internal(user)? {
             let change = Change::Password(Object::clone(user));
@@ -108,9 +108,12 @@ impl UserService {
         Ok(())
     }
 
-    /// `hashPassword($user)`: tells if the user has a new password.
-    fn hash_password(user: &Object) -> Result<bool, Thrown> {
-        let plain = read_text(user, "plainPassword")?;
+    /// `hashPassword($user)` and `hashApiToken($user)`: keeps only the hash of
+    /// a password, and tells if there is one.
+    fn hash(user: &Object, plain: &str, hashed: &str) -> Result<bool, Thrown> {
+        let property = plain;
+        let plain = read_text(user, property)?;
+        write(user, property, Value::Null)?;
         if plain.is_empty() {
             return Ok(false);
         }
@@ -118,7 +121,7 @@ impl UserService {
             .get_password_hasher(HasherSubject::name(USER))
             .and_then(|hasher| hasher.hash(&plain, None));
         let hash = hash.map_err(|error| Thrown::new("RuntimeException", error.to_string(), 0))?;
-        write(user, "password", Value::from(hash))?;
+        write(user, hashed, Value::from(hash))?;
         Ok(true)
     }
 

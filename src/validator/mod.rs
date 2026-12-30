@@ -7,6 +7,7 @@ mod budget;
 mod customer;
 mod details;
 mod hex_color;
+pub mod meta_field;
 pub mod password;
 mod project;
 pub mod quick_entry;

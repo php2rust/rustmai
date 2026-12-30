@@ -2,6 +2,7 @@
 //! `src/User/TeamService.php`: the methods that change a team, and the
 //! service that stores it.
 
+pub mod members;
 pub mod service;
 
 use std::sync::Arc;
@@ -139,6 +140,15 @@ pub fn add_teamlead(team: &Object, user: &Object) -> Result<(), Thrown> {
     write(&member, "user", Value::Object(user.clone()))?;
     write(&member, "teamlead", Value::Bool(true))?;
     add_member(team, &member, &TEAM_SIDE)
+}
+
+/// `isInTeam($team)` of a user: the membership, if there is one.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn membership(team: &Object, user: &Object) -> Result<Option<Object>, Thrown> {
+    find_member(&items(team, "members")?, "user", user)
 }
 
 /// `addTeam($team)` of a user.
