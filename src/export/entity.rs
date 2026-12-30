@@ -232,8 +232,7 @@ impl Cell {
         match self {
             Self::Empty => String::new(),
             Self::Text(text) => text.clone(),
-            Self::Number(number) if number.abs() <= LARGEST_NUMBER => number.to_string(),
-            Self::Number(number) => text(&Value::Float(*number)).unwrap_or_default(),
+            Self::Number(number) => shown_number(*number),
             Self::Date { shown, .. } => shown.clone(),
             Self::Bool(value) => value.to_string().to_uppercase(),
             Self::Duration(seconds) => {
@@ -241,6 +240,24 @@ impl Cell {
                 format!("{:02}:{:02}", minutes / 60, minutes % 60)
             }
         }
+    }
+}
+
+/// `StringHelper::convertToString($value)`: PHP gives 14 digits of a number,
+/// and here the fraction has 14 digits of its own.
+fn shown_number(number: f64) -> String {
+    let string = |number| text(&Value::Float(number)).unwrap_or_default();
+    let shown = string(number);
+    let whole = number.abs().floor();
+    let fraction = string(number.abs() - whole);
+    let digits = fraction.strip_prefix("0.");
+    let is_scientific = |text: &str| text.contains(|letter: char| letter.is_ascii_alphabetic());
+    match digits {
+        Some(digits) if !is_scientific(&shown) && !is_scientific(digits) => {
+            let sign = if number < 0.0 { "-" } else { "" };
+            format!("{sign}{}.{digits}", string(whole))
+        }
+        _ => shown,
     }
 }
 

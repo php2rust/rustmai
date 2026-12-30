@@ -109,16 +109,29 @@ fn submitted_ids(data: &Value, name: &str) -> Vec<i64> {
     }
 }
 
+/// The options of `addCustomerMultiChoice()`.
+#[derive(Debug, Clone, Copy)]
+struct CustomerChoice {
+    /// The field that depends on the customers.
+    projects: &'static str,
+    /// The projects can have each date.
+    ignores_date: bool,
+    /// A customer that is selected can be hidden.
+    keeps_selected: bool,
+}
+
 /// Replaces the empty select box by one with the customers for the submitted
-/// data (`addCustomerMultiChoice()`). `projects` is the field that depends on
-/// it.
+/// data (`addCustomerMultiChoice()`).
 fn add_customers(
     context: &Arc<FormContext>,
     event: &FormEvent,
-    projects: &str,
-    ignores_date: bool,
+    choice: CustomerChoice,
 ) -> Result<(), Error> {
-    let selected = submitted_ids(event.get_data(), "customers");
+    let selected = if choice.keeps_selected {
+        submitted_ids(event.get_data(), "customers")
+    } else {
+        Vec::new()
+    };
     let customers = query(context, move |context| {
         let manager = context.database.manager()?;
         choices::customers(manager, &context.viewer, &selected, None)
@@ -127,12 +140,12 @@ fn add_customers(
         "multiple" => true,
         "required" => false,
         "project_enabled" => "customers[]",
-        "project_select" => projects,
+        "project_select" => choice.projects,
         "end_date_param" => "%daterange%",
         "start_date_param" => "%daterange%",
         "query_builder" => customers,
     ];
-    if ignores_date {
+    if choice.ignores_date {
         options.insert("ignore_date", true.into());
     }
     event

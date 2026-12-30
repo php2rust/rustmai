@@ -16,8 +16,8 @@ use symfony_form::{form_event, form_events};
 use symfony_options_resolver::OptionsResolver;
 
 use super::{
-    add_customers, add_page_and_order, add_projects, apply_base, base_data, is_valid, selected_ids,
-    set_toolbar_defaults,
+    CustomerChoice, add_customers, add_page_and_order, add_projects, apply_base, base_data,
+    is_valid, selected_ids, set_toolbar_defaults,
 };
 use crate::form::FormContext;
 use crate::form::search::{SEARCH_TERM_TYPE, VISIBILITY_TYPE};
@@ -75,7 +75,15 @@ impl FormTypeInterface for ActivityToolbarForm {
 
         let context = Arc::clone(&self.0);
         let listener = form_event::listener(move |event| {
-            add_customers(&context, event, "projects", true)?;
+            add_customers(
+                &context,
+                event,
+                CustomerChoice {
+                    projects: "projects",
+                    ignores_date: true,
+                    keeps_selected: false,
+                },
+            )?;
             add_projects(&context, event, "activity")
         });
         builder.add_event_listener(form_events::PRE_SUBMIT, listener, 0)

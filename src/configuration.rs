@@ -8,6 +8,7 @@ use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::color;
+use crate::doctrine::entity::text;
 use crate::json::{self, Document};
 
 /// `%kimai.config%`.
@@ -147,7 +148,14 @@ impl SystemConfiguration {
             "passwordResetActive" => Value::Bool(self.is_password_reset_active()),
             "themeAllowAvatarUrls" => Value::Bool(self.is_on("theme.avatar_url")),
             "selfRegistrationActive" => Value::Bool(self.is_self_registration_active()),
+            "customerDefaultCurrency" => Value::from(self.default_currency()),
             _ => self.find(name),
         }
+    }
+
+    /// `getDefaultCurrency()`: the currency without a customer.
+    pub fn default_currency(&self) -> String {
+        let currency = text(&self.find("defaults.customer.currency"));
+        currency.unwrap_or_else(|| "EUR".to_owned())
     }
 }

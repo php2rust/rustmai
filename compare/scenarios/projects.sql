@@ -9,6 +9,7 @@
 -- /en/admin/project/?customers[]=1&customers[]=2&size=100
 -- /en/admin/project/?customers[]=99
 -- /en/admin/project/?customers=1
+-- /en/admin/project/?customers[]=3&visibility=3
 -- /en/admin/project/?searchTerm=note
 -- /en/admin/project/?searchTerm=O1+!mobile
 -- /en/admin/project/?searchTerm=color:red

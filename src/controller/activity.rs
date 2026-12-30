@@ -190,7 +190,7 @@ fn index(
         "page_setup" => page.value(),
         "dataTable" => Value::new_object(table),
         "metaColumns" => PhpArray::new(),
-        "defaultCurrency" => services.configuration.find("defaults.customer.currency"),
+        "defaultCurrency" => services.configuration.default_currency(),
         "now" => DateTime::object(now(&user)?),
     ];
     render(services, request, "activity/index.html.twig", parameters)

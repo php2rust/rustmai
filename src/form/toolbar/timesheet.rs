@@ -17,8 +17,8 @@ use symfony_form::form_type_interface::FormTypeInterface;
 use symfony_options_resolver::OptionsResolver;
 
 use super::{
-    add_customers, add_page_and_order, add_projects, apply_base, base_data, is_valid, selected_ids,
-    set_toolbar_defaults, submitted_ids,
+    CustomerChoice, add_customers, add_page_and_order, add_projects, apply_base, base_data,
+    is_valid, selected_ids, set_toolbar_defaults, submitted_ids,
 };
 use crate::doctrine::entity::id_of;
 use crate::form::date_range::{DATE_RANGE_TYPE, DateRange};
@@ -57,7 +57,15 @@ const ORDER_COLUMNS: [&str; 11] = [
 /// Replaces the three empty select boxes by those for the submitted data.
 /// Each one depends on the selection in the others.
 fn add_entities(context: &Arc<FormContext>, event: &FormEvent) -> Result<(), Error> {
-    add_customers(context, event, "projects", true)?;
+    add_customers(
+        context,
+        event,
+        CustomerChoice {
+            projects: "projects",
+            ignores_date: true,
+            keeps_selected: true,
+        },
+    )?;
     add_projects(context, event, "activities")?;
 
     let projects = submitted_ids(event.get_data(), "projects");

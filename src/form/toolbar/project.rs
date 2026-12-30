@@ -15,8 +15,8 @@ use symfony_form::{form_event, form_events};
 use symfony_options_resolver::OptionsResolver;
 
 use super::{
-    add_customers, add_page_and_order, apply_base, base_data, is_valid, selected_ids,
-    set_toolbar_defaults,
+    CustomerChoice, add_customers, add_page_and_order, apply_base, base_data, is_valid,
+    selected_ids, set_toolbar_defaults,
 };
 use crate::form::FormContext;
 use crate::form::search::{SEARCH_TERM_TYPE, VISIBILITY_TYPE};
@@ -67,8 +67,17 @@ impl FormTypeInterface for ProjectToolbarForm {
         add_page_and_order(builder, ORDER_COLUMNS)?;
 
         let context = Arc::clone(&self.0);
-        let listener =
-            form_event::listener(move |event| add_customers(&context, event, "project", false));
+        let listener = form_event::listener(move |event| {
+            add_customers(
+                &context,
+                event,
+                CustomerChoice {
+                    projects: "project",
+                    ignores_date: false,
+                    keeps_selected: false,
+                },
+            )
+        });
         builder.add_event_listener(form_events::PRE_SUBMIT, listener, 0)
     }
 
