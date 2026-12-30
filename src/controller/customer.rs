@@ -46,6 +46,13 @@ const CLASS: &str = "App\\Controller\\CustomerController";
 const QUERY: &str = "CustomerQuery";
 const ROUTE: &str = "admin_customer";
 
+/// The comments on a customer.
+pub(super) const COMMENTS: Detail = Detail {
+    class: CUSTOMER_COMMENT,
+    form: CUSTOMER_COMMENT_FORM,
+    add: "customer_comment_add",
+};
+
 /// The pages for one customer.
 pub(super) const PAGES: EntityPages = EntityPages {
     class: CUSTOMER,
@@ -58,17 +65,12 @@ pub(super) const PAGES: EntityPages = EntityPages {
         permissions: "admin_customer_permissions",
         create_team: "customer_team_create",
         delete: "admin_customer_delete",
-        add_comment: "customer_comment_add",
-        add_rate: "admin_customer_rate_add",
         edit_rate: "admin_customer_rate_edit",
-    },
-    comment: Detail {
-        class: CUSTOMER_COMMENT,
-        form: CUSTOMER_COMMENT_FORM,
     },
     rate: Detail {
         class: CUSTOMER_RATE,
         form: CUSTOMER_RATE_FORM,
+        add: "admin_customer_rate_add",
     },
     permission_form: CUSTOMER_TEAM_PERMISSION_FORM,
     link,
@@ -109,7 +111,7 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
             customer_details::projects,
         ))
         .with_method(action("addCommentAction", id(), |s, r, a| {
-            PAGES.add_comment(s, r, a)
+            PAGES.add_comment(&COMMENTS, s, r, a)
         }))
         .with_method(action("addRateAction", id(), |s, r, a| {
             PAGES.add_rate(s, r, a)

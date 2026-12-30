@@ -81,6 +81,7 @@ pub fn actions(context: &Context<'_>, name: &str, payload: &PhpArray) -> Result<
         entity.ok_or_else(|| Error::logic("The buttons need an entity."))
     };
     let actions = match name {
+        "activities" => activity::list(context)?,
         "activity" => activity::entity(context, entity()?)?,
         "customers" => customer::list(context)?,
         "customer" => customer::entity(context, entity()?)?,

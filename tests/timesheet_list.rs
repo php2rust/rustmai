@@ -211,7 +211,7 @@ fn form_choices(
     };
     let selected: &[i64] = if selection == "some" { &[4, 5] } else { &[] };
     let manager = manager();
-    let activities = |scope| choices::activities(&manager, &viewer, selected, scope);
+    let activities = |scope| choices::activities(&manager, &viewer, selected, scope, None);
     let builder = match entity {
         "customers" => choices::customers(&manager, &viewer, selected, None),
         "projects" => choices::projects(&manager, &viewer, selected, selected, None, None),

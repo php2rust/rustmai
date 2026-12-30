@@ -1,5 +1,6 @@
 //! An unofficial Rust port of a time-tracking application, based on Kimai.
 
+pub mod activity;
 mod api;
 pub mod bookmark;
 pub mod budget;

@@ -1,5 +1,6 @@
 //! The forms: `src/Form` of the original.
 
+pub mod activity;
 pub mod customer;
 pub mod date_range;
 pub mod entity;
@@ -96,6 +97,7 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(timesheet::types(context))
         .add_types(customer::types())
         .add_types(project::types(context))
+        .add_types(activity::types(context))
         .add_types(user::types(context))
         .add_types(team::types())
         .add_types(multi_update::types(context))
@@ -105,7 +107,10 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_type(Arc::new(toolbar::customer::CustomerToolbarForm::new(
             context,
         )))
-        .add_type(Arc::new(toolbar::project::ProjectToolbarForm::new(context)));
+        .add_type(Arc::new(toolbar::project::ProjectToolbarForm::new(context)))
+        .add_type(Arc::new(toolbar::activity::ActivityToolbarForm::new(
+            context,
+        )));
     Ok(factory.get_form_factory())
 }
 

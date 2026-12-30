@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::date::object::date_of;
-use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_validator::constraint::{Constraint, ConstraintBase, Target, Targets};
 use symfony_validator::constraint_validator::ConstraintValidatorInterface;
 use symfony_validator::constraints::length::{Length, LengthOptions};
@@ -12,11 +12,11 @@ use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::exception::Error;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
 
-use super::details::{add_budget, add_not_null};
+use super::details::{add_budget, add_not_null, check_number};
 use super::hex_color::HexColor;
 use super::tag::NoSpecialCharacters;
 use super::{RuleContext, violate};
-use crate::doctrine::entity::{id_of, read, text};
+use crate::doctrine::entity::read;
 use crate::doctrine::mapping::PROJECT;
 use crate::repository::project;
 
@@ -52,23 +52,6 @@ symfony_validator::constraint!(ProjectConstraint {
 /// `ProjectValidator`.
 pub(super) struct ProjectValidator(pub(super) Arc<RuleContext>);
 
-impl ProjectValidator {
-    /// The number of the project, if another project has it.
-    fn used_number(&self, project: &Object) -> Result<Option<String>, Error> {
-        let setting = "project.allow_duplicate_number";
-        if self.0.configuration.find(setting).is_truthy() {
-            return Ok(None);
-        }
-        let Some(number) = text(&read(project, "number")?) else {
-            return Ok(None);
-        };
-        let id = id_of(project)?;
-        let ids = project::ids_with_number(self.0.database.manager()?, &number)?;
-        let is_used = ids.into_iter().any(|other| Some(other) != id);
-        Ok(is_used.then_some(number))
-    }
-}
-
 impl ConstraintValidatorInterface for ProjectValidator {
     fn validate(
         &self,
@@ -86,11 +69,8 @@ impl ConstraintValidatorInterface for ProjectValidator {
             let message = "End date must not be earlier then start date.";
             violate(context, "end", message, PhpArray::new())?;
         }
-        if let Some(number) = self.used_number(project)? {
-            let message = "The number %number% is already used.";
-            violate(context, "number", message, php_array!["%number%" => number])?;
-        }
-        Ok(())
+        let setting = "project.allow_duplicate_number";
+        check_number(&self.0, context, project, setting, project::ids_with_number)
     }
 }
 

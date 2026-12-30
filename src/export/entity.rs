@@ -154,6 +154,32 @@ pub const PROJECT_COLUMNS: [Column; 16] = [
     Column::text("number", "project_number"),
 ];
 
+/// The name of the project of an activity.
+fn project_name(activity: &Object, _: &str) -> Result<Value, Thrown> {
+    match related(activity, "project")? {
+        Some(project) => read(&project, "name"),
+        None => Ok(Value::Null),
+    }
+}
+
+/// The columns for `App\Entity\Activity`.
+pub const ACTIVITY_COLUMNS: [Column; 11] = [
+    Column::new("id", "id", Kind::Number),
+    Column::text("name", "name"),
+    Column {
+        read: project_name,
+        ..Column::text("project", "project")
+    },
+    Column::new("budget", "budget", Kind::Number).with_permissions(&["budget"]),
+    Column::new("timeBudget", "timeBudget", Kind::Duration).with_permissions(&["time"]),
+    Column::text("budgetType", "budgetType").with_permissions(&["time", "budget"]),
+    Column::text("color", "color"),
+    Column::new("visible", "visible", Kind::Boolean),
+    Column::text("comment", "comment"),
+    Column::new("billable", "billable", Kind::Boolean),
+    Column::text("number", "activity_number"),
+];
+
 /// The value of a cell.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Cell {

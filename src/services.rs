@@ -25,6 +25,7 @@ use symfony_security_http::http_utils::HttpUtils;
 use symfony_twig_bridge::app_variable::AppVariable;
 use symfony_validator::validator::recursive_validator::RecursiveValidator;
 
+use crate::activity::service::ActivityService;
 use crate::config::Config;
 use crate::configuration::SystemConfiguration;
 use crate::controller::locale as request_locale;
@@ -321,6 +322,21 @@ impl Services {
         let rules = self.rules(user)?;
         let validator = Self::validator(request, &rules)?;
         Ok(ProjectService::new(rules, validator))
+    }
+
+    /// `ActivityService` for the user of a request.
+    ///
+    /// # Errors
+    ///
+    /// The database does not answer.
+    pub fn activity_service(
+        &self,
+        request: &RequestHandle,
+        user: &User,
+    ) -> Result<ActivityService, Throwable> {
+        let rules = self.rules(user)?;
+        let validator = Self::validator(request, &rules)?;
+        Ok(ActivityService::new(rules, validator))
     }
 
     /// `TeamService`, for the signed-in user.

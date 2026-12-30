@@ -307,3 +307,48 @@ impl ProjectQuery {
             ])
     }
 }
+
+/// `ActivityQuery`.
+#[derive(Debug, Clone)]
+pub struct ActivityQuery {
+    pub base: BaseQuery,
+    /// The user whose teams limit the list.
+    pub viewer: Viewer,
+    pub visibility: Visibility,
+    /// The ids of the only customers in the list. The projects are more
+    /// important.
+    pub customers: Vec<i64>,
+    /// The ids of the only projects in the list.
+    pub projects: Vec<i64>,
+    /// Only the activities without a project.
+    pub globals_only: bool,
+}
+
+impl ActivityQuery {
+    fn default_base() -> BaseQuery {
+        BaseQuery::new("name", Order::Ascending)
+    }
+
+    /// `new ActivityQuery()` with `setCurrentUser()`.
+    pub fn new(viewer: Viewer) -> Self {
+        Self {
+            base: Self::default_base(),
+            viewer,
+            visibility: Visibility::default(),
+            customers: Vec::new(),
+            projects: Vec::new(),
+            globals_only: false,
+        }
+    }
+
+    /// `countFilter()`: how many fields of the search form have another value
+    /// than the default one. The original does not count the visibility here.
+    pub fn count_filter(&self) -> i64 {
+        self.base.count_filter(&Self::default_base())
+            + count([
+                !self.customers.is_empty(),
+                !self.projects.is_empty(),
+                self.globals_only,
+            ])
+    }
+}

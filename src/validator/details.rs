@@ -1,16 +1,46 @@
 //! The constraints of `src/Entity/CommentTableTypeTrait.php`,
-//! `src/Entity/Rate.php` and `src/Entity/BudgetTrait.php`.
+//! `src/Entity/Rate.php` and `src/Entity/BudgetTrait.php`, and the rule for
+//! the number of `ProjectValidator.php` and `ActivityValidator.php`.
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_array};
+use php2rs_doctrine_orm::entity_manager::EntityManager;
 use symfony_doctrine_bridge::validator::constraints::unique_entity::UniqueEntity;
 use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
 use symfony_validator::constraints::comparisons::GreaterThanOrEqual;
 use symfony_validator::constraints::not_null::NotNull;
 use symfony_validator::constraints::range::{Range, RangeOptions};
+use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::exception::Error;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
+
+use super::{RuleContext, violate};
+use crate::doctrine::entity::{id_of, read, text};
+
+/// Refuses a number that another entity has, if the setting does not allow
+/// it. `ids` gives the entities with a number.
+pub(super) fn check_number(
+    rules: &RuleContext,
+    context: &mut ExecutionContext,
+    entity: &Object,
+    setting: &str,
+    ids: fn(&EntityManager, &str) -> Result<Vec<i64>, Thrown>,
+) -> Result<(), Error> {
+    if rules.configuration.find(setting).is_truthy() {
+        return Ok(());
+    }
+    let Some(number) = text(&read(entity, "number")?) else {
+        return Ok(());
+    };
+    let id = id_of(entity)?;
+    let ids = ids(rules.database.manager()?, &number)?;
+    if ids.into_iter().any(|other| Some(other) != id) {
+        let message = "The number %number% is already used.";
+        violate(context, "number", message, php_array!["%number%" => number])?;
+    }
+    Ok(())
+}
 
 /// Refuses `null` in these properties.
 pub(super) fn add_not_null(metadata: &mut ClassMetadata, properties: &[&str]) -> Result<(), Error> {

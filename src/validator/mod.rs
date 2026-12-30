@@ -1,6 +1,7 @@
 //! The validator of the forms and the entities: `src/Validator` of the
 //! original.
 
+mod activity;
 mod budget;
 mod customer;
 mod details;
@@ -42,8 +43,8 @@ use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::id_of;
 use crate::doctrine::mapping::{
-    CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE, PROJECT, PROJECT_COMMENT, PROJECT_RATE, TAG, TEAM,
-    TEAM_MEMBER, TIMESHEET,
+    ACTIVITY, ACTIVITY_RATE, CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE, PROJECT, PROJECT_COMMENT,
+    PROJECT_RATE, TAG, TEAM, TEAM_MEMBER, TIMESHEET,
 };
 use crate::doctrine::registry::Registry;
 use crate::repository::query::Viewer;
@@ -186,6 +187,10 @@ impl LoaderInterface for Attributes {
             PROJECT_RATE => {
                 return details::add_rate_constraints(metadata, "project").map(|()| true);
             }
+            ACTIVITY => return activity::add_constraints(metadata).map(|()| true),
+            ACTIVITY_RATE => {
+                return details::add_rate_constraints(metadata, "activity").map(|()| true);
+            }
             _ => return Ok(false),
         }
         metadata.add_constraint(TimesheetConstraint::new(timesheet::Scope::All))?;
@@ -246,6 +251,10 @@ pub fn validator(
         (
             format!("{}Validator", project::ProjectConstraint::CLASS),
             Arc::new(project::ProjectValidator(Arc::clone(context))) as _,
+        ),
+        (
+            format!("{}Validator", activity::ActivityConstraint::CLASS),
+            Arc::new(activity::ActivityValidator(Arc::clone(context))) as _,
         ),
         (
             format!("{}Validator", team::TeamConstraint::CLASS),
