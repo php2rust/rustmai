@@ -2,8 +2,10 @@
 //! (`tests/recorded/record.php`).
 
 mod configuration;
+mod entities;
 mod locales;
 mod routing;
+mod timesheet_list;
 mod view;
 
 use std::sync::LazyLock;
@@ -13,3 +15,10 @@ use serde_json::Value as Json;
 /// What Kimai answered.
 static RECORDED: LazyLock<Json> =
     LazyLock::new(|| serde_json::from_str(include_str!("recorded/kimai.json")).unwrap());
+
+/// The mapping and the queries of Kimai (`record_entities.php`).
+static ENTITIES: LazyLock<Json> =
+    LazyLock::new(|| serde_json::from_str(include_str!("recorded/entities.json")).unwrap());
+
+/// The database of the tests, which no test connects to.
+const DATABASE_URL: &str = "mysql://user:password@localhost/kimai?serverVersion=8.0.36";
