@@ -42,7 +42,7 @@ struct FormPage<'a> {
 }
 
 /// The entity with an id, or the page for an address that does not exist.
-fn find(services: &Services, class: &str, id: i64) -> Result<Object, Throwable> {
+pub(super) fn find(services: &Services, class: &str, id: i64) -> Result<Object, Throwable> {
     let manager = services.database.manager().map_err(throwable)?;
     let entity = run_now(manager.find(class, Value::Int(id))).map_err(throwable)?;
     entity.ok_or_else(|| {
@@ -52,7 +52,7 @@ fn find(services: &Services, class: &str, id: i64) -> Result<Object, Throwable> 
 }
 
 /// The record of the argument `id`, if the user has the permission for it.
-fn granted_record(
+pub(super) fn granted_record(
     services: &Services,
     arguments: &[Value],
     attribute: &str,
@@ -136,7 +136,7 @@ impl<'a> FormPage<'a> {
     /// `handleFormUpdateException($exception, $form)`: the form shows the
     /// rules that a record breaks.
     fn show_error(&self, error: &Error, form: &FormRef) -> Result<(), Throwable> {
-        let Error::Invalid(violations) = error else {
+        let (Error::Invalid(violations) | Error::CannotStop(violations)) = error else {
             return self.flash_error(error);
         };
         for violation in violations.iter() {
@@ -180,8 +180,9 @@ pub(super) fn create(
     let page = FormPage::new(services, request)?;
     let user = find(services, USER, page.user.id())?;
     let parameters = request.with(|request| request.query().all().clone());
-    let record = page.service.create(&user, &parameters);
-    let record = record.map_err(throwable)?;
+    let record = Timesheet::new(&user).map_err(throwable)?;
+    let prepared = page.service.prepare(&record, &parameters);
+    prepared.map_err(throwable)?;
 
     // A link can have values for the form.
     let first = page

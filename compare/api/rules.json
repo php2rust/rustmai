@@ -1,0 +1,42 @@
+[
+ {
+  "name": "duplicate with an overlap",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/duplicate"
+ },
+ {
+  "name": "restart without a description",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/restart"
+ },
+ {
+  "name": "restart with a time in the past",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/restart",
+  "json": {
+   "begin": "2026-03-02T09:00:00"
+  }
+ },
+ {
+  "name": "restart with a time in the past for the boss",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/restart",
+  "json": {
+   "begin": "2026-03-02T09:00:00"
+  },
+  "user": "boss"
+ },
+ {
+  "name": "restart with a long running record",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/restart",
+  "json": {
+   "copy": "all"
+  }
+ },
+ {
+  "name": "stop a record that runs too long",
+  "method": "PATCH",
+  "path": "/api/timesheets/190/stop"
+ }
+]

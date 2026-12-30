@@ -265,6 +265,11 @@ impl Timesheet {
         Ok(self.get("exported")?.is_truthy())
     }
 
+    /// `setExported($exported)`.
+    pub fn set_exported(&self, is_exported: bool) -> Result<(), Thrown> {
+        self.set("exported", Value::Bool(is_exported))
+    }
+
     /// `isBillable()`.
     pub fn is_billable(&self) -> Result<bool, Thrown> {
         Ok(self.get("billable")?.is_truthy())
@@ -304,6 +309,22 @@ impl Timesheet {
         clone_object(&self.0).map(Self)
     }
 
+    /// Takes the project and the activity of another record.
+    pub fn copy_work(&self, source: &Self) -> Result<(), Thrown> {
+        ["activity", "project"]
+            .into_iter()
+            .try_for_each(|name| self.set(name, source.get(name)?))
+    }
+
+    /// Takes the description, the tags and the own fields of another record,
+    /// and if it is billable. The rates come from the settings.
+    pub fn copy_details(&self, source: &Self) -> Result<(), Thrown> {
+        for name in ["description", "billable"] {
+            self.set(name, source.get(name)?)?;
+        }
+        self.add_copies(&elements(&source.get("meta")?)?, &source.tags()?)
+    }
+
     /// `getTags()`.
     pub fn tags(&self) -> Result<Vec<Object>, Thrown> {
         elements(&self.get("tags")?)
@@ -339,7 +360,12 @@ impl Timesheet {
         self.set("id", Value::Null)?;
         self.set("exported", Value::Bool(false))?;
         self.construct()?;
-        for field in &meta {
+        self.add_copies(&meta, &tags)
+    }
+
+    /// Adds copies of own fields, and tags.
+    fn add_copies(&self, meta: &[Object], tags: &[Object]) -> Result<(), Thrown> {
+        for field in meta {
             let copy = clone_object(field)?;
             write(&copy, "timesheet", self.value())?;
             collection_object::add(&self.get("meta")?, Value::Object(copy))?;

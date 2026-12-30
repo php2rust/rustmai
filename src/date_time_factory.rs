@@ -56,6 +56,10 @@ impl DateTimeFactory {
     ///
     /// The text is not valid.
     pub fn date(&self, text: &str) -> Result<DateTimeImmutable, Thrown> {
+        // `modify()` refuses an empty text, which is now.
+        if text.is_empty() {
+            return Ok(self.now.clone());
+        }
         self.now.modify(text).map_err(exception)
     }
 

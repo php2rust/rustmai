@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::ops::to_int;
-use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::run_now::run_now;
 use symfony_validator::constraint_violation_list::ConstraintViolationList;
@@ -22,6 +22,11 @@ use crate::validator::RuleContext;
 pub enum Error {
     /// `ValidationFailedException`.
     Invalid(ConstraintViolationList),
+    /// `ValidationFailedException`: another record of the user runs, and it
+    /// breaks a rule when it stops.
+    CannotStop(ConstraintViolationList),
+    /// `AccessDeniedException`.
+    Denied(String),
     Other(Thrown),
 }
 
@@ -36,6 +41,8 @@ impl Error {
     pub fn message(&self) -> String {
         match self {
             Self::Invalid(_) => "Validation Failed".to_owned(),
+            Self::CannotStop(_) => "Cannot stop running timesheet".to_owned(),
+            Self::Denied(message) => message.clone(),
             Self::Other(thrown) => thrown.message.to_string_lossy().into_owned(),
         }
     }
@@ -57,18 +64,16 @@ impl TimesheetService {
         self.rules.database.manager()
     }
 
-    /// `createNewTimesheet($user, $request)`: a record with the times that
-    /// the parameters of the URL have.
+    /// `prepareNewTimesheet($timesheet, $request)`: gives a new record the
+    /// times that the parameters of the URL have, or those of now.
     ///
     /// # Errors
     ///
     /// The settings are not valid.
-    pub fn create(&self, user: &Object, parameters: &PhpArray) -> Result<Timesheet, Thrown> {
-        let record = Timesheet::new(user)?;
+    pub fn prepare(&self, record: &Timesheet, parameters: &PhpArray) -> Result<(), Thrown> {
         let mode = TrackingMode::active(&self.rules.configuration)?;
-        mode.create(&self.rules.configuration, &record, parameters)?;
-        record.set_billable_mode(BillableMode::Automatic)?;
-        Ok(record)
+        mode.create(&self.rules.configuration, record, parameters)?;
+        record.set_billable_mode(BillableMode::Automatic)
     }
 
     /// `saveTimesheet($timesheet)`.
@@ -87,9 +92,8 @@ impl TimesheetService {
             "create"
         };
         if !self.rules.is_granted(permission, &record.value())? {
-            let class = "Symfony\\Component\\Security\\Core\\Exception\\AccessDeniedException";
             let message = format!("You are not allowed to {permission} this timesheet record");
-            return Err(Thrown::new(class, message, 403).into());
+            return Err(Error::Denied(message));
         }
 
         let manager = self.manager()?;
@@ -106,7 +110,10 @@ impl TimesheetService {
         self.validate(record)?;
         self.store(record)?;
         if record.is_running()? {
-            self.stop_others(record)?;
+            self.stop_others(record).map_err(|error| match error {
+                Error::Invalid(violations) => Error::CannotStop(violations),
+                error => error,
+            })?;
         }
         Ok(run_now(self.manager()?.commit())?)
     }
@@ -152,6 +159,17 @@ impl TimesheetService {
         record.set_end(Some(&now))?;
         self.validate(record)?;
         Ok(self.flush(record)?)
+    }
+
+    /// `deleteTimesheet($timesheet)`.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn delete(&self, record: &Timesheet) -> Result<(), Thrown> {
+        let manager = self.manager()?;
+        run_now(manager.remove(record.object()))?;
+        run_now(manager.flush())
     }
 
     /// `stopActiveEntries($timesheet)`: stops the oldest records of the user

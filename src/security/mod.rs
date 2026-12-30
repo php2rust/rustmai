@@ -1,8 +1,10 @@
-//! `config/packages/security.yaml`: the firewall `secured_area`.
+//! `config/packages/security.yaml`: the firewall `secured_area`. The firewall
+//! for clients with an access token is in [`api`].
 //!
-//! Not ported: the firewall `api`, two-factor authentication, SAML, LDAP and
+//! Not ported: two-factor authentication, SAML, LDAP and
 //! login links.
 
+pub mod api;
 pub mod permissions;
 pub mod provider;
 pub mod teams;
@@ -346,7 +348,7 @@ pub fn logout_urls(
 ///
 /// A part of the configuration is not valid.
 pub fn register(
-    services: &Services,
+    services: &Arc<Services>,
     dispatcher: &Arc<dyn EventDispatcherInterface>,
     kernel: Arc<dyn HttpKernelInterface>,
 ) -> Result<(), Throwable> {
@@ -427,6 +429,10 @@ pub fn register(
         None,
     );
     let mut map = FirewallMap::new();
+    map.add(
+        Some(Arc::new(api::ApiRequestMatcher)),
+        api::firewall(services, &provider)?,
+    );
     map.add(
         None,
         FirewallListeners {
