@@ -1,0 +1,8 @@
+[
+  {"name": "create", "user": "boss", "form": "activity_edit_form", "path": "/en/admin/activity/create", "fields": {"name": "New activity"}},
+  {"name": "create for a project", "user": "boss", "form": "activity_edit_form", "path": "/en/admin/activity/create/1", "fields": {"name": "New activity"}},
+  {"name": "create with a known number", "user": "boss", "form": "activity_edit_form", "path": "/en/admin/activity/create", "fields": {"name": "New activity", "number": "0007"}},
+  {"name": "create with a team", "user": "boss", "form": "activity_edit_form", "path": "/en/admin/activity/create", "fields": {"name": "New", "[teams][]": ["3"]}},
+  {"name": "edit without the permission for the budget", "user": "boss", "form": "activity_edit_form", "path": "/en/admin/activity/2/edit", "fields": {"timeBudget": "2:00", "budgetType": "month", "budget": "5"}},
+  {"name": "edit to a known number", "user": "boss", "form": "activity_edit_form", "path": "/en/admin/activity/1/edit", "fields": {"number": "0007"}}
+]

@@ -211,7 +211,7 @@ fn form_choices(
     };
     let selected: &[i64] = if selection == "some" { &[4, 5] } else { &[] };
     let manager = manager();
-    let activities = |scope| choices::activities(&manager, &viewer, selected, scope);
+    let activities = |scope| choices::activities(&manager, &viewer, selected, scope, None);
     let builder = match entity {
         "customers" => choices::customers(&manager, &viewer, selected, None),
         "projects" => choices::projects(&manager, &viewer, selected, selected, None, None),
@@ -228,13 +228,13 @@ fn form_choices(
     assert_recorded(&ENTITIES["choices"][&name], &builder.unwrap());
 }
 
-/// What the forms of a customer let a user select.
+/// What the forms of a customer, a project and an activity let a user select.
 #[rstest]
-fn customer_form_choices(
+fn entity_form_choices(
     viewer: Viewer,
     member: Viewer,
     #[values("no_team", "member", "super_admin")] who: &str,
-    #[values("other_customers", "other_projects", "teams")] entity: &str,
+    #[values("other_customers", "other_projects", "other_activities", "teams")] entity: &str,
 ) {
     let viewer = Viewer {
         sees_all_data: who == "super_admin",
@@ -244,6 +244,13 @@ fn customer_form_choices(
     let builder = match entity {
         "teams" => choices::teams(&manager, &viewer),
         "other_projects" => choices::projects(&manager, &viewer, &[], &[], None, Some(4)),
+        "other_activities" => {
+            let scope = ActivityScope::Projects {
+                ids: &[7],
+                includes_global: true,
+            };
+            choices::activities(&manager, &viewer, &[], scope, Some(4))
+        }
         _ => choices::customers(&manager, &viewer, &[], Some(4)),
     };
     let name = format!("{entity}_{who}");

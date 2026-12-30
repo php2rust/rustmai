@@ -10,7 +10,9 @@ use php2rs_doctrine_orm::collection_object::ArrayCollectionObject;
 use php2rs_doctrine_orm::object::{Call, method, register_method, void_method};
 
 use super::entity::{read, write};
-use super::mapping::{CUSTOMER_COMMENT, CUSTOMER_RATE, PROJECT_COMMENT, PROJECT_RATE};
+use super::mapping::{
+    ACTIVITY_RATE, CUSTOMER_COMMENT, CUSTOMER_RATE, PROJECT_COMMENT, PROJECT_RATE,
+};
 
 /// Declares a method that gives the value of a property.
 pub(crate) fn getter(class: &str, name: &str, property: &'static str) {
@@ -109,26 +111,20 @@ fn register_rate(class: &str) {
 
 /// Declares the methods, one time for the process.
 pub fn register() {
-    for (comment, rate, owner, get, set) in [
-        (
-            CUSTOMER_COMMENT,
-            CUSTOMER_RATE,
-            "customer",
-            "getCustomer",
-            "setCustomer",
-        ),
-        (
-            PROJECT_COMMENT,
-            PROJECT_RATE,
-            "project",
-            "getProject",
-            "setProject",
-        ),
+    for (class, owner, get) in [
+        (CUSTOMER_COMMENT, "customer", "getCustomer"),
+        (PROJECT_COMMENT, "project", "getProject"),
     ] {
-        register_comment(comment, owner);
-        getter(comment, get, owner);
-        register_rate(rate);
-        getter(rate, get, owner);
-        setter(rate, set, owner);
+        register_comment(class, owner);
+        getter(class, get, owner);
+    }
+    for (class, owner, get, set) in [
+        (CUSTOMER_RATE, "customer", "getCustomer", "setCustomer"),
+        (PROJECT_RATE, "project", "getProject", "setProject"),
+        (ACTIVITY_RATE, "activity", "getActivity", "setActivity"),
+    ] {
+        register_rate(class);
+        getter(class, get, owner);
+        setter(class, set, owner);
     }
 }

@@ -14,8 +14,8 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::exception::Throwable;
 
-use super::customer::{PAGES, page_setup};
-use super::entity_pages::{can_see_teams, export_links, list, now, signed_in};
+use super::customer::{COMMENTS, PAGES, page_setup};
+use super::entity_pages::{EntityPages, can_see_teams, export_links, list, now, signed_in};
 use super::timesheet_form::find;
 use super::{deny_access_unless_granted_on, render};
 use crate::doctrine::entity::read_text;
@@ -57,7 +57,7 @@ pub(super) fn details(
     let stats = PAGES.statistic(services, &customer, &now)?;
     let (comments, comment_form) = if services.is_granted_on("comments", &value)? {
         let comments = repository::comments(manager, &customer).map_err(throwable)?;
-        let (_, form) = PAGES.comment_form(services, request, &user, &customer)?;
+        let (_, form) = EntityPages::comment_form(&COMMENTS, services, request, &user, &customer)?;
         let view = form.create_view(None).map_err(throwable)?;
         (list(comments), view_object(&view))
     } else {

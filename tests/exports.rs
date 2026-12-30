@@ -2,7 +2,9 @@
 //! (`tests/recorded/record_exports.php`).
 
 use kimai_rs::export::columns::columns;
-use kimai_rs::export::entity::{self, CUSTOMER_COLUMNS, Column, Kind, PROJECT_COLUMNS};
+use kimai_rs::export::entity::{
+    self, ACTIVITY_COLUMNS, CUSTOMER_COLUMNS, Column, Kind, PROJECT_COLUMNS,
+};
 use kimai_rs::export::{Cell, Table, Template, csv, filename, format};
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::date::object::DateTime;
@@ -150,6 +152,7 @@ fn cells_and_widths_of_a_workbook_of_entities() {
 #[rstest]
 #[case::customers("customer_columns", &CUSTOMER_COLUMNS)]
 #[case::projects("project_columns", &PROJECT_COLUMNS)]
+#[case::activities("activity_columns", &ACTIVITY_COLUMNS)]
 fn columns_of_entities(#[case] name: &str, #[case] columns: &[Column]) {
     let columns: Vec<Json> = columns
         .iter()

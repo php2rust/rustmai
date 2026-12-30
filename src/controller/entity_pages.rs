@@ -1,6 +1,6 @@
-//! What `src/Controller/CustomerController.php` and
-//! `src/Controller/ProjectController.php` have in common: the pages for the
-//! teams, the comments, the rates and the deletion of an entity.
+//! What `src/Controller/CustomerController.php`, `ProjectController.php` and
+//! `ActivityController.php` have in common: the pages for the teams, the
+//! comments, the rates and the deletion of an entity.
 
 use std::sync::Arc;
 
@@ -42,12 +42,14 @@ use crate::team::service::TeamService;
 use crate::user::User;
 
 /// `TimesheetQuery::STATE_NOT_EXPORTED`.
-const NOT_EXPORTED: i64 = 5;
+pub(super) const NOT_EXPORTED: i64 = 5;
 
 /// A class whose objects belong to an entity.
 pub(super) struct Detail {
     pub(super) class: &'static str,
     pub(super) form: &'static str,
+    /// The route of the page that adds an object.
+    pub(super) add: &'static str,
 }
 
 /// The routes of the pages.
@@ -57,8 +59,6 @@ pub(super) struct Routes {
     pub(super) permissions: &'static str,
     pub(super) create_team: &'static str,
     pub(super) delete: &'static str,
-    pub(super) add_comment: &'static str,
-    pub(super) add_rate: &'static str,
     pub(super) edit_rate: &'static str,
 }
 
@@ -84,7 +84,6 @@ pub(super) struct EntityPages {
     pub(super) owner: Owner,
     pub(super) page_setup: fn() -> PageSetup,
     pub(super) routes: Routes,
-    pub(super) comment: Detail,
     pub(super) rate: Detail,
     pub(super) permission_form: &'static str,
     /// Adds a team to the entity, or removes it.
@@ -358,23 +357,23 @@ impl EntityPages {
 
     /// A new comment of the user, and `getCommentForm($comment)`.
     pub(super) fn comment_form(
-        &self,
+        comments: &Detail,
         services: &Services,
         request: &RequestHandle,
         user: &User,
         entity: &Object,
     ) -> Result<(Object, FormRef), Throwable> {
-        let comment = construct(self.comment.class, &[Value::Object(entity.clone())]);
+        let comment = construct(comments.class, &[Value::Object(entity.clone())]);
         let comment = comment.map_err(throwable)?;
         let author = find(services, USER, user.id())?;
         write(&comment, "createdBy", Value::Object(author)).map_err(throwable)?;
         let options = php_array![
-            "action" => entity_url(services, self.routes.add_comment, entity)?,
+            "action" => entity_url(services, comments.add, entity)?,
             "method" => "POST",
         ];
         let form = services
             .form_factory(request, user)?
-            .create(self.comment.form, Value::Object(comment.clone()), options)
+            .create(comments.form, Value::Object(comment.clone()), options)
             .map_err(throwable)?;
         Ok((comment, form))
     }
@@ -382,13 +381,14 @@ impl EntityPages {
     /// `addCommentAction()`.
     pub(super) fn add_comment(
         &self,
+        comments: &Detail,
         services: &Arc<Services>,
         request: &RequestHandle,
         arguments: &[Value],
     ) -> Result<Response, Throwable> {
         let entity = self.granted(services, arguments, "comments")?;
         let user = signed_in(services)?;
-        let (comment, form) = self.comment_form(services, request, &user, &entity)?;
+        let (comment, form) = Self::comment_form(comments, services, request, &user, &entity)?;
         if is_sent(request, &form)?
             && let Err(error) = services.database.store(&comment)
         {
@@ -433,7 +433,7 @@ impl EntityPages {
         let entity = self.granted(services, arguments, "edit")?;
         let rate = construct(self.rate.class, &[]).map_err(throwable)?;
         write(&rate, self.name, Value::Object(entity.clone())).map_err(throwable)?;
-        let action = entity_url(services, self.routes.add_rate, &entity)?;
+        let action = entity_url(services, self.rate.add, &entity)?;
         self.save_rate(services, request, &entity, &rate, action)
     }
 
@@ -481,34 +481,44 @@ pub(super) fn can_see_teams(services: &Services, entity: &Object) -> Result<bool
         || services.is_granted("view_team")?)
 }
 
+/// The addresses of the export and of the invoices with these parameters, for
+/// a user who can use them.
+pub(super) fn links(
+    services: &Services,
+    export: PhpArray,
+    invoice: PhpArray,
+) -> Result<[Value; 2], Throwable> {
+    let link = |permission, route, parameters| {
+        if services.is_granted(permission)? {
+            url(services, route, parameters)
+        } else {
+            Ok(Value::Null)
+        }
+    };
+    Ok([
+        link("create_export", "export", export)?,
+        link("view_invoice", "invoice", invoice)?,
+    ])
+}
+
 /// The addresses of the export and of the invoices with the open records of
-/// a customer, for a user who can use them. `project` is the id of one
-/// project, or an empty text for all of them.
+/// a customer. `project` is the id of one project, or an empty text for all of
+/// them.
 pub(super) fn export_links(
     services: &Services,
     customer: &Object,
     project: &Value,
 ) -> Result<[Value; 2], Throwable> {
-    let id = id(customer).map_err(throwable)?;
-    let query = || {
-        php_array![
-            "customers[]" => id,
-            "projects[]" => project.clone(),
-            "daterange" => "",
-            "exported" => NOT_EXPORTED,
-        ]
-    };
-    let mut links = [Value::Null, Value::Null];
-    if services.is_granted("create_export")? {
-        let mut query = query();
-        query.insert("preview", true.into());
-        query.insert("billable", true.into());
-        links[0] = url(services, "export", query)?;
+    let invoice = php_array![
+        "customers[]" => id(customer).map_err(throwable)?,
+        "projects[]" => project.clone(),
+        "daterange" => "",
+        "exported" => NOT_EXPORTED,
+    ];
+    let (mut export, mut invoice) = (invoice.clone(), invoice);
+    export.insert("preview", true.into());
+    for parameters in [&mut export, &mut invoice] {
+        parameters.insert("billable", true.into());
     }
-    if services.is_granted("view_invoice")? {
-        let mut query = query();
-        query.insert("billable", true.into());
-        links[1] = url(services, "invoice", query)?;
-    }
-    Ok(links)
+    links(services, export, invoice)
 }

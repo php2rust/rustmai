@@ -14,7 +14,7 @@ $kernel = new App\Kernel('prod', false);
 $kernel->boot();
 $em = $kernel->getContainer()->get('doctrine')->getManager();
 $out = [];
-foreach (['User', 'UserPreference', 'Timesheet', 'TimesheetMeta', 'Project', 'ProjectMeta', 'Activity', 'ActivityMeta', 'Customer', 'CustomerMeta', 'CustomerComment', 'CustomerRate', 'ProjectComment', 'ProjectRate', 'Tag', 'Team', 'TeamMember'] as $name) {
+foreach (['User', 'UserPreference', 'Timesheet', 'TimesheetMeta', 'Project', 'ProjectMeta', 'Activity', 'ActivityMeta', 'Customer', 'CustomerMeta', 'CustomerComment', 'CustomerRate', 'ProjectComment', 'ProjectRate', 'ActivityRate', 'Tag', 'Team', 'TeamMember'] as $name) {
     $metadata = $em->getClassMetadata('App\\Entity\\' . $name);
     $fields = [];
     foreach ($metadata->fieldMappings as $field => $mapping) {
@@ -136,6 +136,11 @@ foreach (['no_team' => $user(2), 'member' => $member, 'super_admin' => $boss] as
     $projects->setIgnoreDate(true);
     $projects->setProjectToIgnore(entity(Project::class, 4));
     $out['choices']["other_projects_$who"] = $describe($em->getRepository(Project::class)->getQueryBuilderForFormType($projects));
+    $activities = new App\Repository\Query\ActivityFormTypeQuery();
+    $activities->setUser($viewer);
+    $activities->addProject(entity(Project::class, 7));
+    $activities->setActivityToIgnore(entity(Activity::class, 4));
+    $out['choices']["other_activities_$who"] = $describe($em->getRepository(Activity::class)->getQueryBuilderForFormType($activities));
     $teams = new App\Repository\Query\TeamQuery();
     $teams->setCurrentUser($viewer);
     $out['choices']["teams_$who"] = $describe($em->getRepository(App\Entity\Team::class)->getQueryBuilderForFormType($teams));
@@ -206,6 +211,28 @@ foreach (['no_team' => $user(2), 'member' => $member, 'super_admin' => $boss] as
     $query->addOrderGroup('visible', 'DESC');
     $query->addOrderGroup('name', 'ASC');
     $out['activities'][$who] = $describe($method->invoke($em->getRepository(Activity::class), $query));
+}
+// The list of the activities.
+$activities = [
+    'default' => fn (ActivityQuery $q) => null,
+    'customers' => function (ActivityQuery $q) { $q->addCustomer(entity(Customer::class, 4)); $q->addCustomer(entity(Customer::class, 5)); },
+    'projects' => function (ActivityQuery $q) { $q->addCustomer(entity(Customer::class, 4)); $q->addProject(entity(Project::class, 7)); $q->addProject(entity(Project::class, 8)); },
+    'globals' => fn (ActivityQuery $q) => $q->setGlobalsOnly(true),
+    'hidden' => fn (ActivityQuery $q) => $q->setVisibility(ActivityQuery::SHOW_HIDDEN),
+    'both' => fn (ActivityQuery $q) => $q->setVisibility(ActivityQuery::SHOW_BOTH),
+    'member' => fn (ActivityQuery $q) => $q->setCurrentUser($member),
+    'super_admin' => fn (ActivityQuery $q) => $q->setCurrentUser($boss),
+    'search' => fn (ActivityQuery $q) => $q->setSearchTerm(new SearchTerm('foo !bar a:b baz')),
+    'search_excluded' => fn (ActivityQuery $q) => $q->setSearchTerm(new SearchTerm('!bar')),
+];
+foreach (ActivityQuery::ACTIVITY_ORDER_ALLOWED as $column) {
+    $activities["order_$column"] = fn (ActivityQuery $q) => $q->setOrderBy($column)->setOrder('DESC');
+}
+foreach ($activities as $name => $change) {
+    $query = new ActivityQuery();
+    $query->setCurrentUser($user(2));
+    $change($query);
+    $out['activity_list'][$name] = $describe($method->invoke($em->getRepository(Activity::class), $query)) + ['filters' => $query->countFilter()];
 }
 // The members of a team after each change.
 $changed = new Team('changed');

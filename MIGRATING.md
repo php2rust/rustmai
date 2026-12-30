@@ -99,3 +99,10 @@ Kimai: use them for other applications built on Symfony too.
 - **Forms.** Compare the rows of the database after each submission, not only
   the answer (`compare/forms.py`). Bring the rows back before the other server
   gets the same submission, so that both use the same ids.
+- **Hidden choices.** The same field can take a selected value that is hidden
+  in one search form and refuse it in another one. Compare each form with a
+  hidden entity in the address, also when the forms share their code.
+- **Copies.** `clone` in PHP runs `__clone()` of the entity, which leaves out
+  the id and the number and copies the collections. Write a copy as a list of
+  its properties, and compare all columns and all related rows. Look also for
+  a getter that changes a column (`getStart()` sets the time zone).

@@ -25,6 +25,7 @@ use symfony_security_http::http_utils::HttpUtils;
 use symfony_twig_bridge::app_variable::AppVariable;
 use symfony_validator::validator::recursive_validator::RecursiveValidator;
 
+use crate::activity::service::ActivityService;
 use crate::config::Config;
 use crate::configuration::SystemConfiguration;
 use crate::controller::locale as request_locale;
@@ -35,6 +36,7 @@ use crate::error::{message, throwable};
 use crate::form::label::Labels;
 use crate::form::{self, FormContext};
 use crate::kernel::LateKernel;
+use crate::project::duplication::ProjectDuplicationService;
 use crate::project::service::ProjectService;
 use crate::repository::query::Viewer;
 use crate::routing::{self, RouteMatcher, Router};
@@ -321,6 +323,38 @@ impl Services {
         let rules = self.rules(user)?;
         let validator = Self::validator(request, &rules)?;
         Ok(ProjectService::new(rules, validator))
+    }
+
+    /// `ProjectDuplicationService` for the user of a request.
+    ///
+    /// # Errors
+    ///
+    /// The database does not answer.
+    pub fn project_duplication(
+        &self,
+        request: &RequestHandle,
+        user: &User,
+    ) -> Result<ProjectDuplicationService, Throwable> {
+        Ok(ProjectDuplicationService {
+            database: Arc::clone(&self.database),
+            projects: self.project_service(request, user)?,
+            activities: self.activity_service(request, user)?,
+        })
+    }
+
+    /// `ActivityService` for the user of a request.
+    ///
+    /// # Errors
+    ///
+    /// The database does not answer.
+    pub fn activity_service(
+        &self,
+        request: &RequestHandle,
+        user: &User,
+    ) -> Result<ActivityService, Throwable> {
+        let rules = self.rules(user)?;
+        let validator = Self::validator(request, &rules)?;
+        Ok(ActivityService::new(rules, validator))
     }
 
     /// `TeamService`, for the signed-in user.

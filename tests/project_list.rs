@@ -1,7 +1,5 @@
-//! The queries of the lists with projects (`src/repository/project.rs`) and
-//! with the activities of a project (`src/repository/activity.rs`).
+//! The queries of the lists with projects (`src/repository/project.rs`).
 
-use kimai_rs::repository::activity::of_project;
 use kimai_rs::repository::project::{of_customer, query_builder};
 use kimai_rs::repository::query::{BaseQuery, Order, ProjectQuery, Viewer, Visibility};
 use kimai_rs::search_term::SearchTerm;
@@ -23,20 +21,6 @@ fn of_a_customer(
     };
     let builder = of_customer(&manager(), &viewer, 4).unwrap();
     assert_recorded(&ENTITIES["projects"][who], &builder);
-}
-
-#[rstest]
-fn activities_of_a_project(
-    viewer: Viewer,
-    member: Viewer,
-    #[values("no_team", "member", "super_admin")] who: &str,
-) {
-    let viewer = Viewer {
-        sees_all_data: who == "super_admin",
-        ..if who == "member" { member } else { viewer }
-    };
-    let builder = of_project(&manager(), &viewer, 4).unwrap();
-    assert_recorded(&ENTITIES["activities"][who], &builder);
 }
 
 #[track_caller]

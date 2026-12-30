@@ -1,10 +1,21 @@
-//! `src/EventSubscriber/Actions/ActivitySubscriber.php`.
+//! `src/EventSubscriber/Actions/ActivitiesSubscriber.php` and
+//! `ActivitySubscriber.php`.
 
 use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
 use twig::Error;
 
 use super::{Actions, Context, submenu};
 use crate::doctrine::entity::{id, read, related};
+
+/// `ActivitiesSubscriber`: the buttons of the list.
+pub(super) fn list(context: &Context<'_>) -> Result<Actions, Error> {
+    let mut actions = Actions::default();
+    if context.can("create_activity")? {
+        actions.add_create(context.path("admin_activity_create", PhpArray::new())?);
+    }
+    actions.add_quick_export(context.path("activity_export", PhpArray::new())?);
+    Ok(actions)
+}
 
 /// The menu with the records of the activity.
 fn filters(

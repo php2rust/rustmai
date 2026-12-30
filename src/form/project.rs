@@ -12,7 +12,9 @@ use symfony_form::form_builder_interface::FormBuilderInterface;
 use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
 use symfony_options_resolver::OptionsResolver;
 
-use super::entity::{DataForm, add_common_fields, add_first_teams, add_message, add_teams};
+use super::entity::{
+    DataForm, add_common_fields, add_first_teams, add_invoice_text, add_message, add_teams,
+};
 use super::fields::{DATE_PICKER_TYPE, YES_NO_TYPE};
 use super::rate::add_rate_fields;
 use super::select::CUSTOMER_TYPE;
@@ -78,13 +80,7 @@ fn add_texts(builder: &dyn FormBuilderInterface) -> Result<(), Error> {
     builder.add("number".into(), Some(text_type::CLASS), number)?;
     let comment = php_array!["label" => "description", "required" => false];
     builder.add("comment".into(), Some(textarea_type::CLASS), comment)?;
-    // `InvoiceLabelType`.
-    let text = php_array![
-        "label" => "invoiceLabel",
-        "help" => "help.invoiceLabel",
-        "required" => false,
-    ];
-    builder.add("invoiceText".into(), Some(textarea_type::CLASS), text)?;
+    add_invoice_text(builder)?;
     let order = php_array!["label" => "orderNumber", "required" => false];
     builder.add("orderNumber".into(), Some(text_type::CLASS), order)?;
     Ok(())

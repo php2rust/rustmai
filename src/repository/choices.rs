@@ -3,14 +3,16 @@
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::date::object::DateTime;
-use php2rs_compatibility_tools::value::{Key, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::query::expr::Andx;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
+use php2rs_doctrine_orm::run_now::run_now;
 
 use super::list;
 use super::query::Viewer;
 use crate::doctrine::RequestDatabase;
+use crate::doctrine::entity::read;
 use crate::doctrine::mapping::{ACTIVITY, CUSTOMER, INVOICE_TEMPLATE, PROJECT, TAG, TEAM, USER};
 
 /// The type of a parameter that is `true` or `false`.
@@ -268,7 +270,7 @@ pub enum ActivityScope<'a> {
     },
 }
 
-/// The activities for this user.
+/// The activities for this user, without the `ignored` one.
 ///
 /// # Errors
 ///
@@ -278,6 +280,7 @@ pub fn activities(
     viewer: &Viewer,
     selected: &[i64],
     scope: ActivityScope<'_>,
+    ignored: Option<i64>,
 ) -> Result<QueryBuilder, Thrown> {
     let mut builder = manager.create_query_builder();
     let expr = builder.expr();
@@ -298,7 +301,7 @@ pub fn activities(
             .left_join("p.customer", "c", None, None, None)?;
     }
 
-    let main = expr.and_x(vec![expr.eq("a.visible", ":visible").into()])?;
+    let mut main = expr.and_x(vec![expr.eq("a.visible", ":visible").into()])?;
     match scope {
         ActivityScope::Global => {
             main.add(is_global())?;
@@ -322,6 +325,10 @@ pub fn activities(
                 .set_parameter("project", list(ids), None);
         }
     }
+    if let Some(ignored) = ignored {
+        main = expr.and_x(vec![main.into(), expr.neq("a.id", ":ignored").into()])?;
+        builder.set_parameter("ignored", ignored, None);
+    }
     add_selected(&mut builder, main, "a", "activity", selected)?;
     let entities: &[&str] = if has_project {
         &["a", "p", "c"]
@@ -334,15 +341,14 @@ pub fn activities(
 
 /// `isGlobalActivities()`: a project can refuse the activities that have no
 /// project. The question is only for one project.
-fn includes_global(database: &RequestDatabase, projects: &[i64]) -> Result<bool, Thrown> {
+pub(super) fn includes_global(manager: &EntityManager, projects: &[i64]) -> Result<bool, Thrown> {
     let &[project] = projects else {
         return Ok(true);
     };
-    let sql = "SELECT global_activities FROM kimai2_projects WHERE id = ?";
-    let rows = database.rows(sql, &php_array![project])?;
-    let row = rows.first();
-    let setting = row.and_then(|row| row.get(&Key::from("global_activities")));
-    Ok(setting.is_none_or(Value::is_truthy))
+    match run_now(manager.find(PROJECT, project.into()))? {
+        Some(project) => Ok(read(&project, "globalActivities")?.is_truthy()),
+        None => Ok(true),
+    }
 }
 
 /// The activities for these projects, or without a project the global ones.
@@ -356,15 +362,16 @@ pub fn activities_of(
     selected: &[i64],
     projects: &[i64],
 ) -> Result<QueryBuilder, Thrown> {
+    let manager = database.manager()?;
     let scope = if projects.is_empty() {
         ActivityScope::Global
     } else {
         ActivityScope::Projects {
             ids: projects,
-            includes_global: includes_global(database, projects)?,
+            includes_global: includes_global(manager, projects)?,
         }
     };
-    activities(database.manager()?, viewer, selected, scope)
+    activities(manager, viewer, selected, scope, None)
 }
 
 /// The tags, which are the same for each user.

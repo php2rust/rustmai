@@ -65,7 +65,12 @@ SELECT id, customer_id, name, number, comment, visible, billable, order_number, 
   TIMESTAMPDIFF(MINUTE, created_at, UTC_TIMESTAMP()) < 2 AS is_created_now
 FROM kimai2_projects ORDER BY id;
 SELECT project_id, team_id FROM kimai2_projects_teams ORDER BY 1, 2;
-SELECT id, project_id FROM kimai2_activities ORDER BY id;
+SELECT id, project_id, name, number, comment, visible, billable, color, budget, time_budget, budget_type, invoice_text,
+  TIMESTAMPDIFF(MINUTE, created_at, UTC_TIMESTAMP()) < 2 AS is_created_now
+FROM kimai2_activities ORDER BY id;
+SELECT activity_id, team_id FROM kimai2_activities_teams ORDER BY 1, 2;
+SELECT id, project_id, name, value, visible FROM kimai2_projects_meta ORDER BY id;
+SELECT id, activity_id, name, value, visible FROM kimai2_activities_meta ORDER BY id;
 SELECT id, customer_id, created_by_id, message, pinned,
   IF(TIMESTAMPDIFF(MINUTE, created_at, UTC_TIMESTAMP()) IN (0, 1), 'now', created_at) AS created_at
 FROM kimai2_customers_comments ORDER BY id;
@@ -74,6 +79,7 @@ SELECT id, project_id, created_by_id, message, pinned,
   IF(TIMESTAMPDIFF(MINUTE, created_at, UTC_TIMESTAMP()) IN (0, 1), 'now', created_at) AS created_at
 FROM kimai2_projects_comments ORDER BY id;
 SELECT id, user_id, project_id, rate, fixed, internal_rate FROM kimai2_projects_rates ORDER BY id;
+SELECT id, user_id, activity_id, rate, fixed, internal_rate FROM kimai2_activities_rates ORDER BY id;
 """
 FORM = "timesheet_edit_form"
 # The status that the port has for a page of a later phase.

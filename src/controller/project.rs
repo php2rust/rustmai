@@ -42,6 +42,13 @@ const CLASS: &str = "App\\Controller\\ProjectController";
 const QUERY: &str = "ProjectQuery";
 const ROUTE: &str = "admin_project";
 
+/// The comments on a project.
+pub(super) const COMMENTS: Detail = Detail {
+    class: PROJECT_COMMENT,
+    form: PROJECT_COMMENT_FORM,
+    add: "project_comment_add",
+};
+
 /// The pages for one project.
 pub(super) const PAGES: EntityPages = EntityPages {
     class: PROJECT,
@@ -54,17 +61,12 @@ pub(super) const PAGES: EntityPages = EntityPages {
         permissions: "admin_project_permissions",
         create_team: "project_team_create",
         delete: "admin_project_delete",
-        add_comment: "project_comment_add",
-        add_rate: "admin_project_rate_add",
         edit_rate: "admin_project_rate_edit",
-    },
-    comment: Detail {
-        class: PROJECT_COMMENT,
-        form: PROJECT_COMMENT_FORM,
     },
     rate: Detail {
         class: PROJECT_RATE,
         form: PROJECT_RATE_FORM,
+        add: "admin_project_rate_add",
     },
     permission_form: PROJECT_TEAM_PERMISSION_FORM,
     link,
@@ -119,7 +121,7 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
             project_details::activities,
         ))
         .with_method(action("addCommentAction", id(), |s, r, a| {
-            PAGES.add_comment(s, r, a)
+            PAGES.add_comment(&COMMENTS, s, r, a)
         }))
         .with_method(action("addRateAction", id(), |s, r, a| {
             PAGES.add_rate(s, r, a)

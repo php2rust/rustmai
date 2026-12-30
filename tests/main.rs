@@ -1,6 +1,7 @@
 //! The tests of the application, with answers that Kimai gave
 //! (`tests/recorded/record.php`).
 
+mod activity_list;
 mod api;
 mod configuration;
 mod customer_list;

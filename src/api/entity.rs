@@ -1,6 +1,6 @@
 //! The entities as the serializer writes them: the `#[Serializer\...]`
-//! attributes of `src/Entity/*.php`, for the groups that
-//! `src/API/TimesheetController.php` uses. The names are in the order of the
+//! attributes of `src/Entity/*.php`, for the groups that the ported routes of
+//! `src/API/*.php` use. The names are in the order of the
 //! serializer, which writes the virtual properties first.
 
 use php2rs_compatibility_tools::date::DateTimeZone;
@@ -8,7 +8,7 @@ use php2rs_compatibility_tools::date::object::{date_of, thrown};
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 
 use crate::color;
-use crate::doctrine::entity::{id_of, read, read_text, related, text};
+use crate::doctrine::entity::{id_of, items, read, read_text, related, text};
 use crate::timesheet::record::{Timesheet, elements};
 use crate::user::{User, initials};
 
@@ -100,6 +100,20 @@ fn project_day(entity: &Object, property: &str) -> Result<Value, Thrown> {
     Ok(Value::from(day))
 }
 
+/// The properties of a project from the name to the own fields.
+fn add_project(fields: &mut PhpArray, entity: &Object) -> Result<(), Thrown> {
+    add(fields, entity, &["name", "orderNumber"])?;
+    for name in ["orderDate", "start", "end"] {
+        fields.insert(name, project_day(entity, name)?);
+    }
+    let locked_until = date_of(&read(entity, "lockedUntil")?);
+    let locked_until = locked_until.map(|date| date.format(DAY));
+    fields.insert("lockedUntil", locked_until.map_or(Value::Null, Value::from));
+    add(fields, entity, &["comment", "visible", "billable"])?;
+    fields.insert("metaFields", meta_fields(entity)?);
+    Ok(())
+}
+
 /// `Project`.
 fn project(entity: &Object) -> Result<PhpArray, Thrown> {
     let mut fields = PhpArray::new();
@@ -108,21 +122,43 @@ fn project(entity: &Object) -> Result<PhpArray, Thrown> {
     add(&mut fields, entity, &["id"])?;
     let owner = expanded(related(entity, "customer")?, customer)?;
     fields.insert("customer", owner);
-    add(&mut fields, entity, &["name", "orderNumber"])?;
-    for name in ["orderDate", "start", "end"] {
-        fields.insert(name, project_day(entity, name)?);
-    }
-    let locked_until = date_of(&read(entity, "lockedUntil")?);
-    let locked_until = locked_until.map(|date| date.format(DAY));
-    fields.insert("lockedUntil", locked_until.map_or(Value::Null, Value::from));
-    add(&mut fields, entity, &["comment", "visible", "billable"])?;
-    fields.insert("metaFields", meta_fields(entity)?);
-    add(
-        &mut fields,
-        entity,
-        &["globalActivities", "number", "color"],
-    )?;
+    add_project(&mut fields, entity)?;
+    let names = ["globalActivities", "number", "color"];
+    add(&mut fields, entity, &names)?;
     Ok(fields)
+}
+
+/// `Team` as a part of another entity.
+fn team(entity: &Object) -> Result<Value, Thrown> {
+    let mut fields = PhpArray::new();
+    let color = safe_color(entity, &read_text(entity, "name")?)?;
+    fields.insert("color-safe", color);
+    add(&mut fields, entity, &["id", "name", "color"])?;
+    Ok(Value::Array(fields))
+}
+
+/// One project in the groups `GROUPS_ENTITY`, with the properties of the
+/// budget that the user can see (`BudgetExclusionStrategy`).
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn one_project(entity: &Object, budget: &[&str]) -> Result<Value, Thrown> {
+    let mut fields = PhpArray::new();
+    let owner = related(entity, "customer")?;
+    let title = owner.as_ref().map(|owner| read(owner, "name"));
+    fields.insert("parentTitle", title.transpose()?.unwrap_or_default());
+    fields.insert("customer", reference(owner.as_ref())?);
+    let color = safe_color(entity, &read_text(entity, "name")?)?;
+    fields.insert("color-safe", color);
+    add(&mut fields, entity, &["id"])?;
+    add_project(&mut fields, entity)?;
+    let teams: Result<Vec<_>, _> = items(entity, "teams")?.iter().map(team).collect();
+    fields.insert("teams", Value::Array(PhpArray::list(teams?)));
+    add(&mut fields, entity, &["globalActivities", "number"])?;
+    add(&mut fields, entity, budget)?;
+    add(&mut fields, entity, &["color"])?;
+    Ok(Value::Array(fields))
 }
 
 /// `Activity`.

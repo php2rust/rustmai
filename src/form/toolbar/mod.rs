@@ -7,9 +7,12 @@
 //! each entity in an array, and a search must also find an entity that
 //! breaks a rule.
 
+pub mod activity;
 pub mod customer;
 pub mod project;
 pub mod timesheet;
+
+use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::object::StdClass;
 use php2rs_compatibility_tools::value::ops::to_int;
@@ -17,11 +20,14 @@ use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::{choice_type, hidden_type};
 use symfony_form::form_builder_interface::FormBuilderInterface;
+use symfony_form::form_event::FormEvent;
 use symfony_form::form_interface::FormRef;
 use symfony_options_resolver::OptionsResolver;
 
 use super::search::PAGE_SIZE_TYPE;
-use super::{option, set_defaults, text_option};
+use super::select::{CUSTOMER_TYPE, PROJECT_TYPE};
+use super::{FormContext, option, query, set_defaults, text_option};
+use crate::repository::choices;
 use crate::repository::query::{BaseQuery, Order};
 use crate::search_term::SearchTerm;
 
@@ -101,6 +107,83 @@ fn submitted_ids(data: &Value, name: &str) -> Vec<i64> {
         Value::String(text) if text.is_empty() => Vec::new(),
         id => vec![to_int(&id)],
     }
+}
+
+/// The projects that a selected customer offers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ProjectDates {
+    Any,
+    /// Those of the dates in the search.
+    Searched,
+}
+
+/// The options of `addCustomerMultiChoice()`.
+#[derive(Debug, Clone, Copy)]
+struct CustomerChoice {
+    /// The field that depends on the customers.
+    projects: &'static str,
+    dates: ProjectDates,
+    /// A customer that is selected can be hidden.
+    keeps_selected: bool,
+}
+
+/// Replaces the empty select box by one with the customers for the submitted
+/// data (`addCustomerMultiChoice()`).
+fn add_customers(
+    context: &Arc<FormContext>,
+    event: &FormEvent,
+    choice: CustomerChoice,
+) -> Result<(), Error> {
+    let selected = if choice.keeps_selected {
+        submitted_ids(event.get_data(), "customers")
+    } else {
+        Vec::new()
+    };
+    let customers = query(context, move |context| {
+        let manager = context.database.manager()?;
+        choices::customers(manager, &context.viewer, &selected, None)
+    });
+    let mut options = php_array![
+        "multiple" => true,
+        "required" => false,
+        "project_enabled" => "customers[]",
+        "project_select" => choice.projects,
+        "end_date_param" => "%daterange%",
+        "start_date_param" => "%daterange%",
+        "query_builder" => customers,
+    ];
+    if choice.dates == ProjectDates::Any {
+        options.insert("ignore_date", true.into());
+    }
+    event
+        .get_form()
+        .add("customers".into(), Some(CUSTOMER_TYPE), &options)
+}
+
+/// The same for the projects of the submitted customers
+/// (`addProjectMultiChoice()`). `activities` is the field that depends on it.
+fn add_projects(
+    context: &Arc<FormContext>,
+    event: &FormEvent,
+    activities: &str,
+) -> Result<(), Error> {
+    let selected = submitted_ids(event.get_data(), "projects");
+    let customers = submitted_ids(event.get_data(), "customers");
+    let projects = query(context, move |context| {
+        let manager = context.database.manager()?;
+        choices::projects(manager, &context.viewer, &selected, &customers, None, None)
+    });
+    let options = php_array![
+        "multiple" => true,
+        "required" => false,
+        "activity_enabled" => "projects[]",
+        "activity_select" => activities,
+        "ignore_date" => true,
+        "query_builder" => projects,
+    ];
+    event
+        .get_form()
+        .add("projects".into(), Some(PROJECT_TYPE), &options)
 }
 
 /// A field with an error does not change the query (`resetByFormError()`).

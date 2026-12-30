@@ -104,6 +104,13 @@ const PLAIN: [(&str, &[(&str, &str)]); 9] = [
             ("getName", "name"),
             ("getProject", "project"),
             ("getComment", "comment"),
+            ("getNumber", "number"),
+            ("getInvoiceText", "invoiceText"),
+            ("getMetaFields", "meta"),
+            ("getBudgetType", "budgetType"),
+            ("getBudget", "budget"),
+            ("getTimeBudget", "timeBudget"),
+            ("isBillable", "billable"),
             ("isVisible", "visible"),
             ("getTeams", "teams"),
         ],
@@ -262,7 +269,7 @@ pub fn register() {
         });
         register_method(class, "getColor", getter);
     }
-    for class in [CUSTOMER, PROJECT] {
+    for class in [CUSTOMER, PROJECT, ACTIVITY] {
         for (name, property) in [("hasBudget", "budget"), ("hasTimeBudget", "timeBudget")] {
             let getter = method(move |this, _| {
                 let budget = to_float(&read(this, property)?);
@@ -283,6 +290,8 @@ pub fn register() {
         let date = method(move |this, _| project_date(this, property));
         register_method(PROJECT, name, date);
     }
+    let is_global = method(|this, _| Ok(Value::Bool(read(this, "project")?.is_null())));
+    register_method(ACTIVITY, "isGlobal", is_global);
     register_user();
     for (name, property) in [("getBegin", "begin"), ("getEnd", "end")] {
         let date = move |this: &Object| -> Result<Value, Thrown> {

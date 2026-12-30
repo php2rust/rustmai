@@ -142,6 +142,17 @@ pub(super) fn add_first_teams(builder: &dyn FormBuilderInterface) -> Result<(), 
     Ok(())
 }
 
+/// The field for the text on an invoice (`InvoiceLabelType`).
+pub(super) fn add_invoice_text(builder: &dyn FormBuilderInterface) -> Result<(), Error> {
+    let text = php_array![
+        "label" => "invoiceLabel",
+        "help" => "help.invoiceLabel",
+        "required" => false,
+    ];
+    builder.add("invoiceText".into(), Some(textarea_type::CLASS), text)?;
+    Ok(())
+}
+
 /// The field of a form for a comment.
 pub(super) fn add_message(builder: &dyn FormBuilderInterface, _: &PhpArray) -> Result<(), Error> {
     let message = php_array!["label" => false];

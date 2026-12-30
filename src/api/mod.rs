@@ -55,8 +55,17 @@ pub fn to_json(value: &Value) -> Result<String, Throwable> {
 ///
 /// See [`to_json`].
 pub fn response(value: &Value) -> Result<Response, Throwable> {
+    response_with(value, 200)
+}
+
+/// `new View($value, $status)` as a response.
+///
+/// # Errors
+///
+/// See [`to_json`].
+pub fn response_with(value: &Value, status: i64) -> Result<Response, Throwable> {
     let headers = ResponseHeaderBag::new([("Content-Type", CONTENT_TYPE)]).map_err(throwable)?;
-    Response::new(Some(to_json(value)?), 200, headers).map_err(throwable)
+    Response::new(Some(to_json(value)?), status, headers).map_err(throwable)
 }
 
 /// `new View(null, 204)` as a response.

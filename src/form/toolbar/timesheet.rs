@@ -17,8 +17,8 @@ use symfony_form::form_type_interface::FormTypeInterface;
 use symfony_options_resolver::OptionsResolver;
 
 use super::{
-    add_page_and_order, apply_base, base_data, is_valid, selected_ids, set_toolbar_defaults,
-    submitted_ids,
+    CustomerChoice, ProjectDates, add_customers, add_page_and_order, add_projects, apply_base,
+    base_data, is_valid, selected_ids, set_toolbar_defaults, submitted_ids,
 };
 use crate::doctrine::entity::id_of;
 use crate::form::date_range::{DATE_RANGE_TYPE, DateRange};
@@ -57,64 +57,31 @@ const ORDER_COLUMNS: [&str; 11] = [
 /// Replaces the three empty select boxes by those for the submitted data.
 /// Each one depends on the selection in the others.
 fn add_entities(context: &Arc<FormContext>, event: &FormEvent) -> Result<(), Error> {
-    let data = event.get_data();
-    let customers = submitted_ids(data, "customers");
-    let projects = submitted_ids(data, "projects");
-    let activities = submitted_ids(data, "activities");
-    let form = event.get_form();
+    add_customers(
+        context,
+        event,
+        CustomerChoice {
+            projects: "projects",
+            dates: ProjectDates::Any,
+            keeps_selected: true,
+        },
+    )?;
+    add_projects(context, event, "activities")?;
 
-    let (chosen_customers, chosen_projects) = (customers.clone(), projects.clone());
-    let builder = query(context, move |context| {
-        choices::customers(
-            context.database.manager()?,
-            &context.viewer,
-            &customers,
-            None,
-        )
-    });
-    let options = php_array![
-        "multiple" => true,
-        "required" => false,
-        "project_enabled" => "customers[]",
-        "project_select" => "projects",
-        "end_date_param" => "%daterange%",
-        "start_date_param" => "%daterange%",
-        "ignore_date" => true,
-        "query_builder" => builder,
-    ];
-    form.add("customers".into(), Some(CUSTOMER_TYPE), &options)?;
-
-    let builder = query(context, move |context| {
-        let manager = context.database.manager()?;
-        choices::projects(
-            manager,
-            &context.viewer,
-            &projects,
-            &chosen_customers,
-            None,
-            None,
-        )
-    });
-    let options = php_array![
-        "multiple" => true,
-        "required" => false,
-        "activity_enabled" => "projects[]",
-        "activity_select" => "activities",
-        "ignore_date" => true,
-        "query_builder" => builder,
-    ];
-    form.add("projects".into(), Some(PROJECT_TYPE), &options)?;
-
+    let projects = submitted_ids(event.get_data(), "projects");
+    let activities = submitted_ids(event.get_data(), "activities");
     let builder = query(context, move |context| {
         let database = &context.database;
-        choices::activities_of(database, &context.viewer, &activities, &chosen_projects)
+        choices::activities_of(database, &context.viewer, &activities, &projects)
     });
     let options = php_array![
         "multiple" => true,
         "required" => false,
         "query_builder" => builder,
     ];
-    form.add("activities".into(), Some(ACTIVITY_TYPE), &options)
+    event
+        .get_form()
+        .add("activities".into(), Some(ACTIVITY_TYPE), &options)
 }
 
 /// `TimesheetToolbarForm`.

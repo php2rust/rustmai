@@ -8,8 +8,8 @@ use super::details::{declare_comment, declare_rate};
 use super::meta::declare_meta;
 use super::property::{self, Property, class_attributes, column, join_column};
 use super::{
-    ACTIVITY, ACTIVITY_META, CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_META, CUSTOMER_RATE,
-    INVOICE_TEMPLATE, PROJECT, PROJECT_COMMENT, PROJECT_META, PROJECT_RATE, TEAM,
+    ACTIVITY, ACTIVITY_META, ACTIVITY_RATE, CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_META,
+    CUSTOMER_RATE, INVOICE_TEMPLATE, PROJECT, PROJECT_COMMENT, PROJECT_META, PROJECT_RATE, TEAM,
 };
 
 /// The properties of `Customer`.
@@ -174,5 +174,11 @@ pub fn declare() {
         "kimai2_activities_meta",
         ACTIVITY,
         "activity",
+    );
+    declare_rate(
+        ACTIVITY_RATE,
+        "kimai2_activities_rates",
+        "activity",
+        ACTIVITY,
     );
 }

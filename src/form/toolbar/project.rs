@@ -9,20 +9,18 @@ use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_form::exception::Error;
 use symfony_form::form_builder_interface::FormBuilderInterface;
-use symfony_form::form_event::{self, FormEvent};
-use symfony_form::form_events;
 use symfony_form::form_interface::FormRef;
 use symfony_form::form_type_interface::FormTypeInterface;
+use symfony_form::{form_event, form_events};
 use symfony_options_resolver::OptionsResolver;
 
 use super::{
-    add_page_and_order, apply_base, base_data, is_valid, selected_ids, set_toolbar_defaults,
-    submitted_ids,
+    CustomerChoice, ProjectDates, add_customers, add_page_and_order, apply_base, base_data,
+    is_valid, selected_ids, set_toolbar_defaults,
 };
+use crate::form::FormContext;
 use crate::form::search::{SEARCH_TERM_TYPE, VISIBILITY_TYPE};
 use crate::form::select::CUSTOMER_TYPE;
-use crate::form::{FormContext, query};
-use crate::repository::choices;
 use crate::repository::query::{ProjectQuery, Visibility};
 
 /// `ProjectToolbarForm::class`.
@@ -43,28 +41,6 @@ const ORDER_COLUMNS: [(&str, &str); 12] = [
     ("timeBudget", "timeBudget"),
     ("visible", "visible"),
 ];
-
-/// Replaces the empty select box by one with the customers for the submitted
-/// data (`addCustomerMultiChoice()`).
-fn add_customers(context: &Arc<FormContext>, event: &FormEvent) -> Result<(), Error> {
-    let selected = submitted_ids(event.get_data(), "customers");
-    let customers = query(context, move |context| {
-        let manager = context.database.manager()?;
-        choices::customers(manager, &context.viewer, &selected, None)
-    });
-    let options = php_array![
-        "multiple" => true,
-        "required" => false,
-        "project_enabled" => "customers[]",
-        "project_select" => "project",
-        "end_date_param" => "%daterange%",
-        "start_date_param" => "%daterange%",
-        "query_builder" => customers,
-    ];
-    event
-        .get_form()
-        .add("customers".into(), Some(CUSTOMER_TYPE), &options)
-}
 
 /// `ProjectToolbarForm`.
 pub struct ProjectToolbarForm(Arc<FormContext>);
@@ -91,7 +67,17 @@ impl FormTypeInterface for ProjectToolbarForm {
         add_page_and_order(builder, ORDER_COLUMNS)?;
 
         let context = Arc::clone(&self.0);
-        let listener = form_event::listener(move |event| add_customers(&context, event));
+        let listener = form_event::listener(move |event| {
+            add_customers(
+                &context,
+                event,
+                CustomerChoice {
+                    projects: "project",
+                    dates: ProjectDates::Searched,
+                    keeps_selected: false,
+                },
+            )
+        });
         builder.add_event_listener(form_events::PRE_SUBMIT, listener, 0)
     }
 

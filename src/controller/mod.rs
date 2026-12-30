@@ -2,6 +2,9 @@
 //! request.
 
 pub mod about;
+mod activity;
+mod activity_details;
+mod activity_form;
 mod api_entity;
 mod api_timesheet;
 mod customer;
@@ -57,6 +60,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
     let mut registry = ClassRegistry::new();
     let classes = [
         about::class(services),
+        activity::class(services),
         api_timesheet::class(services),
         customer::class(services),
         error::class(services),

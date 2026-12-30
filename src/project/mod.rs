@@ -1,6 +1,7 @@
 //! `src/Entity/Project.php` and `src/Project/*.php`: the methods that change
 //! a project, and the service that stores it.
 
+pub mod duplication;
 pub mod service;
 
 use php2rs_compatibility_tools::date::object::{date_of, thrown};
