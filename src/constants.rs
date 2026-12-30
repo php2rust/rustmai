@@ -15,8 +15,15 @@ pub const GITHUB: &str = "https://github.com/kimai/kimai/";
 /// user of a server gets it, so change it if you run a changed version.
 pub const SOURCE_CODE: &str = "https://github.com/php2rust/rustmai";
 
+/// `ProfileManager::PROFILE_MOBILE`: the display of a mobile telephone.
+pub const PROFILE_MOBILE: &str = "mobile";
+/// `ProfileManager::SESSION_PROFILE`: where the session has the display.
+pub const SESSION_PROFILE: &str = "datatable_profile";
+/// `BookmarkController::DATATABLE_TOKEN`: the token to store the columns.
+pub const DATATABLE_TOKEN: &str = "datatable_update";
+
 /// The constants that the templates read, by their PHP names.
-pub const TEMPLATE_CONSTANTS: [(&str, &str); 17] = [
+pub const TEMPLATE_CONSTANTS: [(&str, &str); 19] = [
     ("App\\Constants::SOFTWARE", SOFTWARE),
     ("App\\Constants::VERSION", VERSION),
     ("App\\Constants::HOMEPAGE", HOMEPAGE),
@@ -44,6 +51,14 @@ pub const TEMPLATE_CONSTANTS: [(&str, &str); 17] = [
     ("App\\Event\\ThemeEvent::STYLESHEET", "app.theme.css"),
     ("App\\Event\\ThemeEvent::HTML_HEAD", "app.theme.html_head"),
     ("App\\Utils\\ProfileManager::PROFILE_DESKTOP", "desktop"),
-    ("App\\Utils\\ProfileManager::PROFILE_MOBILE", "mobile"),
+    ("App\\Utils\\ProfileManager::PROFILE_MOBILE", PROFILE_MOBILE),
+    (
+        "App\\Utils\\ProfileManager::SESSION_PROFILE",
+        SESSION_PROFILE,
+    ),
+    (
+        "App\\Controller\\BookmarkController::DATATABLE_TOKEN",
+        DATATABLE_TOKEN,
+    ),
     ("App\\Utils\\ProfileManager::COOKIE_PROFILE", "K2P"),
 ];

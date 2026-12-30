@@ -11,12 +11,14 @@ use symfony_security_core::authorization::voter::voter_interface::{Vote, VoterIn
 use symfony_security_core::user::UserInterface as _;
 
 use super::permissions::{self, RolePermissionManager};
+use super::timesheet::TimesheetAccess;
 use crate::configuration::SystemConfiguration;
+use crate::lockdown::Lockdown;
 use crate::timesheet::TrackingMode;
 use crate::user::User;
 
 /// The rule of a voter: a vote on an attribute that the voter supports.
-trait Rule: Send + Sync {
+pub(super) trait Rule: Send + Sync {
     /// The name of the class.
     const CLASS: &str;
 
@@ -304,6 +306,10 @@ pub fn voters(
             configuration: configuration.clone(),
         })),
         Box::new(RuleVoter(Reporting(Arc::clone(permissions)))),
+        Box::new(RuleVoter(TimesheetAccess {
+            permissions: Arc::clone(permissions),
+            lockdown: Lockdown::new(configuration),
+        })),
         Box::new(RuleVoter(EntityListing(Arc::clone(permissions)))),
     ]
 }

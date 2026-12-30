@@ -1962,6 +1962,7 @@ dependencies = [
  "php2rs-rustfony-form",
  "php2rs-rustfony-http-foundation",
  "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-intl",
  "php2rs-rustfony-options-resolver",
  "php2rs-rustfony-password-hasher",
  "php2rs-rustfony-property-access",

@@ -1,5 +1,6 @@
 //! An unofficial Rust port of a time-tracking application, based on Kimai.
 
+pub mod bookmark;
 pub mod color;
 pub mod config;
 pub mod configuration;
@@ -9,12 +10,16 @@ pub mod date_time_factory;
 pub mod doctrine;
 pub mod error;
 pub mod event_subscriber;
+pub mod export;
 pub mod form;
 pub mod format;
 mod json;
 pub mod kernel;
 pub mod locales;
+pub mod lockdown;
 pub mod menu;
+pub mod page_actions;
+pub mod pagination;
 pub mod repository;
 pub mod routing;
 pub mod search_term;

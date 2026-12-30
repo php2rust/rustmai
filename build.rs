@@ -27,12 +27,13 @@ use symfony_routing::route_collection::RouteCollection;
 use symfony_routing::url_generator::UrlGenerator;
 use symfony_security_http::logout::LogoutUrlGenerator;
 use symfony_twig_bridge::extension::{
-    AssetExtension, CsrfExtension, LogoutUrlExtension, RoutingExtension, SecurityExtension,
-    TranslationExtension,
+    AssetExtension, CsrfExtension, FormExtension, LogoutUrlExtension, RoutingExtension,
+    SecurityExtension, TranslationExtension,
 };
 use twig::environment::Autoescape;
 use twig::extension::Extension;
 use twig::{Environment, EnvironmentOptions, TwigCallable, compiler};
+use twig_intl_extra::IntlExtension;
 
 type BuildResult<T> = Result<T, Box<dyn Error>>;
 
@@ -53,6 +54,10 @@ impl Extension for AppCallables {
 
     fn filters(&self) -> Vec<TwigCallable> {
         callables::filters()
+    }
+
+    fn tests(&self) -> Vec<TwigCallable> {
+        callables::tests()
     }
 }
 
@@ -81,6 +86,8 @@ fn environment() -> BuildResult<Environment> {
         Rc::new(AppCallables),
         Rc::new(AssetExtension::new(Arc::new(Packages::new(None, [])))),
         Rc::new(CsrfExtension),
+        Rc::new(FormExtension::new(None)),
+        Rc::new(IntlExtension::new()),
         Rc::new(LogoutUrlExtension::new(Arc::new(LogoutUrlGenerator::new(
             None, None, None,
         )))),

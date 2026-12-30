@@ -90,7 +90,76 @@ pub fn functions() -> Vec<TwigCallable> {
             .rust("crate::twig::functions::tabler_locale", vec![]),
         TwigCallable::function("tabler_theme", None)
             .rust("crate::twig::functions::tabler_theme", vec![]),
+        TwigCallable::function("locale_format", None).rust(
+            "crate::twig::formats::locale_format",
+            vec![Parameter::required("name")],
+        ),
+        TwigCallable::function("create_date", None).rust(
+            "crate::twig::formats::create_date",
+            vec![
+                Parameter::required("date"),
+                Parameter::optional_null("user"),
+            ],
+        ),
+        TwigCallable::function("date_range", None).rust(
+            "crate::twig::formats::date_range",
+            vec![Parameter::required("begin"), Parameter::required("end")],
+        ),
+        TwigCallable::function("form_time_presets", None).rust(
+            "crate::twig::formats::form_time_presets",
+            vec![Parameter::required("timezone")],
+        ),
+        TwigCallable::function("class_name", None).rust(
+            "crate::twig::functions::class_name",
+            vec![Parameter::required("object")],
+        ),
+        TwigCallable::function("initialize_datatable", None).rust(
+            "crate::twig::tables::initialize_datatable",
+            vec![
+                Parameter::required("user"),
+                Parameter::required("session"),
+                Parameter::required("dataTable"),
+                Parameter::required("defaultColumns"),
+            ],
+        ),
+        TwigCallable::function("datatable_column_class", None).rust(
+            "crate::twig::tables::datatable_column_class",
+            vec![
+                Parameter::required("dataTable"),
+                Parameter::required("column"),
+            ],
+        ),
+        TwigCallable::function("pagination", None)
+            .rust(
+                "crate::twig::tables::pagination",
+                vec![
+                    Parameter::required("pager"),
+                    Parameter::with_default("options", Attr::Array(Vec::new())),
+                ],
+            )
+            .safe(&["html"]),
     ]
+}
+
+/// The tests.
+pub fn tests() -> Vec<TwigCallable> {
+    ["weekend", "today"]
+        .into_iter()
+        .map(|name| {
+            TwigCallable::test(name, None).rust(
+                &format!("crate::twig::formats::is_{name}"),
+                vec![Parameter::required("dateTime")],
+            )
+        })
+        .collect()
+}
+
+/// A filter of `formats.rs` that has only the value.
+fn format(name: &str) -> TwigCallable {
+    TwigCallable::filter(name, None).rust(
+        &format!("crate::twig::formats::{name}"),
+        vec![Parameter::required("value")],
+    )
 }
 
 /// The filters.
@@ -144,6 +213,32 @@ pub fn filters() -> Vec<TwigCallable> {
         TwigCallable::filter("tabler_body", None).rust(
             "crate::twig::functions::tabler_body",
             vec![Parameter::required("class")],
+        ),
+        TwigCallable::filter("default_color", None).rust(
+            "crate::twig::functions::default_color",
+            vec![Parameter::optional_null("color")],
+        ),
+        format("js_format"),
+        format("pattern"),
+        format("date_short"),
+        format("date_time"),
+        format("time"),
+        format("report_date"),
+        format("desc2html").safe(&["html"]),
+        TwigCallable::filter("month_name", None).rust(
+            "crate::twig::formats::month_name",
+            vec![
+                Parameter::required("dateTime"),
+                Parameter::with_default("withYear", Attr::Bool(false)),
+            ],
+        ),
+        TwigCallable::filter("money", None).rust(
+            "crate::twig::formats::money",
+            vec![
+                Parameter::required("amount"),
+                Parameter::optional_null("currency"),
+                Parameter::with_default("withCurrency", Attr::Bool(true)),
+            ],
         ),
     ]
 }

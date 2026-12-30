@@ -2,8 +2,10 @@
 
 pub mod callables;
 pub mod encore;
+pub mod formats;
 pub mod functions;
 pub mod object;
+pub mod tables;
 pub mod translator;
 
 use std::any::Any;
@@ -14,7 +16,7 @@ use std::collections::HashSet;
     reason = "Twig shares its extensions and runtimes as Rc, as PHP shares them"
 )]
 use std::rc::Rc;
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 
 use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 use symfony_asset::version_strategy::EmptyVersionStrategy;
@@ -25,26 +27,33 @@ use symfony_security_core::authorization::{
 use symfony_security_core::user::UserRef;
 use symfony_security_csrf::CsrfTokenManagerRef;
 use symfony_security_http::logout::LogoutUrlGenerator;
+use symfony_translation_contracts::TranslatorInterface;
 use symfony_twig_bridge::app_variable::AppVariable;
 use symfony_twig_bridge::extension::csrf_extension::CsrfRuntime;
+use symfony_twig_bridge::extension::form_extension::{FORM_RENDERER, FormRendererRuntime};
 use symfony_twig_bridge::extension::security_extension::SecurityChecker;
 use symfony_twig_bridge::extension::{
-    AssetExtension, CsrfExtension, LogoutUrlExtension, RoutingExtension, SecurityExtension,
-    TranslationExtension,
+    AssetExtension, CsrfExtension, FormExtension, LogoutUrlExtension, RoutingExtension,
+    SecurityExtension, TranslationExtension,
 };
+use symfony_twig_bridge::form::TwigRendererEngine;
+use symfony_twig_bridge::form::templates::templates as form_themes;
 use twig::environment::Autoescape;
 use twig::extension::Extension;
-use twig::loader::CompiledArrayLoader;
+use twig::loader::{CompiledArrayLoader, CompiledEntry};
 use twig::runtime_loader::{FactoryRuntimeLoader, Runtime};
 use twig::{Environment, EnvironmentOptions, Error, TwigCallable};
+use twig_intl_extra::IntlExtension;
 
 use self::encore::Entrypoints;
+use self::tables::Tables;
 use self::translator::RequestTranslator;
 use crate::configuration::SystemConfiguration;
 use crate::constants;
 use crate::doctrine::RequestDatabase;
 use crate::routing::Router;
 use crate::theme::Theme;
+use crate::user::User;
 
 /// The templates that `build.rs` compiled.
 #[expect(clippy::all, reason = "generated code")]
@@ -53,14 +62,24 @@ mod templates {
     include!(concat!(env!("OUT_DIR"), "/templates.rs"));
 }
 
+/// `twig.form_themes`: the theme of a form that names no other one.
+const FORM_THEME: &str = "form/vertical.html.twig";
+
+/// The templates of the application and the form themes of Symfony.
+static TEMPLATES: LazyLock<Vec<CompiledEntry>> =
+    LazyLock::new(|| [templates::TEMPLATES, form_themes()].concat());
+
 /// The extension with the callables of `callables.rs`, and what they read.
 pub struct AppExtension {
     configuration: SystemConfiguration,
     checker: Arc<AuthorizationChecker>,
     database: Arc<RequestDatabase>,
     entrypoints: Arc<Entrypoints>,
+    router: Arc<Router>,
     /// The files that have a tag on the page.
     rendered: RefCell<HashSet<String>>,
+    /// The tables that are on the page.
+    tables: RefCell<Tables>,
     page: Page,
 }
 
@@ -89,6 +108,14 @@ impl AppExtension {
     }
 }
 
+impl AppExtension {
+    /// The locale of dates and numbers: that of the user, not of the page.
+    fn format_locale(&self) -> &str {
+        let user = self.page.user.as_ref().and_then(User::of);
+        user.map_or(self.page.locale.as_str(), User::locale)
+    }
+}
+
 impl Extension for AppExtension {
     fn name(&self) -> &str {
         callables::EXTENSION
@@ -100,6 +127,10 @@ impl Extension for AppExtension {
 
     fn filters(&self) -> Vec<TwigCallable> {
         callables::filters()
+    }
+
+    fn tests(&self) -> Vec<TwigCallable> {
+        callables::tests()
     }
 
     fn as_any(&self) -> Option<&dyn Any> {
@@ -131,13 +162,14 @@ impl Renderer {
     }
 
     #[expect(clippy::disallowed_types, reason = "see the import")]
-    fn environment(&self, page: Page) -> Result<Environment, Error> {
+    fn environment(&self, page: Page) -> Result<Rc<Environment>, Error> {
         let urls = self
             .router
             .snapshot()
             .map_err(|message| Error::exception("RuntimeException", message))?;
         let assets = PathPackage::new(b"/", Arc::new(EmptyVersionStrategy), None);
-        let translator = RequestTranslator::new(page.locale.clone());
+        let translator: Arc<dyn TranslatorInterface> =
+            Arc::new(RequestTranslator::new(page.locale.clone()));
         let theme = page.theme;
         let extensions: Vec<Rc<dyn Extension>> = vec![
             Rc::new(AppExtension {
@@ -145,7 +177,9 @@ impl Renderer {
                 checker: Arc::clone(&self.checker),
                 database: Arc::clone(&self.database),
                 entrypoints: Arc::clone(&self.entrypoints),
+                router: Arc::clone(&self.router),
                 rendered: RefCell::default(),
+                tables: RefCell::default(),
                 page,
             }),
             Rc::new(AssetExtension::new(Arc::new(Packages::new(
@@ -153,6 +187,8 @@ impl Renderer {
                 [],
             )))),
             Rc::new(CsrfExtension),
+            Rc::new(FormExtension::new(Some(Arc::clone(&translator)))),
+            Rc::new(IntlExtension::new()),
             Rc::new(LogoutUrlExtension::new(Arc::clone(&self.logout_urls))),
             Rc::new(RoutingExtension::new(Box::new(urls))),
             Rc::new(SecurityExtension::new(
@@ -161,32 +197,43 @@ impl Renderer {
                 ))),
                 None,
             )),
-            Rc::new(TranslationExtension::new(Some(Arc::new(translator)))),
+            Rc::new(TranslationExtension::new(Some(translator))),
         ];
-        let environment = Environment::with_options(
-            extensions,
-            EnvironmentOptions {
-                autoescape: Autoescape::Name,
-                ..EnvironmentOptions::default()
-            },
-        )?;
+        let options = EnvironmentOptions {
+            autoescape: Autoescape::Name,
+            ..EnvironmentOptions::default()
+        };
+        let environment = Rc::new(Environment::with_options(extensions, options)?);
         environment.core_options_mut().constants.extend(
             constants::TEMPLATE_CONSTANTS
                 .map(|(name, value)| (name.as_bytes().to_vec(), Value::from(value))),
         );
         environment.set_loader(Rc::new(CompiledArrayLoader {
-            templates: templates::TEMPLATES,
+            templates: &TEMPLATES,
         }));
         environment.add_global("app", Value::Object(Arc::clone(&self.app) as Object))?;
         environment.add_global("tabler_bundle", theme.context_helper())?;
         let tokens = self.csrf_tokens.clone();
-        environment.add_runtime_loader(Rc::new(FactoryRuntimeLoader::default().with(
-            CsrfRuntime::CLASS,
-            move || {
+        let form_tokens = self.csrf_tokens.clone();
+        // The environment holds its runtimes, so this one must not hold the
+        // environment.
+        let weak = Rc::downgrade(&environment);
+        let runtimes = FactoryRuntimeLoader::default()
+            .with(CsrfRuntime::CLASS, move || {
                 let runtime: Runtime = Rc::new(CsrfRuntime::new(tokens.clone()));
                 Ok(runtime)
-            },
-        )));
+            })
+            .with(FORM_RENDERER, move || {
+                let environment = weak
+                    .upgrade()
+                    .ok_or_else(|| Error::logic("The environment does not exist any more."))?;
+                let engine = TwigRendererEngine::new(vec![Value::from(FORM_THEME)], &environment);
+                let tokens = Some(form_tokens.clone());
+                let runtime: Runtime =
+                    Rc::new(FormRendererRuntime::with_csrf_token_manager(engine, tokens));
+                Ok(runtime)
+            });
+        environment.add_runtime_loader(Rc::new(runtimes));
         Ok(environment)
     }
 }

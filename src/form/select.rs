@@ -89,7 +89,9 @@ struct CustomerType(Arc<FormContext>);
 
 /// The option `api_data` of `CustomerType`: a customer fills the select box
 /// with the projects.
-fn projects_of_customer(options: &OptionsResolver) -> Result<Value, symfony_options_resolver::Error> {
+fn projects_of_customer(
+    options: &OptionsResolver,
+) -> Result<Value, symfony_options_resolver::Error> {
     let name = options.offset_get("project_enabled")?;
     if matches!(name, Value::Bool(false)) {
         return Ok(Value::Array(PhpArray::new()));
@@ -156,12 +158,7 @@ impl FormTypeInterface for CustomerType {
         )
     }
 
-    fn build_view(
-        &self,
-        view: &FormViewRef,
-        _: &FormRef,
-        _: &PhpArray,
-    ) -> Result<(), Error> {
+    fn build_view(&self, view: &FormViewRef, _: &FormRef, _: &PhpArray) -> Result<(), Error> {
         add_pattern(view, &self.0.labels.customer_pattern);
         Ok(())
     }
@@ -242,12 +239,7 @@ impl FormTypeInterface for ProjectType {
         )
     }
 
-    fn build_view(
-        &self,
-        view: &FormViewRef,
-        _: &FormRef,
-        _: &PhpArray,
-    ) -> Result<(), Error> {
+    fn build_view(&self, view: &FormViewRef, _: &FormRef, _: &PhpArray) -> Result<(), Error> {
         add_pattern(view, &self.0.labels.project_pattern);
         Ok(())
     }
@@ -318,12 +310,7 @@ impl FormTypeInterface for ActivityType {
         )
     }
 
-    fn build_view(
-        &self,
-        view: &FormViewRef,
-        _: &FormRef,
-        _: &PhpArray,
-    ) -> Result<(), Error> {
+    fn build_view(&self, view: &FormViewRef, _: &FormRef, _: &PhpArray) -> Result<(), Error> {
         add_pattern(view, &self.0.labels.activity_pattern);
         Ok(())
     }
@@ -422,12 +409,7 @@ impl FormTypeInterface for TagsSelectType {
         )
     }
 
-    fn build_view(
-        &self,
-        view: &FormViewRef,
-        _: &FormRef,
-        options: &PhpArray,
-    ) -> Result<(), Error> {
+    fn build_view(&self, view: &FormViewRef, _: &FormRef, options: &PhpArray) -> Result<(), Error> {
         if is_on(options, "allow_create") {
             merge_attributes(view, [("data-create", Value::from("post_tag"))]);
         }

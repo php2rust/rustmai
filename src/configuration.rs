@@ -79,6 +79,24 @@ impl SystemConfiguration {
         self.is_login_form_active() && self.is_on("user.registration")
     }
 
+    /// `getTimesheetIncrementMinutes()`: the minutes between two times that a
+    /// field offers.
+    pub fn time_increment_minutes(&self) -> i64 {
+        let step = self.find("timesheet.time_increment");
+        let is_empty = step
+            .to_php_string()
+            .is_none_or(|step| step.trim_ascii().is_empty());
+        if step.is_null() || is_empty {
+            return to_int(&self.find("timesheet.rounding.default.duration"));
+        }
+        to_int(&step).max(0)
+    }
+
+    /// `isBreakTimeEnabled()`.
+    pub fn is_break_time_enabled(&self) -> bool {
+        self.is_on("timesheet.rules.break_time_active")
+    }
+
     /// What the template function `config($name)` gives: the value of a
     /// getter, or else of a setting.
     pub fn template_value(&self, name: &str) -> Value {

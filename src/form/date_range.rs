@@ -62,6 +62,12 @@ impl DateRange {
     }
 }
 
+/// `formatQueryString($begin, $end)`: a range as a link has it.
+pub fn link_text(begin: &DateTimeImmutable, end: &DateTimeImmutable) -> String {
+    let (begin, end) = (begin.format("Y-m-d"), end.format("Y-m-d"));
+    format!("{begin}{SEPARATOR}{end}")
+}
+
 /// The transformer for the dates in a format.
 fn dates(timezone: &str, pattern: &str) -> Result<DateTimeToLocalizedStringTransformer, Error> {
     DateTimeToLocalizedStringTransformer::new(
@@ -186,11 +192,7 @@ fn presets(factory: &DateTimeFactory, locale: &str) -> Result<PhpArray, Thrown> 
 
     let (today, last_week) = (factory.date("00:00:00")?, factory.date("-1 week")?);
     let end_of_today = factory.date("23:59:59")?;
-    ranges.add(
-        "daterangepicker.today",
-        today.clone(),
-        end_of_today.clone(),
-    );
+    ranges.add("daterangepicker.today", today.clone(), end_of_today.clone());
     ranges.add(
         "daterangepicker.yesterday",
         factory.date("-1 day 00:00:00")?,
@@ -267,10 +269,7 @@ impl FormTypeInterface for DateRangeType {
         let attributes = php_array!["pattern" => format!("{pattern}{SEPARATOR}{pattern}")];
         set_defaults(
             resolver,
-            [
-                ("label", "daterange".into()),
-                ("attr", attributes.into()),
-            ],
+            [("label", "daterange".into()), ("attr", attributes.into())],
         )?;
         define(resolver, "allow_empty", &["bool"], true)?;
         define(resolver, "with_presets", &["bool"], true)
@@ -295,12 +294,7 @@ impl FormTypeInterface for DateRangeType {
         builder.add_model_transformer(Arc::new(transformer), false)
     }
 
-    fn build_view(
-        &self,
-        view: &FormViewRef,
-        _: &FormRef,
-        options: &PhpArray,
-    ) -> Result<(), Error> {
+    fn build_view(&self, view: &FormViewRef, _: &FormRef, options: &PhpArray) -> Result<(), Error> {
         if is_on(options, "with_presets") {
             let ranges = presets(&self.context.dates, &self.context.locale)?;
             view.set_var("ranges", Value::Array(ranges));

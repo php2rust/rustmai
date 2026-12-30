@@ -1,6 +1,7 @@
 //! Doctrine and the database (`config/packages/doctrine.yaml`).
 
 pub mod entity;
+pub mod getters;
 pub mod mapping;
 pub mod registry;
 
@@ -53,6 +54,7 @@ impl Database {
         }
 
         mapping::register();
+        getters::register();
         let configuration = Configuration::new();
         let driver = AttributeDriver::new(mapping::paths(), true)?;
         configuration.set_metadata_driver_impl(Arc::new(driver));

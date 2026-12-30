@@ -46,12 +46,7 @@ impl FormTypeExtensionInterface for DocumentationLinkExtension {
         define(resolver, "docu_chapter", &["string"], "")
     }
 
-    fn build_view(
-        &self,
-        view: &FormViewRef,
-        _: &FormRef,
-        options: &PhpArray,
-    ) -> Result<(), Error> {
+    fn build_view(&self, view: &FormViewRef, _: &FormRef, options: &PhpArray) -> Result<(), Error> {
         view.set_var("docu_chapter", option(options, "docu_chapter"));
         Ok(())
     }
@@ -79,12 +74,7 @@ impl FormTypeExtensionInterface for HelpTranslationDomainExtension {
         define(resolver, "help_translation_domain", &types, Value::Null)
     }
 
-    fn build_view(
-        &self,
-        view: &FormViewRef,
-        _: &FormRef,
-        options: &PhpArray,
-    ) -> Result<(), Error> {
+    fn build_view(&self, view: &FormViewRef, _: &FormRef, options: &PhpArray) -> Result<(), Error> {
         let domain = option(options, "help_translation_domain");
         view.set_var("help_translation_domain", domain);
         Ok(())
@@ -112,12 +102,7 @@ impl FormTypeExtensionInterface for IconExtension {
         define(resolver, "icon", &["string", "null"], "")
     }
 
-    fn build_view(
-        &self,
-        view: &FormViewRef,
-        _: &FormRef,
-        options: &PhpArray,
-    ) -> Result<(), Error> {
+    fn build_view(&self, view: &FormViewRef, _: &FormRef, options: &PhpArray) -> Result<(), Error> {
         view.set_var("icon", option(options, "icon"));
         Ok(())
     }
@@ -147,12 +132,7 @@ impl FormTypeExtensionInterface for EnhancedChoiceTypeExtension {
         define(resolver, "order", &["boolean"], false)
     }
 
-    fn build_view(
-        &self,
-        view: &FormViewRef,
-        _: &FormRef,
-        options: &PhpArray,
-    ) -> Result<(), Error> {
+    fn build_view(&self, view: &FormViewRef, _: &FormRef, options: &PhpArray) -> Result<(), Error> {
         // A choice that is not a select box has check boxes.
         if !is_on(options, "selectpicker") || is_on(options, "expanded") {
             return Ok(());

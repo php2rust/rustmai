@@ -2,7 +2,7 @@
 //! permission.
 
 use std::collections::{HashMap, HashSet};
-use std::sync::{Arc, LazyLock, OnceLock};
+use std::sync::{Arc, LazyLock, Mutex, OnceLock, PoisonError};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use serde_json::Value as Json;
@@ -10,6 +10,7 @@ use symfony_security_core::user::UserInterface as _;
 
 use crate::doctrine::RequestDatabase;
 use crate::json::{self, Document};
+use crate::repository::query::Viewer;
 use crate::user::{ROLE_SUPER_ADMIN, User};
 
 /// `%kimai.permissions%` and `%kimai.permission_names%`, which Kimai builds
@@ -94,6 +95,8 @@ pub fn is_registered(permission: &str) -> bool {
 pub struct RolePermissionManager {
     database: Arc<RequestDatabase>,
     permissions: OnceLock<Result<RolePermissions, Thrown>>,
+    /// The user whose teams were read.
+    viewer: Mutex<Option<Arc<Viewer>>>,
 }
 
 impl RolePermissionManager {
@@ -102,6 +105,7 @@ impl RolePermissionManager {
         Self {
             database,
             permissions: OnceLock::new(),
+            viewer: Mutex::new(None),
         }
     }
 
@@ -126,5 +130,20 @@ impl RolePermissionManager {
             .get_roles()
             .iter()
             .any(|role| permissions.has(role, permission)))
+    }
+    /// The user with the teams, and `canSeeAllData()`.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn viewer(&self, user: &User) -> Result<Arc<Viewer>, Thrown> {
+        let mut known = self.viewer.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(viewer) = known.as_ref().filter(|viewer| viewer.id == user.id()) {
+            return Ok(Arc::clone(viewer));
+        }
+        let sees_all_data = user.is_super_admin() || self.has(user, "view_all_data")?;
+        let viewer = Arc::new(Viewer::load(&self.database, user.id(), sees_all_data)?);
+        *known = Some(Arc::clone(&viewer));
+        Ok(viewer)
     }
 }
