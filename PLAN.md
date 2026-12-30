@@ -14,20 +14,23 @@ is corrected in the repository of that port, not here.
    the forms to create, edit and duplicate a record, the start, the stop and
    the deletion, the actions for selected rows, and the export as a CSV file,
    an XLSX file and a page to print, also with stored templates.
-3. Customers, projects, activities, tags and teams. Done: the list of the
+3. **Customers, projects, activities, tags and teams: done.** The list of the
    customers with its search form, stored search, columns, pages, buttons and
    the rules for teams; the forms to create, edit and delete a customer and to
    select its teams; the page of a customer with its budgets, projects, teams,
    comments and rates; the form for a new team of a customer; the export of
    the list; the same pages for the projects, with their activities on the page
    of a project, and their copy; the same pages for the activities, which have
-   no comments. Next: tags and teams.
+   no comments; the list, the forms and the actions for selected rows of the
+   tags; the list of the teams, the forms to create, copy and edit a team, and
+   its access to customers and projects.
 4. Dashboard, calendar, quick entry and reports.
 5. Users, profiles, permissions and system settings.
 6. JSON API. Done: the firewall with the access tokens, and the routes to
    read, stop, restart, duplicate, export and delete one time record, to pin
    and delete a comment of a customer or a project, to delete a rate of
-   these or of an activity, and to copy a project.
+   these or of an activity, to copy a project, to delete a tag or a team, and
+   to change the customers, projects and activities of a team.
    Next: the lists, the routes that create and change a record, and the other
    entities.
 7. Invoices and exports (PDF, XLSX, CSV).
@@ -71,7 +74,6 @@ is corrected in the repository of that port, not here.
 
 - The own fields of plugins (`metaFields`, and `updateMeta` of the form for
   many records). The form keeps the place for them.
-- `UniqueEntity` and `HexColor` for a tag. They come with the page for tags.
 - The options of `DatePickerType`, `TimePickerType` and `DurationType` that
   only other forms use.
 
@@ -115,6 +117,13 @@ is corrected in the repository of that port, not here.
   Kimai: the form shows the day in the time zone of the user, and a stored
   form changes the time zone and possibly the day. This is a defect of Kimai
   that the port copies, so that both can use one database.
+
+## Different in the form of a team
+
+- When the database refuses a change with which the user leaves the own team,
+  the page with the error still offers the customers and projects of this team.
+  Kimai offers those of the other teams, because the user in its memory has
+  left the team already. Nothing is stored in either program.
 
 ## Not ported in the page of a customer
 

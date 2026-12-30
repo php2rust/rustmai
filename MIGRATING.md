@@ -85,6 +85,13 @@ Kimai: use them for other applications built on Symfony too.
   the page reads them. Without that step the answer is the same, but each
   record needs more queries (see `load_related` in
   `src/repository/timesheet.rs`).
+- **Large collections.** An association with `fetch: 'EXTRA_LAZY'` does not
+  load its entities for `contains()`. Ask with the same method (`has()` in
+  `src/doctrine/entity.rs`), and do not read the whole collection first: the
+  order of the entities is different after an `add()`.
+- **Methods that a template looks for.** A template of the original can hide a
+  part of the page when an object does not have a method. The port gives no
+  error for it, so read each template for the methods that it calls.
 - **Nested rules.** `#[Assert\Valid]` on an association brings the rules of
   the other entity. Look for it before you write the rules of a form.
 - **Embedded controllers.** `render(controller(...))` in a template sends a
