@@ -1,0 +1,3669 @@
+{
+ "home": {
+  "path": "/",
+  "defaults": {
+   "_controller": "Symfony\\Bundle\\FrameworkBundle\\Controller\\RedirectController::redirectAction",
+   "route": "homepage",
+   "permanent": true
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "loginFallback": {
+  "path": "/login",
+  "defaults": {
+   "_controller": "Symfony\\Bundle\\FrameworkBundle\\Controller\\RedirectController::redirectAction",
+   "_locale": "en",
+   "route": "login",
+   "permanent": true
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "logoutFallback": {
+  "path": "/logout",
+  "defaults": {
+   "_controller": "Symfony\\Bundle\\FrameworkBundle\\Controller\\RedirectController::redirectAction",
+   "_locale": "en",
+   "route": "logout",
+   "permanent": true
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "about": {
+  "path": "/{_locale}/about",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\AboutController::license",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_activity": {
+  "path": "/{_locale}/admin/activity/",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "page": 1,
+   "_controller": "App\\Controller\\ActivityController::indexAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_activity_paginated": {
+  "path": "/{_locale}/admin/activity/page/{!page}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "page": 1,
+   "_controller": "App\\Controller\\ActivityController::indexAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "page": "[1-9]\\d*",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "activity_details": {
+  "path": "/{_locale}/admin/activity/{id}/details",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ActivityController::detailsAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_activity_rate_edit": {
+  "path": "/{_locale}/admin/activity/{id}/rate/{rate}",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ActivityController::editRateAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_activity_rate_add": {
+  "path": "/{_locale}/admin/activity/{id}/rate",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ActivityController::addRateAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_activity_create_with_project": {
+  "path": "/{_locale}/admin/activity/create/{project}",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ActivityController::createWithProjectAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_activity_create": {
+  "path": "/{_locale}/admin/activity/create",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ActivityController::createAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_activity_permissions": {
+  "path": "/{_locale}/admin/activity/{id}/permissions",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ActivityController::teamPermissionsAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "activity_team_create": {
+  "path": "/{_locale}/admin/activity/{id}/team-create",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ActivityController::createTeam",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_activity_edit": {
+  "path": "/{_locale}/admin/activity/{id}/edit",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ActivityController::editAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_activity_delete": {
+  "path": "/{_locale}/admin/activity/{id}/delete",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ActivityController::deleteAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "activity_export": {
+  "path": "/{_locale}/admin/activity/export",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ActivityController::exportAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "bookmark_profile": {
+  "path": "/{_locale}/bookmark/datatable/profile",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\BookmarkController::datatableProfile",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "bookmark_save_datatable": {
+  "path": "/{_locale}/bookmark/datatable/save",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\BookmarkController::datatableSave",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "bookmark_delete": {
+  "path": "/{_locale}/bookmark/datatable/delete",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\BookmarkController::datatableDelete",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "calendar": {
+  "path": "/{_locale}/calendar/",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\CalendarController::userCalendar",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "calendar_user": {
+  "path": "/{_locale}/calendar/{profile}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\CalendarController::userCalendar",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "user_contract": {
+  "path": "/{_locale}/contract",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ContractController",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_customer": {
+  "path": "/{_locale}/admin/customer/",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "page": 1,
+   "_controller": "App\\Controller\\CustomerController::indexAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_customer_paginated": {
+  "path": "/{_locale}/admin/customer/page/{!page}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "page": 1,
+   "_controller": "App\\Controller\\CustomerController::indexAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "page": "[1-9]\\d*",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_customer_create": {
+  "path": "/{_locale}/admin/customer/create",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\CustomerController::createAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_customer_permissions": {
+  "path": "/{_locale}/admin/customer/{id}/permissions",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\CustomerController::teamPermissionsAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "customer_team_create": {
+  "path": "/{_locale}/admin/customer/{id}/team-create",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\CustomerController::createTeam",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "customer_comment_add": {
+  "path": "/{_locale}/admin/customer/{id}/comment_add",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\CustomerController::addCommentAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "customer_projects": {
+  "path": "/{_locale}/admin/customer/{id}/projects/{page}",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "page": 1,
+   "_controller": "App\\Controller\\CustomerController::projectsAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "customer_details": {
+  "path": "/{_locale}/admin/customer/{id}/details",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\CustomerController::detailsAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_customer_rate_edit": {
+  "path": "/{_locale}/admin/customer/{id}/rate/{rate}",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\CustomerController::editRateAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_customer_rate_add": {
+  "path": "/{_locale}/admin/customer/{id}/rate",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\CustomerController::addRateAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_customer_edit": {
+  "path": "/{_locale}/admin/customer/{id}/edit",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\CustomerController::editAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_customer_delete": {
+  "path": "/{_locale}/admin/customer/{id}/delete",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\CustomerController::deleteAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "customer_export": {
+  "path": "/{_locale}/admin/customer/export",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\CustomerController::exportAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "dashboard": {
+  "path": "/{_locale}/dashboard/",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\DashboardController::index",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "dashboard_edit": {
+  "path": "/{_locale}/dashboard/edit/",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\DashboardController::edit",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "doctor_flush_log": {
+  "path": "/{_locale}/doctor/flush-log",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\DoctorController::deleteLogfileAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "doctor": {
+  "path": "/{_locale}/doctor",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\DoctorController::index",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "export": {
+  "path": "/{_locale}/export/",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ExportController::indexAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "export_data": {
+  "path": "/{_locale}/export/data",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ExportController::export",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "export_template_create": {
+  "path": "/{_locale}/export/template-create",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ExportController::createExportTemplate",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "export_template_edit": {
+  "path": "/{_locale}/export/template-edit/{exportTemplate}",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ExportController::editExportTemplate",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "favorites_timesheets": {
+  "path": "/{_locale}/favorite/timesheet/",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\FavoriteController::favoriteAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "help_locales": {
+  "path": "/{_locale}/help/locales",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\HelpController::helpLocale",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "homepage": {
+  "path": "/{_locale}/homepage",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\HomepageController::homepage",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "invoice": {
+  "path": "/{_locale}/invoice/",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\InvoiceController::indexAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "invoice_preview": {
+  "path": "/{_locale}/invoice/preview/{customer}/{token}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\InvoiceController::previewAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "invoice_create": {
+  "path": "/{_locale}/invoice/save-invoice/{customer}",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\InvoiceController::createInvoiceAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_invoice_paid": {
+  "path": "/{_locale}/invoice/mark-paid/{id}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\InvoiceController::markPaidAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_invoice_status": {
+  "path": "/{_locale}/invoice/change-status/{id}/{status}",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\InvoiceController::changeStatusAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_invoice_edit": {
+  "path": "/{_locale}/invoice/edit/{id}",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\InvoiceController::editAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_invoice_download": {
+  "path": "/{_locale}/invoice/download/{id}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\InvoiceController::downloadAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_invoice_list": {
+  "path": "/{_locale}/invoice/show/{page}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "page": 1,
+   "_controller": "App\\Controller\\InvoiceController::showInvoicesAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "page": "[1-9]\\d*",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "invoice_export": {
+  "path": "/{_locale}/invoice/export",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\InvoiceController::exportAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_invoice_template": {
+  "path": "/{_locale}/invoice/template/{page}",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "page": 1,
+   "_controller": "App\\Controller\\InvoiceController::listTemplateAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "page": "[1-9]\\d*",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_invoice_template_edit": {
+  "path": "/{_locale}/invoice/template/{id}/edit",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\InvoiceController::editTemplateAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_invoice_document_download": {
+  "path": "/{_locale}/invoice/document_download/{document}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\InvoiceController::downloadDocument",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_invoice_document_upload": {
+  "path": "/{_locale}/invoice/document_upload",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\InvoiceController::uploadDocumentAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_invoice_template_copy": {
+  "path": "/{_locale}/invoice/template/create/{id}",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\InvoiceController::copyTemplateAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_invoice_template_create": {
+  "path": "/{_locale}/invoice/template/create",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\InvoiceController::createTemplateAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_user_permissions": {
+  "path": "/{_locale}/admin/permissions",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\PermissionController::permissions",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_user_roles": {
+  "path": "/{_locale}/admin/permissions/roles/create",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\PermissionController::createRole",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_user_permission_save": {
+  "path": "/{_locale}/admin/permissions/roles/{role}/{name}",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\PermissionController::savePermission",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "plugins": {
+  "path": "/{_locale}/admin/plugins/",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\PluginController::indexAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "my_profile": {
+  "path": "/{_locale}/profile/",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProfileController::profileAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "user_profile": {
+  "path": "/{_locale}/profile/{username}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProfileController::indexAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "user_profile_edit": {
+  "path": "/{_locale}/profile/{username}/edit",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProfileController::editAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "user_profile_password": {
+  "path": "/{_locale}/profile/{username}/password",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProfileController::passwordAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "user_profile_access_token": {
+  "path": "/{_locale}/profile/{username}/create-access-token",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProfileController::createAccessToken",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "user_profile_api_token": {
+  "path": "/{_locale}/profile/{username}/api-token",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProfileController::apiTokenAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "user_profile_roles": {
+  "path": "/{_locale}/profile/{username}/roles",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProfileController::rolesAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "user_profile_contract": {
+  "path": "/{_locale}/profile/{username}/contract",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProfileController::contractAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "user_profile_teams": {
+  "path": "/{_locale}/profile/{username}/teams",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProfileController::teamsAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "user_profile_preferences": {
+  "path": "/{_locale}/profile/{username}/prefs",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProfileController::preferencesAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "user_profile_2fa": {
+  "path": "/{_locale}/profile/{username}/2fa",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProfileController::twoFactorAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "user_profile_2fa_deactivate": {
+  "path": "/{_locale}/profile/{username}/2fa_deactivate",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProfileController::deactivateTwoFactorAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_project": {
+  "path": "/{_locale}/admin/project/",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "page": 1,
+   "_controller": "App\\Controller\\ProjectController::indexAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_project_paginated": {
+  "path": "/{_locale}/admin/project/page/{!page}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "page": 1,
+   "_controller": "App\\Controller\\ProjectController::indexAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "page": "[1-9]\\d*",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_project_permissions": {
+  "path": "/{_locale}/admin/project/{id}/permissions",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProjectController::teamPermissions",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "project_team_create": {
+  "path": "/{_locale}/admin/project/{id}/team-create",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProjectController::createTeam",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_project_create_with_customer": {
+  "path": "/{_locale}/admin/project/create/{customer}",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProjectController::createWithCustomerAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_project_create": {
+  "path": "/{_locale}/admin/project/create",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProjectController::createAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "project_comment_add": {
+  "path": "/{_locale}/admin/project/{id}/comment_add",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProjectController::addCommentAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "project_activities": {
+  "path": "/{_locale}/admin/project/{id}/activities/{page}",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "page": 1,
+   "_controller": "App\\Controller\\ProjectController::activitiesAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "project_details": {
+  "path": "/{_locale}/admin/project/{id}/details",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProjectController::detailsAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_project_rate_edit": {
+  "path": "/{_locale}/admin/project/{id}/rate/{rate}",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProjectController::editRateAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_project_rate_add": {
+  "path": "/{_locale}/admin/project/{id}/rate",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProjectController::addRateAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_project_edit": {
+  "path": "/{_locale}/admin/project/{id}/edit",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProjectController::editAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_project_delete": {
+  "path": "/{_locale}/admin/project/{id}/delete",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProjectController::deleteAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "project_export": {
+  "path": "/{_locale}/admin/project/export",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ProjectController::exportAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "quick_entry": {
+  "path": "/{_locale}/quick_entry/",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\QuickEntryController::quickEntry",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "report_customer_monthly_projects": {
+  "path": "/{_locale}/reporting/customer/monthly_projects/view",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Reporting\\CustomerMonthlyProjectsController::report",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "report_customer_monthly_projects_export": {
+  "path": "/{_locale}/reporting/customer/monthly_projects/export",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Reporting\\CustomerMonthlyProjectsController::export",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "report_project_daterange": {
+  "path": "/{_locale}/reporting/project_daterange",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Reporting\\ProjectDateRangeController",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "report_project_daterange_export": {
+  "path": "/{_locale}/reporting/project_daterange/export",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Reporting\\ProjectDateRangeController::export",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "report_project_details": {
+  "path": "/{_locale}/reporting/project_details",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Reporting\\ProjectDetailsController",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "report_project_inactive": {
+  "path": "/{_locale}/reporting/project_inactive",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Reporting\\ProjectInactiveController",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "report_project_view": {
+  "path": "/{_locale}/reporting/project_view",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Reporting\\ProjectViewController",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "report_project_view_export": {
+  "path": "/{_locale}/reporting/project_view/export",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Reporting\\ProjectViewController::export",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "report_monthly_users": {
+  "path": "/{_locale}/reporting/users/month",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Reporting\\ReportUsersMonthController::report",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "report_monthly_users_export": {
+  "path": "/{_locale}/reporting/users/month_export",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Reporting\\ReportUsersMonthController::export",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "report_weekly_users": {
+  "path": "/{_locale}/reporting/users/week",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Reporting\\ReportUsersWeekController::report",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "report_weekly_users_export": {
+  "path": "/{_locale}/reporting/users/week_export",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Reporting\\ReportUsersWeekController::export",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "report_yearly_users": {
+  "path": "/{_locale}/reporting/users/year",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Reporting\\ReportUsersYearController::report",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "report_yearly_users_export": {
+  "path": "/{_locale}/reporting/users/year_export",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Reporting\\ReportUsersYearController::export",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "report_user_month": {
+  "path": "/{_locale}/reporting/user/month",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Reporting\\UserMonthController::monthByUser",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "report_user_month_export": {
+  "path": "/{_locale}/reporting/user/month_export",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Reporting\\UserMonthController::export",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "report_user_week": {
+  "path": "/{_locale}/reporting/user/week",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Reporting\\UserWeekController::weekByUser",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "report_user_week_export": {
+  "path": "/{_locale}/reporting/user/week_export",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Reporting\\UserWeekController::export",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "report_user_year": {
+  "path": "/{_locale}/reporting/user/year",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Reporting\\UserYearController::yearByUser",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "report_user_year_export": {
+  "path": "/{_locale}/reporting/user/year_export",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Reporting\\UserYearController::export",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "reporting": {
+  "path": "/{_locale}/reporting/",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\ReportingController::defaultReport",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "system_configuration": {
+  "path": "/{_locale}/admin/system-config/",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\SystemConfigurationController::indexAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "system_configuration_section": {
+  "path": "/{_locale}/admin/system-config/edit/{section}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\SystemConfigurationController::sectionAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "system_configuration_update": {
+  "path": "/{_locale}/admin/system-config/update/{section}/{single}",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "single": 0,
+   "_controller": "App\\Controller\\SystemConfigurationController::configUpdate",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "tags": {
+  "path": "/{_locale}/admin/tags/",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "page": 1,
+   "_controller": "App\\Controller\\TagController::listTags",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "tags_paginated": {
+  "path": "/{_locale}/admin/tags/page/{!page}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "page": 1,
+   "_controller": "App\\Controller\\TagController::listTags",
+   "_locale": "en"
+  },
+  "requirements": {
+   "page": "[1-9]\\d*",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "tags_edit": {
+  "path": "/{_locale}/admin/tags/{id}/edit",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TagController::editAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "tags_create": {
+  "path": "/{_locale}/admin/tags/create",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TagController::createAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "tags_multi_delete": {
+  "path": "/{_locale}/admin/tags/multi-delete",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TagController::multiDelete",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "tags_multi_invisible": {
+  "path": "/{_locale}/admin/tags/multi-invisible",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TagController::multiInvisible",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "tags_multi_visible": {
+  "path": "/{_locale}/admin/tags/multi-visible",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TagController::multiVisible",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_team": {
+  "path": "/{_locale}/admin/teams/",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "page": 1,
+   "_controller": "App\\Controller\\TeamController::listTeams",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_team_paginated": {
+  "path": "/{_locale}/admin/teams/page/{!page}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "page": 1,
+   "_controller": "App\\Controller\\TeamController::listTeams",
+   "_locale": "en"
+  },
+  "requirements": {
+   "page": "[1-9]\\d*",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_team_create": {
+  "path": "/{_locale}/admin/teams/create",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TeamController::createTeam",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "team_duplicate": {
+  "path": "/{_locale}/admin/teams/{id}/duplicate",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TeamController::duplicateTeam",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_team_edit": {
+  "path": "/{_locale}/admin/teams/{id}/edit",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TeamController::editAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_team_member": {
+  "path": "/{_locale}/admin/teams/{id}/edit_member",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TeamController::editMemberAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "timesheet": {
+  "path": "/{_locale}/timesheet/",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "page": 1,
+   "_controller": "App\\Controller\\TimesheetController::indexAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "timesheet_paginated": {
+  "path": "/{_locale}/timesheet/page/{!page}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "page": 1,
+   "_controller": "App\\Controller\\TimesheetController::indexAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "page": "[1-9]\\d*",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "timesheet_export": {
+  "path": "/{_locale}/timesheet/export/{exporter}",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TimesheetController::exportAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "timesheet_edit": {
+  "path": "/{_locale}/timesheet/{id}/edit",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TimesheetController::editAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "timesheet_duplicate": {
+  "path": "/{_locale}/timesheet/{id}/duplicate",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TimesheetController::duplicateAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "timesheet_multi_update": {
+  "path": "/{_locale}/timesheet/multi-update",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TimesheetController::multiUpdateAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "timesheet_multi_delete": {
+  "path": "/{_locale}/timesheet/multi-delete",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TimesheetController::multiDeleteAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "timesheet_create": {
+  "path": "/{_locale}/timesheet/create",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TimesheetController::createAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_timesheet": {
+  "path": "/{_locale}/team/timesheet/",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "page": 1,
+   "_controller": "App\\Controller\\TimesheetTeamController::indexAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_timesheet_paginated": {
+  "path": "/{_locale}/team/timesheet/page/{!page}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "page": 1,
+   "_controller": "App\\Controller\\TimesheetTeamController::indexAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "page": "[1-9]\\d*",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_timesheet_export": {
+  "path": "/{_locale}/team/timesheet/export/{exporter}",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TimesheetTeamController::exportAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_timesheet_edit": {
+  "path": "/{_locale}/team/timesheet/{id}/edit",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TimesheetTeamController::editAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_timesheet_duplicate": {
+  "path": "/{_locale}/team/timesheet/{id}/duplicate",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TimesheetTeamController::duplicateAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_timesheet_create": {
+  "path": "/{_locale}/team/timesheet/create",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TimesheetTeamController::createAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_timesheet_create_multiuser": {
+  "path": "/{_locale}/team/timesheet/create_mu",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TimesheetTeamController::createForMultiUserAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_timesheet_multi_update": {
+  "path": "/{_locale}/team/timesheet/multi-update",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TimesheetTeamController::multiUpdateAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_timesheet_multi_delete": {
+  "path": "/{_locale}/team/timesheet/multi-delete",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\TimesheetTeamController::multiDeleteAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_user": {
+  "path": "/{_locale}/admin/user/",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "page": 1,
+   "_controller": "App\\Controller\\UserController::indexAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_user_paginated": {
+  "path": "/{_locale}/admin/user/page/{!page}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "page": 1,
+   "_controller": "App\\Controller\\UserController::indexAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "page": "[1-9]\\d*",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_user_create": {
+  "path": "/{_locale}/admin/user/create",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\UserController::createAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "admin_user_delete": {
+  "path": "/{_locale}/admin/user/{id}/delete",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\UserController::deleteAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "user_export": {
+  "path": "/{_locale}/admin/user/export",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\UserController::exportAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "widgets_working_time_chart": {
+  "path": "/{_locale}/widgets/working-time/{year}/{week}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\WidgetController::workingtimechartAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "year": "[1-9]\\d*",
+   "week": "[0-9]\\d*",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "wizard_next": {
+  "path": "/{_locale}/wizard/next/",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\WizardController::next",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "wizard_previous": {
+  "path": "/{_locale}/wizard/previous/{from}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\WizardController::previous",
+   "_locale": "en"
+  },
+  "requirements": {
+   "from": "[a-zA-Z0-9_-]+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "wizard_intro": {
+  "path": "/{_locale}/wizard/intro",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\WizardController::intro",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "wizard_profile": {
+  "path": "/{_locale}/wizard/profile",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\WizardController::profile",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "wizard_password": {
+  "path": "/{_locale}/wizard/password",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\WizardController::password",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "wizard_finish": {
+  "path": "/{_locale}/wizard/finish",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\WizardController::finish",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "api.swagger_ui": {
+  "path": "/api/doc",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "nelmio_api_doc.controller.stoplight"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_timesheet_actions": {
+  "path": "/api/actions/timesheet/{id}/{view}/{locale}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ActionsController::getTimesheetActions"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_activity_actions": {
+  "path": "/api/actions/activity/{id}/{view}/{locale}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ActionsController::getActivityActions"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_project_actions": {
+  "path": "/api/actions/project/{id}/{view}/{locale}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ActionsController::getProjectActions"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_customer_actions": {
+  "path": "/api/actions/customer/{id}/{view}/{locale}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ActionsController::getCustomerActions"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_activities": {
+  "path": "/api/activities",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ActivityController::cgetAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_activity": {
+  "path": "/api/activities/{id}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ActivityController::getAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_activity": {
+  "path": "/api/activities",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ActivityController::postAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "patch_activity": {
+  "path": "/api/activities/{id}",
+  "methods": [
+   "PATCH"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ActivityController::patchAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_activity": {
+  "path": "/api/activities/{id}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ActivityController::deleteAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "app_api_activity_meta": {
+  "path": "/api/activities/{id}/meta",
+  "methods": [
+   "PATCH"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ActivityController::metaAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_activity_rates": {
+  "path": "/api/activities/{id}/rates",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ActivityController::getRatesAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_activity_rate": {
+  "path": "/api/activities/{id}/rates/{rateId}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ActivityController::deleteRateAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "rateId": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_activity_rate": {
+  "path": "/api/activities/{id}/rates",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ActivityController::postRateAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_activity_team": {
+  "path": "/api/activities/{id}/team",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ActivityController::postDefaultTeamAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "app_api_configuration_timesheetconfig": {
+  "path": "/api/config/timesheet",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ConfigurationController::timesheetConfigAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "app_api_configuration_colorconfig": {
+  "path": "/api/config/colors",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ConfigurationController::colorConfigAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_customers": {
+  "path": "/api/customers",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\CustomerController::cgetAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_customer": {
+  "path": "/api/customers/{id}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\CustomerController::getAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_customer": {
+  "path": "/api/customers",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\CustomerController::postAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "patch_customer": {
+  "path": "/api/customers/{id}",
+  "methods": [
+   "PATCH"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\CustomerController::patchAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_customer": {
+  "path": "/api/customers/{id}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\CustomerController::deleteAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "app_api_customer_meta": {
+  "path": "/api/customers/{id}/meta",
+  "methods": [
+   "PATCH"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\CustomerController::metaAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_customer_rates": {
+  "path": "/api/customers/{id}/rates",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\CustomerController::getRatesAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_customer_rate": {
+  "path": "/api/customers/{id}/rates/{rateId}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\CustomerController::deleteRateAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "rateId": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_customer_rate": {
+  "path": "/api/customers/{id}/rates",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\CustomerController::postRateAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_customer_comments": {
+  "path": "/api/customers/{id}/comments",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\CustomerController::getCommentsAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_customer_comment": {
+  "path": "/api/customers/{id}/comments",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\CustomerController::postCommentAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "toggle_customer_comment_pin": {
+  "path": "/api/customers/{id}/comments/{comment}/pin",
+  "methods": [
+   "PATCH"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\CustomerController::toggleCommentPin"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "comment": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_customer_comment": {
+  "path": "/api/customers/{id}/comments/{comment}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\CustomerController::deleteCommentAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "comment": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_customer_team": {
+  "path": "/api/customers/{id}/team",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\CustomerController::postDefaultTeamAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_dashboard_widget": {
+  "path": "/api/dashboard/widgets/{widget}",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\DashboardController::addWidget"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_dashboard_widgets": {
+  "path": "/api/dashboard/widgets",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\DashboardController::resetWidgets"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_export_template": {
+  "path": "/api/export/{id}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ExportController::deleteTemplate"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_favorite_timesheets": {
+  "path": "/api/favorites/timesheets",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\FavoritesController::cgetTimesheets"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_favorite_timesheet": {
+  "path": "/api/favorites/timesheets/{id}",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\FavoritesController::addTimesheet"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_favorite_timesheet": {
+  "path": "/api/favorites/timesheets/{id}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\FavoritesController::removeTimesheet"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_invoices": {
+  "path": "/api/invoices",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\InvoiceController::cgetAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_invoice": {
+  "path": "/api/invoices/{id}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\InvoiceController::getAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "app_api_invoice_updatemetafields": {
+  "path": "/api/invoices/{id}/custom-fields",
+  "methods": [
+   "PATCH"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\InvoiceController::updateMetaFields"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "patch_invoice": {
+  "path": "/api/invoices/{id}",
+  "methods": [
+   "PATCH"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\InvoiceController::patchAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "download_invoice": {
+  "path": "/api/invoices/{id}/download",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\InvoiceController::downloadAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_invoice": {
+  "path": "/api/invoices/{id}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\InvoiceController::deleteInvoice"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_invoice_document": {
+  "path": "/api/invoices/documents/{id}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\InvoiceController::deleteDocument"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_invoice_template": {
+  "path": "/api/invoices/templates/{id}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\InvoiceController::deleteTemplate"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_project_duplicate": {
+  "path": "/api/projects/{id}/duplicate",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ProjectController::duplicateAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_projects": {
+  "path": "/api/projects",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ProjectController::cgetAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_project": {
+  "path": "/api/projects/{id}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ProjectController::getAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_project": {
+  "path": "/api/projects",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ProjectController::postAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "patch_project": {
+  "path": "/api/projects/{id}",
+  "methods": [
+   "PATCH"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ProjectController::patchAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_project": {
+  "path": "/api/projects/{id}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ProjectController::deleteAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "app_api_project_meta": {
+  "path": "/api/projects/{id}/meta",
+  "methods": [
+   "PATCH"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ProjectController::metaAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_project_rates": {
+  "path": "/api/projects/{id}/rates",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ProjectController::getRatesAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_project_rate": {
+  "path": "/api/projects/{id}/rates/{rateId}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ProjectController::deleteRateAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "rateId": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_project_rate": {
+  "path": "/api/projects/{id}/rates",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ProjectController::postRateAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_project_comments": {
+  "path": "/api/projects/{id}/comments",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ProjectController::getCommentsAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_project_comment": {
+  "path": "/api/projects/{id}/comments",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ProjectController::postCommentAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "toggle_project_comment_pin": {
+  "path": "/api/projects/{id}/comments/{comment}/pin",
+  "methods": [
+   "PATCH"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ProjectController::toggleCommentPin"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "comment": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_project_comment": {
+  "path": "/api/projects/{id}/comments/{comment}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ProjectController::deleteCommentAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "comment": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_project_team": {
+  "path": "/api/projects/{id}/team",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\ProjectController::postDefaultTeamAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "app_api_status_ping": {
+  "path": "/api/ping",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\StatusController::pingAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "app_api_status_version": {
+  "path": "/api/version",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\StatusController::versionAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "app_api_status_plugin": {
+  "path": "/api/plugins",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\StatusController::pluginAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_tags": {
+  "path": "/api/tags",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TagController::cgetAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_tags_full": {
+  "path": "/api/tags/find",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TagController::findTags"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_tag": {
+  "path": "/api/tags",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TagController::postAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_tag": {
+  "path": "/api/tags/{id}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TagController::deleteAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_teams": {
+  "path": "/api/teams",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TeamController::cgetAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_team": {
+  "path": "/api/teams/{id}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TeamController::getAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_team": {
+  "path": "/api/teams/{id}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TeamController::deleteAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_team": {
+  "path": "/api/teams",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TeamController::postAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "patch_team": {
+  "path": "/api/teams/{id}",
+  "methods": [
+   "PATCH"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TeamController::patchAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_team_member": {
+  "path": "/api/teams/{id}/members/{userId}",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TeamController::postMemberAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "userId": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_team_member": {
+  "path": "/api/teams/{id}/members/{userId}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TeamController::deleteMemberAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "userId": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_team_customer": {
+  "path": "/api/teams/{id}/customers/{customerId}",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TeamController::postCustomerAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "customerId": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_team_customer": {
+  "path": "/api/teams/{id}/customers/{customerId}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TeamController::deleteCustomerAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "customerId": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_team_project": {
+  "path": "/api/teams/{id}/projects/{projectId}",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TeamController::postProjectAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "projectId": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_team_project": {
+  "path": "/api/teams/{id}/projects/{projectId}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TeamController::deleteProjectAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "projectId": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_team_activity": {
+  "path": "/api/teams/{id}/activities/{activityId}",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TeamController::postActivityAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "activityId": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_team_activity": {
+  "path": "/api/teams/{id}/activities/{activityId}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TeamController::deleteActivityAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "activityId": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_timesheets": {
+  "path": "/api/timesheets",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TimesheetController::cgetAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_timesheet": {
+  "path": "/api/timesheets/{id}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TimesheetController::getAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_timesheet": {
+  "path": "/api/timesheets",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TimesheetController::postAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "patch_timesheet": {
+  "path": "/api/timesheets/{id}",
+  "methods": [
+   "PATCH"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TimesheetController::patchAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_timesheet": {
+  "path": "/api/timesheets/{id}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TimesheetController::deleteAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "recent_timesheet": {
+  "path": "/api/timesheets/recent",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TimesheetController::recentAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "active_timesheet": {
+  "path": "/api/timesheets/active",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TimesheetController::activeAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "stop_timesheet": {
+  "path": "/api/timesheets/{id}/stop",
+  "methods": [
+   "PATCH"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TimesheetController::stopAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "restart_timesheet": {
+  "path": "/api/timesheets/{id}/restart",
+  "methods": [
+   "PATCH"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TimesheetController::restartAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "duplicate_timesheet": {
+  "path": "/api/timesheets/{id}/duplicate",
+  "methods": [
+   "PATCH"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TimesheetController::duplicateAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "export_timesheet": {
+  "path": "/api/timesheets/{id}/export",
+  "methods": [
+   "PATCH"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TimesheetController::exportAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "app_api_timesheet_meta": {
+  "path": "/api/timesheets/{id}/meta",
+  "methods": [
+   "PATCH"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\TimesheetController::metaAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_users": {
+  "path": "/api/users",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\UserController::cgetAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "get_user": {
+  "path": "/api/users/{id}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\UserController::getAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "me_user": {
+  "path": "/api/users/me",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\UserController::meAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "post_user": {
+  "path": "/api/users",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\UserController::postAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "patch_user": {
+  "path": "/api/users/{id}",
+  "methods": [
+   "PATCH"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\UserController::patchAction"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_user_role": {
+  "path": "/api/users/roles/{id}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\UserController::deleteRole"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "delete_api_token": {
+  "path": "/api/users/api-token/{id}",
+  "methods": [
+   "DELETE"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\UserController::deleteApiToken"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "app_api_user_updateuserpreference": {
+  "path": "/api/users/{id}/preferences",
+  "methods": [
+   "PATCH"
+  ],
+  "defaults": {
+   "_controller": "App\\API\\UserController::updateUserPreference"
+  },
+  "requirements": {
+   "id": "\\d+",
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "saml_login": {
+  "path": "/auth/saml/login",
+  "defaults": {
+   "_controller": "App\\Controller\\Auth\\SamlController::loginAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "saml_metadata": {
+  "path": "/auth/saml/metadata",
+  "defaults": {
+   "_controller": "App\\Controller\\Auth\\SamlController::metadataAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "saml_acs": {
+  "path": "/auth/saml/acs",
+  "defaults": {
+   "_controller": "App\\Controller\\Auth\\SamlController::assertionConsumerServiceAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "saml_logout": {
+  "path": "/auth/saml/logout",
+  "defaults": {
+   "_controller": "App\\Controller\\Auth\\SamlController::logoutAction"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "link_login_check": {
+  "path": "/{_locale}/auth/link/check",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Security\\LoginLinkController::check",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "resetting_request": {
+  "path": "/{_locale}/resetting/request",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Security\\PasswordResetController::requestAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "resetting_send_email": {
+  "path": "/{_locale}/resetting/send-email",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Security\\PasswordResetController::sendEmailAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "resetting_check_email": {
+  "path": "/{_locale}/resetting/check-email",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Security\\PasswordResetController::checkEmailAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "login": {
+  "path": "/{_locale}/login",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Security\\SecurityController::loginAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "security_check": {
+  "path": "/{_locale}/login_check",
+  "methods": [
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Security\\SecurityController::checkAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  },
+  "condition": "service('system_configuration').isLoginFormActive()"
+ },
+ "logout": {
+  "path": "/{_locale}/logout",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Security\\SecurityController::logoutAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "registration_register": {
+  "path": "/{_locale}/register/",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Security\\SelfRegistrationController::registerAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "user_registration_check_email": {
+  "path": "/{_locale}/register/check-email",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Security\\SelfRegistrationController::checkEmailAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "registration_confirm": {
+  "path": "/{_locale}/register/confirm/{token}",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Security\\SelfRegistrationController::confirmAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "registration_confirmed": {
+  "path": "/{_locale}/register/confirmed",
+  "methods": [
+   "GET"
+  ],
+  "defaults": {
+   "_controller": "App\\Controller\\Security\\SelfRegistrationController::confirmedAction",
+   "_locale": "en"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "homeLocale": {
+  "path": "/{_locale}",
+  "defaults": {
+   "_controller": "Symfony\\Bundle\\FrameworkBundle\\Controller\\RedirectController::redirectAction",
+   "_locale": "en",
+   "route": "homepage",
+   "permanent": true
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "2fa_login": {
+  "path": "/{_locale}/auth/2fa",
+  "defaults": {
+   "_controller": "scheb_two_factor.form_controller::form"
+  },
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ },
+ "2fa_login_check": {
+  "path": "/{_locale}/auth/2fa_check",
+  "requirements": {
+   "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"
+  }
+ }
+}
