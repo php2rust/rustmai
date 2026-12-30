@@ -1,0 +1,204 @@
+[
+ {
+  "name": "one record",
+  "method": "GET",
+  "path": "/api/timesheets/1"
+ },
+ {
+  "name": "record of another user",
+  "method": "GET",
+  "path": "/api/timesheets/5"
+ },
+ {
+  "name": "exported record",
+  "method": "GET",
+  "path": "/api/timesheets/2"
+ },
+ {
+  "name": "running record",
+  "method": "GET",
+  "path": "/api/timesheets/190"
+ },
+ {
+  "name": "record with all rates",
+  "method": "GET",
+  "path": "/api/timesheets/1",
+  "user": "boss"
+ },
+ {
+  "name": "unknown record",
+  "method": "GET",
+  "path": "/api/timesheets/99999"
+ },
+ {
+  "name": "active records",
+  "method": "GET",
+  "path": "/api/timesheets/active"
+ },
+ {
+  "name": "active records of a user without them",
+  "method": "GET",
+  "path": "/api/timesheets/active",
+  "user": "lead"
+ },
+ {
+  "name": "stop",
+  "method": "PATCH",
+  "path": "/api/timesheets/190/stop"
+ },
+ {
+  "name": "stop a stopped record",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/stop"
+ },
+ {
+  "name": "stop with GET",
+  "method": "GET",
+  "path": "/api/timesheets/190/stop"
+ },
+ {
+  "name": "stop for a user without access",
+  "method": "PATCH",
+  "path": "/api/timesheets/5/stop"
+ },
+ {
+  "name": "restart",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/restart"
+ },
+ {
+  "name": "restart with a copy",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/restart",
+  "json": {
+   "copy": "all"
+  }
+ },
+ {
+  "name": "restart with a time",
+  "method": "PATCH",
+  "path": "/api/timesheets/3/restart",
+  "json": {
+   "copy": "all",
+   "begin": "2026-05-05T10:11:12"
+  }
+ },
+ {
+  "name": "restart with a wrong time",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/restart",
+  "json": {
+   "begin": "yesterday"
+  }
+ },
+ {
+  "name": "restart with a wrong copy",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/restart",
+  "json": {
+   "copy": "some"
+  }
+ },
+ {
+  "name": "restart an exported record",
+  "method": "PATCH",
+  "path": "/api/timesheets/2/restart",
+  "json": {
+   "copy": "all"
+  }
+ },
+ {
+  "name": "restart the record of another user",
+  "method": "PATCH",
+  "path": "/api/timesheets/5/restart",
+  "json": {
+   "copy": "all"
+  }
+ },
+ {
+  "name": "restart for the lead",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/restart",
+  "json": {
+   "copy": "all"
+  },
+  "user": "lead"
+ },
+ {
+  "name": "restart with broken JSON",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/restart",
+  "body": "{\"copy\":",
+  "headers": {
+   "Content-Type": "application/json"
+  }
+ },
+ {
+  "name": "duplicate",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/duplicate"
+ },
+ {
+  "name": "duplicate an exported record",
+  "method": "PATCH",
+  "path": "/api/timesheets/2/duplicate"
+ },
+ {
+  "name": "duplicate the record of another user",
+  "method": "PATCH",
+  "path": "/api/timesheets/5/duplicate"
+ },
+ {
+  "name": "export state",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/export"
+ },
+ {
+  "name": "export state for the boss",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/export",
+  "user": "boss"
+ },
+ {
+  "name": "export state of an exported record",
+  "method": "PATCH",
+  "path": "/api/timesheets/2/export",
+  "user": "boss"
+ },
+ {
+  "name": "delete",
+  "method": "DELETE",
+  "path": "/api/timesheets/1"
+ },
+ {
+  "name": "delete a running record",
+  "method": "DELETE",
+  "path": "/api/timesheets/190"
+ },
+ {
+  "name": "delete an exported record",
+  "method": "DELETE",
+  "path": "/api/timesheets/2"
+ },
+ {
+  "name": "delete an exported record for the boss",
+  "method": "DELETE",
+  "path": "/api/timesheets/2",
+  "user": "boss"
+ },
+ {
+  "name": "delete the record of another user",
+  "method": "DELETE",
+  "path": "/api/timesheets/5"
+ },
+ {
+  "name": "delete an unknown record",
+  "method": "DELETE",
+  "path": "/api/timesheets/99999"
+ },
+ {
+  "name": "unknown path",
+  "method": "GET",
+  "path": "/api/nope"
+ }
+]

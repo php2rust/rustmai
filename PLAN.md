@@ -11,13 +11,15 @@ is corrected in the repository of that port, not here.
 2. **Timesheet pages: in work.** Done: the page layout, the menu, the
    permissions of the roles, the About page, and the list of the user's own
    times with its search form, stored search, columns, pages and buttons, and
-   the forms to create, edit and duplicate a record. Next: start, stop,
-   delete and the actions for selected rows. They need some routes of the
-   API. Then the export.
+   the forms to create, edit and duplicate a record, the start, the stop and
+   the deletion, and the actions for selected rows. Next: the export.
 3. Customers, projects, activities, tags and teams.
 4. Dashboard, calendar, quick entry and reports.
 5. Users, profiles, permissions and system settings.
-6. JSON API with its access tokens.
+6. JSON API. Done: the firewall with the access tokens, and the routes to
+   read, stop, restart, duplicate, export and delete one time record. Next:
+   the lists, the routes that create and change a record, and the other
+   entities.
 7. Invoices and exports (PDF, XLSX, CSV).
 8. Console commands and database migrations.
 
@@ -41,8 +43,6 @@ is corrected in the repository of that port, not here.
 ## Not ported in phase 1
 
 - Two-factor sign-in, SAML, LDAP and login links.
-- The firewall of the API.
-- The unlock page: a remembered user gets the usual login page.
 - The limit for unknown session ids (250 each hour) and trusted proxies.
 - The new hash of an old password at the sign-in.
 
@@ -59,10 +59,25 @@ is corrected in the repository of that port, not here.
 
 ## Not ported in the timesheet forms
 
-- The own fields of plugins (`metaFields`). The form keeps the place for them.
+- The own fields of plugins (`metaFields`, and `updateMeta` of the form for
+  many records). The form keeps the place for them.
 - `UniqueEntity` and `HexColor` for a tag. They come with the page for tags.
 - The options of `DatePickerType`, `TimePickerType` and `DurationType` that
   only other forms use.
+
+## Not ported in the API
+
+- The old tokens (`X-AUTH-USER` and `X-AUTH-TOKEN`), which Kimai removes in a
+  later version. Such a request gets the answer for a wrong token.
+- The own fields of plugins (`PATCH /api/timesheets/{id}/meta`).
+- The API documentation (`/api/doc`).
+
+## Open gaps of the ports
+
+Each one has a workaround here, which goes away when the port is corrected.
+
+- The two families of date objects: `localize_dates` and `date_of()` handle
+  both (see `MIGRATING.md`).
 
 ## Before users can use it on a network
 

@@ -1,0 +1,87 @@
+[
+ {
+  "name": "restart",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/restart",
+  "json": {
+   "copy": "all"
+  }
+ },
+ {
+  "name": "restart with a time",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/restart",
+  "json": {
+   "begin": "2026-03-02T09:00:00"
+  }
+ },
+ {
+  "name": "restart with a time for the boss",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/restart",
+  "json": {
+   "begin": "2026-03-02T09:00:00"
+  },
+  "user": "boss"
+ },
+ {
+  "name": "restart with an empty time",
+  "method": "PATCH",
+  "path": "/api/timesheets/3/restart",
+  "json": {
+   "begin": ""
+  },
+  "user": "boss"
+ },
+ {
+  "name": "restart with a list as time",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/restart",
+  "json": {
+   "begin": [
+    "2026-03-02T09:00:00"
+   ]
+  },
+  "user": "boss"
+ },
+ {
+  "name": "restart with a day that does not exist",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/restart",
+  "json": {
+   "begin": "2026-02-30T09:00:00"
+  },
+  "user": "boss"
+ },
+ {
+  "name": "restart with short numbers",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/restart",
+  "json": {
+   "begin": "2026-3-2T9:00:00"
+  },
+  "user": "boss"
+ },
+ {
+  "name": "restart with false",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/restart",
+  "json": {
+   "copy": false,
+   "begin": false
+  }
+ },
+ {
+  "name": "restart with an empty copy",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/restart",
+  "json": {
+   "copy": ""
+  }
+ },
+ {
+  "name": "stop",
+  "method": "PATCH",
+  "path": "/api/timesheets/190/stop"
+ }
+]

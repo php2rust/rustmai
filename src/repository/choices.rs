@@ -2,7 +2,7 @@
 //! projects, activities and tags that a user can select in a form.
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
-use php2rs_compatibility_tools::value::datetime::DateTime;
+use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::{Key, Thrown, Value, php_array};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::query::expr::Andx;
@@ -105,7 +105,7 @@ fn add_day(builder: &mut QueryBuilder, main: &Andx, day: &DateTimeImmutable) -> 
             ])?)?;
         }
         main.add(period)?;
-        builder.set_parameter(parameter, DateTime::object(day.into()), None);
+        builder.set_parameter(parameter, DateTime::object(day.clone()), None);
     }
     Ok(())
 }

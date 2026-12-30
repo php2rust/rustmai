@@ -9,7 +9,10 @@ Each file `NAME.json` in `compare/forms` has a list of submissions, and the
 file `NAME.sql` next to it, if there is one, changes the settings first. A
 submission opens a form as a browser does, changes some of its fields and
 sends it. The script compares the answer, the page after a redirect and the
-rows of the database, and it brings the rows back after each submission. See
+rows of the database, and it brings the rows back after each submission. The
+key `action` is an address in place of that of the form, `then` has the fields
+of the form on the next page, and `signs_in` is true for an action that a
+remember-me cookie does not permit. See
 `scenarios.py` for the variables; `SHOW=1` also prints the errors and the new
 rows of Kimai. Use only a test database.
 """
@@ -26,7 +29,7 @@ import urllib.parse
 import urllib.request
 
 from scenarios import FILES as SCENARIOS
-from scenarios import SERVERS, Browser, change, is_same, sql
+from scenarios import SERVERS, Browser, change, is_same, sign_in, sql
 from signed_in import remember_me
 
 FILES = pathlib.Path(__file__).resolve().parent / "forms"
@@ -136,9 +139,13 @@ def request(browser: Browser, path: str, fields, headers) -> tuple[int, str, str
 
 def submit(browser: Browser, submission: dict) -> list[tuple[int, str, str]]:
     """Opens the form, sends it and follows a redirect."""
+    page = request(browser, submission["path"], None, submission.get("headers", {}))
+    return send(browser, submission, page)
+
+
+def send(browser: Browser, submission: dict, page) -> list[tuple[int, str, str]]:
+    """Sends the form of a page and follows a redirect."""
     headers = submission.get("headers", {})
-    path = submission["path"]
-    page = request(browser, path, None, headers)
     form = Fields(submission.get("form", FORM))
     form.feed(page[2])
     if form.action is None:
@@ -149,17 +156,22 @@ def submit(browser: Browser, submission: dict) -> list[tuple[int, str, str]]:
     for name, value in changes.items():
         values = value if isinstance(value, list) else [value]
         fields.extend((name, text) for text in values if text is not None)
-    answers = [request(browser, form.action, fields, headers)]
+    answers = [request(browser, submission.get("action", form.action), fields, headers)]
+    if "then" in submission:
+        return answers + send(browser, submission["then"], answers[0])
     if answers[0][1].startswith("/"):
         answers.append(request(browser, answers[0][1], None, {}))
     return answers
 
 
-def compare(name: str, submission: dict, cookies: dict[str, str]) -> bool:
+def compare(name: str, submission: dict, accounts: dict[str, str], cookies: dict[str, str]) -> bool:
     """Compares one submission."""
     results, rows = [], []
     for address in SERVERS.values():
-        browser = Browser(address, cookies[submission.get("user", "worker")])
+        user = submission.get("user", "worker")
+        browser = Browser(address, cookies[user])
+        if submission.get("signs_in"):
+            browser.opener = sign_in(address, user, accounts[user])
         try:
             results.append(submit(browser, submission))
             rows.append(sql(ROWS))
@@ -176,15 +188,15 @@ def compare(name: str, submission: dict, cookies: dict[str, str]) -> bool:
         print(*(f"  port:  {line}" for line in sorted(lines[1] - lines[0])), sep="\n")
         same = False
     if os.environ.get("SHOW"):
-        errors = re.findall(r'(?s)invalid-feedback d-block"[^>]*>(.*?)</div>', results[0][0][2])
+        errors = re.findall(r'(?s)invalid-feedback d-block"[^>]*>(.*?)</div>', results[0][-1][2])
         print("    ", [re.sub(r"\s+", " ", error).strip() for error in errors])
         print("    ", *(line for line in rows[0].splitlines()[-9:] if line.startswith("24")), sep="\n     ")
     return same
 
 
 def main() -> int:
-    accounts = [account.split(":", 1) for account in os.environ["COMPARE_USERS"].split(",")]
-    cookies = {user: remember_me(user, password) for user, password in accounts}
+    accounts = dict(account.split(":", 1) for account in os.environ["COMPARE_USERS"].split(","))
+    cookies = {user: remember_me(user, password) for user, password in accounts.items()}
     reset = (SCENARIOS / "reset.sql").read_text(encoding="utf-8")
     results = []
     for name in sys.argv[1:] or sorted(file.stem for file in FILES.glob("*.json")):
@@ -193,7 +205,7 @@ def main() -> int:
         snapshot()
         try:
             for submission in json.loads((FILES / f"{name}.json").read_text(encoding="utf-8")):
-                results.append(compare(name, submission, cookies))
+                results.append(compare(name, submission, accounts, cookies))
         finally:
             restore()
             forget()

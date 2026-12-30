@@ -15,6 +15,8 @@ use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::throwable_object::throwable_of;
 
 use super::{action, locale, page};
+use crate::api::error::JsonErrorRenderer;
+use crate::api::is_api_path;
 use crate::error::{message, throwable};
 use crate::kernel::LateKernel;
 use crate::services::Services;
@@ -40,13 +42,26 @@ fn show(
         .get(1)
         .and_then(throwable_of)
         .ok_or_else(|| message("the error controller got no exception"))?;
+    if request.with_mut(is_api_path)? {
+        let user = services.current_user()?;
+        let language = user.map_or_else(|| locale(request), |user| user.language().to_owned());
+        return answer(JsonErrorRenderer::new(&exception, &language)?, &exception);
+    }
     let renderer = ErrorRenderer {
         services: Arc::clone(services),
         locale: locale(request),
     };
+    answer(renderer, &exception)
+}
+
+/// The answer that a renderer makes for an error.
+fn answer(
+    renderer: impl ErrorRendererInterface + Send + Sync + 'static,
+    exception: &Throwable,
+) -> Result<Response, Throwable> {
     // The kernel of `ErrorController` is only for `preview()`.
     let kernel = Arc::new(LateKernel::default());
-    ErrorController::new(kernel, Value::Null, Arc::new(renderer)).invoke(&exception)
+    ErrorController::new(kernel, Value::Null, Arc::new(renderer)).invoke(exception)
 }
 
 /// `TwigErrorRenderer`: an error as a page of the page, or the plain page of

@@ -55,10 +55,15 @@ pub fn is_project_locked(
     begin: Option<&DateTimeImmutable>,
 ) -> Result<bool, Thrown> {
     let project = related(record, "project")?;
-    let (Some(project), Some(begin)) = (project, begin) else {
+    project.map_or(Ok(false), |project| is_locked_at(&project, begin))
+}
+
+/// `$project->isLockedAtDate($begin)`.
+pub fn is_locked_at(project: &Object, begin: Option<&DateTimeImmutable>) -> Result<bool, Thrown> {
+    let Some(begin) = begin else {
         return Ok(false);
     };
-    let locked_until = date_of(&read(&project, "lockedUntil")?);
+    let locked_until = date_of(&read(project, "lockedUntil")?);
     Ok(locked_until.is_some_and(|date| begin.format("Ymd") <= date.format("Ymd")))
 }
 

@@ -1,9 +1,9 @@
 //! `src/Entity/Timesheet.php`: a time record, as an object with methods.
 
-use php2rs_compatibility_tools::date::object::{date_of, thrown};
+use php2rs_compatibility_tools::date::object::{DateTime, date_of, thrown};
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
-use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, datetime};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::collection_object::{self, ArrayCollectionObject};
 use php2rs_doctrine_orm::object::{Call, clone_object, construct, register_method, void_method};
 use php2rs_doctrine_orm::run_now::run_now;
@@ -51,9 +51,9 @@ fn now_in_utc() -> Result<DateTimeImmutable, Thrown> {
     Ok(DateTimeImmutable::now().set_timezone(&utc))
 }
 
-/// A `\\DateTime` object, as Doctrine reads and writes it.
+/// A `\\DateTime` object.
 fn date_object(date: &DateTimeImmutable) -> Value {
-    datetime::DateTime::object(date.into())
+    DateTime::object(date.clone())
 }
 
 /// `(int) $value` or `null`.
@@ -62,7 +62,7 @@ fn optional_int(value: &Value) -> Option<i64> {
 }
 
 /// `(float) $value` or `null`.
-fn optional_float(value: &Value) -> Option<f64> {
+pub(super) fn optional_float(value: &Value) -> Option<f64> {
     (!value.is_null()).then(|| to_float(value))
 }
 
@@ -71,9 +71,12 @@ fn nullable<T: Into<Value>>(value: Option<T>) -> Value {
     value.map_or(Value::Null, Into::into)
 }
 
-/// The elements of a collection.
+/// The elements of a collection or of an array.
 pub fn elements(collection: &Value) -> Result<Vec<Object>, Thrown> {
-    let values = run_now(collection_object::get_values(collection))?;
+    let values = match collection {
+        Value::Array(values) => values.values().cloned().collect(),
+        _ => run_now(collection_object::get_values(collection))?,
+    };
     let objects = values.into_iter().filter_map(|value| match value {
         Value::Object(object) => Some(object),
         _ => None,
@@ -172,7 +175,7 @@ impl Timesheet {
         let utc = DateTimeZone::new("UTC").map_err(|error| thrown(&error))?;
         let day = DateTimeImmutable::new(&begin.format("Y-m-d 00:00:00"), Some(&utc))
             .map_err(|error| thrown(&error))?;
-        self.set("date", datetime::DateTimeImmutable::from(&day).object())
+        self.set("date", Value::new_object(day))
     }
 
     /// `setEnd($end)`: without an end, the record runs.
@@ -265,6 +268,11 @@ impl Timesheet {
         Ok(self.get("exported")?.is_truthy())
     }
 
+    /// `setExported($exported)`.
+    pub fn set_exported(&self, is_exported: bool) -> Result<(), Thrown> {
+        self.set("exported", Value::Bool(is_exported))
+    }
+
     /// `isBillable()`.
     pub fn is_billable(&self) -> Result<bool, Thrown> {
         Ok(self.get("billable")?.is_truthy())
@@ -285,6 +293,31 @@ impl Timesheet {
         self.set("billableMode", Value::from(mode.name()))
     }
 
+    /// `getDescription()`; empty when there is none.
+    pub fn description(&self) -> Result<String, Thrown> {
+        read_text(&self.0, "description")
+    }
+
+    /// `setDescription($description)`.
+    pub fn set_description(&self, description: Option<&str>) -> Result<(), Thrown> {
+        self.set("description", description.map_or(Value::Null, Value::from))
+    }
+
+    /// `setProject($project)`.
+    pub fn set_project(&self, project: &Object) -> Result<(), Thrown> {
+        self.set("project", Value::Object(project.clone()))
+    }
+
+    /// `setActivity($activity)`.
+    pub fn set_activity(&self, activity: &Object) -> Result<(), Thrown> {
+        self.set("activity", Value::Object(activity.clone()))
+    }
+
+    /// `setBreak($break)`, in seconds.
+    pub fn set_pause(&self, pause: i64) -> Result<(), Thrown> {
+        self.set("break", Value::Int(pause))
+    }
+
     /// `resetRates()`: the rates are calculated again.
     pub fn reset_rates(&self) -> Result<(), Thrown> {
         self.set_rate(0.0)?;
@@ -296,13 +329,28 @@ impl Timesheet {
 
     /// `markAsModified()`.
     pub fn mark_as_modified(&self) -> Result<(), Thrown> {
-        let now = datetime::DateTimeImmutable::from(&now_in_utc()?);
-        self.set("modifiedAt", now.object())
+        self.set("modifiedAt", Value::new_object(now_in_utc()?))
     }
 
     /// `clone $timesheet`: a new record that is not exported.
     pub fn duplicate(&self) -> Result<Self, Thrown> {
         clone_object(&self.0).map(Self)
+    }
+
+    /// Takes the project and the activity of another record.
+    pub fn copy_work(&self, source: &Self) -> Result<(), Thrown> {
+        ["activity", "project"]
+            .into_iter()
+            .try_for_each(|name| self.set(name, source.get(name)?))
+    }
+
+    /// Takes the description, the tags and the own fields of another record,
+    /// and if it is billable. The rates come from the settings.
+    pub fn copy_details(&self, source: &Self) -> Result<(), Thrown> {
+        for name in ["description", "billable"] {
+            self.set(name, source.get(name)?)?;
+        }
+        self.add_copies(&elements(&source.get("meta")?)?, &source.tags()?)
     }
 
     /// `getTags()`.
@@ -340,7 +388,12 @@ impl Timesheet {
         self.set("id", Value::Null)?;
         self.set("exported", Value::Bool(false))?;
         self.construct()?;
-        for field in &meta {
+        self.add_copies(&meta, &tags)
+    }
+
+    /// Adds copies of own fields, and tags.
+    fn add_copies(&self, meta: &[Object], tags: &[Object]) -> Result<(), Thrown> {
+        for field in meta {
             let copy = clone_object(field)?;
             write(&copy, "timesheet", self.value())?;
             collection_object::add(&self.get("meta")?, Value::Object(copy))?;
@@ -416,7 +469,7 @@ pub fn register() {
         record.set_duration(optional_int(&call.argument(0)))
     });
     declare("setBreak", |record, call| {
-        record.set("break", Value::Int(to_int(&call.argument(0))))
+        record.set_pause(to_int(&call.argument(0)))
     });
     declare("setBegin", |record, call| match date_argument(call)? {
         Some(begin) => record.set_begin(&begin),

@@ -10,6 +10,7 @@ use symfony_security_core::authorization::voter::voter::{self, Voter};
 use symfony_security_core::authorization::voter::voter_interface::{Vote, VoterInterface};
 use symfony_security_core::user::UserInterface as _;
 
+use super::api::ApiVoter;
 use super::permissions::{self, RolePermissionManager};
 use super::timesheet::TimesheetAccess;
 use crate::configuration::SystemConfiguration;
@@ -311,5 +312,6 @@ pub fn voters(
             lockdown: Lockdown::new(configuration),
         })),
         Box::new(RuleVoter(EntityListing(Arc::clone(permissions)))),
+        Box::new(ApiVoter(Arc::clone(permissions))),
     ]
 }

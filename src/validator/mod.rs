@@ -4,6 +4,7 @@
 mod budget;
 mod tag;
 pub mod timesheet;
+pub mod timesheet_multi_update;
 
 use std::sync::Arc;
 
@@ -27,6 +28,7 @@ use symfony_validator::mapping::loader::LoaderInterface;
 use symfony_validator::validator::recursive_validator::RecursiveValidator;
 use symfony_validator::validator_builder::ValidatorBuilder;
 
+use self::timesheet_multi_update::{TimesheetMultiUpdate, TimesheetMultiUpdateValidator};
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::id_of;
@@ -153,6 +155,10 @@ pub fn validator(
         (
             format!("{}Validator", tag::NoSpecialCharacters::CLASS),
             Arc::new(tag::NoSpecialCharactersValidator) as _,
+        ),
+        (
+            format!("{}Validator", TimesheetMultiUpdate::CLASS),
+            Arc::new(TimesheetMultiUpdateValidator(Arc::clone(context))) as _,
         ),
     ]);
     let mut builder = ValidatorBuilder::new();

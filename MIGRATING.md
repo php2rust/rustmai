@@ -42,12 +42,19 @@ Kimai: use them for other applications built on Symfony too.
   start of each request.
 - **Shared data.** The original and the port can run at the same time on one
   database, so an application can move page by page.
-- **Dates of entities.** Doctrine takes and gives the date objects of
-  `value::datetime`. The objects of `date::object` are for all other code. A
-  setter of an entity must convert the date, or the query fails.
-- **Class tables.** The ORM, the validator and the form component each have
-  their own table of declared classes. Declare an entity in all three (see
-  `declare_for_symfony` in `src/doctrine/mapping/mod.rs`).
+- **Dates of entities.** The ports have two families of date objects:
+  Doctrine makes `value::datetime`, and the Symfony ports make
+  `date::object`. An entity takes both. Read a date with
+  `date::object::date_of()`, which knows both. Code that changes a
+  `\DateTime` in place must look for both types (see `localize_dates` in
+  `src/doctrine/getters.rs`).
+- **Classes of entities.** The validator, the property accessor and the forms
+  look for declared classes. `symfony_doctrine_bridge::entity_classes::declare`
+  declares an entity for all of them. Call it after the bodies of the methods
+  are registered (see `declare_for_symfony` in `src/doctrine/mapping/mod.rs`).
+- **Data objects of forms.** Give a form an object (`StdClass`) when the
+  original has one. The validator goes into an array and checks each entity in
+  it, but it does not go into an object (see `src/form/multi_update.rs`).
 - **Nested rules.** `#[Assert\Valid]` on an association brings the rules of
   the other entity. Look for it before you write the rules of a form.
 - **Forms.** Compare the rows of the database after each submission, not only

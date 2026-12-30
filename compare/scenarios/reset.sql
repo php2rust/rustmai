@@ -40,3 +40,5 @@ SELECT 100 + seq, IF(seq % 7 = 0, @lead, @worker), 1 + seq % 3, 1 + (seq * 5) % 
 FROM seq_1_to_140;
 INSERT INTO kimai2_timesheet_tags (timesheet_id, tag_id) SELECT 100 + seq, 1 + seq % 2 FROM seq_1_to_140 WHERE seq % 3 = 0;
 INSERT INTO kimai2_timesheet_tags (timesheet_id, tag_id) SELECT 100 + seq, 2 - seq % 2 FROM seq_1_to_140 WHERE seq % 9 = 0;
+DELETE FROM kimai2_access_token WHERE name = 'compare';
+UPDATE kimai2_user_preferences SET value = 'en' WHERE name = 'language';

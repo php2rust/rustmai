@@ -19,6 +19,8 @@ pub const SOURCE_CODE: &str = "https://github.com/php2rust/rustmai";
 pub const PROFILE_MOBILE: &str = "mobile";
 /// `ProfileManager::SESSION_PROFILE`: where the session has the display.
 pub const SESSION_PROFILE: &str = "datatable_profile";
+/// `ProfileManager::COOKIE_PROFILE`: the cookie with the display.
+pub const COOKIE_PROFILE: &str = "K2P";
 /// `BookmarkController::DATATABLE_TOKEN`: the token to store the columns.
 pub const DATATABLE_TOKEN: &str = "datatable_update";
 
@@ -60,5 +62,5 @@ pub const TEMPLATE_CONSTANTS: [(&str, &str); 19] = [
         "App\\Controller\\BookmarkController::DATATABLE_TOKEN",
         DATATABLE_TOKEN,
     ),
-    ("App\\Utils\\ProfileManager::COOKIE_PROFILE", "K2P"),
+    ("App\\Utils\\ProfileManager::COOKIE_PROFILE", COOKIE_PROFILE),
 ];

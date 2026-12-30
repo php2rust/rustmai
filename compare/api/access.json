@@ -1,0 +1,224 @@
+[
+ {
+  "name": "GET remembered with the header",
+  "method": "GET",
+  "path": "/api/timesheets/active",
+  "session": "remembered",
+  "headers": {
+   "X-Requested-With": "Kimai"
+  }
+ },
+ {
+  "name": "GET remembered without the header",
+  "method": "GET",
+  "path": "/api/timesheets/active",
+  "session": "remembered",
+  "headers": {
+   "X-Requested-With": null
+  }
+ },
+ {
+  "name": "GET none with the header",
+  "method": "GET",
+  "path": "/api/timesheets/active",
+  "session": "none",
+  "headers": {
+   "X-Requested-With": "Kimai"
+  }
+ },
+ {
+  "name": "GET none without the header",
+  "method": "GET",
+  "path": "/api/timesheets/active",
+  "session": "none",
+  "headers": {
+   "X-Requested-With": null
+  }
+ },
+ {
+  "name": "GET full without the header",
+  "method": "GET",
+  "path": "/api/timesheets/active",
+  "headers": {
+   "X-Requested-With": null
+  }
+ },
+ {
+  "name": "GET full with another header",
+  "method": "GET",
+  "path": "/api/timesheets/active",
+  "headers": {
+   "X-Requested-With": "XMLHttpRequest"
+  }
+ },
+ {
+  "name": "PATCH remembered with the header",
+  "method": "PATCH",
+  "path": "/api/timesheets/190/stop",
+  "session": "remembered",
+  "headers": {
+   "X-Requested-With": "Kimai"
+  }
+ },
+ {
+  "name": "PATCH remembered without the header",
+  "method": "PATCH",
+  "path": "/api/timesheets/190/stop",
+  "session": "remembered",
+  "headers": {
+   "X-Requested-With": null
+  }
+ },
+ {
+  "name": "PATCH none with the header",
+  "method": "PATCH",
+  "path": "/api/timesheets/190/stop",
+  "session": "none",
+  "headers": {
+   "X-Requested-With": "Kimai"
+  }
+ },
+ {
+  "name": "PATCH none without the header",
+  "method": "PATCH",
+  "path": "/api/timesheets/190/stop",
+  "session": "none",
+  "headers": {
+   "X-Requested-With": null
+  }
+ },
+ {
+  "name": "PATCH full without the header",
+  "method": "PATCH",
+  "path": "/api/timesheets/190/stop",
+  "headers": {
+   "X-Requested-With": null
+  }
+ },
+ {
+  "name": "PATCH full with another header",
+  "method": "PATCH",
+  "path": "/api/timesheets/190/stop",
+  "headers": {
+   "X-Requested-With": "XMLHttpRequest"
+  }
+ },
+ {
+  "name": "DELETE remembered with the header",
+  "method": "DELETE",
+  "path": "/api/timesheets/1",
+  "session": "remembered",
+  "headers": {
+   "X-Requested-With": "Kimai"
+  }
+ },
+ {
+  "name": "DELETE remembered without the header",
+  "method": "DELETE",
+  "path": "/api/timesheets/1",
+  "session": "remembered",
+  "headers": {
+   "X-Requested-With": null
+  }
+ },
+ {
+  "name": "DELETE none with the header",
+  "method": "DELETE",
+  "path": "/api/timesheets/1",
+  "session": "none",
+  "headers": {
+   "X-Requested-With": "Kimai"
+  }
+ },
+ {
+  "name": "DELETE none without the header",
+  "method": "DELETE",
+  "path": "/api/timesheets/1",
+  "session": "none",
+  "headers": {
+   "X-Requested-With": null
+  }
+ },
+ {
+  "name": "DELETE full without the header",
+  "method": "DELETE",
+  "path": "/api/timesheets/1",
+  "headers": {
+   "X-Requested-With": null
+  }
+ },
+ {
+  "name": "DELETE full with another header",
+  "method": "DELETE",
+  "path": "/api/timesheets/1",
+  "headers": {
+   "X-Requested-With": "XMLHttpRequest"
+  }
+ },
+ {
+  "name": "stop from same-origin",
+  "method": "PATCH",
+  "path": "/api/timesheets/190/stop",
+  "headers": {
+   "X-Requested-With": null,
+   "Sec-Fetch-Site": "same-origin"
+  }
+ },
+ {
+  "name": "stop from cross-site",
+  "method": "PATCH",
+  "path": "/api/timesheets/190/stop",
+  "headers": {
+   "X-Requested-With": null,
+   "Sec-Fetch-Site": "cross-site"
+  }
+ },
+ {
+  "name": "stop from none",
+  "method": "PATCH",
+  "path": "/api/timesheets/190/stop",
+  "headers": {
+   "X-Requested-With": null,
+   "Sec-Fetch-Site": "none"
+  }
+ },
+ {
+  "name": "unknown token",
+  "method": "GET",
+  "path": "/api/timesheets/active",
+  "session": "none",
+  "headers": {
+   "Authorization": "Bearer nope"
+  }
+ },
+ {
+  "name": "unknown token with a session",
+  "method": "GET",
+  "path": "/api/timesheets/active",
+  "headers": {
+   "Authorization": "Bearer nope"
+  }
+ },
+ {
+  "name": "old credentials",
+  "method": "GET",
+  "path": "/api/timesheets/active",
+  "session": "none",
+  "headers": {
+   "X-AUTH-USER": "worker",
+   "X-AUTH-TOKEN": "x"
+  }
+ },
+ {
+  "name": "path without an action",
+  "method": "GET",
+  "path": "/api/",
+  "session": "none"
+ },
+ {
+  "name": "path without the slash",
+  "method": "GET",
+  "path": "/api",
+  "session": "none"
+ }
+]

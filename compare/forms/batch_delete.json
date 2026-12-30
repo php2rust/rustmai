@@ -1,0 +1,10 @@
+[
+  {"name": "delete rows", "path": "/en/timesheet/", "form": "multi_update_table", "action": "/en/timesheet/multi-delete", "fields": {"entities": "1,3"}, "signs_in": true},
+  {"name": "delete an exported row", "path": "/en/timesheet/", "form": "multi_update_table", "action": "/en/timesheet/multi-delete", "fields": {"entities": "1,2"}, "signs_in": true},
+  {"name": "delete a row of another user", "path": "/en/timesheet/", "form": "multi_update_table", "action": "/en/timesheet/multi-delete", "fields": {"entities": "1,5"}, "signs_in": true},
+  {"name": "delete rows of all users", "user": "boss", "path": "/en/timesheet/", "form": "multi_update_table", "action": "/en/timesheet/multi-delete", "fields": {"entities": "1,2,5"}, "signs_in": true},
+  {"name": "delete no row", "path": "/en/timesheet/", "form": "multi_update_table", "action": "/en/timesheet/multi-delete", "fields": {"entities": ""}, "signs_in": true},
+  {"name": "delete unknown rows", "path": "/en/timesheet/", "form": "multi_update_table", "action": "/en/timesheet/multi-delete", "fields": {"entities": "998"}, "signs_in": true},
+  {"name": "delete without a new sign-in", "path": "/en/timesheet/", "form": "multi_update_table", "action": "/en/timesheet/multi-delete", "fields": {"entities": "1"}},
+  {"name": "wrong token", "path": "/en/timesheet/", "form": "multi_update_table", "action": "/en/timesheet/multi-delete", "fields": {"entities": "1", "_token": "wrong"}, "signs_in": true}
+]

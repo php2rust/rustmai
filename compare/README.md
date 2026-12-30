@@ -76,3 +76,14 @@ submissions in `NAME.json`:
 ```sh
 SHOW=1 python3 compare/forms.py basic rates
 ```
+
+## API
+
+`api.py` sends the requests of each file in `api/` to both servers, with a
+session or with a token, and compares the answers and the rows of the database.
+It needs the same database, variables and users as `forms.py`. The tokens are
+made only for the comparison, and `reset.sql` deletes them:
+
+```sh
+SHOW=1 python3 compare/api.py access tokens
+```

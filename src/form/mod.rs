@@ -87,8 +87,8 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(search::types(context))
         .add_types(fields::types(context))
         .add_types(timesheet::types(context))
-        .add_type(Arc::new(toolbar::TimesheetToolbarForm::new(context)))
-        .add_type(Arc::new(multi_update::MultiUpdateTable));
+        .add_types(multi_update::types(context))
+        .add_type(Arc::new(toolbar::TimesheetToolbarForm::new(context)));
     Ok(factory.get_form_factory())
 }
 

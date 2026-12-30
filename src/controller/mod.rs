@@ -2,6 +2,7 @@
 //! request.
 
 pub mod about;
+mod api_timesheet;
 mod data_table;
 pub mod error;
 pub mod homepage;
@@ -10,6 +11,7 @@ pub mod redirect;
 mod search;
 pub mod security;
 pub mod timesheet;
+mod timesheet_batch;
 mod timesheet_form;
 
 use std::sync::Arc;
@@ -43,6 +45,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
     let mut registry = ClassRegistry::new();
     for class in [
         about::class(services),
+        api_timesheet::class(services),
         error::class(services),
         homepage::class(services),
         redirect::framework_class(services),

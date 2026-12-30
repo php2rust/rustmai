@@ -1,7 +1,7 @@
 //! `src/Repository/Query/TimesheetQuery.php` and its parents: what a list of
 //! timesheet records shows.
 
-use php2rs_compatibility_tools::value::datetime::DateTimeImmutable;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Key, Thrown, php_array};
 

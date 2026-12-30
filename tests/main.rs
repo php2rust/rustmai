@@ -1,6 +1,7 @@
 //! The tests of the application, with answers that Kimai gave
 //! (`tests/recorded/record.php`).
 
+mod api;
 mod configuration;
 mod entities;
 mod formats;
@@ -21,6 +22,10 @@ static RECORDED: LazyLock<Json> =
 /// The mapping and the queries of Kimai (`record_entities.php`).
 static ENTITIES: LazyLock<Json> =
     LazyLock::new(|| serde_json::from_str(include_str!("recorded/entities.json")).unwrap());
+
+/// Which requests use the firewall of the API (`record_api.php`).
+static API: LazyLock<Json> =
+    LazyLock::new(|| serde_json::from_str(include_str!("recorded/api.json")).unwrap());
 
 /// The database of the tests, which no test connects to.
 const DATABASE_URL: &str = "mysql://user:password@localhost/kimai?serverVersion=8.0.36";

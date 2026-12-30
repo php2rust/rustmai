@@ -297,6 +297,11 @@ impl User {
         self.auth.as_deref().is_none_or(|auth| auth == "kimai")
     }
 
+    /// `isPasswordLogin()`.
+    pub fn has_password_login(&self) -> bool {
+        self.auth.as_deref() != Some("saml")
+    }
+
     /// `getLocale()`: the locale of numbers and dates.
     pub fn locale(&self) -> &str {
         self.preference("locale").unwrap_or_else(|| self.language())
