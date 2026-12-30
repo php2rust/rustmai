@@ -47,4 +47,5 @@ pub mod twig;
 pub mod user;
 pub mod validator;
 pub mod widget;
+pub mod wizard;
 pub mod working_time;

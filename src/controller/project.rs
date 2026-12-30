@@ -209,9 +209,9 @@ fn index(
         ),
         records: result.records,
         pagination: result.pagination,
-        pagination_route: "admin_project_paginated",
+        pagination_route: Some("admin_project_paginated"),
         reload_events: "kimai.projectUpdate kimai.projectDelete kimai.projectTeamUpdate",
-        search_form: form,
+        search_form: Some(form),
         batch_form: None,
         columns: columns(services)?,
     };

@@ -21,6 +21,7 @@ mod entity_export;
 mod entity_pages;
 pub mod error;
 mod form_page;
+mod help;
 pub mod homepage;
 mod page_setup;
 mod permission;
@@ -42,6 +43,7 @@ mod timesheet_export;
 mod timesheet_form;
 mod two_factor;
 mod user;
+mod wizard;
 
 use std::sync::Arc;
 
@@ -83,7 +85,9 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         contract::class(services),
         customer::class(services),
         error::class(services),
+        help::class(services),
         homepage::class(services),
+        wizard::class(services),
         profile::class(services),
         project::class(services),
         quick_entry::class(services),

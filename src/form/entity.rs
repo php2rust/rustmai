@@ -310,10 +310,7 @@ fn locale_label(locale: &str, name: &str, currency: &str) -> Result<String, Thro
     let utc = DateTimeZone::new("UTC").map_err(|error| thrown(&error))?;
     let date = DateTimeImmutable::new(EXAMPLE_DATE, Some(&utc)).map_err(|error| thrown(&error))?;
     let day = format::date_short(locale, "UTC", &date)?;
-    let time = format::date_formatter(locale, "UTC", locales::time_format(locale))?;
-    let time = time
-        .format_datetime(&date)
-        .map_err(|error| Thrown::new("IntlException", error.to_string(), 0))?;
+    let time = format::time(locale, "UTC", &date)?;
     let amount = format::money(locale, EXAMPLE_AMOUNT, Some(currency), true)?.unwrap_or_default();
     Ok(format!("{name} – {day}, {time}, {amount}"))
 }

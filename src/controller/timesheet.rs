@@ -166,9 +166,9 @@ fn index(
         ),
         records: result.records,
         pagination: result.pagination,
-        pagination_route: "timesheet_paginated",
+        pagination_route: Some("timesheet_paginated"),
         reload_events: "kimai.timesheetUpdate kimai.timesheetDelete",
-        search_form: form,
+        search_form: Some(form),
         batch_form: Some(batch_form(services, &*factory)?),
         columns: columns(services, shows_rates)?,
     };

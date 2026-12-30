@@ -1,4 +1,5 @@
 /target
 /static/build/
+/static/wizard/
 /compare/out/
 __pycache__/

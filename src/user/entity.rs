@@ -70,7 +70,11 @@ pub fn set_preference(user: &Object, name: &str, value: Option<&str>) -> Result<
 }
 
 /// `setRequiresPasswordReset($require)`.
-fn set_requires_password_reset(user: &Object, is_required: bool) -> Result<(), Thrown> {
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn set_requires_password_reset(user: &Object, is_required: bool) -> Result<(), Thrown> {
     let value = if is_required { "1" } else { "0" };
     set_preference(user, PASSWORD_RESET, Some(value))?;
     // The link of an earlier reset is not valid now.

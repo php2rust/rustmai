@@ -1,0 +1,14 @@
+[
+  {"name": "profile", "user": "worker", "form": "form", "path": "/en/wizard/profile", "signs_in": true, "fields": {"language": "de", "locale": "de_CH", "timezone": "Asia/Tokyo", "skin": "dark"}},
+  {"name": "nothing changed", "user": "worker", "form": "form", "path": "/en/wizard/profile", "signs_in": true, "fields": {}},
+  {"name": "new language and the same page", "user": "lead", "form": "form", "path": "/en/wizard/profile", "signs_in": true, "fields": {"language": "ja", "reload": "1"}},
+  {"name": "empty fields", "user": "worker", "form": "form", "path": "/en/wizard/profile", "signs_in": true, "fields": {"language": null, "locale": null, "timezone": null}},
+  {"name": "empty skin", "user": "worker", "form": "form", "path": "/en/wizard/profile", "signs_in": true, "fields": {"skin": null}},
+  {"name": "wrong fields", "user": "worker", "form": "form", "path": "/en/wizard/profile", "signs_in": true, "fields": {"language": "xx", "locale": "xx", "timezone": "Mars/Base", "skin": "pink"}},
+  {"name": "wrong token", "user": "worker", "form": "form", "path": "/en/wizard/profile", "signs_in": true, "fields": {"_token": "nope"}},
+  {"name": "no new password is necessary", "user": "worker", "form": "user_password", "path": "/en/wizard/password", "signs_in": true},
+  {"name": "new password", "user": "boss", "form": "user_password", "path": "/en/wizard/password", "signs_in": true, "fields": {"[plainPassword][first]": "another-long-password", "[plainPassword][second]": "another-long-password"}},
+  {"name": "two passwords", "user": "boss", "form": "user_password", "path": "/en/wizard/password", "signs_in": true, "fields": {"[plainPassword][first]": "another-long-password", "[plainPassword][second]": "one more password"}},
+  {"name": "the same password", "user": "boss", "form": "user_password", "path": "/en/wizard/password", "signs_in": true, "fields": {"[plainPassword][first]": "{password:boss}", "[plainPassword][second]": "{password:boss}"}},
+  {"name": "short password", "user": "boss", "form": "user_password", "path": "/en/wizard/password", "signs_in": true, "fields": {"[plainPassword][first]": "abc", "[plainPassword][second]": "abc"}}
+]

@@ -136,9 +136,9 @@ fn index(
         ),
         records: result.records,
         pagination: result.pagination,
-        pagination_route: "admin_user_paginated",
+        pagination_route: Some("admin_user_paginated"),
         reload_events: "kimai.userUpdate",
-        search_form: form,
+        search_form: Some(form),
         batch_form: None,
         columns: columns(),
     };

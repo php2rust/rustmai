@@ -179,9 +179,9 @@ fn index(
         ),
         records: result.records,
         pagination: result.pagination,
-        pagination_route: "admin_activity_paginated",
+        pagination_route: Some("admin_activity_paginated"),
         reload_events: "kimai.activityUpdate kimai.activityDelete kimai.activityTeamUpdate",
-        search_form: form,
+        search_form: Some(form),
         batch_form: None,
         columns: columns(services)?,
     };

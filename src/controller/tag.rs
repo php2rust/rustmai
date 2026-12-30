@@ -149,9 +149,9 @@ fn list(
         ),
         records: result.records,
         pagination: result.pagination,
-        pagination_route: "tags_paginated",
+        pagination_route: Some("tags_paginated"),
         reload_events: "kimai.tagUpdate",
-        search_form: form,
+        search_form: Some(form),
         batch_form,
         columns,
     };
