@@ -178,6 +178,7 @@ qrcodegen = "1.8.0"
 rust_xlsxwriter = "0.107.0"
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "sync"] }
+toml_edit = "0.25.22"
 totp-rs = { version = "6.0.0", default-features = false, features = ["alloc"] }
 tower-http = { version = "0.7.1", features = ["fs"] }
 tracing = "0.1.44"

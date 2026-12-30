@@ -18,6 +18,7 @@ mod customer_details;
 mod customer_form;
 mod dashboard;
 mod data_table;
+mod doctor;
 mod entity_export;
 mod entity_pages;
 pub mod error;
@@ -28,6 +29,7 @@ pub mod homepage;
 mod page_setup;
 mod password_reset;
 mod permission;
+mod plugin;
 mod profile;
 mod project;
 mod project_details;
@@ -89,10 +91,12 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         calendar::class(services),
         contract::class(services),
         customer::class(services),
+        doctor::class(services),
         error::class(services),
         help::class(services),
         homepage::class(services),
         wizard::class(services),
+        plugin::class(services),
         profile::class(services),
         password_reset::class(services),
         project::class(services),

@@ -39,6 +39,11 @@ pub struct Config {
 }
 
 impl Config {
+    /// A mail server is set.
+    pub fn has_mailer(&self) -> bool {
+        !self.mailer_url.starts_with("null://")
+    }
+
     /// Reads the environment.
     ///
     /// # Errors

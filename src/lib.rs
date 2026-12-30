@@ -28,6 +28,7 @@ pub mod menu;
 pub mod number_generator;
 pub mod page_actions;
 pub mod pagination;
+pub mod plugin;
 pub mod project;
 pub mod qr_code;
 pub mod quick_entry;

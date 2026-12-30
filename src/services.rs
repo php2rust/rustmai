@@ -222,6 +222,11 @@ impl Services {
         })
     }
 
+    /// The settings of the process.
+    pub fn config(&self) -> &Config {
+        self.application.config()
+    }
+
     /// `kernel.secret`.
     pub fn secret(&self) -> &str {
         &self.application.config.secret
