@@ -18,7 +18,10 @@ use super::data_table::{Columns, DataTable, SortBy};
 use super::page_setup::PageSetup;
 use super::search::{Search, handle_search};
 use super::timesheet_form::{create, duplicate, edit};
-use super::{action, deny_access_unless_granted, redirect_to_route, render, timesheet_batch};
+use super::{
+    action, deny_access_unless_granted, redirect_to_route, render, timesheet_batch,
+    timesheet_export,
+};
 use crate::error::{message, throwable};
 use crate::form::multi_update::{MULTI_UPDATE_NAME, MULTI_UPDATE_TABLE, table_data};
 use crate::form::toolbar::{self, TIMESHEET_TOOLBAR_FORM};
@@ -31,7 +34,7 @@ use crate::user::User;
 
 const CLASS: &str = "App\\Controller\\TimesheetController";
 /// `getQueryNamePrefix()` and the suffix of a list.
-const SEARCH_NAME: &str = "MyTimesListing";
+pub(super) const SEARCH_NAME: &str = "MyTimesListing";
 pub(super) const ROUTE: &str = "timesheet";
 
 pub(super) fn class(services: &Arc<Services>) -> Class {
@@ -42,6 +45,13 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
         .with_method(action(services, CLASS, "createAction", vec![], create))
         .with_method(action(services, CLASS, "editAction", id(), edit))
         .with_method(action(services, CLASS, "duplicateAction", id(), duplicate))
+        .with_method(action(
+            services,
+            CLASS,
+            "exportAction",
+            vec![Parameter::new("exporter").typed("string")],
+            timesheet_export::export,
+        ))
         .with_method(action(
             services,
             CLASS,
@@ -72,7 +82,7 @@ pub(super) fn url(
 }
 
 /// `getToolbarForm($query)`: the search form.
-fn toolbar_form(
+pub(super) fn toolbar_form(
     services: &Services,
     factory: &dyn FormFactoryInterface,
     query: &TimesheetQuery,

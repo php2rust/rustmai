@@ -22,10 +22,12 @@ DELETE FROM kimai2_user_preferences WHERE user_id IN (@worker, @lead)
 DELETE FROM kimai2_customers_rates;
 DELETE FROM kimai2_projects_rates;
 DELETE FROM kimai2_activities_rates;
-UPDATE kimai2_customers SET budget = 0, time_budget = 0, budget_type = NULL;
-UPDATE kimai2_projects SET locked_until = NULL, start = NULL, end = NULL, timezone = NULL,
+DELETE FROM kimai2_export_templates;
+UPDATE kimai2_users SET alias = NULL, account = NULL;
+UPDATE kimai2_customers SET number = NULL, vat_id = NULL, company = NULL, budget = 0, time_budget = 0, budget_type = NULL;
+UPDATE kimai2_projects SET number = NULL, order_number = NULL, locked_until = NULL, start = NULL, end = NULL, timezone = NULL,
   budget = 0, time_budget = 0, budget_type = NULL;
-UPDATE kimai2_activities SET visible = 1, budget = 0, time_budget = 0, budget_type = NULL;
+UPDATE kimai2_activities SET number = NULL, visible = 1, budget = 0, time_budget = 0, budget_type = NULL;
 DELETE FROM kimai2_timesheet WHERE id > 100;
 DELETE FROM kimai2_tags WHERE id > 2;
 INSERT INTO kimai2_timesheet (id, `user`, activity_id, project_id, start_time, end_time, duration, description, rate, hourly_rate, exported, timezone, internal_rate, billable, category, date_tz, `break`)

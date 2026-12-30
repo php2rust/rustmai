@@ -55,6 +55,14 @@ Kimai: use them for other applications built on Symfony too.
 - **Data objects of forms.** Give a form an object (`StdClass`) when the
   original has one. The validator goes into an array and checks each entity in
   it, but it does not go into an object (see `src/form/multi_update.rs`).
+- **Files for other programs.** Compare what the file means, not its bytes:
+  the cells, the formats and the widths of a workbook (`compare/exports.py`).
+  Two libraries write different XML for the same workbook. A text format such
+  as CSV must have the same bytes.
+- **Loaders.** An original often loads the related entities of a list before
+  the page reads them. Without that step the answer is the same, but each
+  record needs more queries (see `load_related` in
+  `src/repository/timesheet.rs`).
 - **Nested rules.** `#[Assert\Valid]` on an association brings the rules of
   the other entity. Look for it before you write the rules of a form.
 - **Forms.** Compare the rows of the database after each submission, not only

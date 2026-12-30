@@ -12,6 +12,7 @@ mod search;
 pub mod security;
 pub mod timesheet;
 mod timesheet_batch;
+mod timesheet_export;
 mod timesheet_form;
 
 use std::sync::Arc;

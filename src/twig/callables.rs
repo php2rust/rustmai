@@ -39,6 +39,10 @@ fn page_functions() -> Vec<TwigCallable> {
                 vec![Parameter::required("entryName")],
             )
             .safe(&["html"]),
+        TwigCallable::function("encore_entry_css_source", None).rust(
+            "crate::twig::functions::encore_entry_css_source",
+            vec![Parameter::required("packageName")],
+        ),
         TwigCallable::function("tabler_icon", None)
             .rust("crate::twig::functions::tabler_icon", icon_parameters())
             .safe(&["html"]),

@@ -15,7 +15,7 @@ use symfony_security_core::user::user_interface::{
 
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
-use crate::doctrine::entity::{read, text};
+use crate::doctrine::entity::{read, read_text, text};
 use crate::doctrine::mapping::USER;
 use crate::locales;
 
@@ -126,6 +126,24 @@ pub fn preference_of(entity: &Object, name: &str) -> Result<Option<String>, Thro
     let preferences = preferences_of(entity)?;
     let found = preferences.into_iter().find(|(known, _)| known == name);
     Ok(found.and_then(|(_, value)| value))
+}
+
+/// `getDisplayName()`: the alias, or else the user name. `empty()` is also
+/// true for the alias "0".
+fn display_name<'a>(alias: Option<&'a str>, username: &'a str) -> &'a str {
+    alias
+        .filter(|alias| !["", "0"].contains(alias))
+        .unwrap_or(username)
+}
+
+/// `getDisplayName()` of a `User` entity.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn display_name_of(entity: &Object) -> Result<String, Thrown> {
+    let (alias, username) = (read_text(entity, "alias")?, read_text(entity, "username")?);
+    Ok(display_name(Some(&alias), &username).to_owned())
 }
 
 impl User {
@@ -261,10 +279,7 @@ impl User {
 
     /// `getDisplayName()`: the alias, or else the user name.
     pub fn display_name(&self) -> &str {
-        let alias = self.alias.as_deref();
-        alias
-            .filter(|alias| !["", "0"].contains(alias))
-            .unwrap_or(&self.username)
+        display_name(self.alias.as_deref(), &self.username)
     }
 
     fn has_role(&self, role: &str) -> bool {

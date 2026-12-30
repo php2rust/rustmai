@@ -8,11 +8,12 @@ is corrected in the repository of that port, not here.
 
 1. **Sign-in: done.** Routes, locales, settings, users, sessions, login form,
    remember-me cookie, throttling, logout, wizard redirect, error pages.
-2. **Timesheet pages: in work.** Done: the page layout, the menu, the
-   permissions of the roles, the About page, and the list of the user's own
+2. **Timesheet pages: done, without the PDF file.** The page layout, the
+   menu, the permissions of the roles, the About page, and the list of the user's own
    times with its search form, stored search, columns, pages and buttons, and
    the forms to create, edit and duplicate a record, the start, the stop and
-   the deletion, and the actions for selected rows. Next: the export.
+   the deletion, the actions for selected rows, and the export as a CSV file,
+   an XLSX file and a page to print, also with stored templates.
 3. Customers, projects, activities, tags and teams.
 4. Dashboard, calendar, quick entry and reports.
 5. Users, profiles, permissions and system settings.
@@ -64,6 +65,17 @@ is corrected in the repository of that port, not here.
 - `UniqueEntity` and `HexColor` for a tag. They come with the page for tags.
 - The options of `DatePickerType`, `TimePickerType` and `DurationType` that
   only other forms use.
+
+## Not ported in the export
+
+- The PDF file (`/timesheet/export/pdf` and stored templates for PDF). Kimai
+  makes it from HTML with mPDF. The route answers with status 501 until there
+  is a Rust program for this step that fits.
+- The columns with the own fields of plugins.
+- The records of an export are all in the memory, as in Kimai.
+- An XLSX file has the same cells, formulas, formats and widths, but not the
+  same bytes. The cells with sums also have their result, for programs that do
+  not calculate them.
 
 ## Not ported in the API
 

@@ -77,6 +77,16 @@ submissions in `NAME.json`:
 SHOW=1 python3 compare/forms.py basic rates
 ```
 
+## Exports
+
+`exports.py` compares the files and the pages of the export for each file in
+`exports/`, which also has the paths. It needs the same database and variables
+as `scenarios.py`, and `pip install openpyxl` to read the workbooks:
+
+```sh
+python3 compare/exports.py default templates
+```
+
 ## API
 
 `api.py` sends the requests of each file in `api/` to both servers, with a

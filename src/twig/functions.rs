@@ -94,6 +94,21 @@ pub fn encore_entry_script_tags(call: &Call<'_>, arguments: Vec<Value>) -> R {
     encore_tags(call, &arguments, FileKind::Script)
 }
 
+/// `encore_entry_css_source($packageName)`: the text of the style sheets.
+pub fn encore_entry_css_source(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    let package = text(&arguments, 0);
+    if !["invoice", "invoice-pdf", "export-pdf"].contains(&package.as_str()) {
+        let message = format!("Unknown CSS package requested: {package}");
+        return Err(Error::runtime(message, -1, None));
+    }
+    with_extension(call, |extension| {
+        let source = extension.entrypoints.style_source(&package);
+        source
+            .map(Value::from)
+            .map_err(|message| Error::exception("RuntimeException", message))
+    })
+}
+
 /// `RuntimeExtension::icon($name, $withIconClass, $default)`.
 fn icon(arguments: &[Value]) -> String {
     let name = text(arguments, 0);

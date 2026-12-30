@@ -27,6 +27,7 @@ use symfony_security_core::authorization::{
 use symfony_security_core::user::UserRef;
 use symfony_security_csrf::CsrfTokenManagerRef;
 use symfony_security_http::logout::LogoutUrlGenerator;
+use symfony_translation::locale_switcher::LocaleSwitcher;
 use symfony_translation_contracts::TranslatorInterface;
 use symfony_twig_bridge::app_variable::AppVariable;
 use symfony_twig_bridge::extension::csrf_extension::CsrfRuntime;
@@ -173,6 +174,8 @@ impl Renderer {
         let assets = PathPackage::new(b"/", Arc::new(EmptyVersionStrategy), None);
         let translator: Arc<dyn TranslatorInterface> =
             Arc::new(RequestTranslator::new(page.locale.clone()));
+        let locale = LocaleSwitcher::new(&page.locale, Vec::new(), None);
+        self.app.set_locale_switcher(Arc::new(locale));
         let theme = page.theme;
         let context = view_object(
             "App\\Twig\\Context",
