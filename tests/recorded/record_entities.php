@@ -180,6 +180,11 @@ $projects = [
     'member' => fn (ProjectQuery $q) => $q->setCurrentUser($member),
     'super_admin' => fn (ProjectQuery $q) => $q->setCurrentUser($boss),
     'search' => fn (ProjectQuery $q) => $q->setSearchTerm(new SearchTerm('foo !bar a:b baz')),
+    'start' => fn (ProjectQuery $q) => $q->setProjectStart(new DateTime('2026-03-01 12:00', new DateTimeZone('Asia/Tokyo'))),
+    'end' => fn (ProjectQuery $q) => $q->setProjectEnd(new DateTime('2026-03-31 12:00', new DateTimeZone('Asia/Tokyo'))),
+    'period' => fn (ProjectQuery $q) => $q->setProjectStart(new DateTime('2026-03-01 12:00', new DateTimeZone('Asia/Tokyo')))->setProjectEnd(new DateTime('2026-03-31 12:00', new DateTimeZone('Asia/Tokyo'))),
+    'global_activities' => fn (ProjectQuery $q) => $q->setGlobalActivities(true),
+    'no_global_activities' => fn (ProjectQuery $q) => $q->setGlobalActivities(false),
     'search_excluded' => fn (ProjectQuery $q) => $q->setSearchTerm(new SearchTerm('!bar')),
 ];
 foreach (ProjectQuery::PROJECT_ORDER_ALLOWED as $column) {

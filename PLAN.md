@@ -43,15 +43,10 @@ is corrected in the repository of that port, not here.
    registration of new users; the reset of a forgotten password with a login
    link; the mails about the changes of an account; the page of the plugins;
    the state of the system.
-7. JSON API. Done: the firewall with the access tokens, and the routes to
-   list, create, read, change, stop, restart, duplicate, export and delete time
-   records, to read the recent ones, to read the buttons of a record, a
-   customer, a project or an activity, to pin
-   and delete a comment of a customer or a project, to delete a rate of
-   these or of an activity, to copy a project, to delete a tag or a team, to
-   change the customers, projects and activities of a team, and to add a box to
-   the dashboard and to reset it.
-   Next: the lists and the forms of the other entities.
+7. **The JSON API: done**, except for the invoices, which belong to the next
+   phase. Clients list, read, create, change and delete time records,
+   customers, projects, activities, teams, tags and users, with their rates,
+   comments, own fields and preferences, and read the state and the settings.
 8. Invoices and exports (PDF, XLSX, CSV).
 9. Console commands and database migrations.
 
@@ -218,8 +213,17 @@ is corrected in the repository of that port, not here.
 
 - The old tokens (`X-AUTH-USER` and `X-AUTH-TOKEN`), which Kimai removes in a
   later version. Such a request gets the answer for a wrong token.
-- The own fields of plugins (`PATCH /api/timesheets/{id}/meta`).
+- The own fields that a plugin defines. `PATCH /api/customers/{id}/meta` and
+  the same for the other entities change the fields that are in the database.
 - The API documentation (`/api/doc`).
+
+## Different in the API
+
+- `GET /api/version` has the version of Kimai, but the name of this program in
+  the notice about the authors.
+- Kimai answers with status 500 when a client gives a project or an activity an
+  empty name, or searches tags with a list (`?name[]=a`). The port answers with
+  the error of the field, and without the filter.
 
 ## Open gaps of the ports
 

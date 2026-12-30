@@ -435,6 +435,9 @@ impl ProjectQuery {
             + count([
                 self.visibility != Visibility::default(),
                 !self.customers.is_empty(),
+                self.global_activities.is_some(),
+                self.start.is_some(),
+                self.end.is_some(),
             ])
     }
 }

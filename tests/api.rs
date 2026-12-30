@@ -45,6 +45,7 @@ fn a_request_uses_the_firewall_of_kimai(
 #[case::digits_or_a_word("digits or all", Rule::DigitsOr("all"))]
 #[case::words("one of", Rule::OneOf(&["ASC", "DESC"]))]
 #[case::date("date", Rule::DateTime)]
+#[case::date_or_day("date or day", Rule::DateOrDateTime)]
 fn a_rule_accepts_the_same_texts_as_in_kimai(#[case] name: &str, #[case] rule: Rule) {
     let recorded = &API["rules"][name];
     let texts = recorded["texts"].as_array().unwrap();

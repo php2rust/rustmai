@@ -1294,6 +1294,52 @@
             },
             "filters": 1
         },
+        "start": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND ((DATE(p.start) <= DATE(:start) OR p.start IS NULL) AND (DATE(p.end) >= DATE(:start) OR p.end IS NULL)) AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true,
+                "start": "2026-03-01T12:00:00+09:00"
+            },
+            "filters": 1
+        },
+        "end": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND ((DATE(p.end) >= DATE(:end) OR p.end IS NULL) AND (DATE(p.start) <= DATE(:end) OR p.start IS NULL)) AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true,
+                "end": "2026-03-31T12:00:00+09:00"
+            },
+            "filters": 1
+        },
+        "period": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND (((DATE(p.start) <= DATE(:start) OR p.start IS NULL) AND (DATE(p.end) >= DATE(:start) OR p.end IS NULL)) AND ((DATE(p.end) >= DATE(:end) OR p.end IS NULL) AND (DATE(p.start) <= DATE(:end) OR p.start IS NULL))) AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true,
+                "start": "2026-03-01T12:00:00+09:00",
+                "end": "2026-03-31T12:00:00+09:00"
+            },
+            "filters": 2
+        },
+        "global_activities": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND p.globalActivities = :globalActivities AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true,
+                "globalActivities": true
+            },
+            "filters": 1
+        },
+        "no_global_activities": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND p.globalActivities = :globalActivities AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true,
+                "globalActivities": false
+            },
+            "filters": 1
+        },
         "search_excluded": {
             "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) AND ((p.name IS NULL OR p.name NOT LIKE :searchTerm0 ESCAPE '!') AND (p.comment IS NULL OR p.comment NOT LIKE :searchTerm1 ESCAPE '!') AND (p.orderNumber IS NULL OR p.orderNumber NOT LIKE :searchTerm2 ESCAPE '!') AND (p.number IS NULL OR p.number NOT LIKE :searchTerm3 ESCAPE '!')) ORDER BY p.name ASC",
             "parameters": {
