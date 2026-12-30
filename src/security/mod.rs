@@ -5,8 +5,8 @@
 
 pub mod permissions;
 pub mod provider;
-mod teams;
-mod timesheet;
+pub mod teams;
+pub mod timesheet;
 pub mod voter;
 
 use std::sync::{Arc, LazyLock};

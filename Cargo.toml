@@ -157,6 +157,7 @@ symfony-validator = { package = "php2rs-rustfony-validator", git = "https://gith
 symfony_twig_bridge = { package = "php2rs-rustfony-twig-bridge", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 php2rs-compatibility-tools = { git = "https://github.com/php2rust/compatibility-tools", branch = "main" }
 php2rs-doctrine-dbal = { git = "https://github.com/php2rust/doctrine--dbal-rs", branch = "main", default-features = false, features = ["pdo_mysql"] }
+php2rs-doctrine-event-manager = { git = "https://github.com/php2rust/doctrine--event-manager-rs", branch = "main" }
 php2rs-doctrine-orm = { git = "https://github.com/php2rust/doctrine--orm-rs", branch = "main" }
 php2rs-doctrine-persistence = { git = "https://github.com/php2rust/doctrine--persistence-rs", branch = "main" }
 psr-container = { package = "php2rs-php-fig-container", git = "https://github.com/php2rust/php-fig--container-rs", branch = "main" }

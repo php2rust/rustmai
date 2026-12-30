@@ -5,7 +5,7 @@ use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 use php2rs_doctrine_orm::object::{method, register_method};
 
-use super::entity::{read, read_text};
+use super::entity::{read, read_text, write};
 use super::mapping::{ACTIVITY, CUSTOMER, PROJECT, TAG, TIMESHEET};
 use crate::color;
 
@@ -28,6 +28,8 @@ const PLAIN: [(&str, &[(&str, &str)]); 5] = [
             ("isExported", "exported"),
             ("isBillable", "billable"),
             ("getBillable", "billable"),
+            ("getBillableMode", "billableMode"),
+            ("getMetaFields", "meta"),
         ],
     ),
     (
@@ -60,19 +62,31 @@ const PLAIN: [(&str, &[(&str, &str)]); 5] = [
     (TAG, &[("getId", "id"), ("getName", "name")]),
 ];
 
-/// A date of a timesheet record, in the time zone of the record. The date is
-/// in UTC in the database.
+/// `localizeDates()`: the dates are in UTC in the database. They get the time
+/// zone of the record when the first of them is read.
+fn localize_dates(record: &Object) -> Result<(), Thrown> {
+    if read(record, "localized")?.is_truthy() {
+        return Ok(());
+    }
+    for property in ["begin", "end"] {
+        let date = read(record, property)?;
+        let date = date.as_object().and_then(|date| date.downcast_ref());
+        if let Some(date) = date {
+            let zone = DateTimeZone::new(&read_text(record, "timezone")?);
+            DateTime::set_timezone(date, &zone.map_err(|error| thrown(&error))?);
+        }
+    }
+    write(record, "localized", Value::Bool(true))
+}
+
+/// A date of a timesheet record, in the time zone of the record.
 ///
 /// # Errors
 ///
 /// The object is no timesheet record, or its time zone does not exist.
 pub fn local_date(record: &Object, property: &str) -> Result<Option<DateTimeImmutable>, Thrown> {
-    let Some(date) = date_of(&read(record, property)?) else {
-        return Ok(None);
-    };
-    let zone =
-        DateTimeZone::new(&read_text(record, "timezone")?).map_err(|error| thrown(&error))?;
-    Ok(Some(date.set_timezone(&zone)))
+    localize_dates(record)?;
+    Ok(date_of(&read(record, property)?))
 }
 
 /// `getDuration()`: the seconds, without the break.

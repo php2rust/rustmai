@@ -1,0 +1,159 @@
+//! The validator of the forms and the entities: `src/Validator` of the
+//! original.
+
+mod budget;
+pub mod timesheet;
+
+use std::sync::Arc;
+
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use symfony_security_core::authorization::{
+    AuthorizationChecker, AuthorizationCheckerInterface as _,
+};
+use symfony_translation_contracts::TranslatorInterface;
+use symfony_validator::constraint::{ConstraintBase, Target, Targets};
+use symfony_validator::constraint_validator_factory::ConstraintValidatorFactory;
+use symfony_validator::constraints::Common;
+use symfony_validator::constraints::abstract_comparison::ZeroComparisonOptions;
+use symfony_validator::constraints::comparisons::PositiveOrZero;
+use symfony_validator::constraints::not_null::NotNull;
+use symfony_validator::constraints::timezone::{Timezone, TimezoneOptions};
+use symfony_validator::context::execution_context::ExecutionContext;
+use symfony_validator::exception::Error;
+use symfony_validator::mapping::class_metadata::ClassMetadata;
+use symfony_validator::mapping::loader::LoaderInterface;
+use symfony_validator::validator::recursive_validator::RecursiveValidator;
+use symfony_validator::validator_builder::ValidatorBuilder;
+
+use crate::configuration::SystemConfiguration;
+use crate::doctrine::RequestDatabase;
+use crate::doctrine::entity::id_of;
+use crate::doctrine::mapping::TIMESHEET;
+use crate::repository::query::Viewer;
+use crate::user::User;
+
+/// The translation domain of the messages.
+pub const DOMAIN: &str = "validators";
+
+/// What the rules use.
+pub struct RuleContext {
+    pub configuration: SystemConfiguration,
+    pub database: Arc<RequestDatabase>,
+    pub checker: Arc<AuthorizationChecker>,
+    /// The user who is signed in.
+    pub user: User,
+    /// The same user with the teams.
+    pub viewer: Viewer,
+}
+
+impl RuleContext {
+    /// `isGranted($attribute, $subject)`.
+    fn is_granted(&self, attribute: &str, subject: &Value) -> Result<bool, Thrown> {
+        self.checker
+            .is_granted(&Value::from(attribute), subject, None)
+            .map_err(|error| error.to_thrown())
+    }
+
+    /// The owner of a record. The signed-in user has also the preferences
+    /// that are not stored.
+    fn owner(&self, record: &crate::timesheet::record::Timesheet) -> Result<User, Thrown> {
+        match record.user()? {
+            Some(owner) if id_of(&owner)? != Some(self.user.id()) => User::from_entity(&owner),
+            _ => Ok(self.user.clone()),
+        }
+    }
+}
+
+/// The rules for a time record: `#[Constraints\Timesheet]` with all of them,
+/// or `#[Constraints\TimesheetDeactivated]` alone.
+#[derive(Debug, Clone, PartialEq)]
+struct TimesheetConstraint {
+    base: ConstraintBase,
+    scope: timesheet::Scope,
+}
+
+impl TimesheetConstraint {
+    const CLASS: &str = "App\\Validator\\Constraints\\Timesheet";
+
+    fn new(scope: timesheet::Scope) -> Arc<Self> {
+        Arc::new(Self {
+            base: ConstraintBase::new(None, Value::Null),
+            scope,
+        })
+    }
+
+    fn php_properties(&self) -> PhpArray {
+        let mut properties = PhpArray::new();
+        self.base.properties(&mut properties);
+        properties.insert("scope", Value::from(format!("{:?}", self.scope)));
+        properties
+    }
+}
+
+symfony_validator::constraint!(TimesheetConstraint {
+    fn get_targets(&self) -> Targets {
+        Targets::One(Target::Class)
+    }
+});
+
+/// The `#[Assert\...]` attributes of the entities.
+struct Attributes;
+
+impl LoaderInterface for Attributes {
+    fn load_class_metadata(&self, metadata: &mut ClassMetadata) -> Result<bool, Error> {
+        if metadata.get_class_name() != TIMESHEET {
+            return Ok(false);
+        }
+        metadata.add_constraint(TimesheetConstraint::new(timesheet::Scope::All))?;
+        metadata.add_constraint(TimesheetConstraint::new(timesheet::Scope::Deactivated))?;
+        for property in [
+            "date", "begin", "user", "activity", "project", "rate", "exported", "billable",
+        ] {
+            let constraint = NotNull::default_constraint();
+            metadata.add_property_constraint(property, Arc::new(constraint))?;
+        }
+        metadata.add_property_constraint("billableMode", Arc::new(NotNull::default_constraint()))?;
+        for property in ["break", "rate", "fixedRate", "hourlyRate"] {
+            let constraint = PositiveOrZero::new(ZeroComparisonOptions {
+                common: Common::default(),
+                ..ZeroComparisonOptions::default()
+            });
+            metadata.add_property_constraint(property, Arc::new(constraint))?;
+        }
+        let timezone = Timezone::new(TimezoneOptions::default())?;
+        metadata.add_property_constraint("timezone", Arc::new(timezone))?;
+        Ok(true)
+    }
+}
+
+/// `validator` of a request.
+pub fn validator(
+    context: &Arc<RuleContext>,
+    translator: Arc<dyn TranslatorInterface>,
+) -> Arc<RecursiveValidator> {
+    let rules = Arc::new(timesheet::TimesheetValidator(Arc::clone(context)));
+    let name = format!("{}Validator", TimesheetConstraint::CLASS);
+    let factory = ConstraintValidatorFactory::new([(name, rules as _)]);
+    let mut builder = ValidatorBuilder::new();
+    builder
+        .set_constraint_validator_factory(Arc::new(factory))
+        .add_loader(Arc::new(Attributes))
+        .set_translator(translator)
+        .set_translation_domain(Some(DOMAIN));
+    builder.get_validator()
+}
+
+/// Adds a violation to a field of the form.
+fn violate(
+    context: &mut ExecutionContext,
+    path: &str,
+    message: &str,
+    parameters: PhpArray,
+) -> Result<(), Error> {
+    context
+        .build_violation(message)?
+        .at_path(path)
+        .set_translation_domain(DOMAIN)
+        .set_parameters(parameters)
+        .add_violation()
+}

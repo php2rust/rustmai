@@ -116,6 +116,7 @@ impl Services {
             .key_value("SELECT name, value FROM kimai2_configuration")
             .map_err(throwable)?;
         let configuration = SystemConfiguration::new(&stored).map_err(message)?;
+        database.listen(&configuration).map_err(throwable)?;
 
         let untracked_token_storage = Arc::new(TokenStorage::new());
         let token_storage = Arc::new(UsageTrackingTokenStorage::new(

@@ -30,3 +30,4 @@ pub mod theme;
 pub mod timesheet;
 pub mod twig;
 pub mod user;
+pub mod validator;

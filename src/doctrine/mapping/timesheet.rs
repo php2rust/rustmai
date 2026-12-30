@@ -48,6 +48,9 @@ fn properties() -> Vec<Property> {
         Property::optional("hourlyRate", "float", "hourly_rate", "float"),
         Property::flag("exported", "exported", false),
         Property::flag("billable", "billable", true),
+        // The last two are not stored.
+        Property::nullable("billableMode", "string", vec![]).starts_with(Value::from("default")),
+        Property::nullable("localized", "bool", vec![]).starts_with(Value::Bool(false)),
         Property::nullable("category", "string", vec![category.into()])
             .starts_with(Value::from("work")),
         Property::many_to_many(

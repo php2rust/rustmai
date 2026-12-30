@@ -1,6 +1,13 @@
 //! The time records: `src/Repository/TimesheetRepository.php`,
 //! `src/Utils/Duration.php` and `src/Timesheet/TrackingMode/*.php`.
 
+pub mod calculators;
+pub mod duration;
+pub mod money;
+pub mod rates;
+pub mod record;
+pub mod rounding;
+
 use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 use php2rs_compatibility_tools::value::{Key, Thrown, Value, php_array};

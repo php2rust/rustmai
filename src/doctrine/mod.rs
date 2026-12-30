@@ -14,14 +14,19 @@ use php2rs_doctrine_dbal::tools::DsnParser;
 use php2rs_doctrine_dbal::types::{
     DateTimeUtcImmutableType, DateTimeUtcType, TypeArgument, TypeProvider, TypeRegistry,
 };
-use php2rs_doctrine_dbal::{DriverManager, ParameterTypes};
+use php2rs_doctrine_dbal::{Connection, DriverManager, ParameterTypes};
 use php2rs_doctrine_orm::cache::pool::ArrayAdapter;
 use php2rs_doctrine_orm::configuration::Configuration;
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::entity_manager_interface::EntityManagerInterface as _;
+use php2rs_doctrine_orm::events;
 use php2rs_doctrine_orm::mapping::UnderscoreNamingStrategy;
 use php2rs_doctrine_orm::mapping::driver::AttributeDriver;
 use php2rs_doctrine_orm::run_now::run_now;
+
+use crate::configuration::SystemConfiguration;
+use crate::timesheet::calculators::TimesheetSubscriber;
+use crate::timesheet::record;
 
 fn exception(error: impl Display) -> Thrown {
     Thrown::new("Doctrine\\DBAL\\Exception", error.to_string(), 0)
@@ -55,6 +60,7 @@ impl Database {
 
         mapping::register();
         getters::register();
+        record::register();
         let configuration = Configuration::new();
         let driver = AttributeDriver::new(mapping::paths(), true)?;
         configuration.set_metadata_driver_impl(Arc::new(driver));
@@ -120,6 +126,22 @@ impl Database {
     }
 }
 
+/// `Connection::fetchAllAssociative($sql, $parameters)`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn rows(
+    connection: &Connection,
+    sql: &str,
+    parameters: &PhpArray,
+) -> Result<Vec<PhpArray>, Thrown> {
+    let types = ParameterTypes::default();
+    poll_now(connection.fetch_all_associative(sql, parameters, &types))
+        .ok_or_else(|| exception("the connection is not synchronous"))?
+        .map_err(exception)
+}
+
 /// The entity manager of one request. It connects when it is first used.
 pub struct RequestDatabase {
     database: Arc<Database>,
@@ -147,6 +169,18 @@ impl RequestDatabase {
             .map_err(Thrown::clone)
     }
 
+    /// Adds the calculators that work with these settings.
+    ///
+    /// # Errors
+    ///
+    /// The server refuses the connection.
+    pub fn listen(&self, configuration: &SystemConfiguration) -> Result<(), Thrown> {
+        let subscriber = Arc::new(TimesheetSubscriber::new(configuration));
+        let events = self.manager()?.get_event_manager();
+        events.add_event_listener(&[events::ON_FLUSH], subscriber);
+        Ok(())
+    }
+
     /// `Connection::executeStatement($sql, $parameters)`.
     ///
     /// # Errors
@@ -160,17 +194,13 @@ impl RequestDatabase {
             .map_err(exception)
     }
 
-    /// `Connection::fetchAllAssociative($sql, $parameters)`.
+    /// [`rows`] for the connection of the request.
     ///
     /// # Errors
     ///
     /// What the database reports.
     pub fn rows(&self, sql: &str, parameters: &PhpArray) -> Result<Vec<PhpArray>, Thrown> {
-        let types = ParameterTypes::default();
-        let connection = self.manager()?.get_connection();
-        poll_now(connection.fetch_all_associative(sql, parameters, &types))
-            .ok_or_else(|| exception("the connection is not synchronous"))?
-            .map_err(exception)
+        rows(self.manager()?.get_connection(), sql, parameters)
     }
 
     /// `Connection::fetchAllKeyValue($sql)`.
