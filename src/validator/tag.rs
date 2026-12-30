@@ -33,7 +33,7 @@ pub(super) struct NoSpecialCharacters {
 impl NoSpecialCharacters {
     pub(super) const CLASS: &str = "App\\Validator\\Constraints\\NoSpecialCharacters";
 
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         Self {
             base: ConstraintBase::new(None, Value::Null),
         }

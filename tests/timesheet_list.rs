@@ -213,7 +213,7 @@ fn form_choices(
     let manager = manager();
     let activities = |scope| choices::activities(&manager, &viewer, selected, scope);
     let builder = match entity {
-        "customers" => choices::customers(&manager, &viewer, selected),
+        "customers" => choices::customers(&manager, &viewer, selected, None),
         "projects" => choices::projects(&manager, &viewer, selected, selected, None),
         "activities_of_none" => activities(ActivityScope::Global),
         _ => activities(ActivityScope::Projects {
@@ -226,6 +226,33 @@ fn form_choices(
         |of| format!("activities_{who}_{selection}{of}"),
     );
     assert_recorded(&ENTITIES["choices"][&name], &builder.unwrap());
+}
+
+/// What the forms of a customer let a user select.
+#[rstest]
+fn customer_form_choices(
+    viewer: Viewer,
+    member: Viewer,
+    #[values("no_team", "member", "super_admin")] who: &str,
+    #[values("other_customers", "teams")] entity: &str,
+) {
+    let viewer = Viewer {
+        sees_all_data: who == "super_admin",
+        ..if who == "member" { member } else { viewer }
+    };
+    let manager = manager();
+    let builder = match entity {
+        "teams" => choices::teams(&manager, &viewer),
+        _ => choices::customers(&manager, &viewer, &[], Some(4)),
+    };
+    let name = format!("{entity}_{who}");
+    assert_recorded(&ENTITIES["choices"][&name], &builder.unwrap());
+}
+
+#[test]
+fn invoice_template_choices() {
+    let builder = choices::invoice_templates(&manager()).unwrap();
+    assert_recorded(&ENTITIES["choices"]["invoice_templates"], &builder);
 }
 
 #[test]

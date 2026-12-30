@@ -6,9 +6,9 @@ use std::sync::LazyLock;
 
 use kimai_rs::configuration::SystemConfiguration;
 use kimai_rs::date_time_factory::DateTimeFactory;
-use kimai_rs::format;
 use kimai_rs::lockdown::Lockdown;
 use kimai_rs::pagination::Pagination;
+use kimai_rs::{format, number_generator};
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use rstest::rstest;
@@ -162,6 +162,37 @@ fn first_line_of_a_comment() {
             String::from_utf8(line).unwrap()
         };
         json!([text, line(true), line(false)])
+    });
+    assert_eq!(*recorded, actual.collect::<Json>());
+}
+
+/// The number of a format, or the message of the error.
+#[test]
+fn numbers_with_a_format() {
+    let recorded = &FORMATS["numbers"];
+    let actual = recorded.as_array().unwrap().iter().map(|row| {
+        let format = row[0].as_str().unwrap();
+        let number = number_generator::generate(format, |name, increase| {
+            (name != "unknown").then(|| format!("{name}:{increase}"))
+        });
+        match number {
+            Ok(number) => json!([format, number, null]),
+            Err(error) => json!([format, null, error.message.to_string_lossy()]),
+        }
+    });
+    assert_eq!(*recorded, actual.collect::<Json>());
+}
+
+/// The names and the values of the colors in a setting.
+#[test]
+fn colors_of_the_theme() {
+    let recorded = &FORMATS["colors"];
+    let actual = recorded.as_array().unwrap().iter().map(|row| {
+        let setting = row[0].as_str().unwrap();
+        let settings = [("theme.color_choices", Value::from(setting))];
+        let settings: PhpArray = settings.into_iter().collect();
+        let configuration = SystemConfiguration::new(&settings).unwrap();
+        json!([setting, configuration.theme_colors()])
     });
     assert_eq!(*recorded, actual.collect::<Json>());
 }

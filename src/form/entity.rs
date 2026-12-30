@@ -1,0 +1,311 @@
+//! `src/Form/EntityFormTrait.php`, `ColorTrait.php` and the fields of
+//! `src/Form/Type/*.php` that the forms of customers, projects and activities
+//! have.
+
+use std::any::Any;
+use std::sync::Arc;
+
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
+use symfony_doctrine_bridge::form::types::entity_type;
+use symfony_form::callable::Callable;
+use symfony_form::callback_transformer::CallbackTransformer;
+use symfony_form::exception::Error;
+use symfony_form::extension::core::types::{choice_type, email_type, money_type, timezone_type};
+use symfony_form::form_builder_interface::FormBuilderInterface;
+use symfony_form::form_interface::FormRef;
+use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
+use symfony_form::form_view::FormViewRef;
+use symfony_intl::Locales;
+use symfony_options_resolver::OptionsResolver;
+
+use super::fields::{DURATION_TYPE, META_FIELDS_TYPE, SimpleType, YES_NO_TYPE};
+use super::{FormContext, is_on, merge_attributes, query, set_defaults};
+use crate::configuration::SystemConfiguration;
+use crate::doctrine::entity::text;
+use crate::doctrine::mapping::{INVOICE_TEMPLATE, TEAM};
+use crate::locales;
+use crate::repository::choices;
+
+/// `MailType::class`.
+pub const MAIL_TYPE: &str = "App\\Form\\Type\\MailType";
+/// `TimezoneType::class`.
+pub const TIMEZONE_TYPE: &str = "App\\Form\\Type\\TimezoneType";
+/// `UserLanguageType::class`.
+pub const USER_LANGUAGE_TYPE: &str = "App\\Form\\Type\\UserLanguageType";
+/// `InvoiceTemplateType::class`.
+pub const INVOICE_TEMPLATE_TYPE: &str = "App\\Form\\Type\\InvoiceTemplateType";
+/// `TeamType::class`.
+pub const TEAM_TYPE: &str = "App\\Form\\Type\\TeamType";
+/// `BillableType::class`.
+const BILLABLE_TYPE: &str = "App\\Form\\Type\\BillableType";
+/// `BudgetType::class`.
+const BUDGET_TYPE: &str = "App\\Form\\Type\\BudgetType";
+/// `ColorChoiceType::class`.
+const COLOR_CHOICE_TYPE: &str = "App\\Form\\Type\\ColorChoiceType";
+
+/// The types of this file.
+pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
+    vec![
+        Arc::new(SimpleType {
+            class: MAIL_TYPE,
+            parent: email_type::CLASS,
+            defaults: || php_array!["label" => "email"],
+        }),
+        Arc::new(SimpleType {
+            class: BILLABLE_TYPE,
+            parent: YES_NO_TYPE,
+            defaults: || php_array!["label" => "billable", "help" => "help.billable"],
+        }),
+        Arc::new(SimpleType {
+            class: BUDGET_TYPE,
+            parent: choice_type::CLASS,
+            defaults: || {
+                php_array![
+                    "label" => "budgetType",
+                    "required" => false,
+                    "search" => false,
+                    "choices" => php_array!["budgetType_month" => "month"],
+                ]
+            },
+        }),
+        Arc::new(TimezoneType),
+        Arc::new(UserLanguageType),
+        Arc::new(ColorChoiceType(context.configuration.clone())),
+        Arc::new(InvoiceTemplateType(Arc::clone(context))),
+        Arc::new(TeamType(Arc::clone(context))),
+    ]
+}
+
+/// `addCommonFields()`: the color, the budgets, the own fields and the
+/// switches at the end of the form.
+pub fn add_common_fields(
+    builder: &dyn FormBuilderInterface,
+    options: &PhpArray,
+    currency: Value,
+) -> Result<(), Error> {
+    let color = php_array!["required" => false];
+    builder.add("color".into(), Some(COLOR_CHOICE_TYPE), color)?;
+    let (has_money, has_time) = (
+        is_on(options, "include_budget"),
+        is_on(options, "include_time"),
+    );
+    if has_money {
+        let budget = php_array![
+            "empty_data" => "0.00",
+            "label" => "budget",
+            "required" => false,
+            "currency" => currency,
+        ];
+        builder.add("budget".into(), Some(money_type::CLASS), budget)?;
+    }
+    if has_time {
+        let budget = php_array![
+            "empty_data" => 0,
+            "label" => "timeBudget",
+            "icon" => "clock",
+            "required" => false,
+        ];
+        builder.add("timeBudget".into(), Some(DURATION_TYPE), budget)?;
+    }
+    if has_money || has_time {
+        builder.add("budgetType".into(), Some(BUDGET_TYPE), PhpArray::new())?;
+    }
+    builder.add("metaFields".into(), Some(META_FIELDS_TYPE), PhpArray::new())?;
+    let visible = php_array!["label" => "visible", "help" => "help.visible"];
+    builder.add("visible".into(), Some(YES_NO_TYPE), visible)?;
+    builder.add("billable".into(), Some(BILLABLE_TYPE), PhpArray::new())?;
+    Ok(())
+}
+
+/// `TimezoneType`: it has an own block in the form theme.
+#[derive(Debug)]
+struct TimezoneType;
+
+impl FormTypeInterface for TimezoneType {
+    fn class(&self) -> &'static str {
+        TIMEZONE_TYPE
+    }
+
+    fn get_block_prefix(&self) -> String {
+        "timezone_type".to_owned()
+    }
+
+    fn get_parent(&self) -> Option<String> {
+        Some(timezone_type::CLASS.to_owned())
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        let defaults = [("label", "timezone".into()), ("intl", false.into())];
+        set_defaults(resolver, defaults)
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `UserLanguageType` and its parent `LanguageType`: the languages that have
+/// a translation, each one with its own name.
+#[derive(Debug)]
+struct UserLanguageType;
+
+/// `ucfirst(Locales::getName($locale, $locale))` for each language.
+fn languages() -> Result<PhpArray, Error> {
+    let mut choices = PhpArray::new();
+    for &locale in locales::translated() {
+        let name = Locales::get_name(locale, Some(locale))
+            .map_err(|error| Error::php(Thrown::new(error.class(), error.message(), 0)))?;
+        // `ucfirst()` only changes an ASCII letter.
+        let mut name = name.into_bytes();
+        if let Some(first) = name.first_mut() {
+            first.make_ascii_uppercase();
+        }
+        choices.insert(Key::from_bytes(&name), locale.into());
+    }
+    Ok(choices)
+}
+
+impl FormTypeInterface for UserLanguageType {
+    fn class(&self) -> &'static str {
+        USER_LANGUAGE_TYPE
+    }
+
+    fn get_parent(&self) -> Option<String> {
+        Some(choice_type::CLASS.to_owned())
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        set_defaults(
+            resolver,
+            [
+                ("choices", languages()?.into()),
+                ("label", "language".into()),
+                ("choice_translation_domain", false.into()),
+            ],
+        )
+    }
+
+    fn build_form(&self, builder: &dyn FormBuilderInterface, _: &PhpArray) -> Result<(), Error> {
+        let transformer = CallbackTransformer::new(
+            |value| {
+                let locale = text(value);
+                let nearest = |locale: String| locales::nearest_translation(&locale).into();
+                Ok(locale.map_or(Value::Null, nearest))
+            },
+            |value| Ok(value.clone()),
+        );
+        builder.add_model_transformer(Arc::new(transformer), false)
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `ColorChoiceType`: the colors of the settings.
+struct ColorChoiceType(SystemConfiguration);
+
+impl FormTypeInterface for ColorChoiceType {
+    fn class(&self) -> &'static str {
+        COLOR_CHOICE_TYPE
+    }
+
+    fn get_parent(&self) -> Option<String> {
+        Some(choice_type::CLASS.to_owned())
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        let attributes = Callable::new(|arguments| {
+            let color = arguments.first().cloned().unwrap_or_default();
+            Ok(Value::Array(php_array!["data-color" => color]))
+        });
+        let mut choices = PhpArray::new();
+        for (name, color) in self.0.theme_colors() {
+            choices.insert(Key::from_bytes(name.as_bytes()), color.into());
+        }
+        set_defaults(
+            resolver,
+            [
+                ("label", "color".into()),
+                ("empty_data", Value::Null.into()),
+                ("choice_attr", attributes.to_value().into()),
+                ("choices", choices.into()),
+                ("search", false.into()),
+            ],
+        )
+    }
+
+    fn build_view(&self, view: &FormViewRef, _: &FormRef, _: &PhpArray) -> Result<(), Error> {
+        merge_attributes(view, [("data-renderer", Value::from("color"))]);
+        Ok(())
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `InvoiceTemplateType`.
+struct InvoiceTemplateType(Arc<FormContext>);
+
+impl FormTypeInterface for InvoiceTemplateType {
+    fn class(&self) -> &'static str {
+        INVOICE_TEMPLATE_TYPE
+    }
+
+    fn get_parent(&self) -> Option<String> {
+        Some(entity_type::CLASS.to_owned())
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        let templates = query(&self.0, |context| {
+            choices::invoice_templates(context.database.manager()?)
+        });
+        set_defaults(
+            resolver,
+            [
+                ("label", "template".into()),
+                ("help", "help.invoiceTemplate".into()),
+                ("class", INVOICE_TEMPLATE.into()),
+                ("choice_label", "name".into()),
+                ("query_builder", templates.into()),
+            ],
+        )
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `TeamType`: the teams that the user leads.
+struct TeamType(Arc<FormContext>);
+
+impl FormTypeInterface for TeamType {
+    fn class(&self) -> &'static str {
+        TEAM_TYPE
+    }
+
+    fn get_parent(&self) -> Option<String> {
+        Some(entity_type::CLASS.to_owned())
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        let teams = query(&self.0, |context| {
+            choices::teams(context.database.manager()?, &context.viewer)
+        });
+        set_defaults(
+            resolver,
+            [
+                ("label", "team".into()),
+                ("class", TEAM.into()),
+                ("choice_label", "name".into()),
+                ("query_builder", teams.into()),
+            ],
+        )
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}

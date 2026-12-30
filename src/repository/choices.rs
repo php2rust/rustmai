@@ -11,7 +11,7 @@ use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use super::list;
 use super::query::Viewer;
 use crate::doctrine::RequestDatabase;
-use crate::doctrine::mapping::{ACTIVITY, CUSTOMER, PROJECT, TAG};
+use crate::doctrine::mapping::{ACTIVITY, CUSTOMER, INVOICE_TEMPLATE, PROJECT, TAG, TEAM};
 
 /// The type of a parameter that is `true` or `false`.
 pub(super) const BOOLEAN: &str = "boolean";
@@ -65,7 +65,7 @@ fn add_selected(
     Ok(())
 }
 
-/// The customers for this user.
+/// The customers for this user, without the `ignored` one.
 ///
 /// # Errors
 ///
@@ -74,6 +74,7 @@ pub fn customers(
     manager: &EntityManager,
     viewer: &Viewer,
     selected: &[i64],
+    ignored: Option<i64>,
 ) -> Result<QueryBuilder, Thrown> {
     let mut builder = manager.create_query_builder();
     let expr = builder.expr();
@@ -82,9 +83,52 @@ pub fn customers(
         .from(CUSTOMER, "c", None)?
         .order_by("c.name", Some("ASC".into()))?
         .set_parameter("visible", true, Some(BOOLEAN.into()));
-    let main = expr.and_x(vec![expr.eq("c.visible", ":visible").into()])?;
+    let mut main = expr.and_x(vec![expr.eq("c.visible", ":visible").into()])?;
+    if let Some(ignored) = ignored {
+        main = expr.and_x(vec![main.into(), expr.neq("c.id", ":ignored").into()])?;
+        builder.set_parameter("ignored", ignored, None);
+    }
     add_selected(&mut builder, main, "c", "customer", selected)?;
     add_permissions(&mut builder, viewer, &["c"])?;
+    Ok(builder)
+}
+
+/// The teams that this user leads, or all of them.
+///
+/// # Errors
+///
+/// The query is not valid.
+pub fn teams(manager: &EntityManager, viewer: &Viewer) -> Result<QueryBuilder, Thrown> {
+    let mut builder = manager.create_query_builder();
+    let expr = builder.expr();
+    builder
+        .select(vec![Value::from("t")])?
+        .from(TEAM, "t", None)?
+        .order_by("t.name", Some("ASC".into()))?;
+    if !viewer.sees_all_data {
+        let is_lead = expr.and_x(vec![
+            expr.eq("members.user", ":id").into(),
+            expr.eq("members.teamlead", true).into(),
+        ])?;
+        builder
+            .left_join("t.members", "members", None, None, None)?
+            .and_where(vec![expr.or_x(vec![is_lead.into()])?.into()])?
+            .set_parameter("id", viewer.id, None);
+    }
+    Ok(builder)
+}
+
+/// The templates of the invoices.
+///
+/// # Errors
+///
+/// The query is not valid.
+pub fn invoice_templates(manager: &EntityManager) -> Result<QueryBuilder, Thrown> {
+    let mut builder = manager.create_query_builder();
+    builder
+        .select(vec![Value::from("t")])?
+        .from(INVOICE_TEMPLATE, "t", None)?
+        .order_by("t.name", None)?;
     Ok(builder)
 }
 

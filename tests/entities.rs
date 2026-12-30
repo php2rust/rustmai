@@ -17,8 +17,7 @@ fn manager() -> Arc<EntityManager> {
     database.entity_manager().unwrap()
 }
 
-/// The columns, their order and the owning associations. `Customer` has one
-/// column less, because the invoice templates are not ported.
+/// The columns, their order and the owning associations.
 #[rstest]
 fn select(
     manager: Arc<EntityManager>,
@@ -42,8 +41,7 @@ fn select(
     let query = manager.create_query(&format!("SELECT e FROM App\\Entity\\{entity} e"));
     let sql = query.get_sql().unwrap();
     let recorded = ENTITIES["entities"][entity]["sql"].as_str().unwrap();
-    let recorded = recorded.replace(", k0_.invoice_template_id AS invoice_template_id_32", "");
-    assert_eq!(SqlStatements::One(recorded), sql);
+    assert_eq!(SqlStatements::One(recorded.to_owned()), sql);
 }
 
 /// The column, the type, `null` and the length of each field.

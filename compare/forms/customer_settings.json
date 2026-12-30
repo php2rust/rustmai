@@ -1,0 +1,6 @@
+[
+  {"name": "create", "user": "boss", "form": "customer_edit_form", "path": "/en/admin/customer/create", "fields": {"name": "New customer"}},
+  {"name": "create with a known number", "user": "boss", "form": "customer_edit_form", "path": "/en/admin/customer/create", "fields": {"name": "New customer", "number": "0007"}},
+  {"name": "edit without the permission for the budget", "user": "boss", "form": "customer_edit_form", "path": "/en/admin/customer/2/edit", "fields": {"timeBudget": "2:00", "budgetType": "month", "budget": "5"}},
+  {"name": "edit with other colors", "user": "boss", "form": "customer_edit_form", "path": "/en/admin/customer/1/edit", "fields": {"color": "#00ff00"}}
+]

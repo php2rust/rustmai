@@ -123,6 +123,19 @@ foreach (['no_team' => $user(2), 'member' => $member, 'super_admin' => $boss] as
         }
     }
 }
+// The choices of the forms of a customer.
+foreach (['no_team' => $user(2), 'member' => $member, 'super_admin' => $boss] as $who => $viewer) {
+    $ignored = new Customer('ignored');
+    (new ReflectionProperty(Customer::class, 'id'))->setValue($ignored, 4);
+    $customers = new App\Repository\Query\CustomerFormTypeQuery();
+    $customers->setUser($viewer);
+    $customers->setCustomerToIgnore($ignored);
+    $out['choices']["other_customers_$who"] = $describe($em->getRepository(Customer::class)->getQueryBuilderForFormType($customers));
+    $teams = new App\Repository\Query\TeamQuery();
+    $teams->setCurrentUser($viewer);
+    $out['choices']["teams_$who"] = $describe($em->getRepository(App\Entity\Team::class)->getQueryBuilderForFormType($teams));
+}
+$out['choices']['invoice_templates'] = $describe($em->getRepository(App\Entity\InvoiceTemplate::class)->getQueryBuilderForFormType());
 $out['choices']['tags'] = $describe($em->getRepository(Tag::class)->getQueryBuilderForFormType(new App\Repository\Query\TagFormTypeQuery()));
 // The list of the customers.
 $customers = [

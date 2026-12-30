@@ -4,8 +4,10 @@
 pub mod about;
 mod api_timesheet;
 mod customer;
+mod customer_form;
 mod data_table;
 pub mod error;
+mod form_page;
 pub mod homepage;
 mod page_setup;
 pub mod redirect;

@@ -3,6 +3,7 @@
 //! because nothing in this application makes the tables.
 
 mod customer;
+mod invoice;
 mod meta;
 mod property;
 mod team;
@@ -43,8 +44,11 @@ pub const TEAM: &str = "App\\Entity\\Team";
 /// `App\Entity\TeamMember`.
 pub const TEAM_MEMBER: &str = "App\\Entity\\TeamMember";
 
+/// `App\Entity\InvoiceTemplate`.
+pub const INVOICE_TEMPLATE: &str = "App\\Entity\\InvoiceTemplate";
+
 /// The mapped classes.
-const CLASSES: [&str; 13] = [
+const CLASSES: [&str; 14] = [
     USER,
     USER_PREFERENCE,
     TIMESHEET,
@@ -58,6 +62,7 @@ const CLASSES: [&str; 13] = [
     ACTIVITY_META,
     TEAM,
     TEAM_MEMBER,
+    INVOICE_TEMPLATE,
 ];
 
 /// Declares the entities, one time for the process.
@@ -67,6 +72,7 @@ pub fn register() {
         register_orm_classes();
         user::declare();
         team::declare();
+        invoice::declare();
         customer::declare();
         timesheet::declare();
     });

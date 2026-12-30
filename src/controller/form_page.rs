@@ -1,0 +1,72 @@
+//! What the pages with a form share (`AbstractController`).
+
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use symfony_form::form_error::FormError;
+use symfony_form::form_interface::FormRef;
+use symfony_http_foundation::request_object::RequestObject;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_kernel::exception::Throwable;
+use symfony_translation_contracts::TranslatorInterface as _;
+use symfony_validator::constraint_violation_list::ConstraintViolationList;
+
+use super::{flash, locale};
+use crate::error::throwable;
+use crate::twig::translator::RequestTranslator;
+use crate::validator::SaveError;
+
+/// The message when a record is saved.
+pub(super) const UPDATE_SUCCESS: &str = "action.update.success";
+/// The message when a record is not saved.
+pub(super) const UPDATE_ERROR: &str = "action.update.error";
+
+/// `handleRequest()`; the result tells if the user sent valid data.
+pub(super) fn is_sent(request: &RequestHandle, form: &FormRef) -> Result<bool, Throwable> {
+    form.handle_request(&RequestObject::value(request.clone()))
+        .map_err(throwable)?;
+    Ok(form.is_submitted() && form.is_valid().map_err(throwable)?)
+}
+
+/// `flashException($exception, $translationKey)`.
+pub(super) fn flash_error(
+    request: &RequestHandle,
+    reason: &str,
+    key: &str,
+) -> Result<(), Throwable> {
+    const DOMAIN: Option<&str> = Some("flashmessages");
+    let translator = RequestTranslator::new(locale(request));
+    let translate = |text: &str, parameters: &PhpArray| {
+        let text = translator.trans(Some(text.as_bytes()), parameters, DOMAIN, None);
+        text.map(|text| text.to_string_lossy().into_owned())
+            .map_err(throwable)
+    };
+    let reason = translate(reason, &PhpArray::new())?;
+    let text = translate(key, &php_array!["%reason%" => reason])?;
+    flash(request, "error", &text)
+}
+
+/// Shows the rules that a record breaks in the form.
+pub(super) fn add_violations(
+    form: &FormRef,
+    violations: &ConstraintViolationList,
+) -> Result<(), Throwable> {
+    for violation in violations.iter() {
+        let text = violation.get_message().to_php_string();
+        let error = FormError::message(text.to_string_lossy());
+        form.add_error(error).map_err(throwable)?;
+    }
+    Ok(())
+}
+
+/// `handleFormUpdateException($exception, $form)`.
+pub(super) fn show_save_error(
+    request: &RequestHandle,
+    error: &SaveError,
+    form: &FormRef,
+) -> Result<(), Throwable> {
+    match error {
+        SaveError::Invalid(violations) => add_violations(form, violations),
+        SaveError::Other(thrown) => {
+            flash_error(request, &thrown.message.to_string_lossy(), UPDATE_ERROR)
+        }
+    }
+}

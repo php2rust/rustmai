@@ -16,7 +16,9 @@ is corrected in the repository of that port, not here.
    an XLSX file and a page to print, also with stored templates.
 3. Customers, projects, activities, tags and teams. Done: the list of the
    customers with its search form, stored search, columns, pages, buttons and
-   the rules for teams. Next: the pages and forms of a customer.
+   the rules for teams; the forms to create, edit and delete a customer and to
+   select its teams. Next: the details of a customer with its rates and
+   comments, the form for a new team, and the export of the list.
 4. Dashboard, calendar, quick entry and reports.
 5. Users, profiles, permissions and system settings.
 6. JSON API. Done: the firewall with the access tokens, and the routes to
@@ -84,6 +86,11 @@ is corrected in the repository of that port, not here.
 - An empty `visibility` in the URL (`?visibility=`) shows the visible
   customers. Kimai answers with status 500, because `setVisibility()` refuses
   `null`. The search form never sends this value.
+
+## Not ported in the forms of a customer
+
+- The own fields of plugins (`metaFields`). The forms keep the place for them.
+- The invoices. The form lets the user select a template that is stored.
 
 ## Not ported in the API
 

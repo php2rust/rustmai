@@ -1,0 +1,98 @@
+//! `src/Utils/NumberGenerator.php`: makes a number from a format such as
+//! `{Y}-{cc,4}`.
+
+use php2rs_compatibility_tools::value::numeric::is_numeric;
+use php2rs_compatibility_tools::value::ops::to_int;
+use php2rs_compatibility_tools::value::{PhpString, Thrown, Value};
+
+fn invalid(message: &str) -> Thrown {
+    Thrown::new("InvalidArgumentException", message, 0)
+}
+
+/// The number after a `+`, a `-` or a `,`.
+fn number(text: &str, message: &str) -> Result<i64, Thrown> {
+    if !is_numeric(&PhpString::from(text)) {
+        return Err(invalid(message));
+    }
+    Ok(to_int(&Value::from(text)))
+}
+
+/// A part of the format without its braces, such as `cc+10,4`.
+#[derive(Debug, PartialEq, Eq)]
+struct Part<'a> {
+    format: &'a str,
+    /// The number to add, at least 1 when the part has none.
+    increase: i64,
+    /// The least number of characters.
+    length: Option<usize>,
+}
+
+/// The operators of a part.
+const OPERATORS: [char; 3] = ['+', '-', ','];
+
+impl<'a> Part<'a> {
+    fn parse(pattern: &'a str) -> Result<Self, Thrown> {
+        let end = pattern.find(OPERATORS).unwrap_or(pattern.len());
+        let (format, mut rest) = pattern.split_at(end);
+        let (mut increase, mut length) = (0_i64, None);
+        while !rest.is_empty() {
+            let value = rest.trim_start_matches(OPERATORS);
+            // Of some operators one after the other, only the last one counts.
+            let operators = &rest[..rest.len() - value.len()];
+            let end = value.find(OPERATORS).unwrap_or(value.len());
+            let (value, next) = value.split_at(end);
+            match operators.chars().last() {
+                Some('+') => {
+                    let value = number(value, "Unknown increment found")?;
+                    increase = increase.saturating_add(value);
+                }
+                Some('-') => {
+                    let value = number(value, "Unknown decrement found")?;
+                    increase = increase.saturating_sub(value);
+                }
+                _ => {
+                    let message = "Unknown format length found";
+                    let characters = number(value, message)?;
+                    if characters.to_string() != value {
+                        return Err(invalid(message));
+                    }
+                    length = usize::try_from(characters).ok();
+                }
+            }
+            rest = next;
+        }
+        Ok(Self {
+            format,
+            increase: if increase == 0 { 1 } else { increase },
+            length,
+        })
+    }
+}
+
+/// `getNumber()`: the format with a text for each part in braces. `replace`
+/// gets the name of the part and the number to add; without a result, the
+/// part stays as it is.
+///
+/// # Errors
+///
+/// The format is not valid.
+pub fn generate(
+    format: &str,
+    replace: impl Fn(&str, i64) -> Option<String>,
+) -> Result<String, Thrown> {
+    let mut result = format.to_owned();
+    let mut rest = format;
+    while let Some(start) = rest.find('{') {
+        let Some(length) = rest[start..].find('}') else {
+            break;
+        };
+        let original = &rest[start..=start + length];
+        rest = &rest[start + length + 1..];
+        let pattern = original.replace(['{', '}'], "");
+        let part = Part::parse(&pattern)?;
+        let text = replace(part.format, part.increase).unwrap_or_else(|| original.to_owned());
+        let zeros = part.length.unwrap_or(0).saturating_sub(text.len());
+        result = result.replace(original, &format!("{}{text}", "0".repeat(zeros)));
+    }
+    Ok(result)
+}

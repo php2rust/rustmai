@@ -22,10 +22,12 @@ use symfony_security_csrf::csrf_token_manager::{CsrfTokenManager, Namespace};
 use symfony_security_csrf::token_storage::session_token_storage::SessionTokenStorage;
 use symfony_security_http::http_utils::HttpUtils;
 use symfony_twig_bridge::app_variable::AppVariable;
+use symfony_validator::validator::recursive_validator::RecursiveValidator;
 
 use crate::config::Config;
 use crate::configuration::SystemConfiguration;
 use crate::controller::locale as request_locale;
+use crate::customer::service::CustomerService;
 use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::{Database, RequestDatabase};
 use crate::error::{message, throwable};
@@ -245,6 +247,12 @@ impl Services {
     }
 
     /// What the rules for the records of a user need.
+    /// The validator with these rules, for the locale of a request.
+    fn validator(request: &RequestHandle, rules: &Arc<RuleContext>) -> Arc<RecursiveValidator> {
+        let translator = RequestTranslator::new(request_locale(request));
+        validator::validator(rules, Arc::new(translator))
+    }
+
     fn rules(&self, user: &User) -> Result<Arc<RuleContext>, Throwable> {
         Ok(Arc::new(RuleContext {
             configuration: self.configuration.clone(),
@@ -266,9 +274,23 @@ impl Services {
         user: &User,
     ) -> Result<TimesheetService, Throwable> {
         let rules = self.rules(user)?;
-        let translator = RequestTranslator::new(request_locale(request));
-        let validator = validator::validator(&rules, Arc::new(translator));
+        let validator = Self::validator(request, &rules);
         Ok(TimesheetService::new(rules, validator))
+    }
+
+    /// `CustomerService` for the user of a request.
+    ///
+    /// # Errors
+    ///
+    /// The database does not answer.
+    pub fn customer_service(
+        &self,
+        request: &RequestHandle,
+        user: &User,
+    ) -> Result<CustomerService, Throwable> {
+        let rules = self.rules(user)?;
+        let validator = Self::validator(request, &rules);
+        Ok(CustomerService::new(rules, validator))
     }
 
     /// `isGranted($attribute)`.

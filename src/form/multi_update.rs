@@ -176,7 +176,7 @@ impl TimesheetMultiUpdate {
     fn add_work(&self, builder: &dyn FormBuilderInterface) -> Result<(), Error> {
         let context = &self.0;
         let customers = query(context, |context| {
-            choices::customers(context.database.manager()?, &context.viewer, &[])
+            choices::customers(context.database.manager()?, &context.viewer, &[], None)
         });
         let customer = php_array![
             "query_builder" => customers,

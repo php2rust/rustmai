@@ -16,7 +16,9 @@ use symfony_http_kernel::exception::Throwable;
 use super::data_table::{Columns, DataTable, SortBy};
 use super::page_setup::PageSetup;
 use super::search::{handle_search, query_object};
-use super::{action, deny_access_unless_granted_on, locale, redirect_to_route, render, url};
+use super::{
+    action, customer_form, deny_access_unless_granted_on, locale, redirect_to_route, render, url,
+};
 use crate::date_time_factory::DateTimeFactory;
 use crate::error::{message, throwable};
 use crate::form::toolbar::customer::{self as toolbar, CUSTOMER_TOOLBAR_FORM};
@@ -28,11 +30,27 @@ const CLASS: &str = "App\\Controller\\CustomerController";
 /// The name of the class of the query, which is also that of its default
 /// search.
 const QUERY: &str = "CustomerQuery";
-const ROUTE: &str = "admin_customer";
+pub(super) const ROUTE: &str = "admin_customer";
 
 pub(super) fn class(services: &Arc<Services>) -> Class {
     let page = Parameter::new("page").typed("int");
-    Class::new(CLASS).with_method(action(services, CLASS, "indexAction", vec![page], index))
+    let id = || vec![Parameter::new("id").typed("int")];
+    let action = |name, parameters, body| action(services, CLASS, name, parameters, body);
+    Class::new(CLASS)
+        .with_method(action("indexAction", vec![page], index))
+        .with_method(action("createAction", vec![], customer_form::create))
+        .with_method(action("editAction", id(), customer_form::edit))
+        .with_method(action(
+            "teamPermissionsAction",
+            id(),
+            customer_form::permissions,
+        ))
+        .with_method(action("deleteAction", id(), customer_form::delete))
+}
+
+/// `createPageSetup()`.
+pub(super) fn page_setup() -> PageSetup {
+    PageSetup::new("customers").with_help("customer.html")
 }
 
 /// `getToolbarForm($query, $request)`: the search form.
@@ -133,9 +151,7 @@ fn index(
         batch_form: None,
         columns: columns(services)?,
     };
-    let page = PageSetup::new("customers")
-        .with_help("customer.html")
-        .with_actions("customers");
+    let page = page_setup().with_actions("customers");
     let dates = DateTimeFactory::for_user(&user).map_err(throwable)?;
     let now = dates.date("").map_err(throwable)?;
     let parameters = php_array![

@@ -7,11 +7,11 @@ use php2rs_compatibility_tools::value::{Object, Thrown, Value, datetime};
 use php2rs_doctrine_orm::object::{method, register_method};
 
 use super::entity::{read, read_text, write};
-use super::mapping::{ACTIVITY, CUSTOMER, PROJECT, TAG, TIMESHEET};
+use super::mapping::{ACTIVITY, CUSTOMER, INVOICE_TEMPLATE, PROJECT, TAG, TEAM, TIMESHEET};
 use crate::color;
 
 /// The getters that only give the value of a property.
-const PLAIN: [(&str, &[(&str, &str)]); 5] = [
+const PLAIN: [(&str, &[(&str, &str)]); 7] = [
     (
         TIMESHEET,
         &[
@@ -52,7 +52,10 @@ const PLAIN: [(&str, &[(&str, &str)]); 5] = [
             ("getCompany", "company"),
             ("getVatId", "vatId"),
             ("getContact", "contact"),
+            ("getAddress", "address"),
             ("getAddressLine1", "addressLine1"),
+            ("getAddressLine2", "addressLine2"),
+            ("getAddressLine3", "addressLine3"),
             ("getPostCode", "postCode"),
             ("getCity", "city"),
             ("getCountry", "country"),
@@ -63,7 +66,13 @@ const PLAIN: [(&str, &[(&str, &str)]); 5] = [
             ("getMobile", "mobile"),
             ("getEmail", "email"),
             ("getHomepage", "homepage"),
+            ("getTimezone", "timezone"),
             ("getInvoiceEmail", "invoiceEmail"),
+            ("getInvoiceTemplate", "invoiceTemplate"),
+            ("getInvoiceText", "invoiceText"),
+            ("getBuyerReference", "buyerReference"),
+            ("getMetaFields", "meta"),
+            ("getBudgetType", "budgetType"),
             ("getBudget", "budget"),
             ("getTimeBudget", "timeBudget"),
             ("isBillable", "billable"),
@@ -81,6 +90,8 @@ const PLAIN: [(&str, &[(&str, &str)]); 5] = [
         ],
     ),
     (TAG, &[("getId", "id"), ("getName", "name")]),
+    (TEAM, &[("getId", "id"), ("getName", "name")]),
+    (INVOICE_TEMPLATE, &[("getId", "id"), ("getName", "name")]),
 ];
 
 /// `localizeDates()`: the dates are in UTC in the database. They get the time

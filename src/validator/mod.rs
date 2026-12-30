@@ -2,19 +2,22 @@
 //! original.
 
 mod budget;
+mod customer;
+mod hex_color;
 mod tag;
 pub mod timesheet;
 pub mod timesheet_multi_update;
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use symfony_security_core::authorization::{
     AuthorizationChecker, AuthorizationCheckerInterface as _,
 };
 use symfony_translation_contracts::TranslatorInterface;
 use symfony_validator::constraint::{ConstraintBase, Target, Targets};
 use symfony_validator::constraint_validator_factory::ConstraintValidatorFactory;
+use symfony_validator::constraint_violation_list::ConstraintViolationList;
 use symfony_validator::constraints::Common;
 use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
 use symfony_validator::constraints::comparisons::GreaterThanOrEqual;
@@ -25,6 +28,7 @@ use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::exception::Error;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
 use symfony_validator::mapping::loader::LoaderInterface;
+use symfony_validator::validator::ValidatorInterface as _;
 use symfony_validator::validator::recursive_validator::RecursiveValidator;
 use symfony_validator::validator_builder::ValidatorBuilder;
 
@@ -32,7 +36,7 @@ use self::timesheet_multi_update::{TimesheetMultiUpdate, TimesheetMultiUpdateVal
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::id_of;
-use crate::doctrine::mapping::{TAG, TIMESHEET};
+use crate::doctrine::mapping::{CUSTOMER, TAG, TIMESHEET};
 use crate::repository::query::Viewer;
 use crate::user::User;
 
@@ -76,6 +80,34 @@ impl RuleContext {
     }
 }
 
+/// Why an entity is not saved.
+#[derive(Debug)]
+pub enum SaveError {
+    /// `ValidationFailedException`.
+    Invalid(ConstraintViolationList),
+    Other(Thrown),
+}
+
+impl From<Thrown> for SaveError {
+    fn from(thrown: Thrown) -> Self {
+        Self::Other(thrown)
+    }
+}
+
+/// Checks an entity before a service saves it.
+///
+/// # Errors
+///
+/// The entity breaks a rule, or a rule cannot be checked.
+pub fn check(validator: &RecursiveValidator, entity: &Object) -> Result<(), SaveError> {
+    let violations = validator.validate(&Value::Object(entity.clone()), None, None);
+    let violations = violations.map_err(|error| error.to_thrown())?;
+    if violations.is_empty() {
+        return Ok(());
+    }
+    Err(SaveError::Invalid(violations))
+}
+
 /// The rules for a time record: `#[Constraints\Timesheet]` with all of them,
 /// or `#[Constraints\TimesheetDeactivated]` alone.
 #[derive(Debug, Clone, PartialEq)]
@@ -116,6 +148,7 @@ impl LoaderInterface for Attributes {
         match metadata.get_class_name() {
             TIMESHEET => {}
             TAG => return tag::add_constraints(metadata).map(|()| true),
+            CUSTOMER => return customer::add_constraints(metadata).map(|()| true),
             _ => return Ok(false),
         }
         metadata.add_constraint(TimesheetConstraint::new(timesheet::Scope::All))?;
@@ -155,6 +188,14 @@ pub fn validator(
         (
             format!("{}Validator", tag::NoSpecialCharacters::CLASS),
             Arc::new(tag::NoSpecialCharactersValidator) as _,
+        ),
+        (
+            format!("{}Validator", hex_color::HexColor::CLASS),
+            Arc::new(hex_color::HexColorValidator) as _,
+        ),
+        (
+            format!("{}Validator", customer::CustomerConstraint::CLASS),
+            Arc::new(customer::CustomerValidator(Arc::clone(context))) as _,
         ),
         (
             format!("{}Validator", TimesheetMultiUpdate::CLASS),
