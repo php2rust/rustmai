@@ -25,7 +25,7 @@ use crate::error::{message, throwable};
 use crate::export::columns::columns;
 use crate::export::filename::filename;
 use crate::export::{FileFormat, Kind, Table, Template, csv, timesheet_exporter, xlsx};
-use crate::form::toolbar;
+use crate::form::toolbar::timesheet as toolbar;
 use crate::repository::query::{Order, TimesheetQuery};
 use crate::repository::timesheet;
 use crate::services::Services;
@@ -56,7 +56,7 @@ pub(super) fn export(
     let exporter = exporter.ok_or_else(|| refuse(404, "Not Found"))?;
 
     let mut query = TimesheetQuery::new(None);
-    query.order = Order::Ascending;
+    query.base.order = Order::Ascending;
     let factory = services.form_factory(request, user)?;
     let form = toolbar_form(services, &*factory, &query)?;
     // The search of the page counts, also when it is empty, and not the

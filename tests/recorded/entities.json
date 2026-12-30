@@ -806,5 +806,227 @@
                 "visible": true
             }
         }
+    },
+    "customers": {
+        "default": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.name ASC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 0
+        },
+        "country": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.country = :country AND c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.name ASC",
+            "parameters": {
+                "country": "DE",
+                "visible": true
+            },
+            "filters": 1
+        },
+        "hidden": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.name ASC",
+            "parameters": {
+                "visible": false
+            },
+            "filters": 1
+        },
+        "both": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE SIZE(c.teams) = 0 ORDER BY c.name ASC",
+            "parameters": {},
+            "filters": 1
+        },
+        "member": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND (SIZE(c.teams) = 0 OR :teams MEMBER OF c.teams) ORDER BY c.name ASC",
+            "parameters": {
+                "visible": true,
+                "teams": [
+                    10,
+                    11
+                ]
+            },
+            "filters": 0
+        },
+        "super_admin": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible ORDER BY c.name ASC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 0
+        },
+        "search": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c LEFT JOIN c.meta meta0 WITH meta0.name = :metaName0 WHERE c.visible = :visible AND SIZE(c.teams) = 0 AND ((meta0.name = :metaName0 AND meta0.value LIKE :metaValue0 ESCAPE '!') AND (c.name IS NULL OR c.name NOT LIKE :searchTerm10 ESCAPE '!') AND (c.comment IS NULL OR c.comment NOT LIKE :searchTerm11 ESCAPE '!') AND (c.company IS NULL OR c.company NOT LIKE :searchTerm12 ESCAPE '!') AND (c.vatId IS NULL OR c.vatId NOT LIKE :searchTerm13 ESCAPE '!') AND (c.number IS NULL OR c.number NOT LIKE :searchTerm14 ESCAPE '!') AND (c.contact IS NULL OR c.contact NOT LIKE :searchTerm15 ESCAPE '!') AND (c.phone IS NULL OR c.phone NOT LIKE :searchTerm16 ESCAPE '!') AND (c.email IS NULL OR c.email NOT LIKE :searchTerm17 ESCAPE '!') AND (c.address IS NULL OR c.address NOT LIKE :searchTerm18 ESCAPE '!') AND (c.invoiceEmail IS NULL OR c.invoiceEmail NOT LIKE :searchTerm19 ESCAPE '!') AND ((c.name LIKE :searchTerm0 ESCAPE '!' OR c.comment LIKE :searchTerm1 ESCAPE '!' OR c.company LIKE :searchTerm2 ESCAPE '!' OR c.vatId LIKE :searchTerm3 ESCAPE '!' OR c.number LIKE :searchTerm4 ESCAPE '!' OR c.contact LIKE :searchTerm5 ESCAPE '!' OR c.phone LIKE :searchTerm6 ESCAPE '!' OR c.email LIKE :searchTerm7 ESCAPE '!' OR c.address LIKE :searchTerm8 ESCAPE '!' OR c.invoiceEmail LIKE :searchTerm9 ESCAPE '!') AND (c.name LIKE :searchTerm20 ESCAPE '!' OR c.comment LIKE :searchTerm21 ESCAPE '!' OR c.company LIKE :searchTerm22 ESCAPE '!' OR c.vatId LIKE :searchTerm23 ESCAPE '!' OR c.number LIKE :searchTerm24 ESCAPE '!' OR c.contact LIKE :searchTerm25 ESCAPE '!' OR c.phone LIKE :searchTerm26 ESCAPE '!' OR c.email LIKE :searchTerm27 ESCAPE '!' OR c.address LIKE :searchTerm28 ESCAPE '!' OR c.invoiceEmail LIKE :searchTerm29 ESCAPE '!'))) ORDER BY c.name ASC",
+            "parameters": {
+                "visible": true,
+                "metaValue0": "%b%",
+                "metaName0": "a",
+                "searchTerm0": "%foo%",
+                "searchTerm1": "%foo%",
+                "searchTerm2": "%foo%",
+                "searchTerm3": "%foo%",
+                "searchTerm4": "%foo%",
+                "searchTerm5": "%foo%",
+                "searchTerm6": "%foo%",
+                "searchTerm7": "%foo%",
+                "searchTerm8": "%foo%",
+                "searchTerm9": "%foo%",
+                "searchTerm10": "%bar%",
+                "searchTerm11": "%bar%",
+                "searchTerm12": "%bar%",
+                "searchTerm13": "%bar%",
+                "searchTerm14": "%bar%",
+                "searchTerm15": "%bar%",
+                "searchTerm16": "%bar%",
+                "searchTerm17": "%bar%",
+                "searchTerm18": "%bar%",
+                "searchTerm19": "%bar%",
+                "searchTerm20": "%baz%",
+                "searchTerm21": "%baz%",
+                "searchTerm22": "%baz%",
+                "searchTerm23": "%baz%",
+                "searchTerm24": "%baz%",
+                "searchTerm25": "%baz%",
+                "searchTerm26": "%baz%",
+                "searchTerm27": "%baz%",
+                "searchTerm28": "%baz%",
+                "searchTerm29": "%baz%"
+            },
+            "filters": 1
+        },
+        "search_excluded": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 AND ((c.name IS NULL OR c.name NOT LIKE :searchTerm0 ESCAPE '!') AND (c.comment IS NULL OR c.comment NOT LIKE :searchTerm1 ESCAPE '!') AND (c.company IS NULL OR c.company NOT LIKE :searchTerm2 ESCAPE '!') AND (c.vatId IS NULL OR c.vatId NOT LIKE :searchTerm3 ESCAPE '!') AND (c.number IS NULL OR c.number NOT LIKE :searchTerm4 ESCAPE '!') AND (c.contact IS NULL OR c.contact NOT LIKE :searchTerm5 ESCAPE '!') AND (c.phone IS NULL OR c.phone NOT LIKE :searchTerm6 ESCAPE '!') AND (c.email IS NULL OR c.email NOT LIKE :searchTerm7 ESCAPE '!') AND (c.address IS NULL OR c.address NOT LIKE :searchTerm8 ESCAPE '!') AND (c.invoiceEmail IS NULL OR c.invoiceEmail NOT LIKE :searchTerm9 ESCAPE '!')) ORDER BY c.name ASC",
+            "parameters": {
+                "visible": true,
+                "searchTerm0": "%bar%",
+                "searchTerm1": "%bar%",
+                "searchTerm2": "%bar%",
+                "searchTerm3": "%bar%",
+                "searchTerm4": "%bar%",
+                "searchTerm5": "%bar%",
+                "searchTerm6": "%bar%",
+                "searchTerm7": "%bar%",
+                "searchTerm8": "%bar%",
+                "searchTerm9": "%bar%"
+            },
+            "filters": 1
+        },
+        "order_name": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.name DESC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 1
+        },
+        "order_comment": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.comment DESC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 2
+        },
+        "order_country": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.country DESC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 2
+        },
+        "order_number": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.number DESC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 2
+        },
+        "order_homepage": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.homepage DESC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 2
+        },
+        "order_email": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.email DESC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 2
+        },
+        "order_mobile": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.mobile DESC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 2
+        },
+        "order_fax": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.fax DESC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 2
+        },
+        "order_phone": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.phone DESC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 2
+        },
+        "order_currency": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.currency DESC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 2
+        },
+        "order_contact": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.contact DESC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 2
+        },
+        "order_company": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.company DESC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 2
+        },
+        "order_vat_id": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.vatId DESC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 2
+        },
+        "order_budget": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.budget DESC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 2
+        },
+        "order_timeBudget": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.timeBudget DESC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 2
+        },
+        "order_visible": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.visible DESC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 2
+        },
+        "order_invoice_email": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.invoiceEmail DESC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 2
+        }
     }
 }

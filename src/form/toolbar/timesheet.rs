@@ -1,8 +1,5 @@
 //! `src/Form/Toolbar/TimesheetToolbarForm.php`: the search form of the lists
 //! with timesheet records.
-//!
-//! The data is an array with the names of the fields. [`data`] and [`apply`]
-//! exchange it with a [`TimesheetQuery`].
 
 use std::any::Any;
 use std::sync::Arc;
@@ -10,7 +7,7 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{choice_type, hidden_type};
+use symfony_form::extension::core::types::choice_type;
 use symfony_form::form_builder_interface::FormBuilderInterface;
 use symfony_form::form_event::{self, FormEvent};
 use symfony_form::form_events;
@@ -18,14 +15,14 @@ use symfony_form::form_interface::FormRef;
 use symfony_form::form_type_interface::FormTypeInterface;
 use symfony_options_resolver::OptionsResolver;
 
-use super::date_range::{DATE_RANGE_TYPE, DateRange};
-use super::search::{BILLABLE_SEARCH_TYPE, PAGE_SIZE_TYPE, SEARCH_TERM_TYPE};
-use super::select::{ACTIVITY_TYPE, CUSTOMER_TYPE, PROJECT_TYPE, TAGS_TYPE};
-use super::{FormContext, option, query, set_defaults, text_option};
+use super::{add_page_and_order, apply_base, base_data, is_valid};
 use crate::doctrine::entity::id_of;
+use crate::form::date_range::{DATE_RANGE_TYPE, DateRange};
+use crate::form::search::{BILLABLE_SEARCH_TYPE, SEARCH_TERM_TYPE};
+use crate::form::select::{ACTIVITY_TYPE, CUSTOMER_TYPE, PROJECT_TYPE, TAGS_TYPE};
+use crate::form::{FormContext, option, query, set_defaults};
 use crate::repository::choices;
-use crate::repository::query::{Order, State, TimesheetQuery};
-use crate::search_term::SearchTerm;
+use crate::repository::query::{State, TimesheetQuery};
 use crate::timesheet::record::elements;
 
 /// `TimesheetToolbarForm::class`.
@@ -147,11 +144,6 @@ impl FormTypeInterface for TimesheetToolbarForm {
             "yes" => STATE_EXPORTED,
             "no" => STATE_NOT_EXPORTED,
         ];
-        let columns = PhpArray::from_iter(ORDER_COLUMNS.map(|name| (name, Value::from(name))));
-        let order = php_array![
-            "asc" => Order::Ascending.keyword(),
-            "desc" => Order::Descending.keyword(),
-        ];
         let fields = [
             ("searchTerm", SEARCH_TERM_TYPE, PhpArray::new()),
             (
@@ -178,22 +170,11 @@ impl FormTypeInterface for TimesheetToolbarForm {
                 choice_type::CLASS,
                 php_array!["label" => "exported", "choices" => exported],
             ),
-            ("size", PAGE_SIZE_TYPE, PhpArray::new()),
-            ("page", hidden_type::CLASS, php_array!["empty_data" => 1]),
-            (
-                "order",
-                choice_type::CLASS,
-                php_array!["label" => "order", "search" => false, "choices" => order],
-            ),
-            (
-                "orderBy",
-                choice_type::CLASS,
-                php_array!["search" => false, "label" => "orderBy", "choices" => columns],
-            ),
         ];
         for (name, class, options) in fields {
             builder.add(name.into(), Some(class), options)?;
         }
+        add_page_and_order(builder, ORDER_COLUMNS.map(|name| (name, name)))?;
 
         let context = Arc::clone(&self.0);
         let listener = form_event::listener(move |event| add_entities(&context, event));
@@ -211,21 +192,20 @@ impl FormTypeInterface for TimesheetToolbarForm {
 
 /// The data of the form for a new query.
 pub fn data(query: &TimesheetQuery) -> PhpArray {
-    php_array![
-        "searchTerm" => Value::Null,
-        "daterange" => Value::new_object(DateRange::default()),
-        "customers" => PhpArray::new(),
-        "projects" => PhpArray::new(),
-        "activities" => PhpArray::new(),
-        "tags" => PhpArray::new(),
-        "state" => STATE_ALL,
-        "billable" => Value::Null,
-        "exported" => STATE_ALL,
-        "size" => query.page_size,
-        "page" => query.page,
-        "order" => query.order.keyword(),
-        "orderBy" => query.order_by.as_str(),
-    ]
+    let mut data = base_data(&query.base);
+    for (name, value) in [
+        ("daterange", Value::new_object(DateRange::default())),
+        ("customers", PhpArray::new().into()),
+        ("projects", PhpArray::new().into()),
+        ("activities", PhpArray::new().into()),
+        ("tags", PhpArray::new().into()),
+        ("state", STATE_ALL.into()),
+        ("billable", Value::Null),
+        ("exported", STATE_ALL.into()),
+    ] {
+        data.insert(name, value);
+    }
+    data
 }
 
 /// The ids that are selected in a field.
@@ -263,8 +243,7 @@ fn tag_ids(tags: &Value) -> Result<Vec<i64>, Error> {
 pub fn apply(form: &FormRef, query: &mut TimesheetQuery) -> Result<(), Error> {
     let mut values = PhpArray::new();
     for (name, field) in form.all() {
-        let is_valid = field.is_synchronized() && field.get_errors(true, true)?.count() == 0;
-        if !is_valid {
+        if !is_valid(&field)? {
             continue;
         }
         match name.as_str() {
@@ -277,8 +256,7 @@ pub fn apply(form: &FormRef, query: &mut TimesheetQuery) -> Result<(), Error> {
     }
 
     let number = |name: &str| to_int(&option(&values, name));
-    let search = text_option(&values, "searchTerm");
-    query.search_term = (!search.is_empty()).then(|| SearchTerm::new(&search));
+    apply_base(&values, &mut query.base);
     let range = DateRange::of(&option(&values, "daterange")).unwrap_or_default();
     query.begin = range.begin;
     query.end = range.end;
@@ -296,21 +274,5 @@ pub fn apply(form: &FormRef, query: &mut TimesheetQuery) -> Result<(), Error> {
         Value::Bool(is_billable) => Some(is_billable),
         _ => None,
     };
-    let (size, page) = (number("size"), number("page"));
-    if size > 0 {
-        query.page_size = size;
-    }
-    if page > 0 {
-        query.page = page;
-    }
-    let column = text_option(&values, "orderBy");
-    if !column.is_empty() {
-        query.order_by = column;
-    }
-    match text_option(&values, "order").as_str() {
-        "ASC" => query.order = Order::Ascending,
-        "DESC" => query.order = Order::Descending,
-        _ => {}
-    }
     Ok(())
 }

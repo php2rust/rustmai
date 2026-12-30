@@ -22,9 +22,15 @@ fn items(entity: &Object, property: &str) -> Result<Vec<Object>, Thrown> {
 /// The user sees all data, there is no team, or the user has one of the
 /// teams in the way that a rule needs.
 fn has_team(viewer: &Viewer, teams: &[Object], rule: fn(&Team) -> bool) -> Result<bool, Thrown> {
-    if viewer.sees_all_data || teams.is_empty() {
-        return Ok(true);
-    }
+    Ok(viewer.sees_all_data || teams.is_empty() || shares_team(viewer, teams, rule)?)
+}
+
+/// The user has one of the teams in the way that a rule needs.
+fn shares_team(
+    viewer: &Viewer,
+    teams: &[Object],
+    rule: impl Fn(&Team) -> bool,
+) -> Result<bool, Thrown> {
     for team in teams {
         let id = id(team)?;
         if viewer.teams.iter().any(|own| own.id == id && rule(own)) {
@@ -38,6 +44,30 @@ fn has_team(viewer: &Viewer, teams: &[Object], rule: fn(&Team) -> bool) -> Resul
 fn check_entity(viewer: &Viewer, entity: &Object) -> Result<bool, Thrown> {
     // Nothing must be loaded for a user without restrictions.
     Ok(viewer.sees_all_data || has_team(viewer, &items(entity, "teams")?, |_| true)?)
+}
+
+/// `checkTeamAccessCustomer($customer, $user)`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn check_customer(viewer: &Viewer, customer: &Object) -> Result<bool, Thrown> {
+    check_entity(viewer, customer)
+}
+
+/// The user has one of the teams of the entity in the way that a rule needs
+/// (`isTeamleadOf()` and `isInTeam()`). An entity without a team gives
+/// `false`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn has_team_of(
+    viewer: &Viewer,
+    entity: &Object,
+    rule: impl Fn(&Team) -> bool,
+) -> Result<bool, Thrown> {
+    shares_team(viewer, &items(entity, "teams")?, rule)
 }
 
 /// `checkTeamAccessProject($project, $user)`.

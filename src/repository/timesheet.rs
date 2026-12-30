@@ -6,13 +6,12 @@ use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
-use php2rs_doctrine_orm::query::context::HYDRATE_OBJECT;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use php2rs_doctrine_orm::run_now::run_now;
 
-use super::list;
 use super::query::{State, TimesheetQuery};
 use super::search::{self, add_search_term};
+use super::{list, objects};
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{id_of, related};
 use crate::doctrine::mapping::{ACTIVITY, PROJECT, TIMESHEET, TIMESHEET_META};
@@ -177,8 +176,8 @@ pub fn query_builder(
         .select(vec![Value::from("t")])?
         .from(TIMESHEET, "t", None)?;
 
-    let order = query.order.keyword();
-    let order_by = match query.order_by.as_str() {
+    let order = query.base.order.keyword();
+    let order_by = match query.base.order_by.as_str() {
         "project" => "p.name".to_owned(),
         "customer" => "c.name".to_owned(),
         "activity" => "a.name".to_owned(),
@@ -211,16 +210,16 @@ pub fn query_builder(
     let own_teams = viewer.into_iter().flat_map(|viewer| &viewer.teams);
     let teams = unique(teams.into_iter().chain(own_teams.map(|team| team.id)));
     add_permission_criteria(&mut builder, &teams, restricted)?;
-    if let Some(search) = &query.search_term {
+    if let Some(search) = &query.base.search_term {
         let configuration = search::Configuration {
-            field: "t.description",
+            fields: &["t.description"],
             meta_class: TIMESHEET_META,
             meta_owner: "timesheet",
         };
         add_search_term(&mut builder, &configuration, search)?;
     }
 
-    let has_order = |name| query.order_by == name;
+    let has_order = |name| query.base.order_by == name;
     let needs_customer = has_order("customer")
         || !query.customers.is_empty()
         || restricted.contains(&TeamEntity::Customer);
@@ -270,10 +269,10 @@ pub fn find(database: &RequestDatabase, query: &TimesheetQuery) -> Result<Timesh
     };
     let (count, duration) = (number("counter"), number("duration"));
 
-    let pagination = Pagination::new(count, query.page_size, query.page);
+    let pagination = Pagination::new(count, query.base.page_size, query.base.page);
     let mut page = query_builder(manager, query, &restricted)?;
     page.set_first_result(Some(pagination.offset()))
-        .set_max_results(Some(query.page_size))?;
+        .set_max_results(Some(query.base.page_size))?;
     Ok(TimesheetResult {
         pagination,
         duration,
@@ -291,16 +290,6 @@ pub fn find_all(database: &RequestDatabase, query: &TimesheetQuery) -> Result<Ve
     let manager = database.manager()?;
     let builder = query_builder(manager, query, &team_restrictions(database)?)?;
     records_of(manager, &builder)
-}
-
-/// The objects that a query finds.
-fn objects(builder: &QueryBuilder) -> Result<Vec<Object>, Thrown> {
-    let result = run_now(builder.get_query()?.get_result(HYDRATE_OBJECT))?;
-    let Value::Array(objects) = result else {
-        return Ok(Vec::new());
-    };
-    let objects = objects.values().filter_map(Value::as_object);
-    Ok(objects.cloned().collect())
 }
 
 /// The records of a query, with what the lists show of them.

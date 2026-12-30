@@ -1,21 +1,14 @@
 //! The query of the timesheet list (`src/repository/timesheet.rs`).
 
-use std::sync::Arc;
-
-use kimai_rs::doctrine::Database;
 use kimai_rs::repository::choices::{self, ActivityScope};
-use kimai_rs::repository::query::{Order, State, Team, TimesheetQuery, Viewer};
+use kimai_rs::repository::query::{BaseQuery, Order, State, Team, TimesheetQuery, Viewer};
 use kimai_rs::repository::timesheet::{TeamEntity, query_builder};
 use kimai_rs::search_term::SearchTerm;
-use php2rs_compatibility_tools::date::object::date_of;
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
-use php2rs_compatibility_tools::value::Value;
-use php2rs_doctrine_orm::entity_manager::EntityManager;
-use php2rs_doctrine_orm::query_builder::QueryBuilder;
-use rstest::{fixture, rstest};
-use serde_json::{Map, Value as Json, json};
+use rstest::rstest;
 
-use crate::{DATABASE_URL, ENTITIES};
+use crate::ENTITIES;
+use crate::queries::{assert_recorded, manager, member, viewer};
 
 const ALL_ENTITIES: [TeamEntity; 3] = [
     TeamEntity::Project,
@@ -23,72 +16,12 @@ const ALL_ENTITIES: [TeamEntity; 3] = [
     TeamEntity::Activity,
 ];
 
-/// The user 2, who is in no team.
-#[fixture]
-fn viewer() -> Viewer {
-    Viewer {
-        id: 2,
-        sees_all_data: false,
-        teams: Vec::new(),
-    }
-}
-
-/// The user 2, who is a member of two teams.
-#[fixture]
-fn member(viewer: Viewer) -> Viewer {
-    let team = |id, members: &[i64]| Team {
-        id,
-        is_led: false,
-        members: members.into(),
-    };
-    Viewer {
-        teams: vec![team(10, &[3, 2]), team(11, &[2])],
-        ..viewer
-    }
-}
-
 /// The records of the user.
 fn own(viewer: Viewer) -> TimesheetQuery {
     TimesheetQuery {
         user: Some(viewer.id),
         ..TimesheetQuery::new(Some(viewer))
     }
-}
-
-fn plain(value: &Value) -> Json {
-    match value {
-        Value::Int(value) => json!(value),
-        Value::Bool(value) => json!(value),
-        Value::Array(items) => items.values().map(plain).collect(),
-        Value::Object(_) => json!(date(value)),
-        _ => json!(value.to_php_string().unwrap().to_string_lossy()),
-    }
-}
-
-fn date(value: &Value) -> String {
-    date_of(value).unwrap().format("Y-m-d\\TH:i:sP")
-}
-
-fn manager() -> Arc<EntityManager> {
-    let database = Database::new(DATABASE_URL).unwrap();
-    database.entity_manager().unwrap()
-}
-
-/// Compares the DQL and the parameters with those of Kimai.
-#[track_caller]
-fn assert_recorded(recorded: &Json, builder: &QueryBuilder) {
-    let parameters: Map<String, Json> = builder
-        .get_parameters()
-        .iter()
-        .map(|parameter| {
-            (
-                parameter.get_name().to_owned(),
-                plain(parameter.get_value()),
-            )
-        })
-        .collect();
-    let actual = json!({"dql": builder.get_dql().unwrap(), "parameters": parameters});
-    assert_eq!(*recorded, actual);
 }
 
 #[track_caller]
@@ -121,8 +54,7 @@ fn order(
     column: &str,
 ) {
     let query = TimesheetQuery {
-        order_by: column.to_owned(),
-        order: Order::Ascending,
+        base: BaseQuery::new(column, Order::Ascending),
         ..own(viewer)
     };
     assert_query(&format!("order_{column}"), &query, &[]);
@@ -259,10 +191,8 @@ fn everyone_for_a_super_admin(viewer: Viewer) {
 #[case::two_colons("two_colons", "a:b:c")]
 #[case::empty("empty", " ")]
 fn search(viewer: Viewer, #[case] name: &str, #[case] term: &str) {
-    let query = TimesheetQuery {
-        search_term: Some(SearchTerm::new(term)),
-        ..own(viewer)
-    };
+    let mut query = own(viewer);
+    query.base.search_term = Some(SearchTerm::new(term));
     assert_query(&format!("search_{name}"), &query, &[]);
 }
 
@@ -315,11 +245,22 @@ fn own_records_have_no_team_limit() {
     assert_query("default", &query, &ALL_ENTITIES);
 }
 
+fn default_base() -> BaseQuery {
+    TimesheetQuery::new(None).base
+}
+
+fn with_base(base: BaseQuery) -> TimesheetQuery {
+    TimesheetQuery {
+        base,
+        ..TimesheetQuery::new(None)
+    }
+}
+
 #[rstest]
 #[case::nothing(TimesheetQuery::new(None), 0)]
-#[case::page(TimesheetQuery { page: 3, ..TimesheetQuery::new(None) }, 0)]
-#[case::size(TimesheetQuery { page_size: 10, ..TimesheetQuery::new(None) }, 1)]
-#[case::order(TimesheetQuery { order: Order::Ascending, order_by: String::from("end"), ..TimesheetQuery::new(None) }, 2)]
+#[case::page(with_base(BaseQuery { page: 3, ..default_base() }), 0)]
+#[case::size(with_base(BaseQuery { page_size: 10, ..default_base() }), 1)]
+#[case::order(with_base(BaseQuery::new("end", Order::Ascending)), 2)]
 #[case::entities(TimesheetQuery { customers: vec![1], tags: vec![1, 2], ..TimesheetQuery::new(None) }, 2)]
 #[case::state(TimesheetQuery { state: Some(State::Running), ..TimesheetQuery::new(None) }, 1)]
 fn number_of_filters(#[case] query: TimesheetQuery, #[case] expected: i64) {

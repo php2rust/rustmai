@@ -1,83 +1,18 @@
-//! `src/Event/PageActionsEvent.php` and `src/EventSubscriber/Actions/*.php`:
-//! the buttons of a page and of a record.
+//! `src/EventSubscriber/Actions/TimesheetsSubscriber.php` and
+//! `TimesheetSubscriber.php`.
 
-use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
-use symfony_routing::url_generator::ReferenceType;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value, php_array};
 use twig::Error;
 
-use crate::doctrine::RequestDatabase;
+use super::{Actions, Context, submenu};
 use crate::doctrine::entity::{id, read};
 use crate::export;
-use crate::routing::Router;
-
-/// What the buttons depend on.
-pub struct Context<'a> {
-    /// Gives if the user has a permission for a subject.
-    pub is_granted: &'a dyn Fn(&str, &Value) -> Result<bool, Error>,
-    pub router: &'a Router,
-    pub database: &'a RequestDatabase,
-    /// The buttons are for a list, not for the page of a record.
-    pub is_index: bool,
-}
-
-impl Context<'_> {
-    /// `path($route, $parameters)`.
-    fn path(&self, route: &str, parameters: PhpArray) -> Result<Value, Error> {
-        let path = self
-            .router
-            .generate(route.as_bytes(), parameters, ReferenceType::AbsolutePath)
-            .map_err(|error| Thrown::new("RuntimeException", error.to_string(), 0))?;
-        Ok(Value::String(path))
-    }
-
-    fn can(&self, permission: &str) -> Result<bool, Error> {
-        (self.is_granted)(permission, &Value::Null)
-    }
-}
-
-/// The buttons with a name, as the templates read them.
-///
-/// # Errors
-///
-/// What a voter, a route or the database reports, or the name is not known.
-pub fn actions(context: &Context<'_>, name: &str, payload: &PhpArray) -> Result<PhpArray, Error> {
-    let actions = match name {
-        "timesheets" => timesheets(context)?,
-        "timesheet" => {
-            let record = payload.get(&Key::from("timesheet"));
-            let record = record.and_then(Value::as_object);
-            let record = record.ok_or_else(|| Error::logic("The buttons need a record."))?;
-            timesheet(context, record)?
-        }
-        _ => {
-            let message = format!("The buttons of \"{name}\" are not ported.");
-            return Err(Error::logic(message));
-        }
-    };
-    Ok(in_order(actions))
-}
-
-/// `getActions()`: the help and the deletion are the last ones.
-fn in_order(mut actions: PhpArray) -> PhpArray {
-    for name in ["help", "trash"] {
-        if let Some(action) = actions.remove(&Key::from(name)) {
-            actions.insert(name, action);
-        }
-    }
-    actions
-}
 
 /// `TimesheetsSubscriber`: the buttons of the own records.
-fn timesheets(context: &Context<'_>) -> Result<PhpArray, Error> {
-    let mut actions = PhpArray::new();
+pub(super) fn list(context: &Context<'_>) -> Result<Actions, Error> {
+    let mut actions = Actions::default();
     if context.can("create_own_timesheet")? {
-        let create = php_array![
-            "url" => context.path("timesheet_create", PhpArray::new())?,
-            "class" => "modal-ajax-form",
-            "title" => "create",
-            "accesskey" => "a",
-        ];
-        actions.insert("create", Value::Array(create));
+        actions.add_create(context.path("timesheet_create", PhpArray::new())?);
     }
     if context.can("export_own_timesheet")? {
         let mut children = PhpArray::new();
@@ -93,7 +28,7 @@ fn timesheets(context: &Context<'_>) -> Result<PhpArray, Error> {
                 Value::Array(action),
             );
         }
-        actions.insert("export", Value::Array(php_array!["children" => children]));
+        actions.add("export", submenu(children));
     }
     Ok(actions)
 }
@@ -104,19 +39,19 @@ fn api_attributes<const N: usize>(attributes: [(&str, Value); N]) -> PhpArray {
 }
 
 /// `TimesheetSubscriber`: the buttons of an own record.
-fn timesheet(context: &Context<'_>, record: &Object) -> Result<PhpArray, Error> {
+pub(super) fn entity(context: &Context<'_>, record: &Object) -> Result<Actions, Error> {
     let subject = Value::Object(Object::clone(record));
     let is_granted = |attribute: &str| (context.is_granted)(attribute, &subject);
     let id = id(record)?;
     let path = |route: &str| context.path(route, php_array!["id" => id]);
     let is_running = read(record, "end")?.is_null();
-    let modal = if context.is_index {
+    let modal = if context.is_index() {
         "modal-ajax-form"
     } else {
         ""
     };
 
-    let mut actions = PhpArray::new();
+    let mut actions = Actions::default();
     if is_running && is_granted("stop")? {
         let attributes = api_attributes([
             (
@@ -133,7 +68,7 @@ fn timesheet(context: &Context<'_>, record: &Object) -> Result<PhpArray, Error> 
             "class" => "api-link dd-ts-stop",
             "attr" => attributes,
         ];
-        actions.insert("stop", Value::Array(stop));
+        actions.add("stop", stop);
     }
     if !is_running && is_granted("start")? {
         let attributes = api_attributes([
@@ -153,7 +88,7 @@ fn timesheet(context: &Context<'_>, record: &Object) -> Result<PhpArray, Error> 
             "class" => "api-link dd-ts-repeat",
             "attr" => attributes,
         ];
-        actions.insert("repeat", Value::Array(repeat));
+        actions.add("repeat", repeat);
     }
     if is_granted("edit")? {
         let edit = php_array![
@@ -161,7 +96,7 @@ fn timesheet(context: &Context<'_>, record: &Object) -> Result<PhpArray, Error> 
             "class" => format!("{modal} dd-ts-edit").trim(),
             "title" => "edit",
         ];
-        actions.insert("edit", Value::Array(edit));
+        actions.add("edit", edit);
     }
     if is_granted("duplicate")? {
         let copy = php_array![
@@ -169,12 +104,12 @@ fn timesheet(context: &Context<'_>, record: &Object) -> Result<PhpArray, Error> 
             "url" => path("timesheet_duplicate")?,
             "class" => format!("{modal} dd-ts-duplicate"),
         ];
-        actions.insert("copy", Value::Array(copy));
+        actions.add("copy", copy);
     }
-    if !actions.is_empty() {
-        actions.insert("divider0", Value::Null);
+    if !actions.items.is_empty() {
+        actions.add_divider();
     }
-    if context.is_index && is_granted("delete")? {
+    if context.is_index() && is_granted("delete")? {
         let attributes = api_attributes([
             ("data-event", "kimai.timesheetDelete".into()),
             ("data-method", "DELETE".into()),
@@ -187,7 +122,7 @@ fn timesheet(context: &Context<'_>, record: &Object) -> Result<PhpArray, Error> 
             "class" => "api-link text-red dd-ts-trash",
             "attr" => attributes,
         ];
-        actions.insert("trash", Value::Array(trash));
+        actions.add("trash", trash);
     }
     Ok(actions)
 }

@@ -1,13 +1,12 @@
 <?php
-// Records the mapping of Kimai's entities and the queries of its timesheet
-// list, for the tests in tests/. It needs no database. Run it in the
+// Records the mapping of Kimai's entities and the queries of its lists, for the tests in tests/. It needs no database. Run it in the
 // container image of Kimai: php record_entities.php > entities.json
 putenv('DATABASE_URL=mysql://user:password@localhost/kimai?serverVersion=8.0.36');
 $_SERVER['DATABASE_URL'] = $_ENV['DATABASE_URL'] = getenv('DATABASE_URL');
 require '/opt/kimai/vendor/autoload.php';
 
 use App\Entity\{Activity, Customer, Project, Tag, Team, Timesheet, User};
-use App\Repository\Query\TimesheetQuery;
+use App\Repository\Query\{CustomerQuery, TimesheetQuery};
 use App\Repository\TimesheetRepository;
 use App\Utils\SearchTerm;
 
@@ -125,4 +124,25 @@ foreach (['no_team' => $user(2), 'member' => $member, 'super_admin' => $boss] as
     }
 }
 $out['choices']['tags'] = $describe($em->getRepository(Tag::class)->getQueryBuilderForFormType(new App\Repository\Query\TagFormTypeQuery()));
+// The list of the customers.
+$customers = [
+    'default' => fn (CustomerQuery $q) => null,
+    'country' => fn (CustomerQuery $q) => $q->setCountry('DE'),
+    'hidden' => fn (CustomerQuery $q) => $q->setVisibility(CustomerQuery::SHOW_HIDDEN),
+    'both' => fn (CustomerQuery $q) => $q->setVisibility(CustomerQuery::SHOW_BOTH),
+    'member' => fn (CustomerQuery $q) => $q->setCurrentUser($member),
+    'super_admin' => fn (CustomerQuery $q) => $q->setCurrentUser($boss),
+    'search' => fn (CustomerQuery $q) => $q->setSearchTerm(new SearchTerm('foo !bar a:b baz')),
+    'search_excluded' => fn (CustomerQuery $q) => $q->setSearchTerm(new SearchTerm('!bar')),
+];
+foreach (CustomerQuery::CUSTOMER_ORDER_ALLOWED as $column) {
+    $customers["order_$column"] = fn (CustomerQuery $q) => $q->setOrderBy($column)->setOrder('DESC');
+}
+$method = new ReflectionMethod(App\Repository\CustomerRepository::class, 'getQueryBuilderForQuery');
+foreach ($customers as $name => $change) {
+    $query = new CustomerQuery();
+    $query->setCurrentUser($user(2));
+    $change($query);
+    $out['customers'][$name] = $describe($method->invoke($em->getRepository(Customer::class), $query)) + ['filters' => $query->countFilter()];
+}
 echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), "\n";

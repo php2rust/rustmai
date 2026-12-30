@@ -12,19 +12,18 @@ use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::Parameter;
 use symfony_http_kernel::controller_resolver::Class;
 use symfony_http_kernel::exception::Throwable;
-use symfony_routing::url_generator::ReferenceType;
 
 use super::data_table::{Columns, DataTable, SortBy};
 use super::page_setup::PageSetup;
-use super::search::{Search, handle_search};
+use super::search::{handle_search, query_object};
 use super::timesheet_form::{create, duplicate, edit};
 use super::{
     action, deny_access_unless_granted, redirect_to_route, render, timesheet_batch,
-    timesheet_export,
+    timesheet_export, url,
 };
 use crate::error::{message, throwable};
 use crate::form::multi_update::{MULTI_UPDATE_NAME, MULTI_UPDATE_TABLE, table_data};
-use crate::form::toolbar::{self, TIMESHEET_TOOLBAR_FORM};
+use crate::form::toolbar::timesheet::{self as toolbar, TIMESHEET_TOOLBAR_FORM};
 use crate::repository::query::TimesheetQuery;
 use crate::repository::timesheet;
 use crate::services::Services;
@@ -68,26 +67,13 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
         ))
 }
 
-/// `generateUrl($route, $parameters)`.
-pub(super) fn url(
-    services: &Services,
-    route: &str,
-    parameters: PhpArray,
-) -> Result<Value, Throwable> {
-    let router = &services.router;
-    router
-        .generate(route.as_bytes(), parameters, ReferenceType::AbsolutePath)
-        .map(Value::String)
-        .map_err(throwable)
-}
-
 /// `getToolbarForm($query)`: the search form.
 pub(super) fn toolbar_form(
     services: &Services,
     factory: &dyn FormFactoryInterface,
     query: &TimesheetQuery,
 ) -> Result<FormRef, Throwable> {
-    let action = url(services, ROUTE, php_array!["page" => query.page])?;
+    let action = url(services, ROUTE, php_array!["page" => query.base.page])?;
     let options = php_array!["method" => "GET", "action" => action];
     let data = Value::Array(toolbar::data(query));
     factory
@@ -112,24 +98,6 @@ pub(super) fn batch_form(
     factory
         .create_named(MULTI_UPDATE_NAME, MULTI_UPDATE_TABLE, table_data(), options)
         .map_err(throwable)
-}
-
-/// The query as the templates read it.
-fn query_object(query: &TimesheetQuery, search: &Search) -> Value {
-    let bookmark = search.bookmark.as_ref().map_or(Value::Null, |bookmark| {
-        let name = Value::from(bookmark.name.as_str());
-        view_object("App\\Entity\\Bookmark", [("getName", name)])
-    });
-    view_object(
-        "App\\Repository\\Query\\TimesheetQuery",
-        [
-            ("getOrderBy", Value::from(query.order_by.as_str())),
-            ("getOrder", Value::from(query.order.keyword())),
-            ("countFilter", Value::Int(query.count_filter())),
-            ("getBookmark", bookmark),
-            ("isBookmarkSearch", Value::Bool(search.is_bookmark)),
-        ],
-    )
 }
 
 /// The columns that the user can see.
@@ -175,7 +143,7 @@ fn index(
     let user = user.ok_or_else(|| message("the list needs a user"))?;
 
     let mut query = TimesheetQuery::new(None);
-    query.page = arguments.get(1).map_or(1, to_int).max(1);
+    query.base.page = arguments.get(1).map_or(1, to_int).max(1);
     let factory = services.form_factory(request, &user)?;
     let form = toolbar_form(services, &*factory, &query)?;
     let Some(search) = handle_search(services, request, &user, &form, SEARCH_NAME)? else {
@@ -190,13 +158,18 @@ fn index(
     let shows_rates = services.is_granted("view_rate_own_timesheet")?;
     let table = DataTable {
         name: "timesheet",
-        query: query_object(&query, &search),
+        query: query_object(
+            "App\\Repository\\Query\\TimesheetQuery",
+            &query.base,
+            query.count_filter(),
+            &search,
+        ),
         records: result.records,
         pagination: result.pagination,
         pagination_route: "timesheet_paginated",
         reload_events: "kimai.timesheetUpdate kimai.timesheetDelete",
         search_form: form,
-        batch_form: batch_form(services, &*factory)?,
+        batch_form: Some(batch_form(services, &*factory)?),
         columns: columns(services, shows_rates)?,
     };
     let page = PageSetup::new("timesheet.title")

@@ -240,6 +240,16 @@ pub fn filters() -> Vec<TwigCallable> {
         format("time"),
         format("report_date"),
         format("desc2html").safe(&["html"]),
+        TwigCallable::filter("comment1line", None)
+            .rust(
+                "crate::twig::formats::comment1line",
+                vec![
+                    Parameter::required("content"),
+                    Parameter::with_default("fullLength", Attr::Bool(true)),
+                ],
+            )
+            .pre_escape("html")
+            .safe(&["html"]),
         TwigCallable::filter("month_name", None).rust(
             "crate::twig::formats::month_name",
             vec![

@@ -6662,5 +6662,62 @@
                 ]
             ]
         }
+    ],
+    "comments": [
+        [
+            "",
+            "",
+            ""
+        ],
+        [
+            "0",
+            "",
+            ""
+        ],
+        [
+            "one line",
+            "one line",
+            "one line"
+        ],
+        [
+            "one\ntwo",
+            "one &hellip;",
+            "one &hellip;"
+        ],
+        [
+            "one\r\ntwo",
+            "one\r &hellip;",
+            "one\r &hellip;"
+        ],
+        [
+            "\ntwo",
+            " &hellip;",
+            " &hellip;"
+        ],
+        [
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ],
+        [
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx &hellip;"
+        ],
+        [
+            "long long long long long long long long long long long long long long long long long long long long ",
+            "long long long long long long long long long long long long long long long long long long long long ",
+            "long long long long long long long long long long &hellip;"
+        ],
+        [
+            "short                                                            x\ny",
+            "short                                                            x &hellip;",
+            "short &hellip;"
+        ],
+        [
+            "line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n",
+            "line &hellip;",
+            "line &hellip;"
+        ]
     ]
 }

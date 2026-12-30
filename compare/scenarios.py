@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compares the timesheet list with Kimai for many settings.
+"""Compares the lists with Kimai for many settings.
 
     COMPARE_USERS=name:password,... DATABASE_SHELL='mariadb ... kimai' \
         CLEAR_CACHE='...' python3 compare/scenarios.py [NAME ...]

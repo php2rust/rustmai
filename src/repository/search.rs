@@ -11,8 +11,8 @@ const LIKE_ESCAPE: &str = " ESCAPE '!'";
 
 /// Where a search looks (`SearchConfiguration`).
 pub struct Configuration {
-    /// The field for the usual words, with its alias.
-    pub field: &'static str,
+    /// The fields for the usual words, with their alias.
+    pub fields: &'static [&'static str],
     /// The class of the custom fields.
     pub meta_class: &'static str,
     /// The property of that class with the owner.
@@ -112,17 +112,22 @@ pub fn add_search_term(
 
     let words = expr.and_x(Vec::new())?;
     let parts = search.parts().iter().filter(|part| part.field.is_none());
-    for (index, part) in parts.enumerate() {
-        let parameter = format!("searchTerm{index}");
-        let pattern = format!(":{parameter}{LIKE_ESCAPE}");
-        let field = configuration.field;
-        if part.is_excluded {
-            let is_other = expr.not_like(field, pattern);
-            all.add(expr.or_x(vec![expr.is_null(field).into(), is_other.into()])?)?;
-        } else {
-            words.add(expr.or_x(vec![expr.like(field, pattern).into()])?)?;
+    let mut parameters = (0..).map(|index| format!("searchTerm{index}"));
+    for part in parts {
+        let word = expr.or_x(Vec::new())?;
+        for (&field, parameter) in configuration.fields.iter().zip(&mut parameters) {
+            let pattern = format!(":{parameter}{LIKE_ESCAPE}");
+            if part.is_excluded {
+                let is_other = expr.not_like(field, pattern);
+                all.add(expr.or_x(vec![expr.is_null(field).into(), is_other.into()])?)?;
+            } else {
+                word.add(expr.like(field, pattern))?;
+            }
+            builder.set_parameter(parameter, contains(&part.term), None);
         }
-        builder.set_parameter(parameter, contains(&part.term), None);
+        if word.count() > 0 {
+            words.add(word)?;
+        }
     }
     if words.count() > 0 {
         all.add(words)?;

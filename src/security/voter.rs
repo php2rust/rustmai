@@ -11,6 +11,7 @@ use symfony_security_core::authorization::voter::voter_interface::{Vote, VoterIn
 use symfony_security_core::user::UserInterface as _;
 
 use super::api::ApiVoter;
+use super::customer::CustomerAccess;
 use super::permissions::{self, RolePermissionManager};
 use super::timesheet::TimesheetAccess;
 use crate::configuration::SystemConfiguration;
@@ -311,6 +312,7 @@ pub fn voters(
             permissions: Arc::clone(permissions),
             lockdown: Lockdown::new(configuration),
         })),
+        Box::new(RuleVoter(CustomerAccess(Arc::clone(permissions)))),
         Box::new(RuleVoter(EntityListing(Arc::clone(permissions)))),
         Box::new(ApiVoter(Arc::clone(permissions))),
     ]

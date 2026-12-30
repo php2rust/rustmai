@@ -1,5 +1,5 @@
-//! The fields of the search forms: `SearchTermType`, `BillableSearchType`
-//! and `PageSizeType`.
+//! The fields of the search forms: `SearchTermType`, `BillableSearchType`,
+//! `VisibilityType` and `PageSizeType`.
 
 use std::any::Any;
 use std::sync::Arc;
@@ -14,11 +14,14 @@ use symfony_validator::validator::ConstraintObject;
 
 use super::date_range::DateRangeType;
 use super::{FormContext, set_defaults};
+use crate::repository::query::Visibility;
 
 /// `SearchTermType::class`.
 pub const SEARCH_TERM_TYPE: &str = "App\\Form\\Type\\SearchTermType";
 /// `BillableSearchType::class`.
 pub const BILLABLE_SEARCH_TYPE: &str = "App\\Form\\Type\\BillableSearchType";
+/// `VisibilityType::class`.
+pub const VISIBILITY_TYPE: &str = "App\\Form\\Type\\VisibilityType";
 /// `PageSizeType::class`.
 pub const PAGE_SIZE_TYPE: &str = "App\\Form\\Type\\PageSizeType";
 
@@ -33,6 +36,7 @@ pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
     vec![
         Arc::new(SearchTermType),
         Arc::new(BillableSearchType),
+        Arc::new(VisibilityType),
         Arc::new(PageSizeType),
         Arc::new(DateRangeType::new(context)),
     ]
@@ -95,6 +99,36 @@ impl FormTypeInterface for BillableSearchType {
         set_defaults(
             resolver,
             [("label", "billable".into()), ("choices", choices.into())],
+        )
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `VisibilityType`.
+#[derive(Debug)]
+struct VisibilityType;
+
+impl FormTypeInterface for VisibilityType {
+    fn class(&self) -> &'static str {
+        VISIBILITY_TYPE
+    }
+
+    fn get_parent(&self) -> Option<String> {
+        Some(choice_type::CLASS.to_owned())
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        let choices = php_array![
+            "both" => Visibility::Both.value(),
+            "yes" => Visibility::Visible.value(),
+            "no" => Visibility::Hidden.value(),
+        ];
+        set_defaults(
+            resolver,
+            [("label", "visible".into()), ("choices", choices.into())],
         )
     }
 
