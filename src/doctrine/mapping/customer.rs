@@ -6,10 +6,11 @@ use php2rs_doctrine_orm::mapping::attributes::Column;
 
 use super::meta::declare_meta;
 use super::property::{self, Property, class_attributes, column, join_column};
-use super::{ACTIVITY, ACTIVITY_META, CUSTOMER, CUSTOMER_META, PROJECT, PROJECT_META, TEAM};
+use super::{
+    ACTIVITY, ACTIVITY_META, CUSTOMER, CUSTOMER_META, INVOICE_TEMPLATE, PROJECT, PROJECT_META, TEAM,
+};
 
-/// The properties of `Customer` that have a column. `$invoiceTemplate` is
-/// not here, because the invoices are not ported.
+/// The properties of `Customer`.
 fn customer_properties() -> Vec<Property> {
     let visible = column("visible", "boolean");
     let mut properties = vec![
@@ -39,6 +40,12 @@ fn customer_properties() -> Vec<Property> {
             Some("customers"),
             "kimai2_customers_teams",
             ["customer_id", "team_id"],
+        ),
+        Property::many_to_one(
+            "invoiceTemplate",
+            INVOICE_TEMPLATE,
+            None,
+            join_column(true, "SET NULL"),
         ),
         Property::long_text("invoiceText", "invoice_text"),
         Property::text("addressLine1", "address_line1", 150, true),

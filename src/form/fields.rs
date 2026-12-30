@@ -102,10 +102,10 @@ pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
 
 /// A type that only has other default values than its parent.
 #[derive(Debug)]
-struct SimpleType {
-    class: &'static str,
-    parent: &'static str,
-    defaults: fn() -> PhpArray,
+pub(super) struct SimpleType {
+    pub(super) class: &'static str,
+    pub(super) parent: &'static str,
+    pub(super) defaults: fn() -> PhpArray,
 }
 
 /// `TimesheetBillableType`.

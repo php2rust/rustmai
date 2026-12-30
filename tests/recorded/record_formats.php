@@ -75,4 +75,22 @@ $markdown = (new ReflectionClass(App\Twig\Runtime\MarkdownExtension::class))->ne
 foreach (['', '0', 'one line', "one\ntwo", "one\r\ntwo", "\ntwo", str_repeat('x', 52), str_repeat('x', 53), str_repeat('long ', 20), 'short' . str_repeat(' ', 60) . "x\ny", str_repeat("line\n", 15)] as $text) {
     $out['comments'][] = [$text, $markdown->commentOneLiner($text), $markdown->commentOneLiner($text, false)];
 }
+foreach (['', '{cc,4}', 'C-{Y}{M}-{cc+10,5}', '{a}{b-3}{a}', '{a+2+3-1,3}', '{a+-4}', '{a+1-1}', '{a', 'a}{', '{}', '{x{y}', '{,3}', '{a,03}', '{a,x}', '{a+}', '{a+x}', '{a-}', '{a,-1}', 'ü{ü+1}', '{unknown,20}'] as $format) {
+    $generator = new App\Utils\NumberGenerator($format, fn (string $original, string $name, int $increase) => $name === 'unknown' ? $original : $name . ':' . $increase);
+    try {
+        $out['numbers'][] = [$format, $generator->getNumber(), null];
+    } catch (InvalidArgumentException $error) {
+        $out['numbers'][] = [$format, null, $error->getMessage()];
+    }
+}
+foreach ([null, '', 'Red|#ff0000', 'Red|#ff0000,,#00ff00,|#0000ff,Same|#ff0000,Gray|#d2d6de,Red|#aa0000', 'a|b|c,0|1,0,d'] as $colors) {
+    $loader = new class($colors === null ? [] : ['theme.color_choices' => $colors]) implements App\Configuration\ConfigLoaderInterface {
+        public function __construct(private array $stored) {}
+        public function getConfigurations(): array { return $this->stored; }
+    };
+    $configuration = new App\Configuration\SystemConfiguration($loader, []);
+    $list = [];
+    foreach ($configuration->getThemeColors() as $name => $color) { $list[] = [(string) $name, $color]; }
+    $out['colors'][] = [$colors ?? '', $list];
+}
 echo json_encode($out, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR), "\n";

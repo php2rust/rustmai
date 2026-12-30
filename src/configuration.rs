@@ -1,11 +1,13 @@
 //! Ports `src/Configuration/SystemConfiguration.php`: the default settings
 //! of `kimai.yaml`, and over them the rows of `kimai2_configuration`.
 
+use std::collections::HashSet;
 use std::sync::LazyLock;
 
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
+use crate::color;
 use crate::json::{self, Document};
 
 /// `%kimai.config%`.
@@ -106,6 +108,35 @@ impl SystemConfiguration {
     /// `isBreakTimeEnabled()`.
     pub fn is_break_time_enabled(&self) -> bool {
         self.is_on("timesheet.rules.break_time_active")
+    }
+
+    /// `getThemeColors()`: the names of the colors and their values. Each
+    /// value is there one time.
+    pub fn theme_colors(&self) -> Vec<(String, String)> {
+        let setting = self.find("theme.color_choices").to_php_string();
+        let setting = setting.unwrap_or_default();
+        let setting = setting.to_string_lossy();
+        if setting.is_empty() {
+            return vec![("Silver".to_owned(), "#c0c0c0".to_owned())];
+        }
+        let mut colors: Vec<(String, String)> = Vec::new();
+        let is_empty = |text: &str| matches!(text, "" | "0");
+        for item in setting.split(',').filter(|item| !is_empty(item)) {
+            let mut parts = item.split('|');
+            let name = parts.next().unwrap_or_default();
+            let color = parts.next().unwrap_or(name);
+            let name = if is_empty(name) { color } else { name };
+            if color == color::DEFAULT {
+                continue;
+            }
+            match colors.iter_mut().find(|(known, _)| known == name) {
+                Some(known) => color.clone_into(&mut known.1),
+                None => colors.push((name.to_owned(), color.to_owned())),
+            }
+        }
+        let mut seen = HashSet::new();
+        colors.retain(|(_, color)| seen.insert(color.clone()));
+        colors
     }
 
     /// What the template function `config($name)` gives: the value of a

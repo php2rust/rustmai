@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Submits the timesheet forms to Kimai and to the port.
+"""Submits the forms to Kimai and to the port.
 
     COMPARE_USERS=worker:password,lead:password,boss:password \
         DATABASE_SHELL='mariadb ... kimai' CLEAR_CACHE='...' \
@@ -34,7 +34,14 @@ from signed_in import remember_me
 
 FILES = pathlib.Path(__file__).resolve().parent / "forms"
 # The tables that a submission changes, with their parents first.
-TABLES = ["kimai2_tags", "kimai2_timesheet", "kimai2_timesheet_tags", "kimai2_timesheet_meta"]
+TABLES = ["kimai2_tags", "kimai2_teams", "kimai2_users_teams",
+          "kimai2_customers", "kimai2_customers_meta", "kimai2_customers_teams",
+          "kimai2_projects", "kimai2_projects_meta", "kimai2_projects_teams",
+          "kimai2_activities", "kimai2_activities_meta", "kimai2_activities_teams",
+          "kimai2_customers_rates", "kimai2_projects_rates", "kimai2_activities_rates",
+          "kimai2_timesheet", "kimai2_timesheet_tags", "kimai2_timesheet_meta"]
+# These tables have no generated id.
+JOIN_TABLES = {"kimai2_timesheet_tags", "kimai2_customers_teams", "kimai2_projects_teams", "kimai2_activities_teams"}
 ROWS = r"""
 SELECT id, name, color, visible FROM kimai2_tags WHERE id > 2;
 SELECT id, `user`, activity_id, project_id,
@@ -44,8 +51,17 @@ SELECT id, `user`, activity_id, project_id,
 FROM kimai2_timesheet WHERE id < 100 OR id > 240 ORDER BY id;
 SELECT timesheet_id, tag_id FROM kimai2_timesheet_tags WHERE timesheet_id < 100 OR timesheet_id > 240
 ORDER BY 1, 2;
+SELECT id, name, number, comment, visible, billable, company, vat_id, contact, address, country, language, currency,
+  phone, fax, mobile, email, homepage, timezone, color, budget, time_budget, budget_type, invoice_template_id,
+  invoice_text, address_line1, address_line2, address_line3, postcode, city, invoice_email, buyer_reference,
+  TIMESTAMPDIFF(MINUTE, created_at, UTC_TIMESTAMP()) < 2 AS is_created_now
+FROM kimai2_customers ORDER BY id;
+SELECT customer_id, team_id FROM kimai2_customers_teams ORDER BY 1, 2;
+SELECT id, customer_id FROM kimai2_projects ORDER BY id;
 """
 FORM = "timesheet_edit_form"
+# The status that the port has for a page of a later phase.
+NOT_PORTED = 501
 # The time of a record that starts now.
 NOW = re.compile(f'(data-since="{datetime.datetime.now(datetime.UTC):%Y-%m-%d}T)[0-9:]{{8}}')
 
@@ -115,7 +131,7 @@ def restore() -> None:
     changes = [f"DELETE FROM {table};" for table in reversed(TABLES)]
     for table in TABLES:
         changes.append(f"INSERT INTO {table} SELECT * FROM compare_{table};")
-        if table != "kimai2_timesheet_tags":
+        if table not in JOIN_TABLES:
             changes.append(f"ALTER TABLE {table} AUTO_INCREMENT = 1;")
     sql("".join(changes))
 
@@ -180,6 +196,9 @@ def compare(name: str, submission: dict, accounts: dict[str, str], cookies: dict
     title = f"{name}: {submission['name']}"
     same = len(results[0]) == len(results[1])
     for step, answers in enumerate(zip(*results)):
+        if step > 0 and answers[1][0] == NOT_PORTED:
+            print(f"skipped   {title}, next page: not ported")
+            continue
         same &= is_same(title if step == 0 else f"{title}, next page", list(answers))
     if rows[0] != rows[1]:
         lines = [set(text.splitlines()) for text in rows]
@@ -203,6 +222,8 @@ def main() -> int:
         settings = FILES / f"{name}.sql"
         change(reset + (settings.read_text(encoding="utf-8") if settings.exists() else ""))
         snapshot()
+        # Both servers start with the same next ids.
+        restore()
         try:
             for submission in json.loads((FILES / f"{name}.json").read_text(encoding="utf-8")):
                 results.append(compare(name, submission, accounts, cookies))

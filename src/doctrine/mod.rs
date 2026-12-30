@@ -26,6 +26,7 @@ use php2rs_doctrine_orm::mapping::driver::AttributeDriver;
 use php2rs_doctrine_orm::run_now::run_now;
 
 use crate::configuration::SystemConfiguration;
+use crate::customer;
 use crate::timesheet::calculators::TimesheetSubscriber;
 use crate::timesheet::record;
 
@@ -62,6 +63,7 @@ impl Database {
         mapping::register();
         getters::register();
         record::register();
+        customer::register();
         mapping::declare_for_symfony();
         let configuration = Configuration::new();
         let driver = AttributeDriver::new(mapping::paths(), true)?;

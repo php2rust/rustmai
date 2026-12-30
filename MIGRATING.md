@@ -32,6 +32,9 @@ Kimai: use them for other applications built on Symfony too.
 - **Versions.** The ports follow Symfony 8. An application for Symfony 6.4
   shows small differences, such as `zh-Hant` in place of `zh_Hant` in
   `Content-Language`. Read the source of both versions before you accept one.
+- **Default options.** A form type of Symfony 8 can have other defaults. For
+  example, `CurrencyType` leaves out currencies that are not in use. Set the
+  options `active_at` and `legal_tender` to `null` for the list of Symfony 6.4.
 - **ICU.** The names and number formats of a locale change with the ICU
   version. The port has the data of ICU 78, so compare with the version of the
   original before you look for a defect.

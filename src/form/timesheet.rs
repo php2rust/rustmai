@@ -471,7 +471,7 @@ impl TimesheetEditForm {
         selection: &Selection,
     ) -> Result<(), Error> {
         let manager = self.0.database.manager()?;
-        let customers = choices::customers(manager, &self.0.viewer, &[])?;
+        let customers = choices::customers(manager, &self.0.viewer, &[], None)?;
         let customers = run_now(customers.get_query()?.get_result(HYDRATE_OBJECT))?;
         let count = match &customers {
             Value::Array(customers) => customers.len(),

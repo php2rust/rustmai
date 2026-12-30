@@ -800,6 +800,51 @@
                 ]
             }
         },
+        "other_customers_no_team": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE (c.visible = :visible AND c.id <> :ignored) AND SIZE(c.teams) = 0 ORDER BY c.name ASC",
+            "parameters": {
+                "visible": true,
+                "ignored": 4
+            }
+        },
+        "teams_no_team": {
+            "dql": "SELECT t FROM App\\Entity\\Team t LEFT JOIN t.members members WHERE members.user = :id AND members.teamlead = 1 ORDER BY t.name ASC",
+            "parameters": {
+                "id": 2
+            }
+        },
+        "other_customers_member": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE (c.visible = :visible AND c.id <> :ignored) AND (SIZE(c.teams) = 0 OR :teams MEMBER OF c.teams) ORDER BY c.name ASC",
+            "parameters": {
+                "visible": true,
+                "ignored": 4,
+                "teams": [
+                    10,
+                    11
+                ]
+            }
+        },
+        "teams_member": {
+            "dql": "SELECT t FROM App\\Entity\\Team t LEFT JOIN t.members members WHERE members.user = :id AND members.teamlead = 1 ORDER BY t.name ASC",
+            "parameters": {
+                "id": 2
+            }
+        },
+        "other_customers_super_admin": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND c.id <> :ignored ORDER BY c.name ASC",
+            "parameters": {
+                "visible": true,
+                "ignored": 4
+            }
+        },
+        "teams_super_admin": {
+            "dql": "SELECT t FROM App\\Entity\\Team t ORDER BY t.name ASC",
+            "parameters": {}
+        },
+        "invoice_templates": {
+            "dql": "SELECT t FROM App\\Entity\\InvoiceTemplate t ORDER BY t.name ASC",
+            "parameters": {}
+        },
         "tags": {
             "dql": "SELECT tag FROM App\\Entity\\Tag tag WHERE tag.visible = :visible ORDER BY tag.name ASC",
             "parameters": {

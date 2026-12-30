@@ -1,6 +1,8 @@
 //! The forms: `src/Form` of the original.
 
+pub mod customer;
 pub mod date_range;
+pub mod entity;
 pub mod extensions;
 pub mod fields;
 pub mod label;
@@ -86,7 +88,9 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(select::types(context)?)
         .add_types(search::types(context))
         .add_types(fields::types(context))
+        .add_types(entity::types(context))
         .add_types(timesheet::types(context))
+        .add_types(customer::types())
         .add_types(multi_update::types(context))
         .add_type(Arc::new(toolbar::timesheet::TimesheetToolbarForm::new(
             context,
