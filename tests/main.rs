@@ -11,6 +11,7 @@ mod formats;
 mod locales;
 mod project_list;
 mod queries;
+mod quick_entry;
 mod routing;
 mod tag_list;
 mod team;

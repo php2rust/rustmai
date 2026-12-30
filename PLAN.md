@@ -25,8 +25,8 @@ is corrected in the repository of that port, not here.
    tags; the list of the teams, the forms to create, copy and edit a team, and
    its access to customers and projects.
 4. Dashboard, calendar, quick entry and reports. Done: the calendar with its
-   settings, the calendar of another user, and the records to drag. Next: the
-   quick entry, the dashboard and the reports.
+   settings, the calendar of another user, and the records to drag; the quick
+   entry of the times of a week. Next: the dashboard and the reports.
 5. Users, profiles, permissions and system settings.
 6. JSON API. Done: the firewall with the access tokens, and the routes to
    list, create, read, change, stop, restart, duplicate, export and delete time
@@ -136,6 +136,17 @@ is corrected in the repository of that port, not here.
 
 - The calendars of Google (`calendar.google` in the configuration file) and
   the events that plugins add. `src/calendar.rs` has the place for both.
+
+## Not ported in the quick entry
+
+- The own fields of plugins (`metaFields` of the rows). The rows keep the
+  place for them.
+
+## Different in the quick entry
+
+- An address with an empty `date` and an empty `user` (`?date=&user=`) shows
+  the current week. Kimai answers with status 500. The page never makes this
+  address.
 
 ## Not ported in the API
 

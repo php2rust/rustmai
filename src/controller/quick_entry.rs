@@ -103,7 +103,7 @@ fn key(day: &DateTimeImmutable) -> String {
 fn identifier(record: &Timesheet) -> Result<String, Thrown> {
     let id = |entity: Option<Object>| {
         let id = entity.as_ref().map(id_of).transpose()?.flatten();
-        Ok::<_, Thrown>(id.map(|id| id.to_string()).unwrap_or_default())
+        Ok::<_, Thrown>(id.map_or_default(|id| id.to_string()))
     };
     Ok(format!(
         "{}_{}",
@@ -262,25 +262,23 @@ impl WeekPage<'_> {
         Ok(row.map_or(Value::Null, |row| row.value()))
     }
 
-    /// The rows of the form, and the hidden row for new ones.
+    /// The rows of the form, and the hidden row for new ones. Without a
+    /// `least` number of rows, the user cannot make new ones.
     fn rows(
         &self,
         work: &[(String, Work)],
         begin: &DateTimeImmutable,
-        can_create: bool,
-        is_locked: bool,
+        least: Option<usize>,
     ) -> Result<(PhpArray, Value), Thrown> {
         let mut rows = Vec::new();
         for (_, work) in work {
             rows.push(self.row(work, begin)?);
         }
-        if !can_create {
+        let Some(least) = least else {
             return Ok((PhpArray::list(rows), Value::Null));
-        }
+        };
         let prototype = self.empty_row(begin, true)?;
-        let least = self.services.configuration.find("quick_entry.minimum_rows");
-        let least = usize::try_from(to_int(&least)).unwrap_or(0);
-        while !is_locked && rows.len() < least {
+        while rows.len() < least {
             rows.push(self.empty_row(begin, false)?);
         }
         Ok((PhpArray::list(rows), prototype))
@@ -413,13 +411,13 @@ fn show(
     } else {
         "create_own_timesheet"
     })?;
+    let least = can_create.then(|| {
+        let least = services.configuration.find("quick_entry.minimum_rows");
+        let least = usize::try_from(to_int(&least)).unwrap_or(0);
+        if is_locked { 0 } else { least }
+    });
     let (rows, prototype) = week_page
-        .rows(
-            &work,
-            &default_begin.map_err(throwable)?,
-            can_create,
-            is_locked,
-        )
+        .rows(&work, &default_begin.map_err(throwable)?, least)
         .map_err(throwable)?;
     let options = php_array![
         "prototype_data" => prototype,

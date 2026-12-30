@@ -50,6 +50,7 @@ fn dates() {
             format::date_short(locale, "UTC", &date).unwrap(),
             format::month(locale, &date).unwrap(),
             format::month_and_year(locale, &date).unwrap(),
+            format::short_day(locale, &date).unwrap(),
         ])
     });
 }

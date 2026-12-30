@@ -122,3 +122,8 @@ Kimai: use them for other applications built on Symfony too.
   the id and the number and copies the collections. Write a copy as a list of
   its properties, and compare all columns and all related rows. Look also for
   a getter that changes a column (`getStart()` sets the time zone).
+- **New objects with an equal value.** Doctrine ORM 2 takes each new date
+  object as a change, also when its time is the same. ORM 3 compares the times.
+  A listener that runs only for changed entities, such as one that calculates
+  an amount, then does not run. Send each form also without a change, and
+  compare the calculated columns.
