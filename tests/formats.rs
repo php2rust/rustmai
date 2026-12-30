@@ -166,6 +166,21 @@ fn first_line_of_a_comment() {
     assert_eq!(*recorded, actual.collect::<Json>());
 }
 
+/// A comment as HTML, in full and cut to a short text.
+#[test]
+fn html_of_a_comment() {
+    let recorded = &FORMATS["html_comments"];
+    let actual = recorded.as_array().unwrap().iter().map(|row| {
+        let text = row[0].as_str().unwrap();
+        let html = |is_full| {
+            let html = format::comment(text.as_bytes(), is_full);
+            String::from_utf8(html).unwrap()
+        };
+        json!([text, html(true), html(false)])
+    });
+    assert_eq!(*recorded, actual.collect::<Json>());
+}
+
 /// The number of a format, or the message of the error.
 #[test]
 fn numbers_with_a_format() {

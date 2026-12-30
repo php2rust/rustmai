@@ -11,7 +11,7 @@ use php2rs_compatibility_tools::date::object::{DateTime, date_of, thrown};
 use php2rs_compatibility_tools::date::{
     DateTimeImmutable, DateTimeZone, date_default_timezone_get,
 };
-use php2rs_compatibility_tools::value::html::htmlspecialchars;
+use php2rs_compatibility_tools::value::numeric::round;
 use php2rs_compatibility_tools::value::ops::to_float;
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use twig::Error;
@@ -200,8 +200,8 @@ pub fn money(call: &Call<'_>, arguments: Vec<Value>) -> R {
 /// Markdown (`timesheet.markdown_content`) is not ported. The text is shown
 /// as it is.
 pub fn desc2html(_: &Call<'_>, arguments: Vec<Value>) -> R {
-    let escaped = htmlspecialchars(text(&arguments, 0).as_bytes());
-    Ok(Value::from(line_breaks(&String::from_utf8_lossy(&escaped))))
+    let html = format::line_breaks(text(&arguments, 0).as_bytes());
+    Ok(Value::from(html))
 }
 
 /// `$content|comment1line($fullLength)`: the first line of a text that is
@@ -216,19 +216,20 @@ pub fn comment1line(_: &Call<'_>, arguments: Vec<Value>) -> R {
     ))))
 }
 
-/// `nl2br($text)`: an element before each line end.
-fn line_breaks(text: &str) -> String {
-    let mut result = String::new();
-    let mut characters = text.chars().peekable();
-    while let Some(character) = characters.next() {
-        if matches!(character, '\r' | '\n') {
-            result.push_str("<br />");
-            result.push(character);
-            let is_pair = |next: &char| matches!(next, '\r' | '\n') && *next != character;
-            result.extend(characters.next_if(is_pair));
-        } else {
-            result.push(character);
-        }
-    }
-    result
+/// `$content|comment2html($fullLength)`: a comment as HTML.
+///
+/// Markdown is not ported, see [`desc2html`].
+pub fn comment2html(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    let content = arguments.first().and_then(Value::to_php_string);
+    let content = content.unwrap_or_default();
+    let is_full = arguments.get(1).is_none_or(Value::is_truthy);
+    let html = format::comment(content.as_bytes(), is_full);
+    Ok(Value::String(PhpString::from(html)))
+}
+
+/// `$duration|chart_duration`: the hours with two decimals.
+pub fn chart_duration(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    let seconds = arguments.first().map_or(0.0, to_float);
+    let hours = round(seconds / 3600.0, 2);
+    Ok(Value::from(format!("{hours:.2}")))
 }

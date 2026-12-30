@@ -2,15 +2,20 @@
 
 pub mod choices;
 pub mod customer;
+pub mod project;
 pub mod query;
 mod search;
 pub mod tag;
 pub mod timesheet;
 
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
+use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::query::context::HYDRATE_OBJECT;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use php2rs_doctrine_orm::run_now::run_now;
+
+use crate::doctrine::entity::id_of;
+use crate::doctrine::mapping::TEAM;
 
 /// The ids as an array of PHP.
 fn list(ids: &[i64]) -> Value {
@@ -18,11 +23,50 @@ fn list(ids: &[i64]) -> Value {
 }
 
 /// The objects that a query finds.
-fn objects(builder: &QueryBuilder) -> Result<Vec<Object>, Thrown> {
+pub(crate) fn objects(builder: &QueryBuilder) -> Result<Vec<Object>, Thrown> {
     let result = run_now(builder.get_query()?.get_result(HYDRATE_OBJECT))?;
     let Value::Array(objects) = result else {
         return Ok(Vec::new());
     };
     let objects = objects.values().filter_map(Value::as_object);
     Ok(objects.cloned().collect())
+}
+
+/// Loads collections of all these entities with one query. `joins` has the
+/// path and the alias of each collection.
+fn load(
+    manager: &EntityManager,
+    class: &str,
+    entities: &[Object],
+    joins: &[(&str, &str)],
+) -> Result<(), Thrown> {
+    let ids = entities.iter().map(id_of).collect::<Result<Vec<_>, _>>()?;
+    let ids: Vec<i64> = ids.into_iter().flatten().collect();
+    if ids.is_empty() {
+        return Ok(());
+    }
+    let mut builder = manager.create_query_builder();
+    let is_wanted = builder.expr().r#in("entity.id", list(&ids))?;
+    builder
+        .select(vec!["PARTIAL entity.{id}".into()])?
+        .from(class, "entity", None)?
+        .and_where(vec![is_wanted.into()])?;
+    for &(path, alias) in joins {
+        builder
+            .add_select(vec![alias.into()])?
+            .left_join(path, alias, None, None, None)?;
+    }
+    objects(&builder).map(drop)
+}
+
+/// Loads the teams of customers, projects or activities
+/// (`src/Repository/Loader/*.php`).
+fn load_teams(manager: &EntityManager, class: &str, entities: &[Object]) -> Result<(), Thrown> {
+    load(manager, class, entities, &[("entity.teams", "teams")])
+}
+
+/// `TeamLoader`: loads the members of teams.
+fn load_members(manager: &EntityManager, teams: &[Object]) -> Result<(), Thrown> {
+    let joins = [("entity.members", "members"), ("members.user", "user")];
+    load(manager, TEAM, teams, &joins)
 }

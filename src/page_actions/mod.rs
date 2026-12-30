@@ -2,6 +2,7 @@
 //! the buttons of a page and of a record.
 
 mod customer;
+mod project;
 mod timesheet;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
@@ -37,6 +38,32 @@ impl Context<'_> {
         self.view == "index"
     }
 
+    /// The view is a list of the application or of a plugin.
+    fn is_listing(&self) -> bool {
+        self.is_index() || self.view == "custom"
+    }
+
+    /// The class of a button for a form. A page that has the form does not
+    /// open it in a window.
+    fn form_class(&self, view: &str) -> &'static str {
+        if self.view == view {
+            ""
+        } else {
+            "modal-ajax-form"
+        }
+    }
+
+    /// `addEdit($url, !$event->isView('edit'))`.
+    fn edit(&self, url: Value) -> PhpArray {
+        php_array!["url" => url, "class" => self.form_class("edit"), "title" => "edit"]
+    }
+
+    /// The button for the form with the teams.
+    fn permissions(&self, url: Value) -> PhpArray {
+        let class = self.form_class("permissions");
+        php_array!["title" => "permissions", "url" => url, "class" => class]
+    }
+
     fn can(&self, permission: &str) -> Result<bool, Error> {
         (self.is_granted)(permission, &Value::Null)
     }
@@ -55,6 +82,12 @@ pub fn actions(context: &Context<'_>, name: &str, payload: &PhpArray) -> Result<
     let actions = match name {
         "customers" => customer::list(context)?,
         "customer" => customer::entity(context, entity()?)?,
+        "project" => {
+            let dates = payload.get(&Key::from("daterange"));
+            let dates = dates.filter(|dates| matches!(dates, Value::String(_)));
+            let dates = dates.cloned().unwrap_or_else(|| Value::from(""));
+            project::entity(context, entity()?, &dates)?
+        }
         "timesheets" => timesheet::list(context)?,
         "timesheet" => timesheet::entity(context, entity()?)?,
         _ => {
@@ -87,6 +120,16 @@ impl Actions {
             "accesskey" => "a",
         ];
         self.add("create", create);
+    }
+
+    /// `addDelete($url)`.
+    fn add_delete(&mut self, url: Value) {
+        let trash = php_array![
+            "url" => url,
+            "class" => "modal-ajax-form text-red",
+            "title" => "trash",
+        ];
+        self.add("trash", trash);
     }
 
     /// `addDivider()`.

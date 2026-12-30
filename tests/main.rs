@@ -8,6 +8,7 @@ mod entities;
 mod exports;
 mod formats;
 mod locales;
+mod project_list;
 mod queries;
 mod routing;
 mod timesheet_list;

@@ -4,12 +4,13 @@ pub mod entity;
 mod functions;
 pub mod getters;
 pub mod mapping;
+mod methods;
 pub mod registry;
 
 use std::fmt::Display;
 use std::sync::{Arc, OnceLock};
 
-use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_dbal::driver::poll_now;
 use php2rs_doctrine_dbal::tools::DsnParser;
 use php2rs_doctrine_dbal::types::{
@@ -64,6 +65,7 @@ impl Database {
         getters::register();
         record::register();
         customer::register();
+        methods::register();
         mapping::declare_for_symfony();
         let configuration = Configuration::new();
         let driver = AttributeDriver::new(mapping::paths(), true)?;
@@ -197,6 +199,28 @@ impl RequestDatabase {
         poll_now(connection.execute_statement(sql, parameters, &types))
             .ok_or_else(|| exception("the connection is not synchronous"))?
             .map_err(exception)
+    }
+
+    /// Stores an entity.
+    ///
+    /// # Errors
+    ///
+    /// The database does not take the entity.
+    pub fn store(&self, entity: &Object) -> Result<(), Thrown> {
+        let manager = self.manager()?;
+        manager.persist(entity)?;
+        run_now(manager.flush())
+    }
+
+    /// Deletes an entity.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn remove(&self, entity: &Object) -> Result<(), Thrown> {
+        let manager = self.manager()?;
+        run_now(manager.remove(entity))?;
+        run_now(manager.flush())
     }
 
     /// [`rows`] for the connection of the request.

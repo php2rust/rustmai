@@ -16,7 +16,7 @@ use twig::runtime::{Call, R};
 use super::functions::{text, with_extension};
 use crate::bookmark::{self, Kind};
 use crate::constants;
-use crate::pagination::Pagination;
+use crate::pagination::{Page, Pagination};
 use crate::user::User;
 
 /// A column of a table.
@@ -158,7 +158,10 @@ pub fn datatable_column_class(call: &Call<'_>, arguments: Vec<Value>) -> R {
 /// `pagination($pager, $options)`: the links to the pages of a list.
 pub fn pagination(call: &Call<'_>, arguments: Vec<Value>) -> R {
     let pager = arguments.first().and_then(Value::as_object);
-    let pager = pager.and_then(|pager| pager.downcast_ref::<Pagination>());
+    let pager = pager.and_then(|pager| {
+        let page = pager.downcast_ref::<Page>().map(|page| &page.pagination);
+        page.or_else(|| pager.downcast_ref::<Pagination>())
+    });
     let pager = pager.ok_or_else(|| Error::logic("pagination() needs an object of its class."))?;
     let empty = PhpArray::new();
     let options = match arguments.get(1) {

@@ -18,6 +18,7 @@ use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{read, read_text, text};
 use crate::doctrine::mapping::USER;
 use crate::locales;
+use crate::twig::object::view_object;
 
 /// `User::DEFAULT_ROLE`.
 pub const ROLE_USER: &str = "ROLE_USER";
@@ -254,17 +255,37 @@ impl User {
         self.add_preference("first_weekday", DEFAULT_FIRST_WEEKDAY);
         let skin = configured("defaults.user.theme");
         self.add_preference("skin", skin.as_deref().unwrap_or("auto"));
+        self.add_preference("hourly_rate", "0");
+        if !self.has_preference("internal_rate") {
+            self.preferences.push(("internal_rate".to_owned(), None));
+        }
         for (name, value) in DEFAULT_PREFERENCES {
             self.add_preference(name, value);
         }
         self
     }
 
+    fn has_preference(&self, name: &str) -> bool {
+        self.preferences.iter().any(|(known, _)| known == name)
+    }
+
     fn add_preference(&mut self, name: &str, value: &str) {
-        if !self.preferences.iter().any(|(known, _)| known == name) {
+        if !self.has_preference(name) {
             self.preferences
                 .push((name.to_owned(), Some(value.to_owned())));
         }
+    }
+
+    /// `getPreferences()`.
+    fn preferences(&self) -> Value {
+        let preferences = self.preferences.iter().map(|(name, value)| {
+            let methods = [
+                ("getName", Value::from(name.as_str())),
+                ("getValue", optional(value.as_deref())),
+            ];
+            view_object("App\\Entity\\UserPreference", methods)
+        });
+        Value::Array(PhpArray::list(preferences))
     }
 
     /// `getId()`.
@@ -486,6 +507,7 @@ impl PhpObject for User {
             "getInitials",
             "getLocale",
             "getName",
+            "getPreferences",
             "getTimezone",
             "getTitle",
             "isAdmin",
@@ -515,6 +537,7 @@ impl PhpObject for User {
             "getfirstdayofweek" => Value::from(self.first_day_of_week()),
             "getinitials" => return Some(initials(self.display_name()).map(Value::from)),
             "getlocale" => Value::from(self.locale()),
+            "getpreferences" => self.preferences(),
             "gettimezone" => Value::from(self.timezone()),
             "gettitle" => optional(self.title.as_deref()),
             "isadmin" => Value::Bool(self.is_admin()),

@@ -168,6 +168,22 @@ fn user(entity: &Object) -> Result<PhpArray, Thrown> {
     Ok(fields)
 }
 
+/// A comment on a customer, a project or an activity.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn comment(entity: &Object) -> Result<Value, Thrown> {
+    let mut fields = PhpArray::new();
+    add(&mut fields, entity, &["id", "message"])?;
+    let author = expanded(related(entity, "createdBy")?, user)?;
+    fields.insert("createdBy", author);
+    let time = date_of(&read(entity, "createdAt")?).map(|time| time.format(TIME));
+    fields.insert("createdAt", time.map_or(Value::Null, Value::from));
+    add(&mut fields, entity, &["pinned"])?;
+    Ok(Value::Array(fields))
+}
+
 /// The names of the tags.
 fn tags(record: &Timesheet) -> Result<Value, Thrown> {
     let tags = record.tags()?;

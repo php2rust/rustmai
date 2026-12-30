@@ -8,7 +8,7 @@ use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::exception::Error;
 
 use super::{RuleContext, violate};
-use crate::date_time_factory::{end_of_month, start_of_month};
+use crate::budget::{Owner, Statistic};
 use crate::doctrine::entity::{id_of, read, read_text};
 use crate::format;
 use crate::timesheet::money::RateCalculator;
@@ -30,41 +30,6 @@ struct Stored {
     activity: i64,
     project: i64,
     customer: i64,
-}
-
-/// An entity that can have a budget.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Owner {
-    Activity,
-    Project,
-    Customer,
-}
-
-impl Owner {
-    /// The field of the form.
-    const fn name(self) -> &'static str {
-        match self {
-            Self::Activity => "activity",
-            Self::Project => "project",
-            Self::Customer => "customer",
-        }
-    }
-
-    /// The records of an entity.
-    const fn condition(self) -> &'static str {
-        match self {
-            Self::Activity => "t.activity_id = ?",
-            Self::Project => "t.project_id = ?",
-            Self::Customer => "p.customer_id = ?",
-        }
-    }
-}
-
-/// A date as the database has it.
-fn in_utc(date: &DateTimeImmutable) -> Result<Value, Thrown> {
-    let utc = DateTimeZone::new("UTC");
-    let utc = utc.map_err(|error| php2rs_compatibility_tools::date::object::thrown(&error))?;
-    Ok(Value::from(date.set_timezone(&utc).format("Y-m-d H:i:s")))
 }
 
 fn field(row: &PhpArray, name: &str) -> Value {
@@ -98,33 +63,6 @@ fn stored(rules: &RuleContext, id: i64, zone: &DateTimeZone) -> Result<Option<St
         activity: number("activity_id"),
         project: number("project_id"),
         customer: number("customer_id"),
-    }))
-}
-
-/// `getBudgetStatisticModel()`: what the records of an entity use, in all
-/// time or in the month of a date.
-fn used(
-    rules: &RuleContext,
-    owner: Owner,
-    id: i64,
-    month: Option<&DateTimeImmutable>,
-) -> Result<Usage, Thrown> {
-    let mut sql = format!(
-        "SELECT COALESCE(SUM(t.duration), 0) AS duration, COALESCE(SUM(t.rate), 0) AS rate \
-         FROM kimai2_timesheet t INNER JOIN kimai2_projects p ON p.id = t.project_id \
-         WHERE {} AND t.end_time IS NOT NULL AND t.billable = 1",
-        owner.condition()
-    );
-    let mut parameters = vec![Value::Int(id)];
-    if let Some(date) = month {
-        sql.push_str(" AND t.start_time >= ? AND t.start_time <= ?");
-        parameters.push(in_utc(&start_of_month(date)?)?);
-        parameters.push(in_utc(&end_of_month(date)?)?);
-    }
-    let rows = rules.database.rows(&sql, &PhpArray::list(parameters))?;
-    Ok(rows.first().map_or_else(Usage::default, |row| Usage {
-        seconds: to_int(&field(row, "duration")),
-        amount: to_float(&field(row, "rate")),
     }))
 }
 
@@ -240,7 +178,11 @@ impl Budget<'_> {
         if limit.seconds <= 0 && limit.amount <= 0.0 {
             return Ok(());
         }
-        let spent = used(self.rules, self.owner, id, month)?;
+        let spent = Statistic::load(&self.rules.database, self.owner, id, month)?;
+        let spent = Usage {
+            seconds: spent.duration_billable,
+            amount: spent.rate_billable,
+        };
         // A record that uses nothing is possible with an empty budget.
         if self.usage.amount > 0.0
             && limit.amount > 0.0

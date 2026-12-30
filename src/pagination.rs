@@ -2,7 +2,7 @@
 //! `src/Utils/PaginationTemplate.php`: the pages of a list and the links to
 //! them.
 
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 
 /// The number of pages before and after the current page that have a link.
 const PROXIMITY: i64 = 2;
@@ -169,5 +169,44 @@ impl PhpObject for Pagination {
             _ => return None,
         };
         Some(Ok(Value::Int(number)))
+    }
+}
+
+/// The records of one page, with the position of the page.
+#[derive(Debug, Clone)]
+pub struct Page {
+    pub pagination: Pagination,
+    pub records: Vec<Object>,
+}
+
+impl PhpObject for Page {
+    fn class(&self) -> &str {
+        self.pagination.class()
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        ["Countable", "IteratorAggregate", "Traversable"].contains(&class)
+    }
+
+    fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, Thrown>> {
+        let records = self.records.iter().cloned().map(Value::Object);
+        Some(Ok((0..).map(Value::Int).zip(records).collect()))
+    }
+
+    /// `count()`: the records of all pages.
+    fn php_count(&self) -> Option<Result<i64, Thrown>> {
+        Some(Ok(self.pagination.total))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        self.pagination.methods()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        self.pagination.call_method(name, arguments)
     }
 }

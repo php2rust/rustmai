@@ -36,7 +36,7 @@ FILES = pathlib.Path(__file__).resolve().parent / "forms"
 # The tables that a submission changes, with their parents first.
 TABLES = ["kimai2_tags", "kimai2_teams", "kimai2_users_teams",
           "kimai2_customers", "kimai2_customers_meta", "kimai2_customers_teams",
-          "kimai2_projects", "kimai2_projects_meta", "kimai2_projects_teams",
+          "kimai2_customers_comments", "kimai2_projects", "kimai2_projects_meta", "kimai2_projects_teams",
           "kimai2_activities", "kimai2_activities_meta", "kimai2_activities_teams",
           "kimai2_customers_rates", "kimai2_projects_rates", "kimai2_activities_rates",
           "kimai2_timesheet", "kimai2_timesheet_tags", "kimai2_timesheet_meta"]
@@ -58,6 +58,10 @@ SELECT id, name, number, comment, visible, billable, company, vat_id, contact, a
 FROM kimai2_customers ORDER BY id;
 SELECT customer_id, team_id FROM kimai2_customers_teams ORDER BY 1, 2;
 SELECT id, customer_id FROM kimai2_projects ORDER BY id;
+SELECT id, customer_id, created_by_id, message, pinned,
+  IF(TIMESTAMPDIFF(MINUTE, created_at, UTC_TIMESTAMP()) IN (0, 1), 'now', created_at) AS created_at
+FROM kimai2_customers_comments ORDER BY id;
+SELECT id, user_id, customer_id, rate, fixed, internal_rate FROM kimai2_customers_rates ORDER BY id;
 """
 FORM = "timesheet_edit_form"
 # The status that the port has for a page of a later phase.

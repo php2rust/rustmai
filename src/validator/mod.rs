@@ -3,6 +3,7 @@
 
 mod budget;
 mod customer;
+mod details;
 mod hex_color;
 mod tag;
 pub mod timesheet;
@@ -11,6 +12,8 @@ pub mod timesheet_multi_update;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
+use symfony_doctrine_bridge::validator::constraints::unique_entity::UniqueEntity;
+use symfony_doctrine_bridge::validator::constraints::unique_entity_validator::UniqueEntityValidator;
 use symfony_security_core::authorization::{
     AuthorizationChecker, AuthorizationCheckerInterface as _,
 };
@@ -36,7 +39,8 @@ use self::timesheet_multi_update::{TimesheetMultiUpdate, TimesheetMultiUpdateVal
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::id_of;
-use crate::doctrine::mapping::{CUSTOMER, TAG, TIMESHEET};
+use crate::doctrine::mapping::{CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE, TAG, TIMESHEET};
+use crate::doctrine::registry::Registry;
 use crate::repository::query::Viewer;
 use crate::user::User;
 
@@ -149,6 +153,12 @@ impl LoaderInterface for Attributes {
             TIMESHEET => {}
             TAG => return tag::add_constraints(metadata).map(|()| true),
             CUSTOMER => return customer::add_constraints(metadata).map(|()| true),
+            CUSTOMER_COMMENT => {
+                return details::add_comment_constraints(metadata, "customer").map(|()| true);
+            }
+            CUSTOMER_RATE => {
+                return details::add_rate_constraints(metadata, "customer").map(|()| true);
+            }
             _ => return Ok(false),
         }
         metadata.add_constraint(TimesheetConstraint::new(timesheet::Scope::All))?;
@@ -177,14 +187,23 @@ impl LoaderInterface for Attributes {
 }
 
 /// `validator` of a request.
+///
+/// # Errors
+///
+/// The server refuses the connection.
 pub fn validator(
     context: &Arc<RuleContext>,
     translator: Arc<dyn TranslatorInterface>,
-) -> Arc<RecursiveValidator> {
+) -> Result<Arc<RecursiveValidator>, Thrown> {
+    let registry = Registry::new(&context.database)?;
     let rules = Arc::new(timesheet::TimesheetValidator(Arc::clone(context)));
     let name = format!("{}Validator", TimesheetConstraint::CLASS);
     let factory = ConstraintValidatorFactory::new([
         (name, rules as _),
+        (
+            UniqueEntity::SERVICE.to_owned(),
+            Arc::new(UniqueEntityValidator::new(Arc::new(registry))) as _,
+        ),
         (
             format!("{}Validator", tag::NoSpecialCharacters::CLASS),
             Arc::new(tag::NoSpecialCharactersValidator) as _,
@@ -208,7 +227,7 @@ pub fn validator(
         .add_loader(Arc::new(Attributes))
         .set_translator(translator)
         .set_translation_domain(Some(DOMAIN));
-    builder.get_validator()
+    Ok(builder.get_validator())
 }
 
 /// Adds a violation to a field of the form.

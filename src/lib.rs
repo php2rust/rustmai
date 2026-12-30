@@ -2,6 +2,7 @@
 
 mod api;
 pub mod bookmark;
+pub mod budget;
 pub mod color;
 pub mod config;
 pub mod configuration;

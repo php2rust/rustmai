@@ -211,6 +211,32 @@
             },
             "sql": "SELECT k0_.id AS id_0, k0_.name AS name_1, k0_.value AS value_2, k0_.visible AS visible_3, k0_.customer_id AS customer_id_4 FROM kimai2_customers_meta k0_"
         },
+        "CustomerComment": {
+            "fields": {
+                "id": "id integer",
+                "message": "message text",
+                "createdAt": "created_at datetime",
+                "pinned": "pinned boolean"
+            },
+            "associations": {
+                "customer": "App\\Entity\\Customer",
+                "createdBy": "App\\Entity\\User"
+            },
+            "sql": "SELECT k0_.id AS id_0, k0_.message AS message_1, k0_.created_at AS created_at_2, k0_.pinned AS pinned_3, k0_.customer_id AS customer_id_4, k0_.created_by_id AS created_by_id_5 FROM kimai2_customers_comments k0_"
+        },
+        "CustomerRate": {
+            "fields": {
+                "id": "id integer",
+                "rate": "rate float",
+                "internalRate": "internal_rate float null",
+                "isFixed": "fixed boolean"
+            },
+            "associations": {
+                "customer": "App\\Entity\\Customer",
+                "user": "App\\Entity\\User"
+            },
+            "sql": "SELECT k0_.id AS id_0, k0_.rate AS rate_1, k0_.internal_rate AS internal_rate_2, k0_.fixed AS fixed_3, k0_.customer_id AS customer_id_4, k0_.user_id AS user_id_5 FROM kimai2_customers_rates k0_"
+        },
         "Tag": {
             "fields": {
                 "id": "id integer",
@@ -1072,6 +1098,36 @@
                 "visible": true
             },
             "filters": 2
+        }
+    },
+    "projects": {
+        "no_team": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.customer IN(:customer) AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.visible DESC, p.name ASC",
+            "parameters": {
+                "customer": [
+                    4
+                ]
+            }
+        },
+        "member": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.customer IN(:customer) AND ((SIZE(p.teams) = 0 OR :teams MEMBER OF p.teams) AND (SIZE(c.teams) = 0 OR :teams MEMBER OF c.teams)) ORDER BY p.visible DESC, p.name ASC",
+            "parameters": {
+                "customer": [
+                    4
+                ],
+                "teams": [
+                    10,
+                    11
+                ]
+            }
+        },
+        "super_admin": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.customer IN(:customer) ORDER BY p.visible DESC, p.name ASC",
+            "parameters": {
+                "customer": [
+                    4
+                ]
+            }
         }
     }
 }

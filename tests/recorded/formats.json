@@ -6720,6 +6720,38 @@
             "line &hellip;"
         ]
     ],
+    "html_comments": [
+        [
+            "",
+            "",
+            ""
+        ],
+        [
+            "0",
+            "",
+            ""
+        ],
+        [
+            "a <b>&\"'\r\ntwo\nthree\n\rfour\n\nfive",
+            "<p>a &lt;b&gt;&amp;&quot;&#039;<br />\r\ntwo<br />\nthree<br />\n\rfour<br />\n<br />\nfive</p>",
+            "a <b>&\"'\r\ntwo\nthree\n\rfour\n\nfive"
+        ],
+        [
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "<p>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</p>",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ],
+        [
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "<p>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</p>",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx &hellip;"
+        ],
+        [
+            "long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long ",
+            "<p>long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long </p>",
+            "long long long long long long long long long long long long long long long long long long long long &hellip;"
+        ]
+    ],
     "numbers": [
         [
             "",

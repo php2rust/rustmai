@@ -13,6 +13,8 @@ use symfony_security_core::user::UserInterface as _;
 use super::api::ApiVoter;
 use super::customer::CustomerAccess;
 use super::permissions::{self, RolePermissionManager};
+use super::project::ProjectAccess;
+use super::team::TeamAccess;
 use super::timesheet::TimesheetAccess;
 use crate::configuration::SystemConfiguration;
 use crate::lockdown::Lockdown;
@@ -313,6 +315,8 @@ pub fn voters(
             lockdown: Lockdown::new(configuration),
         })),
         Box::new(RuleVoter(CustomerAccess(Arc::clone(permissions)))),
+        Box::new(RuleVoter(ProjectAccess(Arc::clone(permissions)))),
+        Box::new(RuleVoter(TeamAccess(Arc::clone(permissions)))),
         Box::new(RuleVoter(EntityListing(Arc::clone(permissions)))),
         Box::new(ApiVoter(Arc::clone(permissions))),
     ]

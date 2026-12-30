@@ -45,6 +45,13 @@ const NOT_PORTED_PRIORITY: i64 = -40;
 #[derive(Default)]
 pub struct LateKernel(OnceLock<Weak<HttpKernel>>);
 
+impl LateKernel {
+    /// Names the kernel of the request. Only the first call counts.
+    fn set(&self, kernel: &Arc<HttpKernel>) {
+        self.0.get_or_init(|| Arc::downgrade(kernel));
+    }
+}
+
 impl HttpKernelInterface for LateKernel {
     fn handle(
         &self,
@@ -137,8 +144,12 @@ impl Kernel {
                 .map_err(throwable)?;
         }
 
-        let late = LateKernel(OnceLock::from(Arc::downgrade(&self.kernel)));
-        security::register(services, &self.dispatcher, Arc::new(late))?;
+        services.kernel.set(&self.kernel);
+        security::register(
+            services,
+            &self.dispatcher,
+            Arc::clone(&services.kernel) as _,
+        )?;
         event_subscriber::register(services, &*self.dispatcher)
     }
 

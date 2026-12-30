@@ -97,6 +97,13 @@ fn page_functions() -> Vec<TwigCallable> {
         ),
         TwigCallable::function("tabler_locale", None)
             .rust("crate::twig::functions::tabler_locale", vec![]),
+        TwigCallable::function("progressbar_color", None).rust(
+            "crate::twig::functions::progressbar_color",
+            vec![
+                Parameter::required("percent"),
+                Parameter::with_default("reverseColors", Attr::Bool(false)),
+            ],
+        ),
         TwigCallable::function("tabler_theme", None)
             .rust("crate::twig::functions::tabler_theme", vec![]),
     ]
@@ -250,6 +257,16 @@ pub fn filters() -> Vec<TwigCallable> {
             )
             .pre_escape("html")
             .safe(&["html"]),
+        TwigCallable::filter("comment2html", None)
+            .rust(
+                "crate::twig::formats::comment2html",
+                vec![
+                    Parameter::required("content"),
+                    Parameter::with_default("fullLength", Attr::Bool(true)),
+                ],
+            )
+            .safe(&["html"]),
+        format("chart_duration"),
         TwigCallable::filter("month_name", None).rust(
             "crate::twig::formats::month_name",
             vec![

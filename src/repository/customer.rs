@@ -2,7 +2,7 @@
 //! customers.
 
 use php2rs_compatibility_tools::value::ops::to_int;
-use php2rs_compatibility_tools::value::{Key, Object, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use php2rs_doctrine_orm::run_now::run_now;
@@ -10,10 +10,11 @@ use php2rs_doctrine_orm::run_now::run_now;
 use super::choices::{BOOLEAN, add_permissions};
 use super::query::CustomerQuery;
 use super::search::{self, add_search_term};
-use super::{list, objects};
-use crate::doctrine::RequestDatabase;
-use crate::doctrine::entity::{id, id_of, text};
-use crate::doctrine::mapping::{CUSTOMER, CUSTOMER_META, PROJECT};
+use super::{load_members, load_teams, objects};
+use crate::doctrine::entity::{id, text};
+use crate::doctrine::mapping::{
+    CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_META, CUSTOMER_RATE, PROJECT, TEAM,
+};
 use crate::pagination::Pagination;
 
 /// Where a search looks.
@@ -98,28 +99,11 @@ pub fn find(manager: &EntityManager, query: &CustomerQuery) -> Result<CustomerRe
     page.set_first_result(Some(pagination.offset()))
         .set_max_results(Some(base.page_size))?;
     let customers = objects(&page)?;
-    load_teams(manager, &customers)?;
+    load_teams(manager, CUSTOMER, &customers)?;
     Ok(CustomerResult {
         pagination,
         customers,
     })
-}
-
-/// `CustomerLoader`: loads the teams of all customers with one query.
-fn load_teams(manager: &EntityManager, customers: &[Object]) -> Result<(), Thrown> {
-    let ids = customers.iter().map(id_of).collect::<Result<Vec<_>, _>>()?;
-    let ids: Vec<i64> = ids.into_iter().flatten().collect();
-    if ids.is_empty() {
-        return Ok(());
-    }
-    let mut builder = manager.create_query_builder();
-    let is_wanted = builder.expr().r#in("c.id", list(&ids))?;
-    builder
-        .select(vec!["PARTIAL c.{id}".into(), "teams".into()])?
-        .from(CUSTOMER, "c", None)?
-        .left_join("c.teams", "teams", None, None, None)?
-        .and_where(vec![is_wanted.into()])?;
-    objects(&builder).map(drop)
 }
 
 /// The codes of the countries that customers have.
@@ -214,34 +198,60 @@ fn move_projects(
     run_now(builder.get_query()?.execute(None, None)).map(drop)
 }
 
-/// `CustomerStatistic`: what the records of a customer add up to.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Statistic {
-    /// The number of the records.
-    pub counter: i64,
-    /// The seconds of the records.
-    pub duration: i64,
-}
-
-/// `CustomerStatisticService::getCustomerStatistics($customer)`. A record
-/// that runs does not count.
+/// `getComments($customer)`: the pinned comments come first.
 ///
 /// # Errors
 ///
 /// What the database reports.
-pub fn statistic(database: &RequestDatabase, customer: &Object) -> Result<Statistic, Thrown> {
-    let rows = database.rows(
-        "SELECT COUNT(t.id) AS counter, COALESCE(SUM(t.duration), 0) AS duration \
-         FROM kimai2_timesheet t INNER JOIN kimai2_projects p ON p.id = t.project_id \
-         WHERE t.end_time IS NOT NULL AND p.customer_id = ?",
-        &php_array![id(customer)?],
-    )?;
-    let number = |name: &str| {
-        let value = rows.first().and_then(|row| row.get(&Key::from(name)));
-        value.map_or(0, to_int)
-    };
-    Ok(Statistic {
-        counter: number("counter"),
-        duration: number("duration"),
-    })
+pub fn comments(manager: &EntityManager, customer: &Object) -> Result<Vec<Object>, Thrown> {
+    let mut builder = manager.create_query_builder();
+    let is_owner = builder.expr().eq("comments.customer", ":customer");
+    builder
+        .select(vec!["comments".into()])?
+        .from(CUSTOMER_COMMENT, "comments", None)?
+        .and_where(vec![is_owner.into()])?
+        .add_order_by("comments.pinned", Some("DESC".into()))?
+        .add_order_by("comments.createdAt", Some("DESC".into()))?
+        .set_parameter("customer", id(customer)?, None);
+    objects(&builder)
+}
+
+/// `CustomerRateRepository::getRatesForCustomer($customer)`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn rates(manager: &EntityManager, customer: &Object) -> Result<Vec<Object>, Thrown> {
+    let mut builder = manager.create_query_builder();
+    let is_owner = builder.expr().eq("r.customer", ":customer");
+    builder
+        .select(vec!["r, u, c".into()])?
+        .from(CUSTOMER_RATE, "r", None)?
+        .left_join("r.user", "u", None, None, None)?
+        .left_join("r.customer", "c", None, None, None)?
+        .and_where(vec![is_owner.into()])?
+        .add_order_by("u.alias", None)?
+        .set_parameter("customer", id(customer)?, None);
+    objects(&builder)
+}
+
+/// `TeamRepository::getTeamsForQuery($query)` for one customer, with the
+/// members of the teams.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn teams(manager: &EntityManager, customer: &Object) -> Result<Vec<Object>, Thrown> {
+    let mut builder = manager.create_query_builder();
+    let is_for_customer = builder.expr().r#in("customers.id", ":customer")?;
+    builder
+        .select(vec!["t".into()])?
+        .from(TEAM, "t", None)?
+        .left_join("t.customers", "customers", None, None, None)?
+        .and_where(vec![is_for_customer.into()])?
+        .order_by("t.name", Some("ASC".into()))?
+        .set_parameter("customer", id(customer)?, None);
+    let teams = objects(&builder)?;
+    load_members(manager, &teams)?;
+    Ok(teams)
 }

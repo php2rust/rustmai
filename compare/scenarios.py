@@ -120,7 +120,7 @@ def is_same(name: str, answers: list[tuple[int, str, str]]) -> bool:
     same = (status, target) == (other_status, other_target) and not lines
     print("same     " if same else "DIFFERENT", name, status, target)
     if not same:
-        print("  port:", other_status, other_target, *[line[:200] for line in lines[:12]], sep="\n  ")
+        print("  port:", other_status, other_target, *[line[:200] for line in lines[:int(os.environ.get("LINES_SHOWN", "12"))]], sep="\n  ")
     return same
 
 

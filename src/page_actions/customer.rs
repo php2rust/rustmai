@@ -74,14 +74,6 @@ pub(super) fn entity(context: &Context<'_>, customer: &Object) -> Result<Actions
     let is_granted = |attribute: &str| (context.is_granted)(attribute, &subject);
     let id = id(customer)?;
     let path = |route: &str| context.path(route, php_array!["id" => id]);
-    // A page that has the form does not open it in a window.
-    let modal = |view: &str| {
-        if context.view == view {
-            ""
-        } else {
-            "modal-ajax-form"
-        }
-    };
 
     let mut actions = Actions::default();
     if context.view != "customer_details" && is_granted("view")? {
@@ -89,23 +81,16 @@ pub(super) fn entity(context: &Context<'_>, customer: &Object) -> Result<Actions
         actions.add("details", details);
     }
     if is_granted("edit")? {
-        let edit = php_array![
-            "url" => path("admin_customer_edit")?,
-            "class" => modal("edit"),
-            "title" => "edit",
-        ];
-        actions.add("edit", edit);
+        actions.add("edit", context.edit(path("admin_customer_edit")?));
     }
     if is_granted("permissions")? {
-        let permissions = php_array![
-            "title" => "permissions",
-            "url" => path("admin_customer_permissions")?,
-            "class" => modal("permissions"),
-        ];
-        actions.add("permissions", permissions);
+        let url = path("admin_customer_permissions")?;
+        actions.add("permissions", context.permissions(url));
     }
-    let is_list = context.is_index() || context.view == "custom";
-    if is_list && read(customer, "visible")?.is_truthy() && context.can("create_project")? {
+    if context.is_listing()
+        && read(customer, "visible")?.is_truthy()
+        && context.can("create_project")?
+    {
         let route = "admin_project_create_with_customer";
         let create = php_array![
             "icon" => "create",
@@ -124,12 +109,7 @@ pub(super) fn entity(context: &Context<'_>, customer: &Object) -> Result<Actions
         actions.add_divider();
     }
     if context.is_index() && is_granted("delete")? {
-        let trash = php_array![
-            "url" => path("admin_customer_delete")?,
-            "class" => "modal-ajax-form text-red",
-            "title" => "trash",
-        ];
-        actions.add("trash", trash);
+        actions.add_delete(path("admin_customer_delete")?);
     }
     let reports = reports(context, id)?;
     if !reports.is_empty() {

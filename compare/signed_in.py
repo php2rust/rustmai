@@ -63,6 +63,8 @@ NORMALIZERS = {
     "remember": COOKIE + r"=[^;]+; expires=[^;]+; Max-Age=\d+",
     "session": r"KIMAI_SESSION=[0-9a-f]+",
     "token": r"[0-9a-f]+\.[\w-]{20,}\.[\w-]{20,}",
+    # The time now where a customer is.
+    "customer-time": r"[^<>]*(?= \([A-Z]\w+/[\w/]+\)</td>)",
     # The time of a running record moves on between two requests.
     "running": r'(data-since="[^"]*"(?:\s+class="duration ")?>)-?\d+:\d\d',
     # The port does not tell the manual where the visitor comes from.

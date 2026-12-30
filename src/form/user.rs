@@ -1,0 +1,108 @@
+//! `src/Form/Type/UserType.php`: the select box with the users.
+//!
+//! The options that add or remove users (`include_disabled`, `ignore_users`,
+//! `include_users`) are not ported, because no form of this port has them.
+
+use std::any::Any;
+use std::sync::Arc;
+
+use php2rs_compatibility_tools::value::ops::compare;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_array};
+use symfony_doctrine_bridge::form::types::entity_type;
+use symfony_form::exception::Error;
+use symfony_form::form_interface::FormRef;
+use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
+use symfony_form::form_view::FormViewRef;
+use symfony_options_resolver::{DefaultValue, Error as OptionsError, OptionsResolver};
+
+use super::select::of_entity;
+use super::{FormContext, merge_attributes, set_defaults};
+use crate::color;
+use crate::doctrine::entity::{id, read, text};
+use crate::doctrine::mapping::USER;
+use crate::repository::{choices, objects};
+use crate::user::{display_name_of, initials};
+
+/// `UserType::class`.
+pub const USER_TYPE: &str = "App\\Form\\Type\\UserType";
+
+/// The types of this file.
+pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
+    vec![Arc::new(UserType(Arc::clone(context)))]
+}
+
+/// `UserType`.
+struct UserType(Arc<FormContext>);
+
+/// The users that the signed-in user can select, by their display names.
+fn users(context: &FormContext) -> Result<Value, Thrown> {
+    let builder = choices::users(context.database.manager()?, &context.viewer)?;
+    let mut users = Vec::new();
+    for user in objects(&builder)? {
+        users.push((Value::from(display_name_of(&user)?), user));
+    }
+    users.sort_by(|(left, _), (right, _)| compare(left, right));
+    let users = users.into_iter().map(|(_, user)| Value::Object(user));
+    Ok(Value::Array(PhpArray::list(users)))
+}
+
+/// The attributes that a script shows in the select box.
+fn attributes(user: &Object) -> Result<PhpArray, Thrown> {
+    let name = display_name_of(user)?;
+    let color = text(&read(user, "color")?).filter(|color| color != color::DEFAULT);
+    let color = color.unwrap_or_else(|| color::for_text(&name).to_owned());
+    Ok(php_array![
+        "data-id" => id(user)?,
+        "data-color" => color,
+        "data-title" => read(user, "title")?,
+        "data-username" => read(user, "username")?,
+        "data-alias" => read(user, "alias")?,
+        "data-initials" => initials(&name)?,
+        "data-accountNumber" => read(user, "accountNumber")?,
+        "data-display" => name,
+    ])
+}
+
+impl FormTypeInterface for UserType {
+    fn class(&self) -> &'static str {
+        USER_TYPE
+    }
+
+    fn get_parent(&self) -> Option<String> {
+        Some(entity_type::CLASS.to_owned())
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        let context = Arc::clone(&self.0);
+        let users = DefaultValue::lazy(move |_| {
+            users(&context).map_err(|error| OptionsError::other(error.class, error.message))
+        });
+        set_defaults(
+            resolver,
+            [
+                ("class", USER.into()),
+                ("label", "user".into()),
+                ("choice_label", of_entity(display_name_of)),
+                ("choice_attr", of_entity(attributes)),
+                ("choice_translation_domain", false.into()),
+                ("choices", users),
+            ],
+        )
+    }
+
+    fn build_view(&self, view: &FormViewRef, _: &FormRef, _: &PhpArray) -> Result<(), Error> {
+        let names = "color,title,username,initials,accountNumber,alias";
+        merge_attributes(
+            view,
+            [
+                ("data-select-attributes", names.into()),
+                ("data-renderer", "color".into()),
+            ],
+        );
+        Ok(())
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}

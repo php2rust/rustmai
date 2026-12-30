@@ -6,6 +6,7 @@ use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::intl_format::{IntlDateFormatter, Number, NumberFormatter};
 use php2rs_compatibility_tools::regex::preg_quote;
 use php2rs_compatibility_tools::value::Thrown;
+use php2rs_compatibility_tools::value::html::htmlspecialchars;
 use php2rs_compatibility_tools::value::string::trim;
 use symfony_intl::currencies::Currencies;
 
@@ -245,7 +246,10 @@ pub fn money(
 
 /// The length after which `comment1line` cuts a text that must be short, and
 /// the length of what stays, in bytes.
-const SHORT_COMMENT: (usize, usize) = (52, 50);
+const SHORT_LINE: (usize, usize) = (52, 50);
+
+/// The same two lengths for `comment2html`.
+const SHORT_COMMENT: (usize, usize) = (101, 100);
 
 /// `commentOneLiner($content, $fullLength)` of
 /// `src/Twig/Runtime/MarkdownExtension.php`: the first line of a text that is
@@ -254,7 +258,7 @@ pub fn first_line(content: &[u8], is_full: bool) -> Vec<u8> {
     if content.is_empty() || content == b"0" {
         return Vec::new();
     }
-    let (limit, length) = SHORT_COMMENT;
+    let (limit, length) = SHORT_LINE;
     let is_cut = !is_full && content.len() > limit;
     let content = if is_cut {
         trim(&content[..length])
@@ -267,4 +271,44 @@ pub fn first_line(content: &[u8], is_full: bool) -> Vec<u8> {
         line.extend_from_slice(b" &hellip;");
     }
     line
+}
+
+/// `nl2br(htmlspecialchars($text))`: the text as HTML, with an element before
+/// each line end.
+pub fn line_breaks(text: &[u8]) -> String {
+    let text = htmlspecialchars(text);
+    let text = String::from_utf8_lossy(&text);
+    let mut result = String::new();
+    let mut characters = text.chars().peekable();
+    while let Some(character) = characters.next() {
+        if matches!(character, '\r' | '\n') {
+            result.push_str("<br />");
+            result.push(character);
+            let is_pair = |next: &char| matches!(next, '\r' | '\n') && *next != character;
+            result.extend(characters.next_if(is_pair));
+        } else {
+            result.push(character);
+        }
+    }
+    result
+}
+
+/// `commentContent($content, $fullLength)` of
+/// `src/Twig/Runtime/MarkdownExtension.php`, without Markdown: a comment in
+/// full as HTML, or the begin of a text that is already HTML.
+pub fn comment(content: &[u8], is_full: bool) -> Vec<u8> {
+    // PHP takes "0" as empty.
+    if matches!(content, b"" | b"0") {
+        return Vec::new();
+    }
+    if is_full {
+        return format!("<p>{}</p>", line_breaks(content)).into_bytes();
+    }
+    let (limit, length) = SHORT_COMMENT;
+    if content.len() <= limit {
+        return content.to_vec();
+    }
+    let mut short = trim(&content[..length]).to_vec();
+    short.extend_from_slice(b" &hellip;");
+    short
 }

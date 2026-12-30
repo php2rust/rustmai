@@ -1,4 +1,6 @@
-//! `src/Controller/CustomerController.php`: the list of the customers.
+//! `src/Controller/CustomerController.php`: the list of the customers. The
+//! pages for one customer are in `customer_form.rs` and
+//! `customer_details.rs`.
 
 use std::sync::Arc;
 
@@ -17,7 +19,8 @@ use super::data_table::{Columns, DataTable, SortBy};
 use super::page_setup::PageSetup;
 use super::search::{handle_search, query_object};
 use super::{
-    action, customer_form, deny_access_unless_granted_on, locale, redirect_to_route, render, url,
+    action, customer_details, customer_form, deny_access_unless_granted_on, locale,
+    redirect_to_route, render, url,
 };
 use crate::date_time_factory::DateTimeFactory;
 use crate::error::{message, throwable};
@@ -34,7 +37,9 @@ pub(super) const ROUTE: &str = "admin_customer";
 
 pub(super) fn class(services: &Arc<Services>) -> Class {
     let page = Parameter::new("page").typed("int");
-    let id = || vec![Parameter::new("id").typed("int")];
+    let id_of = |name| Parameter::new(name).typed("int");
+    let id = || vec![id_of("id")];
+    let optional = |name| id_of(name).nullable().with_default(Value::Null);
     let action = |name, parameters, body| action(services, CLASS, name, parameters, body);
     Class::new(CLASS)
         .with_method(action("indexAction", vec![page], index))
@@ -46,6 +51,27 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
             customer_form::permissions,
         ))
         .with_method(action("deleteAction", id(), customer_form::delete))
+        .with_method(action("detailsAction", id(), customer_details::details))
+        .with_method(action(
+            "projectsAction",
+            vec![
+                optional("id"),
+                optional("customer"),
+                Parameter::new("page").typed("int"),
+            ],
+            customer_details::projects,
+        ))
+        .with_method(action(
+            "addCommentAction",
+            id(),
+            customer_details::add_comment,
+        ))
+        .with_method(action("addRateAction", id(), customer_details::add_rate))
+        .with_method(action(
+            "editRateAction",
+            vec![id_of("id"), id_of("rate")],
+            customer_details::edit_rate,
+        ))
 }
 
 /// `createPageSetup()`.
