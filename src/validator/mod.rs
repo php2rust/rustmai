@@ -11,6 +11,7 @@ pub mod password;
 mod project;
 pub mod quick_entry;
 pub mod role;
+pub mod setting;
 mod tag;
 mod team;
 pub mod timesheet;
@@ -274,6 +275,10 @@ pub fn validator(
         (
             format!("{}Validator", hex_color::HexColor::CLASS),
             Arc::new(hex_color::HexColorValidator) as _,
+        ),
+        (
+            format!("{}Validator", setting::SettingRule::CLASS),
+            Arc::new(setting::SettingValidator) as _,
         ),
         (
             format!("{}Validator", customer::CustomerConstraint::CLASS),

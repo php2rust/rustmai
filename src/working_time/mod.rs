@@ -2,6 +2,7 @@
 //! times of a user are approved.
 
 pub mod mode;
+pub mod year;
 
 use php2rs_compatibility_tools::date::object::thrown;
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};

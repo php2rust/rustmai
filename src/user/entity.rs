@@ -1,8 +1,8 @@
 //! `src/Entity/User.php` and `src/Entity/UserPreference.php`: the methods
 //! that change a user. The getters are in [`crate::doctrine::getters`].
 
-use php2rs_compatibility_tools::date::object::{DateTime, thrown};
-use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::collection_object;
 use php2rs_doctrine_orm::collection_object::ArrayCollectionObject;
@@ -11,7 +11,8 @@ use php2rs_doctrine_orm::run_now::run_now;
 
 use super::preference::merge;
 use super::{
-    PASSWORD_RESET, ROLE_USER, language_of, preference_of, remove_role, stored_roles, timezone_of,
+    PASSWORD_RESET, ROLE_USER, language_of, midnight, preference_of, remove_role, stored_roles,
+    timezone_of,
 };
 use crate::doctrine::entity::{collection_items, read, read_text, text, write};
 use crate::doctrine::mapping::{USER, USER_PREFERENCE};
@@ -168,9 +169,7 @@ pub fn work_starting_day(user: &Object) -> Result<Option<DateTimeImmutable>, Thr
     let Some(day) = preference_of(user, "work_start_day")? else {
         return Ok(None);
     };
-    let zone = DateTimeZone::new(&timezone_of(user)?).map_err(|error| thrown(&error))?;
-    let text = format!("{day} 00:00:00");
-    Ok(DateTimeImmutable::create_from_format("Y-m-d h:i:s", &text, Some(&zone)).ok())
+    midnight(&day, &timezone_of(user)?)
 }
 
 /// `getWorkContractMode()`. A preference without a value is no kind of

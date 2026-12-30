@@ -20,6 +20,8 @@ pub mod reporting;
 pub mod role;
 pub mod search;
 pub mod select;
+pub mod setting;
+pub mod system_configuration;
 pub mod tag;
 pub mod team;
 pub mod timesheet;
@@ -134,6 +136,8 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(user_access::types(context))
         .add_types(user_edit::types(context))
         .add_types(preferences::types())
+        .add_types(setting::types(context))
+        .add_types(system_configuration::types())
         .add_types(team::types())
         .add_type(Arc::new(tag::TagEditForm))
         .add_type(Arc::new(role::RoleType))

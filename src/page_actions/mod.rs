@@ -117,8 +117,8 @@ pub fn actions(context: &Context<'_>, name: &str, payload: &PhpArray) -> Result<
         "team" => team::entity(context, entity()?)?,
         "timesheets" => timesheet::list(context)?,
         "timesheet" => timesheet::entity(context, entity()?)?,
-        // Only a plugin has buttons for this page.
-        "weekly-times" => Actions::default(),
+        // Only a plugin has buttons for these pages.
+        "contract" | "contract_links" | "contract_month" | "weekly-times" => Actions::default(),
         _ => {
             let message = format!("The buttons of \"{name}\" are not ported.");
             return Err(Error::logic(message));

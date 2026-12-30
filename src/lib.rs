@@ -38,6 +38,7 @@ pub mod search_term;
 pub mod security;
 pub mod server;
 pub mod services;
+pub mod system_setting;
 pub mod tag;
 pub mod team;
 pub mod theme;

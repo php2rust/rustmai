@@ -5,8 +5,10 @@ pub mod entity;
 pub mod preference;
 pub mod service;
 
-use php2rs_compatibility_tools::date::object::date_of;
-use php2rs_compatibility_tools::date::{DateTimeImmutable, date_default_timezone_get};
+use php2rs_compatibility_tools::date::object::{date_of, thrown};
+use php2rs_compatibility_tools::date::{
+    DateTimeImmutable, DateTimeZone, date_default_timezone_get,
+};
 use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_EMAIL, filter_var};
 use php2rs_compatibility_tools::value::{
     Key, Object, PhpArray, PhpObject, Thrown, Value, php_array,
@@ -25,6 +27,7 @@ use crate::doctrine::mapping::USER;
 use crate::locales;
 use crate::repository::user::find_by_identifier;
 use crate::twig::object::view_object;
+use crate::working_time::mode::NONE;
 
 /// `User::DEFAULT_ROLE`.
 pub const ROLE_USER: &str = "ROLE_USER";
@@ -173,6 +176,18 @@ pub fn preference_of(entity: &Object, name: &str) -> Result<Option<String>, Thro
     let preferences = preferences_of(entity)?;
     let found = preferences.into_iter().find(|(known, _)| known == name);
     Ok(found.and_then(|(_, value)| value))
+}
+
+/// `getPreferenceDate()`: midnight of a day; `None` for a text that is not a
+/// day.
+///
+/// # Errors
+///
+/// The time zone does not exist.
+fn midnight(day: &str, timezone: &str) -> Result<Option<DateTimeImmutable>, Thrown> {
+    let zone = DateTimeZone::new(timezone).map_err(|error| thrown(&error))?;
+    let text = format!("{day} 00:00:00");
+    Ok(DateTimeImmutable::create_from_format("Y-m-d h:i:s", &text, Some(&zone)).ok())
 }
 
 /// `getTimezone()` of a `User` entity. A user without a time zone gets that of
@@ -514,6 +529,27 @@ impl User {
     pub fn preference(&self, name: &str) -> Option<&str> {
         let found = self.preferences.iter().find(|(known, _)| known == name)?;
         found.1.as_deref()
+    }
+
+    /// `getWorkContractMode()`. A preference without a value is no kind of
+    /// contract.
+    pub fn contract_mode(&self) -> &str {
+        let mut preferences = self.preferences.iter();
+        let found = preferences.find(|(name, _)| name == entity::WORK_CONTRACT_TYPE);
+        found.map_or(NONE, |(_, value)| value.as_deref().unwrap_or_default())
+    }
+
+    /// `getPreferenceDate($name)`: midnight of a day in the time zone of the
+    /// user.
+    ///
+    /// # Errors
+    ///
+    /// The time zone of the user does not exist.
+    pub fn preference_date(&self, name: &str) -> Result<Option<DateTimeImmutable>, Thrown> {
+        let Some(day) = self.preference(name) else {
+            return Ok(None);
+        };
+        midnight(day, self.timezone())
     }
 
     /// `getLanguage()`.

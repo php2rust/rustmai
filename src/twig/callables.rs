@@ -313,6 +313,13 @@ fn format_filters() -> Vec<TwigCallable> {
                 ],
             )
             .safe(&["html"]),
+        TwigCallable::filter("day_name", None).rust(
+            "crate::twig::formats::day_name",
+            vec![
+                Parameter::required("dateTime"),
+                Parameter::with_default("short", Attr::Bool(false)),
+            ],
+        ),
         TwigCallable::filter("month_name", None).rust(
             "crate::twig::formats::month_name",
             vec![

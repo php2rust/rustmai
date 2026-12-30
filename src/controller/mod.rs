@@ -11,6 +11,7 @@ mod api_entity;
 mod api_team;
 mod api_timesheet;
 mod calendar;
+mod contract;
 mod customer;
 mod customer_details;
 mod customer_form;
@@ -32,6 +33,7 @@ pub mod redirect;
 mod reporting;
 mod search;
 pub mod security;
+mod system_configuration;
 mod tag;
 mod team;
 pub mod timesheet;
@@ -78,12 +80,14 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         activity::class(services),
         api_timesheet::class(services),
         calendar::class(services),
+        contract::class(services),
         customer::class(services),
         error::class(services),
         homepage::class(services),
         profile::class(services),
         project::class(services),
         quick_entry::class(services),
+        system_configuration::class(services),
         redirect::framework_class(services),
         redirect::routing_class(services),
         security::class(services),

@@ -2,6 +2,7 @@
 
 pub mod activity;
 pub mod choices;
+pub mod configuration;
 pub mod customer;
 mod details;
 pub mod project;

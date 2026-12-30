@@ -63,6 +63,37 @@ impl Lockdown {
         self.start.is_some() && self.end.is_some()
     }
 
+    /// `getLockdownStart()`, `getLockdownEnd()` and `getLockdownGrace()` as
+    /// texts for the time zone of a user. The first text tells that a setting
+    /// is not valid.
+    pub fn texts(&self, timezone: &str) -> [Option<String>; 3] {
+        const INVALID: &str = "invalid";
+        if !self.is_active() {
+            return [const { None }; 3];
+        }
+        let user_zone = DateTimeZone::new(timezone);
+        let zone = DateTimeZone::new(self.timezone.as_deref().unwrap_or(timezone));
+        let (Ok(user_zone), Ok(zone)) = (user_zone, zone) else {
+            return [Some(INVALID.to_owned()), None, None];
+        };
+        let date = |text: &Option<String>| {
+            let date = DateTimeImmutable::new(text.as_ref()?, Some(&zone)).ok()?;
+            Some(date.set_timezone(&user_zone))
+        };
+        let text = |date: DateTimeImmutable| date.format("D, d M Y H:i:s");
+        let start = date(&self.start).map(text);
+        let Some(end) = date(&self.end).filter(|_| start.is_some()) else {
+            return [Some(INVALID.to_owned()), None, None];
+        };
+        let Some(period) = &self.grace else {
+            return [start, Some(text(end)), None];
+        };
+        match end.modify(period) {
+            Ok(grace) => [start, Some(text(end)), Some(text(grace))],
+            Err(_) => [Some(INVALID.to_owned()), Some(text(end)), None],
+        }
+    }
+
     /// The start, the end and the last moment to change the records. It is
     /// `None` when a setting is not valid.
     fn period(&self, zone: &DateTimeZone) -> Option<[DateTimeImmutable; 3]> {

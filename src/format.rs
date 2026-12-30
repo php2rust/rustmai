@@ -182,6 +182,15 @@ pub fn short_day(locale: &str, date: &DateTimeImmutable) -> Result<String, Throw
     format(locale, date, "EE")
 }
 
+/// `dayName($date)`.
+///
+/// # Errors
+///
+/// The formatter does not take the date.
+pub fn day(locale: &str, date: &DateTimeImmutable) -> Result<String, Thrown> {
+    format(locale, date, "EEEE")
+}
+
 /// `monthName($date)`.
 ///
 /// # Errors

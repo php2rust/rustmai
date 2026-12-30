@@ -30,29 +30,43 @@ pub const WEEKLY_USER_LIST_FORM: &str = "App\\Reporting\\WeeklyUserList\\WeeklyU
 pub const MONTHLY_USER_LIST_FORM: &str = "App\\Reporting\\MonthlyUserList\\MonthlyUserListForm";
 /// `YearlyUserListForm::class`.
 pub const YEARLY_USER_LIST_FORM: &str = "App\\Reporting\\YearlyUserList\\YearlyUserListForm";
+/// `ContractByUserForm::class`.
+pub const CONTRACT_BY_USER_FORM: &str = "App\\Form\\ContractByUserForm";
 /// `ReportSumType::class`.
 pub(super) const REPORT_SUM_TYPE: &str = "App\\Form\\Type\\ReportSumType";
 
 /// The types of this file.
 pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
     let forms = [
-        (WEEK_BY_USER_FORM, WEEK_PICKER_TYPE, false),
-        (MONTH_BY_USER_FORM, MONTH_PICKER_TYPE, false),
-        (YEAR_BY_USER_FORM, YEAR_PICKER_TYPE, false),
-        (WEEKLY_USER_LIST_FORM, WEEK_PICKER_TYPE, true),
-        (MONTHLY_USER_LIST_FORM, MONTH_PICKER_TYPE, true),
-        (YEARLY_USER_LIST_FORM, YEAR_PICKER_TYPE, true),
+        (WEEK_BY_USER_FORM, WEEK_PICKER_TYPE, Subject::User),
+        (MONTH_BY_USER_FORM, MONTH_PICKER_TYPE, Subject::User),
+        (YEAR_BY_USER_FORM, YEAR_PICKER_TYPE, Subject::User),
+        (WEEKLY_USER_LIST_FORM, WEEK_PICKER_TYPE, Subject::Users),
+        (MONTHLY_USER_LIST_FORM, MONTH_PICKER_TYPE, Subject::Users),
+        (YEARLY_USER_LIST_FORM, YEAR_PICKER_TYPE, Subject::Users),
+        (CONTRACT_BY_USER_FORM, YEAR_PICKER_TYPE, Subject::Contract),
     ];
-    let forms = forms.map(|(class, picker, is_list)| -> FormTypeRef {
+    let forms = forms.map(|(class, picker, subject)| -> FormTypeRef {
         Arc::new(ReportForm {
             context: Arc::clone(context),
             class,
             picker,
-            is_list,
+            subject,
         })
     });
     let sum: FormTypeRef = Arc::new(ReportSumType(Arc::clone(context)));
     forms.into_iter().chain([sum]).collect()
+}
+
+/// What a form is about.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Subject {
+    /// A report about one user.
+    User,
+    /// A report about more than one user.
+    Users,
+    /// The working times of a user, which have no sums.
+    Contract,
 }
 
 /// A form with a period, and with a user or the search for some users.
@@ -60,8 +74,7 @@ struct ReportForm {
     context: Arc<FormContext>,
     class: &'static str,
     picker: &'static str,
-    /// The report is about more than one user.
-    is_list: bool,
+    subject: Subject,
 }
 
 impl FormTypeInterface for ReportForm {
@@ -80,7 +93,7 @@ impl FormTypeInterface for ReportForm {
             "start_date" => option(options, "start_date"),
         ];
         builder.add("date".into(), Some(self.picker), period)?;
-        if self.is_list {
+        if self.subject == Subject::Users {
             let one = php_array!["multiple" => false, "required" => false, "width" => false];
             // `ToolbarHelper::cleanupForm()`.
             if team::exist(self.context.database.manager()?)? {
@@ -94,7 +107,9 @@ impl FormTypeInterface for ReportForm {
             ];
             builder.add("user".into(), Some(USER_TYPE), user)?;
         }
-        builder.add("sumType".into(), Some(REPORT_SUM_TYPE), PhpArray::new())?;
+        if self.subject != Subject::Contract {
+            builder.add("sumType".into(), Some(REPORT_SUM_TYPE), PhpArray::new())?;
+        }
         Ok(())
     }
 

@@ -45,11 +45,14 @@ TABLES = ["kimai2_users", "kimai2_roles", "kimai2_roles_permissions", "kimai2_ta
           "kimai2_activities", "kimai2_activities_meta", "kimai2_activities_teams",
           "kimai2_customers_rates", "kimai2_projects_rates", "kimai2_activities_rates",
           "kimai2_timesheet", "kimai2_timesheet_tags", "kimai2_timesheet_meta",
-          "kimai2_user_preferences", "kimai2_bookmarks", "kimai2_access_token"]
+          "kimai2_user_preferences", "kimai2_bookmarks", "kimai2_access_token",
+          "kimai2_configuration"]
 # These tables have no generated id.
 JOIN_TABLES = {"kimai2_timesheet_tags", "kimai2_customers_teams", "kimai2_projects_teams", "kimai2_activities_teams"}
 # To delete the rows of this table is to delete rows of tables that are not in the list.
 USERS = "kimai2_users"
+# The page that changes the settings.
+SETTINGS = "/admin/system-config/"
 ROWS = r"""
 SELECT id, name FROM kimai2_roles ORDER BY id;
 SELECT id, role_id, permission, allowed FROM kimai2_roles_permissions ORDER BY id;
@@ -99,6 +102,7 @@ SELECT user_id, name, value FROM kimai2_user_preferences ORDER BY id;
 SELECT id, user_id, LENGTH(token) AS length, name,
   IF(TIMESTAMPDIFF(MINUTE, last_usage, UTC_TIMESTAMP()) IN (0, 1), 'now', last_usage) AS last_usage, expires_at
 FROM kimai2_access_token ORDER BY id;
+SELECT id, name, value FROM kimai2_configuration ORDER BY id;
 SELECT user_id, type, name, content FROM kimai2_bookmarks WHERE type IN ('favorite', 'dashboard') ORDER BY 1, 2, 3;
 """
 FORM = "timesheet_edit_form"
@@ -265,6 +269,9 @@ def compare(name: str, submission: dict, accounts: dict[str, str], cookies: dict
             rows.append(sql(ROWS))
         finally:
             restore()
+            if SETTINGS in submission["path"]:
+                # Kimai keeps the settings also in its cache.
+                change("SELECT 1;")
     title = f"{name}: {submission['name']}"
     same = len(results[0]) == len(results[1])
     for step, answers in enumerate(zip(*results)):

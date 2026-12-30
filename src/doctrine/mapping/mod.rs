@@ -3,6 +3,7 @@
 //! because nothing in this application makes the tables.
 
 mod access_token;
+mod configuration;
 mod customer;
 mod details;
 mod invoice;
@@ -68,8 +69,11 @@ pub const ROLE_PERMISSION: &str = "App\\Entity\\RolePermission";
 /// `App\Entity\AccessToken`.
 pub const ACCESS_TOKEN: &str = "App\\Entity\\AccessToken";
 
+/// `App\Entity\Configuration`.
+pub const CONFIGURATION: &str = "App\\Entity\\Configuration";
+
 /// The mapped classes.
-const CLASSES: [&str; 22] = [
+const CLASSES: [&str; 23] = [
     USER,
     USER_PREFERENCE,
     TIMESHEET,
@@ -92,6 +96,7 @@ const CLASSES: [&str; 22] = [
     ROLE,
     ROLE_PERMISSION,
     ACCESS_TOKEN,
+    CONFIGURATION,
 ];
 
 /// Declares the entities, one time for the process.
@@ -106,6 +111,7 @@ pub fn register() {
         timesheet::declare();
         role::declare();
         access_token::declare();
+        configuration::declare();
     });
 }
 

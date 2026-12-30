@@ -3,6 +3,8 @@
 
 use std::sync::{Arc, LazyLock};
 
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Value, php_array};
 use symfony_form::exception::Error;
 use symfony_form::form_builder_interface::FormBuilderInterface;
@@ -15,6 +17,7 @@ use symfony_validator::validator::ConstraintObject;
 
 use crate::form::fields::DURATION_TYPE;
 use crate::timesheet::duration;
+use crate::user::User;
 
 /// `WorkingTimeModeNone::ID`.
 pub const NONE: &str = "none";
@@ -51,6 +54,48 @@ pub trait WorkingTimeMode: Send + Sync {
     ///
     /// A field has wrong options.
     fn build_form(&self, builder: &dyn FormBuilderInterface) -> Result<(), Error>;
+
+    /// `getCalculator($user)`.
+    fn calculator<'a>(&self, user: &'a User) -> Box<dyn WorkingTimeCalculator + 'a>;
+}
+
+/// `WorkingTimeCalculator`: the time that a user has to work.
+pub trait WorkingTimeCalculator {
+    /// `getWorkHoursForDay($dateTime)`: the seconds for a day.
+    fn work_hours(&self, day: &DateTimeImmutable) -> i64;
+
+    /// `isWorkDay($dateTime)`.
+    fn is_work_day(&self, day: &DateTimeImmutable) -> bool;
+}
+
+/// `WorkingTimeCalculatorDay`.
+struct DayCalculator<'a>(&'a User);
+
+impl WorkingTimeCalculator for DayCalculator<'_> {
+    fn work_hours(&self, day: &DateTimeImmutable) -> i64 {
+        // Monday is the day 1.
+        let number = day.format("N").parse::<usize>().unwrap_or(1);
+        let field = DAYS.get(number - 1);
+        let seconds = field.and_then(|field| self.0.preference(field.preference));
+        seconds.map_or(0, |seconds| to_int(&seconds.into()))
+    }
+
+    fn is_work_day(&self, day: &DateTimeImmutable) -> bool {
+        self.work_hours(day) > 0
+    }
+}
+
+/// `WorkingTimeCalculatorNone`: each day can be a day of work.
+struct NoCalculator;
+
+impl WorkingTimeCalculator for NoCalculator {
+    fn work_hours(&self, _: &DateTimeImmutable) -> i64 {
+        0
+    }
+
+    fn is_work_day(&self, _: &DateTimeImmutable) -> bool {
+        true
+    }
 }
 
 /// `WorkingTimeModeDay`: hours for each day of the week.
@@ -129,6 +174,10 @@ impl WorkingTimeMode for Day {
         }
         Ok(())
     }
+
+    fn calculator<'a>(&self, user: &'a User) -> Box<dyn WorkingTimeCalculator + 'a> {
+        Box::new(DayCalculator(user))
+    }
 }
 
 impl WorkingTimeMode for NoContract {
@@ -151,6 +200,10 @@ impl WorkingTimeMode for NoContract {
     fn build_form(&self, _: &dyn FormBuilderInterface) -> Result<(), Error> {
         Ok(())
     }
+
+    fn calculator<'a>(&self, _: &'a User) -> Box<dyn WorkingTimeCalculator + 'a> {
+        Box::new(NoCalculator)
+    }
 }
 
 static MODES: LazyLock<Vec<Arc<dyn WorkingTimeMode>>> =
@@ -159,4 +212,15 @@ static MODES: LazyLock<Vec<Arc<dyn WorkingTimeMode>>> =
 /// `WorkingTimeModeFactory::getAll()`.
 pub fn modes() -> &'static [Arc<dyn WorkingTimeMode>] {
     &MODES
+}
+
+/// `getModeForUser($user)`, and its `getCalculator($user)`.
+pub fn calculator_for(user: &User) -> Box<dyn WorkingTimeCalculator + '_> {
+    let id = user.contract_mode();
+    if let Some(mode) = modes().iter().find(|mode| mode.id() == id) {
+        return mode.calculator(user);
+    }
+    let name = user.username();
+    tracing::error!("Unknown mode \"{id}\" requested for user {name}");
+    NoContract.calculator(user)
 }
