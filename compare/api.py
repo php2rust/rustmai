@@ -111,6 +111,7 @@ def main() -> int:
         settings = FILES / f"{name}.sql"
         change(reset + (settings.read_text(encoding="utf-8") if settings.exists() else ""))
         snapshot()
+        restore()  # It sets the counters of the ids for the first case too.
         try:
             for case in json.loads((FILES / f"{name}.json").read_text(encoding="utf-8")):
                 results.append(compare(name, case, browsers))
