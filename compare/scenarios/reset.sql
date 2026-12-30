@@ -21,6 +21,7 @@ DELETE FROM kimai2_user_preferences WHERE user_id IN (@worker, @lead)
   AND name IN ('locale', 'timezone', 'first_weekday', 'daily_stats');
 DELETE FROM kimai2_user_preferences WHERE user_id IN (@worker, @lead)
   AND name IN ('hourly_rate', 'internal_rate');
+DELETE FROM kimai2_customers_comments;
 DELETE FROM kimai2_customers_rates;
 DELETE FROM kimai2_projects_rates;
 DELETE FROM kimai2_activities_rates;
@@ -38,6 +39,7 @@ UPDATE kimai2_projects SET number = NULL, order_number = NULL, locked_until = NU
   budget = 0, time_budget = 0, budget_type = NULL;
 UPDATE kimai2_activities SET number = NULL, visible = 1, budget = 0, time_budget = 0, budget_type = NULL;
 DELETE FROM kimai2_timesheet WHERE id > 100;
+DELETE FROM kimai2_projects WHERE id > 3;
 DELETE FROM kimai2_tags WHERE id > 2;
 INSERT INTO kimai2_timesheet (id, `user`, activity_id, project_id, start_time, end_time, duration, description, rate, hourly_rate, exported, timezone, internal_rate, billable, category, date_tz, `break`)
 SELECT 100 + seq, IF(seq % 7 = 0, @lead, @worker), 1 + seq % 3, 1 + (seq * 5) % 3,

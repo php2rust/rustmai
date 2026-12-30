@@ -1,13 +1,14 @@
 //! `src/Entity/Customer.php`, `src/Entity/Project.php`,
-//! `src/Entity/Activity.php` and their custom fields.
+//! `src/Entity/Activity.php`, their custom fields, comments and rates.
 
 use php2rs_compatibility_tools::value::Value;
 use php2rs_doctrine_orm::mapping::attributes::Column;
 
+use super::details::{declare_comment, declare_rate};
 use super::meta::declare_meta;
 use super::property::{self, Property, class_attributes, column, join_column};
 use super::{
-    ACTIVITY, ACTIVITY_META, CUSTOMER, CUSTOMER_META, INVOICE_TEMPLATE, PROJECT, PROJECT_META, TEAM,
+    ACTIVITY, ACTIVITY_META, CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_META, CUSTOMER_RATE, INVOICE_TEMPLATE, PROJECT, PROJECT_META, TEAM,
 };
 
 /// The properties of `Customer`.
@@ -134,7 +135,7 @@ fn activity_properties() -> Vec<Property> {
     properties
 }
 
-/// Declares `Customer`, `Project`, `Activity` and their custom fields.
+/// Declares `Customer`, `Project`, `Activity` and what belongs to them.
 pub fn declare() {
     let entities = [
         (CUSTOMER, "kimai2_customers", customer_properties()),
@@ -145,6 +146,18 @@ pub fn declare() {
         property::declare(class, class_attributes(class, table), properties);
     }
     declare_meta(CUSTOMER_META, "kimai2_customers_meta", CUSTOMER, "customer");
+    declare_comment(
+        CUSTOMER_COMMENT,
+        "kimai2_customers_comments",
+        "customer",
+        CUSTOMER,
+    );
+    declare_rate(
+        CUSTOMER_RATE,
+        "kimai2_customers_rates",
+        "customer",
+        CUSTOMER,
+    );
     declare_meta(PROJECT_META, "kimai2_projects_meta", PROJECT, "project");
     declare_meta(
         ACTIVITY_META,

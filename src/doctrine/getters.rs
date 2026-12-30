@@ -1,17 +1,22 @@
 //! The getters of the entities that the templates and the voters call.
 
 use php2rs_compatibility_tools::date::object::{DateTime, date_of, thrown};
-use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::date::{
+    DateTimeImmutable, DateTimeZone, date_default_timezone_get,
+};
 use php2rs_compatibility_tools::value::ops::to_float;
-use php2rs_compatibility_tools::value::{Object, Thrown, Value, datetime};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, datetime};
 use php2rs_doctrine_orm::object::{method, register_method};
 
-use super::entity::{read, read_text, write};
-use super::mapping::{ACTIVITY, CUSTOMER, INVOICE_TEMPLATE, PROJECT, TAG, TEAM, TIMESHEET};
-use crate::color;
+use super::entity::{read, read_text, text, write};
+use super::mapping::{
+    ACTIVITY, CUSTOMER, INVOICE_TEMPLATE, PROJECT, TAG, TEAM, TEAM_MEMBER, TIMESHEET, USER,
+};
+use crate::timesheet::record::elements;
+use crate::{color, user};
 
 /// The getters that only give the value of a property.
-const PLAIN: [(&str, &[(&str, &str)]); 7] = [
+const PLAIN: [(&str, &[(&str, &str)]); 9] = [
     (
         TIMESHEET,
         &[
@@ -39,7 +44,9 @@ const PLAIN: [(&str, &[(&str, &str)]); 7] = [
             ("getId", "id"),
             ("getName", "name"),
             ("getCustomer", "customer"),
+            ("getComment", "comment"),
             ("isVisible", "visible"),
+            ("getTeams", "teams"),
         ],
     ),
     (
@@ -90,9 +97,47 @@ const PLAIN: [(&str, &[(&str, &str)]); 7] = [
         ],
     ),
     (TAG, &[("getId", "id"), ("getName", "name")]),
-    (TEAM, &[("getId", "id"), ("getName", "name")]),
+    (
+        TEAM,
+        &[
+            ("getId", "id"),
+            ("getName", "name"),
+            ("getMembers", "members"),
+        ],
+    ),
+    (
+        TEAM_MEMBER,
+        &[
+            ("getUser", "user"),
+            ("getTeam", "team"),
+            ("isTeamlead", "teamlead"),
+        ],
+    ),
+    (
+        USER,
+        &[
+            ("getId", "id"),
+            ("getUserIdentifier", "username"),
+            ("getUsername", "username"),
+            ("getAlias", "alias"),
+            ("getTitle", "title"),
+            ("getAvatar", "avatar"),
+            ("getAccountNumber", "accountNumber"),
+            ("isEnabled", "enabled"),
+        ],
+    ),
     (INVOICE_TEMPLATE, &[("getId", "id"), ("getName", "name")]),
 ];
+
+/// Gives a stored date the time zone of its entity.
+fn change_zone(date: &Object, zone: &DateTimeZone) {
+    // Doctrine and the forms make different objects for a `\\DateTime`.
+    if let Some(date) = date.downcast_ref::<DateTime>() {
+        date.set_timezone(zone);
+    } else if let Some(date) = date.downcast_ref::<datetime::DateTime>() {
+        date.set_timezone(zone.clone().into());
+    }
+}
 
 /// `localizeDates()`: the dates are in UTC in the database. They get the time
 /// zone of the record when the first of them is read.
@@ -107,12 +152,7 @@ fn localize_dates(record: &Object) -> Result<(), Thrown> {
         };
         let zone = DateTimeZone::new(&read_text(record, "timezone")?);
         let zone = zone.map_err(|error| thrown(&error))?;
-        // Doctrine and the forms make different objects for a `\\DateTime`.
-        if let Some(date) = date.downcast_ref::<DateTime>() {
-            date.set_timezone(&zone);
-        } else if let Some(date) = date.downcast_ref::<datetime::DateTime>() {
-            date.set_timezone(zone.into());
-        }
+        change_zone(date, &zone);
     }
     write(record, "localized", Value::Bool(true))
 }
@@ -146,6 +186,52 @@ fn duration(record: &Object) -> Result<Value, Thrown> {
     ))
 }
 
+/// `getEnd()` of a project, in the time zone of the project.
+fn project_end(project: &Object) -> Result<Value, Thrown> {
+    let end = read(project, "end")?;
+    if let Some(date) = end.as_object() {
+        let zone = match text(&read(project, "timezone")?) {
+            Some(zone) => DateTimeZone::new(&zone).map_err(|error| thrown(&error))?,
+            None => date_default_timezone_get(),
+        };
+        change_zone(date, &zone);
+    }
+    Ok(end)
+}
+
+/// `isMonthlyBudget()` of an entity with a budget.
+///
+/// # Errors
+///
+/// The object has no budget, or the database does not answer.
+pub fn is_monthly_budget(entity: &Object) -> Result<bool, Thrown> {
+    let has_budget = to_float(&read(entity, "budget")?) > 0.0;
+    let has_budget = has_budget || to_float(&read(entity, "timeBudget")?) > 0.0;
+    Ok(has_budget && read_text(entity, "budgetType")? == "month")
+}
+
+/// `getVisibleMetaFields()`.
+fn visible_meta_fields(entity: &Object) -> Result<Value, Thrown> {
+    let mut visible = Vec::new();
+    for field in elements(&read(entity, "meta")?)? {
+        if read(&field, "visible")?.is_truthy() {
+            visible.push(Value::Object(field));
+        }
+    }
+    Ok(Value::Array(PhpArray::list(visible)))
+}
+
+/// Declares the getters of a user that are more than a property.
+fn register_user() {
+    let display_name = method(|this, _| user::display_name_of(this).map(Value::from));
+    register_method(USER, "getDisplayName", display_name);
+    let initials = method(|this, _| {
+        let name = user::display_name_of(this)?;
+        user::initials(&name).map(Value::from)
+    });
+    register_method(USER, "getInitials", initials);
+}
+
 /// Declares the getters, one time for the process.
 pub fn register() {
     for (class, getters) in PLAIN {
@@ -154,7 +240,7 @@ pub fn register() {
         }
     }
     // The default color is the same as no color.
-    for class in [PROJECT, CUSTOMER, ACTIVITY, TAG] {
+    for class in [PROJECT, CUSTOMER, ACTIVITY, TAG, TEAM, USER] {
         let getter = method(|this, _| {
             let color = read_text(this, "color")?;
             let is_set = !color.is_empty() && color != color::DEFAULT;
@@ -169,6 +255,12 @@ pub fn register() {
         });
         register_method(CUSTOMER, name, getter);
     }
+    let is_monthly = method(|this, _| is_monthly_budget(this).map(Value::Bool));
+    register_method(CUSTOMER, "isMonthlyBudget", is_monthly);
+    let meta_fields = method(|this, _| visible_meta_fields(this));
+    register_method(CUSTOMER, "getVisibleMetaFields", meta_fields);
+    register_method(PROJECT, "getEnd", method(|this, _| project_end(this)));
+    register_user();
     for (name, property) in [("getBegin", "begin"), ("getEnd", "end")] {
         let date = move |this: &Object| -> Result<Value, Thrown> {
             Ok(local_date(this, property)?.map_or(Value::Null, DateTime::object))

@@ -3,6 +3,7 @@
 //! because nothing in this application makes the tables.
 
 mod customer;
+mod details;
 mod invoice;
 mod meta;
 mod property;
@@ -31,6 +32,10 @@ pub const TAG: &str = "App\\Entity\\Tag";
 pub const CUSTOMER: &str = "App\\Entity\\Customer";
 /// `App\Entity\CustomerMeta`.
 pub const CUSTOMER_META: &str = "App\\Entity\\CustomerMeta";
+/// `App\Entity\CustomerComment`.
+pub const CUSTOMER_COMMENT: &str = "App\\Entity\\CustomerComment";
+/// `App\Entity\CustomerRate`.
+pub const CUSTOMER_RATE: &str = "App\\Entity\\CustomerRate";
 /// `App\Entity\Project`.
 pub const PROJECT: &str = "App\\Entity\\Project";
 /// `App\Entity\ProjectMeta`.
@@ -48,7 +53,7 @@ pub const TEAM_MEMBER: &str = "App\\Entity\\TeamMember";
 pub const INVOICE_TEMPLATE: &str = "App\\Entity\\InvoiceTemplate";
 
 /// The mapped classes.
-const CLASSES: [&str; 14] = [
+const CLASSES: [&str; 16] = [
     USER,
     USER_PREFERENCE,
     TIMESHEET,
@@ -56,6 +61,8 @@ const CLASSES: [&str; 14] = [
     TAG,
     CUSTOMER,
     CUSTOMER_META,
+    CUSTOMER_COMMENT,
+    CUSTOMER_RATE,
     PROJECT,
     PROJECT_META,
     ACTIVITY,

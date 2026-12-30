@@ -2,8 +2,10 @@
 //! request.
 
 pub mod about;
+mod api_customer;
 mod api_timesheet;
 mod customer;
+mod customer_details;
 mod customer_form;
 mod data_table;
 pub mod error;
@@ -50,6 +52,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
     let mut registry = ClassRegistry::new();
     for class in [
         about::class(services),
+        api_customer::class(services),
         api_timesheet::class(services),
         customer::class(services),
         error::class(services),
@@ -165,15 +168,17 @@ pub(crate) fn locale(request: &RequestHandle) -> String {
         .into_owned()
 }
 
-/// `isModalRequest()`: a script asks for the content of a window.
-fn is_modal_request(request: &RequestHandle) -> bool {
+/// `isModalRequest()` with the marker "kimai-modal": a script asks for the
+/// content of a window. `isJavascriptRequest()` with the marker "kimai": a
+/// script asks for any page.
+fn is_script_request(request: &RequestHandle, marker: &str) -> bool {
     request.with(|request| {
         if request.is_xml_http_request() {
             return true;
         }
         let header = request.headers().get("X-Requested-With", None);
         let header = header.map(|header| header.to_string_lossy().to_ascii_lowercase());
-        header.is_some_and(|header| header.contains("kimai-modal"))
+        header.is_some_and(|header| header.contains(marker))
     })
 }
 
@@ -197,6 +202,7 @@ pub(crate) fn page(
         route,
         user,
         is_modal: false,
+        is_javascript: false,
     })
 }
 
@@ -211,7 +217,8 @@ fn render(
     let route = route.to_php_string();
     let route = route.map(|route| route.to_string_lossy().into_owned());
     let mut page = page(services, locale(request), route)?;
-    page.is_modal = is_modal_request(request);
+    page.is_modal = is_script_request(request, "kimai-modal");
+    page.is_javascript = is_script_request(request, "kimai");
     let page = services
         .renderer
         .render(template, parameters, page)

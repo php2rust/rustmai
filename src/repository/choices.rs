@@ -11,7 +11,7 @@ use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use super::list;
 use super::query::Viewer;
 use crate::doctrine::RequestDatabase;
-use crate::doctrine::mapping::{ACTIVITY, CUSTOMER, INVOICE_TEMPLATE, PROJECT, TAG, TEAM};
+use crate::doctrine::mapping::{ACTIVITY, CUSTOMER, INVOICE_TEMPLATE, PROJECT, TAG, TEAM, USER};
 
 /// The type of a parameter that is `true` or `false`.
 pub(super) const BOOLEAN: &str = "boolean";
@@ -115,6 +115,47 @@ pub fn teams(manager: &EntityManager, viewer: &Viewer) -> Result<QueryBuilder, T
             .and_where(vec![expr.or_x(vec![is_lead.into()])?.into()])?
             .set_parameter("id", viewer.id, None);
     }
+    Ok(builder)
+}
+
+/// The enabled users that this user can select: the members of the teams that
+/// the user leads, and the user.
+///
+/// # Errors
+///
+/// The query is not valid.
+pub fn users(manager: &EntityManager, viewer: &Viewer) -> Result<QueryBuilder, Thrown> {
+    let mut builder = manager.create_query_builder();
+    let expr = builder.expr();
+    let name = "COALESCE(NULLIF(u.alias, ''), u.username) as HIDDEN userOrder";
+    builder
+        .select(vec![Value::from("u")])?
+        .from(USER, "u", None)?
+        .and_where(vec![expr.eq("u.enabled", ":enabled").into()])?
+        .set_parameter("enabled", true, Some(BOOLEAN.into()))
+        .and_where(vec![expr.eq("u.systemAccount", ":system").into()])?
+        .set_parameter("system", false, Some(BOOLEAN.into()))
+        .add_select(vec![Value::from(name)])?
+        .order_by("userOrder", Some("ASC".into()))?;
+    if viewer.sees_all_data {
+        return Ok(builder);
+    }
+    let either = expr.or_x(Vec::new())?;
+    let mut led = viewer.teams.iter().filter(|team| team.is_led).peekable();
+    if led.peek().is_some() {
+        let mut members: Vec<i64> = Vec::new();
+        for &member in led.flat_map(|team| &team.members) {
+            if !members.contains(&member) {
+                members.push(member);
+            }
+        }
+        builder.set_parameter("teamMember", list(&members), None);
+        either.add(expr.r#in("u.id", ":teamMember")?)?;
+    }
+    either.add(expr.eq("u.id", ":self"))?;
+    builder
+        .set_parameter("self", viewer.id, None)
+        .and_where(vec![either.into()])?;
     Ok(builder)
 }
 

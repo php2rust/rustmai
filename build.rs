@@ -27,7 +27,7 @@ use symfony_routing::route_collection::RouteCollection;
 use symfony_routing::url_generator::UrlGenerator;
 use symfony_security_http::logout::LogoutUrlGenerator;
 use symfony_twig_bridge::extension::{
-    AssetExtension, CsrfExtension, FormExtension, LogoutUrlExtension, RoutingExtension,
+    AssetExtension, CsrfExtension, FormExtension, HttpKernelExtension, LogoutUrlExtension, RoutingExtension,
     SecurityExtension, TranslationExtension,
 };
 use twig::environment::Autoescape;
@@ -87,6 +87,7 @@ fn environment() -> BuildResult<Environment> {
         Rc::new(AssetExtension::new(Arc::new(Packages::new(None, [])))),
         Rc::new(CsrfExtension),
         Rc::new(FormExtension::new(None)),
+        Rc::new(HttpKernelExtension),
         Rc::new(IntlExtension::new()),
         Rc::new(LogoutUrlExtension::new(Arc::new(LogoutUrlGenerator::new(
             None, None, None,

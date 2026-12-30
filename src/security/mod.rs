@@ -7,7 +7,9 @@
 pub mod api;
 mod customer;
 pub mod permissions;
+mod project;
 pub mod provider;
+mod team;
 pub mod teams;
 pub mod timesheet;
 pub mod voter;

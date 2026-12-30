@@ -21,6 +21,7 @@ use std::sync::{Arc, LazyLock};
 use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 use symfony_asset::version_strategy::EmptyVersionStrategy;
 use symfony_asset::{Packages, PathPackage};
+use symfony_http_kernel::fragment::FragmentHandler;
 use symfony_security_core::authorization::{
     AuthorizationChecker, AuthorizationCheckerInterface as _,
 };
@@ -34,8 +35,8 @@ use symfony_twig_bridge::extension::csrf_extension::CsrfRuntime;
 use symfony_twig_bridge::extension::form_extension::{FORM_RENDERER, FormRendererRuntime};
 use symfony_twig_bridge::extension::security_extension::SecurityChecker;
 use symfony_twig_bridge::extension::{
-    AssetExtension, CsrfExtension, FormExtension, LogoutUrlExtension, RoutingExtension,
-    SecurityExtension, TranslationExtension,
+    AssetExtension, CsrfExtension, FormExtension, HttpKernelExtension, HttpKernelRuntime,
+    LogoutUrlExtension, RoutingExtension, SecurityExtension, TranslationExtension,
 };
 use symfony_twig_bridge::form::TwigRendererEngine;
 use symfony_twig_bridge::form::templates::templates as form_themes;
@@ -97,6 +98,8 @@ pub struct Page {
     pub route: Option<String>,
     /// `kimai_context.modalRequest`: a script loads the page for a window.
     pub is_modal: bool,
+    /// `kimai_context.javascriptRequest`: a script loads the page.
+    pub is_javascript: bool,
 }
 
 impl AppExtension {
@@ -153,6 +156,8 @@ pub struct Renderer {
     pub router: Arc<Router>,
     pub csrf_tokens: CsrfTokenManagerRef,
     pub checker: Arc<AuthorizationChecker>,
+    /// Renders a controller inside a page.
+    pub fragments: Arc<FragmentHandler>,
 }
 
 impl Renderer {
@@ -179,7 +184,10 @@ impl Renderer {
         let theme = page.theme;
         let context = view_object(
             "App\\Twig\\Context",
-            [("isModalRequest", Value::Bool(page.is_modal))],
+            [
+                ("isModalRequest", Value::Bool(page.is_modal)),
+                ("isJavascriptRequest", Value::Bool(page.is_javascript)),
+            ],
         );
         let extensions: Vec<Rc<dyn Extension>> = vec![
             Rc::new(AppExtension {
@@ -198,6 +206,7 @@ impl Renderer {
             )))),
             Rc::new(CsrfExtension),
             Rc::new(FormExtension::new(Some(Arc::clone(&translator)))),
+            Rc::new(HttpKernelExtension),
             Rc::new(IntlExtension::new()),
             Rc::new(LogoutUrlExtension::new(Arc::clone(&self.logout_urls))),
             Rc::new(RoutingExtension::new(Box::new(urls))),
@@ -226,12 +235,18 @@ impl Renderer {
         environment.add_global("tabler_bundle", theme.context_helper())?;
         let tokens = self.csrf_tokens.clone();
         let form_tokens = self.csrf_tokens.clone();
+        let fragments = Arc::clone(&self.fragments);
         // The environment holds its runtimes, so this one must not hold the
         // environment.
         let weak = Rc::downgrade(&environment);
         let runtimes = FactoryRuntimeLoader::default()
             .with(CsrfRuntime::CLASS, move || {
                 let runtime: Runtime = Rc::new(CsrfRuntime::new(tokens.clone()));
+                Ok(runtime)
+            })
+            .with(HttpKernelRuntime::CLASS, move || {
+                let runtime = HttpKernelRuntime::new(Arc::clone(&fragments), None);
+                let runtime: Runtime = Rc::new(runtime);
                 Ok(runtime)
             })
             .with(FORM_RENDERER, move || {

@@ -10,28 +10,47 @@ pub(super) struct PageSetup {
     title: &'static str,
     help: Option<&'static str>,
     actions: Option<&'static str>,
+    view: &'static str,
+    payload: PhpArray,
 }
 
 impl PageSetup {
     /// `new PageSetup($title)`.
-    pub(super) const fn new(title: &'static str) -> Self {
+    pub(super) fn new(title: &'static str) -> Self {
         Self {
             title,
             help: None,
             actions: None,
+            view: "index",
+            payload: PhpArray::new(),
         }
     }
 
     /// `setHelp($help)`: the page of the manual.
-    pub(super) const fn with_help(mut self, help: &'static str) -> Self {
+    pub(super) fn with_help(mut self, help: &'static str) -> Self {
         self.help = Some(help);
         self
     }
 
     /// `setActionName($actionName)`: the name of the buttons.
-    pub(super) const fn with_actions(mut self, name: &'static str) -> Self {
+    pub(super) fn with_actions(mut self, name: &'static str) -> Self {
         self.actions = Some(name);
         self
+    }
+
+    /// `setActionName()`, `setActionView()` and `setActionPayload()`: the
+    /// buttons of one entity.
+    pub(super) fn with_entity_actions(
+        self,
+        name: &'static str,
+        view: &'static str,
+        payload: PhpArray,
+    ) -> Self {
+        Self {
+            view,
+            payload,
+            ..self.with_actions(name)
+        }
     }
 
     /// The object for a template.
@@ -46,8 +65,8 @@ impl PageSetup {
                     "getActionName",
                     self.actions.map_or(Value::Null, Value::from),
                 ),
-                ("getActionView", Value::from("index")),
-                ("getActionPayload", Value::Array(PhpArray::new())),
+                ("getActionView", Value::from(self.view)),
+                ("getActionPayload", Value::Array(self.payload.clone())),
                 ("isTableAction", Value::Bool(false)),
                 ("hasSearchForm", Value::Bool(false)),
             ],

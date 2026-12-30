@@ -66,7 +66,7 @@ pub fn types(context: &Arc<FormContext>) -> Result<Vec<FormTypeRef>, Thrown> {
 }
 
 /// A callable that gets an entity.
-fn of_entity<T: Into<Value>>(
+pub(super) fn of_entity<T: Into<Value>>(
     read: impl Fn(&Object) -> Result<T, Thrown> + Send + Sync + 'static,
 ) -> DefaultValue {
     let callable = Callable::new(move |arguments| match arguments.first() {

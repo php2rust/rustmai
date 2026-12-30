@@ -10,6 +10,7 @@
 use std::sync::LazyLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use php2rs_compatibility_tools::value::ops::to_float;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_security_core::user::UserInterface;
 use symfony_security_core::user::user_interface::user_value;
@@ -160,6 +161,24 @@ pub fn tabler_theme(call: &Call<'_>, _: Vec<Value>) -> R {
         };
         Ok(Value::from(theme))
     })
+}
+
+/// `progressbar_color($percent, $reverseColors)`: a budget that is almost
+/// used is red. The reverse is for a value that must be high.
+pub fn progressbar_color(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    let percent = arguments.first().map_or(0.0, to_float);
+    let is_reversed = arguments.get(1).is_some_and(Value::is_truthy);
+    // The lowest percentage with its color and its color in the reverse.
+    let colors = [
+        (90.0, "bg-red", "bg-green"),
+        (70.0, "bg-warning", "bg-green"),
+        (50.0, "bg-green", "bg-warning"),
+        (30.0, "bg-green", "bg-red"),
+    ];
+    let found = colors.into_iter().find(|(limit, ..)| percent > *limit);
+    Ok(Value::from(found.map_or("", |(_, usual, reversed)| {
+        if is_reversed { reversed } else { usual }
+    })))
 }
 
 /// `$routeName|tabler_route`: the application's route for a name of the

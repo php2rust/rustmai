@@ -24,12 +24,13 @@ use super::{
     deny_access_unless_granted, deny_access_unless_granted_on, flash, redirect_to,
     redirect_to_route, render, url,
 };
+use crate::budget::{Owner, Statistic};
 use crate::doctrine::entity::{id, id_of};
 use crate::doctrine::mapping::CUSTOMER;
 use crate::error::{message, throwable};
 use crate::form::customer::{CUSTOMER_EDIT_FORM, CUSTOMER_TEAM_PERMISSION_FORM};
 use crate::form::select::CUSTOMER_TYPE;
-use crate::repository::{choices, customer};
+use crate::repository::choices;
 use crate::services::Services;
 use crate::user::User;
 
@@ -37,7 +38,7 @@ use crate::user::User;
 const DETAILS: &str = "customer_details";
 
 /// The customer of the argument `id`, if the user has the permission for it.
-fn granted_customer(
+pub(super) fn granted_customer(
     services: &Services,
     arguments: &[Value],
     attribute: &str,
@@ -49,19 +50,19 @@ fn granted_customer(
 }
 
 /// `getUser()` of a page for users.
-fn signed_in(services: &Services) -> Result<User, Throwable> {
+pub(super) fn signed_in(services: &Services) -> Result<User, Throwable> {
     let user = services.current_user()?;
     user.ok_or_else(|| message("the form needs a user"))
 }
 
 /// The address of a page of a stored customer.
-fn customer_url(services: &Services, route: &str, customer: &Object) -> Result<Value, Throwable> {
+pub(super) fn customer_url(services: &Services, route: &str, customer: &Object) -> Result<Value, Throwable> {
     let id = id(customer).map_err(throwable)?;
     url(services, route, php_array!["id" => id])
 }
 
 /// `redirectToRoute('customer_details', …)`.
-fn redirect_to_details(services: &Services, customer: &Object) -> Result<Response, Throwable> {
+pub(super) fn redirect_to_details(services: &Services, customer: &Object) -> Result<Response, Throwable> {
     let url = customer_url(services, DETAILS, customer)?;
     redirect_to(url.to_php_string().unwrap_or_default(), 302)
 }
@@ -78,7 +79,7 @@ fn redirect_after_create(services: &Services, customer: &Object) -> Result<Respo
 }
 
 /// The page with a form.
-fn show(
+pub(super) fn show(
     services: &Services,
     request: &RequestHandle,
     template: &str,
@@ -201,7 +202,7 @@ pub(super) fn permissions(
 }
 
 /// `flashUpdateException()` and `flashDeleteException()`.
-fn flash_thrown(request: &RequestHandle, error: &Thrown, key: &str) -> Result<(), Throwable> {
+pub(super) fn flash_thrown(request: &RequestHandle, error: &Thrown, key: &str) -> Result<(), Throwable> {
     flash_error(request, &error.message.to_string_lossy(), key)
 }
 
@@ -253,7 +254,9 @@ pub(super) fn delete(
     deny_access_unless_granted(services, "IS_AUTHENTICATED_FULLY")?;
     let customer = granted_customer(services, arguments, "delete")?;
     let user = signed_in(services)?;
-    let statistic = customer::statistic(&services.database, &customer).map_err(throwable)?;
+    let customer_id = id(&customer).map_err(throwable)?;
+    let statistic = Statistic::load(&services.database, Owner::Customer, customer_id, None);
+    let statistic = statistic.map_err(throwable)?;
     let form = delete_form(services, request, &user, &customer)?;
     if is_sent(request, &form)? {
         let field = form.get("customer").map_err(throwable)?;

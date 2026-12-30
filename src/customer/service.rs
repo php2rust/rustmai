@@ -7,7 +7,6 @@ use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::object::construct;
-use php2rs_doctrine_orm::run_now::run_now;
 use symfony_validator::validator::recursive_validator::RecursiveValidator;
 
 use crate::date_time_factory::DateTimeFactory;
@@ -126,9 +125,7 @@ impl CustomerService {
     ///
     /// The database does not take the customer.
     pub fn store(&self, customer: &Object) -> Result<(), Thrown> {
-        let manager = self.manager()?;
-        manager.persist(customer)?;
-        run_now(manager.flush())
+        self.rules.database.store(customer)
     }
 
     /// `deleteCustomer($customer, $replace)`: the projects go to another

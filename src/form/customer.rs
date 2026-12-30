@@ -1,5 +1,6 @@
-//! `src/Form/CustomerEditForm.php` and `CustomerTeamPermissionForm.php`: the
-//! forms for one customer.
+//! `src/Form/CustomerEditForm.php`, `CustomerTeamPermissionForm.php`,
+//! `CustomerCommentForm.php` and `CustomerRateForm.php`: the forms for one
+//! customer.
 
 use std::any::Any;
 use std::sync::Arc;
@@ -17,20 +18,28 @@ use super::entity::{
     INVOICE_TEMPLATE_TYPE, MAIL_TYPE, TEAM_TYPE, TIMEZONE_TYPE, USER_LANGUAGE_TYPE,
     add_common_fields,
 };
+use super::rate::add_rate_fields;
 use super::{option, set_defaults};
-use crate::doctrine::entity::{id_of, read, read_text};
-use crate::doctrine::mapping::CUSTOMER;
+use crate::doctrine::entity::{id_of, read, read_text, related};
+use crate::doctrine::mapping::{CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE};
 
 /// `CustomerEditForm::class`.
 pub const CUSTOMER_EDIT_FORM: &str = "App\\Form\\CustomerEditForm";
 /// `CustomerTeamPermissionForm::class`.
 pub const CUSTOMER_TEAM_PERMISSION_FORM: &str = "App\\Form\\CustomerTeamPermissionForm";
 
+/// `CustomerCommentForm::class`.
+pub const CUSTOMER_COMMENT_FORM: &str = "App\\Form\\CustomerCommentForm";
+/// `CustomerRateForm::class`.
+pub const CUSTOMER_RATE_FORM: &str = "App\\Form\\CustomerRateForm";
+
 /// The types of this file.
 pub fn types() -> Vec<FormTypeRef> {
     vec![
         Arc::new(CustomerEditForm),
         Arc::new(CustomerTeamPermissionForm),
+        Arc::new(CustomerCommentForm),
+        Arc::new(CustomerRateForm),
     ]
 }
 
@@ -238,6 +247,81 @@ impl FormTypeInterface for CustomerTeamPermissionForm {
                 ("csrf_protection", true.into()),
                 ("csrf_field_name", "_token".into()),
                 ("csrf_token_id", "admin_customer_teams_edit".into()),
+                ("attr", attributes.into()),
+            ],
+        )
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `CustomerCommentForm`.
+struct CustomerCommentForm;
+
+impl FormTypeInterface for CustomerCommentForm {
+    fn class(&self) -> &'static str {
+        CUSTOMER_COMMENT_FORM
+    }
+
+    fn build_form(&self, builder: &dyn FormBuilderInterface, _: &PhpArray) -> Result<(), Error> {
+        let message = php_array!["label" => false];
+        builder.add("message".into(), Some(textarea_type::CLASS), message)?;
+        Ok(())
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        let attributes = php_array!["data-form-event" => "kimai.customerComment"];
+        set_defaults(
+            resolver,
+            [
+                ("data_class", CUSTOMER_COMMENT.into()),
+                ("csrf_protection", true.into()),
+                ("csrf_field_name", "_token".into()),
+                ("csrf_token_id", "admin_customer_comment".into()),
+                ("attr", attributes.into()),
+            ],
+        )
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `CustomerRateForm`.
+struct CustomerRateForm;
+
+impl FormTypeInterface for CustomerRateForm {
+    fn class(&self) -> &'static str {
+        CUSTOMER_RATE_FORM
+    }
+
+    fn build_form(
+        &self,
+        builder: &dyn FormBuilderInterface,
+        options: &PhpArray,
+    ) -> Result<(), Error> {
+        let currency = match option(options, "data") {
+            Value::Object(rate) => match related(&rate, "customer")? {
+                Some(customer) => read(&customer, "currency")?,
+                None => Value::Null,
+            },
+            _ => Value::Null,
+        };
+        add_rate_fields(builder, &currency)
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        let attributes = php_array!["data-form-event" => "kimai.customerUpdate"];
+        set_defaults(
+            resolver,
+            [
+                ("data_class", CUSTOMER_RATE.into()),
+                ("csrf_protection", true.into()),
+                ("csrf_field_name", "_token".into()),
+                ("csrf_token_id", "admin_customer_rate_edit".into()),
                 ("attr", attributes.into()),
             ],
         )

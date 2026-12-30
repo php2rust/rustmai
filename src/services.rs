@@ -8,6 +8,7 @@ use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_form::form_factory::FormFactory;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::fragment::{FragmentHandler, InlineFragmentRenderer};
 use symfony_security_core::authentication::token::storage::usage_tracking_token_storage::UsageTrackingTokenStorage;
 use symfony_security_core::authentication::token::storage::{
     TokenStorage, TokenStorageInterface as _,
@@ -33,6 +34,7 @@ use crate::doctrine::{Database, RequestDatabase};
 use crate::error::{message, throwable};
 use crate::form::label::Labels;
 use crate::form::{self, FormContext};
+use crate::kernel::LateKernel;
 use crate::repository::query::Viewer;
 use crate::routing::{self, RouteMatcher, Router};
 use crate::security::permissions::RolePermissionManager;
@@ -86,6 +88,8 @@ impl Application {
 pub struct Services {
     pub application: Arc<Application>,
     pub request_stack: RequestStack,
+    /// `http_kernel`.
+    pub kernel: Arc<LateKernel>,
     pub router: Arc<Router>,
     pub http_utils: Arc<HttpUtils>,
     pub database: Arc<RequestDatabase>,
@@ -153,6 +157,9 @@ impl Services {
             Arc::clone(&router),
             Arc::clone(&token_storage) as _,
         );
+        let kernel = Arc::new(LateKernel::default());
+        let inline = InlineFragmentRenderer::new(Arc::clone(&kernel) as _, None);
+        let fragments = FragmentHandler::new(request_stack.clone(), vec![Arc::new(inline)], false);
         let renderer = Renderer {
             configuration: configuration.clone(),
             database: Arc::clone(&database),
@@ -162,10 +169,12 @@ impl Services {
             router: Arc::clone(&router),
             csrf_tokens: Arc::clone(&csrf_tokens),
             checker: Arc::clone(&checker),
+            fragments: Arc::new(fragments),
         };
         Ok(Self {
             application,
             request_stack,
+            kernel,
             router,
             http_utils: Arc::new(http_utils),
             database,
@@ -231,7 +240,8 @@ impl Services {
         let rules = self.rules(user)?;
         let context = FormContext {
             configuration: self.configuration.clone(),
-            validator: validator::validator(&rules, Arc::new(translator.clone())),
+            validator: validator::validator(&rules, Arc::new(translator.clone()))
+                .map_err(throwable)?,
             database: Arc::clone(&self.database),
             router: Arc::clone(&self.router),
             viewer: rules.viewer.clone(),
@@ -246,13 +256,16 @@ impl Services {
         form::factory(&Arc::new(context)).map_err(throwable)
     }
 
-    /// What the rules for the records of a user need.
     /// The validator with these rules, for the locale of a request.
-    fn validator(request: &RequestHandle, rules: &Arc<RuleContext>) -> Arc<RecursiveValidator> {
+    fn validator(
+        request: &RequestHandle,
+        rules: &Arc<RuleContext>,
+    ) -> Result<Arc<RecursiveValidator>, Throwable> {
         let translator = RequestTranslator::new(request_locale(request));
-        validator::validator(rules, Arc::new(translator))
+        validator::validator(rules, Arc::new(translator)).map_err(throwable)
     }
 
+    /// What the rules for the records of a user need.
     fn rules(&self, user: &User) -> Result<Arc<RuleContext>, Throwable> {
         Ok(Arc::new(RuleContext {
             configuration: self.configuration.clone(),
@@ -274,7 +287,7 @@ impl Services {
         user: &User,
     ) -> Result<TimesheetService, Throwable> {
         let rules = self.rules(user)?;
-        let validator = Self::validator(request, &rules);
+        let validator = Self::validator(request, &rules)?;
         Ok(TimesheetService::new(rules, validator))
     }
 
@@ -289,7 +302,7 @@ impl Services {
         user: &User,
     ) -> Result<CustomerService, Throwable> {
         let rules = self.rules(user)?;
-        let validator = Self::validator(request, &rules);
+        let validator = Self::validator(request, &rules)?;
         Ok(CustomerService::new(rules, validator))
     }
 

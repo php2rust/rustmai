@@ -12,7 +12,9 @@ use php2rs_compatibility_tools::date::{
     DateTimeImmutable, DateTimeZone, date_default_timezone_get,
 };
 use php2rs_compatibility_tools::value::html::htmlspecialchars;
+use php2rs_compatibility_tools::value::numeric::round;
 use php2rs_compatibility_tools::value::ops::to_float;
+use php2rs_compatibility_tools::value::string::trim;
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use twig::Error;
 use twig::runtime::{Call, R};
@@ -214,6 +216,41 @@ pub fn comment1line(_: &Call<'_>, arguments: Vec<Value>) -> R {
         content.as_bytes(),
         is_full,
     ))))
+}
+
+/// The longest part of a comment that is not shown in full length, and the
+/// length of what stays, in bytes.
+const SHORT_COMMENT: (usize, usize) = (101, 100);
+
+/// `$content|comment2html($fullLength)`: a comment as HTML.
+///
+/// Markdown is not ported, see [`desc2html`].
+pub fn comment2html(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    let content = arguments.first().and_then(Value::to_php_string);
+    let content = content.unwrap_or_default();
+    // PHP takes "0" as empty.
+    if matches!(content.as_bytes(), b"" | b"0") {
+        return Ok(Value::from(""));
+    }
+    if arguments.get(1).is_none_or(Value::is_truthy) {
+        let escaped = htmlspecialchars(content.as_bytes());
+        let text = line_breaks(&String::from_utf8_lossy(&escaped));
+        return Ok(Value::from(format!("<p>{text}</p>")));
+    }
+    let (limit, length) = SHORT_COMMENT;
+    if content.len() <= limit {
+        return Ok(Value::String(content));
+    }
+    let mut short = trim(&content.as_bytes()[..length]).to_vec();
+    short.extend_from_slice(b" &hellip;");
+    Ok(Value::String(PhpString::from(short)))
+}
+
+/// `$duration|chart_duration`: the hours with two decimals.
+pub fn chart_duration(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    let seconds = arguments.first().map_or(0.0, to_float);
+    let hours = round(seconds / 3600.0, 2);
+    Ok(Value::from(format!("{hours:.2}")))
 }
 
 /// `nl2br($text)`: an element before each line end.
