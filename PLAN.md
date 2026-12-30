@@ -20,13 +20,14 @@ is corrected in the repository of that port, not here.
    select its teams; the page of a customer with its budgets, projects, teams,
    comments and rates; the form for a new team of a customer; the export of
    the list; the same pages for the projects, with their activities on the page
-   of a project. Next: the activities.
+   of a project, and their copy; the same pages for the activities, which have
+   no comments. Next: tags and teams.
 4. Dashboard, calendar, quick entry and reports.
 5. Users, profiles, permissions and system settings.
 6. JSON API. Done: the firewall with the access tokens, and the routes to
    read, stop, restart, duplicate, export and delete one time record, to pin
-   and delete a comment of a customer or a project, and to delete a rate of
-   these.
+   and delete a comment of a customer or a project, to delete a rate of
+   these or of an activity, and to copy a project.
    Next: the lists, the routes that create and change a record, and the other
    entities.
 7. Invoices and exports (PDF, XLSX, CSV).
@@ -102,13 +103,9 @@ is corrected in the repository of that port, not here.
 - The own fields of plugins (`metaFields`). The forms keep the place for them.
 - The invoices. The form lets the user select a template that is stored.
 
-## Not ported in the pages of a project
+## Not ported in the pages of a project or an activity
 
 - The own fields of plugins, and the boxes and attachments that plugins add.
-- The copy of a project (`post_project_duplicate`). It also copies the
-  activities, so it comes with their pages.
-- The links to the pages of an activity answer with status 501 until these
-  pages are ported.
 
 ## Different in the form of a project
 
