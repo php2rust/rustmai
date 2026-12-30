@@ -4,6 +4,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value::object::StdClass;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_form::exception::Error;
@@ -15,12 +16,12 @@ use symfony_form::form_interface::FormRef;
 use symfony_form::form_type_interface::FormTypeInterface;
 use symfony_options_resolver::OptionsResolver;
 
-use super::{add_page_and_order, apply_base, base_data, is_valid};
+use super::{add_page_and_order, apply_base, base_data, is_valid, set_toolbar_defaults};
 use crate::doctrine::entity::id_of;
 use crate::form::date_range::{DATE_RANGE_TYPE, DateRange};
 use crate::form::search::{BILLABLE_SEARCH_TYPE, SEARCH_TERM_TYPE};
 use crate::form::select::{ACTIVITY_TYPE, CUSTOMER_TYPE, PROJECT_TYPE, TAGS_TYPE};
-use crate::form::{FormContext, option, query, set_defaults};
+use crate::form::{FormContext, option, query};
 use crate::repository::choices;
 use crate::repository::query::{State, TimesheetQuery};
 use crate::timesheet::record::elements;
@@ -187,7 +188,7 @@ impl FormTypeInterface for TimesheetToolbarForm {
     }
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
-        set_defaults(resolver, [("csrf_protection", Value::Bool(false).into())])
+        set_toolbar_defaults(resolver)
     }
 
     fn as_any(&self) -> &dyn Any {
@@ -196,7 +197,7 @@ impl FormTypeInterface for TimesheetToolbarForm {
 }
 
 /// The data of the form for a new query.
-pub fn data(query: &TimesheetQuery) -> PhpArray {
+pub fn data(query: &TimesheetQuery) -> Value {
     let mut data = base_data(&query.base);
     for (name, value) in [
         ("daterange", Value::new_object(DateRange::default())),
@@ -210,7 +211,7 @@ pub fn data(query: &TimesheetQuery) -> PhpArray {
     ] {
         data.insert(name, value);
     }
-    data
+    StdClass::object(data)
 }
 
 /// The ids that are selected in a field.

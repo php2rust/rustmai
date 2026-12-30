@@ -75,7 +75,7 @@ pub(super) fn toolbar_form(
 ) -> Result<FormRef, Throwable> {
     let action = url(services, ROUTE, php_array!["page" => query.base.page])?;
     let options = php_array!["method" => "GET", "action" => action];
-    let data = Value::Array(toolbar::data(query));
+    let data = toolbar::data(query);
     factory
         .create_named("", TIMESHEET_TOOLBAR_FORM, data, options)
         .map_err(throwable)

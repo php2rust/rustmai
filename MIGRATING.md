@@ -57,7 +57,12 @@ Kimai: use them for other applications built on Symfony too.
   are registered (see `declare_for_symfony` in `src/doctrine/mapping/mod.rs`).
 - **Data objects of forms.** Give a form an object (`StdClass`) when the
   original has one. The validator goes into an array and checks each entity in
-  it, but it does not go into an object (see `src/form/multi_update.rs`).
+  it, but it does not go into an object (see `src/form/multi_update.rs`). A
+  search form with an array as its data refused a customer whose old name
+  breaks a rule of the customer form.
+- **Connections.** Count the open connections to the database after requests
+  that end in different ways, also a form with an error. One request that is
+  not freed keeps one connection, long before the memory grows visibly.
 - **Files for other programs.** Compare what the file means, not its bytes:
   the cells, the formats and the widths of a workbook (`compare/exports.py`).
   Two libraries write different XML for the same workbook. A text format such

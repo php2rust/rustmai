@@ -91,7 +91,7 @@ fn toolbar_form(
         "action" => url(services, ROUTE, php_array!["page" => query.base.page])?,
         "locale" => locale(request),
     ];
-    let data = Value::Array(toolbar::data(query));
+    let data = toolbar::data(query);
     factory
         .create_named("", CUSTOMER_TOOLBAR_FORM, data, options)
         .map_err(throwable)

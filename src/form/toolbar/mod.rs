@@ -1,22 +1,26 @@
 //! `src/Form/Toolbar/ToolbarFormTrait.php`: what the search forms of all
 //! lists have.
 //!
-//! The data of a search form is an array with the names of the fields. Each
+//! The data of a search form is an object with the names of the fields. Each
 //! form has a function `data` and a function `apply`, which exchange it with
-//! the query of the list.
+//! the query of the list. It is not an array, because the validator checks
+//! each entity in an array, and a search must also find an entity that
+//! breaks a rule.
 
 pub mod customer;
 pub mod timesheet;
 
+use php2rs_compatibility_tools::value::object::StdClass;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::{choice_type, hidden_type};
 use symfony_form::form_builder_interface::FormBuilderInterface;
 use symfony_form::form_interface::FormRef;
+use symfony_options_resolver::OptionsResolver;
 
 use super::search::PAGE_SIZE_TYPE;
-use super::{option, text_option};
+use super::{option, set_defaults, text_option};
 use crate::repository::query::{BaseQuery, Order};
 use crate::search_term::SearchTerm;
 
@@ -53,6 +57,17 @@ fn add_page_and_order(
         builder.add(name.into(), Some(class), options)?;
     }
     Ok(())
+}
+
+/// `configureOptions()`: the options that each search form has.
+fn set_toolbar_defaults(resolver: &OptionsResolver) -> Result<(), Error> {
+    set_defaults(
+        resolver,
+        [
+            ("data_class", StdClass::CLASS.into()),
+            ("csrf_protection", Value::Bool(false).into()),
+        ],
+    )
 }
 
 /// The data of the fields that each search form has.

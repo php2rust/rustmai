@@ -30,6 +30,9 @@ UPDATE kimai2_users SET alias = NULL, account = NULL;
 DELETE FROM kimai2_customers WHERE id > 3;
 DELETE FROM kimai2_customers_meta;
 DELETE FROM kimai2_invoice_templates;
+UPDATE kimai2_customers SET name = ELT(id, 'Ångström & Söhne', 'Tokyo <Trading>', 'Hidden Ltd');
+UPDATE kimai2_projects SET name = ELT(id, 'Website', '東京 Office', 'Old project');
+UPDATE kimai2_activities SET name = ELT(id, 'Programming', 'Design', 'Meeting');
 UPDATE kimai2_customers SET number = NULL, vat_id = NULL, company = NULL, comment = NULL, contact = NULL, address_line1 = NULL,
   postcode = NULL, city = NULL, phone = NULL, fax = NULL, mobile = NULL, email = NULL, homepage = NULL, invoice_email = NULL,
   address = NULL, address_line2 = NULL, address_line3 = NULL, invoice_template_id = NULL, invoice_text = NULL, buyer_reference = NULL,
@@ -41,6 +44,7 @@ UPDATE kimai2_activities SET number = NULL, visible = 1, budget = 0, time_budget
 DELETE FROM kimai2_timesheet WHERE id > 100;
 DELETE FROM kimai2_projects WHERE id > 3;
 DELETE FROM kimai2_tags WHERE id > 2;
+UPDATE kimai2_tags SET name = ELT(id, 'urgent', 'remote');
 INSERT INTO kimai2_timesheet (id, `user`, activity_id, project_id, start_time, end_time, duration, description, rate, hourly_rate, exported, timezone, internal_rate, billable, category, date_tz, `break`)
 SELECT 100 + seq, IF(seq % 7 = 0, @lead, @worker), 1 + seq % 3, 1 + (seq * 5) % 3,
   '2026-03-20 00:10:00' + INTERVAL seq * 11 HOUR,
