@@ -109,6 +109,17 @@ impl DateTimeFactory {
     }
 }
 
+/// `createStartOfYear($date)` and `createEndOfYear($date)`.
+///
+/// # Errors
+///
+/// The date is out of range.
+pub fn year_of(date: &DateTimeImmutable) -> Result<[DateTimeImmutable; 2], Thrown> {
+    let begin = modify(date, "first day of january 00:00:00")?;
+    let end = modify(date, "last day of december 23:59:59")?;
+    Ok([begin, end])
+}
+
 /// `setISODate()` for another day of the same week.
 fn day_of_week(date: &DateTimeImmutable, day: i64) -> Result<DateTimeImmutable, Thrown> {
     date.set_iso_date(number(date, "o"), number(date, "W"), day)

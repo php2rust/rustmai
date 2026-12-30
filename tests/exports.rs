@@ -5,7 +5,7 @@ use kimai_rs::export::columns::columns;
 use kimai_rs::export::entity::{
     self, ACTIVITY_COLUMNS, CUSTOMER_COLUMNS, Column, Kind, PROJECT_COLUMNS,
 };
-use kimai_rs::export::{Cell, Table, Template, csv, filename, format};
+use kimai_rs::export::{Cell, Table, Template, csv, filename, format, html};
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::Value;
@@ -192,4 +192,21 @@ fn a_duration_in_a_workbook_of_entities(
     #[case] expected: entity::Cell,
 ) {
     assert_eq!(expected, entity::Cell::new(Kind::Duration, value.as_ref()));
+}
+
+#[test]
+fn tables_of_reports() {
+    assert_recorded("reports", |entry| {
+        let rows = html::rows(entry[0].as_str().unwrap()).unwrap();
+        let value = |cell: &html::Cell| match cell.number() {
+            _ if cell.text.is_empty() => Json::Null,
+            Some(number) => json!(number),
+            None => json!(cell.text),
+        };
+        let row = |cells: &Vec<html::Cell>| {
+            let cells = cells.iter().map(|cell| json!([value(cell), cell.is_bold]));
+            cells.collect::<Vec<_>>()
+        };
+        json!([entry[0], rows.iter().map(row).collect::<Vec<_>>()])
+    });
 }

@@ -9,6 +9,7 @@ pub mod csv;
 pub mod entity;
 pub mod filename;
 pub mod format;
+pub mod html;
 pub mod xlsx;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};

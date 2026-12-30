@@ -35,11 +35,16 @@ pub fn duration(seconds: i64, shows_seconds: bool) -> String {
     }
 }
 
-/// `TextFormatter` with `sanitizeDDE()`: a spreadsheet program must not
-/// execute a text that a user wrote.
+/// `TextFormatter`: a text that fits in a cell.
 pub fn harmless_text(text: &str) -> String {
+    let text = sanitize(text);
+    text.chars().take(MAX_CHARACTERS).collect()
+}
+
+/// `StringHelper::sanitizeDDE()`: a spreadsheet program must not execute a
+/// text that a user wrote.
+pub fn sanitize(text: &str) -> String {
     let is_formula = text.starts_with(FORMULA_STARTS) || text.to_ascii_uppercase().contains("DDE");
     let prefix = if is_formula { "' " } else { "" };
-    let characters = prefix.chars().chain(text.chars());
-    characters.take(MAX_CHARACTERS).collect()
+    format!("{prefix}{text}")
 }

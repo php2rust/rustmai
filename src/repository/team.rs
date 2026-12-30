@@ -10,6 +10,15 @@ use super::{details, list, load_members, objects};
 use crate::doctrine::mapping::TEAM;
 use crate::pagination::Page;
 
+/// `TeamService::hasTeams()`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn exist(manager: &EntityManager) -> Result<bool, Thrown> {
+    Ok(details::count(manager, TEAM)? > 0)
+}
+
 /// `getQueryBuilderForQuery($query)`.
 ///
 /// # Errors

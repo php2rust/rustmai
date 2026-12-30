@@ -66,4 +66,20 @@ foreach (['2026-03-15 00:00:00 UTC', '2026-03-29 00:00:00 Europe/Berlin', '2026-
     $date = new DateTime($text);
     $out['dates'][] = [$text, (float) PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($date), $date->format('Y-m-d')];
 }
+// The table of a report.
+$html = '<html><body><table><thead><tr><th>Name</th><th><strong>Sum</strong></th><th>&nbsp;</th><th></th></tr></thead><tbody>'
+    . "<tr>\n<td>\n    Two   words\n  </td><td>1.50</td><td>007</td><td>1,234.50</td></tr>"
+    . '<tr><td><strong>12</strong></td><td>a<br>b</td><td><span>x</span> <b>y</b></td><td> <a href="#">Ümläut 東京 🙂</a> </td></tr>'
+    . '<tr><td>-3</td><td>0</td><td>1e5</td><td>&lt;b&gt; &amp; "q"</td></tr></tbody></table></body></html>';
+$sheet = (new PhpOffice\PhpSpreadsheet\Reader\Html())->loadFromString($html)->getActiveSheet();
+$rows = [];
+foreach ($sheet->getRowIterator() as $row) {
+    $cells = [];
+    foreach ($row->getCellIterator() as $cell) {
+        $value = $cell->getValue();
+        $cells[] = [is_int($value) ? (float) $value : $value, $cell->getStyle()->getFont()->getBold()];
+    }
+    $rows[] = $cells;
+}
+$out['reports'][] = [$html, $rows];
 echo json_encode($out, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_PRESERVE_ZERO_FRACTION|JSON_THROW_ON_ERROR), "\n";

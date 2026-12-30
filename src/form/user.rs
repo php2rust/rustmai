@@ -1,13 +1,14 @@
 //! `src/Form/Type/UserType.php`: the select box with the users.
 //!
-//! The options `include_disabled` and `include_current_user_if_system_account`
-//! are not ported, because no form of this port has them.
+//! The option `include_disabled` is not ported, because no form of this port
+//! has it.
 
 use std::any::Any;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::ops::compare;
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_array};
+use php2rs_doctrine_orm::run_now::run_now;
 use symfony_doctrine_bridge::form::types::entity_type;
 use symfony_form::exception::Error;
 use symfony_form::form_interface::FormRef;
@@ -48,10 +49,25 @@ fn users_of(option: &Value) -> Result<Vec<(i64, Object)>, Thrown> {
     Ok(found)
 }
 
+/// The signed-in user, if that is a system account.
+fn current_system_account(context: &FormContext) -> Result<Option<Object>, Thrown> {
+    let manager = context.database.manager()?;
+    let user = run_now(manager.find(USER, context.viewer.id.into()))?;
+    let Some(user) = user else {
+        return Ok(None);
+    };
+    Ok(read(&user, "systemAccount")?.is_truthy().then_some(user))
+}
+
 /// The users that the signed-in user can select, by their display names. The
 /// result does not have the users of `ignored`, and it has all of `included`,
 /// also those that the user cannot select.
-fn users(context: &FormContext, ignored: &Value, included: &Value) -> Result<Value, Thrown> {
+fn users(
+    context: &FormContext,
+    ignored: &Value,
+    included: &Value,
+    current: Option<Object>,
+) -> Result<Value, Thrown> {
     let builder = choices::users(context.database.manager()?, &context.viewer)?;
     let ignored = users_of(ignored)?;
     let mut selected = Vec::new();
@@ -61,7 +77,8 @@ fn users(context: &FormContext, ignored: &Value, included: &Value) -> Result<Val
             selected.push((id, user));
         }
     }
-    for (id, user) in users_of(included)? {
+    let current = current.map(|user| (context.viewer.id, user));
+    for (id, user) in users_of(included)?.into_iter().chain(current) {
         if !selected.iter().any(|(other, _)| *other == id) {
             selected.push((id, user));
         }
@@ -104,11 +121,18 @@ impl FormTypeInterface for UserType {
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
         let context = Arc::clone(&self.0);
         let users = DefaultValue::lazy(move |options| {
-            let (ignored, included) = (
+            let (ignored, included, includes_current) = (
                 options.offset_get("ignore_users")?,
                 options.offset_get("include_users")?,
+                options.offset_get("include_current_user_if_system_account")?,
             );
-            users(&context, &ignored, &included)
+            let current = if includes_current.is_truthy() {
+                current_system_account(&context)
+            } else {
+                Ok(None)
+            };
+            current
+                .and_then(|current| users(&context, &ignored, &included, current))
                 .map_err(|error| OptionsError::other(error.class, error.message))
         });
         set_defaults(
@@ -122,6 +146,7 @@ impl FormTypeInterface for UserType {
                 ("choices", users),
                 ("ignore_users", PhpArray::new().into()),
                 ("include_users", PhpArray::new().into()),
+                ("include_current_user_if_system_account", false.into()),
             ],
         )
     }

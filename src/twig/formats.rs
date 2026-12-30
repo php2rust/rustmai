@@ -18,6 +18,7 @@ use twig::Error;
 use twig::runtime::{Call, R};
 
 use super::functions::{text, with_extension};
+use crate::export::format::two_decimals;
 use crate::form::date_range;
 use crate::user::User;
 use crate::{format, locales};
@@ -77,6 +78,27 @@ fn date_time_format(locale: &str) -> String {
 /// `$date|date_time`.
 pub fn date_time(call: &Call<'_>, arguments: Vec<Value>) -> R {
     formatted(call, &arguments, date_time_format)
+}
+
+/// `month_names($year)`: the names of the 12 months, with the year if there
+/// is one.
+pub fn month_names(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    let year = arguments.first().is_some_and(|year| !year.is_null());
+    let year = year.then(|| text(&arguments, 0));
+    with_extension(call, |extension| {
+        let locale = extension.format_locale();
+        let mut names = Vec::new();
+        for month in 1..=12 {
+            let day = format!("{}-{month:02}-10", year.as_deref().unwrap_or("2000"));
+            let day = DateTimeImmutable::new(&day, None);
+            let day = day.map_err(|error| thrown(&error))?;
+            names.push(Value::from(match &year {
+                Some(_) => format::month_and_year(locale, &day)?,
+                None => format::month(locale, &day)?,
+            }));
+        }
+        Ok(PhpArray::list(names).into())
+    })
 }
 
 /// `$date|month_name($withYear)`.
@@ -245,4 +267,10 @@ pub fn chart_duration(_: &Call<'_>, arguments: Vec<Value>) -> R {
     let seconds = arguments.first().map_or(0.0, to_float);
     let hours = round(seconds / 3600.0, 2);
     Ok(Value::from(format!("{hours:.2}")))
+}
+
+/// `$money|chart_money`: a number with two decimals.
+pub fn chart_money(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    let money = arguments.first().map_or(0.0, to_float);
+    Ok(Value::from(format!("{:.2}", two_decimals(money))))
 }

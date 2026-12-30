@@ -1,19 +1,19 @@
 //! `src/Form/QuickEntryForm.php`, `src/Form/Type/QuickEntryWeekType.php`,
-//! `src/Form/Type/QuickEntryTimesheetType.php`, `src/Form/WeekByUserForm.php`
-//! and `src/Form/Type/WeekPickerType.php`: the times of a week in one table.
+//! `src/Form/Type/QuickEntryTimesheetType.php` and `src/Form/WeekByUserForm.php`:
+//! the times of a week in one table.
 
 use std::any::Any;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
-use php2rs_compatibility_tools::date::object::{DateTime, date_of, thrown};
+use php2rs_compatibility_tools::date::object::date_of;
 use php2rs_compatibility_tools::value::object::StdClass;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_array};
 use symfony_form::callable::Callable;
 use symfony_form::callback_transformer::CallbackTransformer;
 use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{collection_type, date_type};
+use symfony_form::extension::core::types::collection_type;
 use symfony_form::form_builder_interface::FormBuilderInterface;
 use symfony_form::form_error::FormError;
 use symfony_form::form_event::{self, FormEvent};
@@ -29,6 +29,7 @@ use symfony_validator::constraints::valid::Valid;
 use symfony_validator::validator::ConstraintObject;
 
 use super::fields::{DURATION_TYPE, META_FIELDS_TYPE};
+use super::period::WEEK_PICKER_TYPE;
 use super::select::{ACTIVITY_TYPE, PROJECT_TYPE};
 use super::timesheet::{ids, projects_of_day, submitted_id};
 use super::user::USER_TYPE;
@@ -49,13 +50,9 @@ pub const WEEK_BY_USER_FORM: &str = "App\\Form\\WeekByUserForm";
 const QUICK_ENTRY_WEEK_TYPE: &str = "App\\Form\\Type\\QuickEntryWeekType";
 /// `QuickEntryTimesheetType::class`.
 const QUICK_ENTRY_TIMESHEET_TYPE: &str = "App\\Form\\Type\\QuickEntryTimesheetType";
-/// `WeekPickerType::class`.
-const WEEK_PICKER_TYPE: &str = "App\\Form\\Type\\WeekPickerType";
 
 /// The hours in the menu of a duration.
 const PRESET_HOURS: i64 = 10;
-/// The longest menu of the select box with the weeks.
-const MOST_WEEKS: usize = 105;
 
 /// The types of this file.
 pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
@@ -64,7 +61,6 @@ pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
         Arc::new(QuickEntryWeekType(Arc::clone(context))),
         Arc::new(QuickEntryTimesheetType(Arc::clone(context))),
         Arc::new(WeekByUserForm(Arc::clone(context))),
-        Arc::new(WeekPickerType(Arc::clone(context))),
     ]
 }
 
@@ -549,9 +545,10 @@ impl FormTypeInterface for WeekByUserForm {
         ];
         builder.add("date".into(), Some(WEEK_PICKER_TYPE), week)?;
         if option(options, "include_user").is_truthy() {
-            // The original also adds the signed-in user if that is a system
-            // account.
-            let user = php_array!["width" => false];
+            let user = php_array![
+                "width" => false,
+                "include_current_user_if_system_account" => true,
+            ];
             builder.add("user".into(), Some(USER_TYPE), user)?;
         }
         Ok(())
@@ -567,90 +564,6 @@ impl FormTypeInterface for WeekByUserForm {
                 ("method", "GET".into()),
             ],
         )
-    }
-
-    fn as_any(&self) -> &dyn Any {
-        self
-    }
-}
-
-/// `WeekPickerType`: a week, with buttons for the one before and after it.
-struct WeekPickerType(Arc<FormContext>);
-
-/// The day, or for a Sunday the next day: a week of ISO 8601 starts on a
-/// Monday.
-fn in_week(date: DateTimeImmutable) -> Result<DateTimeImmutable, Thrown> {
-    if date.format("N") == "7" {
-        modify(&date, "+1 day")
-    } else {
-        Ok(date)
-    }
-}
-
-/// The weeks in the menu: back to the first day of the year before.
-fn weeks(start: DateTimeImmutable) -> Result<Vec<DateTimeImmutable>, Thrown> {
-    let year = modify(&start, "-1 year")?;
-    let year = year.format("Y").parse().unwrap_or_default();
-    let first = modify(&start, "-1 year")?.set_date(year, 1, 1);
-    let first = first.map_err(|error| thrown(&error))?;
-    let mut weeks = Vec::new();
-    let mut week = start;
-    while weeks.len() < MOST_WEEKS && first <= week {
-        let before = modify(&week, "- 1 week")?;
-        weeks.push(week);
-        week = before;
-    }
-    Ok(weeks)
-}
-
-impl FormTypeInterface for WeekPickerType {
-    fn class(&self) -> &'static str {
-        WEEK_PICKER_TYPE
-    }
-
-    fn get_parent(&self) -> Option<String> {
-        Some(date_type::CLASS.to_owned())
-    }
-
-    fn get_block_prefix(&self) -> String {
-        "weekpicker".to_owned()
-    }
-
-    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
-        let now = DateTime::object(self.0.dates.date("now")?);
-        set_defaults(
-            resolver,
-            [
-                ("widget", "single_text".into()),
-                ("html5", false.into()),
-                ("format", date_type::HTML5_FORMAT.into()),
-                ("start_date", now.into()),
-            ],
-        )
-    }
-
-    fn build_view(
-        &self,
-        view: &FormViewRef,
-        form: &FormRef,
-        options: &PhpArray,
-    ) -> Result<(), Error> {
-        let start = date_of(&option(options, "start_date"));
-        let start = start.ok_or_else(|| {
-            let message = "Start date needs to be a DateTime object";
-            Thrown::new("InvalidArgumentException", message, 0)
-        })?;
-        let date = date_of(&form.get_data()?).unwrap_or_else(|| start.clone());
-        let week = in_week(date)?;
-        let range = weeks(in_week(start)?)?;
-        let range = PhpArray::list(range.into_iter().map(DateTime::object));
-        let object = |change| Ok::<_, Thrown>(DateTime::object(modify(&week, change)?));
-        view.set_var("range", range.into());
-        view.set_var("weekNumber", week.format("W").into());
-        view.set_var("previousWeek", object("-1 week")?);
-        view.set_var("nextWeek", object("+1 week")?);
-        view.set_var("week", DateTime::object(week));
-        Ok(())
     }
 
     fn as_any(&self) -> &dyn Any {

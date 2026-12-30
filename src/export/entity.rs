@@ -28,7 +28,7 @@ const DURATION_FORMAT: &str = "[hh]:mm";
 /// The largest whole number that a cell can show with all its digits.
 const LARGEST_NUMBER: f64 = 999_999_999_999_999.0;
 /// The width of the space that `rust_xlsxwriter` adds to a column.
-const COLUMN_SPACE: f64 = 5.0 / 7.0;
+pub(super) const COLUMN_SPACE: f64 = 5.0 / 7.0;
 
 /// The formatter of a column (`src/Export/Spreadsheet/CellFormatter`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -245,7 +245,7 @@ impl Cell {
 
 /// `StringHelper::convertToString($value)`: PHP gives 14 digits of a number,
 /// and here the fraction has 14 digits of its own. An integer has all digits.
-fn shown_number(number: f64) -> String {
+pub(super) fn shown_number(number: f64) -> String {
     if number.fract() == 0.0 && number.abs() <= LARGEST_NUMBER {
         return number.to_string();
     }
@@ -272,7 +272,7 @@ fn days_of(date: &DateTimeImmutable) -> f64 {
 }
 
 /// The number that is the whole text, if a cell can hold it.
-fn number_in(text: &str) -> Option<f64> {
+pub(super) fn number_in(text: &str) -> Option<f64> {
     let is_number = text
         .chars()
         .all(|letter| letter.is_ascii_digit() || ".eE+-".contains(letter));

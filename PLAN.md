@@ -26,8 +26,10 @@ is corrected in the repository of that port, not here.
    its access to customers and projects.
 4. Dashboard, calendar, quick entry and reports. Done: the calendar with its
    settings, the calendar of another user, and the records to drag; the quick
-   entry of the times of a week; the dashboard with its boxes. Next: the
-   reports.
+   entry of the times of a week; the dashboard with its boxes; the
+   reports about the work of a user and of all users in a week, a month and a
+   year, with their Excel files. Next: the reports about projects and
+   customers.
 5. Users, profiles, permissions and system settings.
 6. JSON API. Done: the firewall with the access tokens, and the routes to
    list, create, read, change, stop, restart, duplicate, export and delete time
@@ -155,6 +157,18 @@ is corrected in the repository of that port, not here.
 - The boxes, the usual boxes and the amounts that plugins add. `widgets()` in
   `src/widget/mod.rs`, `selected()` in `src/widget/dashboard.rs` and
   `Measure::value` in `src/widget/counter.rs` are the places for them.
+
+## Not ported in the reports
+
+- The reports that plugins add, and their changes to the queries. `src/reporting/mod.rs`
+  and `query()` in `src/repository/statistic.rs` are the places for them.
+
+## Different in the reports
+
+- A name that starts with `=` is a text in the Excel file. Kimai writes it as a
+  formula, which a spreadsheet program then calculates.
+- An address with an empty `date` (`?date=`) shows the current period. Kimai
+  answers with status 500. The page never makes this address.
 
 ## Not ported in the API
 

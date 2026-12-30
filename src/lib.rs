@@ -28,6 +28,7 @@ pub mod page_actions;
 pub mod pagination;
 pub mod project;
 pub mod quick_entry;
+pub mod reporting;
 pub mod repository;
 pub mod routing;
 pub mod search_term;

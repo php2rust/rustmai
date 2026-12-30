@@ -26,6 +26,7 @@ mod project_details;
 mod project_form;
 mod quick_entry;
 pub mod redirect;
+mod reporting;
 mod search;
 pub mod security;
 mod tag;
@@ -87,6 +88,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         .into_iter()
         .chain(api_entity::classes(services))
         .chain(dashboard::classes(services))
+        .chain(reporting::classes(services))
         .chain(tag::classes(services));
     for class in classes {
         registry.declare_class(class).map_err(throwable)?;
@@ -237,6 +239,25 @@ pub(crate) fn page(
     })
 }
 
+/// `renderView($template, $parameters)`.
+fn render_view(
+    services: &Services,
+    request: &RequestHandle,
+    template: &str,
+    parameters: PhpArray,
+) -> Result<Vec<u8>, Throwable> {
+    let route = request.with(|request| request.attributes().get("_route", Value::Null));
+    let route = route.to_php_string();
+    let route = route.map(|route| route.to_string_lossy().into_owned());
+    let mut page = page(services, locale(request), route)?;
+    page.client = client(request);
+    page.is_embedded = services.request_stack.get_parent_request().is_some();
+    let renderer = &services.renderer;
+    renderer
+        .render(template, parameters, page)
+        .map_err(throwable)
+}
+
 /// `render($template, $parameters)`.
 fn render(
     services: &Services,
@@ -244,16 +265,7 @@ fn render(
     template: &str,
     parameters: PhpArray,
 ) -> Result<Response, Throwable> {
-    let route = request.with(|request| request.attributes().get("_route", Value::Null));
-    let route = route.to_php_string();
-    let route = route.map(|route| route.to_string_lossy().into_owned());
-    let mut page = page(services, locale(request), route)?;
-    page.client = client(request);
-    page.is_embedded = services.request_stack.get_parent_request().is_some();
-    let page = services
-        .renderer
-        .render(template, parameters, page)
-        .map_err(throwable)?;
+    let page = render_view(services, request, template, parameters)?;
     let headers = ResponseHeaderBag::new(Vec::<(&str, &str)>::new()).map_err(throwable)?;
     Response::new(Some(page), 200, headers).map_err(throwable)
 }

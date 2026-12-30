@@ -136,3 +136,10 @@ Kimai: use them for other applications built on Symfony too.
 - **Lists of services.** An original can find a list of classes in a folder and
   read their properties. Record the properties of all of them in one test
   (`tests/widgets.rs`), because a page shows only the ones of its user.
+- **Templates that become other files.** An original can render a template and
+  give the HTML to a library that makes a workbook. Port what this library
+  reads from the template, and record its answers for texts that look like
+  numbers (`src/export/html.rs`): `1.50` is a number, `007` and `1,50` are not.
+- **Fields that a form type extension removes.** An extension can remove a
+  field when the system has no data for it, for example the teams. Compare each
+  form also with an empty system.

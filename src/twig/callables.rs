@@ -140,6 +140,10 @@ fn list_functions() -> Vec<TwigCallable> {
             "crate::twig::formats::form_time_presets",
             vec![Parameter::required("timezone")],
         ),
+        TwigCallable::function("month_names", None).rust(
+            "crate::twig::formats::month_names",
+            vec![Parameter::optional_null("year")],
+        ),
         TwigCallable::function("class_name", None).rust(
             "crate::twig::functions::class_name",
             vec![Parameter::required("object")],
@@ -203,6 +207,10 @@ pub fn filters() -> Vec<TwigCallable> {
         TwigCallable::filter("tabler_container", None).rust(
             "crate::twig::functions::tabler_container",
             vec![Parameter::required("class")],
+        ),
+        TwigCallable::filter("sanitize_dde", None).rust(
+            "crate::twig::functions::sanitize_dde",
+            vec![Parameter::required("text")],
         ),
         TwigCallable::filter("colorize", None).rust(
             "crate::twig::functions::colorize",
@@ -291,6 +299,7 @@ fn format_filters() -> Vec<TwigCallable> {
             )
             .safe(&["html"]),
         format("chart_duration"),
+        format("chart_money"),
         TwigCallable::filter("date_weekday", None)
             .rust(
                 "crate::twig::formats::date_weekday",

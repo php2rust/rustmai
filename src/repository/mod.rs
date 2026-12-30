@@ -7,6 +7,7 @@ mod details;
 pub mod project;
 pub mod query;
 mod search;
+pub mod statistic;
 pub mod tag;
 pub mod team;
 pub mod timesheet;
@@ -35,6 +36,35 @@ pub(crate) fn objects(builder: &QueryBuilder) -> Result<Vec<Object>, Thrown> {
     };
     let objects = objects.values().filter_map(Value::as_object);
     Ok(objects.cloned().collect())
+}
+
+/// `findByIds($ids)`: the entities with these ids. `joins` has the path and
+/// the alias of each entity to load with them.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn find_by_ids(
+    manager: &EntityManager,
+    class: &str,
+    ids: &[i64],
+    joins: &[(&str, &str)],
+) -> Result<Vec<Object>, Thrown> {
+    if ids.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut builder = manager.create_query_builder();
+    let is_wanted = builder.expr().r#in("entity.id", list(ids))?;
+    builder
+        .select(vec!["entity".into()])?
+        .from(class, "entity", None)?
+        .and_where(vec![is_wanted.into()])?;
+    for &(path, alias) in joins {
+        builder
+            .add_select(vec![alias.into()])?
+            .left_join(path, alias, None, None, None)?;
+    }
+    objects(&builder)
 }
 
 /// Loads collections of all these entities with one query. `joins` has the
