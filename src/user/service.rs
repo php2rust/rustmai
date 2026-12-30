@@ -9,7 +9,7 @@ use symfony_password_hasher::hasher::password_hasher_factory_interface::{
 };
 use symfony_validator::validator::recursive_validator::RecursiveValidator;
 
-use super::entity::{add_preference, preference, set_preference};
+use super::entity::{WORK_CONTRACT_TYPE, add_preference, preference, set_preference};
 use super::{default_language, default_preferences, default_timezone, language_of};
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
@@ -17,11 +17,12 @@ use crate::doctrine::entity::{id_of, read_text, text, write};
 use crate::doctrine::mapping::USER;
 use crate::security::password_hashers;
 use crate::validator::{SaveError, check_groups};
+use crate::working_time::mode::NONE;
 
 /// The preferences of `WorkContractPreferenceSubscriber` that each new user
 /// has.
 pub(super) const WORK_CONTRACT: [(&str, Option<&str>); 12] = [
-    ("work_contract_type", Some("none")),
+    (WORK_CONTRACT_TYPE, Some(NONE)),
     ("work_monday", Some("0")),
     ("work_tuesday", Some("0")),
     ("work_wednesday", Some("0")),

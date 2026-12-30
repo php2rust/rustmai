@@ -1,6 +1,8 @@
 //! `src/WorkingTime/WorkingTimeService.php`: until which day the working
 //! times of a user are approved.
 
+pub mod mode;
+
 use php2rs_compatibility_tools::date::object::thrown;
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};

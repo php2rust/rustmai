@@ -1,0 +1,18 @@
+[
+  {"name": "no change", "user": "boss", "form": "user_contract", "path": "/en/profile/zoe/contract", "fields": {}, "signs_in": true},
+  {"name": "hours for each day", "user": "boss", "form": "user_contract", "path": "/en/profile/zoe/contract", "fields": {"workContractMode": "day", "workHoursMonday": "8:00", "workHoursTuesday": "7:30", "workHoursWednesday": "6.5", "workHoursThursday": "6,25", "workHoursFriday": "1h 15m", "workHoursSaturday": "0", "workHoursSunday": ""}, "signs_in": true},
+  {"name": "hours without a contract", "user": "boss", "form": "user_contract", "path": "/en/profile/zoe/contract", "fields": {"workContractMode": "none", "workHoursMonday": "8"}, "signs_in": true},
+  {"name": "a day with 24 hours", "user": "boss", "form": "user_contract", "path": "/en/profile/zoe/contract", "fields": {"workContractMode": "day", "workHoursMonday": "24:00"}, "signs_in": true},
+  {"name": "more than a day", "user": "boss", "form": "user_contract", "path": "/en/profile/zoe/contract", "fields": {"workContractMode": "day", "workHoursMonday": "24:01", "workHoursTuesday": "4:00"}, "signs_in": true},
+  {"name": "less than zero", "user": "boss", "form": "user_contract", "path": "/en/profile/zoe/contract", "fields": {"workContractMode": "day", "workHoursMonday": "-1:00"}, "signs_in": true},
+  {"name": "not a duration", "user": "boss", "form": "user_contract", "path": "/en/profile/zoe/contract", "fields": {"workContractMode": "day", "workHoursFriday": "abc"}, "signs_in": true},
+  {"name": "no mode", "user": "boss", "form": "user_contract", "path": "/en/profile/zoe/contract", "fields": {"workContractMode": ""}, "signs_in": true},
+  {"name": "wrong mode", "user": "boss", "form": "user_contract", "path": "/en/profile/zoe/contract", "fields": {"workContractMode": "week"}, "signs_in": true},
+  {"name": "field is missing", "user": "boss", "form": "user_contract", "path": "/en/profile/zoe/contract", "fields": {"workHoursSunday": null, "workContractMode": null}, "signs_in": true},
+  {"name": "one more field", "user": "boss", "form": "user_contract", "path": "/en/profile/zoe/contract", "fields": {"workHoursNone": "1"}, "signs_in": true},
+  {"name": "wrong token", "user": "boss", "form": "user_contract", "path": "/en/profile/zoe/contract", "fields": {"_token": "nope", "workContractMode": "day"}, "signs_in": true},
+  {"name": "own contract", "user": "boss", "form": "user_contract", "path": "/en/profile/boss/contract", "fields": {"workContractMode": "day", "workHoursMonday": "5"}, "signs_in": true},
+  {"name": "user without preferences", "user": "boss", "form": "user_contract", "path": "/en/profile/user1/contract", "fields": {"workContractMode": "day", "workHoursMonday": "5"}, "signs_in": true},
+  {"name": "own contract of a team leader", "user": "lead", "form": "user_contract", "path": "/en/profile/lead/contract", "fields": {"workContractMode": "day"}, "signs_in": true},
+  {"name": "team leader with the permission", "user": "lead", "form": "user_contract", "path": "/en/profile/worker/contract", "fields": {"workContractMode": "day", "workHoursSaturday": "2:15"}, "signs_in": true}
+]

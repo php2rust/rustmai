@@ -17,9 +17,12 @@ use crate::doctrine::entity::{collection_items, read, read_text, text, write};
 use crate::doctrine::mapping::{USER, USER_PREFERENCE};
 use crate::doctrine::methods::{argument_error, entity, getter, setter};
 use crate::team::{add_team, remove_team};
+use crate::working_time::mode;
 
 /// `User::AUTH_INTERNAL`.
 pub const AUTH_INTERNAL: &str = "kimai";
+/// `UserPreference::WORK_CONTRACT_TYPE`.
+pub const WORK_CONTRACT_TYPE: &str = "work_contract_type";
 /// `User::PREFERENCE_PASSWORD_RESET_LINK`.
 const PASSWORD_RESET_LINK: &str = "__pw_reset_link__";
 
@@ -170,6 +173,19 @@ pub fn work_starting_day(user: &Object) -> Result<Option<DateTimeImmutable>, Thr
     Ok(DateTimeImmutable::create_from_format("Y-m-d h:i:s", &text, Some(&zone)).ok())
 }
 
+/// `getWorkContractMode()`. A preference without a value is no kind of
+/// contract.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn contract_mode(user: &Object) -> Result<String, Thrown> {
+    match preference(user, WORK_CONTRACT_TYPE)? {
+        Some(stored) => read_text(&stored, "value"),
+        None => Ok(mode::NONE.to_owned()),
+    }
+}
+
 /// Declares the methods for the roles, the teams and the password.
 fn register_access() {
     let add = void_method(|this, call| add_role(this, &text_argument(&call.argument(0))));
@@ -252,6 +268,8 @@ pub fn register() {
         value.map_or(Ok(call.argument(1)), |value| read(&value, "value"))
     });
     register_method(USER, "getPreferenceValue", value);
+    let contract = method(|this, _| contract_mode(this).map(Value::from));
+    register_method(USER, "getWorkContractMode", contract);
     let merge = void_method(|this, call| merge(this, &collection_items(&call.argument(0))?));
     register_method(USER, "setPreferences", merge);
     getter(USER, "getPreferences", "preferences");

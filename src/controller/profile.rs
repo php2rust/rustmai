@@ -27,6 +27,7 @@ use super::{
 use crate::date_time_factory::{DateTimeFactory, end_of_month, start_of_month, year_of};
 use crate::doctrine::entity::{id, items, read, read_text, text};
 use crate::error::throwable;
+use crate::form::contract::{self, USER_CONTRACT_TYPE};
 use crate::form::preferences::USER_PREFERENCES_FORM;
 use crate::form::user_access::{USER_PASSWORD_TYPE, USER_ROLES_TYPE, USER_TEAMS_TYPE};
 use crate::form::user_edit::USER_EDIT_TYPE;
@@ -53,6 +54,7 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
         .with_method(action("passwordAction", name(), password))
         .with_method(action("rolesAction", name(), roles))
         .with_method(action("preferencesAction", name(), preferences))
+        .with_method(action("contractAction", name(), contract))
         .with_method(action("teamsAction", name(), teams))
         .with_method(action("createAccessToken", name(), access_token::create))
         .with_method(action("apiTokenAction", name(), access_token::list))
@@ -112,6 +114,12 @@ const PREFERENCES: Page = Page {
     route: "user_profile_preferences",
     template: "user/preferences.html.twig",
     form: USER_PREFERENCES_FORM,
+};
+const CONTRACT: Page = Page {
+    tab: "contract",
+    route: "user_profile_contract",
+    template: "user/contract.html.twig",
+    form: USER_CONTRACT_TYPE,
 };
 const TEAMS: Page = Page {
     tab: "teams",
@@ -193,12 +201,17 @@ impl<'a> Profile<'a> {
     }
 
     fn form(&self, page: &Page, options: PhpArray) -> Result<FormRef, Throwable> {
+        self.form_for(page, self.value(), options)
+    }
+
+    /// A form with its own data.
+    fn form_for(&self, page: &Page, data: Value, options: PhpArray) -> Result<FormRef, Throwable> {
         let mut options = options;
         options.insert("action", self.url(page.route, None)?);
         options.insert("method", "POST".into());
         self.services
             .form_factory(self.request, &self.viewer)?
-            .create(page.form, self.value(), options)
+            .create(page.form, data, options)
             .map_err(throwable)
     }
 
@@ -452,6 +465,27 @@ fn preferences(
     }
     let sections = sections(&profile.user).map_err(throwable)?;
     profile.show_with(&PREFERENCES, &form, &php_array!["sections" => sections])
+}
+
+/// `contractAction($profile)`.
+fn contract(
+    services: &Arc<Services>,
+    request: &RequestHandle,
+    arguments: &[Value],
+) -> Result<Response, Throwable> {
+    let profile = Profile::for_form(services, request, arguments, "contract")?;
+    let model = contract::model(&profile.user).map_err(throwable)?;
+    let form = profile.form_for(&CONTRACT, model.clone(), PhpArray::new())?;
+    let is_valid = is_sent(request, &form)?;
+    // The page has the new kind of contract also when a field is wrong.
+    if form.is_submitted() {
+        contract::update(&profile.user, &model).map_err(throwable)?;
+    }
+    if is_valid {
+        profile.store()?;
+        return profile.saved(&CONTRACT, None);
+    }
+    profile.show(&CONTRACT, &form)
 }
 
 /// `teamsAction($profile)`.
