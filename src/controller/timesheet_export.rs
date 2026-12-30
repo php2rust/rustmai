@@ -13,9 +13,11 @@ use symfony_http_foundation::header_utils::DISPOSITION_ATTACHMENT;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
+use symfony_security_core::user::UserRef;
 use symfony_security_core::user::user_interface::user_value;
 use symfony_translation_contracts::TranslatorInterface as _;
 
+use super::pdf_export::PdfExport;
 use super::search::handle_search;
 use super::timesheet::{Records, new_query, toolbar_form};
 use super::{deny_access_unless_granted, locale, redirect_to_route, render};
@@ -72,15 +74,22 @@ pub(super) fn export(
     }
 
     let records = timesheet::find_all(&services.database, &query).map_err(throwable)?;
-    match exporter.kind {
-        Kind::Pdf => Err(refuse(501, "PDF files are not ported yet.")),
+    match exporter.kind.clone() {
         Kind::Print => {
-            let user = if kind.is_team() {
-                Value::Null
-            } else {
-                user_value(&account)
+            let query = query_view(kind, &account, &query);
+            print(services, request, query, records)
+        }
+        Kind::Pdf(_) | Kind::PdfTable(..) => {
+            let records: Vec<_> = records.into_iter().map(Timesheet::from_object).collect();
+            let export = PdfExport {
+                name: file_name(services, &query).map_err(throwable)?,
+                shows_rates: services.is_granted(&kind.permission("view_rate"))?,
+                end: query.end.clone(),
+                query: query_view(kind, &account, &query),
+                records: &records,
+                disposition: DISPOSITION_ATTACHMENT,
             };
-            print(services, request, user, &query, records)
+            export.response(services, request, user, &exporter)
         }
         Kind::Spreadsheet(format, template) => {
             let records: Vec<_> = records.into_iter().map(Timesheet::from_object).collect();
@@ -93,24 +102,32 @@ pub(super) fn export(
     }
 }
 
-/// `HtmlRenderer`: the page that the browser prints.
-fn print(
-    services: &Services,
-    request: &RequestHandle,
-    user: Value,
-    query: &TimesheetQuery,
-    records: Vec<Object>,
-) -> Result<Response, Throwable> {
+/// The search for a template. Only the list of the own records has a user.
+fn query_view(kind: &Records, account: &UserRef, query: &TimesheetQuery) -> Value {
+    let user = if kind.is_team() {
+        Value::Null
+    } else {
+        user_value(account)
+    };
     let date =
         |date: &Option<DateTimeImmutable>| date.clone().map_or(Value::Null, DateTime::object);
-    let query = view_object(
+    view_object(
         "App\\Repository\\Query\\TimesheetQuery",
         [
             ("getUser", user),
             ("getBegin", date(&query.begin)),
             ("getEnd", date(&query.end)),
         ],
-    );
+    )
+}
+
+/// `HtmlRenderer`: the page that the browser prints.
+fn print(
+    services: &Services,
+    request: &RequestHandle,
+    query: Value,
+    records: Vec<Object>,
+) -> Result<Response, Throwable> {
     let parameters = php_array![
         "query" => query,
         "entries" => PhpArray::list(records.into_iter().map(Value::Object)),

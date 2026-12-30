@@ -35,6 +35,7 @@ mod help;
 pub mod homepage;
 mod page_setup;
 mod password_reset;
+mod pdf_export;
 mod permission;
 mod plugin;
 mod profile;
@@ -272,6 +273,7 @@ pub(crate) fn page(
     Ok(Page {
         theme: Theme::new(&locale, skin),
         locale,
+        format_locale: None,
         route,
         user,
         client: Client::Browser,
@@ -286,10 +288,33 @@ fn render_view(
     template: &str,
     parameters: PhpArray,
 ) -> Result<Vec<u8>, Throwable> {
+    let locales = Locales {
+        texts: locale(request),
+        formats: None,
+    };
+    render_view_in(services, request, locales, template, parameters)
+}
+
+/// The language of a document that is not that of the request.
+struct Locales {
+    texts: String,
+    /// The locale of dates and numbers, if it is not that of the user.
+    formats: Option<String>,
+}
+
+/// The same in another locale than that of the request.
+fn render_view_in(
+    services: &Services,
+    request: &RequestHandle,
+    locales: Locales,
+    template: &str,
+    parameters: PhpArray,
+) -> Result<Vec<u8>, Throwable> {
     let route = request.with(|request| request.attributes().get("_route", Value::Null));
     let route = route.to_php_string();
     let route = route.map(|route| route.to_string_lossy().into_owned());
-    let mut page = page(services, locale(request), route)?;
+    let mut page = page(services, locales.texts, route)?;
+    page.format_locale = locales.formats;
     page.client = client(request);
     page.is_embedded = services.request_stack.get_parent_request().is_some();
     let renderer = &services.renderer;

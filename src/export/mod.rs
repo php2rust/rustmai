@@ -1,7 +1,5 @@
 //! `src/Export/ServiceExport.php`: the formats in which a user can get a
 //! list, and the templates that an administrator stores for them.
-//!
-//! A PDF file is not ported yet: it needs a program that makes one from HTML.
 
 mod cell;
 pub mod columns;
@@ -10,11 +8,13 @@ pub mod entity;
 pub mod filename;
 pub mod format;
 pub mod html;
+pub mod pdf;
 pub mod project_report;
+pub mod summary;
 pub mod xlsx;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
-use serde_json::Value as Json;
+use serde_json::{Map, Value as Json};
 
 pub use self::cell::Cell;
 use self::columns::Column;
@@ -69,12 +69,18 @@ impl Default for Template {
     }
 }
 
+/// `getOptions()` of a stored template.
+pub type Options = Map<String, Json>;
+
 /// What an exporter makes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Kind {
     /// A page that the browser prints.
     Print,
-    Pdf,
+    /// A PDF file from one of the ported templates.
+    Pdf(&'static str),
+    /// A PDF file with the columns of a stored template.
+    PdfTable(Template, Options),
     Spreadsheet(FileFormat, Template),
 }
 
@@ -119,7 +125,7 @@ impl Exporter {
         let kind = match text("renderer").as_str() {
             "csv" => Kind::Spreadsheet(FileFormat::Csv, template),
             "xlsx" => Kind::Spreadsheet(FileFormat::Xlsx, template),
-            "pdf" => Kind::Pdf,
+            "pdf" => Kind::PdfTable(template, options),
             _ => return None,
         };
         Some(Self {
@@ -138,7 +144,7 @@ impl Exporter {
 pub fn timesheet_exporters(database: &RequestDatabase) -> Result<Vec<Exporter>, Thrown> {
     let spreadsheet = |format| Kind::Spreadsheet(format, Template::default());
     let mut exporters = vec![
-        Exporter::built_in("pdf", Kind::Pdf),
+        Exporter::built_in("pdf", Kind::Pdf("export/renderer/timesheet.pdf.twig")),
         Exporter::built_in("xlsx", spreadsheet(FileFormat::Xlsx)),
         Exporter::built_in("csv", spreadsheet(FileFormat::Csv)),
         Exporter::built_in("print", Kind::Print),

@@ -9,16 +9,21 @@ Each file `NAME.sql` in `compare/exports` changes the test database, and its
 first comments have the paths to compare, each one for all users. The script
 compares the status, the headers and the body. For an XLSX file, it compares
 the cells, the formulas, the formats and the sizes of the table, because
-two programs write different XML for the same workbook. It needs
-`pip install openpyxl`. Use only a test database.
+two programs write different XML for the same workbook. For a PDF file, it
+compares the size of the paper and the words. It needs `pip install openpyxl`,
+and `pdfinfo` and `pdftotext` of poppler. Use only a test database.
 """
 
+import collections
 import difflib
+import html
 import io
 import os
 import pathlib
 import re
+import subprocess
 import sys
+import unicodedata
 import urllib.error
 
 import openpyxl
@@ -59,6 +64,43 @@ def workbook(body: bytes) -> list[str]:
     return lines
 
 
+def document(body: bytes) -> list[str]:
+    """What a PDF file says: its title, its paper, and how often it has each word."""
+    def run(*command: str) -> str:
+        return subprocess.run(command, input=body, capture_output=True, check=True).stdout.decode()
+
+    facts = dict(line.split(":", 1) for line in run("pdfinfo", "-").splitlines() if ":" in line)
+    # One program writes "fi" as one letter, the other joins Arabic letters.
+    text = unicodedata.normalize("NFKC", run("pdftotext", "-", "-")).replace("Rustmai", "Kimai")
+    words = collections.Counter(re.findall(r"[^\W\u0600-\u06ff\ufb50-\ufeff]+", text))
+    lines = [f"{name}: {html.unescape(facts.get(name, '')).strip()}" for name in ("Title", "Page size", "Pages")]
+    return lines + [f"{word} {count}" for word, count in sorted(words.items())]
+
+
+def without_repeated(reference: list[str], port: list[str]) -> None:
+    """Removes the words that one PDF file has more often because it has more pages.
+
+    Two programs do not end a page at the same place. Each page has the header,
+    the footer and the titles of the table again, and its own number.
+    """
+    start = reference.index(next(line for line in reference if line.startswith("Pages: ")))
+    pages = [int(lines[start].split()[1]) for lines in (reference, port)]
+    more = pages[0] - pages[1]
+    if not more:
+        return
+    words = [dict(line.rsplit(" ", 1) for line in lines[start + 1:]) for lines in (reference, port)]
+    for word in set(words[0]) | set(words[1]):
+        counts = [int(side.get(word, 0)) for side in words]
+        is_number = word in {str(page) for page in range(1, max(pages) + 1)}
+        is_repeated = min(counts) > 0 and (counts[0] - counts[1]) * more > 0 and (counts[0] - counts[1]) % more == 0
+        if is_number or is_repeated:
+            for lines, count in zip((reference, port), counts):
+                if count:
+                    lines.remove(f"{word} {count}")
+    for lines in (reference, port):
+        del lines[start]
+
+
 def fetch(browser: Browser, path: str) -> list[str]:
     """The answer as lines of text."""
     try:
@@ -74,6 +116,8 @@ def fetch(browser: Browser, path: str) -> list[str]:
     kind = answer.headers.get("Content-Type") or ""
     if "spreadsheet" in kind:
         content = workbook(body)
+    elif "pdf" in kind:
+        content = document(body)
     elif "csv" in kind:
         content = [repr(line) for line in body.decode().split("\n")]
     elif answer.status == 200:
@@ -86,6 +130,8 @@ def fetch(browser: Browser, path: str) -> list[str]:
 def compare(name: str, browsers: list[Browser], path: str) -> bool:
     """Compares one path."""
     reference, port = (fetch(browser, path) for browser in browsers)
+    if "Content-Type: application/pdf" in reference and "Content-Type: application/pdf" in port:
+        without_repeated(reference, port)
     lines = list(difflib.unified_diff(reference, port, "Kimai", "port", lineterm="", n=0))
     print("DIFFERENT" if lines else "same     ", name, path, reference[0], len(reference))
     print(*(f"  {line[:300]}\n" for line in lines[:14]), sep="", end="")

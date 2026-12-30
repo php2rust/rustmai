@@ -2,8 +2,9 @@
 //! columns for own fields come only from plugins.
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::ops::to_float;
-use php2rs_compatibility_tools::value::{Object, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 
 use super::Cell;
 use super::format::{harmless_text, hours, two_decimals};
@@ -60,8 +61,10 @@ const LARGE: u8 = 50;
 type ReadCell = fn(&Timesheet) -> Result<Cell, Thrown>;
 
 /// A column of a file.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub struct Column {
+    /// The name in a template.
+    pub id: String,
     /// The message with the title.
     pub title: &'static str,
     /// The width in characters.
@@ -74,6 +77,37 @@ impl Column {
     /// The last row has the sum of the column.
     pub fn has_total(&self) -> bool {
         ["duration", "rate", "internalRate"].contains(&self.title)
+    }
+
+    /// `extract($exportableItem)`: the value without the format of a file.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn extract(&self, record: &Timesheet) -> Result<Value, Thrown> {
+        let date = |date: Option<DateTimeImmutable>| date.map_or(Value::Null, DateTime::object);
+        match self.id.as_str() {
+            "begin" => return Ok(date(record.begin()?)),
+            "end" => return Ok(date(record.end()?)),
+            "description" => return read(record.object(), "description"),
+            "duration_decimal" => return Ok(record.duration()?.map_or(Value::Null, Value::Int)),
+            "break_decimal" => return Ok(record.pause()?.into()),
+            "tags" => {
+                let tags = record.tags()?;
+                let names = tags.iter().map(|tag| read(tag, "name"));
+                let names: Vec<_> = names.collect::<Result<_, _>>()?;
+                return Ok(Value::from(PhpArray::list(names)));
+            }
+            _ => {}
+        }
+        Ok(match (self.cell)(record)? {
+            Cell::Empty => Value::Null,
+            Cell::Text(text) => text.into(),
+            Cell::Number(number) => number.into(),
+            Cell::Bool(is_true) => is_true.into(),
+            Cell::Date(day) => DateTime::object(day),
+            Cell::Duration { seconds, .. } => seconds.into(),
+        })
     }
 }
 
@@ -111,7 +145,15 @@ fn tags(record: &Timesheet) -> Result<Cell, Thrown> {
 
 /// The column with this name.
 fn column(name: &str) -> Option<Column> {
-    let column = |title, width, cell| Some(Column { title, width, cell });
+    let id = name.to_owned();
+    let column = |title, width, cell| {
+        Some(Column {
+            id,
+            title,
+            width,
+            cell,
+        })
+    };
     match name {
         "id" => column("id", NORMAL, |record| {
             let id = record.id()?;
@@ -212,7 +254,12 @@ fn related_column(name: &str) -> Option<Column> {
         }),
         _ => return None,
     };
-    Some(Column { title, width, cell })
+    Some(Column {
+        id: name.to_owned(),
+        title,
+        width,
+        cell,
+    })
 }
 
 /// `getColumns($template, $query)`: the columns with these names, each one

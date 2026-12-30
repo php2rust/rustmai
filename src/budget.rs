@@ -10,7 +10,7 @@ use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 
 use crate::date_time_factory::{end_of_month, start_of_month};
 use crate::doctrine::RequestDatabase;
-use crate::doctrine::entity::read;
+use crate::doctrine::entity::{id, read};
 use crate::doctrine::getters::is_monthly_budget;
 use crate::twig::object::view_object;
 
@@ -176,6 +176,75 @@ pub struct Budget {
 }
 
 impl Budget {
+    /// `getBudgetStatisticModelForProjects($projects, $today)` and the same for
+    /// activities: the budget of this month, or that of the time until now.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn load_all(
+        database: &RequestDatabase,
+        owner: Owner,
+        entities: &[Object],
+        today: &DateTimeImmutable,
+    ) -> Result<Vec<(i64, Self)>, Thrown> {
+        let mut budgets = Vec::new();
+        let (mut all, mut monthly, mut unlimited) = (Vec::new(), Vec::new(), Vec::new());
+        for entity in entities {
+            let id = id(entity)?;
+            all.push(id);
+            if is_monthly_budget(entity)? {
+                monthly.push(id);
+            } else {
+                unlimited.push(id);
+            }
+            budgets.push((
+                id,
+                Self {
+                    entity: entity.clone(),
+                    period: None,
+                    total: None,
+                },
+            ));
+        }
+        let load = |ids: &[i64], dates| Statistic::load_all(database, owner, ids, &dates);
+        let totals = load(&all, (None, None))?;
+        let month = (Some(start_of_month(today)?), Some(end_of_month(today)?));
+        let mut periods = load(&monthly, month)?;
+        periods.extend(load(&unlimited, (None, Some(today.clone())))?);
+        for (id, budget) in &mut budgets {
+            budget.total = totals.get(id).copied();
+            budget.period = periods.get(id).copied();
+        }
+        Ok(budgets)
+    }
+
+    /// The time and the money that is still open after some records, for an
+    /// entity with such a budget.
+    ///
+    /// # Errors
+    ///
+    /// The entity has no budget.
+    pub fn open(&self, used: Option<Statistic>) -> Result<(Option<i64>, Option<f64>), Thrown> {
+        let used = used.unwrap_or_default();
+        let time = to_int(&read(&self.entity, "timeBudget")?);
+        let amount = to_float(&read(&self.entity, "budget")?);
+        let time = (time > 0).then(|| (time - used.duration_billable).max(0));
+        let amount = (amount > 0.0).then(|| (amount - used.rate_billable).max(0.0));
+        Ok((time, amount))
+    }
+
+    /// The records that count for the budget: those of the period for a budget
+    /// for each month, or else all.
+    ///
+    /// # Errors
+    ///
+    /// The entity has no budget.
+    pub fn used(&self) -> Result<Option<Statistic>, Thrown> {
+        let is_monthly = is_monthly_budget(&self.entity)?;
+        Ok(if is_monthly { self.period } else { self.total })
+    }
+
     /// The object for the templates, with the class of the model of a project.
     ///
     /// # Errors
@@ -185,8 +254,7 @@ impl Budget {
         let amount = to_float(&read(&self.entity, "budget")?);
         let time = to_int(&read(&self.entity, "timeBudget")?);
         let is_monthly = is_monthly_budget(&self.entity)?;
-        let used = if is_monthly { self.period } else { self.total };
-        let used = used.unwrap_or_default();
+        let used = self.used()?.unwrap_or_default();
         let entity = Value::Object(self.entity.clone());
         let statistic = |statistic: Option<Statistic>| statistic.as_ref().map(Statistic::value);
         Ok(view_object(

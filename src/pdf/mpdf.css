@@ -1,0 +1,48 @@
+/* What mPDF does with a document, and a browser does not. */
+
+pagebreak {
+  display: block;
+  break-before: page;
+}
+
+/* There is no space above the first element of a page. */
+body > :first-child,
+pagebreak > :first-child {
+  margin-top: 0 !important;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  break-after: avoid;
+}
+
+thead {
+  display: table-header-group;
+}
+
+tr {
+  break-inside: avoid;
+}
+
+/* The program that makes the file does not draw the background of a row. */
+tr > th,
+tr > td {
+  background-color: inherit;
+}
+
+/*
+ * It draws all sides of a box with the colour of the top side. These boxes of
+ * the invoices have only a line at the bottom.
+ */
+table.header {
+  border-top-color: #999;
+}
+
+table.addresses ~ table.items th,
+table.addresses ~ table.items td {
+  border-top-color: #ccc;
+}

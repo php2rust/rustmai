@@ -109,6 +109,8 @@ pub enum Client {
 pub struct Page {
     /// The locale of the texts.
     pub locale: String,
+    /// The locale of dates and numbers, if a document has its own.
+    pub format_locale: Option<String>,
     pub theme: Theme,
     /// The user who is signed in.
     pub user: Option<UserRef>,
@@ -152,6 +154,9 @@ impl AppExtension {
     /// `UserEnvironmentSubscriber` ignores sub-requests.
     fn format_locale(&self) -> &str {
         let page = &self.page;
+        if let Some(locale) = &page.format_locale {
+            return locale;
+        }
         let user = page.user.as_ref().filter(|_| !page.is_embedded);
         let user = user.and_then(User::of);
         user.map_or(page.locale.as_str(), User::locale)
