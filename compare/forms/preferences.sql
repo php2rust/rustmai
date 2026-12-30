@@ -20,3 +20,4 @@ SELECT 400 + n.seq, IF(n.seq % 2, 501, 503), t.activity_id, t.project_id, t.star
 INSERT INTO kimai2_roles_permissions (role_id, permission, allowed)
 SELECT r.id, p.name, 1 FROM kimai2_roles r, (SELECT 'view_user' AS name UNION SELECT 'view_other_profile' UNION SELECT 'edit_other_profile' UNION SELECT 'roles_other_profile' UNION SELECT 'password_other_profile' UNION SELECT 'teams_other_profile' UNION SELECT 'preferences_other_profile' UNION SELECT 'hourly-rate_other_profile' UNION SELECT 'supervisor_other_profile') p WHERE r.name = 'ROLE_TEAMLEAD';
 INSERT INTO kimai2_user_preferences (user_id, name, value) VALUES (501, 'favorite_routes', 'timesheet, ,tags,nothing,tags'), (501, 'calendar_initial_view', 'agendaWeek'), (501, 'login_initial_view', 'calendar'), (501, 'export_decimal', '1');
+UPDATE kimai2_users SET alias = 'Zoë' WHERE username = 'zoe';

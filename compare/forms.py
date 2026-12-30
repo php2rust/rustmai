@@ -11,7 +11,8 @@ submission opens a form as a browser does, changes some of its fields and
 sends it. The script compares the answer, the page after a redirect and the
 rows of the database, and it brings the rows back after each submission. The
 key `action` is an address in place of that of the form, `then` has the fields
-of the form on the next page, and `signs_in` is true for an action that a
+of the form on the next page, `opens` has the pages that the browser opens
+at the end, and `signs_in` is true for an action that a
 remember-me cookie does not permit. In place of a form, `json` has the values
 that a script sends to `action` with the token of the page. The text
 `{password:worker}` in a field stands for the password of this account. See
@@ -44,7 +45,7 @@ TABLES = ["kimai2_users", "kimai2_roles", "kimai2_roles_permissions", "kimai2_ta
           "kimai2_activities", "kimai2_activities_meta", "kimai2_activities_teams",
           "kimai2_customers_rates", "kimai2_projects_rates", "kimai2_activities_rates",
           "kimai2_timesheet", "kimai2_timesheet_tags", "kimai2_timesheet_meta",
-          "kimai2_user_preferences", "kimai2_bookmarks"]
+          "kimai2_user_preferences", "kimai2_bookmarks", "kimai2_access_token"]
 # These tables have no generated id.
 JOIN_TABLES = {"kimai2_timesheet_tags", "kimai2_customers_teams", "kimai2_projects_teams", "kimai2_activities_teams"}
 # To delete the rows of this table is to delete rows of tables that are not in the list.
@@ -95,6 +96,9 @@ FROM kimai2_projects_comments ORDER BY id;
 SELECT id, user_id, project_id, rate, fixed, internal_rate FROM kimai2_projects_rates ORDER BY id;
 SELECT id, user_id, activity_id, rate, fixed, internal_rate FROM kimai2_activities_rates ORDER BY id;
 SELECT user_id, name, value FROM kimai2_user_preferences ORDER BY id;
+SELECT id, user_id, LENGTH(token) AS length, name,
+  IF(TIMESTAMPDIFF(MINUTE, last_usage, UTC_TIMESTAMP()) IN (0, 1), 'now', last_usage) AS last_usage, expires_at
+FROM kimai2_access_token ORDER BY id;
 SELECT user_id, type, name, content FROM kimai2_bookmarks WHERE type IN ('favorite', 'dashboard') ORDER BY 1, 2, 3;
 """
 FORM = "timesheet_edit_form"
@@ -105,6 +109,9 @@ NOW = re.compile(f'(data-since="{datetime.datetime.now(datetime.UTC):%Y-%m-%d}T)
 
 # A token in an answer for a script.
 TOKEN = re.compile(r'"token":"[^"]+"')
+# A new token for the API, and the picture of its QR code.
+ACCESS_TOKEN = re.compile(r"kimai_[0-9a-f]{25}\b")
+PICTURE = re.compile(r"data:image/png;base64,[A-Za-z0-9+/=]+")
 
 
 class Fields(html.parser.HTMLParser):
@@ -199,7 +206,8 @@ def request(browser: Browser, path: str, fields, headers) -> tuple[int, str, str
     except urllib.error.HTTPError as error:
         answer = error
     target = (answer.headers.get("Location") or "").replace(browser.address, "")
-    return answer.status, target, NOW.sub(r"\1", answer.read().decode())
+    page = NOW.sub(r"\1", answer.read().decode())
+    return answer.status, target, PICTURE.sub("picture", ACCESS_TOKEN.sub("kimai_...", page))
 
 
 def password(match: re.Match) -> str:
@@ -240,6 +248,7 @@ def send(browser: Browser, submission: dict, page) -> list[tuple[int, str, str]]
         return answers + send(browser, submission["then"], answers[0])
     if answers[0][1].startswith("/"):
         answers.append(request(browser, answers[0][1], None, {}))
+    answers.extend(request(browser, path, None, {}) for path in submission.get("opens", []))
     return answers
 
 

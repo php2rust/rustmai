@@ -47,7 +47,7 @@ fn value(preference: &Object) -> Result<Value, Thrown> {
 
 /// `setValue($value)`: an unchecked box is `0`, because the database cannot
 /// find an empty text.
-fn set_value(preference: &Object, value: Value) -> Result<(), Thrown> {
+fn set_value(preference: &Object, value: &Value) -> Result<(), Thrown> {
     let is_scalar = !matches!(value, Value::Null | Value::Array(_) | Value::Object(_));
     let is_box = matches!(
         field_type(preference)?.as_deref(),
@@ -94,7 +94,7 @@ pub(super) fn register() {
         getter(USER_PREFERENCE, name, property);
     }
     register_method(USER_PREFERENCE, "getValue", method(|this, _| value(this)));
-    let set = void_method(|this, call| set_value(this, call.argument(0)));
+    let set = void_method(|this, call| set_value(this, &call.argument(0)));
     register_method(USER_PREFERENCE, "setValue", set);
 }
 
@@ -104,7 +104,7 @@ pub(super) fn merge(user: &Object, preferences: &[Object]) -> Result<(), Thrown>
     for changed in preferences {
         let name = read(changed, "name")?.to_php_string().unwrap_or_default();
         if let Some(stored) = preference(user, &name.to_string_lossy())? {
-            set_value(&stored, value(changed)?)?;
+            set_value(&stored, &value(changed)?)?;
         }
     }
     Ok(())
@@ -162,11 +162,11 @@ fn one_of(values: impl IntoIterator<Item = &'static str>) -> Arc<dyn Constraint>
 }
 
 /// The two rates.
-fn rate_fields(currency: Option<String>) -> Result<[Field; 2], Error> {
+fn rate_fields(currency: Option<&str>) -> Result<[Field; 2], Error> {
     let field = |name, order, label: &str| {
         let mut options = php_array!["label" => label];
-        if let Some(currency) = &currency {
-            options.insert("currency", currency.as_str().into());
+        if let Some(currency) = currency {
+            options.insert("currency", currency.into());
         }
         let range = Range::new(RangeOptions {
             min: Value::Int(0),
@@ -308,7 +308,7 @@ pub fn prepare(
 
     let can_edit_rates = rights.rates == Right::Granted;
     let currency = can_edit_rates.then(|| configuration.default_currency());
-    let rates = rate_fields(currency)?;
+    let rates = rate_fields(currency.as_deref())?;
     let others = look_fields()?.into_iter().chain(behaviour_fields(menu)?);
     for field in rates.into_iter().chain(others) {
         let Some(preference) = preference(user, field.name)? else {

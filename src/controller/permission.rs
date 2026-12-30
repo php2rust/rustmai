@@ -24,7 +24,9 @@ use super::entity_pages::{flash_thrown, signed_in};
 use super::form_page::{UPDATE_ERROR, UPDATE_SUCCESS, is_sent};
 use super::page_setup::PageSetup;
 use super::timesheet_form::find;
-use super::{Body, action, deny_access_unless_granted, flash, redirect_to_route, render, url};
+use super::{
+    Body, access_token, action, deny_access_unless_granted, flash, redirect_to_route, render, url,
+};
 use crate::api::no_content;
 use crate::doctrine::entity::{read_text, write};
 use crate::doctrine::mapping::ROLE;
@@ -77,9 +79,14 @@ pub(super) fn classes(services: &Arc<Services>) -> [Class; 2] {
         .with_method(action("permissions", vec![], list))
         .with_method(action("createRole", vec![], create))
         .with_method(action("savePermission", names, save_permission));
-    let id = vec![Parameter::new("id").typed("int")];
-    let delete = super::action(services, API, "deleteRole", id, delete);
-    [pages, Class::new(API).with_method(delete)]
+    let method = |name, body: Body| {
+        let id = vec![Parameter::new("id").typed("int")];
+        super::action(services, API, name, id, body)
+    };
+    let api = Class::new(API)
+        .with_method(method("deleteRole", delete))
+        .with_method(method("deleteApiToken", access_token::delete));
+    [pages, api]
 }
 
 /// `new PageSetup('profile.roles')` with the page of the help.

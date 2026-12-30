@@ -2,6 +2,7 @@
 //! class with their `#[ORM\...]` attributes. The indexes are not here,
 //! because nothing in this application makes the tables.
 
+mod access_token;
 mod customer;
 mod details;
 mod invoice;
@@ -64,8 +65,11 @@ pub const ROLE: &str = "App\\Entity\\Role";
 /// `App\Entity\RolePermission`.
 pub const ROLE_PERMISSION: &str = "App\\Entity\\RolePermission";
 
+/// `App\Entity\AccessToken`.
+pub const ACCESS_TOKEN: &str = "App\\Entity\\AccessToken";
+
 /// The mapped classes.
-const CLASSES: [&str; 21] = [
+const CLASSES: [&str; 22] = [
     USER,
     USER_PREFERENCE,
     TIMESHEET,
@@ -87,6 +91,7 @@ const CLASSES: [&str; 21] = [
     INVOICE_TEMPLATE,
     ROLE,
     ROLE_PERMISSION,
+    ACCESS_TOKEN,
 ];
 
 /// Declares the entities, one time for the process.
@@ -100,6 +105,7 @@ pub fn register() {
         customer::declare();
         timesheet::declare();
         role::declare();
+        access_token::declare();
     });
 }
 

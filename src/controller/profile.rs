@@ -21,8 +21,8 @@ use super::entity_pages::signed_in;
 use super::form_page::{UPDATE_SUCCESS, is_sent};
 use super::page_setup::PageSetup;
 use super::{
-    Body, action, deny_access_unless_granted, deny_access_unless_granted_on, flash, locale,
-    redirect_to, render, url,
+    Body, access_token, action, deny_access_unless_granted, deny_access_unless_granted_on, flash,
+    locale, redirect_to, render, url,
 };
 use crate::date_time_factory::{DateTimeFactory, end_of_month, start_of_month, year_of};
 use crate::doctrine::entity::{id, items, read, read_text, text};
@@ -54,6 +54,8 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
         .with_method(action("rolesAction", name(), roles))
         .with_method(action("preferencesAction", name(), preferences))
         .with_method(action("teamsAction", name(), teams))
+        .with_method(action("createAccessToken", name(), access_token::create))
+        .with_method(action("apiTokenAction", name(), access_token::list))
 }
 
 /// The attribute `IsGranted` of the class.
@@ -65,11 +67,11 @@ fn deny_access(services: &Services) -> Result<(), Throwable> {
 }
 
 /// The user of a page, and the one who looks at it.
-struct Profile<'a> {
+pub(super) struct Profile<'a> {
     services: &'a Arc<Services>,
     request: &'a RequestHandle,
-    user: Object,
-    viewer: User,
+    pub(super) user: Object,
+    pub(super) viewer: User,
     is_own: bool,
 }
 
@@ -143,7 +145,7 @@ impl<'a> Profile<'a> {
     }
 
     /// The user of a form, for which a new login can be necessary.
-    fn for_form(
+    pub(super) fn for_form(
         services: &'a Arc<Services>,
         request: &'a RequestHandle,
         arguments: &[Value],
@@ -155,22 +157,27 @@ impl<'a> Profile<'a> {
         Ok(profile)
     }
 
-    fn value(&self) -> Value {
+    pub(super) fn value(&self) -> Value {
         Value::Object(self.user.clone())
     }
 
     /// `getPageSetup($profile, $view)`, and the variables that each template
     /// has.
     fn parameters(&self, tab: &'static str) -> PhpArray {
+        self.parameters_with_help(tab, "users.html")
+    }
+
+    /// The variables of a template with another page of the help.
+    pub(super) fn parameters_with_help(&self, tab: &'static str, help: &'static str) -> PhpArray {
         let payload = php_array!["user" => self.value()];
         let page = PageSetup::new("users")
-            .with_help("users.html")
+            .with_help(help)
             .with_entity_actions("user", tab, payload);
         php_array!["tab" => tab, "page_setup" => page.value(), "user" => self.value()]
     }
 
     /// The address of a page of this user.
-    fn url(&self, route: &str, locale: Option<String>) -> Result<Value, Throwable> {
+    pub(super) fn url(&self, route: &str, locale: Option<String>) -> Result<Value, Throwable> {
         let name = read(&self.user, "username").map_err(throwable)?;
         let mut parameters = php_array!["username" => name];
         if let Some(locale) = locale {
@@ -198,7 +205,7 @@ impl<'a> Profile<'a> {
     }
 
     fn show(&self, page: &Page, form: &FormRef) -> Result<Response, Throwable> {
-        self.show_with(page, form, PhpArray::new())
+        self.show_with(page, form, &PhpArray::new())
     }
 
     /// Shows a form with more variables for the template.
@@ -206,11 +213,11 @@ impl<'a> Profile<'a> {
         &self,
         page: &Page,
         form: &FormRef,
-        variables: PhpArray,
+        variables: &PhpArray,
     ) -> Result<Response, Throwable> {
         self.update_viewer()?;
         let mut parameters = self.parameters(page.tab);
-        for (name, value) in &variables {
+        for (name, value) in variables {
             parameters.insert(name.clone(), value.clone());
         }
         let view = form.create_view(None).map_err(throwable)?;
@@ -433,7 +440,7 @@ fn preferences(
         return profile.saved(&PREFERENCES, Some(profile.next_locale()?));
     }
     let sections = sections(&profile.user).map_err(throwable)?;
-    profile.show_with(&PREFERENCES, &form, php_array!["sections" => sections])
+    profile.show_with(&PREFERENCES, &form, &php_array!["sections" => sections])
 }
 
 /// `teamsAction($profile)`.

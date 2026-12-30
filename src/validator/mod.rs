@@ -1,6 +1,7 @@
 //! The validator of the forms and the entities: `src/Validator` of the
 //! original.
 
+mod access_token;
 mod activity;
 mod budget;
 mod customer;
@@ -51,8 +52,8 @@ use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::id_of;
 use crate::doctrine::mapping::{
-    ACTIVITY, ACTIVITY_RATE, CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE, PROJECT, PROJECT_COMMENT,
-    PROJECT_RATE, ROLE, TAG, TEAM, TEAM_MEMBER, TIMESHEET, USER,
+    ACCESS_TOKEN, ACTIVITY, ACTIVITY_RATE, CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE, PROJECT,
+    PROJECT_COMMENT, PROJECT_RATE, ROLE, TAG, TEAM, TEAM_MEMBER, TIMESHEET, USER,
 };
 use crate::doctrine::registry::Registry;
 use crate::repository::query::Viewer;
@@ -200,6 +201,7 @@ impl LoaderInterface for Attributes {
             TAG => return tag::add_constraints(metadata).map(|()| true),
             USER => return user::add_constraints(metadata).map(|()| true),
             ROLE => return role::add_constraints(metadata).map(|()| true),
+            ACCESS_TOKEN => return access_token::add_constraints(metadata).map(|()| true),
             CUSTOMER => return customer::add_constraints(metadata).map(|()| true),
             TEAM => return team::add_constraints(metadata).map(|()| true),
             TEAM_MEMBER => return team::add_member_constraints(metadata).map(|()| true),

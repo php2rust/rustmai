@@ -31,7 +31,7 @@ use self::security_signature::UserSecuritySignatureSubscriber;
 use crate::configuration::SystemConfiguration;
 use crate::timesheet::calculators::TimesheetSubscriber;
 use crate::timesheet::record;
-use crate::{activity, customer, project, role, tag, team, user};
+use crate::{access_token, activity, customer, project, role, tag, team, user};
 
 fn exception(error: impl Display) -> Thrown {
     Thrown::new("Doctrine\\DBAL\\Exception", error.to_string(), 0)
@@ -72,6 +72,7 @@ impl Database {
         tag::register();
         user::entity::register();
         role::register();
+        access_token::register();
         team::register();
         methods::register();
         mapping::declare_for_symfony();

@@ -3,7 +3,7 @@
 
 use php2rs_compatibility_tools::date::object::{DateTime, thrown};
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
-use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::collection_object;
 use php2rs_doctrine_orm::collection_object::ArrayCollectionObject;
 use php2rs_doctrine_orm::object::{Call, construct, method, register_method, void_method};
@@ -15,7 +15,7 @@ use super::{
 };
 use crate::doctrine::entity::{collection_items, read, read_text, text, write};
 use crate::doctrine::mapping::{USER, USER_PREFERENCE};
-use crate::doctrine::methods::{entity, getter, setter};
+use crate::doctrine::methods::{argument_error, entity, getter, setter};
 use crate::team::{add_team, remove_team};
 
 /// `User::AUTH_INTERNAL`.
@@ -194,11 +194,13 @@ fn register_access() {
 fn set_username(user: &Object, call: Call<'_>) -> Result<(), Thrown> {
     let name = call.argument(0);
     if name.is_null() {
-        let message = "App\\Entity\\User::setUsername(): Argument #1 ($username) must be of type string, null given";
-        let frame = php_array!["function" => "setUsername", "class" => USER, "type" => "->"];
-        let trace = PhpArray::list([Value::Array(frame)]);
-        let error = Thrown::new("TypeError", message, 0);
-        return Err(error.with_property("trace", Value::Array(trace)));
+        return Err(argument_error(
+            USER,
+            "setUsername",
+            "username",
+            "string",
+            "null",
+        ));
     }
     write(user, "username", name)
 }

@@ -2,6 +2,7 @@
 //! request.
 
 pub mod about;
+mod access_token;
 mod activity;
 mod activity_details;
 mod activity_form;

@@ -1,5 +1,6 @@
 //! The forms: `src/Form` of the original.
 
+pub mod access_token;
 pub mod activity;
 pub mod customer;
 pub mod date_range;
@@ -134,6 +135,7 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(team::types())
         .add_type(Arc::new(tag::TagEditForm))
         .add_type(Arc::new(role::RoleType))
+        .add_type(Arc::new(access_token::AccessTokenForm(Arc::clone(context))))
         .add_type(Arc::new(toolbar::calendar::CalendarToolbarForm::new(
             context,
         )))

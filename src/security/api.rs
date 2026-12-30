@@ -9,7 +9,6 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::date::object::thrown;
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
-use php2rs_compatibility_tools::hash::{Output, hash};
 use php2rs_compatibility_tools::value::url::rawurldecode;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener, Object};
@@ -48,6 +47,7 @@ use symfony_security_http::firewall_map::FirewallListeners;
 use super::access_map;
 use super::permissions::RolePermissionManager;
 use super::provider::UserChecker;
+use crate::access_token::hash_of;
 use crate::doctrine::RequestDatabase;
 use crate::error::throwable;
 use crate::event_subscriber::login::register_login;
@@ -111,7 +111,7 @@ fn time(row: &PhpArray, name: &str) -> Result<Option<DateTimeImmutable>, Thrown>
 impl AccessTokenHandler {
     /// The name of the user of a token, or why the token is refused.
     fn find(&self, token: &str) -> Result<Result<String, &'static str>, Thrown> {
-        let token = hash(b"sha256", token.as_bytes(), Output::Hex)?;
+        let token = hash_of(token)?;
         let rows = self.database.rows(
             "SELECT t.id, t.last_usage, t.expires_at, u.username FROM kimai2_access_token t \
              INNER JOIN kimai2_users u ON u.id = t.user_id WHERE t.token = ?",

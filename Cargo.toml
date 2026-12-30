@@ -166,6 +166,9 @@ psr-container = { package = "php2rs-php-fig-container", git = "https://github.co
 twig = { package = "php2rs-twigphp-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
 twig_intl_extra = { package = "php2rs-twigphp-intl-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
 axum = "0.8.9"
+base64 = "0.22.1"
+png = "0.18.1"
+qrcodegen = "1.8.0"
 rust_xlsxwriter = "0.107.0"
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "sync"] }

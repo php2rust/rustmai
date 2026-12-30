@@ -5,7 +5,7 @@
 use php2rs_compatibility_tools::date::object::{DateTime, thrown};
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
-use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_array};
 use php2rs_doctrine_orm::collection_object::ArrayCollectionObject;
 use php2rs_doctrine_orm::object::{Call, method, register_method, void_method};
 
@@ -23,6 +23,24 @@ pub(crate) fn getter(class: &str, name: &str, property: &'static str) {
 pub(crate) fn setter(class: &str, name: &str, property: &'static str) {
     let body = void_method(move |this, call| write(this, property, call.argument(0)));
     register_method(class, name, body);
+}
+
+/// The error of PHP for the first argument of a method that has another type.
+/// Its call frame tells the property accessor that this method refused the
+/// value.
+pub(crate) fn argument_error(
+    class: &str,
+    method: &str,
+    parameter: &str,
+    expected: &str,
+    given: &str,
+) -> Thrown {
+    let message = format!(
+        "{class}::{method}(): Argument #1 (${parameter}) must be of type {expected}, {given} given"
+    );
+    let frame = php_array!["function" => method, "class" => class, "type" => "->"];
+    let trace = PhpArray::list([Value::Array(frame)]);
+    Thrown::new("TypeError", message, 0).with_property("trace", Value::Array(trace))
 }
 
 /// The entity of an argument.

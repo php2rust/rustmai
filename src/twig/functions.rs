@@ -27,7 +27,7 @@ use crate::json::{self, Document};
 use crate::menu::{self, MainMenu, MenuItem};
 use crate::user::User;
 use crate::widget::WidgetObject;
-use crate::{color, constants, format, locales, page_actions, theme, timesheet};
+use crate::{color, constants, format, locales, page_actions, qr_code, theme, timesheet};
 
 /// `tabler.icons` of `config/packages/tabler.yaml`; `-` is `_` in a name.
 static ICONS: Document = LazyLock::new(|| json::object(include_str!("../../config/icons.json")));
@@ -559,4 +559,11 @@ pub fn docu_link(_: &Call<'_>, arguments: Vec<Value>) -> R {
         constants::HOMEPAGE,
         text(&arguments, 0)
     )))
+}
+
+/// `qr_code_data_uri($data)`: a picture of a QR code.
+pub fn qr_code_data_uri(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    let picture = qr_code::data_uri(&text(&arguments, 0));
+    let picture = picture.map_err(|error| Error::logic(error.to_string()));
+    Ok(Value::from(picture?))
 }

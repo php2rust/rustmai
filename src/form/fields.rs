@@ -336,7 +336,10 @@ impl FormTypeInterface for DatePickerType {
                 ("view_timezone", timezone.into()),
             ],
         )?;
-        define(resolver, "force_time", &["null", "string"], Value::Null)
+        define(resolver, "force_time", &["null", "string"], Value::Null)?;
+        let types = ["null", "string", "DateTimeInterface"];
+        define(resolver, "min_day", &types, Value::Null)?;
+        define(resolver, "max_day", &types, Value::Null)
     }
 
     fn build_form(
@@ -366,6 +369,18 @@ impl FormTypeInterface for DatePickerType {
             move |value| Ok(with_time(value, &time)?),
         );
         builder.add_model_transformer(Arc::new(transformer), false)
+    }
+
+    fn build_view(&self, view: &FormViewRef, _: &FormRef, options: &PhpArray) -> Result<(), Error> {
+        for (attribute, name) in [("min", "min_day"), ("max", "max_day")] {
+            let day = option(options, name);
+            if !day.is_null() {
+                let date = date_of(&day);
+                let day = date.map_or(day, |date| date.format("Y-m-d").into());
+                merge_attributes(view, [(attribute, day)]);
+            }
+        }
+        Ok(())
     }
 
     fn as_any(&self) -> &dyn Any {

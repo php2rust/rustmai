@@ -10,6 +10,7 @@ mod exports;
 mod formats;
 mod locales;
 mod project_list;
+mod qr_code;
 mod queries;
 mod quick_entry;
 mod roles;

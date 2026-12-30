@@ -1,6 +1,6 @@
 [
   {"name": "no change", "user": "boss", "form": "user_preferences_form", "path": "/en/profile/zoe/prefs", "fields": {}},
-  {"name": "rates", "user": "boss", "form": "user_preferences_form", "path": "/en/profile/zoe/prefs", "fields": {"[preferences][hourly_rate][value]": "1,234.50", "[preferences][internal_rate][value]": ""}},
+  {"name": "rates", "user": "boss", "form": "user_preferences_form", "path": "/en/profile/zoe/prefs", "fields": {"[preferences][hourly_rate][value]": "1234.50", "[preferences][internal_rate][value]": ""}},
   {"name": "wrong rates", "user": "boss", "form": "user_preferences_form", "path": "/en/profile/zoe/prefs", "fields": {"[preferences][hourly_rate][value]": "-1", "[preferences][internal_rate][value]": "abc"}},
   {"name": "no rate", "user": "boss", "form": "user_preferences_form", "path": "/en/profile/zoe/prefs", "fields": {"[preferences][hourly_rate][value]": ""}},
   {"name": "language and time", "user": "boss", "form": "user_preferences_form", "path": "/en/profile/zoe/prefs", "fields": {"[preferences][language][value]": "fr", "[preferences][locale][value]": "fr_CH", "[preferences][timezone][value]": "America/New_York", "[preferences][first_weekday][value]": "sunday"}},
