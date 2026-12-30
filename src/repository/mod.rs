@@ -1,7 +1,9 @@
 //! The queries of `src/Repository/*.php`.
 
+pub mod activity;
 pub mod choices;
 pub mod customer;
+mod details;
 pub mod project;
 pub mod query;
 mod search;

@@ -16,7 +16,10 @@ use symfony_form::form_interface::FormRef;
 use symfony_form::form_type_interface::FormTypeInterface;
 use symfony_options_resolver::OptionsResolver;
 
-use super::{add_page_and_order, apply_base, base_data, is_valid, set_toolbar_defaults};
+use super::{
+    add_page_and_order, apply_base, base_data, is_valid, selected_ids, set_toolbar_defaults,
+    submitted_ids,
+};
 use crate::doctrine::entity::id_of;
 use crate::form::date_range::{DATE_RANGE_TYPE, DateRange};
 use crate::form::search::{BILLABLE_SEARCH_TYPE, SEARCH_TERM_TYPE};
@@ -51,19 +54,6 @@ const ORDER_COLUMNS: [&str; 11] = [
     "exported",
 ];
 
-/// The ids that a field of the submitted data has.
-fn submitted_ids(data: &Value, name: &str) -> Vec<i64> {
-    let Value::Array(data) = data else {
-        return Vec::new();
-    };
-    match option(data, name) {
-        Value::Null => Vec::new(),
-        Value::Array(ids) => ids.values().map(to_int).collect(),
-        Value::String(text) if text.is_empty() => Vec::new(),
-        id => vec![to_int(&id)],
-    }
-}
-
 /// Replaces the three empty select boxes by those for the submitted data.
 /// Each one depends on the selection in the others.
 fn add_entities(context: &Arc<FormContext>, event: &FormEvent) -> Result<(), Error> {
@@ -96,7 +86,14 @@ fn add_entities(context: &Arc<FormContext>, event: &FormEvent) -> Result<(), Err
 
     let builder = query(context, move |context| {
         let manager = context.database.manager()?;
-        choices::projects(manager, &context.viewer, &projects, &chosen_customers, None)
+        choices::projects(
+            manager,
+            &context.viewer,
+            &projects,
+            &chosen_customers,
+            None,
+            None,
+        )
     });
     let options = php_array![
         "multiple" => true,
@@ -212,14 +209,6 @@ pub fn data(query: &TimesheetQuery) -> Value {
         data.insert(name, value);
     }
     StdClass::object(data)
-}
-
-/// The ids that are selected in a field.
-fn selected_ids(field: &FormRef) -> Result<Vec<i64>, Error> {
-    Ok(match field.get_view_data()? {
-        Value::Array(ids) => ids.values().map(to_int).collect(),
-        _ => Vec::new(),
-    })
 }
 
 /// The ids of the tags, which come from a select box or from a text.

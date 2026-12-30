@@ -14,14 +14,13 @@ use symfony_validator::constraints::no_suspicious_characters::{
     NoSuspiciousCharacters, NoSuspiciousCharactersOptions,
 };
 use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
-use symfony_validator::constraints::not_null::NotNull;
-use symfony_validator::constraints::range::{Range, RangeOptions};
 use symfony_validator::constraints::timezone::{Timezone, TimezoneOptions};
 use symfony_validator::constraints::url::{Url, UrlOptions};
 use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::exception::Error;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
 
+use super::details::{add_budget, add_not_null};
 use super::hex_color::HexColor;
 use super::tag::NoSpecialCharacters;
 use super::{RuleContext, violate};
@@ -119,15 +118,6 @@ fn email() -> Result<Email, Error> {
     })
 }
 
-/// `Assert\Range` of a budget.
-fn budget(max: Value) -> Result<Range, Error> {
-    Range::new(RangeOptions {
-        min: Value::Int(0),
-        max,
-        ..RangeOptions::default()
-    })
-}
-
 /// Adds the constraints of a customer. Those of one property have the order
 /// of the original.
 pub(super) fn add_constraints(metadata: &mut ClassMetadata) -> Result<(), Error> {
@@ -172,10 +162,6 @@ pub(super) fn add_constraints(metadata: &mut ClassMetadata) -> Result<(), Error>
     let characters = NoSuspiciousCharacters::new(NoSuspiciousCharactersOptions::default());
     add("homepage", Arc::new(characters))?;
     add("color", Arc::new(HexColor::new()))?;
-    add("budget", Arc::new(budget(Value::Float(900_000_000_000.0))?))?;
-    add("timeBudget", Arc::new(budget(Value::Int(2_145_600_000))?))?;
-    for property in ["visible", "billable", "budget", "timeBudget"] {
-        add(property, Arc::new(NotNull::default_constraint()))?;
-    }
-    Ok(())
+    add_budget(metadata)?;
+    add_not_null(metadata, &["visible", "billable"])
 }

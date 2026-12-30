@@ -4,6 +4,7 @@
 //! Not ported: two-factor authentication, SAML, LDAP and
 //! login links.
 
+mod activity;
 pub mod api;
 mod customer;
 pub mod permissions;

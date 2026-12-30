@@ -1,18 +1,106 @@
 //! `src/Repository/ProjectRepository.php`: the query of the lists with
 //! projects.
 
-use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
-use php2rs_doctrine_orm::run_now::run_now;
 
-use super::choices::add_permissions;
-use super::query::Viewer;
-use super::{load_teams, objects};
+use super::choices::{BOOLEAN, add_project_permissions};
+use super::query::{ProjectQuery, Viewer};
+use super::search::{self, add_search_term};
+use super::{details, list, load_teams, objects};
 use crate::doctrine::entity::id;
-use crate::doctrine::mapping::PROJECT;
-use crate::pagination::{Page, Pagination};
+use crate::doctrine::mapping::{
+    ACTIVITY, PROJECT, PROJECT_COMMENT, PROJECT_META, PROJECT_RATE, TIMESHEET,
+};
+use crate::pagination::Page;
+
+/// Where a search looks.
+const SEARCH: search::Configuration = search::Configuration {
+    fields: &["p.name", "p.comment", "p.orderNumber", "p.number"],
+    meta_class: PROJECT_META,
+    meta_owner: "project",
+};
+
+/// The projects `p`, with their customers `c` for the conditions.
+fn projects(manager: &EntityManager) -> Result<QueryBuilder, Thrown> {
+    let mut builder = manager.create_query_builder();
+    builder
+        .select(vec![Value::from("p")])?
+        .from(PROJECT, "p", None)?
+        .left_join("p.customer", "c", None, None, None)?;
+    Ok(builder)
+}
+
+/// Loads the projects with their customers and teams (`ProjectLoader`).
+fn load(manager: &EntityManager, mut builder: QueryBuilder) -> Result<Vec<Object>, Thrown> {
+    builder.add_select(vec![Value::from("c")])?;
+    let projects = objects(&builder)?;
+    load_teams(manager, PROJECT, &projects)?;
+    Ok(projects)
+}
+
+/// `getQueryBuilderForQuery($query)`.
+///
+/// # Errors
+///
+/// The query is not valid.
+pub fn query_builder(
+    manager: &EntityManager,
+    query: &ProjectQuery,
+) -> Result<QueryBuilder, Thrown> {
+    let mut builder = projects(manager)?;
+    let expr = builder.expr();
+    let column = match query.base.order_by.as_str() {
+        "customer" => "c.name".to_owned(),
+        "project_start" => "p.start".to_owned(),
+        "project_end" => "p.end".to_owned(),
+        column => format!("p.{column}"),
+    };
+    let order = query.base.order.keyword();
+    builder.add_order_by(column, Some(order.into()))?;
+    if let Some(is_visible) = query.visibility.condition() {
+        // Also a hidden project needs a visible customer.
+        builder
+            .and_where(vec![expr.eq("p.visible", ":visible").into()])?
+            .and_where(vec![expr.eq("c.visible", ":customer_visible").into()])?
+            .set_parameter("visible", is_visible, Some(BOOLEAN.into()))
+            .set_parameter("customer_visible", true, Some(BOOLEAN.into()));
+    }
+    if !query.customers.is_empty() {
+        builder
+            .and_where(vec![expr.r#in("p.customer", ":customer")?.into()])?
+            .set_parameter("customer", list(&query.customers), None);
+    }
+    add_project_permissions(&mut builder, &query.viewer)?;
+    if let Some(search) = &query.base.search_term {
+        add_search_term(&mut builder, &SEARCH, search)?;
+    }
+    Ok(builder)
+}
+
+/// `getPagerfantaForQuery($query)`. A page after the last one becomes the
+/// last one.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn find(manager: &EntityManager, query: &ProjectQuery) -> Result<Page, Thrown> {
+    let base = &query.base;
+    let build = || query_builder(manager, query);
+    details::page("p.id", build, base.page_size, base.page, |builder| {
+        load(manager, builder)
+    })
+}
+
+/// `getProjectsForQuery($query)`: all projects, not only those of a page.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn find_all(manager: &EntityManager, query: &ProjectQuery) -> Result<Vec<Object>, Thrown> {
+    load(manager, query_builder(manager, query)?)
+}
 
 /// `getQueryBuilderForQuery($query)` for all projects of a customer: the
 /// visible ones come first.
@@ -25,23 +113,14 @@ pub fn of_customer(
     viewer: &Viewer,
     customer: i64,
 ) -> Result<QueryBuilder, Thrown> {
-    let mut builder = manager.create_query_builder();
+    let mut builder = projects(manager)?;
     let is_owner = builder.expr().r#in("p.customer", ":customer")?;
     builder
-        .select(vec![Value::from("p")])?
-        .from(PROJECT, "p", None)?
-        .left_join("p.customer", "c", None, None, None)?
         .add_order_by("p.visible", Some("DESC".into()))?
         .add_order_by("p.name", Some("ASC".into()))?
         .and_where(vec![is_owner.into()])?
         .set_parameter("customer", PhpArray::list([customer.into()]), None);
-    // Kimai has another order for a user without a team.
-    let entities = if viewer.teams.is_empty() {
-        ["c", "p"]
-    } else {
-        ["p", "c"]
-    };
-    add_permissions(&mut builder, viewer, &entities)?;
+    add_project_permissions(&mut builder, viewer)?;
     Ok(builder)
 }
 
@@ -58,21 +137,73 @@ pub fn page_of_customer(
     page: i64,
 ) -> Result<Page, Thrown> {
     let customer = id(customer)?;
-    let mut counter = of_customer(manager, viewer, customer)?;
-    counter.reset_dql_part("orderBy");
-    let count = counter.expr().count_distinct(&["p.id".into()])?;
-    counter.select(vec![count.into()])?;
-    let count = run_now(counter.get_query()?.get_single_scalar_result())?;
+    let build = || of_customer(manager, viewer, customer);
+    details::page("p.id", build, size, page, |builder| load(manager, builder))
+}
 
-    let pagination = Pagination::new(to_int(&count), size, page);
-    let mut builder = of_customer(manager, viewer, customer)?;
-    builder
-        .set_first_result(Some(pagination.offset()))
-        .set_max_results(Some(size))?;
-    let projects = objects(&builder)?;
-    load_teams(manager, PROJECT, &projects)?;
-    Ok(Page {
-        pagination,
-        records: projects,
+/// `countProject()`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn count(manager: &EntityManager) -> Result<i64, Thrown> {
+    details::count(manager, PROJECT)
+}
+
+/// The ids of the projects that have a number.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn ids_with_number(manager: &EntityManager, number: &str) -> Result<Vec<i64>, Thrown> {
+    details::ids_with_number(manager, PROJECT, number)
+}
+
+/// `deleteProject($delete, $replace)`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn delete(
+    manager: &EntityManager,
+    project: &Object,
+    replacement: Option<&Object>,
+) -> Result<(), Thrown> {
+    details::delete(manager, project, || {
+        let Some(replacement) = replacement else {
+            return Ok(());
+        };
+        for class in [TIMESHEET, ACTIVITY] {
+            details::move_to(manager, class, "project", project, replacement)?;
+        }
+        Ok(())
     })
+}
+
+/// `getComments($project)`: the pinned comments come first.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn comments(manager: &EntityManager, project: &Object) -> Result<Vec<Object>, Thrown> {
+    details::comments(manager, PROJECT_COMMENT, "project", project)
+}
+
+/// `ProjectRateRepository::getRatesForProject($project)`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn rates(manager: &EntityManager, project: &Object) -> Result<Vec<Object>, Thrown> {
+    details::rates(manager, PROJECT_RATE, "project", project)
+}
+
+/// `TeamRepository::getTeamsForQuery($query)` for one project, with the
+/// members of the teams.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn teams(manager: &EntityManager, project: &Object) -> Result<Vec<Object>, Thrown> {
+    details::teams(manager, "projects", project)
 }

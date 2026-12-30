@@ -1,0 +1,8 @@
+[
+  {"name": "create", "user": "boss", "form": "project_edit_form", "path": "/en/admin/project/create", "fields": {"name": "New project", "customer": "1"}},
+  {"name": "create for a customer", "user": "boss", "form": "project_edit_form", "path": "/en/admin/project/create/2", "fields": {"name": "New project"}},
+  {"name": "create with a team", "user": "boss", "form": "project_edit_form", "path": "/en/admin/project/create", "fields": {"name": "New project", "customer": "1", "[teams][]": ["3"]}},
+  {"name": "create with a known number", "user": "boss", "form": "project_edit_form", "path": "/en/admin/project/create", "fields": {"name": "New project", "customer": "1", "number": "0007"}},
+  {"name": "lead creates", "user": "lead", "form": "project_edit_form", "path": "/en/admin/project/create", "fields": {"name": "Lead", "customer": "1"}},
+  {"name": "edit without the permission for the budget", "user": "boss", "form": "project_edit_form", "path": "/en/admin/project/2/edit", "fields": {"timeBudget": "2:00", "budgetType": "month", "budget": "5"}}
+]

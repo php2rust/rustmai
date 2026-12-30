@@ -214,7 +214,7 @@ fn form_choices(
     let activities = |scope| choices::activities(&manager, &viewer, selected, scope);
     let builder = match entity {
         "customers" => choices::customers(&manager, &viewer, selected, None),
-        "projects" => choices::projects(&manager, &viewer, selected, selected, None),
+        "projects" => choices::projects(&manager, &viewer, selected, selected, None, None),
         "activities_of_none" => activities(ActivityScope::Global),
         _ => activities(ActivityScope::Projects {
             ids: &[7, 8],
@@ -234,7 +234,7 @@ fn customer_form_choices(
     viewer: Viewer,
     member: Viewer,
     #[values("no_team", "member", "super_admin")] who: &str,
-    #[values("other_customers", "teams")] entity: &str,
+    #[values("other_customers", "other_projects", "teams")] entity: &str,
 ) {
     let viewer = Viewer {
         sees_all_data: who == "super_admin",
@@ -243,6 +243,7 @@ fn customer_form_choices(
     let manager = manager();
     let builder = match entity {
         "teams" => choices::teams(&manager, &viewer),
+        "other_projects" => choices::projects(&manager, &viewer, &[], &[], None, Some(4)),
         _ => choices::customers(&manager, &viewer, &[], Some(4)),
     };
     let name = format!("{entity}_{who}");

@@ -17,6 +17,8 @@ use symfony_form::extension::core::types::{
     checkbox_type, choice_type, collection_type, date_type, money_type, text_type, textarea_type,
 };
 use symfony_form::form_builder_interface::FormBuilderInterface;
+use symfony_form::form_event::listener;
+use symfony_form::form_events;
 use symfony_form::form_interface::FormRef;
 use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
 use symfony_form::form_view::FormViewRef;
@@ -276,6 +278,20 @@ impl FormTypeInterface for DurationType {
     }
 }
 
+/// The option `force_time`: "start" and "end" are the first and the last second
+/// of the day, and another text changes the date as `modify()` does.
+fn with_time(value: &Value, time: &str) -> Result<Value, Thrown> {
+    let Some(date) = date_of(value) else {
+        return Ok(value.clone());
+    };
+    let date = match time {
+        "start" => date.set_time(0, 0, 0, 0),
+        "end" => date.set_time(23, 59, 59, 0),
+        change => date.modify(change),
+    };
+    date.map(DateTime::object).map_err(|error| thrown(&error))
+}
+
 /// `DatePickerType`: a day in the format of the user.
 struct DatePickerType(Arc<FormContext>);
 
@@ -301,7 +317,37 @@ impl FormTypeInterface for DatePickerType {
                 ("model_timezone", timezone.into()),
                 ("view_timezone", timezone.into()),
             ],
-        )
+        )?;
+        define(resolver, "force_time", &["null", "string"], Value::Null)
+    }
+
+    fn build_form(
+        &self,
+        builder: &dyn FormBuilderInterface,
+        options: &PhpArray,
+    ) -> Result<(), Error> {
+        // A project keeps the time zone of its dates, which can be another one
+        // than that of the user. Symfony 6 only gives a deprecation for this,
+        // and later versions refuse the date.
+        let timezone = text_option(options, "model_timezone");
+        let zone = DateTimeZone::new(&timezone).map_err(|error| thrown(&error))?;
+        let convert = listener(move |event| match date_of(event.get_data()) {
+            Some(date) if date.get_timezone().get_name() != zone.get_name() => {
+                event.set_data(DateTime::object(date.set_timezone(&zone)))
+            }
+            _ => Ok(()),
+        });
+        builder.add_event_listener(form_events::PRE_SET_DATA, convert, 0)?;
+
+        let time = text_option(options, "force_time");
+        if time.is_empty() {
+            return Ok(());
+        }
+        let transformer = CallbackTransformer::new(
+            |value| Ok(value.clone()),
+            move |value| Ok(with_time(value, &time)?),
+        );
+        builder.add_model_transformer(Arc::new(transformer), false)
     }
 
     fn as_any(&self) -> &dyn Any {

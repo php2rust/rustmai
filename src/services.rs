@@ -35,6 +35,7 @@ use crate::error::{message, throwable};
 use crate::form::label::Labels;
 use crate::form::{self, FormContext};
 use crate::kernel::LateKernel;
+use crate::project::service::ProjectService;
 use crate::repository::query::Viewer;
 use crate::routing::{self, RouteMatcher, Router};
 use crate::security::permissions::RolePermissionManager;
@@ -305,6 +306,21 @@ impl Services {
         let rules = self.rules(user)?;
         let validator = Self::validator(request, &rules)?;
         Ok(CustomerService::new(rules, validator))
+    }
+
+    /// `ProjectService` for the user of a request.
+    ///
+    /// # Errors
+    ///
+    /// The database does not answer.
+    pub fn project_service(
+        &self,
+        request: &RequestHandle,
+        user: &User,
+    ) -> Result<ProjectService, Throwable> {
+        let rules = self.rules(user)?;
+        let validator = Self::validator(request, &rules)?;
+        Ok(ProjectService::new(rules, validator))
     }
 
     /// `TeamService`, for the signed-in user.

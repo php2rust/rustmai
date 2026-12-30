@@ -3,51 +3,22 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::object::construct;
 use symfony_validator::validator::recursive_validator::RecursiveValidator;
 
 use crate::date_time_factory::DateTimeFactory;
-use crate::doctrine::entity::{text, write};
+use crate::doctrine::entity::write;
 use crate::doctrine::mapping::CUSTOMER;
 use crate::number_generator;
 use crate::repository::customer as repository;
 use crate::validator::{RuleContext, SaveError, check};
 
-/// How many numbers that exist the service skips for a new customer.
-const SKIPPED_NUMBERS: i64 = 100;
-
 /// `CustomerService`.
 pub struct CustomerService {
     rules: Arc<RuleContext>,
     validator: Arc<RecursiveValidator>,
-}
-
-/// The number for a customer that is the `count`th one.
-fn number(format: &str, date: &DateTimeImmutable, count: i64) -> Result<String, Thrown> {
-    let part = |format: &str| date.format(format);
-    let sum = |format: &str, increase: i64| {
-        let number: i64 = part(format).parse().unwrap_or_default();
-        number.saturating_add(increase).to_string()
-    };
-    number_generator::generate(format, |name, increase| {
-        Some(match name {
-            "Y" => part("Y"),
-            "y" => part("y"),
-            "M" => part("m"),
-            "m" => part("n"),
-            "D" => part("d"),
-            "d" => part("j"),
-            "YY" => sum("Y", increase),
-            "yy" => sum("y", increase),
-            "MM" => sum("m", increase),
-            "DD" => sum("d", increase),
-            "cc" => count.saturating_add(increase).to_string(),
-            _ => return None,
-        })
-    })
 }
 
 impl CustomerService {
@@ -92,21 +63,15 @@ impl CustomerService {
     /// `calculateNextCustomerNumber()`: a number that no customer has.
     fn next_number(&self) -> Result<Option<String>, Thrown> {
         let format = self.rules.configuration.find("customer.number_format");
-        let Some(format) = text(&format).filter(|format| !format.is_empty() && format != "0")
-        else {
-            return Ok(None);
-        };
         let manager = self.manager()?;
-        // The numbers are texts, so the database cannot give the highest one.
-        let count = repository::count(manager)?;
         let today = DateTimeFactory::for_user(&self.rules.user)?.date("now")?;
-        for skipped in 0..=SKIPPED_NUMBERS {
-            let number = number(&format, &today, count + 1 + skipped)?;
-            if repository::ids_with_number(manager, &number)?.is_empty() {
-                return Ok(Some(number));
-            }
-        }
-        Ok(None)
+        number_generator::next(
+            &format,
+            "cc",
+            &today,
+            || repository::count(manager),
+            |number| Ok(!repository::ids_with_number(manager, number)?.is_empty()),
+        )
     }
 
     /// `saveCustomer($customer)`.
@@ -116,25 +81,6 @@ impl CustomerService {
     /// The customer breaks a rule, or the database does not take it.
     pub fn save(&self, customer: &Object) -> Result<(), SaveError> {
         check(&self.validator, customer)?;
-        Ok(self.store(customer)?)
-    }
-
-    /// `CustomerRepository::saveCustomer($customer)`: without the rules.
-    ///
-    /// # Errors
-    ///
-    /// The database does not take the customer.
-    pub fn store(&self, customer: &Object) -> Result<(), Thrown> {
-        self.rules.database.store(customer)
-    }
-
-    /// `deleteCustomer($customer, $replace)`: the projects go to another
-    /// customer, if there is one.
-    ///
-    /// # Errors
-    ///
-    /// What the database reports.
-    pub fn delete(&self, customer: &Object, replacement: Option<&Object>) -> Result<(), Thrown> {
-        repository::delete(self.manager()?, customer, replacement)
+        Ok(self.rules.database.store(customer)?)
     }
 }

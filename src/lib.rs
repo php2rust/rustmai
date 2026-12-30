@@ -24,6 +24,7 @@ pub mod menu;
 pub mod number_generator;
 pub mod page_actions;
 pub mod pagination;
+pub mod project;
 pub mod repository;
 pub mod routing;
 pub mod search_term;

@@ -8,7 +8,7 @@ use php2rs_compatibility_tools::value::ops::to_float;
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, datetime};
 use php2rs_doctrine_orm::object::{method, register_method};
 
-use super::entity::{read, read_text, text, write};
+use super::entity::{read, read_text, write};
 use super::mapping::{
     ACTIVITY, CUSTOMER, INVOICE_TEMPLATE, PROJECT, TAG, TEAM, TEAM_MEMBER, TIMESHEET, USER,
 };
@@ -45,6 +45,16 @@ const PLAIN: [(&str, &[(&str, &str)]); 9] = [
             ("getName", "name"),
             ("getCustomer", "customer"),
             ("getComment", "comment"),
+            ("getNumber", "number"),
+            ("getOrderNumber", "orderNumber"),
+            ("getLockedUntil", "lockedUntil"),
+            ("getInvoiceText", "invoiceText"),
+            ("getMetaFields", "meta"),
+            ("getBudgetType", "budgetType"),
+            ("getBudget", "budget"),
+            ("getTimeBudget", "timeBudget"),
+            ("isGlobalActivities", "globalActivities"),
+            ("isBillable", "billable"),
             ("isVisible", "visible"),
             ("getTeams", "teams"),
         ],
@@ -93,7 +103,9 @@ const PLAIN: [(&str, &[(&str, &str)]); 9] = [
             ("getId", "id"),
             ("getName", "name"),
             ("getProject", "project"),
+            ("getComment", "comment"),
             ("isVisible", "visible"),
+            ("getTeams", "teams"),
         ],
     ),
     (TAG, &[("getId", "id"), ("getName", "name")]),
@@ -140,21 +152,36 @@ fn change_zone(date: &Object, zone: &DateTimeZone) {
 }
 
 /// `localizeDates()`: the dates are in UTC in the database. They get the time
-/// zone of the record when the first of them is read.
-fn localize_dates(record: &Object) -> Result<(), Thrown> {
-    if read(record, "localized")?.is_truthy() {
+/// zone of the entity when the first of them is read. An entity without a
+/// time zone gets that of the user.
+fn localize_dates(entity: &Object, properties: &[&str]) -> Result<(), Thrown> {
+    if read(entity, "localized")?.is_truthy() {
         return Ok(());
     }
-    for property in ["begin", "end"] {
-        let date = read(record, property)?;
+    if read(entity, "timezone")?.is_null() {
+        let name = date_default_timezone_get().get_name();
+        write(entity, "timezone", Value::from(name))?;
+    }
+    for property in properties {
+        let date = read(entity, property)?;
         let Some(date) = date.as_object() else {
             continue;
         };
-        let zone = DateTimeZone::new(&read_text(record, "timezone")?);
+        let zone = DateTimeZone::new(&read_text(entity, "timezone")?);
         let zone = zone.map_err(|error| thrown(&error))?;
         change_zone(date, &zone);
     }
-    write(record, "localized", Value::Bool(true))
+    write(entity, "localized", Value::Bool(true))
+}
+
+/// A date of a project, in the time zone of the project.
+///
+/// # Errors
+///
+/// The object is no project, or its time zone does not exist.
+pub fn project_date(project: &Object, property: &str) -> Result<Value, Thrown> {
+    localize_dates(project, &["orderDate", "start", "end"])?;
+    read(project, property)
 }
 
 /// A date of a timesheet record, in the time zone of the record.
@@ -163,7 +190,7 @@ fn localize_dates(record: &Object) -> Result<(), Thrown> {
 ///
 /// The object is no timesheet record, or its time zone does not exist.
 pub fn local_date(record: &Object, property: &str) -> Result<Option<DateTimeImmutable>, Thrown> {
-    localize_dates(record)?;
+    localize_dates(record, &["begin", "end"])?;
     Ok(date_of(&read(record, property)?))
 }
 
@@ -184,19 +211,6 @@ fn duration(record: &Object) -> Result<Value, Thrown> {
     Ok(Value::Int(
         end.get_timestamp() - begin.get_timestamp() - pause,
     ))
-}
-
-/// `getEnd()` of a project, in the time zone of the project.
-fn project_end(project: &Object) -> Result<Value, Thrown> {
-    let end = read(project, "end")?;
-    if let Some(date) = end.as_object() {
-        let zone = match text(&read(project, "timezone")?) {
-            Some(zone) => DateTimeZone::new(&zone).map_err(|error| thrown(&error))?,
-            None => date_default_timezone_get(),
-        };
-        change_zone(date, &zone);
-    }
-    Ok(end)
 }
 
 /// `isMonthlyBudget()` of an entity with a budget.
@@ -248,18 +262,27 @@ pub fn register() {
         });
         register_method(class, "getColor", getter);
     }
-    for (name, property) in [("hasBudget", "budget"), ("hasTimeBudget", "timeBudget")] {
-        let getter = method(move |this, _| {
-            let budget = to_float(&read(this, property)?);
-            Ok(Value::Bool(budget > 0.0))
-        });
-        register_method(CUSTOMER, name, getter);
+    for class in [CUSTOMER, PROJECT] {
+        for (name, property) in [("hasBudget", "budget"), ("hasTimeBudget", "timeBudget")] {
+            let getter = method(move |this, _| {
+                let budget = to_float(&read(this, property)?);
+                Ok(Value::Bool(budget > 0.0))
+            });
+            register_method(class, name, getter);
+        }
+        let is_monthly = method(|this, _| is_monthly_budget(this).map(Value::Bool));
+        register_method(class, "isMonthlyBudget", is_monthly);
+        let meta_fields = method(|this, _| visible_meta_fields(this));
+        register_method(class, "getVisibleMetaFields", meta_fields);
     }
-    let is_monthly = method(|this, _| is_monthly_budget(this).map(Value::Bool));
-    register_method(CUSTOMER, "isMonthlyBudget", is_monthly);
-    let meta_fields = method(|this, _| visible_meta_fields(this));
-    register_method(CUSTOMER, "getVisibleMetaFields", meta_fields);
-    register_method(PROJECT, "getEnd", method(|this, _| project_end(this)));
+    for (name, property) in [
+        ("getOrderDate", "orderDate"),
+        ("getStart", "start"),
+        ("getEnd", "end"),
+    ] {
+        let date = method(move |this, _| project_date(this, property));
+        register_method(PROJECT, name, date);
+    }
     register_user();
     for (name, property) in [("getBegin", "begin"), ("getEnd", "end")] {
         let date = move |this: &Object| -> Result<Value, Thrown> {

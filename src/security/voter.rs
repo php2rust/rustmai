@@ -10,6 +10,7 @@ use symfony_security_core::authorization::voter::voter::{self, Voter};
 use symfony_security_core::authorization::voter::voter_interface::{Vote, VoterInterface};
 use symfony_security_core::user::UserInterface as _;
 
+use super::activity::ActivityAccess;
 use super::api::ApiVoter;
 use super::customer::CustomerAccess;
 use super::permissions::{self, RolePermissionManager};
@@ -316,6 +317,7 @@ pub fn voters(
         })),
         Box::new(RuleVoter(CustomerAccess(Arc::clone(permissions)))),
         Box::new(RuleVoter(ProjectAccess(Arc::clone(permissions)))),
+        Box::new(RuleVoter(ActivityAccess(Arc::clone(permissions)))),
         Box::new(RuleVoter(TeamAccess(Arc::clone(permissions)))),
         Box::new(RuleVoter(EntityListing(Arc::clone(permissions)))),
         Box::new(ApiVoter(Arc::clone(permissions))),

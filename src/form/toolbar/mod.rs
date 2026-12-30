@@ -8,6 +8,7 @@
 //! breaks a rule.
 
 pub mod customer;
+pub mod project;
 pub mod timesheet;
 
 use php2rs_compatibility_tools::value::object::StdClass;
@@ -79,6 +80,27 @@ fn base_data(query: &BaseQuery) -> PhpArray {
         "order" => query.order.keyword(),
         "orderBy" => query.order_by.as_str(),
     ]
+}
+
+/// The ids that are selected in a field.
+fn selected_ids(field: &FormRef) -> Result<Vec<i64>, Error> {
+    Ok(match field.get_view_data()? {
+        Value::Array(ids) => ids.values().map(to_int).collect(),
+        _ => Vec::new(),
+    })
+}
+
+/// The ids that a field of the submitted data has.
+fn submitted_ids(data: &Value, name: &str) -> Vec<i64> {
+    let Value::Array(data) = data else {
+        return Vec::new();
+    };
+    match option(data, name) {
+        Value::Null => Vec::new(),
+        Value::Array(ids) => ids.values().map(to_int).collect(),
+        Value::String(text) if text.is_empty() => Vec::new(),
+        id => vec![to_int(&id)],
+    }
 }
 
 /// A field with an error does not change the query (`resetByFormError()`).

@@ -1,10 +1,21 @@
-//! `src/EventSubscriber/Actions/ProjectSubscriber.php`.
+//! `src/EventSubscriber/Actions/ProjectsSubscriber.php` and
+//! `ProjectSubscriber.php`.
 
 use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
 use twig::Error;
 
 use super::{Actions, Context, submenu};
 use crate::doctrine::entity::{id, read, related};
+
+/// `ProjectsSubscriber`: the buttons of the list.
+pub(super) fn list(context: &Context<'_>) -> Result<Actions, Error> {
+    let mut actions = Actions::default();
+    if context.can("create_project")? {
+        actions.add_create(context.path("admin_project_create", PhpArray::new())?);
+    }
+    actions.add_quick_export(context.path("project_export", PhpArray::new())?);
+    Ok(actions)
+}
 
 /// The lists that show only the data of one project.
 fn filters(

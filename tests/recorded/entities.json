@@ -237,6 +237,32 @@
             },
             "sql": "SELECT k0_.id AS id_0, k0_.rate AS rate_1, k0_.internal_rate AS internal_rate_2, k0_.fixed AS fixed_3, k0_.customer_id AS customer_id_4, k0_.user_id AS user_id_5 FROM kimai2_customers_rates k0_"
         },
+        "ProjectComment": {
+            "fields": {
+                "id": "id integer",
+                "message": "message text",
+                "createdAt": "created_at datetime",
+                "pinned": "pinned boolean"
+            },
+            "associations": {
+                "project": "App\\Entity\\Project",
+                "createdBy": "App\\Entity\\User"
+            },
+            "sql": "SELECT k0_.id AS id_0, k0_.message AS message_1, k0_.created_at AS created_at_2, k0_.pinned AS pinned_3, k0_.project_id AS project_id_4, k0_.created_by_id AS created_by_id_5 FROM kimai2_projects_comments k0_"
+        },
+        "ProjectRate": {
+            "fields": {
+                "id": "id integer",
+                "rate": "rate float",
+                "internalRate": "internal_rate float null",
+                "isFixed": "fixed boolean"
+            },
+            "associations": {
+                "project": "App\\Entity\\Project",
+                "user": "App\\Entity\\User"
+            },
+            "sql": "SELECT k0_.id AS id_0, k0_.rate AS rate_1, k0_.internal_rate AS internal_rate_2, k0_.fixed AS fixed_3, k0_.project_id AS project_id_4, k0_.user_id AS user_id_5 FROM kimai2_projects_rates k0_"
+        },
         "Tag": {
             "fields": {
                 "id": "id integer",
@@ -833,6 +859,14 @@
                 "ignored": 4
             }
         },
+        "other_projects_no_team": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE ((p.visible = :visible AND c.visible = :customer_visible) AND p.id <> :ignored) AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY c.name ASC, p.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true,
+                "ignored": 4
+            }
+        },
         "teams_no_team": {
             "dql": "SELECT t FROM App\\Entity\\Team t LEFT JOIN t.members members WHERE members.user = :id AND members.teamlead = 1 ORDER BY t.name ASC",
             "parameters": {
@@ -850,6 +884,18 @@
                 ]
             }
         },
+        "other_projects_member": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE ((p.visible = :visible AND c.visible = :customer_visible) AND p.id <> :ignored) AND ((SIZE(p.teams) = 0 OR :teams MEMBER OF p.teams) AND (SIZE(c.teams) = 0 OR :teams MEMBER OF c.teams)) ORDER BY c.name ASC, p.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true,
+                "ignored": 4,
+                "teams": [
+                    10,
+                    11
+                ]
+            }
+        },
         "teams_member": {
             "dql": "SELECT t FROM App\\Entity\\Team t LEFT JOIN t.members members WHERE members.user = :id AND members.teamlead = 1 ORDER BY t.name ASC",
             "parameters": {
@@ -860,6 +906,14 @@
             "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND c.id <> :ignored ORDER BY c.name ASC",
             "parameters": {
                 "visible": true,
+                "ignored": 4
+            }
+        },
+        "other_projects_super_admin": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE (p.visible = :visible AND c.visible = :customer_visible) AND p.id <> :ignored ORDER BY c.name ASC, p.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true,
                 "ignored": 4
             }
         },
@@ -1100,6 +1154,191 @@
             "filters": 2
         }
     },
+    "project_list": {
+        "default": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true
+            },
+            "filters": 0
+        },
+        "customers": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND p.customer IN(:customer) AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true,
+                "customer": [
+                    4,
+                    5
+                ]
+            },
+            "filters": 1
+        },
+        "hidden": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.name ASC",
+            "parameters": {
+                "visible": false,
+                "customer_visible": true
+            },
+            "filters": 1
+        },
+        "both": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE SIZE(c.teams) = 0 AND SIZE(p.teams) = 0 ORDER BY p.name ASC",
+            "parameters": {},
+            "filters": 1
+        },
+        "member": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND ((SIZE(p.teams) = 0 OR :teams MEMBER OF p.teams) AND (SIZE(c.teams) = 0 OR :teams MEMBER OF c.teams)) ORDER BY p.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true,
+                "teams": [
+                    10,
+                    11
+                ]
+            },
+            "filters": 0
+        },
+        "super_admin": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible ORDER BY p.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true
+            },
+            "filters": 0
+        },
+        "search": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c LEFT JOIN p.meta meta0 WITH meta0.name = :metaName0 WHERE p.visible = :visible AND c.visible = :customer_visible AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) AND ((meta0.name = :metaName0 AND meta0.value LIKE :metaValue0 ESCAPE '!') AND (p.name IS NULL OR p.name NOT LIKE :searchTerm4 ESCAPE '!') AND (p.comment IS NULL OR p.comment NOT LIKE :searchTerm5 ESCAPE '!') AND (p.orderNumber IS NULL OR p.orderNumber NOT LIKE :searchTerm6 ESCAPE '!') AND (p.number IS NULL OR p.number NOT LIKE :searchTerm7 ESCAPE '!') AND ((p.name LIKE :searchTerm0 ESCAPE '!' OR p.comment LIKE :searchTerm1 ESCAPE '!' OR p.orderNumber LIKE :searchTerm2 ESCAPE '!' OR p.number LIKE :searchTerm3 ESCAPE '!') AND (p.name LIKE :searchTerm8 ESCAPE '!' OR p.comment LIKE :searchTerm9 ESCAPE '!' OR p.orderNumber LIKE :searchTerm10 ESCAPE '!' OR p.number LIKE :searchTerm11 ESCAPE '!'))) ORDER BY p.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true,
+                "metaValue0": "%b%",
+                "metaName0": "a",
+                "searchTerm0": "%foo%",
+                "searchTerm1": "%foo%",
+                "searchTerm2": "%foo%",
+                "searchTerm3": "%foo%",
+                "searchTerm4": "%bar%",
+                "searchTerm5": "%bar%",
+                "searchTerm6": "%bar%",
+                "searchTerm7": "%bar%",
+                "searchTerm8": "%baz%",
+                "searchTerm9": "%baz%",
+                "searchTerm10": "%baz%",
+                "searchTerm11": "%baz%"
+            },
+            "filters": 1
+        },
+        "search_excluded": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) AND ((p.name IS NULL OR p.name NOT LIKE :searchTerm0 ESCAPE '!') AND (p.comment IS NULL OR p.comment NOT LIKE :searchTerm1 ESCAPE '!') AND (p.orderNumber IS NULL OR p.orderNumber NOT LIKE :searchTerm2 ESCAPE '!') AND (p.number IS NULL OR p.number NOT LIKE :searchTerm3 ESCAPE '!')) ORDER BY p.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true,
+                "searchTerm0": "%bar%",
+                "searchTerm1": "%bar%",
+                "searchTerm2": "%bar%",
+                "searchTerm3": "%bar%"
+            },
+            "filters": 1
+        },
+        "order_name": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.name DESC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true
+            },
+            "filters": 1
+        },
+        "order_comment": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.comment DESC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true
+            },
+            "filters": 2
+        },
+        "order_number": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.number DESC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true
+            },
+            "filters": 2
+        },
+        "order_customer": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY c.name DESC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true
+            },
+            "filters": 2
+        },
+        "order_orderNumber": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.orderNumber DESC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true
+            },
+            "filters": 2
+        },
+        "order_orderDate": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.orderDate DESC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true
+            },
+            "filters": 2
+        },
+        "order_project_start": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.start DESC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true
+            },
+            "filters": 2
+        },
+        "order_project_end": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.end DESC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true
+            },
+            "filters": 2
+        },
+        "order_lockedUntil": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.lockedUntil DESC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true
+            },
+            "filters": 2
+        },
+        "order_budget": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.budget DESC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true
+            },
+            "filters": 2
+        },
+        "order_timeBudget": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.timeBudget DESC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true
+            },
+            "filters": 2
+        },
+        "order_visible": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.visible DESC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true
+            },
+            "filters": 2
+        }
+    },
     "projects": {
         "no_team": {
             "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.customer IN(:customer) AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY p.visible DESC, p.name ASC",
@@ -1125,6 +1364,36 @@
             "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.customer IN(:customer) ORDER BY p.visible DESC, p.name ASC",
             "parameters": {
                 "customer": [
+                    4
+                ]
+            }
+        }
+    },
+    "activities": {
+        "no_team": {
+            "dql": "SELECT a FROM App\\Entity\\Activity a LEFT JOIN a.project p LEFT JOIN p.customer c WHERE a.project IN(:project) AND (SIZE(a.teams) = 0 AND SIZE(p.teams) = 0 AND SIZE(c.teams) = 0) ORDER BY a.visible DESC, a.name ASC",
+            "parameters": {
+                "project": [
+                    4
+                ]
+            }
+        },
+        "member": {
+            "dql": "SELECT a FROM App\\Entity\\Activity a LEFT JOIN a.project p LEFT JOIN p.customer c WHERE a.project IN(:project) AND ((SIZE(a.teams) = 0 OR :teams MEMBER OF a.teams) AND (SIZE(p.teams) = 0 OR :teams MEMBER OF p.teams) AND (SIZE(c.teams) = 0 OR :teams MEMBER OF c.teams)) ORDER BY a.visible DESC, a.name ASC",
+            "parameters": {
+                "project": [
+                    4
+                ],
+                "teams": [
+                    10,
+                    11
+                ]
+            }
+        },
+        "super_admin": {
+            "dql": "SELECT a FROM App\\Entity\\Activity a LEFT JOIN a.project p LEFT JOIN p.customer c WHERE a.project IN(:project) ORDER BY a.visible DESC, a.name ASC",
+            "parameters": {
+                "project": [
                     4
                 ]
             }

@@ -57,7 +57,13 @@ foreach (['plain', '', 'two words', '東京', 'ｆｕｌｌ', "e\u{301}", '🙂'
     }
     $out['entity_cells'][] = [$text, $cell->getDataType(), $cell->getValue(), $widths[1], $widths[2]];
 }
-foreach ((new App\Export\Spreadsheet\Extractor\AnnotationExtractor())->extract(App\Entity\Customer::class) as $column) {
-    $out['customer_columns'][] = [$column->getLabel(), $column->getType(), $column->getPermissions(), $column->getTranslationDomain()];
+foreach (['customer' => App\Entity\Customer::class, 'project' => App\Entity\Project::class] as $name => $class) {
+    foreach ((new App\Export\Spreadsheet\Extractor\AnnotationExtractor())->extract($class) as $column) {
+        $out["{$name}_columns"][] = [$column->getLabel(), $column->getType(), $column->getPermissions(), $column->getTranslationDomain()];
+    }
+}
+foreach (['2026-03-15 00:00:00 UTC', '2026-03-29 00:00:00 Europe/Berlin', '2026-06-30 12:00:00 America/New_York', '1970-01-01 00:00:00 Asia/Tokyo', '2099-12-31 23:59:59 UTC'] as $text) {
+    $date = new DateTime($text);
+    $out['dates'][] = [$text, (float) PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($date), $date->format('Y-m-d')];
 }
 echo json_encode($out, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_PRESERVE_ZERO_FRACTION|JSON_THROW_ON_ERROR), "\n";

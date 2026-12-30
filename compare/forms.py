@@ -37,6 +37,7 @@ FILES = pathlib.Path(__file__).resolve().parent / "forms"
 TABLES = ["kimai2_tags", "kimai2_teams", "kimai2_users_teams",
           "kimai2_customers", "kimai2_customers_meta", "kimai2_customers_teams",
           "kimai2_customers_comments", "kimai2_projects", "kimai2_projects_meta", "kimai2_projects_teams",
+          "kimai2_projects_comments",
           "kimai2_activities", "kimai2_activities_meta", "kimai2_activities_teams",
           "kimai2_customers_rates", "kimai2_projects_rates", "kimai2_activities_rates",
           "kimai2_timesheet", "kimai2_timesheet_tags", "kimai2_timesheet_meta"]
@@ -59,11 +60,20 @@ FROM kimai2_customers ORDER BY id;
 SELECT customer_id, team_id FROM kimai2_customers_teams ORDER BY 1, 2;
 SELECT id, name, color FROM kimai2_teams ORDER BY id;
 SELECT id, user_id, team_id, teamlead FROM kimai2_users_teams ORDER BY id;
-SELECT id, customer_id FROM kimai2_projects ORDER BY id;
+SELECT id, customer_id, name, number, comment, visible, billable, order_number, order_date, start, end, locked_until,
+  timezone, color, budget, time_budget, budget_type, invoice_text, global_activities,
+  TIMESTAMPDIFF(MINUTE, created_at, UTC_TIMESTAMP()) < 2 AS is_created_now
+FROM kimai2_projects ORDER BY id;
+SELECT project_id, team_id FROM kimai2_projects_teams ORDER BY 1, 2;
+SELECT id, project_id FROM kimai2_activities ORDER BY id;
 SELECT id, customer_id, created_by_id, message, pinned,
   IF(TIMESTAMPDIFF(MINUTE, created_at, UTC_TIMESTAMP()) IN (0, 1), 'now', created_at) AS created_at
 FROM kimai2_customers_comments ORDER BY id;
 SELECT id, user_id, customer_id, rate, fixed, internal_rate FROM kimai2_customers_rates ORDER BY id;
+SELECT id, project_id, created_by_id, message, pinned,
+  IF(TIMESTAMPDIFF(MINUTE, created_at, UTC_TIMESTAMP()) IN (0, 1), 'now', created_at) AS created_at
+FROM kimai2_projects_comments ORDER BY id;
+SELECT id, user_id, project_id, rate, fixed, internal_rate FROM kimai2_projects_rates ORDER BY id;
 """
 FORM = "timesheet_edit_form"
 # The status that the port has for a page of a later phase.

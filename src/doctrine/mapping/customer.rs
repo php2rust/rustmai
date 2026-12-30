@@ -9,7 +9,7 @@ use super::meta::declare_meta;
 use super::property::{self, Property, class_attributes, column, join_column};
 use super::{
     ACTIVITY, ACTIVITY_META, CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_META, CUSTOMER_RATE,
-    INVOICE_TEMPLATE, PROJECT, PROJECT_META, TEAM,
+    INVOICE_TEMPLATE, PROJECT, PROJECT_COMMENT, PROJECT_META, PROJECT_RATE, TEAM,
 };
 
 /// The properties of `Customer`.
@@ -70,7 +70,7 @@ fn common_properties() -> impl Iterator<Item = Property> {
         .chain([Property::color(), created_at])
 }
 
-/// The properties of `Project` that have a column.
+/// The properties of `Project`.
 fn project_properties() -> Vec<Property> {
     let order_number = Column {
         length: Some(50),
@@ -107,6 +107,8 @@ fn project_properties() -> Vec<Property> {
         Property::long_text("invoiceText", "invoice_text"),
         Property::flag("globalActivities", "global_activities", true),
         Property::text("number", "number", 10, true),
+        // This one is not stored.
+        Property::nullable("localized", "bool", vec![]).starts_with(Value::Bool(false)),
     ];
     properties.extend(common_properties());
     properties
@@ -160,6 +162,13 @@ pub fn declare() {
         CUSTOMER,
     );
     declare_meta(PROJECT_META, "kimai2_projects_meta", PROJECT, "project");
+    declare_comment(
+        PROJECT_COMMENT,
+        "kimai2_projects_comments",
+        "project",
+        PROJECT,
+    );
+    declare_rate(PROJECT_RATE, "kimai2_projects_rates", "project", PROJECT);
     declare_meta(
         ACTIVITY_META,
         "kimai2_activities_meta",

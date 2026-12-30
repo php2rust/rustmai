@@ -1,5 +1,5 @@
-//! The constraints of `src/Entity/CommentTableTypeTrait.php` and
-//! `src/Entity/Rate.php`.
+//! The constraints of `src/Entity/CommentTableTypeTrait.php`,
+//! `src/Entity/Rate.php` and `src/Entity/BudgetTrait.php`.
 
 use std::sync::Arc;
 
@@ -8,6 +8,7 @@ use symfony_doctrine_bridge::validator::constraints::unique_entity::UniqueEntity
 use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
 use symfony_validator::constraints::comparisons::GreaterThanOrEqual;
 use symfony_validator::constraints::not_null::NotNull;
+use symfony_validator::constraints::range::{Range, RangeOptions};
 use symfony_validator::exception::Error;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
 
@@ -16,6 +17,24 @@ pub(super) fn add_not_null(metadata: &mut ClassMetadata, properties: &[&str]) ->
     for property in properties {
         let constraint = NotNull::default_constraint();
         metadata.add_property_constraint(property, Arc::new(constraint))?;
+    }
+    Ok(())
+}
+
+/// Adds the constraints of an entity with budgets.
+pub(super) fn add_budget(metadata: &mut ClassMetadata) -> Result<(), Error> {
+    let limits = [
+        ("budget", Value::Float(900_000_000_000.0)),
+        ("timeBudget", Value::Int(2_145_600_000)),
+    ];
+    for (property, max) in limits {
+        let range = Range::new(RangeOptions {
+            min: Value::Int(0),
+            max,
+            ..RangeOptions::default()
+        })?;
+        metadata.add_property_constraint(property, Arc::new(range))?;
+        add_not_null(metadata, &[property])?;
     }
     Ok(())
 }

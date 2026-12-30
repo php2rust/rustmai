@@ -29,7 +29,7 @@ use php2rs_doctrine_orm::run_now::run_now;
 use crate::configuration::SystemConfiguration;
 use crate::timesheet::calculators::TimesheetSubscriber;
 use crate::timesheet::record;
-use crate::{customer, team};
+use crate::{customer, project, team};
 
 fn exception(error: impl Display) -> Thrown {
     Thrown::new("Doctrine\\DBAL\\Exception", error.to_string(), 0)
@@ -65,6 +65,7 @@ impl Database {
         getters::register();
         record::register();
         customer::register();
+        project::register();
         team::register();
         methods::register();
         mapping::declare_for_symfony();

@@ -13,12 +13,7 @@ pub(super) fn list(context: &Context<'_>) -> Result<Actions, Error> {
     if context.can("create_customer")? {
         actions.add_create(context.path("admin_customer_create", PhpArray::new())?);
     }
-    let export = php_array![
-        "url" => context.path("customer_export", PhpArray::new())?,
-        "class" => "toolbar-action",
-        "title" => "export",
-    ];
-    actions.add("download", export);
+    actions.add_quick_export(context.path("customer_export", PhpArray::new())?);
     Ok(actions)
 }
 
