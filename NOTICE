@@ -1,0 +1,16 @@
+This program is a modified version of Kimai (https://github.com/kimai/kimai),
+version 2.78.0, commit 5e6ba8db. Copyright (c) Kevin Papst and contributors.
+
+Changes: the PHP source was translated to Rust, starting on 30 December 2026.
+The templates, translations, routes and default settings come from Kimai and
+can be changed. The git history of this repository records each change.
+
+Licence: GNU Affero General Public License, version 3 or later. See LICENSE.
+If you run a modified version for users on a network, section 13 of the
+licence requires that you offer those users its source code.
+
+The theme templates in templates/theme and translations/tabler come from
+kevinpapst/tabler-bundle (MIT). See licenses/tabler-bundle-MIT.txt.
+
+"Kimai" is a registered trademark of its owner. This project is independent.
+It is not affiliated with, or endorsed by, the Kimai project.
