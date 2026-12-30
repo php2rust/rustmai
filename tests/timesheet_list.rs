@@ -281,7 +281,7 @@ fn form_choices(
     let activities = |scope| choices::activities(&manager, &viewer, selected, scope);
     let builder = match entity {
         "customers" => choices::customers(&manager, &viewer, selected),
-        "projects" => choices::projects(&manager, &viewer, selected, selected),
+        "projects" => choices::projects(&manager, &viewer, selected, selected, None),
         "activities_of_none" => activities(ActivityScope::Global),
         _ => activities(ActivityScope::Projects {
             ids: &[7, 8],
