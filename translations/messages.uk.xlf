@@ -1124,7 +1124,7 @@
       </trans-unit>
       <trans-unit id="JSBReoa" resname="api_password.intro" xml:space="preserve">
         <source>api_password.intro</source>
-        <target state="translated">Тут ви можете керувати токенами API, які використовуються для автентифікації вашого додатку в Kimai.</target>
+        <target state="translated">Тут ви можете керувати токенами API, які використовуються для автентифікації вашого додатку в %software%.</target>
       </trans-unit>
       <trans-unit id="Eq2E_Rd" resname="menu.apps" xml:space="preserve">
         <source>Apps</source>
@@ -1344,7 +1344,7 @@
       </trans-unit>
       <trans-unit id="3Clo55j" resname="about.title">
         <source>about.title</source>
-        <target state="translated">Про Kimai</target>
+        <target state="translated">Про %software%</target>
       </trans-unit>
       <trans-unit id="FxwWVFI" resname="help.globalActivity">
         <source>help.globalActivity</source>

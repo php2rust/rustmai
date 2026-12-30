@@ -1108,7 +1108,7 @@
       </trans-unit>
       <trans-unit id="3Clo55j" resname="about.title">
         <source>about.title</source>
-        <target>Sobre o Kimai</target>
+        <target>Sobre o %software%</target>
       </trans-unit>
       <trans-unit id="AeMGtJO" resname="help.visible">
         <source>help.visible</source>
@@ -1316,7 +1316,7 @@
       </trans-unit>
       <trans-unit id="JSBReoa" resname="api_password.intro" xml:space="preserve">
         <source>api_password.intro</source>
-        <target state="translated">Aqui você pode gerenciar os seus tokens API, que são usados para autenticar o seu aplicativo no Kimai.</target>
+        <target state="translated">Aqui você pode gerenciar os seus tokens API, que são usados para autenticar o seu aplicativo no %software%.</target>
       </trans-unit>
       <trans-unit id="QT8.BCN" resname="api_password.missing_title">
         <source>api_password.missing_title</source>

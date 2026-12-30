@@ -1072,7 +1072,7 @@
       </trans-unit>
       <trans-unit id="3Clo55j" resname="about.title">
         <source>about.title</source>
-        <target>A Kimai névjegye</target>
+        <target>A %software% névjegye</target>
       </trans-unit>
       <trans-unit id="aOJITgv" resname="help.invoiceText" xml:space="preserve">
         <source>help.invoiceText</source>
@@ -1836,7 +1836,7 @@
       </trans-unit>
       <trans-unit id="JSBReoa" resname="api_password.intro" xml:space="preserve">
         <source>api_password.intro</source>
-        <target state="translated">Itt kezelheted az API tokenjeidet, amelyeket az alkalmazásod hitelesítésére használhatsz a Kimaiban.</target>
+        <target state="translated">Itt kezelheted az API tokenjeidet, amelyeket az alkalmazásod hitelesítésére használhatsz a %software%ban.</target>
       </trans-unit>
       <trans-unit id="QT8.BCN" resname="api_password.missing_title" xml:space="preserve">
         <source>api_password.missing_title</source>

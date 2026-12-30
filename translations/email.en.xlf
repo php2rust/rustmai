@@ -20,11 +20,11 @@
       </trans-unit>
       <trans-unit id="IkjnHoP" resname="registration.intro">
         <source>You signed up at the Kimai time-tracker with the e-mail address %email%. Please activate your account in the next few hours, before the link expires.</source>
-        <target state="translated">You signed up at the Kimai time-tracker with the e-mail address %email%. Please activate your account in the next few hours, before the link expires.</target>
+        <target state="translated">You signed up at the %software% time-tracker with the e-mail address %email%. Please activate your account in the next few hours, before the link expires.</target>
       </trans-unit>
       <trans-unit id="1ZLD_Y0" resname="reset.subject">
         <source>reset.subject</source>
-        <target>Sign in to Kimai</target>
+        <target>Sign in to %software%</target>
       </trans-unit>
       <trans-unit id="G2mhn_2" resname="reset.title" xml:space="preserve" approved="yes">
         <source>Forgot your password?</source>
@@ -100,7 +100,7 @@ You can find all your enquiries under: %url%</target>
       </trans-unit>
       <trans-unit id="FHBZ4g4" resname="email_changed.message">
         <source>email_changed.message</source>
-        <target>The e-mail address of the Kimai account "%username%" was changed from "%previous_email%" to "%new_email%".</target>
+        <target>The e-mail address of the %software% account "%username%" was changed from "%previous_email%" to "%new_email%".</target>
       </trans-unit>
       <trans-unit id="18miQpC" resname="email_changed.button">
         <source>email_changed.button</source>
@@ -116,7 +116,7 @@ You can find all your enquiries under: %url%</target>
       </trans-unit>
       <trans-unit id="aIUHkik" resname="access_token_created.message">
         <source>access_token_created.message</source>
-        <target>The API token "%name%" was created for your Kimai account "%username%".</target>
+        <target>The API token "%name%" was created for your %software% account "%username%".</target>
       </trans-unit>
       <trans-unit id="PSZtobc" resname="access_token_created.button">
         <source>access_token_created.button</source>
@@ -132,7 +132,7 @@ You can find all your enquiries under: %url%</target>
       </trans-unit>
       <trans-unit id="cqzc0Ie" resname="access_token_deleted.message">
         <source>access_token_deleted.message</source>
-        <target>The API token "%name%" of your Kimai account "%username%" was deleted.</target>
+        <target>The API token "%name%" of your %software% account "%username%" was deleted.</target>
       </trans-unit>
       <trans-unit id="1dzKITv" resname="access_token_deleted.button">
         <source>access_token_deleted.button</source>
@@ -148,7 +148,7 @@ You can find all your enquiries under: %url%</target>
       </trans-unit>
       <trans-unit id="zOq9rfD" resname="username_changed.message">
         <source>username_changed.message</source>
-        <target>The username of the Kimai account "%username%" was changed from "%previous_username%" to "%new_username%". Please use the new username for your next login.</target>
+        <target>The username of the %software% account "%username%" was changed from "%previous_username%" to "%new_username%". Please use the new username for your next login.</target>
       </trans-unit>
       <trans-unit id="JQiWI8Q" resname="username_changed.button">
         <source>username_changed.button</source>
@@ -164,7 +164,7 @@ You can find all your enquiries under: %url%</target>
       </trans-unit>
       <trans-unit id="KWdkzVW" resname="password_changed.message">
         <source>password_changed.message</source>
-        <target>The password of your Kimai account "%username%" was changed.</target>
+        <target>The password of your %software% account "%username%" was changed.</target>
       </trans-unit>
       <trans-unit id="x50kQHj" resname="password_changed.button">
         <source>password_changed.button</source>
@@ -180,7 +180,7 @@ You can find all your enquiries under: %url%</target>
       </trans-unit>
       <trans-unit id="_4Bq9zo" resname="totp_enabled.message">
         <source>totp_enabled.message</source>
-        <target>Two-factor authentication (2FA) was activated for your Kimai account "%username%". From now on, you need a code from your authenticator app for every login.</target>
+        <target>Two-factor authentication (2FA) was activated for your %software% account "%username%". From now on, you need a code from your authenticator app for every login.</target>
       </trans-unit>
       <trans-unit id="FyJK-J2" resname="totp_enabled.button">
         <source>totp_enabled.button</source>
@@ -196,7 +196,7 @@ You can find all your enquiries under: %url%</target>
       </trans-unit>
       <trans-unit id="_-SA1CQ" resname="totp_disabled.message">
         <source>totp_disabled.message</source>
-        <target>Two-factor authentication (2FA) was deactivated for your Kimai account "%username%". Your account is now only protected by your password.</target>
+        <target>Two-factor authentication (2FA) was deactivated for your %software% account "%username%". Your account is now only protected by your password.</target>
       </trans-unit>
       <trans-unit id="itVVjbL" resname="totp_disabled.button">
         <source>totp_disabled.button</source>
@@ -208,7 +208,7 @@ You can find all your enquiries under: %url%</target>
       </trans-unit>
       <trans-unit id="7vdQcYz" resname="footer.registered_user">
         <source>footer.registered_user</source>
-        <target>You are receiving this e-mail because you are a registered user of the Kimai time-tracker.</target>
+        <target>You are receiving this e-mail because you are a registered user of the %software% time-tracker.</target>
       </trans-unit>
     </body>
   </file>

@@ -20,11 +20,11 @@
       </trans-unit>
       <trans-unit id="IkjnHoP" resname="registration.intro" xml:space="preserve">
         <source>You signed up at the Kimai time-tracker with the e-mail address %email%. Please activate your account in the next few hours, before the link expires.</source>
-        <target state="translated">Ezzel az e-mail címmel regisztráltál a Kimai időrögzítőbe: %email%. Aktiváld fiókodat a következő pár órában, mielőtt lejár a link.</target>
+        <target state="translated">Ezzel az e-mail címmel regisztráltál a %software% időrögzítőbe: %email%. Aktiváld fiókodat a következő pár órában, mielőtt lejár a link.</target>
       </trans-unit>
       <trans-unit id="1ZLD_Y0" resname="reset.subject" xml:space="preserve">
         <source>reset.subject</source>
-        <target state="translated">Bejelentkezés a Kimaiba</target>
+        <target state="translated">Bejelentkezés a %software%ba</target>
       </trans-unit>
       <trans-unit id="G2mhn_2" resname="reset.title" xml:space="preserve">
         <source>Forgot your password?</source>

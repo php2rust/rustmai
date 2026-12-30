@@ -1508,7 +1508,7 @@
       </trans-unit>
       <trans-unit id="JSBReoa" resname="api_password.intro" xml:space="preserve">
         <source>api_password.intro</source>
-        <target state="translated">Овде можете управљати својим API токенима, који се користе за аутентификацију ваше апликације према Kimai-ју.</target>
+        <target state="translated">Овде можете управљати својим API токенима, који се користе за аутентификацију ваше апликације према %software%-ју.</target>
       </trans-unit>
       <trans-unit id="QT8.BCN" resname="api_password.missing_title" xml:space="preserve">
         <source>api_password.missing_title</source>
@@ -1552,7 +1552,7 @@
       </trans-unit>
       <trans-unit id="3Clo55j" resname="about.title" xml:space="preserve">
         <source>about.title</source>
-        <target state="translated">О Kimai-ју</target>
+        <target state="translated">О %software%-ју</target>
       </trans-unit>
       <trans-unit id="i_XOmN4" resname="help_locales" xml:space="preserve">
         <source>help_locales</source>

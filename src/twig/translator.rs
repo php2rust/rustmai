@@ -9,7 +9,7 @@ use symfony_translation::Translator;
 use symfony_translation::loader::XliffFileLoader;
 use symfony_translation_contracts::TranslatorInterface;
 
-use crate::locales;
+use crate::{constants, locales};
 
 /// The files that `build.rs` found.
 mod files {
@@ -18,6 +18,9 @@ mod files {
 
     include!(concat!(env!("OUT_DIR"), "/translations.rs"));
 }
+
+/// The placeholder of the product name in the texts of the application.
+const SOFTWARE: &str = "%software%";
 
 /// The name of the XLIFF loader.
 const XLIFF: &str = "xlf";
@@ -66,7 +69,9 @@ impl TranslatorInterface for RequestTranslator {
         locale: Option<&str>,
     ) -> Result<PhpString, Thrown> {
         let locale = locale.or(Some(&self.locale));
-        catalogues()?.trans(id, parameters, domain, locale)
+        let mut parameters = parameters.clone();
+        parameters.insert(SOFTWARE, Value::from(constants::SOFTWARE));
+        catalogues()?.trans(id, &parameters, domain, locale)
     }
 
     fn get_locale(&self) -> String {

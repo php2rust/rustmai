@@ -4,11 +4,11 @@
     <body>
       <trans-unit id="9XidDHG" resname="wizard.intro.title" xml:space="preserve">
         <source>wizard.intro.title</source>
-        <target state="translated">Добродошли у Kimai</target>
+        <target state="translated">Добродошли у %software%</target>
       </trans-unit>
       <trans-unit id="X0ws5mu" resname="wizard.intro.description" xml:space="preserve">
         <source>wizard.intro.description</source>
-        <target state="translated">Овај чаробњак ће вам помоћи да прилагодите Kimai својим потребама.</target>
+        <target state="translated">Овај чаробњак ће вам помоћи да прилагодите %software% својим потребама.</target>
       </trans-unit>
       <trans-unit id="FCMK0ph" resname="wizard.separator" xml:space="preserve">
         <source>wizard.separator</source>
@@ -20,7 +20,7 @@
       </trans-unit>
       <trans-unit id="Mo1506M" resname="wizard.profile.description" xml:space="preserve">
         <source>wizard.profile.description</source>
-        <target state="translated">Нека основна подешавања која ће вам олакшати рад са Kimai-јем.</target>
+        <target state="translated">Нека основна подешавања која ће вам олакшати рад са %software%-јем.</target>
       </trans-unit>
       <trans-unit id="7Vipfs7" resname="wizard.password.title" xml:space="preserve">
         <source>wizard.password.title</source>

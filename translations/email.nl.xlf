@@ -20,11 +20,11 @@
       </trans-unit>
       <trans-unit id="IkjnHoP" resname="registration.intro">
         <source>registration.intro</source>
-        <target>U hebt zich aangemeld bij de Kimai tijdregistratie met de e-mail %email%. Activeer uw account alstublieft in de komende uren, voordat de link afloopt.</target>
+        <target>U hebt zich aangemeld bij de %software% tijdregistratie met de e-mail %email%. Activeer uw account alstublieft in de komende uren, voordat de link afloopt.</target>
       </trans-unit>
       <trans-unit id="1ZLD_Y0" resname="reset.subject" xml:space="preserve">
         <source>reset.subject</source>
-        <target state="translated">Meld je aan bij Kimai</target>
+        <target state="translated">Meld je aan bij %software%</target>
       </trans-unit>
       <trans-unit id="G2mhn_2" resname="reset.title" xml:space="preserve">
         <source>Forgot your password?</source>
@@ -100,7 +100,7 @@ U kunt al uw aanvragen vinden op: %url%</target>
       </trans-unit>
       <trans-unit id="FHBZ4g4" resname="email_changed.message">
         <source>email_changed.message</source>
-        <target state="translated">Het e-mailadres van de Kimai-account "%username%" is gewijzigd van "%previous_email%" naar "%new_email%".</target>
+        <target state="translated">Het e-mailadres van de %software%-account "%username%" is gewijzigd van "%previous_email%" naar "%new_email%".</target>
       </trans-unit>
       <trans-unit id="18miQpC" resname="email_changed.button">
         <source>email_changed.button</source>
@@ -116,7 +116,7 @@ U kunt al uw aanvragen vinden op: %url%</target>
       </trans-unit>
       <trans-unit id="aIUHkik" resname="access_token_created.message">
         <source>access_token_created.message</source>
-        <target state="translated">De API-token "%name%" is aangemaakt voor uw Kimai-account "%username%".</target>
+        <target state="translated">De API-token "%name%" is aangemaakt voor uw %software%-account "%username%".</target>
       </trans-unit>
       <trans-unit id="PSZtobc" resname="access_token_created.button">
         <source>access_token_created.button</source>
@@ -132,7 +132,7 @@ U kunt al uw aanvragen vinden op: %url%</target>
       </trans-unit>
       <trans-unit id="cqzc0Ie" resname="access_token_deleted.message">
         <source>access_token_deleted.message</source>
-        <target state="translated">De API-token "%name%" van uw Kimai-account "%username%" is verwijderd.</target>
+        <target state="translated">De API-token "%name%" van uw %software%-account "%username%" is verwijderd.</target>
       </trans-unit>
       <trans-unit id="1dzKITv" resname="access_token_deleted.button">
         <source>access_token_deleted.button</source>
@@ -144,7 +144,7 @@ U kunt al uw aanvragen vinden op: %url%</target>
       </trans-unit>
       <trans-unit id="7vdQcYz" resname="footer.registered_user">
         <source>footer.registered_user</source>
-        <target state="translated">U ontvangt deze e-mail omdat u een geregistreerd gebruiker bent van de Kimai tijdbeheerder.</target>
+        <target state="translated">U ontvangt deze e-mail omdat u een geregistreerd gebruiker bent van de %software% tijdbeheerder.</target>
       </trans-unit>
       <trans-unit id="HE5U-jZ" resname="username_changed.subject">
         <source>username_changed.subject</source>
@@ -156,7 +156,7 @@ U kunt al uw aanvragen vinden op: %url%</target>
       </trans-unit>
       <trans-unit id="zOq9rfD" resname="username_changed.message">
         <source>username_changed.message</source>
-        <target state="translated">De gebruikersnaam van het Kimai-account "%username%" is gewijzigd van "%previous_username%" naar "%new_username%". Gebruik uw nieuwe gebruikersnaam voor uw volgende aanmelding.</target>
+        <target state="translated">De gebruikersnaam van het %software%-account "%username%" is gewijzigd van "%previous_username%" naar "%new_username%". Gebruik uw nieuwe gebruikersnaam voor uw volgende aanmelding.</target>
       </trans-unit>
       <trans-unit id="JQiWI8Q" resname="username_changed.button">
         <source>username_changed.button</source>
@@ -172,7 +172,7 @@ U kunt al uw aanvragen vinden op: %url%</target>
       </trans-unit>
       <trans-unit id="KWdkzVW" resname="password_changed.message">
         <source>password_changed.message</source>
-        <target state="translated">Het wachtwoord van uw Kimai-account "%username%" is gewijzigd.</target>
+        <target state="translated">Het wachtwoord van uw %software%-account "%username%" is gewijzigd.</target>
       </trans-unit>
       <trans-unit id="x50kQHj" resname="password_changed.button">
         <source>password_changed.button</source>
@@ -188,7 +188,7 @@ U kunt al uw aanvragen vinden op: %url%</target>
       </trans-unit>
       <trans-unit id="_4Bq9zo" resname="totp_enabled.message">
         <source>totp_enabled.message</source>
-        <target state="translated">Twee-factor authenticatie (2FA) is geactiveerd voor uw Kimai-account "%username%". Vanaf nu heeft u een code van uw authenticator-app nodig voor elke aanmelding.</target>
+        <target state="translated">Twee-factor authenticatie (2FA) is geactiveerd voor uw %software%-account "%username%". Vanaf nu heeft u een code van uw authenticator-app nodig voor elke aanmelding.</target>
       </trans-unit>
       <trans-unit id="FyJK-J2" resname="totp_enabled.button">
         <source>totp_enabled.button</source>
@@ -204,7 +204,7 @@ U kunt al uw aanvragen vinden op: %url%</target>
       </trans-unit>
       <trans-unit id="_-SA1CQ" resname="totp_disabled.message">
         <source>totp_disabled.message</source>
-        <target state="translated">Twee-factor authenticatie (2FA) is uitgeschakeld voor uw Kimai-account "%username%". Uw account wordt nu alleen nog beschermd door uw wachtwoord.</target>
+        <target state="translated">Twee-factor authenticatie (2FA) is uitgeschakeld voor uw %software%-account "%username%". Uw account wordt nu alleen nog beschermd door uw wachtwoord.</target>
       </trans-unit>
       <trans-unit id="itVVjbL" resname="totp_disabled.button">
         <source>totp_disabled.button</source>

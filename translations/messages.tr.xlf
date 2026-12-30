@@ -1108,7 +1108,7 @@
       </trans-unit>
       <trans-unit id="3Clo55j" resname="about.title">
         <source>about.title</source>
-        <target state="translated">Kimai Hakkında</target>
+        <target state="translated">%software% Hakkında</target>
       </trans-unit>
       <trans-unit id="853W5Iu" resname="security.unlock.button">
         <source>security.unlock.button</source>
@@ -1320,7 +1320,7 @@
       </trans-unit>
       <trans-unit id="JSBReoa" resname="api_password.intro" xml:space="preserve">
         <source>api_password.intro</source>
-        <target state="translated">Burada, uygulamanız ile Kimai arasında kimlik doğrulaması yapmak için kullanılan API belirteçlerinizi yönetebilirsiniz.</target>
+        <target state="translated">Burada, uygulamanız ile %software% arasında kimlik doğrulaması yapmak için kullanılan API belirteçlerinizi yönetebilirsiniz.</target>
       </trans-unit>
       <trans-unit id="ZZaqTEr" resname="no_activity">
         <source>no_activity</source>

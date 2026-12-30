@@ -1408,7 +1408,7 @@
       </trans-unit>
       <trans-unit id="JSBReoa" resname="api_password.intro" xml:space="preserve">
         <source>api_password.intro</source>
-        <target state="translated">Тук можете да управлявате вашите API жетони, които се използват за удостоверяване на вашето приложение към Kimai.</target>
+        <target state="translated">Тук можете да управлявате вашите API жетони, които се използват за удостоверяване на вашето приложение към %software%.</target>
       </trans-unit>
       <trans-unit id="QT8.BCN" resname="api_password.missing_title" xml:space="preserve">
         <source>api_password.missing_title</source>
@@ -1444,7 +1444,7 @@
       </trans-unit>
       <trans-unit id="3Clo55j" resname="about.title" xml:space="preserve">
         <source>about.title</source>
-        <target state="translated">За Kimai</target>
+        <target state="translated">За %software%</target>
       </trans-unit>
       <trans-unit id="i_XOmN4" resname="help_locales" xml:space="preserve">
         <source>help_locales</source>

@@ -1112,7 +1112,7 @@
       </trans-unit>
       <trans-unit id="3Clo55j" resname="about.title">
         <source>about.title</source>
-        <target>О Kimai</target>
+        <target>О %software%</target>
       </trans-unit>
       <trans-unit id="HNFpvnH" resname="globalActivities">
         <source>globalActivities</source>
@@ -1584,7 +1584,7 @@
       </trans-unit>
       <trans-unit id="JSBReoa" resname="api_password.intro" xml:space="preserve">
         <source>api_password.intro</source>
-        <target state="translated">Здесь вы можете распоряжаться вашими API токенами, которые используются для подтвержденния подлинности вашей заявки для Kimai.</target>
+        <target state="translated">Здесь вы можете распоряжаться вашими API токенами, которые используются для подтвержденния подлинности вашей заявки для %software%.</target>
       </trans-unit>
       <trans-unit id="d9m85KE" resname="locale" xml:space="preserve" approved="no">
         <source>Time, date and currency format</source>
