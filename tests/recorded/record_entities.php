@@ -169,4 +169,13 @@ foreach (['no_team' => $user(2), 'member' => $member, 'super_admin' => $boss] as
     $query->addOrderGroup('name', 'ASC');
     $out['projects'][$who] = $describe($method->invoke($em->getRepository(Project::class), $query));
 }
+// The members of a team after each change.
+$changed = new Team('changed');
+$users = [2 => $user(2), 3 => $user(3)];
+$memberships = fn () => array_map(fn ($user) => count($user->getMemberships()), array_values($users));
+foreach ([['addTeamlead', 2], ['addUser', 3], ['addTeamlead', 2], ['addTeamlead', 3], ['addUser', 2], ['removeUser', 2], ['removeUser', 2], ['addUser', 2], ['removeUser', 3]] as [$name, $id]) {
+    $changed->$name($users[$id]);
+    $list = array_map(fn ($member) => [$member->getUser()->getId(), $member->isTeamlead()], $changed->getMembers()->getValues());
+    $out['members'][] = [$name, $id, $list, $changed->hasTeamleads(), $memberships()];
+}
 echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), "\n";

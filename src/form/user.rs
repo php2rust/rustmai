@@ -1,7 +1,7 @@
 //! `src/Form/Type/UserType.php`: the select box with the users.
 //!
-//! The options that add or remove users (`include_disabled`, `ignore_users`,
-//! `include_users`) are not ported, because no form of this port has them.
+//! The options `include_disabled` and `include_current_user_if_system_account`
+//! are not ported, because no form of this port has them.
 
 use std::any::Any;
 use std::sync::Arc;
@@ -18,7 +18,7 @@ use symfony_options_resolver::{DefaultValue, Error as OptionsError, OptionsResol
 use super::select::of_entity;
 use super::{FormContext, merge_attributes, set_defaults};
 use crate::color;
-use crate::doctrine::entity::{id, read, text};
+use crate::doctrine::entity::{id, id_of, read, text};
 use crate::doctrine::mapping::USER;
 use crate::repository::{choices, objects};
 use crate::user::{display_name_of, initials};
@@ -34,11 +34,40 @@ pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
 /// `UserType`.
 struct UserType(Arc<FormContext>);
 
-/// The users that the signed-in user can select, by their display names.
-fn users(context: &FormContext) -> Result<Value, Thrown> {
+/// The ids of the stored users in an option, with the users.
+fn users_of(option: &Value) -> Result<Vec<(i64, Object)>, Thrown> {
+    let Value::Array(users) = option else {
+        return Ok(Vec::new());
+    };
+    let mut found = Vec::new();
+    for user in users.values().filter_map(Value::as_object) {
+        if let Some(id) = id_of(user)? {
+            found.push((id, user.clone()));
+        }
+    }
+    Ok(found)
+}
+
+/// The users that the signed-in user can select, by their display names. The
+/// result does not have the users of `ignored`, and it has all of `included`,
+/// also those that the user cannot select.
+fn users(context: &FormContext, ignored: &Value, included: &Value) -> Result<Value, Thrown> {
     let builder = choices::users(context.database.manager()?, &context.viewer)?;
-    let mut users = Vec::new();
+    let ignored = users_of(ignored)?;
+    let mut selected = Vec::new();
     for user in objects(&builder)? {
+        let id = id(&user)?;
+        if !ignored.iter().any(|(other, _)| *other == id) {
+            selected.push((id, user));
+        }
+    }
+    for (id, user) in users_of(included)? {
+        if !selected.iter().any(|(other, _)| *other == id) {
+            selected.push((id, user));
+        }
+    }
+    let mut users = Vec::new();
+    for (_, user) in selected {
         users.push((Value::from(display_name_of(&user)?), user));
     }
     users.sort_by(|(left, _), (right, _)| compare(left, right));
@@ -74,8 +103,13 @@ impl FormTypeInterface for UserType {
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
         let context = Arc::clone(&self.0);
-        let users = DefaultValue::lazy(move |_| {
-            users(&context).map_err(|error| OptionsError::other(error.class, error.message))
+        let users = DefaultValue::lazy(move |options| {
+            let (ignored, included) = (
+                options.offset_get("ignore_users")?,
+                options.offset_get("include_users")?,
+            );
+            users(&context, &ignored, &included)
+                .map_err(|error| OptionsError::other(error.class, error.message))
         });
         set_defaults(
             resolver,
@@ -86,6 +120,8 @@ impl FormTypeInterface for UserType {
                 ("choice_attr", of_entity(attributes)),
                 ("choice_translation_domain", false.into()),
                 ("choices", users),
+                ("ignore_users", PhpArray::new().into()),
+                ("include_users", PhpArray::new().into()),
             ],
         )
     }

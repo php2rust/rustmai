@@ -57,6 +57,8 @@ SELECT id, name, number, comment, visible, billable, company, vat_id, contact, a
   TIMESTAMPDIFF(MINUTE, created_at, UTC_TIMESTAMP()) < 2 AS is_created_now
 FROM kimai2_customers ORDER BY id;
 SELECT customer_id, team_id FROM kimai2_customers_teams ORDER BY 1, 2;
+SELECT id, name, color FROM kimai2_teams ORDER BY id;
+SELECT id, user_id, team_id, teamlead FROM kimai2_users_teams ORDER BY id;
 SELECT id, customer_id FROM kimai2_projects ORDER BY id;
 SELECT id, customer_id, created_by_id, message, pinned,
   IF(TIMESTAMPDIFF(MINUTE, created_at, UTC_TIMESTAMP()) IN (0, 1), 'now', created_at) AS created_at

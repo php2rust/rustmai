@@ -11,6 +11,7 @@ mod locales;
 mod project_list;
 mod queries;
 mod routing;
+mod team;
 mod timesheet_list;
 mod timesheet_values;
 mod view;

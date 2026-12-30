@@ -10,6 +10,7 @@ pub mod multi_update;
 mod rate;
 pub mod search;
 pub mod select;
+pub mod team;
 pub mod timesheet;
 pub mod toolbar;
 pub mod user;
@@ -94,6 +95,7 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(timesheet::types(context))
         .add_types(customer::types())
         .add_types(user::types(context))
+        .add_types(team::types())
         .add_types(multi_update::types(context))
         .add_type(Arc::new(toolbar::timesheet::TimesheetToolbarForm::new(
             context,

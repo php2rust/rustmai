@@ -38,6 +38,7 @@ use crate::kernel::LateKernel;
 use crate::repository::query::Viewer;
 use crate::routing::{self, RouteMatcher, Router};
 use crate::security::permissions::RolePermissionManager;
+use crate::team::service::TeamService;
 use crate::timesheet::service::TimesheetService;
 use crate::twig::Renderer;
 use crate::twig::encore::Entrypoints;
@@ -304,6 +305,20 @@ impl Services {
         let rules = self.rules(user)?;
         let validator = Self::validator(request, &rules)?;
         Ok(CustomerService::new(rules, validator))
+    }
+
+    /// `TeamService`, for the signed-in user.
+    ///
+    /// # Errors
+    ///
+    /// The database does not answer.
+    pub fn team_service(
+        &self,
+        request: &RequestHandle,
+        user: &User,
+    ) -> Result<TeamService, Throwable> {
+        let validator = Self::validator(request, &self.rules(user)?)?;
+        Ok(TeamService::new(Arc::clone(&self.database), validator))
     }
 
     /// `isGranted($attribute)`.

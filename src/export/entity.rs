@@ -145,7 +145,8 @@ impl Cell {
         match self {
             Self::Empty => String::new(),
             Self::Text(text) => text.clone(),
-            Self::Number(number) => number.to_string(),
+            Self::Number(number) if number.abs() <= LARGEST_NUMBER => number.to_string(),
+            Self::Number(number) => text(&Value::Float(*number)).unwrap_or_default(),
             Self::Bool(value) => value.to_string().to_uppercase(),
             Self::Duration(seconds) => {
                 let minutes = seconds / 60;
@@ -186,7 +187,9 @@ pub fn width(text: &str, is_title: bool) -> f64 {
     };
     let longest = text.split('\n').map(columns).max().unwrap_or(0);
     // This font has 64 pixels in a column with the default width.
-    (pixels(longest) + space) * 9.140_625 / 64.0
+    let width = (pixels(longest) + space) * 9.140_625 / 64.0;
+    // The original first rounds to four digits, and then to three.
+    ((width * 10_000.0).round() / 10.0).round() / 1000.0
 }
 
 /// The titles and the cells of a file.

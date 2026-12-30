@@ -1,4 +1,4 @@
-//! `create()`, `edit()`, `permissions()` and `delete()` of
+//! `create()`, `edit()`, `permissions()`, `createTeam()` and `delete()` of
 //! `src/Controller/CustomerController.php`: the pages with a form for one
 //! customer.
 
@@ -25,17 +25,27 @@ use super::{
     redirect_to_route, render, url,
 };
 use crate::budget::{Owner, Statistic};
-use crate::doctrine::entity::{id, id_of};
-use crate::doctrine::mapping::CUSTOMER;
+use crate::customer::link;
+use crate::doctrine::entity::{id, id_of, read_text};
+use crate::doctrine::mapping::{CUSTOMER, USER};
 use crate::error::{message, throwable};
 use crate::form::customer::{CUSTOMER_EDIT_FORM, CUSTOMER_TEAM_PERMISSION_FORM};
 use crate::form::select::CUSTOMER_TYPE;
+use crate::form::team::TEAM_EDIT_FORM;
 use crate::repository::choices;
 use crate::services::Services;
+use crate::team::add_teamlead;
+use crate::team::service::TeamService;
 use crate::user::User;
 
 /// The page of a customer.
 const DETAILS: &str = "customer_details";
+
+/// The customer of the argument `id`.
+fn find_customer(services: &Services, arguments: &[Value]) -> Result<Object, Throwable> {
+    let id = arguments.get(1).map_or(0, to_int);
+    find(services, CUSTOMER, id)
+}
 
 /// The customer of the argument `id`, if the user has the permission for it.
 pub(super) fn granted_customer(
@@ -43,8 +53,7 @@ pub(super) fn granted_customer(
     arguments: &[Value],
     attribute: &str,
 ) -> Result<Object, Throwable> {
-    let id = arguments.get(1).map_or(0, to_int);
-    let customer = find(services, CUSTOMER, id)?;
+    let customer = find_customer(services, arguments)?;
     deny_access_unless_granted_on(services, attribute, &Value::Object(customer.clone()))?;
     Ok(customer)
 }
@@ -205,6 +214,46 @@ pub(super) fn permissions(
         }
     }
     let template = "customer/permissions.html.twig";
+    show(services, request, template, &customer, &form)
+}
+
+/// `createTeam($customer)`: a team with the name of the customer, which the
+/// user leads.
+pub(super) fn create_team(
+    services: &Arc<Services>,
+    request: &RequestHandle,
+    arguments: &[Value],
+) -> Result<Response, Throwable> {
+    let customer = find_customer(services, arguments)?;
+    deny_access_unless_granted(services, "IS_AUTHENTICATED_FULLY")?;
+    deny_access_unless_granted(services, "create_team")?;
+    let value = Value::Object(customer.clone());
+    deny_access_unless_granted_on(services, "permissions", &value)?;
+    let user = signed_in(services)?;
+    let service = services.team_service(request, &user)?;
+    let name = read_text(&customer, "name").map_err(throwable)?;
+    let team = TeamService::create(&name).map_err(throwable)?;
+    add_teamlead(&team, &find(services, USER, user.id())?).map_err(throwable)?;
+    link(&customer, &team, true).map_err(throwable)?;
+
+    let options = php_array![
+        "action" => customer_url(services, "customer_team_create", &customer)?,
+        "method" => "POST",
+    ];
+    let form = services
+        .form_factory(request, &user)?
+        .create(TEAM_EDIT_FORM, Value::Object(team.clone()), options)
+        .map_err(throwable)?;
+    if is_sent(request, &form)? {
+        match service.save(&team) {
+            Ok(()) => {
+                flash(request, "success", UPDATE_SUCCESS)?;
+                return redirect_after_create(services, &customer);
+            }
+            Err(error) => flash_thrown(request, &error.into_thrown(), UPDATE_ERROR)?,
+        }
+    }
+    let template = "customer/form.html.twig";
     show(services, request, template, &customer, &form)
 }
 

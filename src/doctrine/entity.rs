@@ -1,7 +1,9 @@
 //! Reads the properties of entities.
 
 use php2rs_compatibility_tools::value::{Object, Thrown, Value};
+use php2rs_doctrine_orm::collection_object;
 use php2rs_doctrine_orm::object::EntityObject;
+use php2rs_doctrine_orm::run_now::run_now;
 
 /// The value of a property. An entity that is not loaded yet is loaded.
 ///
@@ -82,4 +84,38 @@ pub fn id_of(entity: &Object) -> Result<Option<i64>, Thrown> {
 pub fn id(entity: &Object) -> Result<i64, Thrown> {
     let error = || Thrown::new("LogicException", "The entity has no id.", 0);
     id_of(entity)?.ok_or_else(error)
+}
+
+/// The entities of a collection.
+///
+/// # Errors
+///
+/// See [`read`].
+pub fn items(entity: &Object, property: &str) -> Result<Vec<Object>, Thrown> {
+    let collection = read(entity, property)?;
+    let values = run_now(collection_object::get_values(&collection))?;
+    let items = values.into_iter().filter_map(|value| match value {
+        Value::Object(item) => Some(item),
+        _ => None,
+    });
+    Ok(items.collect())
+}
+
+/// Adds an entity to the collection of another one, or removes it. The
+/// result tells if the collection changed.
+///
+/// # Errors
+///
+/// See [`read`].
+pub fn change(entity: &Object, property: &str, other: &Object, adds: bool) -> Result<bool, Thrown> {
+    let (collection, other) = (read(entity, property)?, Value::Object(other.clone()));
+    if run_now(collection_object::contains(&collection, &other))? == adds {
+        return Ok(false);
+    }
+    if adds {
+        collection_object::add(&collection, other)?;
+    } else {
+        run_now(collection_object::remove_element(&collection, &other))?;
+    }
+    Ok(true)
 }

@@ -1,23 +1,10 @@
 //! The rules of `src/Security/RolePermissionManager.php` for entities that
 //! are given to teams.
 
-use php2rs_compatibility_tools::value::{Object, Thrown, Value};
-use php2rs_doctrine_orm::collection_object;
-use php2rs_doctrine_orm::run_now::run_now;
+use php2rs_compatibility_tools::value::{Object, Thrown};
 
-use crate::doctrine::entity::{id, read, related};
+use crate::doctrine::entity::{id, items, related};
 use crate::repository::query::{Team, Viewer};
-
-/// The entities of a collection.
-fn items(entity: &Object, property: &str) -> Result<Vec<Object>, Thrown> {
-    let collection = read(entity, property)?;
-    let values = run_now(collection_object::get_values(&collection))?;
-    let items = values.into_iter().filter_map(|value| match value {
-        Value::Object(item) => Some(item),
-        _ => None,
-    });
-    Ok(items.collect())
-}
 
 /// The user sees all data, there is no team, or the user has one of the
 /// teams in the way that a rule needs.

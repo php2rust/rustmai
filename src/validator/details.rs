@@ -12,7 +12,7 @@ use symfony_validator::exception::Error;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
 
 /// Refuses `null` in these properties.
-fn add_not_null(metadata: &mut ClassMetadata, properties: &[&str]) -> Result<(), Error> {
+pub(super) fn add_not_null(metadata: &mut ClassMetadata, properties: &[&str]) -> Result<(), Error> {
     for property in properties {
         let constraint = NotNull::default_constraint();
         metadata.add_property_constraint(property, Arc::new(constraint))?;

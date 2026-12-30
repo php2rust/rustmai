@@ -6,6 +6,7 @@ mod customer;
 mod details;
 mod hex_color;
 mod tag;
+mod team;
 pub mod timesheet;
 pub mod timesheet_multi_update;
 
@@ -39,7 +40,9 @@ use self::timesheet_multi_update::{TimesheetMultiUpdate, TimesheetMultiUpdateVal
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::id_of;
-use crate::doctrine::mapping::{CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE, TAG, TIMESHEET};
+use crate::doctrine::mapping::{
+    CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE, TAG, TEAM, TEAM_MEMBER, TIMESHEET,
+};
 use crate::doctrine::registry::Registry;
 use crate::repository::query::Viewer;
 use crate::user::User;
@@ -98,6 +101,19 @@ impl From<Thrown> for SaveError {
     }
 }
 
+impl SaveError {
+    /// The exception without the violations.
+    pub fn into_thrown(self) -> Thrown {
+        match self {
+            Self::Invalid(_) => {
+                let class = "App\\Validator\\ValidationFailedException";
+                Thrown::new(class, "Validation Failed", 400)
+            }
+            Self::Other(thrown) => thrown,
+        }
+    }
+}
+
 /// Checks an entity before a service saves it.
 ///
 /// # Errors
@@ -153,6 +169,8 @@ impl LoaderInterface for Attributes {
             TIMESHEET => {}
             TAG => return tag::add_constraints(metadata).map(|()| true),
             CUSTOMER => return customer::add_constraints(metadata).map(|()| true),
+            TEAM => return team::add_constraints(metadata).map(|()| true),
+            TEAM_MEMBER => return team::add_member_constraints(metadata).map(|()| true),
             CUSTOMER_COMMENT => {
                 return details::add_comment_constraints(metadata, "customer").map(|()| true);
             }
@@ -215,6 +233,10 @@ pub fn validator(
         (
             format!("{}Validator", customer::CustomerConstraint::CLASS),
             Arc::new(customer::CustomerValidator(Arc::clone(context))) as _,
+        ),
+        (
+            format!("{}Validator", team::TeamConstraint::CLASS),
+            Arc::new(team::TeamValidator) as _,
         ),
         (
             format!("{}Validator", TimesheetMultiUpdate::CLASS),

@@ -25,14 +25,14 @@ use super::{
     action, customer_details, customer_form, deny_access_unless_granted_on, locale,
     redirect_to_route, render, url,
 };
+use crate::constants::SOFTWARE;
 use crate::date_time_factory::DateTimeFactory;
 use crate::error::{message, throwable};
-use crate::export::entity::{self, CUSTOMER_COLUMNS, Table};
 use crate::export::FileFormat;
+use crate::export::entity::{self, CUSTOMER_COLUMNS, Table};
 use crate::form::toolbar::customer::{self as toolbar, CUSTOMER_TOOLBAR_FORM};
 use crate::repository::customer;
 use crate::repository::query::CustomerQuery;
-use crate::constants::SOFTWARE;
 use crate::services::Services;
 use crate::twig::translator::RequestTranslator;
 
@@ -79,6 +79,7 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
             vec![id_of("id"), id_of("rate")],
             customer_details::edit_rate,
         ))
+        .with_method(action("createTeam", id(), customer_form::create_team))
         .with_method(action("exportAction", vec![], export))
 }
 
@@ -225,9 +226,7 @@ fn export(
             let title = translator.trans(Some(label.as_bytes()), &PhpArray::new(), None, None);
             Ok(title.map_err(throwable)?.to_string_lossy().into_owned())
         },
-        |permission, customer| {
-            services.is_granted_on(permission, &Value::Object(customer.clone()))
-        },
+        |permission, customer| services.is_granted_on(permission, &Value::Object(customer.clone())),
     )?;
     let content = entity::file(&table).map_err(throwable)?;
     // Kimai also writes the month after the minutes.

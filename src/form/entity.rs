@@ -41,7 +41,7 @@ const BILLABLE_TYPE: &str = "App\\Form\\Type\\BillableType";
 /// `BudgetType::class`.
 const BUDGET_TYPE: &str = "App\\Form\\Type\\BudgetType";
 /// `ColorChoiceType::class`.
-const COLOR_CHOICE_TYPE: &str = "App\\Form\\Type\\ColorChoiceType";
+pub const COLOR_CHOICE_TYPE: &str = "App\\Form\\Type\\ColorChoiceType";
 
 /// The types of this file.
 pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {

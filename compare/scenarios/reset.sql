@@ -31,8 +31,8 @@ DELETE FROM kimai2_customers WHERE id > 3;
 DELETE FROM kimai2_customers_meta;
 DELETE FROM kimai2_invoice_templates;
 UPDATE kimai2_customers SET name = ELT(id, 'Ångström & Söhne', 'Tokyo <Trading>', 'Hidden Ltd');
-UPDATE kimai2_projects SET name = ELT(id, 'Website', '東京 Office', 'Old project');
-UPDATE kimai2_activities SET name = ELT(id, 'Programming', 'Design', 'Meeting');
+UPDATE kimai2_projects SET name = ELT(id, 'Website', '東京 Office', 'Old project') WHERE id < 4;
+UPDATE kimai2_activities SET name = ELT(id, 'Programming', 'Design', 'Meeting') WHERE id < 4;
 UPDATE kimai2_customers SET number = NULL, vat_id = NULL, company = NULL, comment = NULL, contact = NULL, address_line1 = NULL,
   postcode = NULL, city = NULL, phone = NULL, fax = NULL, mobile = NULL, email = NULL, homepage = NULL, invoice_email = NULL,
   visible = id < 3, billable = id < 3, address = NULL, address_line2 = NULL, address_line3 = NULL, invoice_template_id = NULL, invoice_text = NULL, buyer_reference = NULL,

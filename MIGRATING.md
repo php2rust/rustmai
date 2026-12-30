@@ -55,6 +55,11 @@ Kimai: use them for other applications built on Symfony too.
   look for declared classes. `symfony_doctrine_bridge::entity_classes::declare`
   declares an entity for all of them. Call it after the bodies of the methods
   are registered (see `declare_for_symfony` in `src/doctrine/mapping/mod.rs`).
+  A form can then also make a new entity, for example in a `CollectionType`,
+  with the registered `__construct`.
+- **Collections of a form.** With `by_reference: false`, a form changes an
+  entity only through its methods (`addMember()`, `removeMember()`). Write
+  their bodies with all checks of the original.
 - **Data objects of forms.** Give a form an object (`StdClass`) when the
   original has one. The validator goes into an array and checks each entity in
   it, but it does not go into an object (see `src/form/multi_update.rs`). A
