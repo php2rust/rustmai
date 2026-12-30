@@ -8,7 +8,7 @@ use php2rs_compatibility_tools::value::ops::to_float;
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, datetime};
 use php2rs_doctrine_orm::object::{method, register_method};
 
-use super::entity::{read, read_text, write};
+use super::entity::{read, read_text, text, write};
 use super::mapping::{
     ACTIVITY, CUSTOMER, INVOICE_TEMPLATE, PROJECT, TAG, TEAM, TEAM_MEMBER, TIMESHEET, USER,
 };
@@ -152,7 +152,11 @@ const PLAIN: [(&str, &[(&str, &str)]); 9] = [
             ("getTitle", "title"),
             ("getAvatar", "avatar"),
             ("getAccountNumber", "accountNumber"),
+            ("getEmail", "email"),
+            ("getRegisteredAt", "registeredAt"),
+            ("getSupervisor", "supervisor"),
             ("isEnabled", "enabled"),
+            ("isSystemAccount", "systemAccount"),
         ],
     ),
     (INVOICE_TEMPLATE, &[("getId", "id"), ("getName", "name")]),
@@ -252,6 +256,20 @@ fn visible_meta_fields(entity: &Object) -> Result<Value, Thrown> {
     Ok(Value::Array(PhpArray::list(visible)))
 }
 
+/// `getLastLogin()`, in the time zone of the user.
+///
+/// # Errors
+///
+/// The object is no user, or the time zone does not exist.
+pub fn last_login(entity: &Object, _: &str) -> Result<Value, Thrown> {
+    let date = read(entity, "lastLogin")?;
+    if let Value::Object(date) = &date {
+        let zone = DateTimeZone::new(&user::timezone_of(entity)?);
+        change_zone(date, &zone.map_err(|error| thrown(&error))?);
+    }
+    Ok(date)
+}
+
 /// Declares the getters of a user that are more than a property.
 fn register_user() {
     let display_name = method(|this, _| user::display_name_of(this).map(Value::from));
@@ -261,6 +279,27 @@ fn register_user() {
         user::initials(&name).map(Value::from)
     });
     register_method(USER, "getInitials", initials);
+    let has_role = method(|this, call| {
+        let role = text(&call.argument(0)).unwrap_or_default();
+        user::has_role(this, &role.to_ascii_uppercase()).map(Value::Bool)
+    });
+    register_method(USER, "hasRole", has_role);
+    let roles = method(|this, _| {
+        let roles = user::roles_of(this)?.into_iter().map(Value::from);
+        Ok(Value::Array(PhpArray::list(roles)))
+    });
+    register_method(USER, "getRoles", roles);
+    let last_login = method(|this, _| last_login(this, ""));
+    register_method(USER, "getLastLogin", last_login);
+    let timezone = method(|this, _| user::timezone_of(this).map(Value::from));
+    register_method(USER, "getTimezone", timezone);
+    let language = method(|this, _| user::language_of(this).map(Value::from));
+    register_method(USER, "getLanguage", language);
+    let teams = method(|this, _| {
+        let teams = user::teams_of(this)?.into_iter().map(Value::Object);
+        Ok(Value::Array(PhpArray::list(teams)))
+    });
+    register_method(USER, "getTeams", teams);
 }
 
 /// Declares the getters, one time for the process.

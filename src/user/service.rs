@@ -1,0 +1,155 @@
+//! `src/User/UserService.php`: creates and changes users.
+
+use std::sync::Arc;
+
+use php2rs_compatibility_tools::value::{Object, Thrown, Value};
+use php2rs_doctrine_orm::object::construct;
+use symfony_password_hasher::hasher::password_hasher_factory_interface::{
+    HasherSubject, PasswordHasherFactoryInterface as _,
+};
+use symfony_validator::validator::recursive_validator::RecursiveValidator;
+
+use super::entity::{WORK_CONTRACT_TYPE, add_preference, preference, set_preference};
+use super::{default_language, default_preferences, default_timezone, language_of};
+use crate::configuration::SystemConfiguration;
+use crate::doctrine::RequestDatabase;
+use crate::doctrine::entity::{id_of, read_text, text, write};
+use crate::doctrine::mapping::USER;
+use crate::security::password_hashers;
+use crate::validator::{SaveError, check_groups};
+use crate::working_time::mode::NONE;
+
+/// The preferences of `WorkContractPreferenceSubscriber` that each new user
+/// has.
+pub(super) const WORK_CONTRACT: [(&str, Option<&str>); 12] = [
+    (WORK_CONTRACT_TYPE, Some(NONE)),
+    ("work_monday", Some("0")),
+    ("work_tuesday", Some("0")),
+    ("work_wednesday", Some("0")),
+    ("work_thursday", Some("0")),
+    ("work_friday", Some("0")),
+    ("work_saturday", Some("0")),
+    ("work_sunday", Some("0")),
+    ("public_holiday_group", None),
+    ("holidays", Some("0")),
+    ("work_start_day", None),
+    ("work_last_day", None),
+];
+
+/// `UserService`.
+pub struct UserService {
+    database: Arc<RequestDatabase>,
+    validator: Arc<RecursiveValidator>,
+    configuration: SystemConfiguration,
+}
+
+impl UserService {
+    /// The service with the rules for the user of a request.
+    pub const fn new(
+        database: Arc<RequestDatabase>,
+        validator: Arc<RecursiveValidator>,
+        configuration: SystemConfiguration,
+    ) -> Self {
+        Self {
+            database,
+            validator,
+            configuration,
+        }
+    }
+
+    /// `createNewUser()`: a user with the default settings, which is not
+    /// stored.
+    ///
+    /// # Errors
+    ///
+    /// The entity cannot be made.
+    pub fn create(&self) -> Result<Object, Thrown> {
+        let user = construct(USER, &[])?;
+        write(&user, "enabled", Value::Bool(true))?;
+        let configured = |name: &str| text(&self.configuration.find(name));
+        let language = configured("defaults.user.language").unwrap_or_else(default_language);
+        let locale = configured("defaults.user.locale").unwrap_or_else(|| language.clone());
+        let timezone = configured("defaults.user.timezone").unwrap_or_else(default_timezone);
+        let skin = configured("defaults.user.theme");
+        set_preference(&user, "timezone", Some(&timezone))?;
+        set_preference(&user, "language", Some(&language))?;
+        set_preference(&user, "locale", Some(&locale))?;
+        set_preference(&user, "skin", Some(skin.as_deref().unwrap_or("auto")))?;
+        for (name, value) in WORK_CONTRACT {
+            add_preference(&user, name, value)?;
+        }
+        Ok(user)
+    }
+
+    /// `saveUser($user)`.
+    ///
+    /// # Errors
+    ///
+    /// The user breaks a rule, or the database does not take the user.
+    pub fn save(&self, user: &Object) -> Result<(), SaveError> {
+        let is_new = id_of(user)?.is_none();
+        let groups: &[&str] = if is_new {
+            &["Registration", "UserCreate"]
+        } else {
+            &[]
+        };
+        check_groups(&self.validator, user, groups)?;
+        Self::hash_password(user)?;
+        write(user, "plainPassword", Value::Null)?;
+        Ok(self.database.store(user)?)
+    }
+
+    /// `hashPassword($user)`.
+    fn hash_password(user: &Object) -> Result<(), Thrown> {
+        let plain = read_text(user, "plainPassword")?;
+        if plain.is_empty() {
+            return Ok(());
+        }
+        let hash = password_hashers()
+            .get_password_hasher(HasherSubject::name(USER))
+            .and_then(|hasher| hasher.hash(&plain, None));
+        let hash = hash.map_err(|error| Thrown::new("RuntimeException", error.to_string(), 0))?;
+        write(user, "password", Value::from(hash))
+    }
+
+    /// `PrepareUserEvent` and the second `saveUser()` of `createAction()`:
+    /// the user gets the preferences that are not there yet.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn store_default_preferences(&self, user: &Object) -> Result<(), Thrown> {
+        add_default_preferences(&self.configuration, user)?;
+        self.database.store(user)
+    }
+}
+
+/// `loadUserPreferences()` of `UserPreferenceSubscriber`: adds the default
+/// values of the preferences that the user does not have. The database gets
+/// them with the next change of the user.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn add_default_preferences(
+    configuration: &SystemConfiguration,
+    user: &Object,
+) -> Result<(), Thrown> {
+    let language = language_of(user)?;
+    for (name, value) in default_preferences(configuration, &language) {
+        add_missing_preference(user, name, value.as_deref())?;
+    }
+    Ok(())
+}
+
+/// Adds a preference that the user does not have.
+pub(super) fn add_missing_preference(
+    user: &Object,
+    name: &str,
+    value: Option<&str>,
+) -> Result<(), Thrown> {
+    if preference(user, name)?.is_none() {
+        add_preference(user, name, value)?;
+    }
+    Ok(())
+}

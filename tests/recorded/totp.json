@@ -1,0 +1,145 @@
+{
+    "codes": {
+        "now": {
+            "secret": "GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA",
+            "code": "114596",
+            "time": 1767052815,
+            "valid": true
+        },
+        "with spaces": {
+            "secret": "GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA",
+            "code": " 114 \t596\n",
+            "time": 1767052815,
+            "valid": true
+        },
+        "a no-break space": {
+            "secret": "GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA",
+            "code": "114 596",
+            "time": 1767052815,
+            "valid": false
+        },
+        "one period before": {
+            "secret": "GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA",
+            "code": "336326",
+            "time": 1767052815,
+            "valid": true
+        },
+        "one period after": {
+            "secret": "GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA",
+            "code": "312105",
+            "time": 1767052815,
+            "valid": true
+        },
+        "two periods before": {
+            "secret": "GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA",
+            "code": "707071",
+            "time": 1767052815,
+            "valid": false
+        },
+        "two periods after": {
+            "secret": "GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA",
+            "code": "746022",
+            "time": 1767052815,
+            "valid": false
+        },
+        "the period before, first second": {
+            "secret": "GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA",
+            "code": "336326",
+            "time": 1767052800,
+            "valid": true
+        },
+        "the period before, last second": {
+            "secret": "GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA",
+            "code": "336326",
+            "time": 1767052829,
+            "valid": false
+        },
+        "the period after, first second": {
+            "secret": "GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA",
+            "code": "312105",
+            "time": 1767052800,
+            "valid": false
+        },
+        "the period after, last second": {
+            "secret": "GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA",
+            "code": "312105",
+            "time": 1767052829,
+            "valid": true
+        },
+        "a small secret": {
+            "secret": "gaytemzugu3doobzmfrggzdfmyydcmrtgq2tmnzyhfqwey3emvta",
+            "code": "114596",
+            "time": 1767052815,
+            "valid": true
+        },
+        "a secret with padding": {
+            "secret": "GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA====",
+            "code": "114596",
+            "time": 1767052815,
+            "valid": true
+        },
+        "too short": {
+            "secret": "GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA",
+            "code": "14596",
+            "time": 1767052815,
+            "valid": false
+        },
+        "too long": {
+            "secret": "GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA",
+            "code": "1145960",
+            "time": 1767052815,
+            "valid": false
+        },
+        "no digits": {
+            "secret": "GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA",
+            "code": "abcdef",
+            "time": 1767052815,
+            "valid": false
+        },
+        "nothing": {
+            "secret": "GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA",
+            "code": "",
+            "time": 1767052815,
+            "valid": false
+        },
+        "only spaces": {
+            "secret": "GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA",
+            "code": "   ",
+            "time": 1767052815,
+            "valid": false
+        },
+        "not Base32": {
+            "secret": "01890189",
+            "code": "000000",
+            "time": 1767052815,
+            "error": "Unable to decode the secret. Is it correctly base32 encoded?"
+        }
+    },
+    "addresses": [
+        {
+            "user": "worker",
+            "address": "otpauth://totp/Rustmai%3Aworker?issuer=Rustmai&secret=GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA"
+        },
+        {
+            "user": "Zoë Müller",
+            "address": "otpauth://totp/Rustmai%3AZo%C3%AB%20M%C3%BCller?issuer=Rustmai&secret=GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA"
+        },
+        {
+            "user": "worker@example.com",
+            "address": "otpauth://totp/Rustmai%3Aworker%40example.com?issuer=Rustmai&secret=GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA"
+        },
+        {
+            "user": "it's+me/~!*()",
+            "address": "otpauth://totp/Rustmai%3Ait%27s%2Bme%2F~%21%2A%28%29?issuer=Rustmai&secret=GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA"
+        },
+        {
+            "user": "a:b",
+            "error": "Label must not contain a colon when an issuer is set."
+        },
+        {
+            "user": "a%3Ab",
+            "error": "Label must not contain a colon when an issuer is set."
+        }
+    ],
+    "secret": "GAYTEMZUGU3DOOBZMFRGGZDFMYYDCMRTGQ2TMNZYHFQWEY3EMVTA"
+}

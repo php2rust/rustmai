@@ -32,16 +32,16 @@ pub fn register(
 }
 
 /// Adds a listener that gets the event with its own type.
-pub(crate) fn listen<E: EventObject>(
-    services: &Arc<Services>,
+pub(crate) fn listen<C: Send + Sync + 'static, E: EventObject>(
+    context: &Arc<C>,
     dispatcher: &dyn EventDispatcherInterface,
     name: &str,
     priority: i64,
-    listener: fn(&Services, &mut E) -> Result<(), Throwable>,
+    listener: fn(&C, &mut E) -> Result<(), Throwable>,
 ) -> Result<(), Throwable> {
-    let services = Arc::clone(services);
+    let context = Arc::clone(context);
     let closure = Listener::closure(move |event, _, _| match event.downcast_mut::<E>() {
-        Some(event) => listener(&services, event).map_err(|error| Box::new(error) as _),
+        Some(event) => listener(&context, event).map_err(|error| Box::new(error) as _),
         None => Ok(()),
     });
     dispatcher

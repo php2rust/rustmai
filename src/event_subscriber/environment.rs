@@ -40,7 +40,7 @@ fn prepare_environment(services: &Services, event: &mut RequestEvent) -> Result<
     }
     if let Some(user) = services.current_user()? {
         Locale::set_default(user.locale());
-        date_default_timezone_set(user.timezone());
+        date_default_timezone_set(user.request_timezone());
     } else {
         Locale::set_default(&locale(event.get_request()));
     }

@@ -1,0 +1,4 @@
+-- The preferences with the permissions of a new installation.
+-- /en/profile/worker/prefs
+-- /en/profile/lead/prefs
+-- /en/profile/boss/prefs

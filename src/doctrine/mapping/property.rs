@@ -41,6 +41,15 @@ impl Property {
         }
     }
 
+    /// `private $php_type $name = $default`, without a column.
+    pub fn unmapped(name: &str, php_type: &str, default: Value) -> Self {
+        let info = PropertyInfo::typed(name, php_type, false).default_value(default);
+        Self {
+            info: info.visibility(Visibility::Private),
+            attributes: Vec::new(),
+        }
+    }
+
     /// The property with another value than `null` in a new object.
     pub fn starts_with(self, value: Value) -> Self {
         Self {
@@ -148,6 +157,18 @@ impl Property {
             target_entity: Some(target.into()),
             mapped_by: Some(mapped_by.into()),
             cascade: Some(vec!["persist".into()]),
+            ..OneToMany::default()
+        };
+        Self::collection(name, vec![association.into()])
+    }
+
+    /// `$memberships` of a user: a membership without a user is deleted.
+    pub fn orphans_removed(name: &str, target: &str, mapped_by: &str) -> Self {
+        let association = OneToMany {
+            target_entity: Some(target.into()),
+            mapped_by: Some(mapped_by.into()),
+            cascade: Some(vec!["persist".into()]),
+            orphan_removal: true,
             ..OneToMany::default()
         };
         Self::collection(name, vec![association.into()])

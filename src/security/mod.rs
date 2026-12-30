@@ -1,8 +1,7 @@
 //! `config/packages/security.yaml`: the firewall `secured_area`. The firewall
 //! for clients with an access token is in [`api`].
 //!
-//! Not ported: two-factor authentication, SAML, LDAP and
-//! login links.
+//! Not ported: SAML, LDAP and login links.
 
 mod activity;
 pub mod api;
@@ -13,11 +12,15 @@ pub mod provider;
 mod team;
 pub mod teams;
 pub mod timesheet;
+pub mod two_factor;
 pub mod voter;
 
 use std::sync::{Arc, LazyLock};
 
-use php2rs_compatibility_tools::value::{Object, PhpArray, php_array};
+use php2rs_compatibility_tools::date::object::thrown;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::value::new_object;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
 use symfony_event_dispatcher::{EventDispatcherInterface, Listener, Object as ListenerObject};
 use symfony_http_foundation::request_matcher::path_request_matcher::PathRequestMatcher;
 use symfony_http_foundation::request_stack::RequestStack;
@@ -33,11 +36,10 @@ use symfony_property_access::property_accessor::{
 };
 use symfony_rate_limiter::rate_limiter_factory::RateLimiterFactory;
 use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
-use symfony_security_core::authentication::AuthenticationTrustResolver;
 use symfony_security_core::authentication::token::storage::TokenStorageInterface;
 use symfony_security_core::authorization::access_decision_manager::AccessDecisionManager;
 use symfony_security_core::authorization::strategy::{AllAbstain, UnanimousStrategy};
-use symfony_security_core::authorization::voter::{AuthenticatedVoter, RoleVoter};
+use symfony_security_core::authorization::voter::RoleVoter;
 use symfony_security_core::php::allow_classes;
 use symfony_security_core::role::RoleHierarchy;
 use symfony_security_core::signature::SignatureHasher;
@@ -82,6 +84,10 @@ use symfony_security_http::session::SessionAuthenticationStrategy;
 
 use self::permissions::RolePermissionManager;
 use self::provider::{UserChecker, UserProvider};
+use self::two_factor::{
+    TOKEN_CLASS, TrustResolver, TwoFactor, TwoFactorInProgressVoter, authenticated_voter,
+    token_from_session,
+};
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::mapping::USER;
 use crate::error::throwable;
@@ -139,9 +145,8 @@ pub fn access_decision_manager(
         .map(|(role, includes)| ((*role).to_owned(), vec![(*includes).to_owned()]))
         .collect();
     let mut voters = voter::voters(permissions, configuration);
-    voters.push(Box::new(AuthenticatedVoter::new(Box::new(
-        AuthenticationTrustResolver::default(),
-    ))));
+    voters.push(Box::new(TwoFactorInProgressVoter));
+    voters.push(authenticated_voter());
     voters.push(Box::new(RoleVoter::with_hierarchy(
         Box::new(RoleHierarchy::new(hierarchy)),
         "ROLE_",
@@ -234,6 +239,14 @@ fn login_throttling(services: &Services) -> Result<LoginThrottlingListener, Thro
     ))
 }
 
+/// `security.password_hashers`.
+pub fn password_hashers() -> PasswordHasherFactory {
+    PasswordHasherFactory::new([(
+        USER,
+        HasherConfig::options(php_array!["algorithm" => "auto"]),
+    )])
+}
+
 /// Adds the listeners of a login and of a logout.
 fn subscribe(
     services: &Services,
@@ -241,10 +254,7 @@ fn subscribe(
     provider: &Arc<dyn UserProviderInterface>,
     remember_me: &Arc<SignatureRememberMeHandler>,
 ) -> Result<(), Throwable> {
-    let hashers = Arc::new(PasswordHasherFactory::new([(
-        USER,
-        HasherConfig::options(php_array!["algorithm" => "auto"]),
-    )]));
+    let hashers = Arc::new(password_hashers());
     let provider_listener: ListenerObject =
         Arc::new(UserProviderListener::new(Arc::clone(provider)));
     dispatcher
@@ -284,6 +294,19 @@ fn subscribe(
     Ok(())
 }
 
+/// The date of the signature of a user, as the session has it.
+fn stored_date(properties: &PhpArray) -> Result<Object, Thrown> {
+    let field = |name: &str| {
+        let value = properties
+            .get(&Key::from(name))
+            .and_then(Value::to_php_string);
+        value.map_or_else(String::new, |text| text.to_string_lossy().into_owned())
+    };
+    let date = DateTimeZone::new(&field("timezone"))
+        .and_then(|zone| DateTimeImmutable::new(&field("date"), Some(&zone)));
+    date.map(new_object).map_err(|error| thrown(&error))
+}
+
 /// The firewall's listener that keeps the token in the session.
 fn context_listener(
     services: &Services,
@@ -307,6 +330,8 @@ fn context_listener(
                 User::from_session(&data).map(|user| Arc::new(user) as Object)
             }),
         );
+        classes.allow_with_try(TOKEN_CLASS, Arc::new(|data| token_from_session(&data)));
+        classes.allow_with_try("DateTimeImmutable", Arc::new(|data| stored_date(&data)));
     });
     let response_listener = Arc::clone(&listener);
     dispatcher
@@ -393,9 +418,13 @@ pub fn register(
         REMEMBER_ME,
         None,
     ));
+    let access_map = Arc::new(access_map());
+    let two_factor = Arc::new(TwoFactor::new(services, Arc::clone(&access_map) as _));
+    two_factor.register(&**dispatcher)?;
     let manager = AuthenticatorManager::new(
         vec![
             AuthenticatorObject::value(&form_login),
+            AuthenticatorObject::value(&two_factor.authenticator()),
             AuthenticatorObject::value(&remembered),
         ],
         Arc::clone(token_storage) as _,
@@ -409,12 +438,12 @@ pub fn register(
     let access = AccessListener::new(
         Arc::clone(token_storage) as _,
         Arc::clone(&services.access_decision_manager) as _,
-        Arc::new(access_map()),
+        access_map,
         false,
     )?;
     let exception = ExceptionListener::new(
         Arc::clone(token_storage) as _,
-        Arc::new(AuthenticationTrustResolver::default()),
+        Arc::new(TrustResolver::default()),
         Arc::clone(http_utils),
         FIREWALL,
         ExceptionListenerOptions {
@@ -443,6 +472,7 @@ pub fn register(
             authentication: vec![
                 context_listener(services, dispatcher, &provider)?,
                 Arc::new(AuthenticatorManagerListener::new(Arc::new(manager))),
+                two_factor.access_listener(),
                 Arc::new(access),
             ],
             exception: Some(exception),

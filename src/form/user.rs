@@ -1,4 +1,5 @@
-//! `src/Form/Type/UserType.php`: the select box with the users.
+//! `src/Form/Type/UserType.php` and `UserRoleType.php`: the select boxes with
+//! the users and with the roles.
 //!
 //! The option `include_disabled` is not ported, because no form of this port
 //! has it.
@@ -11,6 +12,7 @@ use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_arr
 use php2rs_doctrine_orm::run_now::run_now;
 use symfony_doctrine_bridge::form::types::entity_type;
 use symfony_form::exception::Error;
+use symfony_form::extension::core::types::choice_type;
 use symfony_form::form_interface::FormRef;
 use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
 use symfony_form::form_view::FormViewRef;
@@ -22,14 +24,63 @@ use crate::color;
 use crate::doctrine::entity::{id, id_of, read, text};
 use crate::doctrine::mapping::USER;
 use crate::repository::{choices, objects};
-use crate::user::{display_name_of, initials};
+use crate::role::available_names;
+use crate::user::{ROLE_USER, display_name_of, initials};
 
 /// `UserType::class`.
 pub const USER_TYPE: &str = "App\\Form\\Type\\UserType";
 
+/// `UserRoleType::class`.
+pub const USER_ROLE_TYPE: &str = "App\\Form\\Type\\UserRoleType";
+
 /// The types of this file.
 pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
-    vec![Arc::new(UserType(Arc::clone(context)))]
+    vec![
+        Arc::new(UserType(Arc::clone(context))),
+        Arc::new(UserRoleType(Arc::clone(context))),
+    ]
+}
+
+/// `UserRoleType`. It never has the role of all users.
+struct UserRoleType(Arc<FormContext>);
+
+impl FormTypeInterface for UserRoleType {
+    fn class(&self) -> &'static str {
+        USER_ROLE_TYPE
+    }
+
+    fn get_parent(&self) -> Option<String> {
+        Some(choice_type::CLASS.to_owned())
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        let context = Arc::clone(&self.0);
+        let roles = DefaultValue::lazy(move |options| {
+            // The signed-in user must not give a role with more permissions.
+            let is_limited = options.offset_get("restrict_to_assignable")?.is_truthy();
+            let names = context
+                .database
+                .manager()
+                .and_then(|manager| available_names(manager));
+            let names = names.map_err(|error| OptionsError::other(error.class, error.message))?;
+            let names = names.iter().map(String::as_str).filter(|name| {
+                *name != ROLE_USER && (!is_limited || context.rules.user.can_assign_role(name))
+            });
+            Ok(PhpArray::from_iter(names.map(|name| (name, Value::from(name)))).into())
+        });
+        set_defaults(
+            resolver,
+            [
+                ("label", "roles".into()),
+                ("restrict_to_assignable", false.into()),
+                ("choices", roles),
+            ],
+        )
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
 }
 
 /// `UserType`.

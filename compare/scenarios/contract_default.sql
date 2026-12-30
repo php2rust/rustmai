@@ -1,0 +1,5 @@
+-- The contract of a user with the default permissions.
+-- signs in
+-- /en/profile/worker/contract
+-- /en/profile/lead/contract
+-- /en/profile/boss/contract

@@ -14,6 +14,7 @@ pub mod project;
 pub mod tag;
 pub mod team;
 pub mod timesheet;
+pub mod user;
 
 use std::sync::Arc;
 

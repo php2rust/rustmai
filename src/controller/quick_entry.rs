@@ -387,8 +387,10 @@ fn show(
     };
     let records = find_all(&services.database, &query).map_err(throwable)?;
     let mut work = stored_rows(week, records).map_err(throwable)?;
-    let is_locked = working_time::is_approved(&services.database, &profile.user, &week.end)
-        .map_err(throwable)?;
+    let defaults = (!profile.is_other).then_some(&services.configuration);
+    let is_locked =
+        working_time::is_approved(&services.database, &profile.user, defaults, &week.end)
+            .map_err(throwable)?;
     if !is_locked {
         week_page.add_recent(&mut work)?;
     }

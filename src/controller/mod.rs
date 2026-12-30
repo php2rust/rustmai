@@ -2,6 +2,7 @@
 //! request.
 
 pub mod about;
+mod access_token;
 mod activity;
 mod activity_details;
 mod activity_form;
@@ -10,6 +11,7 @@ mod api_entity;
 mod api_team;
 mod api_timesheet;
 mod calendar;
+mod contract;
 mod customer;
 mod customer_details;
 mod customer_form;
@@ -19,8 +21,11 @@ mod entity_export;
 mod entity_pages;
 pub mod error;
 mod form_page;
+mod help;
 pub mod homepage;
 mod page_setup;
+mod permission;
+mod profile;
 mod project;
 mod project_details;
 mod project_form;
@@ -29,12 +34,16 @@ pub mod redirect;
 mod reporting;
 mod search;
 pub mod security;
+mod system_configuration;
 mod tag;
 mod team;
 pub mod timesheet;
 mod timesheet_batch;
 mod timesheet_export;
 mod timesheet_form;
+mod two_factor;
+mod user;
+mod wizard;
 
 use std::sync::Arc;
 
@@ -73,21 +82,29 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         activity::class(services),
         api_timesheet::class(services),
         calendar::class(services),
+        contract::class(services),
         customer::class(services),
         error::class(services),
+        help::class(services),
         homepage::class(services),
+        wizard::class(services),
+        profile::class(services),
         project::class(services),
         quick_entry::class(services),
+        system_configuration::class(services),
         redirect::framework_class(services),
         redirect::routing_class(services),
         security::class(services),
+        security::two_factor_class(services),
         team::class(services),
         timesheet::class(services),
+        user::class(services),
     ];
     let classes = classes
         .into_iter()
         .chain(api_entity::classes(services))
         .chain(dashboard::classes(services))
+        .chain(permission::classes(services))
         .chain(reporting::classes(services))
         .chain(tag::classes(services));
     for class in classes {

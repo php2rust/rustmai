@@ -9,6 +9,7 @@ mod quick_entry;
 mod tag;
 mod team;
 mod timesheet;
+mod user;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
 use symfony_routing::url_generator::ReferenceType;
@@ -23,6 +24,8 @@ pub struct Context<'a> {
     pub is_granted: &'a dyn Fn(&str, &Value) -> Result<bool, Error>,
     pub router: &'a Router,
     pub database: &'a RequestDatabase,
+    /// The id of the signed-in user.
+    pub user_id: Option<i64>,
     /// The name of the view: "index" for a list, or the page of a record.
     pub view: &'a str,
     /// The language of the pages to which the buttons go, if it is not that of
@@ -105,13 +108,19 @@ pub fn actions(context: &Context<'_>, name: &str, payload: &PhpArray) -> Result<
         }
         "quick_entry_links" => quick_entry::links(context, payload)?,
         "tags" => tag::list(context)?,
+        "users" => user::list(context)?,
+        "user" => user::entity(context, entity()?)?,
+        "user_forms" => user::form_tabs(context, payload)?,
+        "user_permissions" => user::permissions(context)?,
         "tag" => tag::row(context, entity()?)?,
         "teams" => team::list(context)?,
         "team" => team::entity(context, entity()?)?,
         "timesheets" => timesheet::list(context)?,
         "timesheet" => timesheet::entity(context, entity()?)?,
-        // Only a plugin has buttons for this page.
-        "weekly-times" => Actions::default(),
+        // Only a plugin has buttons for these pages.
+        "contract" | "contract_links" | "contract_month" | "help_locales" | "weekly-times" => {
+            Actions::default()
+        }
         _ => {
             let message = format!("The buttons of \"{name}\" are not ported.");
             return Err(Error::logic(message));

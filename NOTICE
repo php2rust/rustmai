@@ -12,5 +12,11 @@ licence requires that you offer those users its source code.
 The theme templates in templates/theme and translations/tabler come from
 kevinpapst/tabler-bundle (MIT). See licenses/tabler-bundle-MIT.txt.
 
+The two-factor login (src/security/two_factor and translations/scheb) is a
+translation of parts of scheb/2fa-bundle and scheb/2fa-totp (MIT, Copyright
+(c) 2024 Christian Scheb, see licenses/scheb-2fa-MIT.txt) and of
+spomky-labs/otphp (MIT, Copyright (c) 2014-2016 Florent Morselli, see
+licenses/otphp-MIT.txt).
+
 "Kimai" is a registered trademark of its owner. This project is independent.
 It is not affiliated with, or endorsed by, the Kimai project.

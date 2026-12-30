@@ -16,6 +16,7 @@ use crate::controller::{locale, redirect_to};
 use crate::error::throwable;
 use crate::services::Services;
 use crate::user::{ROLE_USER, User};
+use crate::wizard;
 
 /// The routes that a user gets before the wizard is complete.
 const ALLOWED_ROUTES: [&str; 4] = [
@@ -26,8 +27,6 @@ const ALLOWED_ROUTES: [&str; 4] = [
 ];
 /// The first parts of more routes of this kind.
 const ALLOWED_PREFIXES: [&str; 2] = ["wizard_", "registration_"];
-/// The names of the wizards and their routes, in their order.
-const WIZARDS: [(&str, &str); 2] = [("intro", "wizard_intro"), ("profile", "wizard_profile")];
 
 pub(super) fn register(
     services: &Arc<Services>,
@@ -94,10 +93,11 @@ fn require_wizard(services: &Services, event: &mut RequestEvent) -> Result<(), T
     if is_regular && !services.configuration.find("user.wizard").is_truthy() {
         return Ok(());
     }
-    let next = WIZARDS.iter().find(|(name, _)| !user.has_seen_wizard(name));
-    let Some((_, route)) = next else {
+    // `wizard_next` also comes here in the original. Its controller gives the
+    // same answer.
+    let Some(step) = wizard::first_unseen(&user) else {
         return Ok(());
     };
     let request = event.get_request().clone();
-    send_to(services, event, &request, route)
+    send_to(services, event, &request, step.route)
 }

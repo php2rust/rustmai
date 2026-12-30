@@ -57,7 +57,7 @@ foreach (['plain', '', 'two words', '東京', 'ｆｕｌｌ', "e\u{301}", '🙂'
     }
     $out['entity_cells'][] = [$text, $cell->getDataType(), $cell->getValue(), $widths[1], $widths[2]];
 }
-foreach (['customer' => App\Entity\Customer::class, 'project' => App\Entity\Project::class, 'activity' => App\Entity\Activity::class] as $name => $class) {
+foreach (['customer' => App\Entity\Customer::class, 'project' => App\Entity\Project::class, 'activity' => App\Entity\Activity::class, 'user' => App\Entity\User::class] as $name => $class) {
     foreach ((new App\Export\Spreadsheet\Extractor\AnnotationExtractor())->extract($class) as $column) {
         $out["{$name}_columns"][] = [$column->getLabel(), $column->getType(), $column->getPermissions(), $column->getTranslationDomain()];
     }

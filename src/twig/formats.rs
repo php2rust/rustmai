@@ -115,6 +115,20 @@ pub fn month_name(call: &Call<'_>, arguments: Vec<Value>) -> R {
     })
 }
 
+/// `$date|day_name($short)`.
+pub fn day_name(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    let date = required_date(&arguments)?;
+    with_extension(call, |extension| {
+        let locale = extension.format_locale();
+        let name = if arguments.get(1).is_some_and(Value::is_truthy) {
+            format::short_day(locale, &date)?
+        } else {
+            format::day(locale, &date)?
+        };
+        Ok(Value::from(name))
+    })
+}
+
 /// `$date|date_weekday($spacer)`: the name and the number of the day.
 pub fn date_weekday(call: &Call<'_>, arguments: Vec<Value>) -> R {
     let date = required_date(&arguments)?;

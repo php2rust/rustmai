@@ -224,9 +224,9 @@ fn index(
         ),
         records: result.records,
         pagination: result.pagination,
-        pagination_route: "admin_customer_paginated",
+        pagination_route: Some("admin_customer_paginated"),
         reload_events: "kimai.customerUpdate kimai.customerDelete kimai.customerTeamUpdate",
-        search_form: form,
+        search_form: Some(form),
         batch_form: None,
         columns: columns(services)?,
     };

@@ -51,6 +51,20 @@ The report is
 contain cookies of the test users, so do not commit them. `NORMALIZERS` in the
 script lists each difference that is accepted, with its reason.
 
+## The login with a code
+
+`two_factor.py` compares the login with an authenticator app: the page of the
+profile, right, wrong, old and used codes, the time limit and the limit for
+wrong codes. It makes the codes itself, and it needs the variables of
+`forms.py` (see below) and the users `worker`, `lead` and `boss`:
+
+```sh
+python3 compare/two_factor.py
+```
+
+The port keeps the count of the wrong codes for five minutes. Start it again
+before you run the script a second time.
+
 ## Settings, teams and permissions
 
 `scenarios.py` compares the lists for each file in `scenarios/`. A

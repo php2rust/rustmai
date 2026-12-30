@@ -155,7 +155,7 @@ struct Range {
 }
 
 /// The data of the form above a report.
-struct Values(Value);
+pub(super) struct Values(Value);
 
 impl Values {
     /// The data of a form with other fields.
@@ -163,7 +163,7 @@ impl Values {
         Self(StdClass::object(values))
     }
 
-    fn new(date: DateTimeImmutable, user: Value) -> Self {
+    pub(super) fn new(date: DateTimeImmutable, user: Value) -> Self {
         Self::of(php_array![
             "date" => DateTime::object(date),
             "user" => user,
@@ -173,7 +173,7 @@ impl Values {
         ])
     }
 
-    fn get(&self, name: &str) -> Value {
+    pub(super) fn get(&self, name: &str) -> Value {
         let values = self.0.as_object().map(|values| values.properties());
         let value = values.and_then(|values| values.get(&Key::from(name)).cloned());
         value.unwrap_or_default()
@@ -182,7 +182,7 @@ impl Values {
 
 /// `createFormForGetRequest($type, $values, $options)` with the query of the
 /// address. The options have the time zone and the first date.
-fn sent_form(
+pub(super) fn sent_form(
     services: &Services,
     request: &RequestHandle,
     form: &str,

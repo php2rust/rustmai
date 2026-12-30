@@ -144,6 +144,10 @@ fn list_functions() -> Vec<TwigCallable> {
             "crate::twig::formats::month_names",
             vec![Parameter::optional_null("year")],
         ),
+        TwigCallable::function("qr_code_data_uri", None).rust(
+            "crate::twig::functions::qr_code_data_uri",
+            vec![Parameter::required("data")],
+        ),
         TwigCallable::function("class_name", None).rust(
             "crate::twig::functions::class_name",
             vec![Parameter::required("object")],
@@ -309,6 +313,13 @@ fn format_filters() -> Vec<TwigCallable> {
                 ],
             )
             .safe(&["html"]),
+        TwigCallable::filter("day_name", None).rust(
+            "crate::twig::formats::day_name",
+            vec![
+                Parameter::required("dateTime"),
+                Parameter::with_default("short", Attr::Bool(false)),
+            ],
+        ),
         TwigCallable::filter("month_name", None).rust(
             "crate::twig::formats::month_name",
             vec![

@@ -3,7 +3,7 @@
 
 use kimai_rs::export::columns::columns;
 use kimai_rs::export::entity::{
-    self, ACTIVITY_COLUMNS, CUSTOMER_COLUMNS, Column, Kind, PROJECT_COLUMNS,
+    self, ACTIVITY_COLUMNS, CUSTOMER_COLUMNS, Column, Kind, PROJECT_COLUMNS, USER_COLUMNS,
 };
 use kimai_rs::export::{Cell, Table, Template, csv, filename, format, html, project_report};
 use php2rs_compatibility_tools::date::DateTimeImmutable;
@@ -153,6 +153,7 @@ fn cells_and_widths_of_a_workbook_of_entities() {
 #[case::customers("customer_columns", &CUSTOMER_COLUMNS)]
 #[case::projects("project_columns", &PROJECT_COLUMNS)]
 #[case::activities("activity_columns", &ACTIVITY_COLUMNS)]
+#[case::users("user_columns", &USER_COLUMNS)]
 fn columns_of_entities(#[case] name: &str, #[case] columns: &[Column]) {
     let columns: Vec<Json> = columns
         .iter()
@@ -162,6 +163,8 @@ fn columns_of_entities(#[case] name: &str, #[case] columns: &[Column]) {
                 (Kind::Boolean, _) => "boolean",
                 (Kind::Duration, _) => "duration",
                 (Kind::Date, _) => "date",
+                (Kind::DateTime, _) => "datetime",
+                (Kind::List, _) => "array",
                 (Kind::Number, "id") => "integer",
                 (Kind::Number, _) => "float",
             };
@@ -177,7 +180,7 @@ fn dates_in_a_workbook_of_entities() {
     assert_recorded("dates", |entry| {
         let date = DateTimeImmutable::new(entry[0].as_str().unwrap(), None).unwrap();
         match entity::Cell::new(Kind::Date, Some(&DateTime::object(date))) {
-            entity::Cell::Date { days, shown } => json!([entry[0], days, shown]),
+            entity::Cell::Date { days, shown, .. } => json!([entry[0], days, shown]),
             cell => panic!("{cell:?} is not a date"),
         }
     });

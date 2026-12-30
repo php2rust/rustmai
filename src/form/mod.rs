@@ -1,6 +1,8 @@
 //! The forms: `src/Form` of the original.
 
+pub mod access_token;
 pub mod activity;
+pub mod contract;
 pub mod customer;
 pub mod date_range;
 pub mod entity;
@@ -9,18 +11,25 @@ pub mod fields;
 pub mod label;
 pub mod multi_update;
 pub mod period;
+pub mod preferences;
 pub mod project;
 pub mod project_reporting;
 pub mod quick_entry;
 mod rate;
 pub mod reporting;
+pub mod role;
 pub mod search;
 pub mod select;
+pub mod setting;
+pub mod system_configuration;
 pub mod tag;
 pub mod team;
 pub mod timesheet;
 pub mod toolbar;
+pub mod two_factor;
 pub mod user;
+pub mod user_access;
+pub mod user_edit;
 
 use std::sync::Arc;
 
@@ -95,13 +104,15 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
     let mut factory = forms::create_form_factory_builder();
     factory
         .add_extension(Arc::new(core))
-        .add_extension(Arc::new(doctrine_orm_extension(registry)))
         .add_extension(Arc::new(validator_extension(
             Arc::clone(&context.validator) as _,
             None,
             None,
             Some(Arc::clone(&translator)),
         )?))
+        // After the validator, so that the shorter length of a constraint wins
+        // against the length of the column.
+        .add_extension(Arc::new(doctrine_orm_extension(registry)))
         .add_extension(Arc::new(http_foundation_extension()))
         .add_extension(Arc::new(csrf_extension(
             token_manager_value(context.csrf_tokens.clone()),
@@ -122,14 +133,26 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(project::types(context))
         .add_types(activity::types(context))
         .add_types(user::types(context))
+        .add_types(user_access::types(context))
+        .add_types(user_edit::types(context))
+        .add_types(preferences::types())
+        .add_types(setting::types(context))
+        .add_types(system_configuration::types())
         .add_types(team::types())
         .add_type(Arc::new(tag::TagEditForm))
+        .add_type(Arc::new(role::RoleType))
+        .add_type(Arc::new(two_factor::UserTwoFactorType))
+        .add_type(Arc::new(contract::UserContractType))
+        .add_type(Arc::new(access_token::AccessTokenForm(Arc::clone(context))))
         .add_type(Arc::new(toolbar::calendar::CalendarToolbarForm::new(
             context,
         )))
         .add_type(Arc::new(toolbar::calendar::CalendarViewType))
         .add_type(Arc::new(toolbar::tag::TagToolbarForm))
         .add_type(Arc::new(toolbar::team::TeamToolbarForm))
+        .add_type(Arc::new(toolbar::user::UserToolbarForm(Arc::clone(
+            context,
+        ))))
         .add_types(multi_update::types(context))
         .add_type(Arc::new(toolbar::timesheet::TimesheetToolbarForm::new(
             context,

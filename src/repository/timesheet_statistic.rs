@@ -10,19 +10,22 @@ use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use php2rs_doctrine_orm::run_now::run_now;
 
 use super::objects;
+use super::query::Viewer;
+use super::timesheet::add_permission_criteria_for_user;
+use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::text;
 use crate::doctrine::mapping::TIMESHEET;
 
 /// Two dates, or all time.
 pub type Range = Option<(DateTimeImmutable, DateTimeImmutable)>;
 
-/// `queryTimeRange($select, $begin, $end, $user)`.
-fn number_in_range(
+/// The query of `queryTimeRange($select, $begin, $end, $user)`.
+fn in_range(
     manager: &EntityManager,
     select: &str,
     range: &Range,
     user: Option<i64>,
-) -> Result<i64, Thrown> {
+) -> Result<QueryBuilder, Thrown> {
     let mut builder = manager.create_query_builder();
     let expr = builder.expr();
     builder
@@ -36,8 +39,22 @@ fn number_in_range(
             .set_parameter("to", DateTime::object(end.clone()), None);
     }
     add_user(&mut builder, user)?;
+    Ok(builder)
+}
+
+fn number(builder: &QueryBuilder) -> Result<i64, Thrown> {
     let number = run_now(builder.get_query()?.get_single_scalar_result())?;
     Ok(to_int(&number))
+}
+
+/// `queryTimeRange($select, $begin, $end, $user)`.
+fn number_in_range(
+    manager: &EntityManager,
+    select: &str,
+    range: &Range,
+    user: Option<i64>,
+) -> Result<i64, Thrown> {
+    number(&in_range(manager, select, range, user)?)
 }
 
 fn add_user(builder: &mut QueryBuilder, user: Option<i64>) -> Result<(), Thrown> {
@@ -56,6 +73,44 @@ fn add_user(builder: &mut QueryBuilder, user: Option<i64>) -> Result<(), Thrown>
 /// What the database reports.
 pub fn duration(manager: &EntityManager, range: &Range, user: Option<i64>) -> Result<i64, Thrown> {
     number_in_range(manager, "COALESCE(SUM(t.duration), 0)", range, user)
+}
+
+/// The time of a user in the records that the signed-in user can see
+/// (`getUserStatistics($user, $currentUser)`).
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn visible_duration(
+    database: &RequestDatabase,
+    range: &Range,
+    user: i64,
+    viewer: &Viewer,
+) -> Result<i64, Thrown> {
+    let select = "COALESCE(SUM(t.duration), 0)";
+    let mut builder = in_range(database.manager()?, select, range, Some(user))?;
+    add_permission_criteria_for_user(database, &mut builder, viewer)?;
+    number(&builder)
+}
+
+/// `findFirstRecordDate($user)` of `TimesheetStatisticService`, as text.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn first_date(manager: &EntityManager, user: i64) -> Result<Option<String>, Thrown> {
+    let builder = in_range(manager, "MIN(t.date)", &None, Some(user))?;
+    let date = run_now(builder.get_query()?.get_single_scalar_result())?;
+    Ok(text(&date))
+}
+
+/// How many records a user has.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn records(manager: &EntityManager, user: i64) -> Result<i64, Thrown> {
+    number_in_range(manager, "COUNT(t.id)", &None, Some(user))
 }
 
 /// `countActiveUsers($begin, $end)`: how many users have a record.

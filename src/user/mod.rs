@@ -1,7 +1,14 @@
 //! `src/Entity/User.php` as the security component and the pages use it, and
 //! the queries of `src/Repository/UserRepository.php`.
 
-use php2rs_compatibility_tools::date::DateTimeImmutable;
+pub mod entity;
+pub mod preference;
+pub mod service;
+
+use php2rs_compatibility_tools::date::object::{date_of, thrown};
+use php2rs_compatibility_tools::date::{
+    DateTimeImmutable, DateTimeZone, date_default_timezone_get,
+};
 use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_EMAIL, filter_var};
 use php2rs_compatibility_tools::value::{
     Key, Object, PhpArray, PhpObject, Thrown, Value, php_array,
@@ -15,19 +22,23 @@ use symfony_security_core::user::user_interface::{
 
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
-use crate::doctrine::entity::{read, read_text, text};
+use crate::doctrine::entity::{items, read, read_text, related, text, write};
 use crate::doctrine::mapping::USER;
 use crate::locales;
+use crate::repository::user::find_by_identifier;
 use crate::twig::object::view_object;
+use crate::working_time::mode::NONE;
 
 /// `User::DEFAULT_ROLE`.
 pub const ROLE_USER: &str = "ROLE_USER";
 /// `User::ROLE_TEAMLEAD`.
-const ROLE_TEAMLEAD: &str = "ROLE_TEAMLEAD";
+pub const ROLE_TEAMLEAD: &str = "ROLE_TEAMLEAD";
 /// `User::ROLE_ADMIN`.
-const ROLE_ADMIN: &str = "ROLE_ADMIN";
+pub const ROLE_ADMIN: &str = "ROLE_ADMIN";
 /// `User::ROLE_SUPER_ADMIN`.
 pub const ROLE_SUPER_ADMIN: &str = "ROLE_SUPER_ADMIN";
+/// `User::PREFERENCE_PASSWORD_RESET`.
+pub const PASSWORD_RESET: &str = "__pw_reset__";
 /// `date_default_timezone_get()` of the container image of Kimai.
 const DEFAULT_TIMEZONE: &str = "UTC";
 /// The time in seconds before a new login changes `last_login` again.
@@ -35,15 +46,49 @@ const LAST_LOGIN_INTERVAL: i64 = 15 * 60;
 
 /// `User::DEFAULT_FIRST_WEEKDAY`.
 const DEFAULT_FIRST_WEEKDAY: &str = "monday";
-/// The default preferences that have no setting.
-const DEFAULT_PREFERENCES: [(&str, &str); 6] = [
-    ("update_browser_title", "1"),
-    ("calendar_initial_view", "month"),
-    ("login_initial_view", "timesheet"),
-    ("favorite_routes", ""),
-    ("daily_stats", ""),
-    ("export_decimal", ""),
-];
+/// `date_default_timezone_get()`: the time zone of the signed-in user.
+fn default_timezone() -> String {
+    date_default_timezone_get().get_name()
+}
+
+/// `User::DEFAULT_LANGUAGE`.
+fn default_language() -> String {
+    locales::DEFAULT.to_owned()
+}
+
+/// `getDefaultPreferences($user)`: the names and the values for a user with
+/// this language.
+fn default_preferences(
+    configuration: &SystemConfiguration,
+    language: &str,
+) -> [(&'static str, Option<String>); 13] {
+    let configured = |name, default: &str| {
+        let value = text(&configuration.find(name));
+        Some(value.unwrap_or_else(|| default.to_owned()))
+    };
+    let fixed = |value: &str| Some(value.to_owned());
+    [
+        ("hourly_rate", fixed("0")),
+        ("internal_rate", None),
+        (
+            "timezone",
+            configured("defaults.user.timezone", DEFAULT_TIMEZONE),
+        ),
+        (
+            "language",
+            configured("defaults.user.language", locales::DEFAULT),
+        ),
+        ("locale", fixed(language)),
+        ("first_weekday", fixed(DEFAULT_FIRST_WEEKDAY)),
+        ("skin", configured("defaults.user.theme", "auto")),
+        ("update_browser_title", fixed("1")),
+        ("calendar_initial_view", fixed("month")),
+        ("login_initial_view", fixed("timesheet")),
+        ("favorite_routes", fixed("")),
+        ("daily_stats", fixed("")),
+        ("export_decimal", fixed("")),
+    ]
+}
 
 /// `getInitials()` of a user with this display name: two characters.
 ///
@@ -90,26 +135,21 @@ pub struct User {
     password: String,
     is_enabled: bool,
     kind: AccountKind,
+    /// The secret of the authenticator app, if the user has one.
+    totp_secret: Option<String>,
     roles: Vec<String>,
     auth: Option<String>,
     last_login: Option<i64>,
     /// A `\DateTimeImmutable`, or `null`.
     signature_date: Value,
     preferences: Vec<(String, Option<String>)>,
+    /// The time zone without the default value of the system configuration.
+    request_timezone: String,
 }
 
 /// The text, or `null`.
 fn optional(text: Option<&str>) -> Value {
     text.map_or(Value::Null, Value::from)
-}
-
-/// The timestamp of a date object.
-fn timestamp(value: &Value) -> Option<i64> {
-    let date = value.as_object()?;
-    match date.call_method("getTimestamp", &[])? {
-        Ok(Value::Int(timestamp)) => Some(timestamp),
-        _ => None,
-    }
 }
 
 /// The names and the values of the stored preferences of a `User` entity.
@@ -138,12 +178,115 @@ pub fn preference_of(entity: &Object, name: &str) -> Result<Option<String>, Thro
     Ok(found.and_then(|(_, value)| value))
 }
 
+/// `getPreferenceDate()`: midnight of a day; `None` for a text that is not a
+/// day.
+///
+/// # Errors
+///
+/// The time zone does not exist.
+fn midnight(day: &str, timezone: &str) -> Result<Option<DateTimeImmutable>, Thrown> {
+    let zone = DateTimeZone::new(timezone).map_err(|error| thrown(&error))?;
+    let text = format!("{day} 00:00:00");
+    Ok(DateTimeImmutable::create_from_format("Y-m-d h:i:s", &text, Some(&zone)).ok())
+}
+
+/// `getTimezone()` of a `User` entity. A user without a time zone gets that of
+/// the signed-in user.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn timezone_of(entity: &Object) -> Result<String, Thrown> {
+    let stored = preference_of(entity, "timezone")?;
+    Ok(stored.unwrap_or_else(default_timezone))
+}
+
+/// `getLanguage()` of a `User` entity.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn language_of(entity: &Object) -> Result<String, Thrown> {
+    let stored = preference_of(entity, "language")?;
+    Ok(stored.unwrap_or_else(default_language))
+}
+
+/// `getTeams()` of a `User` entity.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn teams_of(entity: &Object) -> Result<Vec<Object>, Thrown> {
+    let mut teams = Vec::new();
+    for membership in items(entity, "memberships")? {
+        teams.extend(related(&membership, "team")?);
+    }
+    Ok(teams)
+}
+
 /// `getDisplayName()`: the alias, or else the user name. `empty()` is also
 /// true for the alias "0".
 fn display_name<'a>(alias: Option<&'a str>, username: &'a str) -> &'a str {
     alias
         .filter(|alias| !["", "0"].contains(alias))
         .unwrap_or(username)
+}
+
+/// The names in the property `roles` of a `User` entity.
+///
+/// # Errors
+///
+/// The entity has no such property.
+pub fn stored_roles(entity: &Object) -> Result<Vec<String>, Thrown> {
+    Ok(match read(entity, "roles")? {
+        Value::Array(roles) => roles.values().filter_map(text).collect(),
+        _ => Vec::new(),
+    })
+}
+
+/// `getRoles()` of a `User` entity: these names, with the role that each user
+/// has.
+///
+/// # Errors
+///
+/// The entity has no such property.
+pub fn roles_of(entity: &Object) -> Result<Vec<String>, Thrown> {
+    let mut roles: Vec<String> = Vec::new();
+    for role in stored_roles(entity)?
+        .into_iter()
+        .chain([ROLE_USER.to_owned()])
+    {
+        if !roles.contains(&role) {
+            roles.push(role);
+        }
+    }
+    Ok(roles)
+}
+
+/// `hasRole($role)` of a `User` entity.
+///
+/// # Errors
+///
+/// The entity has no roles.
+pub fn has_role(entity: &Object, role: &str) -> Result<bool, Thrown> {
+    let roles = stored_roles(entity)?;
+    Ok(role == ROLE_USER || roles.iter().any(|known| known == role))
+}
+
+/// `removeRole($role)` of a `User` entity.
+///
+/// # Errors
+///
+/// The entity has no roles.
+pub fn remove_role(entity: &Object, role: &str) -> Result<(), Thrown> {
+    let role = role.to_ascii_uppercase();
+    let mut roles = stored_roles(entity)?;
+    if let Some(position) = roles.iter().position(|known| *known == role) {
+        roles.remove(position);
+        let roles = roles.into_iter().map(Value::from);
+        write(entity, "roles", Value::Array(PhpArray::list(roles)))?;
+    }
+    Ok(())
 }
 
 /// `getDisplayName()` of a `User` entity.
@@ -187,10 +330,16 @@ impl User {
             } else {
                 AccountKind::Person
             },
+            totp_secret: if read(entity, "totpEnabled")?.is_truthy() {
+                Some(string("totpSecret")?.unwrap_or_default())
+            } else {
+                None
+            },
             roles,
             auth: string("auth")?,
-            last_login: timestamp(&read(entity, "lastLogin")?),
+            last_login: date_of(&read(entity, "lastLogin")?).map(|date| date.get_timestamp()),
             signature_date: read(entity, "signatureDate")?,
+            request_timezone: timezone_of(entity)?,
             preferences,
         })
     }
@@ -202,18 +351,8 @@ impl User {
     ///
     /// What the database reports.
     pub fn find(database: &RequestDatabase, identifier: &str) -> Result<Option<Self>, Thrown> {
-        let mut query = database
-            .manager()?
-            .get_repository(USER)?
-            .create_query_builder("u", None)?;
-        query
-            .r#where(vec![Value::from("u.username = :username")])?
-            .or_where(vec![Value::from("u.email = :username")])?
-            .set_parameter("username", Value::from(identifier), None);
-        match run_now(query.get_query()?.get_one_or_null_result(None))? {
-            Value::Object(entity) => Self::from_entity(&entity).map(Some),
-            _ => Ok(None),
-        }
+        let user = find_by_identifier(database.manager()?, identifier)?;
+        user.as_ref().map(Self::from_entity).transpose()
     }
 
     /// `__unserialize($data)`: the user as the session has it. The
@@ -242,11 +381,13 @@ impl User {
             password: text(&field("password")).unwrap_or_default(),
             is_enabled: field("enabled").is_truthy(),
             kind: AccountKind::Person,
+            totp_secret: None,
             roles: Vec::new(),
             auth: None,
             last_login: None,
             signature_date: field("signatureDate"),
             preferences: Vec::new(),
+            request_timezone: default_timezone(),
         })
     }
 
@@ -260,35 +401,16 @@ impl User {
     /// stored.
     #[must_use]
     pub fn with_default_preferences(mut self, configuration: &SystemConfiguration) -> Self {
-        let configured = |name| text(&configuration.find(name));
-        let timezone = configured("defaults.user.timezone");
-        self.add_preference("timezone", timezone.as_deref().unwrap_or(DEFAULT_TIMEZONE));
-        let language = configured("defaults.user.language");
-        self.add_preference("language", language.as_deref().unwrap_or(locales::DEFAULT));
-        let language = self.language().to_owned();
-        self.add_preference("locale", &language);
-        self.add_preference("first_weekday", DEFAULT_FIRST_WEEKDAY);
-        let skin = configured("defaults.user.theme");
-        self.add_preference("skin", skin.as_deref().unwrap_or("auto"));
-        self.add_preference("hourly_rate", "0");
-        if !self.has_preference("internal_rate") {
-            self.preferences.push(("internal_rate".to_owned(), None));
-        }
-        for (name, value) in DEFAULT_PREFERENCES {
-            self.add_preference(name, value);
+        for (name, value) in default_preferences(configuration, self.language()) {
+            if !self.has_preference(name) {
+                self.preferences.push((name.to_owned(), value));
+            }
         }
         self
     }
 
     fn has_preference(&self, name: &str) -> bool {
         self.preferences.iter().any(|(known, _)| known == name)
-    }
-
-    fn add_preference(&mut self, name: &str, value: &str) {
-        if !self.has_preference(name) {
-            self.preferences
-                .push((name.to_owned(), Some(value.to_owned())));
-        }
     }
 
     /// `getPreferences()`.
@@ -375,7 +497,15 @@ impl User {
 
     /// `getTimezone()`.
     pub fn timezone(&self) -> &str {
-        self.preference("timezone").unwrap_or(DEFAULT_TIMEZONE)
+        self.preference("timezone")
+            .unwrap_or(&self.request_timezone)
+    }
+
+    /// The time zone for the dates of a request. Kimai sets it before
+    /// `UserPreferenceSubscriber` gives the user the default values, so the
+    /// time zone of the system configuration has no effect on it.
+    pub fn request_timezone(&self) -> &str {
+        &self.request_timezone
     }
 
     /// `getFirstDayOfWeek()`.
@@ -389,10 +519,37 @@ impl User {
         self.is_enabled
     }
 
+    /// `getTotpSecret()`, if the login of the user needs a code: an empty text
+    /// if there is no secret.
+    pub fn totp_secret(&self) -> Option<&str> {
+        self.totp_secret.as_deref()
+    }
+
     /// `getPreferenceValue($name)`: `None` for a preference that is not set.
     pub fn preference(&self, name: &str) -> Option<&str> {
         let found = self.preferences.iter().find(|(known, _)| known == name)?;
         found.1.as_deref()
+    }
+
+    /// `getWorkContractMode()`. A preference without a value is no kind of
+    /// contract.
+    pub fn contract_mode(&self) -> &str {
+        let mut preferences = self.preferences.iter();
+        let found = preferences.find(|(name, _)| name == entity::WORK_CONTRACT_TYPE);
+        found.map_or(NONE, |(_, value)| value.as_deref().unwrap_or_default())
+    }
+
+    /// `getPreferenceDate($name)`: midnight of a day in the time zone of the
+    /// user.
+    ///
+    /// # Errors
+    ///
+    /// The time zone of the user does not exist.
+    pub fn preference_date(&self, name: &str) -> Result<Option<DateTimeImmutable>, Thrown> {
+        let Some(day) = self.preference(name) else {
+            return Ok(None);
+        };
+        midnight(day, self.timezone())
     }
 
     /// `getLanguage()`.
@@ -413,15 +570,12 @@ impl User {
 
     /// `requiresPasswordReset()`.
     pub fn requires_password_reset(&self) -> bool {
-        self.is_enabled && self.is_internal() && self.preference("__pw_reset__") == Some("1")
+        self.is_enabled && self.is_internal() && self.preference(PASSWORD_RESET) == Some("1")
     }
 
     /// `getSignatureDate()`.
     pub fn signature_date(&self) -> String {
-        self.signature_date
-            .as_object()
-            .and_then(|date| date.downcast_ref::<DateTimeImmutable>())
-            .map_or_default(|date| date.format("Y-m-d\\TH:i:sP"))
+        date_of(&self.signature_date).map_or_default(|date| date.format("Y-m-d\\TH:i:sP"))
     }
 
     /// `LastLoginSubscriber`: saves the time of a login, but not more than

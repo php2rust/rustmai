@@ -30,6 +30,7 @@ const SEARCH: search::Configuration = search::Configuration {
     ],
     meta: Some(MetaFields {
         class: CUSTOMER_META,
+        property: "meta",
         owner: "customer",
     }),
 };

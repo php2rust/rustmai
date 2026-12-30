@@ -66,6 +66,11 @@ impl SystemConfiguration {
         self.is_on("saml.activate")
     }
 
+    /// `isExternalLoginActive()`.
+    pub fn is_external_login_active(&self) -> bool {
+        self.is_on("ldap.activate") || self.is_saml_active()
+    }
+
     /// `isLoginFormActive()`: the form can be off only if SAML is active and
     /// LDAP is not.
     pub fn is_login_form_active(&self) -> bool {

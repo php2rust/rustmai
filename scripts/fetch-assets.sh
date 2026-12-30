@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Copies the built stylesheets and scripts of Kimai (AGPL-3.0) from its
-# container image to static/build. The logo and the icons are not copied,
+# container image to static/build, and the pictures of the first steps
+# (unDraw) to static/wizard. The logo and the icons are not copied,
 # because "Kimai" and its logo are trademarks.
 set -euo pipefail
 
@@ -11,5 +12,7 @@ target="$(cd "$(dirname "$0")/.." && pwd)/static"
 container="$(docker create "$image")"
 trap 'docker rm "$container" >/dev/null' EXIT
 mkdir -p "$target"
-docker cp "$container:/opt/kimai/public/build" "$target/"
-echo "The assets are in $target/build."
+for folder in build wizard; do
+    docker cp "$container:/opt/kimai/public/$folder" "$target/"
+done
+echo "The assets are in $target/build and $target/wizard."

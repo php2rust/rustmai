@@ -31,8 +31,18 @@ is corrected in the repository of that port, not here.
    year; the reports about the budgets, the months and the details of the
    projects, about projects without new work, and about the projects of the
    customers in a month; the Excel files of the reports.
-5. Users, profiles, permissions and system settings.
-6. JSON API. Done: the firewall with the access tokens, and the routes to
+5. **Users, profiles, permissions and system settings: done.** The page of the
+   permissions with its roles; the list of the users with its Excel file, new
+   users and the deletion of a user; the page of a user with the statistics,
+   and the forms for the account, the password, the roles, the teams, the
+   settings, the access tokens with their QR code, the two-factor login and
+   the contract; the working times of a year; the system settings; the list of
+   the locales; the first steps of a new user.
+6. The other pages, which answer with status 501 now: the times of all users
+   with their forms and actions, the favourite records, the saved columns of a
+   table, the registration of new users, the reset of a forgotten password,
+   the login links, and the pages for the plugins and the state of the system.
+7. JSON API. Done: the firewall with the access tokens, and the routes to
    list, create, read, change, stop, restart, duplicate, export and delete time
    records, to read the recent ones, to read the buttons of a record, a
    customer, a project or an activity, to pin
@@ -41,8 +51,8 @@ is corrected in the repository of that port, not here.
    change the customers, projects and activities of a team, and to add a box to
    the dashboard and to reset it.
    Next: the lists and the forms of the other entities.
-7. Invoices and exports (PDF, XLSX, CSV).
-8. Console commands and database migrations.
+8. Invoices and exports (PDF, XLSX, CSV).
+9. Console commands and database migrations.
 
 ## Decisions
 
@@ -61,7 +71,7 @@ is corrected in the repository of that port, not here.
 
 ## Not ported in phase 1
 
-- Two-factor sign-in, SAML, LDAP and login links.
+- SAML, LDAP and login links.
 - The limit for unknown session ids (250 each hour) and trusted proxies.
 - The new hash of an old password at the sign-in.
 

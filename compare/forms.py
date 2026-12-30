@@ -11,8 +11,11 @@ submission opens a form as a browser does, changes some of its fields and
 sends it. The script compares the answer, the page after a redirect and the
 rows of the database, and it brings the rows back after each submission. The
 key `action` is an address in place of that of the form, `then` has the fields
-of the form on the next page, and `signs_in` is true for an action that a
-remember-me cookie does not permit. See
+of the form on the next page, `opens` has the pages that the browser opens
+at the end, and `signs_in` is true for an action that a
+remember-me cookie does not permit. In place of a form, `json` has the values
+that a script sends to `action` with the token of the page. The text
+`{password:worker}` in a field stands for the password of this account. See
 `scenarios.py` for the variables; `SHOW=1` also prints the errors and the new
 rows of Kimai. Use only a test database.
 """
@@ -33,18 +36,32 @@ from scenarios import SERVERS, Browser, change, is_same, sign_in, sql
 from signed_in import remember_me
 
 FILES = pathlib.Path(__file__).resolve().parent / "forms"
+PASSWORD = re.compile(r"\{password:(\w+)\}")
 # The tables that a submission changes, with their parents first.
-TABLES = ["kimai2_tags", "kimai2_teams", "kimai2_users_teams",
+TABLES = ["kimai2_users", "kimai2_roles", "kimai2_roles_permissions", "kimai2_tags", "kimai2_teams", "kimai2_users_teams",
           "kimai2_customers", "kimai2_customers_meta", "kimai2_customers_teams",
-          "kimai2_customers_comments", "kimai2_projects", "kimai2_projects_meta", "kimai2_projects_teams",
+          "kimai2_customers_comments", "kimai2_invoices", "kimai2_projects", "kimai2_projects_meta", "kimai2_projects_teams",
           "kimai2_projects_comments",
           "kimai2_activities", "kimai2_activities_meta", "kimai2_activities_teams",
           "kimai2_customers_rates", "kimai2_projects_rates", "kimai2_activities_rates",
           "kimai2_timesheet", "kimai2_timesheet_tags", "kimai2_timesheet_meta",
-          "kimai2_user_preferences", "kimai2_bookmarks"]
+          "kimai2_user_preferences", "kimai2_bookmarks", "kimai2_access_token",
+          "kimai2_configuration"]
 # These tables have no generated id.
 JOIN_TABLES = {"kimai2_timesheet_tags", "kimai2_customers_teams", "kimai2_projects_teams", "kimai2_activities_teams"}
+# To delete the rows of this table is to delete rows of tables that are not in the list.
+USERS = "kimai2_users"
+# The page that changes the settings.
+SETTINGS = "/admin/system-config/"
 ROWS = r"""
+SELECT id, name FROM kimai2_roles ORDER BY id;
+SELECT id, role_id, permission, allowed FROM kimai2_roles_permissions ORDER BY id;
+SELECT id, username, email, LEFT(password, 7) AS password, alias, enabled, title, avatar, roles, auth, color, account,
+  system_account, supervisor_id, password_requested_at, totp_enabled,
+  IF(TIMESTAMPDIFF(MINUTE, signature_date, UTC_TIMESTAMP()) IN (0, 1), 'now', signature_date) AS signature_date,
+  IF(TIMESTAMPDIFF(MINUTE, registration_date, UTC_TIMESTAMP()) IN (0, 1), 'now', registration_date) AS registration_date
+FROM kimai2_users ORDER BY id;
+SELECT id, user_id FROM kimai2_invoices ORDER BY id;
 SELECT id, name, color, visible FROM kimai2_tags ORDER BY id;
 SELECT id, `user`, activity_id, project_id,
   IF(TIMESTAMPDIFF(MINUTE, start_time, UTC_TIMESTAMP()) IN (0, 1), 'now', start_time) AS start_time, end_time, duration, description, rate,
@@ -81,7 +98,11 @@ SELECT id, project_id, created_by_id, message, pinned,
 FROM kimai2_projects_comments ORDER BY id;
 SELECT id, user_id, project_id, rate, fixed, internal_rate FROM kimai2_projects_rates ORDER BY id;
 SELECT id, user_id, activity_id, rate, fixed, internal_rate FROM kimai2_activities_rates ORDER BY id;
-SELECT user_id, name, value FROM kimai2_user_preferences WHERE name = '_latest_approval' ORDER BY 1;
+SELECT user_id, name, value FROM kimai2_user_preferences ORDER BY id;
+SELECT id, user_id, LENGTH(token) AS length, name,
+  IF(TIMESTAMPDIFF(MINUTE, last_usage, UTC_TIMESTAMP()) IN (0, 1), 'now', last_usage) AS last_usage, expires_at
+FROM kimai2_access_token ORDER BY id;
+SELECT id, name, value FROM kimai2_configuration ORDER BY id;
 SELECT user_id, type, name, content FROM kimai2_bookmarks WHERE type IN ('favorite', 'dashboard') ORDER BY 1, 2, 3;
 """
 FORM = "timesheet_edit_form"
@@ -89,6 +110,12 @@ FORM = "timesheet_edit_form"
 NOT_PORTED = 501
 # The time of a record that starts now.
 NOW = re.compile(f'(data-since="{datetime.datetime.now(datetime.UTC):%Y-%m-%d}T)[0-9:]{{8}}')
+
+# A token in an answer for a script.
+TOKEN = re.compile(r'"token":"[^"]+"')
+# A new token for the API, and the picture of its QR code.
+ACCESS_TOKEN = re.compile(r"kimai_[0-9a-f]{25}\b")
+PICTURE = re.compile(r"data:image/png;base64,[A-Za-z0-9+/=]+")
 
 
 class Fields(html.parser.HTMLParser):
@@ -156,9 +183,14 @@ def snapshot() -> None:
 
 def restore() -> None:
     """Brings the rows and the next ids back."""
-    changes = [f"DELETE FROM {table};" for table in reversed(TABLES)]
+    columns = [line.split("\t")[0] for line in sql(f"SHOW COLUMNS FROM {USERS};").splitlines()[1:]]
+    values = ", ".join(f"`{column}` = VALUES(`{column}`)" for column in columns)
+    changes = [f"DELETE FROM {table};" for table in reversed(TABLES) if table != USERS]
+    changes.append(f"DELETE FROM {USERS} WHERE id NOT IN (SELECT id FROM compare_{USERS});"
+                   f"INSERT INTO {USERS} SELECT * FROM compare_{USERS} ON DUPLICATE KEY UPDATE {values};")
     for table in TABLES:
-        changes.append(f"INSERT INTO {table} SELECT * FROM compare_{table};")
+        if table != USERS:
+            changes.append(f"INSERT INTO {table} SELECT * FROM compare_{table};")
         if table not in JOIN_TABLES:
             changes.append(f"ALTER TABLE {table} AUTO_INCREMENT = 1;")
     sql("".join(changes))
@@ -171,14 +203,20 @@ def forget() -> None:
 
 def request(browser: Browser, path: str, fields, headers) -> tuple[int, str, str]:
     """Sends a request and gives the status, the redirect and the page."""
-    data = urllib.parse.urlencode(fields).encode() if fields is not None else None
+    data = urllib.parse.urlencode(fields).encode() if isinstance(fields, list) else fields
     query = urllib.request.Request(browser.address + path, data, headers)
     try:
         answer = browser.opener.open(query)
     except urllib.error.HTTPError as error:
         answer = error
     target = (answer.headers.get("Location") or "").replace(browser.address, "")
-    return answer.status, target, NOW.sub(r"\1", answer.read().decode())
+    page = NOW.sub(r"\1", answer.read().decode())
+    return answer.status, target, PICTURE.sub("picture", ACCESS_TOKEN.sub("kimai_...", page))
+
+
+def password(match: re.Match) -> str:
+    """The password of an account."""
+    return dict(account.split(":", 1) for account in os.environ["COMPARE_USERS"].split(","))[match[1]]
 
 
 def submit(browser: Browser, submission: dict) -> list[tuple[int, str, str]]:
@@ -190,6 +228,13 @@ def submit(browser: Browser, submission: dict) -> list[tuple[int, str, str]]:
 def send(browser: Browser, submission: dict, page) -> list[tuple[int, str, str]]:
     """Sends the form of a page and follows a redirect."""
     headers = submission.get("headers", {})
+    if "json" in submission:
+        # The script of the page sends this with the token of the page.
+        token = re.search(r'id="permission-token" data-value="([^"]+)"', page[2])
+        content = {"token": token[1] if token else "", **submission["json"]}
+        body = json.dumps(content).encode()
+        answer = request(browser, submission["action"], body, {"Content-Type": "application/json", **headers})
+        return [(*answer[:2], TOKEN.sub('"token":"..."', answer[2]))]
     form = Fields(submission.get("form", FORM))
     form.feed(page[2])
     if form.action is None:
@@ -199,7 +244,7 @@ def send(browser: Browser, submission: dict, page) -> list[tuple[int, str, str]]
     fields = [field for field in form.fields if field[0] not in changes]
     for name, value in changes.items():
         values = value if isinstance(value, list) else [value]
-        fields.extend((name, text) for text in values if text is not None)
+        fields.extend((name, PASSWORD.sub(password, text)) for text in values if text is not None)
     # A form without an address goes to that of its page.
     action = submission.get("action", form.action) or submission["path"]
     answers = [request(browser, action, fields, headers)]
@@ -207,6 +252,7 @@ def send(browser: Browser, submission: dict, page) -> list[tuple[int, str, str]]
         return answers + send(browser, submission["then"], answers[0])
     if answers[0][1].startswith("/"):
         answers.append(request(browser, answers[0][1], None, {}))
+    answers.extend(request(browser, path, None, {}) for path in submission.get("opens", []))
     return answers
 
 
@@ -223,6 +269,9 @@ def compare(name: str, submission: dict, accounts: dict[str, str], cookies: dict
             rows.append(sql(ROWS))
         finally:
             restore()
+            if SETTINGS in submission["path"]:
+                # Kimai keeps the settings also in its cache.
+                change("SELECT 1;")
     title = f"{name}: {submission['name']}"
     same = len(results[0]) == len(results[1])
     for step, answers in enumerate(zip(*results)):

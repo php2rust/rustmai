@@ -1,0 +1,46 @@
+[
+ {
+  "name": "own token",
+  "method": "DELETE",
+  "path": "/api/users/api-token/702",
+  "user": "worker"
+ },
+ {
+  "name": "token of another user",
+  "method": "DELETE",
+  "path": "/api/users/api-token/703",
+  "user": "worker"
+ },
+ {
+  "name": "lead and an admin",
+  "method": "DELETE",
+  "path": "/api/users/api-token/705",
+  "user": "lead"
+ },
+ {
+  "name": "super admin",
+  "method": "DELETE",
+  "path": "/api/users/api-token/705",
+  "user": "boss"
+ },
+ {
+  "name": "unknown token",
+  "method": "DELETE",
+  "path": "/api/users/api-token/799",
+  "user": "boss"
+ },
+ {
+  "name": "no user",
+  "method": "DELETE",
+  "path": "/api/users/api-token/702",
+  "user": "worker",
+  "session": "none"
+ },
+ {
+  "name": "remembered",
+  "method": "DELETE",
+  "path": "/api/users/api-token/702",
+  "user": "worker",
+  "session": "remembered"
+ }
+]

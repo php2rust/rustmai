@@ -40,6 +40,14 @@ pub fn translated() -> &'static [&'static str] {
     &TRANSLATED
 }
 
+/// `getAllLocales()`.
+pub fn all() -> impl Iterator<Item = &'static str> {
+    LOCALES
+        .as_ref()
+        .into_iter()
+        .flat_map(|locales| locales.iter().map(|(locale, _)| locale.as_str()))
+}
+
 /// `isKnownLocale($locale)`.
 pub fn is_known(locale: &str) -> bool {
     setting(locale).is_some()

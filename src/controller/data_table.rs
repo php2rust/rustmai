@@ -42,9 +42,9 @@ pub(super) struct DataTable {
     pub(super) query: Value,
     pub(super) records: Vec<Object>,
     pub(super) pagination: Pagination,
-    pub(super) pagination_route: &'static str,
+    pub(super) pagination_route: Option<&'static str>,
     pub(super) reload_events: &'static str,
-    pub(super) search_form: FormRef,
+    pub(super) search_form: Option<FormRef>,
     /// The actions for the selected rows.
     pub(super) batch_form: Option<FormRef>,
     pub(super) columns: Columns,
@@ -105,7 +105,10 @@ impl DataTable {
     /// `createView()` of the search form. The templates read the query as the
     /// data of the form.
     fn search_form(&self) -> Result<Value, Thrown> {
-        let view = self.search_form.create_view(None);
+        let Some(form) = &self.search_form else {
+            return Ok(Value::Null);
+        };
+        let view = form.create_view(None);
         let view = view.map_err(|error| error.to_thrown())?;
         view.set_var("data", self.query.clone());
         Ok(view_object(&view))
@@ -168,12 +171,14 @@ impl PhpObject for DataTable {
             "getSortedColumnNames" => self.sorted_column_names().into(),
             "getColumns" => self.columns.0.clone().into(),
             "hasConfiguration" => Value::Bool(true),
-            "getPaginationRoute" => self.pagination_route.into(),
-            "getOptions" => Value::from(php_array![
-                "columnConfig" => false,
-                "sticky" => true,
-                "reload" => self.reload_events,
-            ]),
+            "getPaginationRoute" => self.pagination_route.map_or(Value::Null, Value::from),
+            "getOptions" => {
+                let mut options = php_array!["columnConfig" => false, "sticky" => true];
+                if !self.reload_events.is_empty() {
+                    options.insert("reload", self.reload_events.into());
+                }
+                options.into()
+            }
             "getReloadEvents" => self.reload_events.into(),
             _ => return None,
         }))

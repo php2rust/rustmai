@@ -13,15 +13,21 @@
 SET @worker = (SELECT id FROM kimai2_users WHERE username = 'worker');
 SET @lead = (SELECT id FROM kimai2_users WHERE username = 'lead');
 DELETE FROM kimai2_bookmarks;
-DELETE FROM kimai2_configuration WHERE name LIKE 'timesheet.%' OR name LIKE '%.choice_pattern'
-  OR name LIKE 'defaults.customer.%' OR name LIKE 'customer.%' OR name LIKE 'project.%' OR name LIKE 'activity.%' OR name LIKE 'calendar.%' OR name LIKE 'quick_entry.%' OR name = 'theme.color_choices';
+DELETE FROM kimai2_configuration;
 DELETE FROM kimai2_roles_permissions;
+DELETE FROM kimai2_roles WHERE name NOT IN ('ROLE_USER', 'ROLE_TEAMLEAD', 'ROLE_ADMIN', 'ROLE_SUPER_ADMIN');
+UPDATE kimai2_users SET roles = ELT(FIELD(username, 'worker', 'lead'), '[]', '["ROLE_TEAMLEAD"]') WHERE username IN ('worker', 'lead');
 DELETE FROM kimai2_teams;
+DELETE FROM kimai2_users WHERE id > 4;
 DELETE FROM kimai2_user_preferences WHERE user_id IN (@worker, @lead)
   AND name IN ('locale', 'timezone', 'first_weekday', 'daily_stats', 'calendar_initial_view');
 DELETE FROM kimai2_user_preferences WHERE user_id IN (@worker, @lead)
   AND name IN ('hourly_rate', 'internal_rate');
-DELETE FROM kimai2_user_preferences WHERE name = '_latest_approval';
+DELETE FROM kimai2_user_preferences WHERE name IN ('_latest_approval', '__pw_reset__');
+-- All users have seen the first steps, or each page is only a redirect.
+INSERT INTO kimai2_user_preferences (user_id, name, value)
+SELECT id, '__wizards__', 'intro,profile' FROM kimai2_users WHERE id > 1
+ON DUPLICATE KEY UPDATE value = 'intro,profile';
 DELETE FROM kimai2_working_times;
 DELETE FROM kimai2_customers_comments;
 DELETE FROM kimai2_projects_comments;

@@ -20,7 +20,7 @@ static CONFIGURED: Document =
 
 /// `RolePermissionManager::SUPER_ADMIN_PERMISSIONS`: nobody can take these
 /// from a super administrator.
-const SUPER_ADMIN_PERMISSIONS: [&str; 3] = ["view_all_data", "role_permissions", "view_user"];
+pub const SUPER_ADMIN_PERMISSIONS: [&str; 3] = ["view_all_data", "role_permissions", "view_user"];
 
 /// A part of the configuration as names.
 fn names(list: &Json) -> HashSet<String> {
@@ -85,6 +85,14 @@ impl RolePermissions {
     }
 }
 
+/// `getPermissions()`: the names of all permissions, in the order of the
+/// alphabet.
+pub fn all() -> Vec<&'static str> {
+    let mut names: Vec<_> = NAMES.iter().map(String::as_str).collect();
+    names.sort_unstable();
+    names
+}
+
 /// `isRegisteredPermission($permission)`.
 pub fn is_registered(permission: &str) -> bool {
     NAMES.contains(permission)
@@ -118,14 +126,23 @@ impl RolePermissionManager {
         RolePermissions::new(&stored).map_err(|message| Thrown::new("RuntimeException", message, 0))
     }
 
+    /// The permissions of all roles.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn permissions(&self) -> Result<&RolePermissions, Thrown> {
+        let permissions = self.permissions.get_or_init(|| self.load());
+        permissions.as_ref().map_err(Thrown::clone)
+    }
+
     /// `hasRolePermission($user, $permission)`.
     ///
     /// # Errors
     ///
     /// What the database reports.
     pub fn has(&self, user: &User, permission: &str) -> Result<bool, Thrown> {
-        let permissions = self.permissions.get_or_init(|| self.load());
-        let permissions = permissions.as_ref().map_err(Thrown::clone)?;
+        let permissions = self.permissions()?;
         Ok(user
             .get_roles()
             .iter()

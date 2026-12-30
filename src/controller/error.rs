@@ -20,6 +20,7 @@ use crate::api::is_api_path;
 use crate::error::{message, throwable};
 use crate::kernel::LateKernel;
 use crate::services::Services;
+use crate::theme::Theme;
 
 /// The name of the controller in the options of the error listener.
 pub const CLASS: &str = "Symfony\\Component\\HttpKernel\\Controller\\ErrorController";
@@ -85,7 +86,17 @@ impl ErrorRenderer {
             "status_text" => exception.get_status_text().clone(),
         ];
         // The page of the error has no route, as the sub-request of Kimai.
-        let page = page(&self.services, self.locale.clone(), None)?;
+        let mut page = page(&self.services, self.locale.clone(), None)?;
+        // `ThemeOptionsSubscriber` reads the skin only when a controller runs.
+        let main = self.services.request_stack.get_main_request();
+        let has_controller =
+            main.is_some_and(|main| main.with(|main| main.attributes().has("_controller")));
+        if !has_controller {
+            page.theme = Theme {
+                is_auto: true,
+                ..Theme::default()
+            };
+        }
         self.services
             .renderer
             .render(&template, context, page)

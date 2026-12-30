@@ -20,7 +20,7 @@ use std::sync::{Arc, LazyLock};
 
 use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 use symfony_asset::version_strategy::EmptyVersionStrategy;
-use symfony_asset::{Packages, PathPackage};
+use symfony_asset::{PackageInterface, Packages, PathPackage};
 use symfony_http_kernel::fragment::FragmentHandler;
 use symfony_security_core::authorization::{
     AuthorizationChecker, AuthorizationCheckerInterface as _,
@@ -207,7 +207,9 @@ impl Renderer {
             .router
             .snapshot()
             .map_err(|message| Error::exception("RuntimeException", message))?;
-        let assets = PathPackage::new(b"/", Arc::new(EmptyVersionStrategy), None);
+        let package = |path: &[u8]| -> Arc<dyn PackageInterface> {
+            Arc::new(PathPackage::new(path, Arc::new(EmptyVersionStrategy), None))
+        };
         let translator: Arc<dyn TranslatorInterface> =
             Arc::new(RequestTranslator::new(page.locale.clone()));
         let locale = LocaleSwitcher::new(&page.locale, Vec::new(), None);
@@ -235,8 +237,8 @@ impl Renderer {
                 page,
             }),
             Rc::new(AssetExtension::new(Arc::new(Packages::new(
-                Some(Arc::new(assets)),
-                [],
+                Some(package(b"/")),
+                [(b"avatars".to_vec(), package(b"avatars"))],
             )))),
             Rc::new(CsrfExtension),
             Rc::new(FormExtension::new(Some(Arc::clone(&translator)))),

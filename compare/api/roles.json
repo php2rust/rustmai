@@ -1,0 +1,52 @@
+[
+ {
+  "name": "delete a role of two users",
+  "method": "DELETE",
+  "path": "/api/users/roles/501",
+  "user": "boss"
+ },
+ {
+  "name": "delete a role of no user",
+  "method": "DELETE",
+  "path": "/api/users/roles/502",
+  "user": "boss"
+ },
+ {
+  "name": "name in small letters",
+  "method": "DELETE",
+  "path": "/api/users/roles/503",
+  "user": "boss"
+ },
+ {
+  "name": "delete a role of the application",
+  "method": "DELETE",
+  "path": "/api/users/roles/2",
+  "user": "boss"
+ },
+ {
+  "name": "unknown role",
+  "method": "DELETE",
+  "path": "/api/users/roles/99",
+  "user": "boss"
+ },
+ {
+  "name": "no permission",
+  "method": "DELETE",
+  "path": "/api/users/roles/501",
+  "user": "lead"
+ },
+ {
+  "name": "not signed in",
+  "method": "DELETE",
+  "path": "/api/users/roles/501",
+  "user": "boss",
+  "session": "none"
+ },
+ {
+  "name": "earlier sign-in",
+  "method": "DELETE",
+  "path": "/api/users/roles/501",
+  "user": "boss",
+  "session": "remembered"
+ }
+]

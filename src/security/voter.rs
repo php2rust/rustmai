@@ -1,5 +1,6 @@
 //! The voters of `src/Voter/*.php` whose subjects are ported.
 
+use std::borrow::Cow;
 use std::iter;
 use std::sync::Arc;
 
@@ -18,6 +19,7 @@ use super::project::ProjectAccess;
 use super::team::TeamAccess;
 use super::timesheet::TimesheetAccess;
 use crate::configuration::SystemConfiguration;
+use crate::doctrine::mapping::USER;
 use crate::lockdown::Lockdown;
 use crate::timesheet::TrackingMode;
 use crate::user::User;
@@ -124,9 +126,15 @@ const USER_ATTRIBUTES: [&str; 15] = [
 /// other user.
 const ROLE_BOUND_ATTRIBUTES: [&str; 4] = ["api-token", "password", "roles", "edit"];
 
-/// The user of an object.
-fn user_of(subject: &Value) -> Option<&User> {
-    subject.as_object()?.downcast_ref::<User>()
+/// The user of an object: the signed-in user, or an entity.
+fn user_of(subject: &Value) -> Result<Option<Cow<'_, User>>, Thrown> {
+    let Some(subject) = subject.as_object() else {
+        return Ok(None);
+    };
+    if let Some(user) = subject.downcast_ref::<User>() {
+        return Ok(Some(Cow::Borrowed(user)));
+    }
+    User::from_entity(subject).map(|user| Some(Cow::Owned(user)))
 }
 
 impl UserAccess {
@@ -143,13 +151,17 @@ impl Rule for UserAccess {
     const CLASS: &str = "App\\Voter\\UserVoter";
 
     fn supports(&self, attribute: &str, subject: &Value) -> bool {
-        user_of(subject).is_some() && USER_ATTRIBUTES.contains(&attribute)
+        subject
+            .as_object()
+            .is_some_and(|subject| subject.class() == USER)
+            && USER_ATTRIBUTES.contains(&attribute)
     }
 
     fn vote(&self, attribute: &str, subject: &Value, user: &User) -> Result<bool, Thrown> {
-        let Some(subject) = user_of(subject) else {
+        let Some(subject) = user_of(subject)? else {
             return Ok(false);
         };
+        let subject = &*subject;
         let is_own = subject.id() == user.id();
         match attribute {
             "contract" => return self.0.has(user, "contract_other_profile"),

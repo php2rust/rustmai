@@ -182,6 +182,15 @@ pub fn short_day(locale: &str, date: &DateTimeImmutable) -> Result<String, Throw
     format(locale, date, "EE")
 }
 
+/// `dayName($date)`.
+///
+/// # Errors
+///
+/// The formatter does not take the date.
+pub fn day(locale: &str, date: &DateTimeImmutable) -> Result<String, Thrown> {
+    format(locale, date, "EEEE")
+}
+
 /// `monthName($date)`.
 ///
 /// # Errors
@@ -202,6 +211,18 @@ pub fn date_short(
     date: &DateTimeImmutable,
 ) -> Result<String, Thrown> {
     let zoned = date_formatter(locale, timezone, locales::date_format(locale))?;
+    zoned
+        .format_datetime(date)
+        .map_err(|error| Thrown::new("IntlException", error.to_string(), 0))
+}
+
+/// `time($date)`: the time of a date in a locale.
+///
+/// # Errors
+///
+/// The formatter does not take the date.
+pub fn time(locale: &str, timezone: &str, date: &DateTimeImmutable) -> Result<String, Thrown> {
+    let zoned = date_formatter(locale, timezone, locales::time_format(locale))?;
     zoned
         .format_datetime(date)
         .map_err(|error| Thrown::new("IntlException", error.to_string(), 0))

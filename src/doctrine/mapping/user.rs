@@ -1,6 +1,6 @@
 //! `src/Entity/User.php` and `src/Entity/UserPreference.php`.
 
-use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use php2rs_doctrine_orm::mapping::attributes::{Column, OneToMany};
 
 use super::property::{self, Property, class_attributes, column, join_column, unique};
@@ -32,8 +32,8 @@ fn user_properties() -> Vec<Property> {
             "Doctrine\\Common\\Collections\\Collection",
             vec![preferences.into()],
         ),
-        Property::one_to_many("memberships", TEAM_MEMBER, "user"),
-        Property::text("auth", "auth", 20, true),
+        Property::orphans_removed("memberships", TEAM_MEMBER, "user"),
+        Property::text("auth", "auth", 20, true).starts_with(Value::from("kimai")),
         Property::text("username", "username", 180, false),
         Property::text("email", "email", 180, false),
         Property::text("accountNumber", "account", 30, true),
@@ -48,6 +48,8 @@ fn user_properties() -> Vec<Property> {
             "string",
             vec![column("password", "string").into()],
         ),
+        // It is not stored.
+        Property::nullable("plainPassword", "string", vec![]),
         Property::optional("lastLogin", "DateTime", "last_login", "datetime"),
         Property::nullable(
             "confirmationToken",
@@ -92,6 +94,13 @@ fn preference_properties() -> Vec<Property> {
         ),
         Property::text("name", "name", 50, false),
         Property::text("value", "value", 255, true),
+        // The database does not have these: how a form shows the preference.
+        Property::nullable("type", "string", vec![]),
+        Property::unmapped("enabled", "bool", Value::Bool(true)),
+        Property::unmapped("constraints", "array", PhpArray::new().into()),
+        Property::unmapped("options", "array", PhpArray::new().into()),
+        Property::unmapped("order", "int", Value::Int(1000)),
+        Property::unmapped("section", "string", Value::from("default")),
     ]
 }
 

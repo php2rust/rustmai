@@ -1,26 +1,33 @@
 //! The validator of the forms and the entities: `src/Validator` of the
 //! original.
 
+mod access_token;
 mod activity;
 mod budget;
 mod customer;
 mod details;
 mod hex_color;
+pub mod password;
 mod project;
 pub mod quick_entry;
+pub mod role;
+pub mod setting;
 mod tag;
 mod team;
 pub mod timesheet;
 pub mod timesheet_multi_update;
+mod user;
 
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use symfony_doctrine_bridge::validator::constraints::unique_entity::UniqueEntity;
 use symfony_doctrine_bridge::validator::constraints::unique_entity_validator::UniqueEntityValidator;
+use symfony_security_core::authentication::token::storage::TokenStorageInterface;
 use symfony_security_core::authorization::{
     AuthorizationChecker, AuthorizationCheckerInterface as _,
 };
+use symfony_security_core::validator::constraints::{UserPassword, UserPasswordValidator};
 use symfony_translation_contracts::TranslatorInterface;
 use symfony_validator::constraint::{ConstraintBase, Target, Targets};
 use symfony_validator::constraint_validator_factory::ConstraintValidatorFactory;
@@ -30,9 +37,11 @@ use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
 use symfony_validator::constraints::comparisons::GreaterThanOrEqual;
 use symfony_validator::constraints::not_null::NotNull;
 use symfony_validator::constraints::timezone::{Timezone, TimezoneOptions};
+use symfony_validator::constraints::url::{Url, UrlOptions};
 use symfony_validator::constraints::valid::Valid;
 use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::exception::Error;
+use symfony_validator::groups::Groups;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
 use symfony_validator::mapping::loader::LoaderInterface;
 use symfony_validator::validator::ValidatorInterface as _;
@@ -44,11 +53,12 @@ use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::id_of;
 use crate::doctrine::mapping::{
-    ACTIVITY, ACTIVITY_RATE, CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE, PROJECT, PROJECT_COMMENT,
-    PROJECT_RATE, TAG, TEAM, TEAM_MEMBER, TIMESHEET,
+    ACCESS_TOKEN, ACTIVITY, ACTIVITY_RATE, CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE, PROJECT,
+    PROJECT_COMMENT, PROJECT_RATE, ROLE, TAG, TEAM, TEAM_MEMBER, TIMESHEET, USER,
 };
 use crate::doctrine::registry::Registry;
 use crate::repository::query::Viewer;
+use crate::security::password_hashers;
 use crate::user::User;
 
 /// The translation domain of the messages.
@@ -59,6 +69,8 @@ pub struct RuleContext {
     pub configuration: SystemConfiguration,
     pub database: Arc<RequestDatabase>,
     pub checker: Arc<AuthorizationChecker>,
+    /// `security.token_storage`.
+    pub tokens: Arc<dyn TokenStorageInterface>,
     /// The user who is signed in.
     pub user: User,
     /// The same user with the teams.
@@ -124,7 +136,23 @@ impl SaveError {
 ///
 /// The entity breaks a rule, or a rule cannot be checked.
 pub fn check(validator: &RecursiveValidator, entity: &Object) -> Result<(), SaveError> {
-    let violations = validator.validate(&Value::Object(entity.clone()), None, None);
+    check_groups(validator, entity, &[])
+}
+
+/// [`check`] with the rules of some groups. Without a group, these are the
+/// rules of the group `Default`.
+///
+/// # Errors
+///
+/// The entity breaks a rule, or a rule cannot be checked.
+pub fn check_groups(
+    validator: &RecursiveValidator,
+    entity: &Object,
+    groups: &[&str],
+) -> Result<(), SaveError> {
+    let groups = groups.iter().map(|&group| group.into()).collect::<Vec<_>>();
+    let groups = (!groups.is_empty()).then_some(Groups::List(groups));
+    let violations = validator.validate(&Value::Object(entity.clone()), None, groups);
     let violations = violations.map_err(|error| error.to_thrown())?;
     if violations.is_empty() {
         return Ok(());
@@ -172,6 +200,9 @@ impl LoaderInterface for Attributes {
         match metadata.get_class_name() {
             TIMESHEET => {}
             TAG => return tag::add_constraints(metadata).map(|()| true),
+            USER => return user::add_constraints(metadata).map(|()| true),
+            ROLE => return role::add_constraints(metadata).map(|()| true),
+            ACCESS_TOKEN => return access_token::add_constraints(metadata).map(|()| true),
             CUSTOMER => return customer::add_constraints(metadata).map(|()| true),
             TEAM => return team::add_constraints(metadata).map(|()| true),
             TEAM_MEMBER => return team::add_member_constraints(metadata).map(|()| true),
@@ -246,6 +277,10 @@ pub fn validator(
             Arc::new(hex_color::HexColorValidator) as _,
         ),
         (
+            format!("{}Validator", setting::SettingRule::CLASS),
+            Arc::new(setting::SettingValidator) as _,
+        ),
+        (
             format!("{}Validator", customer::CustomerConstraint::CLASS),
             Arc::new(customer::CustomerValidator(Arc::clone(context))) as _,
         ),
@@ -260,6 +295,33 @@ pub fn validator(
         (
             format!("{}Validator", team::TeamConstraint::CLASS),
             Arc::new(team::TeamValidator) as _,
+        ),
+        (
+            format!("{}Validator", role::RoleName::CLASS),
+            Arc::new(role::RoleNameValidator(Arc::clone(&context.database))) as _,
+        ),
+        (
+            format!("{}Validator", role::KnownRoles::CLASS),
+            Arc::new(role::KnownRolesValidator(Arc::clone(&context.database))) as _,
+        ),
+        (
+            format!("{}Validator", password::NotCurrentPassword::CLASS),
+            Arc::new(password::NotCurrentPasswordValidator) as _,
+        ),
+        (
+            UserPassword::SERVICE.to_owned(),
+            Arc::new(UserPasswordValidator::new(
+                Arc::clone(&context.tokens),
+                Arc::new(password_hashers()),
+            )) as _,
+        ),
+        (
+            format!("{}Validator", user::UserRules::CLASS),
+            Arc::new(user::UserValidator(Arc::clone(&context.database))) as _,
+        ),
+        (
+            format!("{}Validator", user::PasswordPolicy::CLASS),
+            Arc::new(user::PasswordPolicyValidator(context.configuration.clone())) as _,
         ),
         (
             format!("{}Validator", quick_entry::RowRules::CLASS),
@@ -281,6 +343,15 @@ pub fn validator(
         .set_translator(translator)
         .set_translation_domain(Some(DOMAIN));
     Ok(builder.get_validator())
+}
+
+/// `#[Assert\Url]`. The version of Symfony that Kimai has takes a host without
+/// a domain, such as `localhost`.
+fn url() -> Url {
+    Url::new(UrlOptions {
+        require_tld: Some(false),
+        ..UrlOptions::default()
+    })
 }
 
 /// Adds a violation to a field of the form.

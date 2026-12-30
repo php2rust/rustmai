@@ -129,9 +129,9 @@ fn list(
         ),
         records: result.records,
         pagination: result.pagination,
-        pagination_route: "admin_team_paginated",
+        pagination_route: Some("admin_team_paginated"),
         reload_events: "kimai.teamUpdate",
-        search_form: form,
+        search_form: Some(form),
         batch_form: None,
         columns: columns(),
     };

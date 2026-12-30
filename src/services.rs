@@ -4,7 +4,7 @@
 use std::fs;
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
 use symfony_form::form_factory::FormFactory;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_kernel::exception::Throwable;
@@ -47,6 +47,7 @@ use crate::twig::Renderer;
 use crate::twig::encore::Entrypoints;
 use crate::twig::translator::RequestTranslator;
 use crate::user::User;
+use crate::user::service::UserService;
 use crate::validator::RuleContext;
 use crate::{json, security, validator};
 
@@ -218,6 +219,20 @@ impl Services {
         Ok(self.user()?.as_ref().and_then(User::of).cloned())
     }
 
+    /// The pages and the session get the changed values of the signed-in user.
+    ///
+    /// # Errors
+    ///
+    /// What the token storage or the database reports.
+    pub fn update_user(&self, entity: &Object) -> Result<(), Throwable> {
+        let user = User::from_entity(entity).map_err(throwable)?;
+        let user = user.with_default_preferences(&self.configuration);
+        match self.token_storage.get_token().map_err(throwable)? {
+            Some(token) => token.set_user(Arc::new(user)).map_err(throwable),
+            None => Ok(()),
+        }
+    }
+
     /// The user with the teams.
     ///
     /// # Errors
@@ -239,7 +254,7 @@ impl Services {
         request: &RequestHandle,
         user: &User,
     ) -> Result<Arc<FormFactory>, Throwable> {
-        let (locale, timezone) = (user.locale(), user.timezone());
+        let (locale, timezone) = (user.locale(), user.request_timezone());
         let translator = RequestTranslator::new(request_locale(request));
         let rules = self.rules(user)?;
         let mut permissions = Vec::new();
@@ -282,6 +297,7 @@ impl Services {
             configuration: self.configuration.clone(),
             database: Arc::clone(&self.database),
             checker: Arc::clone(&self.checker),
+            tokens: Arc::clone(&self.token_storage) as _,
             user: user.clone(),
             viewer: self.viewer(user)?,
         }))
@@ -376,6 +392,21 @@ impl Services {
     ) -> Result<TeamService, Throwable> {
         let validator = Self::validator(request, &self.rules(user)?)?;
         Ok(TeamService::new(Arc::clone(&self.database), validator))
+    }
+
+    /// `UserService`, for the signed-in user.
+    ///
+    /// # Errors
+    ///
+    /// The database does not answer.
+    pub fn user_service(
+        &self,
+        request: &RequestHandle,
+        user: &User,
+    ) -> Result<UserService, Throwable> {
+        let validator = Self::validator(request, &self.rules(user)?)?;
+        let (database, configuration) = (Arc::clone(&self.database), self.configuration.clone());
+        Ok(UserService::new(database, validator, configuration))
     }
 
     /// `isGranted($attribute)`.

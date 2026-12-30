@@ -1,0 +1,4 @@
+-- The working times of a year with the default permissions.
+-- /en/contract
+-- /en/contract?user=2
+-- /en/contract?user=3

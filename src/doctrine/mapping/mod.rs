@@ -2,11 +2,14 @@
 //! class with their `#[ORM\...]` attributes. The indexes are not here,
 //! because nothing in this application makes the tables.
 
+mod access_token;
+mod configuration;
 mod customer;
 mod details;
 mod invoice;
 mod meta;
 mod property;
+mod role;
 mod team;
 mod timesheet;
 mod user;
@@ -58,8 +61,19 @@ pub const TEAM_MEMBER: &str = "App\\Entity\\TeamMember";
 /// `App\Entity\InvoiceTemplate`.
 pub const INVOICE_TEMPLATE: &str = "App\\Entity\\InvoiceTemplate";
 
+/// `App\Entity\Role`.
+pub const ROLE: &str = "App\\Entity\\Role";
+/// `App\Entity\RolePermission`.
+pub const ROLE_PERMISSION: &str = "App\\Entity\\RolePermission";
+
+/// `App\Entity\AccessToken`.
+pub const ACCESS_TOKEN: &str = "App\\Entity\\AccessToken";
+
+/// `App\Entity\Configuration`.
+pub const CONFIGURATION: &str = "App\\Entity\\Configuration";
+
 /// The mapped classes.
-const CLASSES: [&str; 19] = [
+const CLASSES: [&str; 23] = [
     USER,
     USER_PREFERENCE,
     TIMESHEET,
@@ -79,6 +93,10 @@ const CLASSES: [&str; 19] = [
     TEAM,
     TEAM_MEMBER,
     INVOICE_TEMPLATE,
+    ROLE,
+    ROLE_PERMISSION,
+    ACCESS_TOKEN,
+    CONFIGURATION,
 ];
 
 /// Declares the entities, one time for the process.
@@ -91,6 +109,9 @@ pub fn register() {
         invoice::declare();
         customer::declare();
         timesheet::declare();
+        role::declare();
+        access_token::declare();
+        configuration::declare();
     });
 }
 
@@ -99,9 +120,7 @@ pub fn register() {
 pub fn declare_for_symfony() {
     static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
-        // The user of the session has the class name of the entity too, but
-        // it is another object, with other methods.
-        for class in CLASSES.into_iter().filter(|class| *class != USER) {
+        for class in CLASSES {
             entity_classes::declare(class);
         }
     });

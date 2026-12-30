@@ -1,0 +1,14 @@
+[
+  {"name": "only a name", "user": "worker", "form": "access_token_form", "path": "/en/profile/worker/create-access-token", "fields": {"name": "My <phone>"}, "signs_in": true, "opens": ["/en/profile/worker/api-token", "/en/profile/worker/api-token"]},
+  {"name": "last day", "user": "worker", "form": "access_token_form", "path": "/en/profile/worker/create-access-token", "fields": {"name": "Phone", "expiresAt": "12/31/2098"}, "signs_in": true, "opens": ["/en/profile/worker/api-token"]},
+  {"name": "last day in the past", "user": "worker", "form": "access_token_form", "path": "/en/profile/worker/create-access-token", "fields": {"name": "Phone", "expiresAt": "1/1/2020"}, "signs_in": true},
+  {"name": "no date", "user": "worker", "form": "access_token_form", "path": "/en/profile/worker/create-access-token", "fields": {"name": "Phone", "expiresAt": "tomorrow"}, "signs_in": true},
+  {"name": "no name", "user": "worker", "form": "access_token_form", "path": "/en/profile/worker/create-access-token", "fields": {"name": ""}, "signs_in": true},
+  {"name": "short name", "user": "worker", "form": "access_token_form", "path": "/en/profile/worker/create-access-token", "fields": {"name": "a"}, "signs_in": true},
+  {"name": "long name", "user": "worker", "form": "access_token_form", "path": "/en/profile/worker/create-access-token", "fields": {"name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"}, "signs_in": true},
+  {"name": "wrong token of the form", "user": "worker", "form": "access_token_form", "path": "/en/profile/worker/create-access-token", "fields": {"name": "Phone", "_token": "nope"}, "signs_in": true},
+  {"name": "another user", "user": "boss", "form": "access_token_form", "path": "/en/profile/zoe/create-access-token", "fields": {"name": "For Zoe"}, "signs_in": true, "opens": ["/en/profile/zoe/api-token", "/en/profile/zoe/api-token"]},
+  {"name": "page of another user", "user": "boss", "form": "access_token_form", "path": "/en/profile/zoe/create-access-token", "fields": {"name": "For Zoe"}, "signs_in": true, "opens": ["/en/profile/boss/api-token", "/en/profile/zoe/api-token"]},
+  {"name": "lead and an admin", "user": "lead", "form": "access_token_form", "path": "/en/profile/zoe/create-access-token", "fields": {"name": "For Zoe"}, "signs_in": true},
+  {"name": "worker and another user", "user": "worker", "form": "access_token_form", "path": "/en/profile/lead/create-access-token", "fields": {"name": "For lead"}, "signs_in": true}
+]

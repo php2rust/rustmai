@@ -73,6 +73,7 @@ fn buttons(
         is_granted: &is_granted,
         router: &services.router,
         database: &services.database,
+        user_id: services.current_user()?.map(|user| user.id()),
         view,
         locale: Some(locale),
     };

@@ -2,11 +2,13 @@
 
 pub mod activity;
 pub mod choices;
+pub mod configuration;
 pub mod customer;
 mod details;
 pub mod project;
 pub mod project_report;
 pub mod query;
+pub mod role;
 mod search;
 pub mod statistic;
 pub mod tag;
