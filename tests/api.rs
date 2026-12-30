@@ -29,7 +29,9 @@ fn a_request_uses_the_firewall_of_kimai(
     let mut request = Request::create(recorded["uri"].as_str().unwrap()).unwrap();
     for (header, value) in recorded["headers"].as_object().unwrap() {
         let headers = request.headers_mut();
-        headers.set(header.as_bytes(), value.as_str().unwrap(), true);
+        headers
+            .set(header.as_bytes(), value.as_str().unwrap(), true)
+            .unwrap();
     }
     let matches = uses_api_firewall(&mut request).unwrap();
     assert_eq!(recorded["matches"], matches);

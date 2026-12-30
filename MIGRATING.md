@@ -52,6 +52,9 @@ Kimai: use them for other applications built on Symfony too.
   look for declared classes. `symfony_doctrine_bridge::entity_classes::declare`
   declares an entity for all of them. Call it after the bodies of the methods
   are registered (see `declare_for_symfony` in `src/doctrine/mapping/mod.rs`).
+- **Data objects of forms.** Give a form an object (`StdClass`) when the
+  original has one. The validator goes into an array and checks each entity in
+  it, but it does not go into an object (see `src/form/multi_update.rs`).
 - **Nested rules.** `#[Assert\Valid]` on an association brings the rules of
   the other entity. Look for it before you write the rules of a form.
 - **Forms.** Compare the rows of the database after each submission, not only
