@@ -114,9 +114,7 @@ pub(super) fn comments(
     owner: &Object,
 ) -> Result<Vec<Object>, Thrown> {
     let mut builder = manager.create_query_builder();
-    let is_owner = builder
-        .expr()
-        .eq(format!("comments.{property}"), ":owner");
+    let is_owner = builder.expr().eq(format!("comments.{property}"), ":owner");
     builder
         .select(vec!["comments".into()])?
         .from(class, "comments", None)?

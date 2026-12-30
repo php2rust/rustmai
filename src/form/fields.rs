@@ -17,6 +17,8 @@ use symfony_form::extension::core::types::{
     checkbox_type, choice_type, collection_type, date_type, money_type, text_type, textarea_type,
 };
 use symfony_form::form_builder_interface::FormBuilderInterface;
+use symfony_form::form_event::listener;
+use symfony_form::form_events;
 use symfony_form::form_interface::FormRef;
 use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
 use symfony_form::form_view::FormViewRef;
@@ -324,6 +326,19 @@ impl FormTypeInterface for DatePickerType {
         builder: &dyn FormBuilderInterface,
         options: &PhpArray,
     ) -> Result<(), Error> {
+        // A project keeps the time zone of its dates, which can be another one
+        // than that of the user. Symfony 6 only gives a deprecation for this,
+        // and later versions refuse the date.
+        let timezone = text_option(options, "model_timezone");
+        let zone = DateTimeZone::new(&timezone).map_err(|error| thrown(&error))?;
+        let convert = listener(move |event| match date_of(event.get_data()) {
+            Some(date) if date.get_timezone().get_name() != zone.get_name() => {
+                event.set_data(DateTime::object(date.set_timezone(&zone)))
+            }
+            _ => Ok(()),
+        });
+        builder.add_event_listener(form_events::PRE_SET_DATA, convert, 0)?;
+
         let time = text_option(options, "force_time");
         if time.is_empty() {
             return Ok(());

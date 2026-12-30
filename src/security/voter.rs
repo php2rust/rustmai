@@ -10,8 +10,8 @@ use symfony_security_core::authorization::voter::voter::{self, Voter};
 use symfony_security_core::authorization::voter::voter_interface::{Vote, VoterInterface};
 use symfony_security_core::user::UserInterface as _;
 
-use super::api::ApiVoter;
 use super::activity::ActivityAccess;
+use super::api::ApiVoter;
 use super::customer::CustomerAccess;
 use super::permissions::{self, RolePermissionManager};
 use super::project::ProjectAccess;

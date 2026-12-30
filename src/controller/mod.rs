@@ -2,7 +2,7 @@
 //! request.
 
 pub mod about;
-mod api_customer;
+mod api_entity;
 mod api_timesheet;
 mod customer;
 mod customer_details;
@@ -55,9 +55,8 @@ use crate::user::User;
 /// Two classes have the same name.
 pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwable> {
     let mut registry = ClassRegistry::new();
-    for class in [
+    let classes = [
         about::class(services),
-        api_customer::class(services),
         api_timesheet::class(services),
         customer::class(services),
         error::class(services),
@@ -67,14 +66,14 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         redirect::routing_class(services),
         security::class(services),
         timesheet::class(services),
-    ] {
+    ];
+    for class in classes.into_iter().chain(api_entity::classes(services)) {
         registry.declare_class(class).map_err(throwable)?;
     }
     Ok(Arc::new(registry))
 }
 
-/// The code of a controller: it gets the services, the request and all
-/// arguments.
+/// A function that is the code of a controller.
 type Body = fn(&Arc<Services>, &RequestHandle, &[Value]) -> Result<Response, Throwable>;
 
 /// A method of a controller: it gets the services, the request and all
@@ -84,7 +83,10 @@ fn action(
     class: &str,
     name: &str,
     parameters: Vec<Parameter>,
-    body: Body,
+    body: impl Fn(&Arc<Services>, &RequestHandle, &[Value]) -> Result<Response, Throwable>
+    + Send
+    + Sync
+    + 'static,
 ) -> Method {
     let services = Arc::clone(services);
     let parameters: Vec<_> = std::iter::once(Parameter::new("request").typed(REQUEST_CLASS))

@@ -2,8 +2,10 @@
 //! (`tests/recorded/record_exports.php`).
 
 use kimai_rs::export::columns::columns;
-use kimai_rs::export::entity::{self, CUSTOMER_COLUMNS, Kind};
+use kimai_rs::export::entity::{self, CUSTOMER_COLUMNS, Column, Kind, PROJECT_COLUMNS};
 use kimai_rs::export::{Cell, Table, Template, csv, filename, format};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::Value;
 use rstest::rstest;
 use serde_json::{Value as Json, json};
@@ -145,22 +147,37 @@ fn cells_and_widths_of_a_workbook_of_entities() {
     });
 }
 
-#[test]
-fn columns_of_the_customers() {
-    let columns: Vec<Json> = CUSTOMER_COLUMNS
+#[rstest]
+#[case::customers("customer_columns", &CUSTOMER_COLUMNS)]
+#[case::projects("project_columns", &PROJECT_COLUMNS)]
+fn columns_of_entities(#[case] name: &str, #[case] columns: &[Column]) {
+    let columns: Vec<Json> = columns
         .iter()
         .map(|column| {
             let kind = match (column.kind, column.property) {
                 (Kind::Text, _) => "string",
                 (Kind::Boolean, _) => "boolean",
                 (Kind::Duration, _) => "duration",
+                (Kind::Date, _) => "date",
                 (Kind::Number, "id") => "integer",
                 (Kind::Number, _) => "float",
             };
             json!([column.label, kind, column.permissions, "messages"])
         })
         .collect();
-    assert_eq!(EXPORTS["customer_columns"], json!(columns));
+    assert_eq!(EXPORTS[name], json!(columns));
+}
+
+/// The number of a day is that of the place where the date is.
+#[test]
+fn dates_in_a_workbook_of_entities() {
+    assert_recorded("dates", |entry| {
+        let date = DateTimeImmutable::new(entry[0].as_str().unwrap(), None).unwrap();
+        match entity::Cell::new(Kind::Date, Some(&DateTime::object(date))) {
+            entity::Cell::Date { days, shown } => json!([entry[0], days, shown]),
+            cell => panic!("{cell:?} is not a date"),
+        }
+    });
 }
 
 #[rstest]

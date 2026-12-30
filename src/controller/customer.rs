@@ -21,7 +21,7 @@ use super::entity_pages::{Deletion, Detail, EntityPages, Routes};
 use super::page_setup::PageSetup;
 use super::search::{handle_search, query_object};
 use super::{
-    action, customer_details, customer_form, deny_access_unless_granted_on, locale,
+    Body, action, customer_details, customer_form, deny_access_unless_granted_on, locale,
     redirect_to_route, render, url,
 };
 use crate::budget::Owner;
@@ -36,8 +36,8 @@ use crate::form::customer::{
 };
 use crate::form::select::CUSTOMER_TYPE;
 use crate::form::toolbar::customer::{self as toolbar, CUSTOMER_TOOLBAR_FORM};
-use crate::repository::{choices, customer};
 use crate::repository::query::CustomerQuery;
+use crate::repository::{choices, customer};
 use crate::services::Services;
 
 const CLASS: &str = "App\\Controller\\CustomerController";
@@ -87,7 +87,7 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
     let id_of = |name| Parameter::new(name).typed("int");
     let id = || vec![id_of("id")];
     let optional = |name| id_of(name).nullable().with_default(Value::Null);
-    let action = |name, parameters, body| action(services, CLASS, name, parameters, body);
+    let action = |name, parameters, body: Body| action(services, CLASS, name, parameters, body);
     Class::new(CLASS)
         .with_method(action("indexAction", vec![page], index))
         .with_method(action("createAction", vec![], customer_form::create))
@@ -260,5 +260,11 @@ fn export(
 
     let manager = services.database.manager().map_err(throwable)?;
     let customers = customer::find_all(manager, &query).map_err(throwable)?;
-    entity_file(services, request, &CUSTOMER_COLUMNS, &customers, "customers")
+    entity_file(
+        services,
+        request,
+        &CUSTOMER_COLUMNS,
+        &customers,
+        "customers",
+    )
 }

@@ -234,7 +234,7 @@ fn customer_form_choices(
     viewer: Viewer,
     member: Viewer,
     #[values("no_team", "member", "super_admin")] who: &str,
-    #[values("other_customers", "teams")] entity: &str,
+    #[values("other_customers", "other_projects", "teams")] entity: &str,
 ) {
     let viewer = Viewer {
         sees_all_data: who == "super_admin",
@@ -243,6 +243,7 @@ fn customer_form_choices(
     let manager = manager();
     let builder = match entity {
         "teams" => choices::teams(&manager, &viewer),
+        "other_projects" => choices::projects(&manager, &viewer, &[], &[], None, Some(4)),
         _ => choices::customers(&manager, &viewer, &[], Some(4)),
     };
     let name = format!("{entity}_{who}");

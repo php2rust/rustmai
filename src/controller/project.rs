@@ -20,7 +20,7 @@ use super::entity_pages::{Deletion, Detail, EntityPages, Routes, now, signed_in}
 use super::page_setup::PageSetup;
 use super::search::{handle_search, query_object};
 use super::{
-    action, deny_access_unless_granted_on, project_details, project_form, redirect_to_route,
+    Body, action, deny_access_unless_granted_on, project_details, project_form, redirect_to_route,
     render, url,
 };
 use crate::budget::Owner;
@@ -92,7 +92,7 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
     let id_of = |name| Parameter::new(name).typed("int");
     let id = || vec![id_of("id")];
     let optional = |name| id_of(name).nullable().with_default(Value::Null);
-    let action = |name, parameters, body| action(services, CLASS, name, parameters, body);
+    let action = |name, parameters, body: Body| action(services, CLASS, name, parameters, body);
     Class::new(CLASS)
         .with_method(action("indexAction", vec![id_of("page")], index))
         .with_method(action("exportAction", vec![], export))

@@ -86,7 +86,14 @@ fn add_entities(context: &Arc<FormContext>, event: &FormEvent) -> Result<(), Err
 
     let builder = query(context, move |context| {
         let manager = context.database.manager()?;
-        choices::projects(manager, &context.viewer, &projects, &chosen_customers, None, None)
+        choices::projects(
+            manager,
+            &context.viewer,
+            &projects,
+            &chosen_customers,
+            None,
+            None,
+        )
     });
     let options = php_array![
         "multiple" => true,

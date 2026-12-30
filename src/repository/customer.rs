@@ -11,9 +11,7 @@ use super::query::CustomerQuery;
 use super::search::{self, add_search_term};
 use super::{details, load_teams, objects};
 use crate::doctrine::entity::text;
-use crate::doctrine::mapping::{
-    CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_META, CUSTOMER_RATE, PROJECT,
-};
+use crate::doctrine::mapping::{CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_META, CUSTOMER_RATE, PROJECT};
 use crate::pagination::Page;
 
 /// Where a search looks.

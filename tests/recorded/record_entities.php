@@ -6,7 +6,7 @@ $_SERVER['DATABASE_URL'] = $_ENV['DATABASE_URL'] = getenv('DATABASE_URL');
 require '/opt/kimai/vendor/autoload.php';
 
 use App\Entity\{Activity, Customer, Project, Tag, Team, Timesheet, User};
-use App\Repository\Query\{CustomerQuery, TimesheetQuery};
+use App\Repository\Query\{ActivityQuery, CustomerQuery, ProjectQuery, TimesheetQuery};
 use App\Repository\TimesheetRepository;
 use App\Utils\SearchTerm;
 
@@ -14,7 +14,7 @@ $kernel = new App\Kernel('prod', false);
 $kernel->boot();
 $em = $kernel->getContainer()->get('doctrine')->getManager();
 $out = [];
-foreach (['User', 'UserPreference', 'Timesheet', 'TimesheetMeta', 'Project', 'ProjectMeta', 'Activity', 'ActivityMeta', 'Customer', 'CustomerMeta', 'CustomerComment', 'CustomerRate', 'Tag', 'Team', 'TeamMember'] as $name) {
+foreach (['User', 'UserPreference', 'Timesheet', 'TimesheetMeta', 'Project', 'ProjectMeta', 'Activity', 'ActivityMeta', 'Customer', 'CustomerMeta', 'CustomerComment', 'CustomerRate', 'ProjectComment', 'ProjectRate', 'Tag', 'Team', 'TeamMember'] as $name) {
     $metadata = $em->getClassMetadata('App\\Entity\\' . $name);
     $fields = [];
     foreach ($metadata->fieldMappings as $field => $mapping) {
@@ -131,6 +131,11 @@ foreach (['no_team' => $user(2), 'member' => $member, 'super_admin' => $boss] as
     $customers->setUser($viewer);
     $customers->setCustomerToIgnore($ignored);
     $out['choices']["other_customers_$who"] = $describe($em->getRepository(Customer::class)->getQueryBuilderForFormType($customers));
+    $projects = new App\Repository\Query\ProjectFormTypeQuery();
+    $projects->setUser($viewer);
+    $projects->setIgnoreDate(true);
+    $projects->setProjectToIgnore(entity(Project::class, 4));
+    $out['choices']["other_projects_$who"] = $describe($em->getRepository(Project::class)->getQueryBuilderForFormType($projects));
     $teams = new App\Repository\Query\TeamQuery();
     $teams->setCurrentUser($viewer);
     $out['choices']["teams_$who"] = $describe($em->getRepository(App\Entity\Team::class)->getQueryBuilderForFormType($teams));
@@ -158,6 +163,27 @@ foreach ($customers as $name => $change) {
     $change($query);
     $out['customers'][$name] = $describe($method->invoke($em->getRepository(Customer::class), $query)) + ['filters' => $query->countFilter()];
 }
+// The list of the projects.
+$projects = [
+    'default' => fn (ProjectQuery $q) => null,
+    'customers' => function (ProjectQuery $q) { $q->addCustomer(entity(Customer::class, 4)); $q->addCustomer(entity(Customer::class, 5)); },
+    'hidden' => fn (ProjectQuery $q) => $q->setVisibility(ProjectQuery::SHOW_HIDDEN),
+    'both' => fn (ProjectQuery $q) => $q->setVisibility(ProjectQuery::SHOW_BOTH),
+    'member' => fn (ProjectQuery $q) => $q->setCurrentUser($member),
+    'super_admin' => fn (ProjectQuery $q) => $q->setCurrentUser($boss),
+    'search' => fn (ProjectQuery $q) => $q->setSearchTerm(new SearchTerm('foo !bar a:b baz')),
+    'search_excluded' => fn (ProjectQuery $q) => $q->setSearchTerm(new SearchTerm('!bar')),
+];
+foreach (ProjectQuery::PROJECT_ORDER_ALLOWED as $column) {
+    $projects["order_$column"] = fn (ProjectQuery $q) => $q->setOrderBy($column)->setOrder('DESC');
+}
+$method = new ReflectionMethod(App\Repository\ProjectRepository::class, 'getQueryBuilderForQuery');
+foreach ($projects as $name => $change) {
+    $query = new ProjectQuery();
+    $query->setCurrentUser($user(2));
+    $change($query);
+    $out['project_list'][$name] = $describe($method->invoke($em->getRepository(Project::class), $query)) + ['filters' => $query->countFilter()];
+}
 // The projects on the page of a customer.
 $method = new ReflectionMethod(App\Repository\ProjectRepository::class, 'getQueryBuilderForQuery');
 foreach (['no_team' => $user(2), 'member' => $member, 'super_admin' => $boss] as $who => $viewer) {
@@ -168,6 +194,18 @@ foreach (['no_team' => $user(2), 'member' => $member, 'super_admin' => $boss] as
     $query->addOrderGroup('visible', 'DESC');
     $query->addOrderGroup('name', 'ASC');
     $out['projects'][$who] = $describe($method->invoke($em->getRepository(Project::class), $query));
+}
+// The activities on the page of a project.
+$method = new ReflectionMethod(App\Repository\ActivityRepository::class, 'getQueryBuilderForQuery');
+foreach (['no_team' => $user(2), 'member' => $member, 'super_admin' => $boss] as $who => $viewer) {
+    $query = new ActivityQuery();
+    $query->setCurrentUser($viewer);
+    $query->addProject(entity(Project::class, 4));
+    $query->setExcludeGlobals(true);
+    $query->setVisibility(ActivityQuery::SHOW_BOTH);
+    $query->addOrderGroup('visible', 'DESC');
+    $query->addOrderGroup('name', 'ASC');
+    $out['activities'][$who] = $describe($method->invoke($em->getRepository(Activity::class), $query));
 }
 // The members of a team after each change.
 $changed = new Team('changed');

@@ -14,7 +14,7 @@ SET @worker = (SELECT id FROM kimai2_users WHERE username = 'worker');
 SET @lead = (SELECT id FROM kimai2_users WHERE username = 'lead');
 DELETE FROM kimai2_bookmarks;
 DELETE FROM kimai2_configuration WHERE name LIKE 'timesheet.%' OR name LIKE '%.choice_pattern'
-  OR name LIKE 'defaults.customer.%' OR name LIKE 'customer.%' OR name = 'theme.color_choices';
+  OR name LIKE 'defaults.customer.%' OR name LIKE 'customer.%' OR name LIKE 'project.%' OR name = 'theme.color_choices';
 DELETE FROM kimai2_roles_permissions;
 DELETE FROM kimai2_teams;
 DELETE FROM kimai2_user_preferences WHERE user_id IN (@worker, @lead)
@@ -22,6 +22,7 @@ DELETE FROM kimai2_user_preferences WHERE user_id IN (@worker, @lead)
 DELETE FROM kimai2_user_preferences WHERE user_id IN (@worker, @lead)
   AND name IN ('hourly_rate', 'internal_rate');
 DELETE FROM kimai2_customers_comments;
+DELETE FROM kimai2_projects_comments;
 DELETE FROM kimai2_customers_rates;
 DELETE FROM kimai2_projects_rates;
 DELETE FROM kimai2_activities_rates;
@@ -29,6 +30,7 @@ DELETE FROM kimai2_export_templates;
 UPDATE kimai2_users SET alias = NULL, account = NULL;
 DELETE FROM kimai2_customers WHERE id > 3;
 DELETE FROM kimai2_customers_meta;
+DELETE FROM kimai2_projects_meta;
 DELETE FROM kimai2_invoice_templates;
 UPDATE kimai2_customers SET name = ELT(id, 'Ångström & Söhne', 'Tokyo <Trading>', 'Hidden Ltd');
 UPDATE kimai2_projects SET name = ELT(id, 'Website', '東京 Office', 'Old project') WHERE id < 4;
@@ -39,9 +41,12 @@ UPDATE kimai2_customers SET number = NULL, vat_id = NULL, company = NULL, commen
   color = IF(id = 1, '#009688', NULL),
   budget = 0, time_budget = 0, budget_type = NULL, language = ELT(id, 'de', 'ja', 'en');
 UPDATE kimai2_projects SET number = NULL, order_number = NULL, locked_until = NULL, start = NULL, end = NULL, timezone = NULL,
+  comment = NULL, order_date = NULL, invoice_text = NULL, visible = id < 3, billable = id < 3, global_activities = id <> 2,
+  color = IF(id = 1, '#FF5722', NULL),
   budget = 0, time_budget = 0, budget_type = NULL;
 UPDATE kimai2_activities SET number = NULL, visible = 1, budget = 0, time_budget = 0, budget_type = NULL;
 DELETE FROM kimai2_timesheet WHERE id > 100;
+DELETE FROM kimai2_activities WHERE id > 3;
 DELETE FROM kimai2_projects WHERE id > 3;
 DELETE FROM kimai2_tags WHERE id > 2;
 UPDATE kimai2_tags SET name = ELT(id, 'urgent', 'remote');

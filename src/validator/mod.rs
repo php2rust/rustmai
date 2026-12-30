@@ -42,7 +42,8 @@ use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::id_of;
 use crate::doctrine::mapping::{
-    CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE, PROJECT, PROJECT_COMMENT, PROJECT_RATE, TAG, TEAM, TEAM_MEMBER, TIMESHEET,
+    CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE, PROJECT, PROJECT_COMMENT, PROJECT_RATE, TAG, TEAM,
+    TEAM_MEMBER, TIMESHEET,
 };
 use crate::doctrine::registry::Registry;
 use crate::repository::query::Viewer;

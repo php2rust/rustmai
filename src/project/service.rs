@@ -65,7 +65,10 @@ impl ProjectService {
 
     /// The teams of the user get a new project, if the settings say so.
     fn copy_teams(&self, project: &Object) -> Result<(), Thrown> {
-        let setting = self.rules.configuration.find("project.copy_teams_on_create");
+        let setting = self
+            .rules
+            .configuration
+            .find("project.copy_teams_on_create");
         if !matches!(setting, Value::Bool(true)) {
             return Ok(());
         }
