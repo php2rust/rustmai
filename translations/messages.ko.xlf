@@ -1100,7 +1100,7 @@
       </trans-unit>
       <trans-unit id="3Clo55j" resname="about.title">
         <source>about.title</source>
-        <target state="translated">Kimai 정보</target>
+        <target state="translated">%software% 정보</target>
       </trans-unit>
       <trans-unit id="HNFpvnH" resname="globalActivities">
         <source>globalActivities</source>
@@ -1136,7 +1136,7 @@
       </trans-unit>
       <trans-unit id="mz4ieCN" resname="donate">
         <source>donate</source>
-        <target state="translated">Kimai의 미래를 위해 기부하기</target>
+        <target state="translated">%software%의 미래를 위해 기부하기</target>
       </trans-unit>
       <trans-unit id="cR5DD88" resname="invoice_number_generator.date">
         <source>invoice_number_generator.date</source>
@@ -1876,7 +1876,7 @@
       </trans-unit>
       <trans-unit id="JSBReoa" resname="api_password.intro">
         <source>api_password.intro</source>
-        <target state="translated">여기서 Kimai에 애플리케이션을 인증하는 데 쓰이는 API 토큰을 관리할 수 있습니다.</target>
+        <target state="translated">여기서 %software%에 애플리케이션을 인증하는 데 쓰이는 API 토큰을 관리할 수 있습니다.</target>
       </trans-unit>
       <trans-unit id="dru_Thv" resname="please_choose">
         <source>please_choose</source>

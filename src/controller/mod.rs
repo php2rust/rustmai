@@ -1,8 +1,10 @@
 //! The controllers. Each one is a class whose methods use the services of the
 //! request.
 
+pub mod about;
 pub mod error;
 pub mod homepage;
+mod page_setup;
 pub mod redirect;
 pub mod security;
 
@@ -23,6 +25,8 @@ use symfony_http_kernel::http_kernel::response_handle;
 use crate::error::{message, throwable};
 use crate::services::Services;
 use crate::theme::Theme;
+use crate::twig::Page;
+use crate::user::User;
 
 /// The classes with all controllers that are ported.
 ///
@@ -32,6 +36,7 @@ use crate::theme::Theme;
 pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwable> {
     let mut registry = ClassRegistry::new();
     for class in [
+        about::class(services),
         error::class(services),
         homepage::class(services),
         redirect::framework_class(services),
@@ -106,16 +111,26 @@ pub(crate) fn locale(request: &RequestHandle) -> String {
         .into_owned()
 }
 
-/// The theme for the user of the request, or the system's skin without one.
-pub(crate) fn theme(services: &Services, locale: &str) -> Result<Theme, Throwable> {
-    let user = services.current_user()?;
+/// What the templates read of the request. A user has an own skin, and a
+/// guest gets that of the system.
+pub(crate) fn page(
+    services: &Services,
+    locale: String,
+    route: Option<String>,
+) -> Result<Page, Throwable> {
+    let user = services.user()?;
     let configured = services.configuration.find("user.theme").to_php_string();
     let configured = configured.map(|skin| skin.to_string_lossy().into_owned());
-    let skin = match &user {
+    let skin = match user.as_ref().and_then(User::of) {
         Some(user) => user.skin(),
         None => configured.as_deref().unwrap_or("auto"),
     };
-    Ok(Theme::new(locale, skin))
+    Ok(Page {
+        theme: Theme::new(&locale, skin),
+        locale,
+        route,
+        user,
+    })
 }
 
 /// `render($template, $parameters)`.
@@ -125,11 +140,13 @@ fn render(
     template: &str,
     parameters: PhpArray,
 ) -> Result<Response, Throwable> {
-    let locale = locale(request);
-    let theme = theme(services, &locale)?;
+    let route = request.with(|request| request.attributes().get("_route", Value::Null));
+    let route = route.to_php_string();
+    let route = route.map(|route| route.to_string_lossy().into_owned());
+    let page = page(services, locale(request), route)?;
     let page = services
         .renderer
-        .render(template, parameters, &locale, theme)
+        .render(template, parameters, page)
         .map_err(throwable)?;
     let headers = ResponseHeaderBag::new(Vec::<(&str, &str)>::new()).map_err(throwable)?;
     Response::new(Some(page), 200, headers).map_err(throwable)

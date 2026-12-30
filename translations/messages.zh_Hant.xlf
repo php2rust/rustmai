@@ -332,7 +332,7 @@
       </trans-unit>
       <trans-unit id="3Clo55j" resname="about.title" xml:space="preserve" approved="yes">
         <source>about.title</source>
-        <target state="final">關於 Kimai</target>
+        <target state="final">關於 %software%</target>
       </trans-unit>
       <trans-unit id="tsRYY4d" resname="customer" xml:space="preserve" approved="yes">
         <source>customer</source>
@@ -1024,7 +1024,7 @@
       </trans-unit>
       <trans-unit id="JSBReoa" resname="api_password.intro" xml:space="preserve" approved="yes">
         <source>api_password.intro</source>
-        <target state="final">您可以在此管理所有的 API token，這些 token 會用於向 Kimai 驗證您的應用程式。</target>
+        <target state="final">您可以在此管理所有的 API token，這些 token 會用於向 %software% 驗證您的應用程式。</target>
       </trans-unit>
       <trans-unit id="1GruCMx" resname="export" xml:space="preserve" approved="yes">
         <source>export</source>

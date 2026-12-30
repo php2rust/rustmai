@@ -20,11 +20,11 @@
       </trans-unit>
       <trans-unit id="IkjnHoP" resname="registration.intro" approved="yes">
         <source>You signed up at the Kimai time-tracker with the e-mail address %email%. Please activate your account in the next few hours, before the link expires.</source>
-        <target state="final">Ti sei registrato al time-tracker Kimai con l'indirizzo e-mail %email%. Attiva il tuo account nelle prossime ore, prima che il collegamento scada.</target>
+        <target state="final">Ti sei registrato al time-tracker %software% con l'indirizzo e-mail %email%. Attiva il tuo account nelle prossime ore, prima che il collegamento scada.</target>
       </trans-unit>
       <trans-unit id="1ZLD_Y0" resname="reset.subject" approved="yes" xml:space="preserve">
         <source>reset.subject</source>
-        <target state="final">Accedi a Kimai</target>
+        <target state="final">Accedi a %software%</target>
       </trans-unit>
       <trans-unit id="G2mhn_2" resname="reset.title" approved="yes" xml:space="preserve">
         <source>Forgot your password?</source>
@@ -100,7 +100,7 @@ Rivedile qui: %url%</target>
       </trans-unit>
       <trans-unit id="FHBZ4g4" resname="email_changed.message" approved="yes">
         <source>email_changed.message</source>
-        <target state="final">L'indirizzo e-mail dell'account Kimai "%username%" è stato cambiato da "%previous_email%" a "%new_email%".</target>
+        <target state="final">L'indirizzo e-mail dell'account %software% "%username%" è stato cambiato da "%previous_email%" a "%new_email%".</target>
       </trans-unit>
       <trans-unit id="18miQpC" resname="email_changed.button" approved="yes">
         <source>email_changed.button</source>
@@ -116,7 +116,7 @@ Rivedile qui: %url%</target>
       </trans-unit>
       <trans-unit id="aIUHkik" resname="access_token_created.message" approved="yes">
         <source>access_token_created.message</source>
-        <target state="final">Il token API "%name%" è stato creato per il tuo account Kimai "%username%".</target>
+        <target state="final">Il token API "%name%" è stato creato per il tuo account %software% "%username%".</target>
       </trans-unit>
       <trans-unit id="PSZtobc" resname="access_token_created.button" approved="yes">
         <source>access_token_created.button</source>
@@ -132,7 +132,7 @@ Rivedile qui: %url%</target>
       </trans-unit>
       <trans-unit id="cqzc0Ie" resname="access_token_deleted.message" approved="yes">
         <source>access_token_deleted.message</source>
-        <target state="final">Il token API "%name%" del tuo account Kimai "%username%" è stato eliminato.</target>
+        <target state="final">Il token API "%name%" del tuo account %software% "%username%" è stato eliminato.</target>
       </trans-unit>
       <trans-unit id="1dzKITv" resname="access_token_deleted.button" approved="yes">
         <source>access_token_deleted.button</source>
@@ -148,7 +148,7 @@ Rivedile qui: %url%</target>
       </trans-unit>
       <trans-unit id="zOq9rfD" resname="username_changed.message" approved="yes">
         <source>username_changed.message</source>
-        <target state="final">Il nome utente dell'account Kimai "%username%" è stato cambiato da "%previous_username%" a "%new_username%". Usa il nuovo nome utente al prossimo accesso.</target>
+        <target state="final">Il nome utente dell'account %software% "%username%" è stato cambiato da "%previous_username%" a "%new_username%". Usa il nuovo nome utente al prossimo accesso.</target>
       </trans-unit>
       <trans-unit id="JQiWI8Q" resname="username_changed.button" approved="yes">
         <source>username_changed.button</source>
@@ -164,7 +164,7 @@ Rivedile qui: %url%</target>
       </trans-unit>
       <trans-unit id="KWdkzVW" resname="password_changed.message" approved="yes">
         <source>password_changed.message</source>
-        <target state="final">La password del tuo account Kimai "%username%" è stata modificata.</target>
+        <target state="final">La password del tuo account %software% "%username%" è stata modificata.</target>
       </trans-unit>
       <trans-unit id="x50kQHj" resname="password_changed.button" approved="yes">
         <source>password_changed.button</source>
@@ -180,7 +180,7 @@ Rivedile qui: %url%</target>
       </trans-unit>
       <trans-unit id="_4Bq9zo" resname="totp_enabled.message" approved="yes">
         <source>totp_enabled.message</source>
-        <target state="final">L'autenticazione a due fattori (2FA) è stata attivata per il tuo account Kimai "%username%". D'ora in poi, a ogni accesso ti servirà un codice dalla tua app di autenticazione.</target>
+        <target state="final">L'autenticazione a due fattori (2FA) è stata attivata per il tuo account %software% "%username%". D'ora in poi, a ogni accesso ti servirà un codice dalla tua app di autenticazione.</target>
       </trans-unit>
       <trans-unit id="FyJK-J2" resname="totp_enabled.button" approved="yes">
         <source>totp_enabled.button</source>
@@ -196,7 +196,7 @@ Rivedile qui: %url%</target>
       </trans-unit>
       <trans-unit id="_-SA1CQ" resname="totp_disabled.message" approved="yes">
         <source>totp_disabled.message</source>
-        <target state="final">L'autenticazione a due fattori (2FA) è stata disattivata per il tuo account Kimai "%username%". Ora il tuo account è protetto solo dalla password.</target>
+        <target state="final">L'autenticazione a due fattori (2FA) è stata disattivata per il tuo account %software% "%username%". Ora il tuo account è protetto solo dalla password.</target>
       </trans-unit>
       <trans-unit id="itVVjbL" resname="totp_disabled.button" approved="yes">
         <source>totp_disabled.button</source>
@@ -208,7 +208,7 @@ Rivedile qui: %url%</target>
       </trans-unit>
       <trans-unit id="7vdQcYz" resname="footer.registered_user" approved="yes">
         <source>footer.registered_user</source>
-        <target state="final">Ricevi questa e-mail perché sei un utente registrato del time-tracker Kimai.</target>
+        <target state="final">Ricevi questa e-mail perché sei un utente registrato del time-tracker %software%.</target>
       </trans-unit>
     </body>
   </file>

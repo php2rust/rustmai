@@ -1496,7 +1496,7 @@
       </trans-unit>
       <trans-unit id="JSBReoa" resname="api_password.intro" xml:space="preserve">
         <source>api_password.intro</source>
-        <target state="translated">Тука можете да управувате со вашите API токени, кои се користат за автентикација на вашата апликација на Kimai.</target>
+        <target state="translated">Тука можете да управувате со вашите API токени, кои се користат за автентикација на вашата апликација на %software%.</target>
       </trans-unit>
       <trans-unit id="QT8.BCN" resname="api_password.missing_title" xml:space="preserve">
         <source>api_password.missing_title</source>

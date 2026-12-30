@@ -1116,7 +1116,7 @@
       </trans-unit>
       <trans-unit id="3Clo55j" resname="about.title">
         <source>about.title</source>
-        <target>O Kimai</target>
+        <target>O %software%</target>
       </trans-unit>
       <trans-unit id="HNFpvnH" resname="globalActivities">
         <source>globalActivities</source>
@@ -1240,7 +1240,7 @@
       </trans-unit>
       <trans-unit id="JSBReoa" resname="api_password.intro" xml:space="preserve">
         <source>api_password.intro</source>
-        <target state="translated">Tutaj możesz zarządzać swoimi tokenami API, które służą do uwierzytelniania Twojej aplikacji w Kimai.</target>
+        <target state="translated">Tutaj możesz zarządzać swoimi tokenami API, które służą do uwierzytelniania Twojej aplikacji w %software%.</target>
       </trans-unit>
       <trans-unit id="hPY2VcD" resname="profile.2fa_intro">
         <source>profile.2fa_intro</source>

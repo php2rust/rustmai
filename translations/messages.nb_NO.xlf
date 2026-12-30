@@ -1100,7 +1100,7 @@
       </trans-unit>
       <trans-unit id="3Clo55j" resname="about.title">
         <source>about.title</source>
-        <target>Om Kimai</target>
+        <target>Om %software%</target>
       </trans-unit>
       <trans-unit id="OJ.wI1U" resname="invoiceText">
         <source>invoiceText</source>
@@ -1316,7 +1316,7 @@
       </trans-unit>
       <trans-unit id="JSBReoa" resname="api_password.intro" xml:space="preserve">
         <source>api_password.intro</source>
-        <target state="translated">Her kan du administrere dine API-nøkler, som brukes til å autentisere applikasjonen din med Kimai.</target>
+        <target state="translated">Her kan du administrere dine API-nøkler, som brukes til å autentisere applikasjonen din med %software%.</target>
       </trans-unit>
       <trans-unit id="5NugIxO" resname="includeWithBudget">
         <source>includeWithBudget</source>

@@ -25,8 +25,10 @@ use symfony_asset::Packages;
 use symfony_routing::request_context::RequestContext;
 use symfony_routing::route_collection::RouteCollection;
 use symfony_routing::url_generator::UrlGenerator;
+use symfony_security_http::logout::LogoutUrlGenerator;
 use symfony_twig_bridge::extension::{
-    AssetExtension, CsrfExtension, RoutingExtension, SecurityExtension, TranslationExtension,
+    AssetExtension, CsrfExtension, LogoutUrlExtension, RoutingExtension, SecurityExtension,
+    TranslationExtension,
 };
 use twig::environment::Autoescape;
 use twig::extension::Extension;
@@ -79,6 +81,9 @@ fn environment() -> BuildResult<Environment> {
         Rc::new(AppCallables),
         Rc::new(AssetExtension::new(Arc::new(Packages::new(None, [])))),
         Rc::new(CsrfExtension),
+        Rc::new(LogoutUrlExtension::new(Arc::new(LogoutUrlGenerator::new(
+            None, None, None,
+        )))),
         Rc::new(RoutingExtension::new(Box::new(urls))),
         Rc::new(SecurityExtension::default()),
         Rc::new(TranslationExtension::new(None)),
@@ -93,10 +98,14 @@ fn environment() -> BuildResult<Environment> {
 /// The names that Twig gives to a file of `templates/`.
 ///
 /// `app` has no namespace, but its `bundles/TwigBundle` is `@Twig`. `theme`
-/// has two namespaces, because the bundle and Kimai use different ones.
+/// has two namespaces: a file of `app/bundles/TablerBundle` replaces the one
+/// in `@Tabler`, and `@theme` always has the file of the theme.
 fn template_names(path: &str) -> Vec<String> {
     if let Some(name) = path.strip_prefix("app/bundles/TwigBundle/") {
         return vec![format!("@Twig/{name}")];
+    }
+    if let Some(name) = path.strip_prefix("app/bundles/TablerBundle/") {
+        return vec![format!("@Tabler/{name}")];
     }
     if let Some(name) = path.strip_prefix("theme/") {
         return vec![format!("@Tabler/{name}"), format!("@theme/{name}")];
@@ -117,8 +126,11 @@ fn templates() -> BuildResult<Vec<Source>> {
             .strip_prefix(root)?
             .to_string_lossy()
             .replace('\\', "/");
+        // The files of `app` come first, so a file of the theme does not
+        // replace them.
         for name in template_names(&relative) {
-            sources.insert(name.into_bytes(), source.clone());
+            let name = name.into_bytes();
+            sources.entry(name).or_insert_with(|| source.clone());
         }
     }
     Ok(sources.into_iter().collect())

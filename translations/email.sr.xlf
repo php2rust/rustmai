@@ -20,11 +20,11 @@
       </trans-unit>
       <trans-unit id="IkjnHoP" resname="registration.intro" xml:space="preserve">
         <source>You signed up at the Kimai time-tracker with the e-mail address %email%. Please activate your account in the next few hours, before the link expires.</source>
-        <target state="translated">Регистровали сте се на Kimai евиденцији времена са адресом е-поште %email%. Активирајте свој налог у наредних неколико сати, пре него што линк истекне.</target>
+        <target state="translated">Регистровали сте се на %software% евиденцији времена са адресом е-поште %email%. Активирајте свој налог у наредних неколико сати, пре него што линк истекне.</target>
       </trans-unit>
       <trans-unit id="1ZLD_Y0" resname="reset.subject" xml:space="preserve">
         <source>reset.subject</source>
-        <target state="translated">Пријавите се на Kimai</target>
+        <target state="translated">Пријавите се на %software%</target>
       </trans-unit>
       <trans-unit id="G2mhn_2" resname="reset.title" xml:space="preserve" approved="no">
         <source>Forgot your password?</source>
@@ -100,7 +100,7 @@ Please review them at: %url%</source>
       </trans-unit>
       <trans-unit id="FHBZ4g4" resname="email_changed.message">
         <source>email_changed.message</source>
-        <target state="translated">Адреса е-поште Kimai налога "%username%" промењена је са "%previous_email%" на "%new_email%".</target>
+        <target state="translated">Адреса е-поште %software% налога "%username%" промењена је са "%previous_email%" на "%new_email%".</target>
       </trans-unit>
       <trans-unit id="18miQpC" resname="email_changed.button">
         <source>email_changed.button</source>
@@ -116,7 +116,7 @@ Please review them at: %url%</source>
       </trans-unit>
       <trans-unit id="aIUHkik" resname="access_token_created.message">
         <source>access_token_created.message</source>
-        <target state="translated">API токен "%name%" је направљен за ваш Kimai налог "%username%".</target>
+        <target state="translated">API токен "%name%" је направљен за ваш %software% налог "%username%".</target>
       </trans-unit>
       <trans-unit id="PSZtobc" resname="access_token_created.button">
         <source>access_token_created.button</source>
@@ -132,7 +132,7 @@ Please review them at: %url%</source>
       </trans-unit>
       <trans-unit id="cqzc0Ie" resname="access_token_deleted.message">
         <source>access_token_deleted.message</source>
-        <target state="translated">API токен "%name%" вашег Kimai налога "%username%" је обрисан.</target>
+        <target state="translated">API токен "%name%" вашег %software% налога "%username%" је обрисан.</target>
       </trans-unit>
       <trans-unit id="1dzKITv" resname="access_token_deleted.button">
         <source>access_token_deleted.button</source>
@@ -144,7 +144,7 @@ Please review them at: %url%</source>
       </trans-unit>
       <trans-unit id="7vdQcYz" resname="footer.registered_user">
         <source>footer.registered_user</source>
-        <target state="translated">Ову е-поруку примате зато што сте регистровани корисник Kimai програма за евидентирање времена.</target>
+        <target state="translated">Ову е-поруку примате зато што сте регистровани корисник %software% програма за евидентирање времена.</target>
       </trans-unit>
       <trans-unit id="HE5U-jZ" resname="username_changed.subject">
         <source>username_changed.subject</source>
@@ -156,7 +156,7 @@ Please review them at: %url%</source>
       </trans-unit>
       <trans-unit id="zOq9rfD" resname="username_changed.message">
         <source>username_changed.message</source>
-        <target state="translated">Корисничко име Kimai налога "%username%" промењено је из "%previous_username%" у "%new_username%". Приликом следеће пријаве користите ново корисничко име.</target>
+        <target state="translated">Корисничко име %software% налога "%username%" промењено је из "%previous_username%" у "%new_username%". Приликом следеће пријаве користите ново корисничко име.</target>
       </trans-unit>
       <trans-unit id="JQiWI8Q" resname="username_changed.button">
         <source>username_changed.button</source>
@@ -172,7 +172,7 @@ Please review them at: %url%</source>
       </trans-unit>
       <trans-unit id="KWdkzVW" resname="password_changed.message">
         <source>password_changed.message</source>
-        <target state="translated">Лозинка вашег Kimai налога "%username%" је промењена.</target>
+        <target state="translated">Лозинка вашег %software% налога "%username%" је промењена.</target>
       </trans-unit>
       <trans-unit id="x50kQHj" resname="password_changed.button">
         <source>password_changed.button</source>
@@ -188,7 +188,7 @@ Please review them at: %url%</source>
       </trans-unit>
       <trans-unit id="_4Bq9zo" resname="totp_enabled.message">
         <source>totp_enabled.message</source>
-        <target state="translated">За ваш Kimai налог "%username%" укључена је двофакторска аутентификација (2FA). Од сада вам је за сваку пријаву потребан код из апликације за аутентификацију.</target>
+        <target state="translated">За ваш %software% налог "%username%" укључена је двофакторска аутентификација (2FA). Од сада вам је за сваку пријаву потребан код из апликације за аутентификацију.</target>
       </trans-unit>
       <trans-unit id="FyJK-J2" resname="totp_enabled.button">
         <source>totp_enabled.button</source>
@@ -204,7 +204,7 @@ Please review them at: %url%</source>
       </trans-unit>
       <trans-unit id="_-SA1CQ" resname="totp_disabled.message">
         <source>totp_disabled.message</source>
-        <target state="translated">За ваш Kimai налог "%username%" искључена је двофакторска аутентификација (2FA). Ваш налог је сада заштићен само лозинком.</target>
+        <target state="translated">За ваш %software% налог "%username%" искључена је двофакторска аутентификација (2FA). Ваш налог је сада заштићен само лозинком.</target>
       </trans-unit>
       <trans-unit id="itVVjbL" resname="totp_disabled.button">
         <source>totp_disabled.button</source>

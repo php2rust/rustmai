@@ -1672,7 +1672,7 @@
       </trans-unit>
       <trans-unit id="JSBReoa" resname="api_password.intro" xml:space="preserve">
         <source>api_password.intro</source>
-        <target state="translated">Disini anda dapat mengelola API token anda, yang digunakan untuk mengautentikasi aplikasi anda ke Kimai.</target>
+        <target state="translated">Disini anda dapat mengelola API token anda, yang digunakan untuk mengautentikasi aplikasi anda ke %software%.</target>
       </trans-unit>
       <trans-unit id="WwesQPU" resname="deactivate" xml:space="preserve">
         <source>Deactivate</source>
@@ -1684,7 +1684,7 @@
       </trans-unit>
       <trans-unit id="3Clo55j" resname="about.title" xml:space="preserve">
         <source>about.title</source>
-        <target state="translated">Tentang Kimai</target>
+        <target state="translated">Tentang %software%</target>
       </trans-unit>
       <trans-unit id="i_XOmN4" resname="help_locales" xml:space="preserve">
         <source>help_locales</source>

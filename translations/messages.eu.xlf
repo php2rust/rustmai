@@ -948,7 +948,7 @@
       </trans-unit>
       <trans-unit id="3Clo55j" resname="about.title">
         <source>about.title</source>
-        <target>Kimairi buruz</target>
+        <target>%software%ri buruz</target>
       </trans-unit>
       <trans-unit id="EGpYQvx" resname="help">
         <source>help</source>

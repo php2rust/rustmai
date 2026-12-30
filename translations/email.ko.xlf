@@ -20,11 +20,11 @@
       </trans-unit>
       <trans-unit id="IkjnHoP" resname="registration.intro">
         <source>registration.intro</source>
-        <target>이메일 %email%로 Kimai 시간 트래커에 등록했습니다. 이제 링크가 만료되기 전에 사용자 계정을 활성화해야합니다.</target>
+        <target>이메일 %email%로 %software% 시간 트래커에 등록했습니다. 이제 링크가 만료되기 전에 사용자 계정을 활성화해야합니다.</target>
       </trans-unit>
       <trans-unit id="1ZLD_Y0" resname="reset.subject" xml:space="preserve">
         <source>reset.subject</source>
-        <target state="translated">Kimai 로그인</target>
+        <target state="translated">%software% 로그인</target>
       </trans-unit>
       <trans-unit id="G2mhn_2" resname="reset.title" xml:space="preserve">
         <source>Forgot your password?</source>
@@ -100,7 +100,7 @@ Please review them at: %url%</source>
       </trans-unit>
       <trans-unit id="FHBZ4g4" resname="email_changed.message">
         <source>email_changed.message</source>
-        <target state="translated">"%username%" Kimai 계정의 이메일 주소가 "%previous_email%"에서 "%new_email%" 주소로 변경되었습니다.</target>
+        <target state="translated">"%username%" %software% 계정의 이메일 주소가 "%previous_email%"에서 "%new_email%" 주소로 변경되었습니다.</target>
       </trans-unit>
       <trans-unit id="18miQpC" resname="email_changed.button">
         <source>email_changed.button</source>
@@ -116,7 +116,7 @@ Please review them at: %url%</source>
       </trans-unit>
       <trans-unit id="aIUHkik" resname="access_token_created.message">
         <source>access_token_created.message</source>
-        <target state="translated">귀하의 "%username%" Kimai 계정을 위한 "%name%" API 토큰이 생성되었습니다.</target>
+        <target state="translated">귀하의 "%username%" %software% 계정을 위한 "%name%" API 토큰이 생성되었습니다.</target>
       </trans-unit>
       <trans-unit id="PSZtobc" resname="access_token_created.button">
         <source>access_token_created.button</source>
@@ -132,7 +132,7 @@ Please review them at: %url%</source>
       </trans-unit>
       <trans-unit id="cqzc0Ie" resname="access_token_deleted.message">
         <source>access_token_deleted.message</source>
-        <target state="translated">귀하의 "%username%" Kimai 계정을 위한 "%name%" API 토큰이 삭제되었습니다.</target>
+        <target state="translated">귀하의 "%username%" %software% 계정을 위한 "%name%" API 토큰이 삭제되었습니다.</target>
       </trans-unit>
       <trans-unit id="1dzKITv" resname="access_token_deleted.button">
         <source>access_token_deleted.button</source>
@@ -144,7 +144,7 @@ Please review them at: %url%</source>
       </trans-unit>
       <trans-unit id="7vdQcYz" resname="footer.registered_user">
         <source>footer.registered_user</source>
-        <target state="translated">귀하가 Kimai 시간 트래커에 등록된 사용자이므로 이 이메일을 수신하셨습니다.</target>
+        <target state="translated">귀하가 %software% 시간 트래커에 등록된 사용자이므로 이 이메일을 수신하셨습니다.</target>
       </trans-unit>
       <trans-unit id="HE5U-jZ" resname="username_changed.subject">
         <source>username_changed.subject</source>
@@ -156,7 +156,7 @@ Please review them at: %url%</source>
       </trans-unit>
       <trans-unit id="zOq9rfD" resname="username_changed.message">
         <source>username_changed.message</source>
-        <target state="translated">"%username%" Kimai 계정의 사용자 이름이 "%previous_username%"에서 "%new_username%" 이름으로 변경되었습니다. 다음 로그인부터 새 사용자 이름을 사용해 주세요.</target>
+        <target state="translated">"%username%" %software% 계정의 사용자 이름이 "%previous_username%"에서 "%new_username%" 이름으로 변경되었습니다. 다음 로그인부터 새 사용자 이름을 사용해 주세요.</target>
       </trans-unit>
       <trans-unit id="JQiWI8Q" resname="username_changed.button">
         <source>username_changed.button</source>
@@ -172,7 +172,7 @@ Please review them at: %url%</source>
       </trans-unit>
       <trans-unit id="KWdkzVW" resname="password_changed.message">
         <source>password_changed.message</source>
-        <target state="translated">"%username%" Kimai 계정의 비밀번호가 변경되었습니다.</target>
+        <target state="translated">"%username%" %software% 계정의 비밀번호가 변경되었습니다.</target>
       </trans-unit>
       <trans-unit id="x50kQHj" resname="password_changed.button">
         <source>password_changed.button</source>
@@ -188,7 +188,7 @@ Please review them at: %url%</source>
       </trans-unit>
       <trans-unit id="_4Bq9zo" resname="totp_enabled.message">
         <source>totp_enabled.message</source>
-        <target state="translated">"%username%" Kimai 계정의 2단계 인증(2FA)이 활성화되었습니다. 지금부터 로그인할 때마다 인증 앱의 코드가 필요합니다.</target>
+        <target state="translated">"%username%" %software% 계정의 2단계 인증(2FA)이 활성화되었습니다. 지금부터 로그인할 때마다 인증 앱의 코드가 필요합니다.</target>
       </trans-unit>
       <trans-unit id="FyJK-J2" resname="totp_enabled.button">
         <source>totp_enabled.button</source>
@@ -204,7 +204,7 @@ Please review them at: %url%</source>
       </trans-unit>
       <trans-unit id="_-SA1CQ" resname="totp_disabled.message">
         <source>totp_disabled.message</source>
-        <target state="translated">"%username%" Kimai 계정의 2단계 인증(2FA)이 비활성화되었습니다. 이제 계정이 비밀번호로만 보호됩니다.</target>
+        <target state="translated">"%username%" %software% 계정의 2단계 인증(2FA)이 비활성화되었습니다. 이제 계정이 비밀번호로만 보호됩니다.</target>
       </trans-unit>
       <trans-unit id="itVVjbL" resname="totp_disabled.button">
         <source>totp_disabled.button</source>

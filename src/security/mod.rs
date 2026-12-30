@@ -3,13 +3,16 @@
 //! Not ported: the firewall `api`, two-factor authentication, SAML, LDAP and
 //! login links.
 
+pub mod permissions;
 pub mod provider;
+pub mod voter;
 
 use std::sync::{Arc, LazyLock};
 
 use php2rs_compatibility_tools::value::{Object, PhpArray, php_array};
 use symfony_event_dispatcher::{EventDispatcherInterface, Listener, Object as ListenerObject};
 use symfony_http_foundation::request_matcher::path_request_matcher::PathRequestMatcher;
+use symfony_http_foundation::request_stack::RequestStack;
 use symfony_http_foundation::session::storage::mock_file_session_storage::register_classes;
 use symfony_http_kernel::event::ResponseEvent;
 use symfony_http_kernel::exception::Throwable;
@@ -23,6 +26,7 @@ use symfony_property_access::property_accessor::{
 use symfony_rate_limiter::rate_limiter_factory::RateLimiterFactory;
 use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
 use symfony_security_core::authentication::AuthenticationTrustResolver;
+use symfony_security_core::authentication::token::storage::TokenStorageInterface;
 use symfony_security_core::authorization::access_decision_manager::AccessDecisionManager;
 use symfony_security_core::authorization::strategy::{AllAbstain, UnanimousStrategy};
 use symfony_security_core::authorization::voter::{AuthenticatedVoter, RoleVoter};
@@ -61,24 +65,34 @@ use symfony_security_http::firewall::exception_listener::{
 };
 use symfony_security_http::firewall::logout_listener::{LogoutListener, LogoutOptions};
 use symfony_security_http::firewall_map::{FirewallListeners, FirewallMap};
+use symfony_security_http::logout::LogoutUrlGenerator;
 use symfony_security_http::rate_limiter::DefaultLoginRateLimiter;
 use symfony_security_http::remember_me::abstract_remember_me_handler::RememberMeOptions;
 use symfony_security_http::remember_me::response_listener::ResponseListener as RememberMeResponseListener;
 use symfony_security_http::remember_me::signature_remember_me_handler::SignatureRememberMeHandler;
 use symfony_security_http::session::SessionAuthenticationStrategy;
 
+use self::permissions::RolePermissionManager;
 use self::provider::{UserChecker, UserProvider};
+use crate::configuration::SystemConfiguration;
 use crate::doctrine::mapping::USER;
 use crate::error::throwable;
+use crate::routing::Router;
 use crate::services::Services;
 use crate::user::User;
 
 /// The name of the firewall and of its context in the session.
 const FIREWALL: &str = "secured_area";
+/// The route of the logout.
+const LOGOUT_ROUTE: &str = "logout";
 /// The name of the remember-me cookie.
 const REMEMBER_ME: &str = "KIMAI_REMEMBER";
 /// The lifetime of the remember-me cookie in seconds.
 const REMEMBER_ME_LIFETIME: i64 = 604_800;
+/// The purpose of the signature, as `RememberMeFactory` makes it from the id
+/// of the user provider. With it, Kimai and this port accept each other's
+/// cookies.
+const REMEMBER_ME_PURPOSE: &str = "remember_me:security.user.provider.concrete.chain_provider";
 /// The failed logins that a user name and an address have in five minutes.
 const MAX_LOGIN_ATTEMPTS: i64 = 5;
 
@@ -108,21 +122,24 @@ const ROLE_HIERARCHY: [(&str, &str); 3] = [
 static LOGIN_ATTEMPTS: LazyLock<Arc<InMemoryStorage>> = LazyLock::new(Arc::default);
 
 /// `security.access.decision_manager` with the strategy `unanimous`.
-pub fn access_decision_manager() -> AccessDecisionManager {
+pub fn access_decision_manager(
+    permissions: &Arc<RolePermissionManager>,
+    configuration: &SystemConfiguration,
+) -> AccessDecisionManager {
     let hierarchy = ROLE_HIERARCHY
         .iter()
         .map(|(role, includes)| ((*role).to_owned(), vec![(*includes).to_owned()]))
         .collect();
+    let mut voters = voter::voters(permissions, configuration);
+    voters.push(Box::new(AuthenticatedVoter::new(Box::new(
+        AuthenticationTrustResolver::default(),
+    ))));
+    voters.push(Box::new(RoleVoter::with_hierarchy(
+        Box::new(RoleHierarchy::new(hierarchy)),
+        "ROLE_",
+    )));
     AccessDecisionManager::new(
-        vec![
-            Box::new(AuthenticatedVoter::new(Box::new(
-                AuthenticationTrustResolver::default(),
-            ))),
-            Box::new(RoleVoter::with_hierarchy(
-                Box::new(RoleHierarchy::new(hierarchy)),
-                "ROLE_",
-            )),
-        ],
+        voters,
         Some(Box::new(UnanimousStrategy::new(AllAbstain::Deny))),
     )
 }
@@ -162,7 +179,8 @@ fn remember_me_handler(
         None,
         None,
     )
-    .map_err(throwable)?;
+    .map_err(throwable)?
+    .for_purpose(REMEMBER_ME_PURPOSE);
     let options = RememberMeOptions {
         name: REMEMBER_ME.to_owned(),
         lifetime: REMEMBER_ME_LIFETIME,
@@ -309,6 +327,17 @@ fn login_options() -> PhpArray {
     ]
 }
 
+/// `security.logout_url_generator`.
+pub fn logout_urls(
+    request_stack: RequestStack,
+    router: Arc<Router>,
+    token_storage: Arc<dyn TokenStorageInterface>,
+) -> LogoutUrlGenerator {
+    let generator = LogoutUrlGenerator::new(Some(request_stack), Some(router), Some(token_storage));
+    generator.register_listener(FIREWALL, LOGOUT_ROUTE, None, None, None, None);
+    generator
+}
+
 /// Adds the firewall to the dispatcher of a request.
 ///
 /// # Errors
@@ -324,8 +353,10 @@ pub fn register(
     register_classes(|classes| {
         allow_classes(classes);
     });
-    let provider: Arc<dyn UserProviderInterface> =
-        Arc::new(UserProvider::new(Arc::clone(&services.database)));
+    let provider: Arc<dyn UserProviderInterface> = Arc::new(UserProvider::new(
+        Arc::clone(&services.database),
+        services.configuration.clone(),
+    ));
     let remember_me = remember_me_handler(services, &provider)?;
     subscribe(services, &**dispatcher, &provider, &remember_me)?;
 
@@ -388,7 +419,7 @@ pub fn register(
         Arc::clone(http_utils),
         Arc::clone(dispatcher),
         LogoutOptions {
-            logout_path: Some("logout".to_owned()),
+            logout_path: Some(LOGOUT_ROUTE.to_owned()),
             ..LogoutOptions::default()
         },
         None,

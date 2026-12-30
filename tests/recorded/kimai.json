@@ -190,5 +190,85 @@
             "parameters": {},
             "url": null
         }
-    ]
+    ],
+    "colors": {
+        "": "#AAAAAA",
+        "a": "#009688",
+        "boss": "#E91E63",
+        "Zoë": "#e135f4",
+        "日本語": "#AAAAAA",
+        "Ärger & Co": "#009688",
+        "a longer name with 123": "#2d3748"
+    },
+    "contrasts": {
+        "#000000": "#ffffff",
+        "#ffffff": "#000000",
+        "#fff": "#000000",
+        "#d2d6de": "#000000",
+        "#0074D9": "#ffffff",
+        "#7f8080": "#ffffff",
+        "#808080": "#000000",
+        "red": "#000000",
+        "#12": "#000000",
+        "#zz00ff": "#ffffff",
+        "": "#000000"
+    },
+    "durations": [
+        {
+            "seconds": 0,
+            "text": "0:00"
+        },
+        {
+            "seconds": 59,
+            "text": "0:00"
+        },
+        {
+            "seconds": 60,
+            "text": "0:01"
+        },
+        {
+            "seconds": 3599,
+            "text": "0:59"
+        },
+        {
+            "seconds": 3600,
+            "text": "1:00"
+        },
+        {
+            "seconds": 36000,
+            "text": "10:00"
+        },
+        {
+            "seconds": 360059,
+            "text": "100:00"
+        },
+        {
+            "seconds": -1,
+            "text": "0:00"
+        },
+        {
+            "seconds": -59,
+            "text": "0:00"
+        },
+        {
+            "seconds": -60,
+            "text": "-0:01"
+        },
+        {
+            "seconds": -3661,
+            "text": "-1:01"
+        }
+    ],
+    "initials": {
+        "boss": "BO",
+        "x": "X",
+        "Anna Bee": "AB",
+        "Anna Bee Cee": "AB",
+        "anna.bee": "AN",
+        "Zoë Ünal": "ZÜ",
+        "日本 語": "日語",
+        "anna-bee": "AN",
+        " a b ": "AB",
+        "anna@example.com": "AN"
+    }
 }

@@ -20,11 +20,11 @@
       </trans-unit>
       <trans-unit id="IkjnHoP" resname="registration.intro">
         <source>registration.intro</source>
-        <target state="translated">Prijavio/prijavila si se na Kimaijevo evidentiranje vremena s e-mail adresom %email%. Aktiviraj svoj račun u idućih par sati prije nego što poveznica istekne.</target>
+        <target state="translated">Prijavio/prijavila si se na %software%jevo evidentiranje vremena s e-mail adresom %email%. Aktiviraj svoj račun u idućih par sati prije nego što poveznica istekne.</target>
       </trans-unit>
       <trans-unit id="1ZLD_Y0" resname="reset.subject" xml:space="preserve">
         <source>reset.subject</source>
-        <target state="translated">Prijavi se na Kimai</target>
+        <target state="translated">Prijavi se na %software%</target>
       </trans-unit>
       <trans-unit id="G2mhn_2" resname="reset.title" xml:space="preserve">
         <source>Forgot your password?</source>
@@ -116,7 +116,7 @@ Sve tvoje upite možeš pronaći na: %url%</target>
       </trans-unit>
       <trans-unit id="cqzc0Ie" resname="access_token_deleted.message">
         <source>access_token_deleted.message</source>
-        <target state="translated">API token „%name%” tvog Kimai računa „%username%” je izbrisan.</target>
+        <target state="translated">API token „%name%” tvog %software% računa „%username%” je izbrisan.</target>
       </trans-unit>
       <trans-unit id="1dzKITv" resname="access_token_deleted.button">
         <source>access_token_deleted.button</source>
@@ -132,11 +132,11 @@ Sve tvoje upite možeš pronaći na: %url%</target>
       </trans-unit>
       <trans-unit id="FHBZ4g4" resname="email_changed.message">
         <source>email_changed.message</source>
-        <target state="translated">E-mail adresa Kimai računa „%username%” je promijenjena iz „%previous_email%” u „%new_email%”.</target>
+        <target state="translated">E-mail adresa %software% računa „%username%” je promijenjena iz „%previous_email%” u „%new_email%”.</target>
       </trans-unit>
       <trans-unit id="aIUHkik" resname="access_token_created.message">
         <source>access_token_created.message</source>
-        <target state="translated">API token „%name%” je stvoren za tvoj Kimai račun „%username%”.</target>
+        <target state="translated">API token „%name%” je stvoren za tvoj %software% račun „%username%”.</target>
       </trans-unit>
       <trans-unit id="7aL_uQj" resname="security_change.not_you">
         <source>security_change.not_you</source>
@@ -144,7 +144,7 @@ Sve tvoje upite možeš pronaći na: %url%</target>
       </trans-unit>
       <trans-unit id="7vdQcYz" resname="footer.registered_user">
         <source>footer.registered_user</source>
-        <target state="translated">Primaš ovu e-poštu jer si registrirani korisnik Kimai programa za evidentiranje vremena.</target>
+        <target state="translated">Primaš ovu e-poštu jer si registrirani korisnik %software% programa za evidentiranje vremena.</target>
       </trans-unit>
     </body>
   </file>

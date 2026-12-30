@@ -8,10 +8,11 @@ is corrected in the repository of that port, not here.
 
 1. **Sign-in: done.** Routes, locales, settings, users, sessions, login form,
    remember-me cookie, throttling, logout, wizard redirect, error pages.
-2. **Timesheet pages: next.** List with filter and pages, start, stop, create,
-   edit, duplicate, delete, export of the user's own times. They need the page
-   layout, the menu, permissions, forms, and the entities Timesheet, Project,
-   Activity, Customer, Tag and Team.
+2. **Timesheet pages: in work.** Done: the page layout, the menu, the
+   permissions of the roles, and the About page. Next: list with filter and
+   pages, start, stop, create, edit, duplicate, delete, export of the user's
+   own times. They need forms and the entities Timesheet, Project, Activity,
+   Customer, Tag and Team.
 3. Customers, projects, activities, tags and teams.
 4. Dashboard, calendar, quick entry and reports.
 5. Users, profiles, permissions and system settings.
@@ -28,6 +29,11 @@ is corrected in the repository of that port, not here.
   the templates to Rust.
 - A route that is not ported answers with status 501, never with a page that
   only looks correct.
+- The permissions of teams wait for phase 3. Until then a question about the
+  data of another user gives an error, not a guess.
+- PHP plugins of Kimai cannot run here. The templates keep each event that
+  Kimai sends (`ThemeEvent` and others), so that a plugin has a place to be
+  ported to.
 - One application state for the process, one service container for a request.
 
 ## Not ported in phase 1
@@ -40,8 +46,6 @@ is corrected in the repository of that port, not here.
 
 ## Before users can use it on a network
 
-- 110 translation, template and configuration files contain the name "Kimai".
-  Replace it with the name of this product in each message that a page shows.
-- Section 13 of the licence: put a link to the source code where each user
-  sees it (the footer and the About page).
+- The link to the source code (section 13 of the licence) is in the footer
+  and on the About page. Put it on the sign-in page too.
 - Phases 1 to 5, and a database installation that does not need Kimai.

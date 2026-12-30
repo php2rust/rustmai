@@ -8,16 +8,23 @@
 )]
 
 use std::sync::LazyLock;
+use std::time::{SystemTime, UNIX_EPOCH};
 
-use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use symfony_security_core::user::UserInterface;
+use symfony_security_core::user::user_interface::user_value;
+use symfony_translation_contracts::TranslatorInterface as _;
 use twig::Error;
 use twig::runtime::{Call, R};
 
 use super::AppExtension;
 use super::encore::FileKind;
 use super::object::view_object;
+use super::translator::RequestTranslator;
 use crate::json::{self, Document};
-use crate::{constants, theme};
+use crate::menu::{self, MainMenu, MenuItem};
+use crate::user::User;
+use crate::{color, constants, locales, theme, timesheet};
 
 /// `tabler.icons` of `config/packages/tabler.yaml`; `-` is `_` in a name.
 static ICONS: Document = LazyLock::new(|| json::object(include_str!("../../config/icons.json")));
@@ -122,13 +129,15 @@ pub fn tabler_icon_class(_: &Call<'_>, arguments: Vec<Value>) -> R {
 
 /// `tabler_locale()`.
 pub fn tabler_locale(call: &Call<'_>, _: Vec<Value>) -> R {
-    with_extension(call, |extension| Ok(Value::from(extension.locale.as_str())))
+    with_extension(call, |extension| {
+        Ok(Value::from(extension.page.locale.as_str()))
+    })
 }
 
 /// `tabler_theme()`.
 pub fn tabler_theme(call: &Call<'_>, _: Vec<Value>) -> R {
     with_extension(call, |extension| {
-        let theme = if extension.theme.is_dark {
+        let theme = if extension.page.theme.is_dark {
             "dark"
         } else {
             "light"
@@ -147,4 +156,290 @@ pub fn tabler_route(_: &Call<'_>, arguments: Vec<Value>) -> R {
 /// `$class|tabler_body`.
 pub fn tabler_body(_: &Call<'_>, arguments: Vec<Value>) -> R {
     Ok(Value::from(text(&arguments, 0)))
+}
+
+/// `$class|tabler_container`: the layout has the full width.
+pub fn tabler_container(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    let class = format!("{} container-fluid", text(&arguments, 0));
+    Ok(Value::from(class.trim()))
+}
+
+/// `tabler_unique_id($prefix)`: `uniqid()`, the time in hexadecimal digits.
+pub fn tabler_unique_id(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    let now = SystemTime::now().duration_since(UNIX_EPOCH);
+    let now = now.unwrap_or_default();
+    Ok(Value::from(format!(
+        "{}{:08x}{:05x}",
+        text(&arguments, 0),
+        now.as_secs(),
+        now.subsec_micros()
+    )))
+}
+
+/// `tabler_menu()`: the items of the main menu.
+pub fn tabler_menu(call: &Call<'_>, _: Vec<Value>) -> R {
+    with_extension(call, |extension| {
+        let Some(user) = &extension.page.user else {
+            return Ok(Value::Array(PhpArray::new()));
+        };
+        let is_granted =
+            |attribute: &str, subject: &Value| extension.is_granted(attribute, subject);
+        let menu = MainMenu::new(&user_value(user), &is_granted)?;
+        let items = menu.into_items(extension.page.route.as_deref());
+        Ok(Value::Array(PhpArray::list(
+            items.iter().map(MenuItem::value),
+        )))
+    })
+}
+
+/// `tabler_user()`: the user with the links to the pages of the account.
+pub fn tabler_user(call: &Call<'_>, _: Vec<Value>) -> R {
+    with_extension(call, |extension| {
+        let user = extension.page.user.as_ref();
+        let Some((object, user)) = user.and_then(|user| Some((user_value(user), User::of(user)?)))
+        else {
+            return Ok(Value::Null);
+        };
+        let is_granted =
+            |attribute: &str, subject: &Value| extension.is_granted(attribute, subject);
+        let links = menu::user_links(user, &object, &is_granted)?;
+        Ok(view_object(
+            "KevinPapst\\TablerBundle\\Event\\UserDetailsEvent",
+            [
+                ("getUser", object),
+                (
+                    "getLinks",
+                    Value::Array(PhpArray::list(links.iter().map(MenuItem::value))),
+                ),
+                ("isShowLogoutLink", Value::Bool(true)),
+            ],
+        ))
+    })
+}
+
+/// `tabler_notifications()`: only plugins add notifications, and the theme
+/// shows nothing without one.
+pub fn tabler_notifications(_: &Call<'_>, _: Vec<Value>) -> R {
+    Ok(view_object(
+        "KevinPapst\\TablerBundle\\Event\\NotificationEvent",
+        [("isVisible", Value::Bool(false))],
+    ))
+}
+
+/// The application's user that a template gave.
+fn user_argument(arguments: &[Value]) -> Option<&User> {
+    arguments.first()?.as_object()?.downcast_ref::<User>()
+}
+
+/// `active_timesheets($user)`: the newest record that runs.
+pub fn active_timesheets(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    let Some(user) = user_argument(&arguments) else {
+        return Err(Error::logic("active_timesheets() needs a user."));
+    };
+    with_extension(call, |extension| {
+        let active = timesheet::newest_active(&extension.database, user.id())?;
+        Ok(Value::Array(PhpArray::list(active)))
+    })
+}
+
+/// `user_shortcuts($user)`: the menu items that are favorites.
+pub fn user_shortcuts(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    let favorites = user_argument(&arguments).and_then(|user| user.preference("favorite_routes"));
+    let Some(favorites) = favorites.filter(|favorites| !favorites.trim().is_empty()) else {
+        return Ok(Value::Array(PhpArray::new()));
+    };
+    with_extension(call, |extension| {
+        let is_granted =
+            |attribute: &str, subject: &Value| extension.is_granted(attribute, subject);
+        let menu = MainMenu::new(&arguments[0], &is_granted)?;
+        let items = menu.shortcuts(favorites);
+        Ok(Value::Array(PhpArray::list(
+            items.into_iter().map(MenuItem::value),
+        )))
+    })
+}
+
+/// `actions($user, $action, $view, $payload)`: the buttons of a page.
+pub fn actions(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    Err(Error::logic(format!(
+        "The actions of \"{}\" are not ported.",
+        text(&arguments, 1)
+    )))
+}
+
+/// `theme_event($eventName)`: the HTML that plugins add.
+pub fn theme_event(_: &Call<'_>, _: Vec<Value>) -> R {
+    Ok(Value::from(""))
+}
+
+/// `iso_day_by_name($weekDay)`: 1 for Monday, which is also the answer for an
+/// unknown name.
+pub fn iso_day_by_name(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    let name = text(&arguments, 0).to_ascii_lowercase();
+    let day = match name.as_str() {
+        "tuesday" => 2,
+        "wednesday" => 3,
+        "thursday" => 4,
+        "friday" => 5,
+        "saturday" => 6,
+        "sunday" => 7,
+        _ => 1,
+    };
+    Ok(Value::Int(day))
+}
+
+/// `javascript_configurations($user, $language)`: the settings of the scripts
+/// in the browser.
+pub fn javascript_configurations(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    with_extension(call, |extension| {
+        let user = user_argument(&arguments);
+        // The page's user gives the locale of numbers and dates.
+        let signed_in = extension.page.user.as_ref().and_then(User::of);
+        let locale = signed_in.map_or(extension.page.locale.as_str(), User::locale);
+        let language = match arguments.get(1) {
+            Some(Value::Null) | None => user.map_or(locale, User::language).to_owned(),
+            Some(_) => text(&arguments, 1),
+        };
+        let preference = |name| user.and_then(|user| user.preference(name));
+        let roles = user.map_or_default(UserInterface::get_roles);
+        Ok(Value::Array(php_array![
+            "locale" => locale,
+            "language" => language,
+            "formatDuration" => "%h:%m",
+            "formatDate" => locales::date_format(locale),
+            "defaultColor" => color::DEFAULT,
+            "twentyFourHours" => locales::is_24_hour(locale),
+            "updateBrowserTitle" => preference("update_browser_title")
+                .is_some_and(|value| !["", "0"].contains(&value)),
+            "timezone" => user.map_or("UTC", User::timezone),
+            "user" => php_array![
+                "id" => user.map_or(Value::Null, |user| Value::Int(user.id())),
+                "name" => user.map_or("anonymous", User::display_name),
+                "admin" => user.is_some_and(User::is_admin),
+                "superAdmin" => user.is_some_and(User::is_super_admin),
+                "roles" => PhpArray::list(roles.into_iter().map(Value::from)),
+            ],
+        ]))
+    })
+}
+
+/// `ThemeJavascriptTranslationsEvent`: the name in the scripts, the message
+/// and its domain.
+const JAVASCRIPT_TRANSLATIONS: [(&str, &str, &str); 17] = [
+    ("confirm", "confirm", "messages"),
+    ("cancel", "cancel", "messages"),
+    ("close", "action.close", "messages"),
+    (
+        "timesheet.start.success",
+        "timesheet.start.success",
+        "flashmessages",
+    ),
+    (
+        "timesheet.start.error",
+        "timesheet.start.error",
+        "flashmessages",
+    ),
+    (
+        "timesheet.stop.success",
+        "timesheet.stop.success",
+        "flashmessages",
+    ),
+    (
+        "timesheet.stop.error",
+        "timesheet.stop.error",
+        "flashmessages",
+    ),
+    (
+        "action.update.success",
+        "action.update.success",
+        "flashmessages",
+    ),
+    (
+        "action.update.error",
+        "action.update.error",
+        "flashmessages",
+    ),
+    (
+        "action.delete.success",
+        "action.delete.success",
+        "flashmessages",
+    ),
+    (
+        "action.delete.error",
+        "action.delete.error",
+        "flashmessages",
+    ),
+    ("confirm.delete", "confirm.delete", "messages"),
+    ("delete", "delete", "messages"),
+    ("login.required", "login_required", "messages"),
+    ("modal.dirty", "modal.dirty", "messages"),
+    ("select.search.notfound", "search.no_results", "messages"),
+    ("select.search.create", "select.add_new", "messages"),
+];
+
+/// `javascript_translations()`.
+pub fn javascript_translations(call: &Call<'_>, _: Vec<Value>) -> R {
+    with_extension(call, |extension| {
+        let translator = RequestTranslator::new(extension.page.locale.clone());
+        let mut messages = PhpArray::new();
+        for (name, message, domain) in JAVASCRIPT_TRANSLATIONS {
+            let text = translator.trans(
+                Some(message.as_bytes()),
+                &PhpArray::new(),
+                Some(domain),
+                None,
+            )?;
+            messages.insert(Key::from(name), Value::String(text));
+        }
+        Ok(Value::Array(messages))
+    })
+}
+
+/// `$color|colorize($identifier)`: the color, or else one for the text.
+pub fn colorize(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    match arguments.as_slice() {
+        [color, ..] if !color.is_null() => Ok(color.clone()),
+        [_, identifier, ..] if !identifier.is_null() => {
+            Ok(Value::from(color::for_text(&text(&arguments, 1))))
+        }
+        // Kimai takes a random color.
+        _ => Err(Error::logic("A color needs a text.")),
+    }
+}
+
+/// `$color|font_contrast`.
+pub fn font_contrast(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    Ok(Value::from(color::font_contrast(&text(&arguments, 0))))
+}
+
+/// `$date|date_format($format)`: a date object as text.
+pub fn date_format(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    match arguments.first() {
+        None | Some(Value::Null) => Ok(Value::from("")),
+        Some(Value::Object(date)) => {
+            let format = arguments.get(1).cloned().unwrap_or(Value::Null);
+            let formatted = date.call_method("format", &[format]);
+            Ok(formatted.ok_or_else(|| Error::logic("date_format() needs a date."))??)
+        }
+        Some(_) => Err(Error::logic("date_format() of a text is not ported.")),
+    }
+}
+
+/// `$duration|duration($decimal)`.
+pub fn duration(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    if arguments.get(1).is_some_and(Value::is_truthy) {
+        return Err(Error::logic("A decimal duration is not ported."));
+    }
+    let seconds = timesheet::seconds_of(arguments.first().unwrap_or(&Value::Null))?;
+    Ok(Value::from(timesheet::format_duration(seconds)))
+}
+
+/// `$url|docu_link($medium)`: a page of the documentation of Kimai. The
+/// address does not say, as in Kimai, that the visitor comes from Kimai.
+pub fn docu_link(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    Ok(Value::from(format!(
+        "{}/documentation/{}",
+        constants::HOMEPAGE,
+        text(&arguments, 0)
+    )))
 }

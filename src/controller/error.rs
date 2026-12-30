@@ -14,7 +14,7 @@ use symfony_http_kernel::error_controller::ErrorController;
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::throwable_object::throwable_of;
 
-use super::{action, locale, theme};
+use super::{action, locale, page};
 use crate::error::{message, throwable};
 use crate::kernel::LateKernel;
 use crate::services::Services;
@@ -49,7 +49,7 @@ fn show(
     ErrorController::new(kernel, Value::Null, Arc::new(renderer)).invoke(&exception)
 }
 
-/// `TwigErrorRenderer`: an error as a page of the theme, or the plain page of
+/// `TwigErrorRenderer`: an error as a page of the page, or the plain page of
 /// the error handler when the templates fail.
 struct ErrorRenderer {
     services: Arc<Services>,
@@ -69,10 +69,11 @@ impl ErrorRenderer {
             "status_code" => status,
             "status_text" => exception.get_status_text().clone(),
         ];
-        let theme = theme(&self.services, &self.locale)?;
+        // The page of the error has no route, as the sub-request of Kimai.
+        let page = page(&self.services, self.locale.clone(), None)?;
         self.services
             .renderer
-            .render(&template, context, &self.locale, theme)
+            .render(&template, context, page)
             .map_err(throwable)
     }
 }
