@@ -5,6 +5,7 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
 
+use super::list;
 use super::query::{State, TimesheetQuery};
 use super::search::{self, add_search_term};
 use crate::doctrine::RequestDatabase;
@@ -62,11 +63,6 @@ fn unique(ids: impl IntoIterator<Item = i64>) -> Vec<i64> {
         }
     }
     unique
-}
-
-/// The ids as an array of PHP.
-fn list(ids: &[i64]) -> Value {
-    Value::Array(PhpArray::list(ids.iter().copied().map(Value::Int)))
 }
 
 /// `addPermissionCriteria($qb, $user, $teams)`: only the records whose

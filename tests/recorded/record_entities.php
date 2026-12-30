@@ -88,15 +88,41 @@ foreach (['one' => 'foo', 'two' => ' foo  bar ', 'excluded' => 'foo !bar', 'only
     $queries["search_$name"] = [$none, $search($term)];
 }
 $repository = $em->getRepository(Timesheet::class);
-foreach ($queries as $name => [$restrictions, $query]) {
-    (new ReflectionProperty(TimesheetRepository::class, 'hasTeamRestrictions'))->setValue($repository, $restrictions);
-    $builder = $repository->getQueryBuilderForQuery($query);
+$describe = function (Doctrine\ORM\QueryBuilder $builder): array {
     $parameters = [];
     foreach ($builder->getParameters() as $parameter) {
         $value = $parameter->getValue();
         $plain = fn ($v) => match (true) { $v instanceof DateTimeInterface => $v->format(DATE_ATOM), is_object($v) => $v->getId(), default => $v };
         $parameters[$parameter->getName()] = is_array($value) ? array_map($plain, $value) : $plain($value);
     }
-    $out['queries'][$name] = ['dql' => $builder->getDQL(), 'parameters' => (object) $parameters];
+    return ['dql' => $builder->getDQL(), 'parameters' => (object) $parameters];
+};
+foreach ($queries as $name => [$restrictions, $query]) {
+    (new ReflectionProperty(TimesheetRepository::class, 'hasTeamRestrictions'))->setValue($repository, $restrictions);
+    $out['queries'][$name] = $describe($repository->getQueryBuilderForQuery($query));
 }
+// The choices of the search form.
+foreach (['no_team' => $user(2), 'member' => $member, 'super_admin' => $boss] as $who => $viewer) {
+    foreach (['none' => [], 'some' => [4, 5]] as $selection => $ids) {
+        $customers = new App\Repository\Query\CustomerFormTypeQuery();
+        $customers->setUser($viewer);
+        $customers->setAllowCustomerPreselect(true);
+        $customers->setCustomers($ids);
+        $projects = new App\Repository\Query\ProjectFormTypeQuery();
+        $projects->setUser($viewer);
+        $projects->setIgnoreDate(true);
+        $projects->setCustomers($ids);
+        $projects->setProjects($ids);
+        $out['choices']["customers_{$who}_$selection"] = $describe($em->getRepository(Customer::class)->getQueryBuilderForFormType($customers));
+        $out['choices']["projects_{$who}_$selection"] = $describe($em->getRepository(Project::class)->getQueryBuilderForFormType($projects));
+        foreach (['none' => [], 'some' => [7, 8]] as $of => $projectIds) {
+            $activities = new App\Repository\Query\ActivityFormTypeQuery();
+            $activities->setUser($viewer);
+            $activities->setActivities($ids);
+            $activities->setProjects($projectIds);
+            $out['choices']["activities_{$who}_{$selection}_of_$of"] = $describe($em->getRepository(Activity::class)->getQueryBuilderForFormType($activities));
+        }
+    }
+}
+$out['choices']['tags'] = $describe($em->getRepository(Tag::class)->getQueryBuilderForFormType(new App\Repository\Query\TagFormTypeQuery()));
 echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), "\n";
