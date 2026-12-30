@@ -495,7 +495,13 @@ impl FormTypeInterface for QuickEntryTimesheetType {
                 return Ok(());
             };
             match end_of(&record, duration) {
-                Ok(end) => Ok(record.set_end(Some(&end))?),
+                Ok(end) => {
+                    record.set_end(Some(&end))?;
+                    // Doctrine ORM 2 takes each new date object as a change,
+                    // so Kimai also calculates the rate again when the end is
+                    // the same. ORM 3 compares the times.
+                    Ok(record.mark_as_modified()?)
+                }
                 Err(error) => {
                     let message = error.message.to_string_lossy().into_owned();
                     let error = FormError::new(&message, None, PhpArray::new(), None, Value::Null);
