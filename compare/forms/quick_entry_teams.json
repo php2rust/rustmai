@@ -1,0 +1,8 @@
+[
+  {"name": "rows without access", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-05-13", "fields": {"[rows][0][timesheets][2][duration]": "1:15", "[rows][1][timesheets][2][duration]": "1:15", "[rows][2][timesheets][2][duration]": "1:15"}},
+  {"name": "rows without access of another user", "user": "lead", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-05-13&user=2", "fields": {"[rows][0][timesheets][2][duration]": "1:15", "[rows][1][timesheets][2][duration]": "1:15", "[rows][2][timesheets][2][duration]": "1:15"}},
+  {"name": "change the work without access", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-05-13", "fields": {"[rows][0][project]": "1", "[rows][0][activity]": "1", "[rows][0][timesheets][0][duration]": "1:00"}},
+  {"name": "locked project", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-04-08", "fields": {"[rows][0][timesheets][0][duration]": "1:15", "[rows][1][timesheets][0][duration]": "1:15", "[rows][2][timesheets][0][duration]": "1:15", "[rows][3][timesheets][0][duration]": "1:15"}},
+  {"name": "approved week", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-03-04", "fields": {"[rows][0][timesheets][0][duration]": "1:15", "[rows][1][timesheets][1][duration]": "1:15"}},
+  {"name": "favorites", "user": "boss", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-05-13", "fields": {"[rows][0][timesheets][0][duration]": "1:15", "[rows][1][timesheets][1][duration]": "1:15"}}
+]

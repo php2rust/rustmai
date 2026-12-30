@@ -256,6 +256,7 @@ impl Services {
             translator,
             csrf_tokens: Arc::clone(&self.csrf_tokens),
             can_create_tags: self.is_granted("create_tag")?,
+            rules,
         };
         form::factory(&Arc::new(context)).map_err(throwable)
     }

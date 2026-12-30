@@ -23,6 +23,7 @@ mod page_setup;
 mod project;
 mod project_details;
 mod project_form;
+mod quick_entry;
 pub mod redirect;
 mod search;
 pub mod security;
@@ -74,6 +75,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         error::class(services),
         homepage::class(services),
         project::class(services),
+        quick_entry::class(services),
         redirect::framework_class(services),
         redirect::routing_class(services),
         security::class(services),

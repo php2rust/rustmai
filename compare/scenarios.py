@@ -11,7 +11,6 @@ Kimai, because Kimai keeps the permissions there. The script needs both servers,
 scenario. Use only a test database.
 """
 
-import difflib
 import http.cookiejar
 import os
 import pathlib
@@ -19,6 +18,7 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -111,12 +111,23 @@ def plain(page: str) -> list[str]:
     return [line.strip() for line in re.split(r"\n|(?<=>)", page) if line.strip()]
 
 
+def differences(lines: list[str], other: list[str]) -> list[str]:
+    """The differences of two pages. `difflib` is slow for the page of
+    a week, which has the same select box many times."""
+    if lines == other:
+        return []
+    with tempfile.TemporaryDirectory() as folder:
+        files = [pathlib.Path(folder) / name for name in SERVERS]
+        for file, text in zip(files, (lines, other)):
+            file.write_text("\n".join(text) + "\n", encoding="utf-8")
+        result = subprocess.run(["diff", "-U0", *files], capture_output=True, text=True, check=False)
+    return result.stdout.splitlines()[2:]
+
+
 def is_same(name: str, answers: list[tuple[int, str, str]]) -> bool:
     """Compares two answers and prints the first differences."""
     (status, target, page), (other_status, other_target, other_page) = answers
-    lines = list(
-        difflib.unified_diff(plain(page), plain(other_page), "Kimai", "port", lineterm="", n=0)
-    )
+    lines = differences(plain(page), plain(other_page))
     same = (status, target) == (other_status, other_target) and not lines
     print("same     " if same else "DIFFERENT", name, status, target)
     if not same:

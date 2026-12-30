@@ -1,0 +1,14 @@
+[
+  {"name": "records with an activity of another project", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-05-13", "fields": {}},
+  {"name": "empty rows", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-08-05", "fields": {}},
+  {"name": "fill an empty row", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-08-05", "fields": {"[rows][0][project]": "1", "[rows][0][activity]": "1", "[rows][0][timesheets][0][duration]": "1:00", "[rows][0][timesheets][6][duration]": "8"}},
+  {"name": "duration without work", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-08-05", "fields": {"[rows][0][project]": "", "[rows][0][activity]": "", "[rows][0][timesheets][1][duration]": "1:00"}},
+  {"name": "unknown project", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-08-05", "fields": {"[rows][0][project]": "99", "[rows][0][activity]": "1", "[rows][0][timesheets][1][duration]": "1:00"}},
+  {"name": "hidden project", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-08-05", "fields": {"[rows][0][project]": "3", "[rows][0][activity]": "1", "[rows][0][timesheets][1][duration]": "1:00"}},
+  {"name": "global activity that the project refuses", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-08-05", "fields": {"[rows][0][project]": "2", "[rows][0][activity]": "1", "[rows][0][timesheets][1][duration]": "1:00"}},
+  {"name": "add a row", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-08-05", "fields": {"[rows][9][project]": "1", "[rows][9][activity]": "2", "[rows][9][timesheets][1][duration]": "2:00", "[rows][9][timesheets][3][duration]": "3:00"}},
+  {"name": "add a row without work", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-08-05", "fields": {"[rows][9][timesheets][1][duration]": "2:00"}},
+  {"name": "add three rows", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-08-05", "fields": {"[rows][7][project]": "2", "[rows][7][activity]": "3", "[rows][7][timesheets][1][duration]": "2:00", "[rows][8][project]": "1", "[rows][8][activity]": "1", "[rows][8][timesheets][1][duration]": "3:00", "[rows][9][project]": "1", "[rows][9][activity]": "2", "[rows][9][timesheets][1][duration]": "4:00"}},
+  {"name": "lead for the own week", "user": "lead", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-05-13", "fields": {"[rows][0][project]": "1", "[rows][0][activity]": "1", "[rows][0][timesheets][0][duration]": "1:00", "[rows][0][timesheets][1][duration]": "2:00"}},
+  {"name": "longer than a day", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-08-05", "fields": {"[rows][0][project]": "1", "[rows][0][activity]": "1", "[rows][0][timesheets][0][duration]": "30:00"}}
+]

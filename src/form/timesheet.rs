@@ -62,7 +62,7 @@ fn record_of(event: &FormEvent) -> Result<Timesheet, Thrown> {
 }
 
 /// The id of an entity as a list.
-fn ids(entity: Option<&Object>) -> Result<Vec<i64>, Thrown> {
+pub(super) fn ids(entity: Option<&Object>) -> Result<Vec<i64>, Thrown> {
     Ok(entity.map_or(Ok(None), id_of)?.into_iter().collect())
 }
 
@@ -126,15 +126,24 @@ pub(super) fn current_projects(
     selected: Vec<i64>,
     customers: Vec<i64>,
 ) -> Value {
+    projects_of_day(context, DateTimeImmutable::now(), selected, customers)
+}
+
+/// The projects that began and did not end yet on a day.
+pub(super) fn projects_of_day(
+    context: &Arc<FormContext>,
+    day: DateTimeImmutable,
+    selected: Vec<i64>,
+    customers: Vec<i64>,
+) -> Value {
     query(context, move |context| {
-        let today = DateTimeImmutable::now();
         let manager = context.database.manager()?;
         choices::projects(
             manager,
             &context.viewer,
             &selected,
             &customers,
-            Some(&today),
+            Some(&day),
             None,
         )
     })

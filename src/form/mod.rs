@@ -9,6 +9,7 @@ pub mod fields;
 pub mod label;
 pub mod multi_update;
 pub mod project;
+pub mod quick_entry;
 mod rate;
 pub mod search;
 pub mod select;
@@ -45,6 +46,7 @@ use crate::doctrine::registry::Registry;
 use crate::repository::query::Viewer;
 use crate::routing::Router;
 use crate::twig::translator::RequestTranslator;
+use crate::validator::RuleContext;
 
 /// What the form types of a request use.
 pub struct FormContext {
@@ -63,6 +65,8 @@ pub struct FormContext {
     pub csrf_tokens: CsrfTokenManagerRef,
     pub configuration: SystemConfiguration,
     pub validator: Arc<RecursiveValidator>,
+    /// The permissions for the records.
+    pub rules: Arc<RuleContext>,
     /// `create_tag`: the user can type a tag that does not exist.
     pub can_create_tags: bool,
 }
@@ -96,6 +100,7 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(fields::types(context))
         .add_types(entity::types(context))
         .add_types(timesheet::types(context))
+        .add_types(quick_entry::types(context))
         .add_types(customer::types())
         .add_types(project::types(context))
         .add_types(activity::types(context))

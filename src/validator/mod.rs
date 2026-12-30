@@ -7,6 +7,7 @@ mod customer;
 mod details;
 mod hex_color;
 mod project;
+pub mod quick_entry;
 mod tag;
 mod team;
 pub mod timesheet;
@@ -259,6 +260,14 @@ pub fn validator(
         (
             format!("{}Validator", team::TeamConstraint::CLASS),
             Arc::new(team::TeamValidator) as _,
+        ),
+        (
+            format!("{}Validator", quick_entry::RowRules::CLASS),
+            Arc::new(quick_entry::RowValidator) as _,
+        ),
+        (
+            format!("{}Validator", quick_entry::RecordRules::CLASS),
+            Arc::new(quick_entry::RecordValidator) as _,
         ),
         (
             format!("{}Validator", TimesheetMultiUpdate::CLASS),

@@ -186,7 +186,7 @@ fn format(name: &str) -> TwigCallable {
 
 /// The filters.
 pub fn filters() -> Vec<TwigCallable> {
-    vec![
+    let mut filters = vec![
         TwigCallable::filter("icon", None).rust(
             "crate::twig::functions::tabler_icon_class",
             icon_parameters(),
@@ -240,6 +240,14 @@ pub fn filters() -> Vec<TwigCallable> {
             "crate::twig::functions::default_color",
             vec![Parameter::optional_null("color")],
         ),
+    ];
+    filters.extend(format_filters());
+    filters
+}
+
+/// The filters for dates, amounts and texts.
+fn format_filters() -> Vec<TwigCallable> {
+    vec![
         format("js_format"),
         format("pattern"),
         format("date_short"),
@@ -267,6 +275,15 @@ pub fn filters() -> Vec<TwigCallable> {
             )
             .safe(&["html"]),
         format("chart_duration"),
+        TwigCallable::filter("date_weekday", None)
+            .rust(
+                "crate::twig::formats::date_weekday",
+                vec![
+                    Parameter::required("date"),
+                    Parameter::with_default("spacer", Attr::Str(" ".into())),
+                ],
+            )
+            .safe(&["html"]),
         TwigCallable::filter("month_name", None).rust(
             "crate::twig::formats::month_name",
             vec![

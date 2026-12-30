@@ -1,0 +1,13 @@
+[
+  {"name": "no change", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-05-13", "fields": {}},
+  {"name": "change a duration", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-05-13", "fields": {"[rows][0][timesheets][0][duration]": "2:30"}},
+  {"name": "delete a record", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-05-13", "fields": {"[rows][0][timesheets][0][duration]": ""}},
+  {"name": "add to a stored row", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-05-13", "fields": {"[rows][0][timesheets][2][duration]": "1:15", "[rows][0][timesheets][3][duration]": "90"}},
+  {"name": "zero", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-05-13", "fields": {"[rows][0][timesheets][0][duration]": "0:00"}},
+  {"name": "wrong duration", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-05-13", "fields": {"[rows][0][timesheets][0][duration]": "abc"}},
+  {"name": "change the project", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-05-13", "fields": {"[rows][0][project]": "2", "[rows][0][activity]": "3"}},
+  {"name": "project without an activity", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-05-13", "fields": {"[rows][0][project]": "2", "[rows][0][activity]": ""}},
+  {"name": "activity of another project", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-05-13", "fields": {"[rows][0][project]": "2", "[rows][0][activity]": "2"}},
+  {"name": "another user", "user": "boss", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-05-13&user=2", "fields": {"[rows][0][timesheets][2][duration]": "1:00", "[rows][1][timesheets][0][duration]": "0:45"}},
+  {"name": "wrong token", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-05-13", "fields": {"_token": "x"}}
+]

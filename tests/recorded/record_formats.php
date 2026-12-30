@@ -11,7 +11,7 @@ $out = [];
 $date = new DateTime('2026-03-05 17:04:09');
 foreach ($locales->getAllLocales() as $locale) {
     $formatter = new App\Utils\LocaleFormatter($locales, $locale);
-    $out['dates'][$locale] = [$formatter->dateShort($date), $formatter->monthName($date), $formatter->monthName($date, true)];
+    $out['dates'][$locale] = [$formatter->dateShort($date), $formatter->monthName($date), $formatter->monthName($date, true), $formatter->dayName($date, true)];
     foreach ([[1234567.895, 'EUR'], [-0.5, 'JPY'], [12, null]] as [$amount, $currency]) {
         $out['money'][$locale][] = [$formatter->money($amount, $currency), $formatter->money($amount, $currency, false)];
     }

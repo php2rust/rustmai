@@ -19,6 +19,10 @@ and compares the status, the headers and the body of each answer.
 `compare/out/`. Use only a test database: the script makes sessions and failed
 sign-ins.
 
+Each script changes its database, so two scripts must not use the same one. To
+save time, make some copies of the reference and its database, start a port for
+each, and give each pair other scenarios (`forms.py teams`, `forms.py tags`).
+
 The script masks tokens, session ids, times, the address, the name of the
 product and its icons. `VERSION_DIFFERENCES` lists the differences that come
 from Symfony 8 (Kimai 2.78.0 uses Symfony 6.4).

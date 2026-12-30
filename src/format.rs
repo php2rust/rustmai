@@ -173,6 +173,15 @@ pub fn quarter_and_year(locale: &str, date: &DateTimeImmutable) -> Result<String
     format(locale, date, "QQQ yyyy")
 }
 
+/// `dayName($date, true)`: the short name of the day.
+///
+/// # Errors
+///
+/// The formatter does not take the date.
+pub fn short_day(locale: &str, date: &DateTimeImmutable) -> Result<String, Thrown> {
+    format(locale, date, "EE")
+}
+
 /// `monthName($date)`.
 ///
 /// # Errors

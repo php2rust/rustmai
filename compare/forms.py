@@ -40,7 +40,8 @@ TABLES = ["kimai2_tags", "kimai2_teams", "kimai2_users_teams",
           "kimai2_projects_comments",
           "kimai2_activities", "kimai2_activities_meta", "kimai2_activities_teams",
           "kimai2_customers_rates", "kimai2_projects_rates", "kimai2_activities_rates",
-          "kimai2_timesheet", "kimai2_timesheet_tags", "kimai2_timesheet_meta"]
+          "kimai2_timesheet", "kimai2_timesheet_tags", "kimai2_timesheet_meta",
+          "kimai2_user_preferences", "kimai2_bookmarks"]
 # These tables have no generated id.
 JOIN_TABLES = {"kimai2_timesheet_tags", "kimai2_customers_teams", "kimai2_projects_teams", "kimai2_activities_teams"}
 ROWS = r"""
@@ -49,8 +50,8 @@ SELECT id, `user`, activity_id, project_id,
   IF(TIMESTAMPDIFF(MINUTE, start_time, UTC_TIMESTAMP()) IN (0, 1), 'now', start_time) AS start_time, end_time, duration, description, rate,
   fixed_rate, hourly_rate, exported, timezone, internal_rate, billable, category, date_tz, `break`,
   TIMESTAMPDIFF(MINUTE, modified_at, UTC_TIMESTAMP()) < 2 AS is_modified_now
-FROM kimai2_timesheet WHERE id < 100 OR id > 240 ORDER BY id;
-SELECT timesheet_id, tag_id FROM kimai2_timesheet_tags WHERE timesheet_id < 100 OR timesheet_id > 240
+FROM kimai2_timesheet WHERE id < 100 OR id > 180 ORDER BY id;
+SELECT timesheet_id, tag_id FROM kimai2_timesheet_tags WHERE timesheet_id < 100 OR timesheet_id > 180
 ORDER BY 1, 2;
 SELECT id, name, number, comment, visible, billable, company, vat_id, contact, address, country, language, currency,
   phone, fax, mobile, email, homepage, timezone, color, budget, time_budget, budget_type, invoice_template_id,
@@ -80,6 +81,8 @@ SELECT id, project_id, created_by_id, message, pinned,
 FROM kimai2_projects_comments ORDER BY id;
 SELECT id, user_id, project_id, rate, fixed, internal_rate FROM kimai2_projects_rates ORDER BY id;
 SELECT id, user_id, activity_id, rate, fixed, internal_rate FROM kimai2_activities_rates ORDER BY id;
+SELECT user_id, name, value FROM kimai2_user_preferences WHERE name = '_latest_approval' ORDER BY 1;
+SELECT user_id, name, content FROM kimai2_bookmarks WHERE type = 'favorite' ORDER BY 1, 2;
 """
 FORM = "timesheet_edit_form"
 # The status that the port has for a page of a later phase.
@@ -106,10 +109,13 @@ class Fields(html.parser.HTMLParser):
         if tag == "form":
             self.is_inside = values.get("name") == self.name
             if self.is_inside:
-                self.action = values.get("action")
+                self.action = values.get("action", "")
         if not self.is_inside:
             return
         name = values.get("name", "")
+        if "disabled" in values and tag != "option":
+            # A browser does not send these fields.
+            return
         if tag == "input" and name:
             kind = values.get("type")
             if kind not in ("checkbox", "radio") or "checked" in values:
@@ -194,7 +200,9 @@ def send(browser: Browser, submission: dict, page) -> list[tuple[int, str, str]]
     for name, value in changes.items():
         values = value if isinstance(value, list) else [value]
         fields.extend((name, text) for text in values if text is not None)
-    answers = [request(browser, submission.get("action", form.action), fields, headers)]
+    # A form without an address goes to that of its page.
+    action = submission.get("action", form.action) or submission["path"]
+    answers = [request(browser, action, fields, headers)]
     if "then" in submission:
         return answers + send(browser, submission["then"], answers[0])
     if answers[0][1].startswith("/"):

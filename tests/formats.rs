@@ -25,6 +25,9 @@ const CHANGED_AMOUNTS: [&str; 26] = [
     "en_UA", "eo", "es_CO", "fr_CH", "hu_HU", "it_CH",
 ];
 
+/// The locales whose short names of the days changed between these versions.
+const CHANGED_DAYS: [&str; 2] = ["vi", "vi_VN"];
+
 fn date(text: &str, zone: &str) -> DateTimeImmutable {
     let zone = DateTimeZone::new(zone).unwrap();
     DateTimeImmutable::new(text, Some(&zone)).unwrap()
@@ -45,11 +48,12 @@ fn assert_locales(name: &str, changed: &[&str], actual: impl Fn(&str) -> Json) {
 #[test]
 fn dates() {
     let date = date("2026-03-05 17:04:09", "UTC");
-    assert_locales("dates", &[], |locale| {
+    assert_locales("dates", &CHANGED_DAYS, |locale| {
         json!([
             format::date_short(locale, "UTC", &date).unwrap(),
             format::month(locale, &date).unwrap(),
             format::month_and_year(locale, &date).unwrap(),
+            format::short_day(locale, &date).unwrap(),
         ])
     });
 }

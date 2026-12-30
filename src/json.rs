@@ -18,6 +18,21 @@ pub fn object(text: &str) -> Result<Map<String, Json>, String> {
     serde_json::from_str(text).map_err(|error| error.to_string())
 }
 
+/// `json_decode($text, true)`.
+///
+/// # Errors
+///
+/// The text is not JSON.
+pub fn value(text: &str) -> Result<Value, String> {
+    let json = serde_json::from_str(text).map_err(|error| error.to_string())?;
+    Ok(php_value(&json))
+}
+
+/// A list of numbers as JSON.
+pub fn list(numbers: &[i64]) -> String {
+    Json::from(numbers).to_string()
+}
+
 /// A JSON value as `json_decode($json, true)` gives it.
 pub fn php_value(json: &Json) -> Value {
     match json {
