@@ -1,5 +1,7 @@
 # Compare the port with Kimai
 
+Rustmai is one of the [php2rust](https://php2rust.io) ports.
+
 `sign_in.py` sends the same requests to a Kimai 2.78.0 server and to the port,
 and compares the status, the headers and the body of each answer.
 
@@ -20,3 +22,27 @@ sign-ins.
 The script masks tokens, session ids, times, the address, the name of the
 product and its icons. `VERSION_DIFFERENCES` lists the differences that come
 from Symfony 8 (Kimai 2.78.0 uses Symfony 6.4).
+
+## Pages of signed-in users
+
+`signed_in.py` compares pages for several users with
+[rust-anything](https://github.com/erkamyaman/rust-anything) 6.5.0 or later
+(`cargo install rust-anything`). It records the answers of Kimai two times to
+find what changes, starts the port and compares the status, the headers and
+the body.
+
+1. Make one user for each role in the database of the reference
+   (`bin/console kimai:user:create`), and give each the preference
+   `__wizards__` with the value `intro,profile`.
+2. Build the port with `cargo build`, and set `DATABASE_URL` and `APP_SECRET`
+   to the values of the reference.
+3. Run the script, for all pages or for some paths:
+
+   ```sh
+   COMPARE_USERS=name:password,name:password python3 compare/signed_in.py /en/about
+   ```
+
+The report is
+`compare/out/signed-in/rust/app-cases/replay-report.md`. The recordings
+contain cookies of the test users, so do not commit them. `NORMALIZERS` in the
+script lists each difference that is accepted, with its reason.
