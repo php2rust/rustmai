@@ -168,6 +168,7 @@ impl Services {
         let renderer = Renderer {
             configuration: configuration.clone(),
             database: Arc::clone(&database),
+            permissions: Arc::clone(&permissions),
             app: Arc::new(app),
             logout_urls: Arc::new(logout_urls),
             entrypoints: Arc::clone(&application.entrypoints),

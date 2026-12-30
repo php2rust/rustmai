@@ -50,6 +50,13 @@ fn page_functions() -> Vec<TwigCallable> {
             "crate::twig::functions::active_timesheets",
             vec![Parameter::required("user")],
         ),
+        TwigCallable::function("favorite_timesheets", None).rust(
+            "crate::twig::functions::favorite_timesheets",
+            vec![
+                Parameter::required("user"),
+                Parameter::with_default("limit", Attr::Int(5)),
+            ],
+        ),
         TwigCallable::function("user_shortcuts", None).rust(
             "crate::twig::functions::user_shortcuts",
             vec![Parameter::required("user")],

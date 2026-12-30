@@ -10,6 +10,7 @@ mod api_actions;
 mod api_entity;
 mod api_team;
 mod api_timesheet;
+mod bookmark;
 mod calendar;
 mod contract;
 mod customer;
@@ -20,6 +21,7 @@ mod data_table;
 mod entity_export;
 mod entity_pages;
 pub mod error;
+mod favorite;
 mod form_page;
 mod help;
 pub mod homepage;
@@ -81,6 +83,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         api_team::class(services),
         activity::class(services),
         api_timesheet::class(services),
+        bookmark::class(services),
         calendar::class(services),
         contract::class(services),
         customer::class(services),
@@ -105,6 +108,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         .into_iter()
         .chain(api_entity::classes(services))
         .chain(dashboard::classes(services))
+        .chain(favorite::classes(services))
         .chain(permission::classes(services))
         .chain(reporting::classes(services))
         .chain(tag::classes(services));

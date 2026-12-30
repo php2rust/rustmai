@@ -11,6 +11,8 @@ use crate::repository::timesheet::{find_by_ids, recent_activity_ids};
 
 /// The name of the bookmark.
 const NAME: &str = "recent";
+/// `MAX_FAVORITES`: the most records that a user can select.
+const MAX_FAVORITES: usize = 5;
 
 /// `FavoriteTimesheet`.
 pub struct Favorite {
@@ -67,4 +69,36 @@ pub fn favorites(
         favorites.truncate(limit);
     }
     Ok(favorites)
+}
+
+/// `addFavorite($timesheet)`: puts a record of the user first. The last one
+/// goes away if there are too many.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn add(database: &RequestDatabase, owner: i64, id: i64) -> Result<(), Thrown> {
+    let mut ids = bookmark::ids(database, owner, Kind::Favorite, NAME)?;
+    if ids.contains(&id) {
+        return Ok(());
+    }
+    if ids.len() >= MAX_FAVORITES {
+        ids.pop();
+    }
+    ids.insert(0, id);
+    bookmark::save_ids(database, owner, Kind::Favorite, NAME, &ids)
+}
+
+/// `removeFavorite($timesheet)`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn remove(database: &RequestDatabase, owner: i64, id: i64) -> Result<(), Thrown> {
+    let mut ids = bookmark::ids(database, owner, Kind::Favorite, NAME)?;
+    if !ids.contains(&id) {
+        return Ok(());
+    }
+    ids.retain(|other| *other != id);
+    bookmark::save_ids(database, owner, Kind::Favorite, NAME, &ids)
 }

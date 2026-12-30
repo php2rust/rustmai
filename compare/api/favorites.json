@@ -1,0 +1,20 @@
+[
+  {"name": "list of worker", "method": "GET", "path": "/api/favorites/timesheets", "user": "worker"},
+  {"name": "list of lead", "method": "GET", "path": "/api/favorites/timesheets", "user": "lead"},
+  {"name": "list of boss", "method": "GET", "path": "/api/favorites/timesheets", "user": "boss"},
+  {"name": "add a record", "method": "POST", "path": "/api/favorites/timesheets/4", "user": "worker"},
+  {"name": "add a record two times", "method": "POST", "path": "/api/favorites/timesheets/1", "user": "worker"},
+  {"name": "add to a full list", "method": "POST", "path": "/api/favorites/timesheets/5", "user": "lead"},
+  {"name": "add the first one", "method": "POST", "path": "/api/favorites/timesheets/300", "user": "boss"},
+  {"name": "add a record of another user", "method": "POST", "path": "/api/favorites/timesheets/5", "user": "worker"},
+  {"name": "add a record of another user by the super admin", "method": "POST", "path": "/api/favorites/timesheets/1", "user": "boss"},
+  {"name": "add an unknown record", "method": "POST", "path": "/api/favorites/timesheets/99999", "user": "worker"},
+  {"name": "remove a record", "method": "DELETE", "path": "/api/favorites/timesheets/1", "user": "worker"},
+  {"name": "remove a record that is no favorite", "method": "DELETE", "path": "/api/favorites/timesheets/4", "user": "worker"},
+  {"name": "remove a record of another user", "method": "DELETE", "path": "/api/favorites/timesheets/5", "user": "worker"},
+  {"name": "remove an unknown record", "method": "DELETE", "path": "/api/favorites/timesheets/99999", "user": "worker"},
+  {"name": "wrong method", "method": "PUT", "path": "/api/favorites/timesheets/1", "user": "worker"},
+  {"name": "list with the cookie only", "method": "GET", "path": "/api/favorites/timesheets", "user": "worker", "session": "remembered"},
+  {"name": "list without a session", "method": "GET", "path": "/api/favorites/timesheets", "user": "worker", "session": "none"},
+  {"name": "add with the cookie only", "method": "POST", "path": "/api/favorites/timesheets/4", "user": "worker", "session": "remembered"}
+]

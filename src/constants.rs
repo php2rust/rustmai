@@ -15,6 +15,8 @@ pub const GITHUB: &str = "https://github.com/kimai/kimai/";
 /// user of a server gets it, so change it if you run a changed version.
 pub const SOURCE_CODE: &str = "https://github.com/php2rust/rustmai";
 
+/// `ProfileManager::PROFILE_DESKTOP`: the usual display.
+pub const PROFILE_DESKTOP: &str = "desktop";
 /// `ProfileManager::PROFILE_MOBILE`: the display of a mobile telephone.
 pub const PROFILE_MOBILE: &str = "mobile";
 /// `ProfileManager::SESSION_PROFILE`: where the session has the display.
@@ -55,7 +57,10 @@ pub const TEMPLATE_CONSTANTS: [(&str, &str); 19] = [
     ("App\\Event\\ThemeEvent::JAVASCRIPT", "app.theme.javascript"),
     ("App\\Event\\ThemeEvent::STYLESHEET", "app.theme.css"),
     ("App\\Event\\ThemeEvent::HTML_HEAD", "app.theme.html_head"),
-    ("App\\Utils\\ProfileManager::PROFILE_DESKTOP", "desktop"),
+    (
+        "App\\Utils\\ProfileManager::PROFILE_DESKTOP",
+        PROFILE_DESKTOP,
+    ),
     ("App\\Utils\\ProfileManager::PROFILE_MOBILE", PROFILE_MOBILE),
     (
         "App\\Utils\\ProfileManager::SESSION_PROFILE",

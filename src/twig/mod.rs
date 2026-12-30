@@ -56,6 +56,7 @@ use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::RequestDatabase;
 use crate::repository::query::Viewer;
 use crate::routing::Router;
+use crate::security::permissions::RolePermissionManager;
 use crate::theme::Theme;
 use crate::user::User;
 use crate::{constants, widget};
@@ -79,6 +80,7 @@ pub struct AppExtension {
     configuration: SystemConfiguration,
     checker: Arc<AuthorizationChecker>,
     database: Arc<RequestDatabase>,
+    permissions: Arc<RolePermissionManager>,
     entrypoints: Arc<Entrypoints>,
     router: Arc<Router>,
     /// The files that have a tag on the page.
@@ -180,6 +182,7 @@ impl Extension for AppExtension {
 pub struct Renderer {
     pub configuration: SystemConfiguration,
     pub database: Arc<RequestDatabase>,
+    pub permissions: Arc<RolePermissionManager>,
     pub entrypoints: Arc<Entrypoints>,
     /// `app` in the templates.
     pub app: Arc<AppVariable>,
@@ -230,6 +233,7 @@ impl Renderer {
                 configuration: self.configuration.clone(),
                 checker: Arc::clone(&self.checker),
                 database: Arc::clone(&self.database),
+                permissions: Arc::clone(&self.permissions),
                 entrypoints: Arc::clone(&self.entrypoints),
                 router: Arc::clone(&self.router),
                 rendered: RefCell::default(),

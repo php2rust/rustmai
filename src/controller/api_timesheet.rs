@@ -126,6 +126,16 @@ fn render_list(
     response(&Value::Array(PhpArray::list(answer)))
 }
 
+/// The records with all their details, as other controllers of the API give
+/// them.
+pub(super) fn render_expanded(
+    services: &Services,
+    records: impl IntoIterator<Item = Timesheet>,
+) -> Result<Response, Throwable> {
+    let records = records.into_iter().map(|record| record.object().clone());
+    render_list(services, records.collect(), expanded_timesheet)
+}
+
 /// The entities with these ids, if the user has access to them. Kimai ignores
 /// an id that does not exist.
 fn accessible(services: &Services, class: &str, ids: &[i64]) -> Result<Vec<i64>, Throwable> {

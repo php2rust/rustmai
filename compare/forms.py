@@ -8,7 +8,8 @@
 Each file `NAME.json` in `compare/forms` has a list of submissions, and the
 file `NAME.sql` next to it, if there is one, changes the settings first. A
 submission opens a form as a browser does, changes some of its fields and
-sends it. The script compares the answer, the page after a redirect and the
+sends it. `plain_fields` has the fields whose name does not start with that of
+the form. The script compares the answer, the page after a redirect and the
 rows of the database, and it brings the rows back after each submission. The
 key `action` is an address in place of that of the form, `then` has the fields
 of the form on the next page, `opens` has the pages that the browser opens
@@ -108,7 +109,7 @@ SELECT id, user_id, LENGTH(token) AS length, name,
   IF(TIMESTAMPDIFF(MINUTE, last_usage, UTC_TIMESTAMP()) IN (0, 1), 'now', last_usage) AS last_usage, expires_at
 FROM kimai2_access_token ORDER BY id;
 SELECT id, name, value FROM kimai2_configuration ORDER BY id;
-SELECT user_id, type, name, content FROM kimai2_bookmarks WHERE type IN ('favorite', 'dashboard') ORDER BY 1, 2, 3;
+SELECT user_id, type, name, content FROM kimai2_bookmarks WHERE type IN ('favorite', 'dashboard', 'columns') ORDER BY 1, 2, 3;
 """
 FORM = "timesheet_edit_form"
 # The status that the port has for a page of a later phase.
@@ -247,6 +248,7 @@ def send(browser: Browser, submission: dict, page) -> list[tuple[int, str, str]]
         return [(page[0], page[1] or NO_FORM, page[2])]
     changes = {f"{form.name}[{key}]" if "[" not in key else f"{form.name}{key}": value
                for key, value in submission.get("fields", {}).items()}
+    changes |= submission.get("plain_fields", {})
     fields = [field for field in form.fields if field[0] not in changes]
     for name, value in changes.items():
         values = value if isinstance(value, list) else [value]
