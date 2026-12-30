@@ -1617,6 +1617,116 @@
             "filters": 2
         }
     },
+    "tag_list": {
+        "default": {
+            "dql": "SELECT tag.id, tag.name, tag.color, tag.visible, (SELECT COUNT(tags) FROM App\\Entity\\Timesheet t INNER JOIN t.tags tags WHERE tags.id = tag.id) as amount FROM App\\Entity\\Tag tag WHERE tag.visible = :visible ORDER BY tag.name ASC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 0
+        },
+        "hidden": {
+            "dql": "SELECT tag.id, tag.name, tag.color, tag.visible, (SELECT COUNT(tags) FROM App\\Entity\\Timesheet t INNER JOIN t.tags tags WHERE tags.id = tag.id) as amount FROM App\\Entity\\Tag tag WHERE tag.visible = :visible ORDER BY tag.name ASC",
+            "parameters": {
+                "visible": false
+            },
+            "filters": 1
+        },
+        "both": {
+            "dql": "SELECT tag.id, tag.name, tag.color, tag.visible, (SELECT COUNT(tags) FROM App\\Entity\\Timesheet t INNER JOIN t.tags tags WHERE tags.id = tag.id) as amount FROM App\\Entity\\Tag tag ORDER BY tag.name ASC",
+            "parameters": {},
+            "filters": 1
+        },
+        "search": {
+            "dql": "SELECT tag.id, tag.name, tag.color, tag.visible, (SELECT COUNT(tags) FROM App\\Entity\\Timesheet t INNER JOIN t.tags tags WHERE tags.id = tag.id) as amount FROM App\\Entity\\Tag tag WHERE tag.visible = :visible AND ((tag.name IS NULL OR tag.name NOT LIKE :searchTerm1 ESCAPE '!') AND (tag.name LIKE :searchTerm0 ESCAPE '!' AND tag.name LIKE :searchTerm2 ESCAPE '!')) ORDER BY tag.name ASC",
+            "parameters": {
+                "visible": true,
+                "searchTerm0": "%foo%",
+                "searchTerm1": "%bar%",
+                "searchTerm2": "%baz%"
+            },
+            "filters": 1
+        },
+        "search_excluded": {
+            "dql": "SELECT tag.id, tag.name, tag.color, tag.visible, (SELECT COUNT(tags) FROM App\\Entity\\Timesheet t INNER JOIN t.tags tags WHERE tags.id = tag.id) as amount FROM App\\Entity\\Tag tag WHERE tag.visible = :visible AND (tag.name IS NULL OR tag.name NOT LIKE :searchTerm0 ESCAPE '!') ORDER BY tag.name ASC",
+            "parameters": {
+                "visible": true,
+                "searchTerm0": "%bar%"
+            },
+            "filters": 1
+        },
+        "order_name": {
+            "dql": "SELECT tag.id, tag.name, tag.color, tag.visible, (SELECT COUNT(tags) FROM App\\Entity\\Timesheet t INNER JOIN t.tags tags WHERE tags.id = tag.id) as amount FROM App\\Entity\\Tag tag WHERE tag.visible = :visible ORDER BY tag.name DESC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 1
+        },
+        "order_amount": {
+            "dql": "SELECT tag.id, tag.name, tag.color, tag.visible, (SELECT COUNT(tags) FROM App\\Entity\\Timesheet t INNER JOIN t.tags tags WHERE tags.id = tag.id) as amount FROM App\\Entity\\Tag tag WHERE tag.visible = :visible ORDER BY amount DESC",
+            "parameters": {
+                "visible": true
+            },
+            "filters": 2
+        }
+    },
+    "team_list": {
+        "default": {
+            "dql": "SELECT t FROM App\\Entity\\Team t LEFT JOIN t.members members WHERE members.user = :id AND members.teamlead = 1 ORDER BY t.name ASC",
+            "parameters": {
+                "id": 2
+            },
+            "filters": 0
+        },
+        "users": {
+            "dql": "SELECT t FROM App\\Entity\\Team t LEFT JOIN t.members qMembers LEFT JOIN t.members members WHERE qMembers.user IN(:user) AND (members.user = :id AND members.teamlead = 1) ORDER BY t.name ASC",
+            "parameters": {
+                "user": [
+                    4,
+                    5
+                ],
+                "id": 2
+            },
+            "filters": 1
+        },
+        "super_admin": {
+            "dql": "SELECT t FROM App\\Entity\\Team t ORDER BY t.name ASC",
+            "parameters": {},
+            "filters": 0
+        },
+        "super_admin_users": {
+            "dql": "SELECT t FROM App\\Entity\\Team t LEFT JOIN t.members qMembers WHERE qMembers.user IN(:user) ORDER BY t.name ASC",
+            "parameters": {
+                "user": [
+                    4
+                ]
+            },
+            "filters": 1
+        },
+        "search": {
+            "dql": "SELECT t FROM App\\Entity\\Team t LEFT JOIN t.members members WHERE t.name LIKE :likeContains AND (members.user = :id AND members.teamlead = 1) ORDER BY t.name ASC",
+            "parameters": {
+                "likeContains": "%foo !bar a:b b%_z%",
+                "id": 2
+            },
+            "filters": 1
+        },
+        "search_excluded": {
+            "dql": "SELECT t FROM App\\Entity\\Team t LEFT JOIN t.members members WHERE t.name LIKE :likeContains AND (members.user = :id AND members.teamlead = 1) ORDER BY t.name ASC",
+            "parameters": {
+                "likeContains": "%!bar%",
+                "id": 2
+            },
+            "filters": 1
+        },
+        "order": {
+            "dql": "SELECT t FROM App\\Entity\\Team t LEFT JOIN t.members members WHERE members.user = :id AND members.teamlead = 1 ORDER BY t.name DESC",
+            "parameters": {
+                "id": 2
+            },
+            "filters": 1
+        }
+    },
     "members": [
         [
             "addTeamlead",

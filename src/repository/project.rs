@@ -7,7 +7,7 @@ use php2rs_doctrine_orm::query_builder::QueryBuilder;
 
 use super::choices::{BOOLEAN, add_project_permissions};
 use super::query::{ProjectQuery, Viewer};
-use super::search::{self, add_search_term};
+use super::search::{self, MetaFields, add_search_term};
 use super::{details, list, load_teams, objects};
 use crate::doctrine::entity::id;
 use crate::doctrine::mapping::{
@@ -18,8 +18,10 @@ use crate::pagination::Page;
 /// Where a search looks.
 const SEARCH: search::Configuration = search::Configuration {
     fields: &["p.name", "p.comment", "p.orderNumber", "p.number"],
-    meta_class: PROJECT_META,
-    meta_owner: "project",
+    meta: Some(MetaFields {
+        class: PROJECT_META,
+        owner: "project",
+    }),
 };
 
 /// The projects `p`, with their customers `c` for the conditions.

@@ -1,12 +1,10 @@
 //! The constraints of `src/Entity/Tag.php`, and
 //! `src/Validator/Constraints/NoSpecialCharacters*.php`.
-//!
-//! `UniqueEntity` and `HexColor` are not here: a time record only gets tags
-//! that the repository found or stored.
 
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
+use symfony_doctrine_bridge::validator::constraints::unique_entity::UniqueEntity;
 use symfony_validator::constraint::{Constraint, ConstraintBase, Target, Targets};
 use symfony_validator::constraint_validator::ConstraintValidatorInterface;
 use symfony_validator::constraints::Normalizer;
@@ -19,6 +17,7 @@ use symfony_validator::exception::Error;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
 
 use super::DOMAIN;
+use super::hex_color::HexColor;
 use crate::doctrine::entity::text;
 
 /// The characters that are not allowed in a name.
@@ -79,6 +78,8 @@ impl ConstraintValidatorInterface for NoSpecialCharactersValidator {
 
 /// Adds the constraints of a tag.
 pub(super) fn add_constraints(metadata: &mut ClassMetadata) -> Result<(), Error> {
+    metadata.add_constraint(Arc::new(UniqueEntity::new("name")))?;
+    metadata.add_property_constraint("color", Arc::new(HexColor::new()))?;
     metadata.add_property_constraint("name", Arc::new(NoSpecialCharacters::new()))?;
     metadata
         .add_property_constraint("name", Arc::new(NotBlank::new(NotBlankOptions::default())))?;

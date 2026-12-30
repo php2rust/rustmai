@@ -12,6 +12,7 @@ pub mod project;
 mod rate;
 pub mod search;
 pub mod select;
+pub mod tag;
 pub mod team;
 pub mod timesheet;
 pub mod toolbar;
@@ -100,6 +101,9 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(activity::types(context))
         .add_types(user::types(context))
         .add_types(team::types())
+        .add_type(Arc::new(tag::TagEditForm))
+        .add_type(Arc::new(toolbar::tag::TagToolbarForm))
+        .add_type(Arc::new(toolbar::team::TeamToolbarForm))
         .add_types(multi_update::types(context))
         .add_type(Arc::new(toolbar::timesheet::TimesheetToolbarForm::new(
             context,

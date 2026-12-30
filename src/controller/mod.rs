@@ -6,6 +6,7 @@ mod activity;
 mod activity_details;
 mod activity_form;
 mod api_entity;
+mod api_team;
 mod api_timesheet;
 mod customer;
 mod customer_details;
@@ -23,6 +24,8 @@ mod project_form;
 pub mod redirect;
 mod search;
 pub mod security;
+mod tag;
+mod team;
 pub mod timesheet;
 mod timesheet_batch;
 mod timesheet_export;
@@ -60,6 +63,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
     let mut registry = ClassRegistry::new();
     let classes = [
         about::class(services),
+        api_team::class(services),
         activity::class(services),
         api_timesheet::class(services),
         customer::class(services),
@@ -69,9 +73,14 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         redirect::framework_class(services),
         redirect::routing_class(services),
         security::class(services),
+        team::class(services),
         timesheet::class(services),
     ];
-    for class in classes.into_iter().chain(api_entity::classes(services)) {
+    let classes = classes
+        .into_iter()
+        .chain(api_entity::classes(services))
+        .chain(tag::classes(services));
+    for class in classes {
         registry.declare_class(class).map_err(throwable)?;
     }
     Ok(Arc::new(registry))

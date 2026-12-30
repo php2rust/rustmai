@@ -115,13 +115,23 @@ const PLAIN: [(&str, &[(&str, &str)]); 9] = [
             ("getTeams", "teams"),
         ],
     ),
-    (TAG, &[("getId", "id"), ("getName", "name")]),
+    (
+        TAG,
+        &[
+            ("getId", "id"),
+            ("getName", "name"),
+            ("isVisible", "visible"),
+        ],
+    ),
     (
         TEAM,
         &[
             ("getId", "id"),
             ("getName", "name"),
             ("getMembers", "members"),
+            ("getCustomers", "customers"),
+            ("getProjects", "projects"),
+            ("getActivities", "activities"),
         ],
     ),
     (

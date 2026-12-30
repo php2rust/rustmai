@@ -117,6 +117,16 @@ pub(super) fn flash_thrown(
     flash_error(request, &error.message.to_string_lossy(), key)
 }
 
+/// `redirectToRouteAfterCreate($route, $parameters)`: a script that sent the
+/// form reads the address in a header.
+pub(super) fn redirect_after_create(url: &Value) -> Result<Response, Throwable> {
+    let url = url.to_php_string().unwrap_or_default();
+    let headers = [("x-modal-redirect", url.clone())];
+    RedirectResponse::new(url, 201, headers)
+        .map(Response::from)
+        .map_err(throwable)
+}
+
 impl EntityPages {
     /// The entity of the argument `id`.
     pub(super) fn find(
@@ -180,12 +190,7 @@ impl EntityPages {
         services: &Services,
         entity: &Object,
     ) -> Result<Response, Throwable> {
-        let url = entity_url(services, self.routes.details, entity)?;
-        let url = url.to_php_string().unwrap_or_default();
-        let headers = [("x-modal-redirect", url.clone())];
-        RedirectResponse::new(url, 201, headers)
-            .map(Response::from)
-            .map_err(throwable)
+        redirect_after_create(&entity_url(services, self.routes.details, entity)?)
     }
 
     /// `teamPermissionsAction()`.

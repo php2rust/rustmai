@@ -9,13 +9,14 @@ use symfony_form::form_view::view_object;
 use crate::pagination::Pagination;
 
 /// The methods that the templates call.
-const METHODS: [&str; 12] = [
+const METHODS: [&str; 13] = [
     "hasResults",
     "getPagination",
     "getTableName",
     "getQuery",
     "getSearchForm",
     "getBatchForm",
+    "hasBatchForm",
     "getSortedColumnNames",
     "getColumns",
     "hasConfiguration",
@@ -74,6 +75,11 @@ impl Columns {
     pub(super) fn add_with_title(&mut self, name: &str, class: &str, title: &str) {
         let column = php_array!["class" => class, "title" => title];
         self.insert(name, column, SortBy::Name);
+    }
+
+    /// `addColumn($name, $column)`.
+    pub(super) fn add_column(&mut self, name: &str, column: PhpArray) {
+        self.0.insert(name, column.into());
     }
 
     fn insert(&mut self, name: &str, mut column: PhpArray, sort: SortBy) {
@@ -158,6 +164,7 @@ impl PhpObject for DataTable {
             "getQuery" => self.query.clone(),
             "getSearchForm" => return Some(self.search_form()),
             "getBatchForm" => return Some(self.batch_form()),
+            "hasBatchForm" => Value::Bool(self.batch_form.is_some()),
             "getSortedColumnNames" => self.sorted_column_names().into(),
             "getColumns" => self.columns.0.clone().into(),
             "hasConfiguration" => Value::Bool(true),

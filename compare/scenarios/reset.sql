@@ -27,7 +27,7 @@ DELETE FROM kimai2_customers_rates;
 DELETE FROM kimai2_projects_rates;
 DELETE FROM kimai2_activities_rates;
 DELETE FROM kimai2_export_templates;
-UPDATE kimai2_users SET alias = NULL, account = NULL;
+UPDATE kimai2_users SET alias = NULL, account = NULL, color = NULL;
 DELETE FROM kimai2_customers WHERE id > 3;
 DELETE FROM kimai2_customers_meta;
 DELETE FROM kimai2_projects_meta;
@@ -51,7 +51,7 @@ DELETE FROM kimai2_timesheet WHERE id > 100;
 DELETE FROM kimai2_activities WHERE id > 3;
 DELETE FROM kimai2_projects WHERE id > 3;
 DELETE FROM kimai2_tags WHERE id > 2;
-UPDATE kimai2_tags SET name = ELT(id, 'urgent', 'remote');
+UPDATE kimai2_tags SET name = ELT(id, 'urgent', 'remote'), visible = 1, color = ELT(id, NULL, '#00a65a');
 INSERT INTO kimai2_timesheet (id, `user`, activity_id, project_id, start_time, end_time, duration, description, rate, hourly_rate, exported, timezone, internal_rate, billable, category, date_tz, `break`)
 SELECT 100 + seq, IF(seq % 7 = 0, @lead, @worker), 1 + seq % 3, 1 + (seq * 5) % 3,
   '2026-03-20 00:10:00' + INTERVAL seq * 11 HOUR,

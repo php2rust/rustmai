@@ -8,6 +8,7 @@ pub mod project;
 pub mod query;
 mod search;
 pub mod tag;
+pub mod team;
 pub mod timesheet;
 
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};

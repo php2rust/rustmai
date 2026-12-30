@@ -9,14 +9,20 @@ use crate::search_term::{SearchTerm, SearchTermPart};
 /// Not the backslash: `MySQL` would read `ESCAPE '\'` as a text without an end.
 const LIKE_ESCAPE: &str = " ESCAPE '!'";
 
+/// The custom fields of an entity.
+#[derive(Debug, Clone, Copy)]
+pub struct MetaFields {
+    pub class: &'static str,
+    /// The property of that class with the owner.
+    pub owner: &'static str,
+}
+
 /// Where a search looks (`SearchConfiguration`).
 pub struct Configuration {
     /// The fields for the usual words, with their alias.
     pub fields: &'static [&'static str],
-    /// The class of the custom fields.
-    pub meta_class: &'static str,
-    /// The property of that class with the owner.
-    pub meta_owner: &'static str,
+    /// The custom fields, if the entity has them.
+    pub meta: Option<MetaFields>,
 }
 
 /// `%$value%`, with the wildcards of the value as usual characters.
@@ -31,7 +37,7 @@ fn contains(value: &str) -> String {
 /// The condition for one custom field.
 fn meta_condition(
     builder: &mut QueryBuilder,
-    configuration: &Configuration,
+    meta: MetaFields,
     part: &SearchTermPart,
     name: &str,
     index: usize,
@@ -42,15 +48,11 @@ fn meta_condition(
     let has_name = || expr.eq(format!("{alias}.name"), parameter.as_str());
     let field = format!("{alias}.value");
     let is_missing = {
-        let Configuration {
-            meta_class,
-            meta_owner,
-            ..
-        } = configuration;
+        let MetaFields { class, owner } = meta;
         let other = format!("metaNotExists{index}");
         format!(
-            "NOT EXISTS(SELECT {other} FROM {meta_class} {other} \
-             WHERE {other}.{meta_owner} = {root}.id AND {other}.name = {parameter})"
+            "NOT EXISTS(SELECT {other} FROM {class} {other} \
+             WHERE {other}.{owner} = {root}.id AND {other}.name = {parameter})"
         )
     };
 
@@ -106,8 +108,10 @@ pub fn add_search_term(
         let name = part.field.as_deref()?;
         Some((part, name))
     });
-    for (index, (part, name)) in fields.enumerate() {
-        all.add(meta_condition(builder, configuration, part, name, index)?)?;
+    if let Some(meta) = configuration.meta {
+        for (index, (part, name)) in fields.enumerate() {
+            all.add(meta_condition(builder, meta, part, name, index)?)?;
+        }
     }
 
     let words = expr.and_x(Vec::new())?;

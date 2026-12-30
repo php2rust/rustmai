@@ -131,6 +131,12 @@ impl RolePermissionManager {
             .iter()
             .any(|role| permissions.has(role, permission)))
     }
+    /// Reads the teams of the user again when they are needed. Call it after a
+    /// team of the user is stored.
+    pub fn forget_viewer(&self) {
+        *self.viewer.lock().unwrap_or_else(PoisonError::into_inner) = None;
+    }
+
     /// The user with the teams, and `canSeeAllData()`.
     ///
     /// # Errors

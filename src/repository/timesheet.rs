@@ -10,7 +10,7 @@ use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use php2rs_doctrine_orm::run_now::run_now;
 
 use super::query::{State, TimesheetQuery};
-use super::search::{self, add_search_term};
+use super::search::{self, MetaFields, add_search_term};
 use super::{list, objects};
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{id_of, related};
@@ -213,8 +213,10 @@ pub fn query_builder(
     if let Some(search) = &query.base.search_term {
         let configuration = search::Configuration {
             fields: &["t.description"],
-            meta_class: TIMESHEET_META,
-            meta_owner: "timesheet",
+            meta: Some(MetaFields {
+                class: TIMESHEET_META,
+                owner: "timesheet",
+            }),
         };
         add_search_term(&mut builder, &configuration, search)?;
     }

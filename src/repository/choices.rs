@@ -116,22 +116,29 @@ pub fn customers(
 /// The query is not valid.
 pub fn teams(manager: &EntityManager, viewer: &Viewer) -> Result<QueryBuilder, Thrown> {
     let mut builder = manager.create_query_builder();
-    let expr = builder.expr();
     builder
         .select(vec![Value::from("t")])?
         .from(TEAM, "t", None)?
         .order_by("t.name", Some("ASC".into()))?;
-    if !viewer.sees_all_data {
-        let is_lead = expr.and_x(vec![
-            expr.eq("members.user", ":id").into(),
-            expr.eq("members.teamlead", true).into(),
-        ])?;
-        builder
-            .left_join("t.members", "members", None, None, None)?
-            .and_where(vec![expr.or_x(vec![is_lead.into()])?.into()])?
-            .set_parameter("id", viewer.id, None);
-    }
+    add_lead(&mut builder, viewer)?;
     Ok(builder)
+}
+
+/// `addPermissionCriteria()` of the teams: the user leads the team.
+pub(super) fn add_lead(builder: &mut QueryBuilder, viewer: &Viewer) -> Result<(), Thrown> {
+    if viewer.sees_all_data {
+        return Ok(());
+    }
+    let expr = builder.expr();
+    let is_lead = expr.and_x(vec![
+        expr.eq("members.user", ":id").into(),
+        expr.eq("members.teamlead", true).into(),
+    ])?;
+    builder
+        .left_join("t.members", "members", None, None, None)?
+        .and_where(vec![expr.or_x(vec![is_lead.into()])?.into()])?
+        .set_parameter("id", viewer.id, None);
+    Ok(())
 }
 
 /// The enabled users that this user can select: the members of the teams that

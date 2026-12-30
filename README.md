@@ -16,7 +16,9 @@ the Kimai project.** "Kimai" is a registered trademark of its owner. This port
 has a name and a logo of its own, and it contains no code of paid plugins.
 
 **The port is not complete. Do not use it for real data.** The sign-in, the
-timesheets with their export, the customers and the projects work. Each page that is not ported yet answers with status 501. See [PLAN.md](PLAN.md).
+timesheets with their export, the customers, the projects, the activities, the
+tags and the teams work. Each page that is not ported yet answers with status
+501. See [PLAN.md](PLAN.md).
 
 ## Run it
 

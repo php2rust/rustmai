@@ -1,0 +1,32 @@
+[
+ {
+  "name": "delete a tag",
+  "method": "DELETE",
+  "path": "/api/tags/1",
+  "user": "boss"
+ },
+ {
+  "name": "delete a tag of no record",
+  "method": "DELETE",
+  "path": "/api/tags/4",
+  "user": "boss"
+ },
+ {
+  "name": "unknown tag",
+  "method": "DELETE",
+  "path": "/api/tags/99",
+  "user": "boss"
+ },
+ {
+  "name": "delete as a team lead",
+  "method": "DELETE",
+  "path": "/api/tags/2",
+  "user": "lead"
+ },
+ {
+  "name": "delete without the permission",
+  "method": "DELETE",
+  "path": "/api/tags/1",
+  "user": "worker"
+ }
+]
