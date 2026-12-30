@@ -68,6 +68,15 @@ Kimai: use them for other applications built on Symfony too.
   `src/repository/timesheet.rs`).
 - **Nested rules.** `#[Assert\Valid]` on an association brings the rules of
   the other entity. Look for it before you write the rules of a form.
+- **Embedded controllers.** `render(controller(...))` in a template sends a
+  sub-request through the kernel. The kernel needs the renderer of the page,
+  and the renderer needs the kernel, so one of them gets the other later (see
+  `LateKernel` in `src/kernel.rs`). A listener can ignore a sub-request: in
+  Kimai, an embedded page writes dates for the language of the page, and the
+  rest of the page writes them for the user. Compare a page in two languages.
+- **Arguments that are entities.** Symfony loads all entities of the arguments
+  before it looks at `#[IsGranted]`. An unknown id gives status 404, also to a
+  user without the permission.
 - **Forms.** Compare the rows of the database after each submission, not only
   the answer (`compare/forms.py`). Bring the rows back before the other server
   gets the same submission, so that both use the same ids.

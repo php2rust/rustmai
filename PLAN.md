@@ -17,13 +17,15 @@ is corrected in the repository of that port, not here.
 3. Customers, projects, activities, tags and teams. Done: the list of the
    customers with its search form, stored search, columns, pages, buttons and
    the rules for teams; the forms to create, edit and delete a customer and to
-   select its teams. Next: the details of a customer with its rates and
-   comments, the form for a new team, and the export of the list.
+   select its teams; the page of a customer with its budgets, projects, teams,
+   comments and rates. Next: the form for a new team, and the export of the
+   list.
 4. Dashboard, calendar, quick entry and reports.
 5. Users, profiles, permissions and system settings.
 6. JSON API. Done: the firewall with the access tokens, and the routes to
-   read, stop, restart, duplicate, export and delete one time record. Next:
-   the lists, the routes that create and change a record, and the other
+   read, stop, restart, duplicate, export and delete one time record, to pin
+   and delete a comment of a customer, and to delete a rate of a customer.
+   Next: the lists, the routes that create and change a record, and the other
    entities.
 7. Invoices and exports (PDF, XLSX, CSV).
 8. Console commands and database migrations.
@@ -91,6 +93,12 @@ is corrected in the repository of that port, not here.
 
 - The own fields of plugins (`metaFields`). The forms keep the place for them.
 - The invoices. The form lets the user select a template that is stored.
+
+## Not ported in the page of a customer
+
+- The boxes and the attachments that plugins add.
+- Markdown in a comment (`timesheet.markdown_content`), which is off by
+  default.
 
 ## Not ported in the API
 
