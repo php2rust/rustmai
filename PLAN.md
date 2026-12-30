@@ -9,10 +9,11 @@ is corrected in the repository of that port, not here.
 1. **Sign-in: done.** Routes, locales, settings, users, sessions, login form,
    remember-me cookie, throttling, logout, wizard redirect, error pages.
 2. **Timesheet pages: in work.** Done: the page layout, the menu, the
-   permissions of the roles, and the About page. The query of the
-   list with its filters is done too. Next: the search form and the list,
-   start, stop, create, edit, duplicate, delete, export of the user's
-   own times. They need forms.
+   permissions of the roles, the About page, and the list of the user's own
+   times with its search form, stored search, columns, pages and buttons.
+   Next: create, edit, duplicate, start, stop, delete and the actions for
+   selected rows. They need forms and some routes of the API. Then the
+   export.
 3. Customers, projects, activities, tags and teams.
 4. Dashboard, calendar, quick entry and reports.
 5. Users, profiles, permissions and system settings.
@@ -29,8 +30,9 @@ is corrected in the repository of that port, not here.
   the templates to Rust.
 - A route that is not ported answers with status 501, never with a page that
   only looks correct.
-- The query of a list has the rules of the teams. The voters do not have them
-  yet: a question about the data of another user gives an error, not a guess.
+- The query of a list and `TimesheetVoter` have the rules of the teams.
+  `UserVoter` does not have them yet: a question about the data of another
+  user gives an error, not a guess.
 - PHP plugins of Kimai cannot run here. The templates keep each event that
   Kimai sends (`ThemeEvent` and others), so that a plugin has a place to be
   ported to.
@@ -43,6 +45,18 @@ is corrected in the repository of that port, not here.
 - The unlock page: a remembered user gets the usual login page.
 - The limit for unknown session ids (250 each hour) and trusted proxies.
 - The new hash of an old password at the sign-in.
+
+## Not ported in the timesheet list
+
+- Markdown in descriptions (`timesheet.markdown_content`, off by default). The
+  text is shown as it is.
+- The own fields of plugins (meta fields) as columns.
+- The queries of `TimesheetLoader` that load the teams of all projects before
+  the list needs them. The answers are the same, with more queries for a user
+  who does not see all data.
+- The routes behind the dialog with the columns (`bookmark_*`). The page uses
+  stored columns.
+- The search field for more than 500 tags (`TagsInputType`).
 
 ## Before users can use it on a network
 

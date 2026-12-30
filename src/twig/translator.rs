@@ -1,13 +1,15 @@
-//! `translator`: the messages of Symfony Security, of the theme and of the
+//! `translator`: the messages of Symfony, of the theme and of the
 //! application, in the locale of one request.
 
 use std::sync::{Arc, OnceLock};
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
+use symfony_form::translations as form;
 use symfony_security_core::translations as security;
 use symfony_translation::Translator;
 use symfony_translation::loader::XliffFileLoader;
 use symfony_translation_contracts::TranslatorInterface;
+use symfony_validator::translations as validator;
 
 use crate::{constants, locales};
 
@@ -21,6 +23,9 @@ mod files {
 
 /// The placeholder of the product name in the texts of the application.
 const SOFTWARE: &str = "%software%";
+
+/// The domain of the messages about values that are not valid.
+const VALIDATORS: &str = "validators";
 
 /// The name of the XLIFF loader.
 const XLIFF: &str = "xlf";
@@ -37,11 +42,15 @@ fn load() -> Result<Translator, Thrown> {
     let translator = Translator::new(locales::DEFAULT, None, None, false, PhpArray::new())?;
     translator.add_loader(XLIFF, Arc::new(XliffFileLoader::default()));
     translator.set_fallback_locales(&[locales::DEFAULT])?;
+    let validators = validator::CATALOGUES
+        .iter()
+        .chain(form::CATALOGUES)
+        .map(|(locale, text)| (*locale, VALIDATORS, *text));
     let security = security::CATALOGUES
         .iter()
         .map(|(locale, text)| (*locale, security::DOMAIN, *text));
     let files = files::THEME.iter().chain(files::APPLICATION).copied();
-    for (locale, domain, text) in security.chain(files) {
+    for (locale, domain, text) in validators.chain(security).chain(files) {
         translator.add_resource(XLIFF, Value::from(text), locale, Some(domain))?;
     }
     Ok(translator)

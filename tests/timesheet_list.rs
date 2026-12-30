@@ -1,11 +1,16 @@
 //! The query of the timesheet list (`src/repository/timesheet.rs`).
 
+use std::sync::Arc;
+
 use kimai_rs::doctrine::Database;
+use kimai_rs::repository::choices::{self, ActivityScope};
 use kimai_rs::repository::query::{Order, State, Team, TimesheetQuery, Viewer};
 use kimai_rs::repository::timesheet::{TeamEntity, query_builder};
 use kimai_rs::search_term::SearchTerm;
 use php2rs_compatibility_tools::value::datetime::{DateTime, DateTimeImmutable, TimeZone};
 use php2rs_compatibility_tools::value::{Object, Value};
+use php2rs_doctrine_orm::entity_manager::EntityManager;
+use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use rstest::{fixture, rstest};
 use serde_json::{Map, Value as Json, json};
 
@@ -45,7 +50,7 @@ fn member(viewer: Viewer) -> Viewer {
 fn own(viewer: Viewer) -> TimesheetQuery {
     TimesheetQuery {
         user: Some(viewer.id),
-        ..TimesheetQuery::new(viewer)
+        ..TimesheetQuery::new(Some(viewer))
     }
 }
 
@@ -64,12 +69,14 @@ fn date(object: &Object) -> String {
     date.format("Y-m-d\\TH:i:sP")
 }
 
+fn manager() -> Arc<EntityManager> {
+    let database = Database::new(DATABASE_URL).unwrap();
+    database.entity_manager().unwrap()
+}
+
 /// Compares the DQL and the parameters with those of Kimai.
 #[track_caller]
-fn assert_query(name: &str, query: &TimesheetQuery, restricted: &[TeamEntity]) {
-    let database = Database::new(DATABASE_URL).unwrap();
-    let manager = database.entity_manager().unwrap();
-    let builder = query_builder(&manager, query, restricted).unwrap();
+fn assert_recorded(recorded: &Json, builder: &QueryBuilder) {
     let parameters: Map<String, Json> = builder
         .get_parameters()
         .iter()
@@ -80,9 +87,14 @@ fn assert_query(name: &str, query: &TimesheetQuery, restricted: &[TeamEntity]) {
             )
         })
         .collect();
-    let recorded = &ENTITIES["queries"][name];
     let actual = json!({"dql": builder.get_dql().unwrap(), "parameters": parameters});
     assert_eq!(*recorded, actual);
+}
+
+#[track_caller]
+fn assert_query(name: &str, query: &TimesheetQuery, restricted: &[TeamEntity]) {
+    let builder = query_builder(&manager(), query, restricted).unwrap();
+    assert_recorded(&ENTITIES["queries"][name], &builder);
 }
 
 #[rstest]
@@ -195,7 +207,7 @@ fn teams_without_entities(member: Viewer) {
 fn everyone_for_a_member(member: Viewer) {
     assert_query(
         "everyone_member",
-        &TimesheetQuery::new(member),
+        &TimesheetQuery::new(Some(member)),
         &ALL_ENTITIES,
     );
 }
@@ -212,7 +224,7 @@ fn everyone_for_a_teamlead() {
         sees_all_data: false,
         teams: vec![team],
     };
-    let query = TimesheetQuery::new(viewer);
+    let query = TimesheetQuery::new(Some(viewer));
     assert_query("everyone_teamlead", &query, &ALL_ENTITIES);
 }
 
@@ -222,7 +234,7 @@ fn everyone_for_a_super_admin(viewer: Viewer) {
         sees_all_data: true,
         ..viewer
     };
-    let query = TimesheetQuery::new(viewer);
+    let query = TimesheetQuery::new(Some(viewer));
     assert_query("everyone_super_admin", &query, &ALL_ENTITIES);
 }
 
@@ -249,4 +261,64 @@ fn search(viewer: Viewer, #[case] name: &str, #[case] term: &str) {
         ..own(viewer)
     };
     assert_query(&format!("search_{name}"), &query, &[]);
+}
+
+/// What the search form lets a user select.
+#[rstest]
+fn form_choices(
+    viewer: Viewer,
+    member: Viewer,
+    #[values("no_team", "member", "super_admin")] who: &str,
+    #[values("none", "some")] selection: &str,
+    #[values("customers", "projects", "activities_of_none", "activities_of_some")] entity: &str,
+) {
+    let viewer = Viewer {
+        sees_all_data: who == "super_admin",
+        ..if who == "member" { member } else { viewer }
+    };
+    let selected: &[i64] = if selection == "some" { &[4, 5] } else { &[] };
+    let manager = manager();
+    let activities = |scope| choices::activities(&manager, &viewer, selected, scope);
+    let builder = match entity {
+        "customers" => choices::customers(&manager, &viewer, selected),
+        "projects" => choices::projects(&manager, &viewer, selected, selected),
+        "activities_of_none" => activities(ActivityScope::Global),
+        _ => activities(ActivityScope::Projects {
+            ids: &[7, 8],
+            includes_global: true,
+        }),
+    };
+    let name = entity.strip_prefix("activities").map_or_else(
+        || format!("{entity}_{who}_{selection}"),
+        |of| format!("activities_{who}_{selection}{of}"),
+    );
+    assert_recorded(&ENTITIES["choices"][&name], &builder.unwrap());
+}
+
+#[test]
+fn tag_choices() {
+    let builder = choices::tags(&manager()).unwrap();
+    assert_recorded(&ENTITIES["choices"]["tags"], &builder);
+}
+
+/// The page with the own records shows them also when their project is given
+/// to a team of other users.
+#[rstest]
+fn own_records_have_no_team_limit() {
+    let query = TimesheetQuery {
+        user: Some(2),
+        ..TimesheetQuery::new(None)
+    };
+    assert_query("default", &query, &ALL_ENTITIES);
+}
+
+#[rstest]
+#[case::nothing(TimesheetQuery::new(None), 0)]
+#[case::page(TimesheetQuery { page: 3, ..TimesheetQuery::new(None) }, 0)]
+#[case::size(TimesheetQuery { page_size: 10, ..TimesheetQuery::new(None) }, 1)]
+#[case::order(TimesheetQuery { order: Order::Ascending, order_by: String::from("end"), ..TimesheetQuery::new(None) }, 2)]
+#[case::entities(TimesheetQuery { customers: vec![1], tags: vec![1, 2], ..TimesheetQuery::new(None) }, 2)]
+#[case::state(TimesheetQuery { state: Some(State::Running), ..TimesheetQuery::new(None) }, 1)]
+fn number_of_filters(#[case] query: TimesheetQuery, #[case] expected: i64) {
+    assert_eq!(query.count_filter(), expected);
 }

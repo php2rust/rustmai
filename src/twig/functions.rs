@@ -24,12 +24,13 @@ use super::translator::RequestTranslator;
 use crate::json::{self, Document};
 use crate::menu::{self, MainMenu, MenuItem};
 use crate::user::User;
-use crate::{color, constants, locales, theme, timesheet};
+use crate::{color, constants, locales, page_actions, theme, timesheet};
 
 /// `tabler.icons` of `config/packages/tabler.yaml`; `-` is `_` in a name.
 static ICONS: Document = LazyLock::new(|| json::object(include_str!("../../config/icons.json")));
 
-fn with_extension<T>(
+/// Gives the application's extension of the environment.
+pub(super) fn with_extension<T>(
     call: &Call<'_>,
     read: impl FnOnce(&AppExtension) -> Result<T, Error>,
 ) -> Result<T, Error> {
@@ -42,7 +43,7 @@ fn with_extension<T>(
 }
 
 /// A string argument; an argument that is missing is an empty string.
-fn text(arguments: &[Value], index: usize) -> String {
+pub(super) fn text(arguments: &[Value], index: usize) -> String {
     arguments
         .get(index)
         .and_then(Value::to_php_string)
@@ -259,12 +260,29 @@ pub fn user_shortcuts(call: &Call<'_>, arguments: Vec<Value>) -> R {
     })
 }
 
-/// `actions($user, $action, $view, $payload)`: the buttons of a page.
-pub fn actions(_: &Call<'_>, arguments: Vec<Value>) -> R {
-    Err(Error::logic(format!(
-        "The actions of \"{}\" are not ported.",
-        text(&arguments, 1)
-    )))
+/// `actions($user, $action, $view, $payload)`: the buttons of a page or of a
+/// record.
+pub fn actions(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    let (name, view) = (text(&arguments, 1), text(&arguments, 2));
+    let payload = match arguments.get(3) {
+        Some(Value::Array(payload)) => payload.clone(),
+        _ => PhpArray::new(),
+    };
+    with_extension(call, |extension| {
+        let is_granted =
+            |attribute: &str, subject: &Value| extension.is_granted(attribute, subject);
+        let context = page_actions::Context {
+            is_granted: &is_granted,
+            router: &extension.router,
+            database: &extension.database,
+            is_index: view == "index",
+        };
+        let actions = page_actions::actions(&context, &name, &payload)?;
+        Ok(view_object(
+            "App\\Event\\PageActionsEvent",
+            [("getActions", Value::Array(actions))],
+        ))
+    })
 }
 
 /// `theme_event($eventName)`: the HTML that plugins add.
@@ -293,9 +311,7 @@ pub fn iso_day_by_name(_: &Call<'_>, arguments: Vec<Value>) -> R {
 pub fn javascript_configurations(call: &Call<'_>, arguments: Vec<Value>) -> R {
     with_extension(call, |extension| {
         let user = user_argument(&arguments);
-        // The page's user gives the locale of numbers and dates.
-        let signed_in = extension.page.user.as_ref().and_then(User::of);
-        let locale = signed_in.map_or(extension.page.locale.as_str(), User::locale);
+        let locale = extension.format_locale();
         let language = match arguments.get(1) {
             Some(Value::Null) | None => user.map_or(locale, User::language).to_owned(),
             Some(_) => text(&arguments, 1),
@@ -405,6 +421,22 @@ pub fn colorize(_: &Call<'_>, arguments: Vec<Value>) -> R {
         // Kimai takes a random color.
         _ => Err(Error::logic("A color needs a text.")),
     }
+}
+
+/// `$color|default_color`.
+pub fn default_color(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    let color = arguments.into_iter().next().unwrap_or_default();
+    Ok(if color.is_null() {
+        Value::from(color::DEFAULT)
+    } else {
+        color
+    })
+}
+
+/// `class_name($object)`.
+pub fn class_name(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    let object = arguments.first().and_then(Value::as_object);
+    Ok(object.map_or(Value::Null, |object| Value::from(object.class())))
 }
 
 /// `$color|font_contrast`.

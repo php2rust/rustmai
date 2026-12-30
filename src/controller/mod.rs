@@ -2,17 +2,21 @@
 //! request.
 
 pub mod about;
+mod data_table;
 pub mod error;
 pub mod homepage;
 mod page_setup;
 pub mod redirect;
+mod search;
 pub mod security;
+pub mod timesheet;
 
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::redirect_response::RedirectResponse;
+use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::{
@@ -21,6 +25,7 @@ use symfony_http_kernel::controller::{
 use symfony_http_kernel::controller_resolver::{ClassRegistry, Method};
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::http_kernel::response_handle;
+use symfony_security_core::exception::Error as SecurityError;
 
 use crate::error::{message, throwable};
 use crate::services::Services;
@@ -42,6 +47,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         redirect::framework_class(services),
         redirect::routing_class(services),
         security::class(services),
+        timesheet::class(services),
     ] {
         registry.declare_class(class).map_err(throwable)?;
     }
@@ -81,6 +87,26 @@ fn action(
     )
 }
 
+/// `denyAccessUnlessGranted($attribute)`, and the attribute `IsGranted`.
+fn deny_access_unless_granted(services: &Services, attribute: &str) -> Result<(), Throwable> {
+    if services.is_granted(attribute)? {
+        return Ok(());
+    }
+    let message = format!("Access Denied by #[IsGranted(\"{attribute}\")] on controller");
+    Err(throwable(SecurityError::access_denied(message)))
+}
+
+/// `addFlash($type, $message)`: a message for the next page. The template
+/// translates it.
+fn flash(request: &RequestHandle, kind: &str, message: &str) -> Result<(), Throwable> {
+    let session = request.with_mut(Request::get_session).map_err(throwable)?;
+    let Some(session) = session.as_flash_bag_aware() else {
+        return Ok(());
+    };
+    let messages = session.get_flash_bag().map_err(throwable)?;
+    messages.add(kind, Value::from(message)).map_err(throwable)
+}
+
 /// `redirectToRoute($route)` in the locale of the request.
 fn redirect_to_route(
     services: &Services,
@@ -106,7 +132,7 @@ pub(crate) fn redirect_to(url: impl Into<PhpString>, status: i64) -> Result<Resp
 /// `$request->getLocale()`.
 pub(crate) fn locale(request: &RequestHandle) -> String {
     request
-        .with(symfony_http_foundation::request::Request::get_locale)
+        .with(Request::get_locale)
         .to_string_lossy()
         .into_owned()
 }

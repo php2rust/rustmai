@@ -1,14 +1,19 @@
 //! `src/Repository/TimesheetRepository.php`: the query of a list.
 
 use php2rs_compatibility_tools::value::datetime::DateTime;
-use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::ops::to_int;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
+use php2rs_doctrine_orm::query::context::HYDRATE_OBJECT;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
+use php2rs_doctrine_orm::run_now::run_now;
 
+use super::list;
 use super::query::{State, TimesheetQuery};
 use super::search::{self, add_search_term};
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::mapping::{TIMESHEET, TIMESHEET_META};
+use crate::pagination::Pagination;
 
 /// An entity that can be given to teams.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -62,11 +67,6 @@ fn unique(ids: impl IntoIterator<Item = i64>) -> Vec<i64> {
         }
     }
     unique
-}
-
-/// The ids as an array of PHP.
-fn list(ids: &[i64]) -> Value {
-    Value::Array(PhpArray::list(ids.iter().copied().map(Value::Int)))
 }
 
 /// `addPermissionCriteria($qb, $user, $teams)`: only the records whose
@@ -186,10 +186,11 @@ pub fn query_builder(
     // on two pages.
     builder.add_order_by("t.id", Some(order.into()))?;
 
-    let viewer = &query.viewer;
+    // For a user who sees all data, there is no other condition.
+    let viewer = query.viewer.as_ref().filter(|viewer| !viewer.sees_all_data);
     let mut users: Vec<i64> = query.user.into_iter().collect();
     let mut teams = Vec::new();
-    if users.is_empty() && !viewer.sees_all_data {
+    if let Some(viewer) = viewer.filter(|_| users.is_empty()) {
         users.push(viewer.id);
         for team in viewer.teams.iter().filter(|team| team.is_led) {
             teams.push(team.id);
@@ -203,13 +204,9 @@ pub fn query_builder(
 
     add_filters(&mut builder, query)?;
 
-    let restricted = if viewer.sees_all_data {
-        &[]
-    } else {
-        restricted
-    };
-    let own_teams = viewer.teams.iter().map(|team| team.id);
-    let teams = unique(teams.into_iter().chain(own_teams));
+    let restricted = if viewer.is_some() { restricted } else { &[] };
+    let own_teams = viewer.into_iter().flat_map(|viewer| &viewer.teams);
+    let teams = unique(teams.into_iter().chain(own_teams.map(|team| team.id)));
     add_permission_criteria(&mut builder, &teams, restricted)?;
     if let Some(search) = &query.search_term {
         let configuration = search::Configuration {
@@ -234,4 +231,55 @@ pub fn query_builder(
         builder.left_join("t.activity", "a", None, None, None)?;
     }
     Ok(builder)
+}
+
+/// `TimesheetResult`: the numbers of all records that match, and the records
+/// of one page.
+pub struct TimesheetResult {
+    /// The number of all records, and the page.
+    pub pagination: Pagination,
+    /// The seconds of all records.
+    pub duration: i64,
+    pub records: Vec<Object>,
+}
+
+/// `getTimesheetResult($query)`. A page after the last one becomes the last
+/// one.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn find(database: &RequestDatabase, query: &TimesheetQuery) -> Result<TimesheetResult, Thrown> {
+    let manager = database.manager()?;
+    let restricted = team_restrictions(database)?;
+    let mut statistic = query_builder(manager, query, &restricted)?;
+    statistic.reset_dql_part("orderBy");
+    statistic.select(vec![
+        "COUNT(t.id) as counter".into(),
+        "COALESCE(SUM(t.duration), 0) as duration".into(),
+    ])?;
+    let Value::Array(rows) = run_now(statistic.get_query()?.get_array_result())? else {
+        return Err(Thrown::new("LogicException", "The query has no result.", 0));
+    };
+    let number = |name: &str| match rows.values().next() {
+        Some(Value::Array(row)) => row.get(&Key::from(name)).map_or(0, to_int),
+        _ => 0,
+    };
+    let (count, duration) = (number("counter"), number("duration"));
+
+    let pagination = Pagination::new(count, query.page_size, query.page);
+    let mut page = query_builder(manager, query, &restricted)?;
+    page.set_first_result(Some(pagination.offset()))
+        .set_max_results(Some(query.page_size))?;
+    let records = run_now(page.get_query()?.get_result(HYDRATE_OBJECT))?;
+    let records = match records {
+        Value::Array(records) => records,
+        _ => PhpArray::new(),
+    };
+    let records = records.values().filter_map(Value::as_object).cloned();
+    Ok(TimesheetResult {
+        pagination,
+        duration,
+        records: records.collect(),
+    })
 }

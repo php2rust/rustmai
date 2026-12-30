@@ -5,7 +5,8 @@ use std::fs;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
-use symfony_http_foundation::request_stack::RequestStack;
+use symfony_form::form_factory::FormFactory;
+use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_kernel::exception::Throwable;
 use symfony_security_core::authentication::token::storage::usage_tracking_token_storage::UsageTrackingTokenStorage;
 use symfony_security_core::authentication::token::storage::{
@@ -24,12 +25,18 @@ use symfony_twig_bridge::app_variable::AppVariable;
 
 use crate::config::Config;
 use crate::configuration::SystemConfiguration;
+use crate::controller::locale as request_locale;
+use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::{Database, RequestDatabase};
 use crate::error::{message, throwable};
+use crate::form::label::Labels;
+use crate::form::{self, FormContext};
+use crate::repository::query::Viewer;
 use crate::routing::{self, RouteMatcher, Router};
 use crate::security::permissions::RolePermissionManager;
 use crate::twig::Renderer;
 use crate::twig::encore::Entrypoints;
+use crate::twig::translator::RequestTranslator;
 use crate::user::User;
 use crate::{json, security};
 
@@ -79,6 +86,7 @@ pub struct Services {
     pub untracked_token_storage: Arc<TokenStorage>,
     /// `security.token_storage`: to read the token is to use the session.
     pub token_storage: Arc<UsageTrackingTokenStorage>,
+    pub permissions: Arc<RolePermissionManager>,
     pub access_decision_manager: Arc<AccessDecisionManager>,
     pub checker: Arc<AuthorizationChecker>,
     pub csrf_storage: Arc<SessionTokenStorage>,
@@ -155,6 +163,7 @@ impl Services {
             database,
             untracked_token_storage,
             token_storage,
+            permissions,
             access_decision_manager,
             checker,
             csrf_storage,
@@ -186,6 +195,43 @@ impl Services {
     /// See [`Self::user`].
     pub fn current_user(&self) -> Result<Option<User>, Throwable> {
         Ok(self.user()?.as_ref().and_then(User::of).cloned())
+    }
+
+    /// The user with the teams.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn viewer(&self, user: &User) -> Result<Viewer, Throwable> {
+        let viewer = self.permissions.viewer(user).map_err(throwable)?;
+        Ok(Viewer::clone(&viewer))
+    }
+
+    /// `form.factory`, for the forms of a user.
+    ///
+    /// # Errors
+    ///
+    /// The database does not answer, or the time zone of the user does not
+    /// exist.
+    pub fn form_factory(
+        &self,
+        request: &RequestHandle,
+        user: &User,
+    ) -> Result<Arc<FormFactory>, Throwable> {
+        let (locale, timezone) = (user.locale(), user.timezone());
+        let translator = RequestTranslator::new(request_locale(request));
+        let context = FormContext {
+            database: Arc::clone(&self.database),
+            router: Arc::clone(&self.router),
+            viewer: self.viewer(user)?,
+            labels: Labels::new(&self.configuration, locale, timezone, translator.clone()),
+            dates: DateTimeFactory::for_user(user).map_err(throwable)?,
+            locale: locale.to_owned(),
+            timezone: timezone.to_owned(),
+            translator,
+            csrf_tokens: Arc::clone(&self.csrf_tokens),
+        };
+        form::factory(&Arc::new(context)).map_err(throwable)
     }
 
     /// `isGranted($attribute)`.

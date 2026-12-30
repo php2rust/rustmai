@@ -7,7 +7,6 @@ use php2rs_compatibility_tools::value::{
     Key, Object, PhpArray, PhpObject, Thrown, Value, php_array,
 };
 use php2rs_doctrine_orm::collection_object;
-use php2rs_doctrine_orm::object::EntityObject;
 use php2rs_doctrine_orm::run_now::run_now;
 use symfony_security_core::user::user_interface::{
     EQUATABLE_INTERFACE, EquatableInterface, PASSWORD_AUTHENTICATED_USER_INTERFACE,
@@ -16,6 +15,7 @@ use symfony_security_core::user::user_interface::{
 
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
+use crate::doctrine::entity::{read, text};
 use crate::doctrine::mapping::USER;
 use crate::locales;
 
@@ -88,26 +88,9 @@ pub struct User {
     preferences: Vec<(String, Option<String>)>,
 }
 
-/// `(string) $value`, or `None` for `null`.
-fn text(value: &Value) -> Option<String> {
-    if value.is_null() {
-        return None;
-    }
-    let text = value.to_php_string()?;
-    Some(text.to_string_lossy().into_owned())
-}
-
 /// The text, or `null`.
 fn optional(text: Option<&str>) -> Value {
     text.map_or(Value::Null, Value::from)
-}
-
-/// The value of a property of an entity.
-fn read(entity: &Object, property: &str) -> Result<Value, Thrown> {
-    let object = entity
-        .downcast_ref::<EntityObject>()
-        .ok_or_else(|| Thrown::new("TypeError", "The object is not an entity.", 0))?;
-    Ok(object.read(property)?.unwrap_or(Value::Null))
 }
 
 /// The timestamp of a date object.

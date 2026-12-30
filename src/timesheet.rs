@@ -49,6 +49,11 @@ impl TrackingMode {
         matches!(self, Self::Default | Self::DurationFixedBegin)
     }
 
+    /// `canSeeBeginAndEndTimes()`.
+    pub const fn shows_begin_and_end(self) -> bool {
+        !matches!(self, Self::DurationFixedBegin)
+    }
+
     /// `canEditEnd()`.
     pub const fn can_edit_end(self) -> bool {
         matches!(self, Self::Default)

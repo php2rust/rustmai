@@ -2,7 +2,10 @@
 //! timesheet records shows.
 
 use php2rs_compatibility_tools::value::datetime::DateTimeImmutable;
+use php2rs_compatibility_tools::value::ops::to_int;
+use php2rs_compatibility_tools::value::{Key, Thrown, php_array};
 
+use crate::doctrine::RequestDatabase;
 use crate::search_term::SearchTerm;
 
 /// `BaseQuery::DEFAULT_PAGESIZE`.
@@ -51,6 +54,47 @@ pub struct Viewer {
     pub teams: Vec<Team>,
 }
 
+impl Viewer {
+    /// Reads the teams of a user.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn load(
+        database: &RequestDatabase,
+        user_id: i64,
+        sees_all_data: bool,
+    ) -> Result<Self, Thrown> {
+        let rows = database.rows(
+            "SELECT m.team_id, m.user_id, m.teamlead FROM kimai2_users_teams m \
+             INNER JOIN kimai2_users_teams o ON o.team_id = m.team_id AND o.user_id = ? \
+             ORDER BY o.id, m.id",
+            &php_array![user_id],
+        )?;
+        let mut teams: Vec<Team> = Vec::new();
+        for row in &rows {
+            let field = |name: &str| row.get(&Key::from(name)).map_or(0, to_int);
+            let (id, member) = (field("team_id"), field("user_id"));
+            if teams.last().is_none_or(|team| team.id != id) {
+                teams.push(Team {
+                    id,
+                    is_led: false,
+                    members: Vec::new(),
+                });
+            }
+            if let Some(team) = teams.last_mut() {
+                team.members.push(member);
+                team.is_led |= member == user_id && field("teamlead") != 0;
+            }
+        }
+        Ok(Self {
+            id: user_id,
+            sees_all_data,
+            teams,
+        })
+    }
+}
+
 /// `TimesheetQuery`. Entities are here by their ids. `None` is the same as
 /// the state "all" of Kimai.
 #[derive(Debug, Clone)]
@@ -62,7 +106,9 @@ pub struct TimesheetQuery {
     pub search_term: Option<SearchTerm>,
     /// The only user whose records are in the list.
     pub user: Option<i64>,
-    pub viewer: Viewer,
+    /// The user whose teams limit the list. The list with the own records has
+    /// no such limit.
+    pub viewer: Option<Viewer>,
     pub begin: Option<DateTimeImmutable>,
     pub end: Option<DateTimeImmutable>,
     pub state: Option<State>,
@@ -75,8 +121,8 @@ pub struct TimesheetQuery {
 }
 
 impl TimesheetQuery {
-    /// `new TimesheetQuery()` for this user.
-    pub fn new(viewer: Viewer) -> Self {
+    /// `new TimesheetQuery()`, with `setCurrentUser()` for a viewer.
+    pub fn new(viewer: Option<Viewer>) -> Self {
         Self {
             page: 1,
             page_size: DEFAULT_PAGE_SIZE,
@@ -95,5 +141,24 @@ impl TimesheetQuery {
             activities: Vec::new(),
             tags: Vec::new(),
         }
+    }
+    /// `countFilter()`: how many fields of the search form have another value
+    /// than the default one. The page is no filter.
+    pub fn count_filter(&self) -> i64 {
+        let has_filter = [
+            self.page_size != DEFAULT_PAGE_SIZE,
+            self.order_by != "begin",
+            self.order != Order::Descending,
+            self.search_term.is_some(),
+            self.begin.is_some() || self.end.is_some(),
+            self.is_exported.is_some(),
+            self.state.is_some(),
+            self.is_billable.is_some(),
+            !self.tags.is_empty(),
+            !self.activities.is_empty(),
+            !self.projects.is_empty(),
+            !self.customers.is_empty(),
+        ];
+        has_filter.into_iter().map(i64::from).sum()
     }
 }

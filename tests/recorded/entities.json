@@ -526,5 +526,285 @@
             "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) ORDER BY t.begin DESC, t.id DESC",
             "parameters": {}
         }
+    },
+    "choices": {
+        "customers_no_team_none": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND SIZE(c.teams) = 0 ORDER BY c.name ASC",
+            "parameters": {
+                "visible": true
+            }
+        },
+        "projects_no_team_none": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE (p.visible = :visible AND c.visible = :customer_visible) AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY c.name ASC, p.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true
+            }
+        },
+        "activities_no_team_none_of_none": {
+            "dql": "SELECT a FROM App\\Entity\\Activity a WHERE (a.visible = :visible AND a.project IS NULL) AND SIZE(a.teams) = 0 ORDER BY a.project DESC, a.name ASC",
+            "parameters": {
+                "visible": true
+            }
+        },
+        "activities_no_team_none_of_some": {
+            "dql": "SELECT a, p, c FROM App\\Entity\\Activity a LEFT JOIN a.project p LEFT JOIN p.customer c WHERE (a.visible = :visible AND (a.project IS NULL OR (p.visible = :is_visible AND c.visible = :is_visible)) AND (a.project IN(:project) OR a.project IS NULL)) AND (SIZE(a.teams) = 0 AND SIZE(p.teams) = 0 AND SIZE(c.teams) = 0) ORDER BY a.project DESC, a.name ASC",
+            "parameters": {
+                "visible": true,
+                "is_visible": true,
+                "project": [
+                    7,
+                    8
+                ]
+            }
+        },
+        "customers_no_team_some": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE (c.id IN(:customer) OR c.visible = :visible) AND SIZE(c.teams) = 0 ORDER BY c.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer": [
+                    4,
+                    5
+                ]
+            }
+        },
+        "projects_no_team_some": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE (p.id IN(:project) OR (p.visible = :visible AND c.visible = :customer_visible AND p.customer IN(:customer))) AND (SIZE(c.teams) = 0 AND SIZE(p.teams) = 0) ORDER BY c.name ASC, p.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true,
+                "customer": [
+                    4,
+                    5
+                ],
+                "project": [
+                    4,
+                    5
+                ]
+            }
+        },
+        "activities_no_team_some_of_none": {
+            "dql": "SELECT a, p, c FROM App\\Entity\\Activity a LEFT JOIN a.project p LEFT JOIN p.customer c WHERE (a.id IN(:activity) OR (a.visible = :visible AND a.project IS NULL)) AND (SIZE(a.teams) = 0 AND SIZE(p.teams) = 0 AND SIZE(c.teams) = 0) ORDER BY a.project DESC, a.name ASC",
+            "parameters": {
+                "visible": true,
+                "activity": [
+                    4,
+                    5
+                ]
+            }
+        },
+        "activities_no_team_some_of_some": {
+            "dql": "SELECT a, p, c FROM App\\Entity\\Activity a LEFT JOIN a.project p LEFT JOIN p.customer c WHERE (a.id IN(:activity) OR (a.visible = :visible AND (a.project IS NULL OR (p.visible = :is_visible AND c.visible = :is_visible)) AND (a.project IN(:project) OR a.project IS NULL))) AND (SIZE(a.teams) = 0 AND SIZE(p.teams) = 0 AND SIZE(c.teams) = 0) ORDER BY a.project DESC, a.name ASC",
+            "parameters": {
+                "visible": true,
+                "is_visible": true,
+                "project": [
+                    7,
+                    8
+                ],
+                "activity": [
+                    4,
+                    5
+                ]
+            }
+        },
+        "customers_member_none": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible AND (SIZE(c.teams) = 0 OR :teams MEMBER OF c.teams) ORDER BY c.name ASC",
+            "parameters": {
+                "visible": true,
+                "teams": [
+                    10,
+                    11
+                ]
+            }
+        },
+        "projects_member_none": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE (p.visible = :visible AND c.visible = :customer_visible) AND ((SIZE(p.teams) = 0 OR :teams MEMBER OF p.teams) AND (SIZE(c.teams) = 0 OR :teams MEMBER OF c.teams)) ORDER BY c.name ASC, p.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true,
+                "teams": [
+                    10,
+                    11
+                ]
+            }
+        },
+        "activities_member_none_of_none": {
+            "dql": "SELECT a FROM App\\Entity\\Activity a WHERE (a.visible = :visible AND a.project IS NULL) AND (SIZE(a.teams) = 0 OR :teams MEMBER OF a.teams) ORDER BY a.project DESC, a.name ASC",
+            "parameters": {
+                "visible": true,
+                "teams": [
+                    10,
+                    11
+                ]
+            }
+        },
+        "activities_member_none_of_some": {
+            "dql": "SELECT a, p, c FROM App\\Entity\\Activity a LEFT JOIN a.project p LEFT JOIN p.customer c WHERE (a.visible = :visible AND (a.project IS NULL OR (p.visible = :is_visible AND c.visible = :is_visible)) AND (a.project IN(:project) OR a.project IS NULL)) AND ((SIZE(a.teams) = 0 OR :teams MEMBER OF a.teams) AND (SIZE(p.teams) = 0 OR :teams MEMBER OF p.teams) AND (SIZE(c.teams) = 0 OR :teams MEMBER OF c.teams)) ORDER BY a.project DESC, a.name ASC",
+            "parameters": {
+                "visible": true,
+                "is_visible": true,
+                "project": [
+                    7,
+                    8
+                ],
+                "teams": [
+                    10,
+                    11
+                ]
+            }
+        },
+        "customers_member_some": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE (c.id IN(:customer) OR c.visible = :visible) AND (SIZE(c.teams) = 0 OR :teams MEMBER OF c.teams) ORDER BY c.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer": [
+                    4,
+                    5
+                ],
+                "teams": [
+                    10,
+                    11
+                ]
+            }
+        },
+        "projects_member_some": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE (p.id IN(:project) OR (p.visible = :visible AND c.visible = :customer_visible AND p.customer IN(:customer))) AND ((SIZE(p.teams) = 0 OR :teams MEMBER OF p.teams) AND (SIZE(c.teams) = 0 OR :teams MEMBER OF c.teams)) ORDER BY c.name ASC, p.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true,
+                "customer": [
+                    4,
+                    5
+                ],
+                "project": [
+                    4,
+                    5
+                ],
+                "teams": [
+                    10,
+                    11
+                ]
+            }
+        },
+        "activities_member_some_of_none": {
+            "dql": "SELECT a, p, c FROM App\\Entity\\Activity a LEFT JOIN a.project p LEFT JOIN p.customer c WHERE (a.id IN(:activity) OR (a.visible = :visible AND a.project IS NULL)) AND ((SIZE(a.teams) = 0 OR :teams MEMBER OF a.teams) AND (SIZE(p.teams) = 0 OR :teams MEMBER OF p.teams) AND (SIZE(c.teams) = 0 OR :teams MEMBER OF c.teams)) ORDER BY a.project DESC, a.name ASC",
+            "parameters": {
+                "visible": true,
+                "activity": [
+                    4,
+                    5
+                ],
+                "teams": [
+                    10,
+                    11
+                ]
+            }
+        },
+        "activities_member_some_of_some": {
+            "dql": "SELECT a, p, c FROM App\\Entity\\Activity a LEFT JOIN a.project p LEFT JOIN p.customer c WHERE (a.id IN(:activity) OR (a.visible = :visible AND (a.project IS NULL OR (p.visible = :is_visible AND c.visible = :is_visible)) AND (a.project IN(:project) OR a.project IS NULL))) AND ((SIZE(a.teams) = 0 OR :teams MEMBER OF a.teams) AND (SIZE(p.teams) = 0 OR :teams MEMBER OF p.teams) AND (SIZE(c.teams) = 0 OR :teams MEMBER OF c.teams)) ORDER BY a.project DESC, a.name ASC",
+            "parameters": {
+                "visible": true,
+                "is_visible": true,
+                "project": [
+                    7,
+                    8
+                ],
+                "activity": [
+                    4,
+                    5
+                ],
+                "teams": [
+                    10,
+                    11
+                ]
+            }
+        },
+        "customers_super_admin_none": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.visible = :visible ORDER BY c.name ASC",
+            "parameters": {
+                "visible": true
+            }
+        },
+        "projects_super_admin_none": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.visible = :visible AND c.visible = :customer_visible ORDER BY c.name ASC, p.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true
+            }
+        },
+        "activities_super_admin_none_of_none": {
+            "dql": "SELECT a FROM App\\Entity\\Activity a WHERE a.visible = :visible AND a.project IS NULL ORDER BY a.project DESC, a.name ASC",
+            "parameters": {
+                "visible": true
+            }
+        },
+        "activities_super_admin_none_of_some": {
+            "dql": "SELECT a, p, c FROM App\\Entity\\Activity a LEFT JOIN a.project p LEFT JOIN p.customer c WHERE a.visible = :visible AND (a.project IS NULL OR (p.visible = :is_visible AND c.visible = :is_visible)) AND (a.project IN(:project) OR a.project IS NULL) ORDER BY a.project DESC, a.name ASC",
+            "parameters": {
+                "visible": true,
+                "is_visible": true,
+                "project": [
+                    7,
+                    8
+                ]
+            }
+        },
+        "customers_super_admin_some": {
+            "dql": "SELECT c FROM App\\Entity\\Customer c WHERE c.id IN(:customer) OR c.visible = :visible ORDER BY c.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer": [
+                    4,
+                    5
+                ]
+            }
+        },
+        "projects_super_admin_some": {
+            "dql": "SELECT p FROM App\\Entity\\Project p LEFT JOIN p.customer c WHERE p.id IN(:project) OR (p.visible = :visible AND c.visible = :customer_visible AND p.customer IN(:customer)) ORDER BY c.name ASC, p.name ASC",
+            "parameters": {
+                "visible": true,
+                "customer_visible": true,
+                "customer": [
+                    4,
+                    5
+                ],
+                "project": [
+                    4,
+                    5
+                ]
+            }
+        },
+        "activities_super_admin_some_of_none": {
+            "dql": "SELECT a, p, c FROM App\\Entity\\Activity a LEFT JOIN a.project p LEFT JOIN p.customer c WHERE a.id IN(:activity) OR (a.visible = :visible AND a.project IS NULL) ORDER BY a.project DESC, a.name ASC",
+            "parameters": {
+                "visible": true,
+                "activity": [
+                    4,
+                    5
+                ]
+            }
+        },
+        "activities_super_admin_some_of_some": {
+            "dql": "SELECT a, p, c FROM App\\Entity\\Activity a LEFT JOIN a.project p LEFT JOIN p.customer c WHERE a.id IN(:activity) OR (a.visible = :visible AND (a.project IS NULL OR (p.visible = :is_visible AND c.visible = :is_visible)) AND (a.project IN(:project) OR a.project IS NULL)) ORDER BY a.project DESC, a.name ASC",
+            "parameters": {
+                "visible": true,
+                "is_visible": true,
+                "project": [
+                    7,
+                    8
+                ],
+                "activity": [
+                    4,
+                    5
+                ]
+            }
+        },
+        "tags": {
+            "dql": "SELECT tag FROM App\\Entity\\Tag tag WHERE tag.visible = :visible ORDER BY tag.name ASC",
+            "parameters": {
+                "visible": true
+            }
+        }
     }
 }

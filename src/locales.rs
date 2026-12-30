@@ -67,6 +67,11 @@ pub fn date_format(locale: &str) -> &'static str {
     format(locale, "date")
 }
 
+/// `getTimeFormat($locale)`, a pattern of ICU.
+pub fn time_format(locale: &str) -> &'static str {
+    format(locale, "time")
+}
+
 /// `is24Hour($locale)`.
 pub fn is_24_hour(locale: &str) -> bool {
     !format(locale, "time").to_ascii_lowercase().contains('a')

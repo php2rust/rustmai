@@ -1,0 +1,34 @@
+-- Brings the test database back to `timesheets.sql`, with 140 more records.
+-- /en/timesheet/
+-- /en/timesheet/page/3
+-- /en/timesheet/page/9
+-- /en/timesheet/page/5?size=10
+-- /en/timesheet/?orderBy=rate&size=500
+-- /en/timesheet/?exported=4&size=20
+-- /en/timesheet/?tags[]=1&tags[]=2&size=500
+-- /en/timesheet/?projects[]=999
+-- /en/timesheet/?orderBy=nope&order=nope
+-- /en/timesheet/?searchTerm[]=a&unknown=1
+SET @worker = (SELECT id FROM kimai2_users WHERE username = 'worker');
+SET @lead = (SELECT id FROM kimai2_users WHERE username = 'lead');
+DELETE FROM kimai2_bookmarks;
+DELETE FROM kimai2_configuration WHERE name LIKE 'timesheet.%' OR name LIKE '%.choice_pattern';
+DELETE FROM kimai2_roles_permissions;
+DELETE FROM kimai2_teams;
+DELETE FROM kimai2_user_preferences WHERE user_id IN (@worker, @lead)
+  AND name IN ('locale', 'timezone', 'first_weekday', 'daily_stats');
+UPDATE kimai2_projects SET locked_until = NULL;
+UPDATE kimai2_activities SET visible = 1;
+DELETE FROM kimai2_timesheet WHERE id > 100;
+INSERT INTO kimai2_timesheet (id, `user`, activity_id, project_id, start_time, end_time, duration, description, rate, hourly_rate, exported, timezone, internal_rate, billable, category, date_tz, `break`)
+SELECT 100 + seq, IF(seq % 7 = 0, @lead, @worker), 1 + seq % 3, 1 + (seq * 5) % 3,
+  '2026-03-20 00:10:00' + INTERVAL seq * 11 HOUR,
+  IF(seq = 90, NULL, '2026-03-20 00:10:00' + INTERVAL seq * 11 HOUR + INTERVAL (seq * 37) % 900 MINUTE),
+  IF(seq = 90, NULL, ((seq * 37) % 900) * 60),
+  ELT(1 + seq % 5, NULL, '', 'Line one\r\nLine *two* https://example.com/a?b=1&c=2', '<script>alert(1)</script>', REPEAT('long text ', 30)),
+  seq * 3.335, seq * 0.77, seq % 4 = 0,
+  ELT(1 + seq % 4, 'UTC', 'America/New_York', 'Asia/Tokyo', 'Europe/Berlin'),
+  seq * 2.005, seq % 3 <> 0, 'work', DATE('2026-03-20 00:10:00' + INTERVAL seq * 11 HOUR), (seq % 6) * 300
+FROM seq_1_to_140;
+INSERT INTO kimai2_timesheet_tags (timesheet_id, tag_id) SELECT 100 + seq, 1 + seq % 2 FROM seq_1_to_140 WHERE seq % 3 = 0;
+INSERT INTO kimai2_timesheet_tags (timesheet_id, tag_id) SELECT 100 + seq, 2 - seq % 2 FROM seq_1_to_140 WHERE seq % 9 = 0;

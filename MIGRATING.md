@@ -15,6 +15,9 @@ Kimai: use them for other applications built on Symfony too.
    expected answer from memory.
 5. Compare each role. A page that is correct for the administrator can be
    wrong for a user with fewer permissions.
+   Do the same for settings, teams, languages and time zones: write one SQL
+   file for each into `compare/scenarios` and run `compare/scenarios.py`. This
+   found a wrong team filter that all tests of the query had passed.
 6. Accept a difference only with a reason in the comparison script.
 7. Load the page in rounds and look at the memory of the server. PHP frees
    everything after a request, and a cycle of `Rc` or `Arc` here is a leak.
@@ -29,5 +32,13 @@ Kimai: use them for other applications built on Symfony too.
 - **Versions.** The ports follow Symfony 8. An application for Symfony 6.4
   shows small differences, such as `zh-Hant` in place of `zh_Hant` in
   `Content-Language`. Read the source of both versions before you accept one.
+- **ICU.** The names and number formats of a locale change with the ICU
+  version. The port has the data of ICU 78, so compare with the version of the
+  original before you look for a defect.
+- **Caches.** The original can keep settings in a cache. Clear it after you
+  change the database, or both sides have different settings.
+- **Request state.** `Locale::set_default()` and `date_default_timezone_set()`
+  belong to a thread here, and a thread serves many requests. Set both at the
+  start of each request.
 - **Shared data.** The original and the port can run at the same time on one
   database, so an application can move page by page.
