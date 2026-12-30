@@ -1,6 +1,6 @@
 //! `src/Repository/UserRepository.php`.
 
-use php2rs_compatibility_tools::value::{Object, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, Thrown, Value, php_array};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
 
@@ -8,8 +8,9 @@ use super::choices::BOOLEAN;
 use super::query::{UserQuery, Viewer};
 use super::search::{Configuration, MetaFields, add_search_term};
 use super::{details, list, load, objects, team};
+use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::id;
-use crate::doctrine::mapping::{USER, USER_PREFERENCE};
+use crate::doctrine::mapping::{TIMESHEET, USER, USER_PREFERENCE};
 use crate::pagination::Page;
 use crate::team::users;
 use crate::user::ROLE_USER;
@@ -247,4 +248,28 @@ pub fn count_visible(manager: &EntityManager, viewer: &Viewer) -> Result<i64, Th
         Some(BOOLEAN.into()),
     );
     details::count_distinct("u.id", builder)
+}
+
+/// `deleteUser($delete, $replace)`: the records and the invoices of the user
+/// belong to the replacement, if there is one.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn delete(
+    database: &RequestDatabase,
+    user: &Object,
+    replacement: Option<&Object>,
+) -> Result<(), Thrown> {
+    let manager = database.manager()?;
+    details::delete(manager, user, || {
+        let Some(replacement) = replacement else {
+            return Ok(());
+        };
+        details::move_to(manager, TIMESHEET, "user", user, replacement)?;
+        // The invoices have no entity yet.
+        let sql = "UPDATE kimai2_invoices SET user_id = ? WHERE user_id = ?";
+        let ids = php_array![id(replacement)?, id(user)?];
+        database.execute(sql, &ids).map(drop)
+    })
 }

@@ -1,0 +1,221 @@
+//! `src/Entity/User.php` and `src/Entity/UserPreference.php`: the methods
+//! that change a user. The getters are in [`crate::doctrine::getters`].
+
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::object::DateTime;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
+use php2rs_doctrine_orm::collection_object;
+use php2rs_doctrine_orm::collection_object::ArrayCollectionObject;
+use php2rs_doctrine_orm::object::{construct, method, register_method, void_method};
+use php2rs_doctrine_orm::run_now::run_now;
+
+use super::{ROLE_USER, language_of, preference_of, remove_role, stored_roles};
+use crate::doctrine::entity::{read, read_text, text, write};
+use crate::doctrine::mapping::{USER, USER_PREFERENCE};
+use crate::doctrine::methods::{entity, getter, setter};
+use crate::team::{add_team, remove_team};
+
+/// `User::AUTH_INTERNAL`.
+pub const AUTH_INTERNAL: &str = "kimai";
+/// `User::PREFERENCE_PASSWORD_RESET`.
+const PASSWORD_RESET: &str = "__pw_reset__";
+/// `User::PREFERENCE_PASSWORD_RESET_LINK`.
+const PASSWORD_RESET_LINK: &str = "__pw_reset_link__";
+
+/// `getPreference($name)`: the preference of a user, stored or not.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn preference(user: &Object, name: &str) -> Result<Option<Object>, Thrown> {
+    let preferences = read(user, "preferences")?;
+    for item in run_now(collection_object::get_values(&preferences))? {
+        if let Value::Object(item) = item
+            && read_text(&item, "name")? == name
+        {
+            return Ok(Some(item));
+        }
+    }
+    Ok(None)
+}
+
+/// `addPreference(new UserPreference($name, $value))`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn add_preference(user: &Object, name: &str, value: Option<&str>) -> Result<(), Thrown> {
+    let value = value.map_or(Value::Null, Value::from);
+    let preference = construct(USER_PREFERENCE, &[Value::from(name), value])?;
+    write(&preference, "user", Value::Object(user.clone()))?;
+    let preferences = read(user, "preferences")?;
+    collection_object::add(&preferences, Value::Object(preference))
+}
+
+/// `setPreferenceValue($name, $value)`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn set_preference(user: &Object, name: &str, value: Option<&str>) -> Result<(), Thrown> {
+    match preference(user, name)? {
+        Some(preference) => write(&preference, "value", value.map_or(Value::Null, Value::from)),
+        None => add_preference(user, name, value),
+    }
+}
+
+/// `setRequiresPasswordReset($require)`.
+fn set_requires_password_reset(user: &Object, is_required: bool) -> Result<(), Thrown> {
+    let value = if is_required { "1" } else { "0" };
+    set_preference(user, PASSWORD_RESET, Some(value))?;
+    // The link of an earlier reset is not valid now.
+    if let Some(link) = preference(user, PASSWORD_RESET_LINK)? {
+        write(&link, "value", Value::Null)?;
+    }
+    if is_required {
+        return Ok(());
+    }
+    write(user, "passwordRequestedAt", Value::Null)
+}
+
+/// `isInternalUser()`: the password of the user is in the database.
+fn is_internal(user: &Object) -> Result<bool, Thrown> {
+    let auth = text(&read(user, "auth")?);
+    Ok(auth.is_none_or(|auth| auth == AUTH_INTERNAL))
+}
+
+/// `requiresPasswordReset()`.
+fn requires_password_reset(user: &Object) -> Result<bool, Thrown> {
+    if !is_internal(user)? || !read(user, "enabled")?.is_truthy() {
+        return Ok(false);
+    }
+    Ok(preference_of(user, PASSWORD_RESET)?.as_deref() == Some("1"))
+}
+
+/// `addRole($role)`. The role of all users is not stored.
+fn add_role(user: &Object, role: &str) -> Result<(), Thrown> {
+    let role = role.to_ascii_uppercase();
+    let mut roles = stored_roles(user)?;
+    if role == ROLE_USER || roles.contains(&role) {
+        return Ok(());
+    }
+    roles.push(role);
+    let roles = roles.into_iter().map(Value::from);
+    write(user, "roles", Value::Array(PhpArray::list(roles)))
+}
+
+/// `setRoles($roles)`.
+fn set_roles(user: &Object, roles: &Value) -> Result<(), Thrown> {
+    write(user, "roles", PhpArray::new().into())?;
+    if let Value::Array(roles) = roles {
+        for role in roles.values().filter_map(text) {
+            add_role(user, &role)?;
+        }
+    }
+    Ok(())
+}
+
+/// `User::__construct()`.
+fn construct_user(user: &Object) -> Result<(), Thrown> {
+    let now = DateTime::object(DateTimeImmutable::now());
+    write(user, "registeredAt", now)?;
+    for property in ["preferences", "memberships"] {
+        let empty = ArrayCollectionObject::new(PhpArray::new());
+        write(user, property, Value::Object(empty))?;
+    }
+    Ok(())
+}
+
+/// Declares a setter that cuts a text after `length` characters
+/// (`StringHelper::ensureMaxLength()`).
+fn cutting_setter(name: &str, property: &'static str, length: usize) {
+    let body = void_method(move |this, call| {
+        let text = text(&call.argument(0));
+        let text = text.map(|text| text.chars().take(length).collect::<String>());
+        write(this, property, text.map_or(Value::Null, Value::from))
+    });
+    register_method(USER, name, body);
+}
+
+/// Declares a setter for a preference that has a default value.
+fn preference_setter(name: &str, preference: &'static str, default: fn() -> String) {
+    let body = void_method(move |this, call| {
+        let value = text(&call.argument(0)).unwrap_or_else(default);
+        set_preference(this, preference, Some(&value))
+    });
+    register_method(USER, name, body);
+}
+
+/// The argument as text.
+fn text_argument(argument: &Value) -> String {
+    text(argument).unwrap_or_default()
+}
+
+/// Declares the methods for the roles, the teams and the password.
+fn register_access() {
+    let add = void_method(|this, call| add_role(this, &text_argument(&call.argument(0))));
+    register_method(USER, "addRole", add);
+    let remove = void_method(|this, call| remove_role(this, &text_argument(&call.argument(0))));
+    register_method(USER, "removeRole", remove);
+    let set = void_method(|this, call| set_roles(this, &call.argument(0)));
+    register_method(USER, "setRoles", set);
+    let add = void_method(|this, call| add_team(this, &entity(call)?));
+    register_method(USER, "addTeam", add);
+    let remove = void_method(|this, call| remove_team(this, &entity(call)?));
+    register_method(USER, "removeTeam", remove);
+    let requires = method(|this, _| requires_password_reset(this).map(Value::Bool));
+    register_method(USER, "requiresPasswordReset", requires);
+    let set =
+        void_method(|this, call| set_requires_password_reset(this, call.argument(0).is_truthy()));
+    register_method(USER, "setRequiresPasswordReset", set);
+}
+
+/// Declares the methods, one time for the process.
+pub fn register() {
+    register_method(
+        USER,
+        "__construct",
+        void_method(|this, _| construct_user(this)),
+    );
+    for (name, property) in [
+        ("setUsername", "username"),
+        ("setEmail", "email"),
+        ("setAvatar", "avatar"),
+        ("setColor", "color"),
+        ("setEnabled", "enabled"),
+        ("setSystemAccount", "systemAccount"),
+        ("setSupervisor", "supervisor"),
+        ("setPlainPassword", "plainPassword"),
+    ] {
+        setter(USER, name, property);
+    }
+    for (name, property) in [
+        ("getPassword", "password"),
+        ("getPlainPassword", "plainPassword"),
+        ("getSignatureDate", "signatureDate"),
+    ] {
+        getter(USER, name, property);
+    }
+    cutting_setter("setAlias", "alias", 60);
+    cutting_setter("setTitle", "title", 50);
+    cutting_setter("setAccountNumber", "accountNumber", 30);
+
+    preference_setter("setLanguage", "language", super::default_language);
+    preference_setter("setLocale", "locale", super::default_language);
+    preference_setter("setTimezone", "timezone", super::default_timezone);
+    // The language was there before the locale.
+    let locale = method(|this, _| {
+        let stored = preference_of(this, "locale")?;
+        stored
+            .map_or_else(|| language_of(this), Ok)
+            .map(Value::from)
+    });
+    register_method(USER, "getLocale", locale);
+    register_access();
+
+    let construct_preference = void_method(|this, call| {
+        write(this, "name", call.argument(0))?;
+        write(this, "value", call.argument(1))
+    });
+    register_method(USER_PREFERENCE, "__construct", construct_preference);
+}

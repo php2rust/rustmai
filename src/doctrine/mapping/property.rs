@@ -153,6 +153,18 @@ impl Property {
         Self::collection(name, vec![association.into()])
     }
 
+    /// `$memberships` of a user: a membership without a user is deleted.
+    pub fn orphans_removed(name: &str, target: &str, mapped_by: &str) -> Self {
+        let association = OneToMany {
+            target_entity: Some(target.into()),
+            mapped_by: Some(mapped_by.into()),
+            cascade: Some(vec!["persist".into()]),
+            orphan_removal: true,
+            ..OneToMany::default()
+        };
+        Self::collection(name, vec![association.into()])
+    }
+
     /// `$members` of a team: a member that leaves the team is deleted.
     pub fn owned_by(name: &str, target: &str, mapped_by: &str) -> Self {
         let association = OneToMany {

@@ -15,7 +15,6 @@ use symfony_validator::constraints::no_suspicious_characters::{
 };
 use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
 use symfony_validator::constraints::timezone::{Timezone, TimezoneOptions};
-use symfony_validator::constraints::url::{Url, UrlOptions};
 use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::exception::Error;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
@@ -23,7 +22,7 @@ use symfony_validator::mapping::class_metadata::ClassMetadata;
 use super::details::{add_budget, add_not_null};
 use super::hex_color::HexColor;
 use super::tag::NoSpecialCharacters;
-use super::{RuleContext, violate};
+use super::{RuleContext, url, violate};
 use crate::doctrine::entity::{id_of, read, text};
 use crate::repository::customer;
 
@@ -158,7 +157,7 @@ pub(super) fn add_constraints(metadata: &mut ClassMetadata) -> Result<(), Error>
         "language",
         Arc::new(NotBlank::new(NotBlankOptions::default())),
     )?;
-    add("homepage", Arc::new(Url::new(UrlOptions::default())))?;
+    add("homepage", Arc::new(url()))?;
     let characters = NoSuspiciousCharacters::new(NoSuspiciousCharactersOptions::default());
     add("homepage", Arc::new(characters))?;
     add("color", Arc::new(HexColor::new()))?;

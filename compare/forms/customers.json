@@ -8,6 +8,7 @@
   {"name": "wrong addresses", "user": "boss", "form": "customer_edit_form", "path": "/en/admin/customer/1/edit", "fields": {"email": "nope", "invoiceEmail": "a@b", "homepage": "http://a b"}},
   {"name": "long addresses", "user": "boss", "form": "customer_edit_form", "path": "/en/admin/customer/1/edit", "fields": {"email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com", "homepage": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}},
   {"name": "suspicious homepage", "user": "boss", "form": "customer_edit_form", "path": "/en/admin/customer/1/edit", "fields": {"homepage": "https://exаmple.com/​"}},
+  {"name": "homepage without a domain", "user": "boss", "form": "customer_edit_form", "path": "/en/admin/customer/1/edit", "fields": {"homepage": "http://localhost/"}},
   {"name": "homepage with another protocol", "user": "boss", "form": "customer_edit_form", "path": "/en/admin/customer/1/edit", "fields": {"homepage": "ftp://example.com"}},
   {"name": "unknown choices", "user": "boss", "form": "customer_edit_form", "path": "/en/admin/customer/1/edit", "fields": {"country": "XX", "language": "xx", "currency": "XXX", "timezone": "Mars/One", "color": "#123456", "budgetType": "year"}},
   {"name": "empty choices", "user": "boss", "form": "customer_edit_form", "path": "/en/admin/customer/1/edit", "fields": {"country": "", "language": "", "currency": "", "timezone": ""}},

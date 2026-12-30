@@ -16,14 +16,11 @@ const FIRST_HOUR: i64 = 10;
 const LAST_HOUR: i64 = 18;
 
 /// The time zone of the record, or else that of its user.
-fn zone(record: &Timesheet) -> Result<DateTimeZone, Thrown> {
+fn zone(record: &Timesheet, user: &User) -> Result<DateTimeZone, Thrown> {
     if let Some(begin) = record.begin()? {
         return Ok(begin.get_timezone());
     }
-    let user = record.user()?;
-    let user = user.as_ref().map(User::from_entity).transpose()?;
-    let name = user.as_ref().map_or("UTC", User::timezone);
-    DateTimeZone::new(name).map_err(|error| thrown(&error))
+    DateTimeZone::new(user.timezone()).map_err(|error| thrown(&error))
 }
 
 /// Sets the times and the duration between them.
@@ -37,8 +34,8 @@ fn set_period(
 }
 
 /// `setBeginEndFromRequest()`: the days `begin` and `end`.
-fn set_days(record: &Timesheet, parameters: &PhpArray) -> Result<(), Thrown> {
-    let zone = zone(record)?;
+fn set_days(record: &Timesheet, user: &User, parameters: &PhpArray) -> Result<(), Thrown> {
+    let zone = zone(record, user)?;
     let day = |name| {
         let text = parameter(parameters, name)?;
         DateTimeImmutable::create_from_format("Y-m-d", &text, Some(&zone)).ok()
@@ -59,9 +56,9 @@ fn set_days(record: &Timesheet, parameters: &PhpArray) -> Result<(), Thrown> {
 }
 
 /// `setFromToFromRequest()`: the times `from` and `to`.
-fn set_times(record: &Timesheet, parameters: &PhpArray) -> Result<(), Thrown> {
+fn set_times(record: &Timesheet, user: &User, parameters: &PhpArray) -> Result<(), Thrown> {
     let time = |name| -> Result<Option<DateTimeImmutable>, Thrown> {
-        let zone = zone(record)?;
+        let zone = zone(record, user)?;
         let text = parameter(parameters, name);
         Ok(text.and_then(|text| DateTimeImmutable::new(&text, Some(&zone)).ok()))
     };
@@ -76,7 +73,8 @@ fn set_times(record: &Timesheet, parameters: &PhpArray) -> Result<(), Thrown> {
 }
 
 impl TrackingMode {
-    /// `create($timesheet, $request)`: gives a new record its times.
+    /// `create($timesheet, $request)`: gives a new record of the
+    /// user its times.
     ///
     /// # Errors
     ///
@@ -85,14 +83,15 @@ impl TrackingMode {
         self,
         configuration: &SystemConfiguration,
         record: &Timesheet,
+        user: &User,
         parameters: &PhpArray,
     ) -> Result<(), Thrown> {
         if self == Self::Default {
-            set_days(record, parameters)?;
-            set_times(record, parameters)?;
+            set_days(record, user, parameters)?;
+            set_times(record, user, parameters)?;
         }
         if record.begin()?.is_none() {
-            let now = DateTimeImmutable::now().set_timezone(&zone(record)?);
+            let now = DateTimeImmutable::now().set_timezone(&zone(record, user)?);
             record.set_begin(&now)?;
         }
         match self {

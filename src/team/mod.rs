@@ -141,6 +141,33 @@ pub fn add_teamlead(team: &Object, user: &Object) -> Result<(), Thrown> {
     add_member(team, &member, &TEAM_SIDE)
 }
 
+/// `addTeam($team)` of a user.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn add_team(user: &Object, team: &Object) -> Result<(), Thrown> {
+    if find_member(&items(user, "memberships")?, "team", team)?.is_some() {
+        return Ok(());
+    }
+    let member = construct(TEAM_MEMBER, &[])?;
+    write(&member, "user", Value::Object(user.clone()))?;
+    write(&member, "team", Value::Object(team.clone()))?;
+    add_member(user, &member, &USER_SIDE)
+}
+
+/// `removeTeam($team)` of a user.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn remove_team(user: &Object, team: &Object) -> Result<(), Thrown> {
+    match find_member(&items(user, "memberships")?, "team", team)? {
+        Some(member) => remove_member(team, &member),
+        None => Ok(()),
+    }
+}
+
 /// `clone $team` with another name. It has the same members, customers,
 /// projects and activities. The copy is not stored.
 ///

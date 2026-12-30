@@ -72,7 +72,8 @@ impl TimesheetService {
     /// The settings are not valid.
     pub fn prepare(&self, record: &Timesheet, parameters: &PhpArray) -> Result<(), Thrown> {
         let mode = TrackingMode::active(&self.rules.configuration)?;
-        mode.create(&self.rules.configuration, record, parameters)?;
+        let owner = self.rules.owner(record)?;
+        mode.create(&self.rules.configuration, record, &owner, parameters)?;
         record.set_billable_mode(BillableMode::Automatic)
     }
 

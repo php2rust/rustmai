@@ -108,9 +108,7 @@ pub fn register() {
 pub fn declare_for_symfony() {
     static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
-        // The user of the session has the class name of the entity too, but
-        // it is another object, with other methods.
-        for class in CLASSES.into_iter().filter(|class| *class != USER) {
+        for class in CLASSES {
             entity_classes::declare(class);
         }
     });

@@ -19,6 +19,7 @@ mod team;
 mod team_list;
 mod timesheet_list;
 mod timesheet_values;
+mod users;
 mod view;
 mod widgets;
 

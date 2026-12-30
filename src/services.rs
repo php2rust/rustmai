@@ -47,6 +47,7 @@ use crate::twig::Renderer;
 use crate::twig::encore::Entrypoints;
 use crate::twig::translator::RequestTranslator;
 use crate::user::User;
+use crate::user::service::UserService;
 use crate::validator::RuleContext;
 use crate::{json, security, validator};
 
@@ -239,7 +240,7 @@ impl Services {
         request: &RequestHandle,
         user: &User,
     ) -> Result<Arc<FormFactory>, Throwable> {
-        let (locale, timezone) = (user.locale(), user.timezone());
+        let (locale, timezone) = (user.locale(), user.request_timezone());
         let translator = RequestTranslator::new(request_locale(request));
         let rules = self.rules(user)?;
         let mut permissions = Vec::new();
@@ -376,6 +377,21 @@ impl Services {
     ) -> Result<TeamService, Throwable> {
         let validator = Self::validator(request, &self.rules(user)?)?;
         Ok(TeamService::new(Arc::clone(&self.database), validator))
+    }
+
+    /// `UserService`, for the signed-in user.
+    ///
+    /// # Errors
+    ///
+    /// The database does not answer.
+    pub fn user_service(
+        &self,
+        request: &RequestHandle,
+        user: &User,
+    ) -> Result<UserService, Throwable> {
+        let validator = Self::validator(request, &self.rules(user)?)?;
+        let (database, configuration) = (Arc::clone(&self.database), self.configuration.clone());
+        Ok(UserService::new(database, validator, configuration))
     }
 
     /// `isGranted($attribute)`.

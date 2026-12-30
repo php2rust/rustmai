@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::date::date_default_timezone_get;
 use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::object::StdClass;
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
@@ -34,14 +35,14 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
     Class::new(CLASS).with_method(action(services, CLASS, "userCalendar", vec![], show))
 }
 
-/// The data of a field. A field with a value that it cannot read has the one
-/// from before.
+/// The data of a field. A field that was not sent, or with a value that it
+/// cannot read, has the one from before.
 pub(super) fn data(form: &FormRef, name: &str, before: Value) -> Result<Value, Throwable> {
     if !form.has(name) {
         return Ok(before);
     }
     let field = form.get(name).map_err(throwable)?;
-    if !field.is_synchronized() {
+    if !field.is_submitted() || !field.is_synchronized() {
         return Ok(before);
     }
     field.get_data().map_err(throwable)
@@ -62,7 +63,7 @@ impl Profile {
             let user = User::from_entity(entity).map_err(throwable)?;
             if user.id() != current.id() {
                 return Ok(Self {
-                    user: user.with_default_preferences(&services.configuration),
+                    user,
                     value: selected.clone(),
                     is_other: true,
                 });
@@ -86,7 +87,11 @@ fn show(
     deny_access_unless_granted(services, "IS_AUTHENTICATED_REMEMBERED")?;
     let current = signed_in(services)?;
     let today = DateTimeFactory::for_user(&current).and_then(|dates| dates.date("now"));
-    let today = DateTime::object(today.map_err(throwable)?);
+    let today = today.map_err(throwable)?;
+    // The field has the day in the time zone of the request, which is another
+    // one when that of the user is a default value.
+    let day = DateTime::object(today.set_timezone(&date_default_timezone_get()));
+    let today = DateTime::object(today);
     let initial = calendar::view(
         current
             .preference("calendar_initial_view")
@@ -96,7 +101,7 @@ fn show(
 
     let factory = services.form_factory(request, &current)?;
     let defaults = php_array![
-        "date" => today.clone(),
+        "date" => day,
         "view" => initial,
         "user" => entity.clone(),
     ];

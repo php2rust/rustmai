@@ -1,11 +1,14 @@
-//! `src/Controller/UserController.php`: the list of the users.
+//! `src/Controller/UserController.php`: the list of the users, and the pages
+//! that make and delete a user.
 
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::ops::to_int;
-use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_array};
+use symfony_form::extension::core::types::form_type;
 use symfony_form::form_factory_interface::FormFactoryInterface;
 use symfony_form::form_interface::FormRef;
+use symfony_form::form_view::view_object;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::Parameter;
@@ -14,15 +17,25 @@ use symfony_http_kernel::exception::Throwable;
 
 use super::data_table::{Columns, DataTable, SortBy};
 use super::entity_export::entity_file;
-use super::entity_pages::signed_in;
+use super::entity_pages::{entity_url, flash_thrown, redirect_after_create, signed_in};
+use super::form_page::{UPDATE_SUCCESS, is_sent};
 use super::page_setup::PageSetup;
 use super::search::{handle_search, query_object};
-use super::{Body, action, deny_access_unless_granted, redirect_to_route, render, url};
+use super::timesheet_form::find;
+use super::{
+    Body, action, deny_access_unless_granted, deny_access_unless_granted_on, flash,
+    redirect_to_route, render, url,
+};
+use crate::doctrine::entity::{id, read_text};
+use crate::doctrine::mapping::USER;
 use crate::error::throwable;
 use crate::export::entity::USER_COLUMNS;
 use crate::form::toolbar::user::{self as toolbar, USER_TOOLBAR_FORM};
+use crate::form::user::USER_TYPE;
+use crate::form::user_edit::USER_CREATE_TYPE;
 use crate::repository;
 use crate::repository::query::UserQuery;
+use crate::repository::timesheet_statistic;
 use crate::services::Services;
 
 const CLASS: &str = "App\\Controller\\UserController";
@@ -33,10 +46,13 @@ const ROUTE: &str = "admin_user";
 
 pub(super) fn class(services: &Arc<Services>) -> Class {
     let page = vec![Parameter::new("page").typed("int")];
+    let entity = vec![Parameter::new("id").typed("int")];
     let action = |name, parameters, body: Body| action(services, CLASS, name, parameters, body);
     Class::new(CLASS)
         .with_method(action("indexAction", page, index))
         .with_method(action("exportAction", vec![], export))
+        .with_method(action("createAction", vec![], create))
+        .with_method(action("deleteAction", entity, delete))
 }
 
 /// `new PageSetup('users')` with the page of the help.
@@ -154,4 +170,118 @@ fn export(
     let manager = services.database.manager().map_err(throwable)?;
     let users = repository::user::find_all(manager, &query).map_err(throwable)?;
     entity_file(services, request, &USER_COLUMNS, &users, "users")
+}
+
+/// `createAction()`.
+fn create(
+    services: &Arc<Services>,
+    request: &RequestHandle,
+    _: &[Value],
+) -> Result<Response, Throwable> {
+    deny_access(services)?;
+    deny_access_unless_granted(services, "create_user")?;
+    let user = signed_in(services)?;
+    let service = services.user_service(request, &user)?;
+    let new = service.create().map_err(throwable)?;
+    let options = php_array![
+        "action" => url(services, "admin_user_create", PhpArray::new())?,
+        "method" => "POST",
+        "include_supervisor" => services.is_granted("supervisor_other_profile")?,
+        "include_teams" => services.is_granted("teams_other_profile")?,
+        "include_roles" => services.is_granted("roles_other_profile")?,
+    ];
+    let form = services
+        .form_factory(request, &user)?
+        .create(USER_CREATE_TYPE, Value::Object(new.clone()), options)
+        .map_err(throwable)?;
+    if is_sent(request, &form)? {
+        let saved = service.save(&new);
+        saved.map_err(|error| throwable(error.into_thrown()))?;
+        flash(request, "success", UPDATE_SUCCESS)?;
+        // The user is there, also if these preferences are not.
+        let _ = service.store_default_preferences(&new);
+        let name = read_text(&new, "username").map_err(throwable)?;
+        let address = url(
+            services,
+            "user_profile_edit",
+            php_array!["username" => name],
+        )?;
+        return redirect_after_create(&address);
+    }
+    let view = form.create_view(None).map_err(throwable)?;
+    let parameters = php_array![
+        "page_setup" => page_setup().value(),
+        "user" => Value::Object(new),
+        "form" => view_object(&view),
+    ];
+    render(services, request, "user/create.html.twig", parameters)
+}
+
+/// The form that asks before a user is deleted.
+fn delete_form(
+    services: &Arc<Services>,
+    request: &RequestHandle,
+    deleted: &Object,
+) -> Result<FormRef, Throwable> {
+    let attributes = php_array![
+        "data-form-event" => "kimai.userUpdate kimai.userDelete",
+        "data-msg-success" => "action.delete.success",
+        "data-msg-error" => "action.delete.error",
+    ];
+    let builder = services
+        .form_factory(request, &signed_in(services)?)?
+        .create_builder(
+            form_type::CLASS,
+            Value::Null,
+            php_array!["attr" => attributes],
+        )
+        .map_err(throwable)?;
+    let ignored = PhpArray::list([Value::Object(deleted.clone())]);
+    let options = php_array!["ignore_users" => ignored, "required" => false];
+    builder
+        .add("user".into(), Some(USER_TYPE), options)
+        .map_err(throwable)?;
+    let action = entity_url(services, "admin_user_delete", deleted)?;
+    let action = action.to_php_string().unwrap_or_default();
+    builder
+        .set_action(&action.to_string_lossy())
+        .map_err(throwable)?;
+    builder.set_method("POST").map_err(throwable)?;
+    builder.get_form().map_err(throwable)
+}
+
+/// `deleteAction($userToDelete)`.
+fn delete(
+    services: &Arc<Services>,
+    request: &RequestHandle,
+    arguments: &[Value],
+) -> Result<Response, Throwable> {
+    let deleted = find(services, USER, arguments.get(1).map_or(0, to_int))?;
+    deny_access(services)?;
+    deny_access_unless_granted_on(services, "delete", &Value::Object(deleted.clone()))?;
+    let form = delete_form(services, request, &deleted)?;
+    if is_sent(request, &form)? {
+        let replacement = form.get("user").and_then(|field| field.get_data());
+        let replacement = replacement.map_err(throwable)?;
+        match repository::user::delete(&services.database, &deleted, replacement.as_object()) {
+            Ok(()) => flash(request, "success", "action.delete.success")?,
+            Err(error) => flash_thrown(request, &error, "action.delete.error")?,
+        }
+        return redirect_to_route(services, request, ROUTE);
+    }
+    let statistic = || {
+        let (manager, user) = (services.database.manager()?, id(&deleted)?);
+        Ok::<_, Thrown>(php_array![
+            "recordsTotal" => timesheet_statistic::records(manager, user)?,
+            "durationTotal" => timesheet_statistic::duration(manager, &None, Some(user))?,
+        ])
+    };
+    let view = form.create_view(None).map_err(throwable)?;
+    let parameters = php_array![
+        "page_setup" => page_setup().value(),
+        "user" => Value::Object(deleted.clone()),
+        "stats" => statistic().map_err(throwable)?,
+        "form" => view_object(&view),
+    ];
+    render(services, request, "user/delete.html.twig", parameters)
 }

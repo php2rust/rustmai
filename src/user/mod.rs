@@ -1,6 +1,10 @@
 //! `src/Entity/User.php` as the security component and the pages use it, and
 //! the queries of `src/Repository/UserRepository.php`.
 
+pub mod entity;
+pub mod service;
+
+use php2rs_compatibility_tools::date::object::date_of;
 use php2rs_compatibility_tools::date::{DateTimeImmutable, date_default_timezone_get};
 use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_EMAIL, filter_var};
 use php2rs_compatibility_tools::value::{
@@ -35,15 +39,49 @@ const LAST_LOGIN_INTERVAL: i64 = 15 * 60;
 
 /// `User::DEFAULT_FIRST_WEEKDAY`.
 const DEFAULT_FIRST_WEEKDAY: &str = "monday";
-/// The default preferences that have no setting.
-const DEFAULT_PREFERENCES: [(&str, &str); 6] = [
-    ("update_browser_title", "1"),
-    ("calendar_initial_view", "month"),
-    ("login_initial_view", "timesheet"),
-    ("favorite_routes", ""),
-    ("daily_stats", ""),
-    ("export_decimal", ""),
-];
+/// `date_default_timezone_get()`: the time zone of the signed-in user.
+fn default_timezone() -> String {
+    date_default_timezone_get().get_name()
+}
+
+/// `User::DEFAULT_LANGUAGE`.
+fn default_language() -> String {
+    locales::DEFAULT.to_owned()
+}
+
+/// `getDefaultPreferences($user)`: the names and the values for a user with
+/// this language.
+fn default_preferences(
+    configuration: &SystemConfiguration,
+    language: &str,
+) -> [(&'static str, Option<String>); 13] {
+    let configured = |name, default: &str| {
+        let value = text(&configuration.find(name));
+        Some(value.unwrap_or_else(|| default.to_owned()))
+    };
+    let fixed = |value: &str| Some(value.to_owned());
+    [
+        ("hourly_rate", fixed("0")),
+        ("internal_rate", None),
+        (
+            "timezone",
+            configured("defaults.user.timezone", DEFAULT_TIMEZONE),
+        ),
+        (
+            "language",
+            configured("defaults.user.language", locales::DEFAULT),
+        ),
+        ("locale", fixed(language)),
+        ("first_weekday", fixed(DEFAULT_FIRST_WEEKDAY)),
+        ("skin", configured("defaults.user.theme", "auto")),
+        ("update_browser_title", fixed("1")),
+        ("calendar_initial_view", fixed("month")),
+        ("login_initial_view", fixed("timesheet")),
+        ("favorite_routes", fixed("")),
+        ("daily_stats", fixed("")),
+        ("export_decimal", fixed("")),
+    ]
+}
 
 /// `getInitials()` of a user with this display name: two characters.
 ///
@@ -96,20 +134,13 @@ pub struct User {
     /// A `\DateTimeImmutable`, or `null`.
     signature_date: Value,
     preferences: Vec<(String, Option<String>)>,
+    /// The time zone without the default value of the system configuration.
+    request_timezone: String,
 }
 
 /// The text, or `null`.
 fn optional(text: Option<&str>) -> Value {
     text.map_or(Value::Null, Value::from)
-}
-
-/// The timestamp of a date object.
-fn timestamp(value: &Value) -> Option<i64> {
-    let date = value.as_object()?;
-    match date.call_method("getTimestamp", &[])? {
-        Ok(Value::Int(timestamp)) => Some(timestamp),
-        _ => None,
-    }
 }
 
 /// The names and the values of the stored preferences of a `User` entity.
@@ -146,7 +177,7 @@ pub fn preference_of(entity: &Object, name: &str) -> Result<Option<String>, Thro
 /// What the database reports.
 pub fn timezone_of(entity: &Object) -> Result<String, Thrown> {
     let stored = preference_of(entity, "timezone")?;
-    Ok(stored.unwrap_or_else(|| date_default_timezone_get().get_name()))
+    Ok(stored.unwrap_or_else(default_timezone))
 }
 
 /// `getLanguage()` of a `User` entity.
@@ -156,7 +187,7 @@ pub fn timezone_of(entity: &Object) -> Result<String, Thrown> {
 /// What the database reports.
 pub fn language_of(entity: &Object) -> Result<String, Thrown> {
     let stored = preference_of(entity, "language")?;
-    Ok(stored.unwrap_or_else(|| locales::DEFAULT.to_owned()))
+    Ok(stored.unwrap_or_else(default_language))
 }
 
 /// `getTeams()` of a `User` entity.
@@ -280,8 +311,9 @@ impl User {
             },
             roles,
             auth: string("auth")?,
-            last_login: timestamp(&read(entity, "lastLogin")?),
+            last_login: date_of(&read(entity, "lastLogin")?).map(|date| date.get_timestamp()),
             signature_date: read(entity, "signatureDate")?,
+            request_timezone: timezone_of(entity)?,
             preferences,
         })
     }
@@ -338,6 +370,7 @@ impl User {
             last_login: None,
             signature_date: field("signatureDate"),
             preferences: Vec::new(),
+            request_timezone: default_timezone(),
         })
     }
 
@@ -351,35 +384,16 @@ impl User {
     /// stored.
     #[must_use]
     pub fn with_default_preferences(mut self, configuration: &SystemConfiguration) -> Self {
-        let configured = |name| text(&configuration.find(name));
-        let timezone = configured("defaults.user.timezone");
-        self.add_preference("timezone", timezone.as_deref().unwrap_or(DEFAULT_TIMEZONE));
-        let language = configured("defaults.user.language");
-        self.add_preference("language", language.as_deref().unwrap_or(locales::DEFAULT));
-        let language = self.language().to_owned();
-        self.add_preference("locale", &language);
-        self.add_preference("first_weekday", DEFAULT_FIRST_WEEKDAY);
-        let skin = configured("defaults.user.theme");
-        self.add_preference("skin", skin.as_deref().unwrap_or("auto"));
-        self.add_preference("hourly_rate", "0");
-        if !self.has_preference("internal_rate") {
-            self.preferences.push(("internal_rate".to_owned(), None));
-        }
-        for (name, value) in DEFAULT_PREFERENCES {
-            self.add_preference(name, value);
+        for (name, value) in default_preferences(configuration, self.language()) {
+            if !self.has_preference(name) {
+                self.preferences.push((name.to_owned(), value));
+            }
         }
         self
     }
 
     fn has_preference(&self, name: &str) -> bool {
         self.preferences.iter().any(|(known, _)| known == name)
-    }
-
-    fn add_preference(&mut self, name: &str, value: &str) {
-        if !self.has_preference(name) {
-            self.preferences
-                .push((name.to_owned(), Some(value.to_owned())));
-        }
     }
 
     /// `getPreferences()`.
@@ -466,7 +480,15 @@ impl User {
 
     /// `getTimezone()`.
     pub fn timezone(&self) -> &str {
-        self.preference("timezone").unwrap_or(DEFAULT_TIMEZONE)
+        self.preference("timezone")
+            .unwrap_or(&self.request_timezone)
+    }
+
+    /// The time zone for the dates of a request. Kimai sets it before
+    /// `UserPreferenceSubscriber` gives the user the default values, so the
+    /// time zone of the system configuration has no effect on it.
+    pub fn request_timezone(&self) -> &str {
+        &self.request_timezone
     }
 
     /// `getFirstDayOfWeek()`.

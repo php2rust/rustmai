@@ -33,6 +33,13 @@
 -- /de/admin/user/
 -- /ja/admin/user/?visibility=3
 -- /ar/admin/user/
+-- /en/admin/user/create
+-- /ja/admin/user/create
+-- /en/admin/user/501/delete
+-- /en/admin/user/502/delete
+-- /en/admin/user/1/delete
+-- /en/admin/user/4/delete
+-- /en/admin/user/99/delete
 INSERT INTO kimai2_users (id, username, email, password, alias, title, enabled, registration_date, last_login, roles, auth, account, color, system_account, avatar) VALUES
   (501, 'zoe', 'zoe@example.com', 'x', 'Zoë <b>', 'Chief', 1, '2026-01-05 23:30:00', '2026-02-05 23:30:00', '["ROLE_ADMIN","WRITERS"]', 'kimai', 'A-17', '#ff0000', 0, NULL),
   (502, 'api', 'api@example.com', 'x', '0', NULL, 1, NULL, NULL, '["ROLE_TEAMLEAD"]', 'kimai', NULL, NULL, 1, 'https://example.com/a.png'),

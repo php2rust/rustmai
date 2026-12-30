@@ -1,0 +1,384 @@
+{
+    "new": {
+        "calls": [],
+        "values": {
+            "getRoles": [
+                "ROLE_USER"
+            ],
+            "getLanguage": "en",
+            "getLocale": "en",
+            "getTimezone": "UTC",
+            "requiresPasswordReset": false,
+            "getAlias": null,
+            "getTitle": null,
+            "getAccountNumber": null
+        },
+        "preferences": []
+    },
+    "roles": {
+        "calls": [
+            [
+                "addRole",
+                "role_teamlead"
+            ],
+            [
+                "addRole",
+                "ROLE_USER"
+            ],
+            [
+                "addRole",
+                "ROLE_ADMIN"
+            ],
+            [
+                "addRole",
+                "ROLE_ADMIN"
+            ]
+        ],
+        "values": {
+            "getRoles": [
+                "ROLE_TEAMLEAD",
+                "ROLE_ADMIN",
+                "ROLE_USER"
+            ],
+            "getLanguage": "en",
+            "getLocale": "en",
+            "getTimezone": "UTC",
+            "requiresPasswordReset": false,
+            "getAlias": null,
+            "getTitle": null,
+            "getAccountNumber": null
+        },
+        "preferences": []
+    },
+    "removed_role": {
+        "calls": [
+            [
+                "setRoles",
+                [
+                    "ROLE_TEAMLEAD",
+                    "ROLE_ADMIN",
+                    "ROLE_WRITERS"
+                ]
+            ],
+            [
+                "removeRole",
+                "ROLE_ADMIN"
+            ],
+            [
+                "removeRole",
+                "ROLE_NONE"
+            ]
+        ],
+        "values": {
+            "getRoles": [
+                "ROLE_TEAMLEAD",
+                "ROLE_WRITERS",
+                "ROLE_USER"
+            ],
+            "getLanguage": "en",
+            "getLocale": "en",
+            "getTimezone": "UTC",
+            "requiresPasswordReset": false,
+            "getAlias": null,
+            "getTitle": null,
+            "getAccountNumber": null
+        },
+        "preferences": []
+    },
+    "other_roles": {
+        "calls": [
+            [
+                "addRole",
+                "ROLE_TEAMLEAD"
+            ],
+            [
+                "setRoles",
+                [
+                    "role_admin",
+                    "ROLE_USER",
+                    "ROLE_ADMIN"
+                ]
+            ]
+        ],
+        "values": {
+            "getRoles": [
+                "ROLE_ADMIN",
+                "ROLE_USER"
+            ],
+            "getLanguage": "en",
+            "getLocale": "en",
+            "getTimezone": "UTC",
+            "requiresPasswordReset": false,
+            "getAlias": null,
+            "getTitle": null,
+            "getAccountNumber": null
+        },
+        "preferences": []
+    },
+    "language": {
+        "calls": [
+            [
+                "setLanguage",
+                "de"
+            ]
+        ],
+        "values": {
+            "getRoles": [
+                "ROLE_USER"
+            ],
+            "getLanguage": "de",
+            "getLocale": "de",
+            "getTimezone": "UTC",
+            "requiresPasswordReset": false,
+            "getAlias": null,
+            "getTitle": null,
+            "getAccountNumber": null
+        },
+        "preferences": [
+            [
+                "language",
+                "de"
+            ]
+        ]
+    },
+    "language_and_locale": {
+        "calls": [
+            [
+                "setLanguage",
+                "de"
+            ],
+            [
+                "setLocale",
+                "de_AT"
+            ],
+            [
+                "setTimezone",
+                "Asia\/Tokyo"
+            ]
+        ],
+        "values": {
+            "getRoles": [
+                "ROLE_USER"
+            ],
+            "getLanguage": "de",
+            "getLocale": "de_AT",
+            "getTimezone": "Asia\/Tokyo",
+            "requiresPasswordReset": false,
+            "getAlias": null,
+            "getTitle": null,
+            "getAccountNumber": null
+        },
+        "preferences": [
+            [
+                "language",
+                "de"
+            ],
+            [
+                "locale",
+                "de_AT"
+            ],
+            [
+                "timezone",
+                "Asia\/Tokyo"
+            ]
+        ]
+    },
+    "no_language": {
+        "calls": [
+            [
+                "setLanguage",
+                "de"
+            ],
+            [
+                "setLanguage",
+                null
+            ],
+            [
+                "setLocale",
+                null
+            ],
+            [
+                "setTimezone",
+                null
+            ]
+        ],
+        "values": {
+            "getRoles": [
+                "ROLE_USER"
+            ],
+            "getLanguage": "en",
+            "getLocale": "en",
+            "getTimezone": "UTC",
+            "requiresPasswordReset": false,
+            "getAlias": null,
+            "getTitle": null,
+            "getAccountNumber": null
+        },
+        "preferences": [
+            [
+                "language",
+                "en"
+            ],
+            [
+                "locale",
+                "en"
+            ],
+            [
+                "timezone",
+                "UTC"
+            ]
+        ]
+    },
+    "password_reset": {
+        "calls": [
+            [
+                "setEnabled",
+                true
+            ],
+            [
+                "setRequiresPasswordReset",
+                true
+            ]
+        ],
+        "values": {
+            "getRoles": [
+                "ROLE_USER"
+            ],
+            "getLanguage": "en",
+            "getLocale": "en",
+            "getTimezone": "UTC",
+            "requiresPasswordReset": true,
+            "getAlias": null,
+            "getTitle": null,
+            "getAccountNumber": null
+        },
+        "preferences": [
+            [
+                "__pw_reset__",
+                "1"
+            ]
+        ]
+    },
+    "password_reset_done": {
+        "calls": [
+            [
+                "setEnabled",
+                true
+            ],
+            [
+                "setRequiresPasswordReset",
+                true
+            ],
+            [
+                "setRequiresPasswordReset",
+                false
+            ]
+        ],
+        "values": {
+            "getRoles": [
+                "ROLE_USER"
+            ],
+            "getLanguage": "en",
+            "getLocale": "en",
+            "getTimezone": "UTC",
+            "requiresPasswordReset": false,
+            "getAlias": null,
+            "getTitle": null,
+            "getAccountNumber": null
+        },
+        "preferences": [
+            [
+                "__pw_reset__",
+                "0"
+            ]
+        ]
+    },
+    "password_reset_not_active": {
+        "calls": [
+            [
+                "setEnabled",
+                false
+            ],
+            [
+                "setRequiresPasswordReset",
+                true
+            ]
+        ],
+        "values": {
+            "getRoles": [
+                "ROLE_USER"
+            ],
+            "getLanguage": "en",
+            "getLocale": "en",
+            "getTimezone": "UTC",
+            "requiresPasswordReset": false,
+            "getAlias": null,
+            "getTitle": null,
+            "getAccountNumber": null
+        },
+        "preferences": [
+            [
+                "__pw_reset__",
+                "1"
+            ]
+        ]
+    },
+    "long_texts": {
+        "calls": [
+            [
+                "setAlias",
+                "ääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää"
+            ],
+            [
+                "setTitle",
+                "東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東"
+            ],
+            [
+                "setAccountNumber",
+                "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+            ]
+        ],
+        "values": {
+            "getRoles": [
+                "ROLE_USER"
+            ],
+            "getLanguage": "en",
+            "getLocale": "en",
+            "getTimezone": "UTC",
+            "requiresPasswordReset": false,
+            "getAlias": "ääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää",
+            "getTitle": "東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東",
+            "getAccountNumber": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+        },
+        "preferences": []
+    },
+    "no_texts": {
+        "calls": [
+            [
+                "setAlias",
+                null
+            ],
+            [
+                "setTitle",
+                null
+            ],
+            [
+                "setAccountNumber",
+                null
+            ]
+        ],
+        "values": {
+            "getRoles": [
+                "ROLE_USER"
+            ],
+            "getLanguage": "en",
+            "getLocale": "en",
+            "getTimezone": "UTC",
+            "requiresPasswordReset": false,
+            "getAlias": null,
+            "getTitle": null,
+            "getAccountNumber": null
+        },
+        "preferences": []
+    }
+}

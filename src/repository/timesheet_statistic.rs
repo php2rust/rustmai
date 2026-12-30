@@ -58,6 +58,15 @@ pub fn duration(manager: &EntityManager, range: &Range, user: Option<i64>) -> Re
     number_in_range(manager, "COALESCE(SUM(t.duration), 0)", range, user)
 }
 
+/// How many records a user has.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn records(manager: &EntityManager, user: i64) -> Result<i64, Thrown> {
+    number_in_range(manager, "COUNT(t.id)", &None, Some(user))
+}
+
 /// `countActiveUsers($begin, $end)`: how many users have a record.
 ///
 /// # Errors

@@ -32,8 +32,8 @@ fn user_properties() -> Vec<Property> {
             "Doctrine\\Common\\Collections\\Collection",
             vec![preferences.into()],
         ),
-        Property::one_to_many("memberships", TEAM_MEMBER, "user"),
-        Property::text("auth", "auth", 20, true),
+        Property::orphans_removed("memberships", TEAM_MEMBER, "user"),
+        Property::text("auth", "auth", 20, true).starts_with(Value::from("kimai")),
         Property::text("username", "username", 180, false),
         Property::text("email", "email", 180, false),
         Property::text("accountNumber", "account", 30, true),
@@ -48,6 +48,8 @@ fn user_properties() -> Vec<Property> {
             "string",
             vec![column("password", "string").into()],
         ),
+        // It is not stored.
+        Property::nullable("plainPassword", "string", vec![]),
         Property::optional("lastLogin", "DateTime", "last_login", "datetime"),
         Property::nullable(
             "confirmationToken",

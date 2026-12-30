@@ -5,7 +5,9 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::date::object::thrown;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
 use symfony_doctrine_bridge::form::types::entity_type;
 use symfony_form::callable::Callable;
 use symfony_form::callback_transformer::CallbackTransformer;
@@ -19,14 +21,16 @@ use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
 use symfony_form::form_view::FormViewRef;
 use symfony_intl::Locales;
 use symfony_options_resolver::OptionsResolver;
+use symfony_routing::url_generator::ReferenceType;
+use symfony_translation_contracts::TranslatorInterface as _;
 
 use super::fields::{DURATION_TYPE, META_FIELDS_TYPE, SimpleType, YES_NO_TYPE};
 use super::{FormContext, is_on, merge_attributes, query, set_defaults};
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::entity::text;
 use crate::doctrine::mapping::{INVOICE_TEMPLATE, TEAM};
-use crate::locales;
 use crate::repository::choices;
+use crate::{format, locales};
 
 /// `MailType::class`.
 pub const MAIL_TYPE: &str = "App\\Form\\Type\\MailType";
@@ -34,6 +38,8 @@ pub const MAIL_TYPE: &str = "App\\Form\\Type\\MailType";
 pub const TIMEZONE_TYPE: &str = "App\\Form\\Type\\TimezoneType";
 /// `UserLanguageType::class`.
 pub const USER_LANGUAGE_TYPE: &str = "App\\Form\\Type\\UserLanguageType";
+/// `UserLocaleType::class`.
+pub const USER_LOCALE_TYPE: &str = "App\\Form\\Type\\UserLocaleType";
 /// `InvoiceTemplateType::class`.
 pub const INVOICE_TEMPLATE_TYPE: &str = "App\\Form\\Type\\InvoiceTemplateType";
 /// `TeamType::class`.
@@ -72,6 +78,7 @@ pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
         }),
         Arc::new(TimezoneType),
         Arc::new(UserLanguageType),
+        Arc::new(UserLocaleType(Arc::clone(context))),
         Arc::new(ColorChoiceType(context.configuration.clone())),
         Arc::new(InvoiceTemplateType(Arc::clone(context))),
         Arc::new(TeamType(Arc::clone(context))),
@@ -234,9 +241,9 @@ impl FormTypeInterface for TimezoneType {
 struct UserLanguageType;
 
 /// `ucfirst(Locales::getName($locale, $locale))` for each language.
-fn languages() -> Result<PhpArray, Error> {
+fn languages(locales: impl Iterator<Item = &'static str>) -> Result<PhpArray, Error> {
     let mut choices = PhpArray::new();
-    for &locale in locales::translated() {
+    for locale in locales {
         let name = Locales::get_name(locale, Some(locale))
             .map_err(|error| Error::php(Thrown::new(error.class(), error.message(), 0)))?;
         // `ucfirst()` only changes an ASCII letter.
@@ -262,7 +269,10 @@ impl FormTypeInterface for UserLanguageType {
         set_defaults(
             resolver,
             [
-                ("choices", languages()?.into()),
+                (
+                    "choices",
+                    languages(locales::translated().iter().copied())?.into(),
+                ),
                 ("label", "language".into()),
                 ("choice_translation_domain", false.into()),
             ],
@@ -279,6 +289,74 @@ impl FormTypeInterface for UserLanguageType {
             |value| Ok(value.clone()),
         );
         builder.add_model_transformer(Arc::new(transformer), false)
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `UserLocaleType`: all locales, each one with an example of its formats.
+struct UserLocaleType(Arc<FormContext>);
+
+/// `UserLocaleType::EXAMPLE_DATE`: the day cannot be a month, and the time
+/// shows if a clock has 24 hours.
+const EXAMPLE_DATE: &str = "2025-12-24 14:30:00";
+/// `UserLocaleType::EXAMPLE_AMOUNT`.
+const EXAMPLE_AMOUNT: f64 = 1234.56;
+
+/// The name of a locale with a date, a time and an amount.
+fn locale_label(locale: &str, name: &str, currency: &str) -> Result<String, Thrown> {
+    let utc = DateTimeZone::new("UTC").map_err(|error| thrown(&error))?;
+    let date = DateTimeImmutable::new(EXAMPLE_DATE, Some(&utc)).map_err(|error| thrown(&error))?;
+    let day = format::date_short(locale, "UTC", &date)?;
+    let time = format::date_formatter(locale, "UTC", locales::time_format(locale))?;
+    let time = time
+        .format_datetime(&date)
+        .map_err(|error| Thrown::new("IntlException", error.to_string(), 0))?;
+    let amount = format::money(locale, EXAMPLE_AMOUNT, Some(currency), true)?.unwrap_or_default();
+    Ok(format!("{name} – {day}, {time}, {amount}"))
+}
+
+impl FormTypeInterface for UserLocaleType {
+    fn class(&self) -> &'static str {
+        USER_LOCALE_TYPE
+    }
+
+    fn get_parent(&self) -> Option<String> {
+        Some(choice_type::CLASS.to_owned())
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        let route = PhpString::from("help_locales");
+        let url = self
+            .0
+            .router
+            .generate(&route, PhpArray::new(), ReferenceType::AbsolutePath)
+            .map_err(|error| Thrown::new("RuntimeException", error.to_string(), 0))?;
+        let link = self
+            .0
+            .translator
+            .trans(Some(b"help_locales"), &PhpArray::new(), None, None)?;
+        let (url, link) = (url.to_string_lossy(), link.to_string_lossy());
+        let help = format!("<a href=\"{url}\" target=\"help_locales\">{link}</a>");
+        let currency = self.0.configuration.default_currency();
+        let label = Callable::new(move |arguments| {
+            let argument = |index: usize| arguments.get(index).and_then(text).unwrap_or_default();
+            let label = locale_label(&argument(0), &argument(1), &currency);
+            label.map(Value::from).map_err(Error::php)
+        });
+        set_defaults(
+            resolver,
+            [
+                ("choices", languages(locales::all())?.into()),
+                ("label", "locale".into()),
+                ("choice_translation_domain", false.into()),
+                ("help_html", true.into()),
+                ("help", help.into()),
+                ("choice_label", label.to_value().into()),
+            ],
+        )
     }
 
     fn as_any(&self) -> &dyn Any {

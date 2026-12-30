@@ -234,6 +234,14 @@ fn login_throttling(services: &Services) -> Result<LoginThrottlingListener, Thro
     ))
 }
 
+/// `security.password_hashers`.
+pub fn password_hashers() -> PasswordHasherFactory {
+    PasswordHasherFactory::new([(
+        USER,
+        HasherConfig::options(php_array!["algorithm" => "auto"]),
+    )])
+}
+
 /// Adds the listeners of a login and of a logout.
 fn subscribe(
     services: &Services,
@@ -241,10 +249,7 @@ fn subscribe(
     provider: &Arc<dyn UserProviderInterface>,
     remember_me: &Arc<SignatureRememberMeHandler>,
 ) -> Result<(), Throwable> {
-    let hashers = Arc::new(PasswordHasherFactory::new([(
-        USER,
-        HasherConfig::options(php_array!["algorithm" => "auto"]),
-    )]));
+    let hashers = Arc::new(password_hashers());
     let provider_listener: ListenerObject =
         Arc::new(UserProviderListener::new(Arc::clone(provider)));
     dispatcher

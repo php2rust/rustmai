@@ -13,6 +13,7 @@ mod tag;
 mod team;
 pub mod timesheet;
 pub mod timesheet_multi_update;
+mod user;
 
 use std::sync::Arc;
 
@@ -31,9 +32,11 @@ use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
 use symfony_validator::constraints::comparisons::GreaterThanOrEqual;
 use symfony_validator::constraints::not_null::NotNull;
 use symfony_validator::constraints::timezone::{Timezone, TimezoneOptions};
+use symfony_validator::constraints::url::{Url, UrlOptions};
 use symfony_validator::constraints::valid::Valid;
 use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::exception::Error;
+use symfony_validator::groups::Groups;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
 use symfony_validator::mapping::loader::LoaderInterface;
 use symfony_validator::validator::ValidatorInterface as _;
@@ -46,7 +49,7 @@ use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::id_of;
 use crate::doctrine::mapping::{
     ACTIVITY, ACTIVITY_RATE, CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE, PROJECT, PROJECT_COMMENT,
-    PROJECT_RATE, ROLE, TAG, TEAM, TEAM_MEMBER, TIMESHEET,
+    PROJECT_RATE, ROLE, TAG, TEAM, TEAM_MEMBER, TIMESHEET, USER,
 };
 use crate::doctrine::registry::Registry;
 use crate::repository::query::Viewer;
@@ -125,7 +128,23 @@ impl SaveError {
 ///
 /// The entity breaks a rule, or a rule cannot be checked.
 pub fn check(validator: &RecursiveValidator, entity: &Object) -> Result<(), SaveError> {
-    let violations = validator.validate(&Value::Object(entity.clone()), None, None);
+    check_groups(validator, entity, &[])
+}
+
+/// [`check`] with the rules of some groups. Without a group, these are the
+/// rules of the group `Default`.
+///
+/// # Errors
+///
+/// The entity breaks a rule, or a rule cannot be checked.
+pub fn check_groups(
+    validator: &RecursiveValidator,
+    entity: &Object,
+    groups: &[&str],
+) -> Result<(), SaveError> {
+    let groups = groups.iter().map(|&group| group.into()).collect::<Vec<_>>();
+    let groups = (!groups.is_empty()).then_some(Groups::List(groups));
+    let violations = validator.validate(&Value::Object(entity.clone()), None, groups);
     let violations = violations.map_err(|error| error.to_thrown())?;
     if violations.is_empty() {
         return Ok(());
@@ -173,6 +192,7 @@ impl LoaderInterface for Attributes {
         match metadata.get_class_name() {
             TIMESHEET => {}
             TAG => return tag::add_constraints(metadata).map(|()| true),
+            USER => return user::add_constraints(metadata).map(|()| true),
             ROLE => return role::add_constraints(metadata).map(|()| true),
             CUSTOMER => return customer::add_constraints(metadata).map(|()| true),
             TEAM => return team::add_constraints(metadata).map(|()| true),
@@ -268,6 +288,14 @@ pub fn validator(
             Arc::new(role::RoleNameValidator(Arc::clone(&context.database))) as _,
         ),
         (
+            format!("{}Validator", user::UserRules::CLASS),
+            Arc::new(user::UserValidator(Arc::clone(&context.database))) as _,
+        ),
+        (
+            format!("{}Validator", user::PasswordPolicy::CLASS),
+            Arc::new(user::PasswordPolicyValidator(context.configuration.clone())) as _,
+        ),
+        (
             format!("{}Validator", quick_entry::RowRules::CLASS),
             Arc::new(quick_entry::RowValidator) as _,
         ),
@@ -287,6 +315,15 @@ pub fn validator(
         .set_translator(translator)
         .set_translation_domain(Some(DOMAIN));
     Ok(builder.get_validator())
+}
+
+/// `#[Assert\Url]`. The version of Symfony that Kimai has takes a host without
+/// a domain, such as `localhost`.
+fn url() -> Url {
+    Url::new(UrlOptions {
+        require_tld: Some(false),
+        ..UrlOptions::default()
+    })
 }
 
 /// Adds a violation to a field of the form.

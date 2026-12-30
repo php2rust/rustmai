@@ -65,6 +65,11 @@ NORMALIZERS = {
     "token": r"[0-9a-f]+\.[\w-]{20,}\.[\w-]{20,}",
     # The time now where a customer is.
     "customer-time": r"[^<>]{0,99} \([A-Z]\w+/[\w/]+\)</td>",
+    # The port has newer data than Kimai for the examples of these locales
+    # (ICU 78 and ICU 76): the place of the euro, the kind of the space and of
+    # the apostrophe in an amount, and the names of the halves of a day.
+    "locale-example": r"(?:Deutsch \((?:Schweiz|Liechtenstein)|English \((?:Czechia|Georgia|Hungary|Norway|Poland|Romania|Switzerland|Ukraine)"
+    r"|Español \([^)]+|Français \(Suisse|Italiano \(Svizzera|Português \(Macau, RAE da China|Esperanto|ਪੰਜਾਬੀ)\)? – [^<]*",
     # The time of a running record moves on between two requests.
     "running": r'(data-since="[^"]*"(?:\s+class="duration ")?>)-?\d+:\d\d',
     # The calendar gives the time now to its script.

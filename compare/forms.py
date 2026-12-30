@@ -37,7 +37,7 @@ FILES = pathlib.Path(__file__).resolve().parent / "forms"
 # The tables that a submission changes, with their parents first.
 TABLES = ["kimai2_users", "kimai2_roles", "kimai2_roles_permissions", "kimai2_tags", "kimai2_teams", "kimai2_users_teams",
           "kimai2_customers", "kimai2_customers_meta", "kimai2_customers_teams",
-          "kimai2_customers_comments", "kimai2_projects", "kimai2_projects_meta", "kimai2_projects_teams",
+          "kimai2_customers_comments", "kimai2_invoices", "kimai2_projects", "kimai2_projects_meta", "kimai2_projects_teams",
           "kimai2_projects_comments",
           "kimai2_activities", "kimai2_activities_meta", "kimai2_activities_teams",
           "kimai2_customers_rates", "kimai2_projects_rates", "kimai2_activities_rates",
@@ -50,7 +50,11 @@ USERS = "kimai2_users"
 ROWS = r"""
 SELECT id, name FROM kimai2_roles ORDER BY id;
 SELECT id, role_id, permission, allowed FROM kimai2_roles_permissions ORDER BY id;
-SELECT id, username, roles FROM kimai2_users ORDER BY id;
+SELECT id, username, email, LEFT(password, 7) AS password, alias, enabled, title, avatar, roles, auth, color, account,
+  system_account, supervisor_id, password_requested_at, signature_date, totp_enabled,
+  IF(TIMESTAMPDIFF(MINUTE, registration_date, UTC_TIMESTAMP()) IN (0, 1), 'now', registration_date) AS registration_date
+FROM kimai2_users ORDER BY id;
+SELECT id, user_id FROM kimai2_invoices ORDER BY id;
 SELECT id, name, color, visible FROM kimai2_tags ORDER BY id;
 SELECT id, `user`, activity_id, project_id,
   IF(TIMESTAMPDIFF(MINUTE, start_time, UTC_TIMESTAMP()) IN (0, 1), 'now', start_time) AS start_time, end_time, duration, description, rate,
@@ -87,7 +91,7 @@ SELECT id, project_id, created_by_id, message, pinned,
 FROM kimai2_projects_comments ORDER BY id;
 SELECT id, user_id, project_id, rate, fixed, internal_rate FROM kimai2_projects_rates ORDER BY id;
 SELECT id, user_id, activity_id, rate, fixed, internal_rate FROM kimai2_activities_rates ORDER BY id;
-SELECT user_id, name, value FROM kimai2_user_preferences WHERE name = '_latest_approval' ORDER BY 1;
+SELECT user_id, name, value FROM kimai2_user_preferences ORDER BY id;
 SELECT user_id, type, name, content FROM kimai2_bookmarks WHERE type IN ('favorite', 'dashboard') ORDER BY 1, 2, 3;
 """
 FORM = "timesheet_edit_form"
@@ -171,9 +175,8 @@ def restore() -> None:
     changes.append(f"DELETE FROM {USERS} WHERE id NOT IN (SELECT id FROM compare_{USERS});"
                    f"INSERT INTO {USERS} SELECT * FROM compare_{USERS} ON DUPLICATE KEY UPDATE {values};")
     for table in TABLES:
-        if table == USERS:
-            continue
-        changes.append(f"INSERT INTO {table} SELECT * FROM compare_{table};")
+        if table != USERS:
+            changes.append(f"INSERT INTO {table} SELECT * FROM compare_{table};")
         if table not in JOIN_TABLES:
             changes.append(f"ALTER TABLE {table} AUTO_INCREMENT = 1;")
     sql("".join(changes))

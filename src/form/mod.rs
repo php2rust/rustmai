@@ -22,6 +22,7 @@ pub mod team;
 pub mod timesheet;
 pub mod toolbar;
 pub mod user;
+pub mod user_edit;
 
 use std::sync::Arc;
 
@@ -96,13 +97,15 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
     let mut factory = forms::create_form_factory_builder();
     factory
         .add_extension(Arc::new(core))
-        .add_extension(Arc::new(doctrine_orm_extension(registry)))
         .add_extension(Arc::new(validator_extension(
             Arc::clone(&context.validator) as _,
             None,
             None,
             Some(Arc::clone(&translator)),
         )?))
+        // After the validator, so that the shorter length of a constraint wins
+        // against the length of the column.
+        .add_extension(Arc::new(doctrine_orm_extension(registry)))
         .add_extension(Arc::new(http_foundation_extension()))
         .add_extension(Arc::new(csrf_extension(
             token_manager_value(context.csrf_tokens.clone()),
@@ -123,6 +126,7 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(project::types(context))
         .add_types(activity::types(context))
         .add_types(user::types(context))
+        .add_types(user_edit::types(context))
         .add_types(team::types())
         .add_type(Arc::new(tag::TagEditForm))
         .add_type(Arc::new(role::RoleType))
