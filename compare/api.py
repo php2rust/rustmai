@@ -16,45 +16,23 @@ Use only a test database.
 """
 
 import datetime
-import http.cookiejar
 import json
 import os
 import pathlib
 import re
 import sys
 import urllib.error
-import urllib.parse
 import urllib.request
 
 from forms import ROWS, forget, restore, snapshot
 from scenarios import FILES as SCENARIOS
-from scenarios import SERVERS, Browser, NoRedirect, change, sql
+from scenarios import SERVERS, Browser, change, sign_in, sql
 from signed_in import remember_me
 
 FILES = pathlib.Path(__file__).resolve().parent / "api"
 # The headers that the web server adds, or that have a time.
 IGNORED = {"date", "server", "connection", "transfer-encoding", "content-length", "vary",
            "x-powered-by", "set-cookie", "keep-alive"}
-
-
-def sign_in(address: str, user: str, password: str) -> urllib.request.OpenerDirector:
-    """A browser after the sign-in with the form."""
-    opener = urllib.request.build_opener(
-        urllib.request.ProxyHandler({}),
-        urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()),
-        NoRedirect,
-    )
-    page = opener.open(f"{address}/en/login").read().decode()
-    token = re.search(r'name="_csrf_token"[^>]*value="([^"]+)"', page)
-    if token is None:
-        sys.exit("the sign-in page has no token")
-    form = {"_username": user, "_password": password, "_csrf_token": token[1]}
-    try:
-        opener.open(f"{address}/en/login_check", urllib.parse.urlencode(form).encode())
-    except urllib.error.HTTPError as answer:
-        if "login" in (answer.headers.get("Location") or ""):
-            sys.exit(f"{user} cannot sign in at {address}")
-    return opener
 
 
 def without_now(body: str) -> str:

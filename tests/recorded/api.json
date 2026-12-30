@@ -1,0 +1,78 @@
+{
+    "firewall": {
+        "api": {
+            "uri": "/api/version",
+            "headers": {},
+            "matches": true
+        },
+        "no slash": {
+            "uri": "/api",
+            "headers": {},
+            "matches": false
+        },
+        "page": {
+            "uri": "/en/timesheet/",
+            "headers": {},
+            "matches": false
+        },
+        "page with a token": {
+            "uri": "/en/timesheet/",
+            "headers": {
+                "Authorization": "Bearer x"
+            },
+            "matches": false
+        },
+        "documentation": {
+            "uri": "/api/doc",
+            "headers": {},
+            "matches": false
+        },
+        "documentation with a token": {
+            "uri": "/api/doc.json",
+            "headers": {
+                "Authorization": "Bearer x"
+            },
+            "matches": false
+        },
+        "encoded": {
+            "uri": "/%61pi/version",
+            "headers": {},
+            "matches": true
+        },
+        "encoded slash": {
+            "uri": "/api%2Fversion",
+            "headers": {},
+            "matches": true
+        },
+        "encoded documentation": {
+            "uri": "/api/%64oc",
+            "headers": {},
+            "matches": false
+        },
+        "other case": {
+            "uri": "/API/version",
+            "headers": {},
+            "matches": false
+        },
+        "query": {
+            "uri": "/en?next=/api/version",
+            "headers": {},
+            "matches": false
+        },
+        "token": {
+            "uri": "/api/version",
+            "headers": {
+                "Authorization": "Bearer x"
+            },
+            "matches": true
+        },
+        "old token": {
+            "uri": "/api/version",
+            "headers": {
+                "X-AUTH-USER": "a",
+                "X-AUTH-TOKEN": "b"
+            },
+            "matches": true
+        }
+    }
+}

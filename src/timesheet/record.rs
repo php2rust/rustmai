@@ -62,7 +62,7 @@ fn optional_int(value: &Value) -> Option<i64> {
 }
 
 /// `(float) $value` or `null`.
-fn optional_float(value: &Value) -> Option<f64> {
+pub(super) fn optional_float(value: &Value) -> Option<f64> {
     (!value.is_null()).then(|| to_float(value))
 }
 
@@ -71,9 +71,12 @@ fn nullable<T: Into<Value>>(value: Option<T>) -> Value {
     value.map_or(Value::Null, Into::into)
 }
 
-/// The elements of a collection.
+/// The elements of a collection or of an array.
 pub fn elements(collection: &Value) -> Result<Vec<Object>, Thrown> {
-    let values = run_now(collection_object::get_values(collection))?;
+    let values = match collection {
+        Value::Array(values) => values.values().cloned().collect(),
+        _ => run_now(collection_object::get_values(collection))?,
+    };
     let objects = values.into_iter().filter_map(|value| match value {
         Value::Object(object) => Some(object),
         _ => None,
@@ -290,6 +293,31 @@ impl Timesheet {
         self.set("billableMode", Value::from(mode.name()))
     }
 
+    /// `getDescription()`; empty when there is none.
+    pub fn description(&self) -> Result<String, Thrown> {
+        read_text(&self.0, "description")
+    }
+
+    /// `setDescription($description)`.
+    pub fn set_description(&self, description: Option<&str>) -> Result<(), Thrown> {
+        self.set("description", description.map_or(Value::Null, Value::from))
+    }
+
+    /// `setProject($project)`.
+    pub fn set_project(&self, project: &Object) -> Result<(), Thrown> {
+        self.set("project", Value::Object(project.clone()))
+    }
+
+    /// `setActivity($activity)`.
+    pub fn set_activity(&self, activity: &Object) -> Result<(), Thrown> {
+        self.set("activity", Value::Object(activity.clone()))
+    }
+
+    /// `setBreak($break)`, in seconds.
+    pub fn set_pause(&self, pause: i64) -> Result<(), Thrown> {
+        self.set("break", Value::Int(pause))
+    }
+
     /// `resetRates()`: the rates are calculated again.
     pub fn reset_rates(&self) -> Result<(), Thrown> {
         self.set_rate(0.0)?;
@@ -441,7 +469,7 @@ pub fn register() {
         record.set_duration(optional_int(&call.argument(0)))
     });
     declare("setBreak", |record, call| {
-        record.set("break", Value::Int(to_int(&call.argument(0))))
+        record.set_pause(to_int(&call.argument(0)))
     });
     declare("setBegin", |record, call| match date_argument(call)? {
         Some(begin) => record.set_begin(&begin),

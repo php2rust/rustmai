@@ -20,8 +20,7 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
     Class::new(CLASS).with_method(action(services, CLASS, "loginAction", Vec::new(), login))
 }
 
-/// `loginAction()`. The page `security/unlock.html.twig` for remembered users
-/// is not ported: they get the login page.
+/// `loginAction()`. A remembered user only has to type the password.
 fn login(
     services: &Arc<Services>,
     request: &RequestHandle,
@@ -51,5 +50,13 @@ fn login(
         "csrf_token" => token.get_value(),
         "saml_config" => saml,
     ];
-    render(services, request, "security/login.html.twig", parameters)
+    let can_unlock = services.is_granted("IS_AUTHENTICATED_REMEMBERED")?
+        && services.configuration.is_login_form_active()
+        && (services.current_user()?).is_some_and(|user| user.has_password_login());
+    let template = if can_unlock {
+        "security/unlock.html.twig"
+    } else {
+        "security/login.html.twig"
+    };
+    render(services, request, template, parameters)
 }

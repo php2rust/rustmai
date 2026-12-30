@@ -61,7 +61,7 @@ fn ids(entity: Option<&Object>) -> Result<Vec<i64>, Thrown> {
 }
 
 /// The id that the user selected in a field.
-fn submitted_id(event: &FormEvent, name: &str) -> Option<i64> {
+pub(super) fn submitted_id(event: &FormEvent, name: &str) -> Option<i64> {
     let Value::Array(data) = event.get_data() else {
         return None;
     };
@@ -115,7 +115,11 @@ impl Selection {
 }
 
 /// The projects that began and did not end yet.
-fn current_projects(context: &Arc<FormContext>, selected: Vec<i64>, customers: Vec<i64>) -> Value {
+pub(super) fn current_projects(
+    context: &Arc<FormContext>,
+    selected: Vec<i64>,
+    customers: Vec<i64>,
+) -> Value {
     query(context, move |context| {
         let today = DateTimeImmutable::now();
         let manager = context.database.manager()?;

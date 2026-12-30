@@ -32,13 +32,16 @@ use crate::timesheet::service::{Error, TimesheetService};
 use crate::twig::translator::RequestTranslator;
 use crate::user::User;
 
-/// What the three pages use.
-struct FormPage<'a> {
-    services: &'a Arc<Services>,
+/// The message when a record is not saved.
+const UPDATE_ERROR: &str = "action.update.error";
+
+/// What the pages with a form use.
+pub(super) struct FormPage<'a> {
+    pub(super) services: &'a Arc<Services>,
     request: &'a RequestHandle,
     user: User,
-    factory: Arc<FormFactory>,
-    service: TimesheetService,
+    pub(super) factory: Arc<FormFactory>,
+    pub(super) service: TimesheetService,
 }
 
 /// The entity with an id, or the page for an address that does not exist.
@@ -70,7 +73,10 @@ fn action_url(services: &Services, route: &str, record: &Timesheet) -> Result<Va
 }
 
 impl<'a> FormPage<'a> {
-    fn new(services: &'a Arc<Services>, request: &'a RequestHandle) -> Result<Self, Throwable> {
+    pub(super) fn new(
+        services: &'a Arc<Services>,
+        request: &'a RequestHandle,
+    ) -> Result<Self, Throwable> {
         let user = services.current_user()?;
         let user = user.ok_or_else(|| message("the form needs a user"))?;
         Ok(Self {
@@ -107,20 +113,20 @@ impl<'a> FormPage<'a> {
     }
 
     /// `handleRequest()`; the result tells if the user sent valid data.
-    fn is_sent(&self, form: &FormRef) -> Result<bool, Throwable> {
+    pub(super) fn is_sent(&self, form: &FormRef) -> Result<bool, Throwable> {
         form.handle_request(&RequestObject::value(self.request.clone()))
             .map_err(throwable)?;
         Ok(form.is_submitted() && form.is_valid().map_err(throwable)?)
     }
 
     /// The message after a change, and the way back to the list.
-    fn leave(&self) -> Result<Response, Throwable> {
+    pub(super) fn leave(&self) -> Result<Response, Throwable> {
         flash(self.request, "success", "action.update.success")?;
         redirect_to_route(self.services, self.request, ROUTE)
     }
 
-    /// `flashUpdateException($exception)`.
-    fn flash_error(&self, error: &Error) -> Result<(), Throwable> {
+    /// `flashException($exception, $translationKey)`.
+    pub(super) fn flash_error(&self, error: &Error, key: &str) -> Result<(), Throwable> {
         const DOMAIN: Option<&str> = Some("flashmessages");
         let translator = RequestTranslator::new(locale(self.request));
         let translate = |text: &str, parameters: &PhpArray| {
@@ -129,15 +135,15 @@ impl<'a> FormPage<'a> {
                 .map_err(throwable)
         };
         let reason = translate(&error.message(), &PhpArray::new())?;
-        let text = translate("action.update.error", &php_array!["%reason%" => reason])?;
+        let text = translate(key, &php_array!["%reason%" => reason])?;
         flash(self.request, "error", &text)
     }
 
     /// `handleFormUpdateException($exception, $form)`: the form shows the
     /// rules that a record breaks.
-    fn show_error(&self, error: &Error, form: &FormRef) -> Result<(), Throwable> {
+    pub(super) fn show_error(&self, error: &Error, form: &FormRef) -> Result<(), Throwable> {
         let (Error::Invalid(violations) | Error::CannotStop(violations)) = error else {
-            return self.flash_error(error);
+            return self.flash_error(error, UPDATE_ERROR);
         };
         for violation in violations.iter() {
             let text = violation.get_message().to_php_string();
@@ -246,7 +252,7 @@ pub(super) fn edit(
     if page.is_sent(&form)? {
         match page.service.save(&record) {
             Ok(()) => return page.leave(),
-            Err(error) => page.flash_error(&error)?,
+            Err(error) => page.flash_error(&error, UPDATE_ERROR)?,
         }
     }
     page.show(&record, &form, true)

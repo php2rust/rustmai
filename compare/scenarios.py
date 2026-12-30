@@ -54,6 +54,26 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def sign_in(address: str, user: str, password: str) -> urllib.request.OpenerDirector:
+    """A browser after the sign-in with the form."""
+    opener = urllib.request.build_opener(
+        urllib.request.ProxyHandler({}),
+        urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()),
+        NoRedirect,
+    )
+    page = opener.open(f"{address}/en/login").read().decode()
+    token = re.search(r'name="_csrf_token"[^>]*value="([^"]+)"', page)
+    if token is None:
+        sys.exit("the sign-in page has no token")
+    form = {"_username": user, "_password": password, "_csrf_token": token[1]}
+    try:
+        opener.open(f"{address}/en/login_check", urllib.parse.urlencode(form).encode())
+    except urllib.error.HTTPError as answer:
+        if "login" in (answer.headers.get("Location") or ""):
+            sys.exit(f"{user} cannot sign in at {address}")
+    return opener
+
+
 class Browser:
     """A signed-in browser for one server."""
 

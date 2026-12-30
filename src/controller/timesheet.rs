@@ -18,9 +18,9 @@ use super::data_table::{Columns, DataTable, SortBy};
 use super::page_setup::PageSetup;
 use super::search::{Search, handle_search};
 use super::timesheet_form::{create, duplicate, edit};
-use super::{action, deny_access_unless_granted, redirect_to_route, render};
+use super::{action, deny_access_unless_granted, redirect_to_route, render, timesheet_batch};
 use crate::error::{message, throwable};
-use crate::form::multi_update::{MULTI_UPDATE_NAME, MULTI_UPDATE_TABLE};
+use crate::form::multi_update::{MULTI_UPDATE_NAME, MULTI_UPDATE_TABLE, table_data};
 use crate::form::toolbar::{self, TIMESHEET_TOOLBAR_FORM};
 use crate::repository::query::TimesheetQuery;
 use crate::repository::timesheet;
@@ -42,6 +42,20 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
         .with_method(action(services, CLASS, "createAction", vec![], create))
         .with_method(action(services, CLASS, "editAction", id(), edit))
         .with_method(action(services, CLASS, "duplicateAction", id(), duplicate))
+        .with_method(action(
+            services,
+            CLASS,
+            "multiUpdateAction",
+            vec![],
+            timesheet_batch::update,
+        ))
+        .with_method(action(
+            services,
+            CLASS,
+            "multiDeleteAction",
+            vec![],
+            timesheet_batch::delete,
+        ))
 }
 
 /// `generateUrl($route, $parameters)`.
@@ -72,7 +86,7 @@ fn toolbar_form(
 }
 
 /// `getMultiUpdateActionForm()`: the actions for the selected rows.
-fn batch_form(
+pub(super) fn batch_form(
     services: &Services,
     factory: &dyn FormFactoryInterface,
 ) -> Result<FormRef, Throwable> {
@@ -86,7 +100,7 @@ fn batch_form(
         "actions" => actions,
     ];
     factory
-        .create_named(MULTI_UPDATE_NAME, MULTI_UPDATE_TABLE, Value::Null, options)
+        .create_named(MULTI_UPDATE_NAME, MULTI_UPDATE_TABLE, table_data(), options)
         .map_err(throwable)
 }
 

@@ -172,6 +172,50 @@ impl TimesheetService {
         run_now(manager.flush())
     }
 
+    /// `validateTimesheet()` for each record and
+    /// `updateMultipleTimesheets($timesheets)`: writes all records or none.
+    ///
+    /// # Errors
+    ///
+    /// A record breaks a rule, or the database does not take it.
+    pub fn update_all(&self, records: &[Timesheet]) -> Result<(), Error> {
+        for record in records {
+            self.validate(record)?;
+        }
+        Ok(self.in_transaction(|manager| {
+            let mut records = records.iter();
+            records.try_for_each(|record| manager.persist(record.object()))
+        })?)
+    }
+
+    /// `deleteMultipleTimesheets($timesheets)`: deletes all records or none.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn delete_all(&self, records: &[Timesheet]) -> Result<(), Thrown> {
+        self.in_transaction(|manager| {
+            let mut records = records.iter();
+            records.try_for_each(|record| run_now(manager.remove(record.object())))
+        })
+    }
+
+    /// Changes the records and writes them in one transaction.
+    fn in_transaction(
+        &self,
+        change: impl FnOnce(&EntityManager) -> Result<(), Thrown>,
+    ) -> Result<(), Thrown> {
+        let manager = self.manager()?;
+        run_now(manager.begin_transaction())?;
+        let result = change(manager)
+            .and_then(|()| run_now(manager.flush()))
+            .and_then(|()| run_now(manager.commit()));
+        if result.is_err() {
+            run_now(manager.rollback())?;
+        }
+        result
+    }
+
     /// `stopActiveEntries($timesheet)`: stops the oldest records of the user
     /// when more run than the settings allow.
     fn stop_others(&self, record: &Timesheet) -> Result<(), Error> {
