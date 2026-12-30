@@ -108,6 +108,56 @@ fn add_permission_criteria(
     Ok(())
 }
 
+/// The conditions for what the user selected in the search form.
+fn add_filters(builder: &mut QueryBuilder, query: &TimesheetQuery) -> Result<(), Thrown> {
+    let expr = builder.expr();
+    if let Some(begin) = &query.begin {
+        builder
+            .and_where(vec![expr.gte("t.begin", ":begin").into()])?
+            .set_parameter("begin", DateTime::object(begin.clone()), None);
+    }
+    match query.state {
+        Some(State::Running) => builder.and_where(vec![expr.is_null("t.end").into()])?,
+        Some(State::Stopped) => builder.and_where(vec![expr.is_not_null("t.end").into()])?,
+        None => builder,
+    };
+    if let Some(end) = &query.end {
+        builder
+            .and_where(vec![expr.lte("t.begin", ":end").into()])?
+            .set_parameter("end", DateTime::object(end.clone()), None);
+    }
+    for (name, value) in [
+        ("exported", query.is_exported),
+        ("billable", query.is_billable),
+    ] {
+        if let Some(value) = value {
+            let condition = format!("t.{name} = :{name}");
+            builder.and_where(vec![condition.into()])?.set_parameter(
+                name,
+                value,
+                Some("boolean".into()),
+            );
+        }
+    }
+    for (name, field, ids) in [
+        ("activity", "t.activity", &query.activities),
+        ("project", "t.project", &query.projects),
+        ("customer", "p.customer", &query.customers),
+    ] {
+        if !ids.is_empty() {
+            builder
+                .and_where(vec![expr.r#in(field, format!(":{name}"))?.into()])?
+                .set_parameter(name, list(ids), None);
+        }
+    }
+    if !query.tags.is_empty() {
+        builder
+            .and_where(vec![expr.is_member_of(":tags", "t.tags").into()])?
+            .set_parameter("tags", list(&query.tags), None);
+    }
+    Ok(())
+}
+
 /// `getQueryBuilderForQuery($query)`.
 ///
 /// # Errors
@@ -151,50 +201,7 @@ pub fn query_builder(
         builder.and_where(vec![expr.r#in("t.user", list(&users))?.into()])?;
     }
 
-    if let Some(begin) = &query.begin {
-        builder
-            .and_where(vec![expr.gte("t.begin", ":begin").into()])?
-            .set_parameter("begin", DateTime::object(begin.clone()), None);
-    }
-    match query.state {
-        Some(State::Running) => builder.and_where(vec![expr.is_null("t.end").into()])?,
-        Some(State::Stopped) => builder.and_where(vec![expr.is_not_null("t.end").into()])?,
-        None => &mut builder,
-    };
-    if let Some(end) = &query.end {
-        builder
-            .and_where(vec![expr.lte("t.begin", ":end").into()])?
-            .set_parameter("end", DateTime::object(end.clone()), None);
-    }
-    for (name, value) in [
-        ("exported", query.is_exported),
-        ("billable", query.is_billable),
-    ] {
-        if let Some(value) = value {
-            let condition = format!("t.{name} = :{name}");
-            builder.and_where(vec![condition.into()])?.set_parameter(
-                name,
-                value,
-                Some("boolean".into()),
-            );
-        }
-    }
-    for (name, field, ids) in [
-        ("activity", "t.activity", &query.activities),
-        ("project", "t.project", &query.projects),
-        ("customer", "p.customer", &query.customers),
-    ] {
-        if !ids.is_empty() {
-            builder
-                .and_where(vec![expr.r#in(field, format!(":{name}"))?.into()])?
-                .set_parameter(name, list(ids), None);
-        }
-    }
-    if !query.tags.is_empty() {
-        builder
-            .and_where(vec![expr.is_member_of(":tags", "t.tags").into()])?
-            .set_parameter("tags", list(&query.tags), None);
-    }
+    add_filters(&mut builder, query)?;
 
     let restricted = if viewer.sees_all_data {
         &[]

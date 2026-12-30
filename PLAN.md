@@ -9,10 +9,10 @@ is corrected in the repository of that port, not here.
 1. **Sign-in: done.** Routes, locales, settings, users, sessions, login form,
    remember-me cookie, throttling, logout, wizard redirect, error pages.
 2. **Timesheet pages: in work.** Done: the page layout, the menu, the
-   permissions of the roles, and the About page. Next: list with filter and
-   pages, start, stop, create, edit, duplicate, delete, export of the user's
-   own times. They need forms and the entities Timesheet, Project, Activity,
-   Customer, Tag and Team.
+   permissions of the roles, and the About page. The query of the
+   list with its filters is done too. Next: the search form and the list,
+   start, stop, create, edit, duplicate, delete, export of the user's
+   own times. They need forms.
 3. Customers, projects, activities, tags and teams.
 4. Dashboard, calendar, quick entry and reports.
 5. Users, profiles, permissions and system settings.
@@ -29,8 +29,8 @@ is corrected in the repository of that port, not here.
   the templates to Rust.
 - A route that is not ported answers with status 501, never with a page that
   only looks correct.
-- The permissions of teams wait for phase 3. Until then a question about the
-  data of another user gives an error, not a guess.
+- The query of a list has the rules of the teams. The voters do not have them
+  yet: a question about the data of another user gives an error, not a guess.
 - PHP plugins of Kimai cannot run here. The templates keep each event that
   Kimai sends (`ThemeEvent` and others), so that a plugin has a place to be
   ported to.
