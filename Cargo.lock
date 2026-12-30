@@ -2956,7 +2956,7 @@ dependencies = [
 [[package]]
 name = "php2rs-ext-iconv"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#995c248473cfd2b4b125eb559b42399af50a5361"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#3d54f67055b632fff9ba63cecfc93c27f5fa06cf"
 dependencies = [
  "encoding_rs",
 ]
@@ -2964,7 +2964,7 @@ dependencies = [
 [[package]]
 name = "php2rs-ext-intl"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#995c248473cfd2b4b125eb559b42399af50a5361"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#3d54f67055b632fff9ba63cecfc93c27f5fa06cf"
 dependencies = [
  "fixed_decimal",
  "icu_calendar",
@@ -3970,7 +3970,7 @@ dependencies = [
 [[package]]
 name = "php2rs-twigphp-twig"
 version = "0.1.0+3.32.1"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#995c248473cfd2b4b125eb559b42399af50a5361"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#3d54f67055b632fff9ba63cecfc93c27f5fa06cf"
 dependencies = [
  "dunce",
  "php2rs-compatibility-tools",
@@ -4990,7 +4990,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.4",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
