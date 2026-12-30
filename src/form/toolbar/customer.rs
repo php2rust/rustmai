@@ -4,6 +4,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value::object::StdClass;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
 use symfony_form::exception::Error;
@@ -14,9 +15,9 @@ use symfony_form::form_type_interface::FormTypeInterface;
 use symfony_intl::Countries;
 use symfony_options_resolver::OptionsResolver;
 
-use super::{add_page_and_order, apply_base, base_data, is_valid};
+use super::{add_page_and_order, apply_base, base_data, is_valid, set_toolbar_defaults};
 use crate::form::search::{SEARCH_TERM_TYPE, VISIBILITY_TYPE};
-use crate::form::{FormContext, define, set_defaults, text_option};
+use crate::form::{FormContext, define, text_option};
 use crate::repository::customer;
 use crate::repository::query::{CustomerQuery, Visibility};
 
@@ -96,7 +97,7 @@ impl FormTypeInterface for CustomerToolbarForm {
     }
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
-        set_defaults(resolver, [("csrf_protection", Value::Bool(false).into())])?;
+        set_toolbar_defaults(resolver)?;
         define(
             resolver,
             "locale",
@@ -111,11 +112,11 @@ impl FormTypeInterface for CustomerToolbarForm {
 }
 
 /// The data of the form for a new query.
-pub fn data(query: &CustomerQuery) -> PhpArray {
+pub fn data(query: &CustomerQuery) -> Value {
     let mut data = base_data(&query.base);
     data.insert("country", Value::Null);
     data.insert("visibility", query.visibility.value().into());
-    data
+    StdClass::object(data)
 }
 
 /// Puts the submitted data in the query.
