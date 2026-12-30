@@ -4,7 +4,6 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
@@ -15,32 +14,73 @@ use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::Parameter;
 use symfony_http_kernel::controller_resolver::Class;
 use symfony_http_kernel::exception::Throwable;
-use symfony_translation_contracts::TranslatorInterface as _;
 
 use super::data_table::{Columns, DataTable, SortBy};
+use super::entity_export::entity_file;
+use super::entity_pages::{Deletion, Detail, EntityPages, Routes};
 use super::page_setup::PageSetup;
 use super::search::{handle_search, query_object};
-use super::timesheet_export::attachment;
 use super::{
     action, customer_details, customer_form, deny_access_unless_granted_on, locale,
     redirect_to_route, render, url,
 };
-use crate::constants::SOFTWARE;
+use crate::budget::Owner;
+use crate::customer::link;
 use crate::date_time_factory::DateTimeFactory;
+use crate::doctrine::entity::id;
+use crate::doctrine::mapping::{CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE};
 use crate::error::{message, throwable};
-use crate::export::FileFormat;
-use crate::export::entity::{self, CUSTOMER_COLUMNS, Table};
+use crate::export::entity::CUSTOMER_COLUMNS;
+use crate::form::customer::{
+    CUSTOMER_COMMENT_FORM, CUSTOMER_RATE_FORM, CUSTOMER_TEAM_PERMISSION_FORM,
+};
+use crate::form::select::CUSTOMER_TYPE;
 use crate::form::toolbar::customer::{self as toolbar, CUSTOMER_TOOLBAR_FORM};
-use crate::repository::customer;
+use crate::repository::{choices, customer};
 use crate::repository::query::CustomerQuery;
 use crate::services::Services;
-use crate::twig::translator::RequestTranslator;
 
 const CLASS: &str = "App\\Controller\\CustomerController";
 /// The name of the class of the query, which is also that of its default
 /// search.
 const QUERY: &str = "CustomerQuery";
-pub(super) const ROUTE: &str = "admin_customer";
+const ROUTE: &str = "admin_customer";
+
+/// The pages for one customer.
+pub(super) const PAGES: EntityPages = EntityPages {
+    class: CUSTOMER,
+    name: "customer",
+    owner: Owner::Customer,
+    page_setup,
+    routes: Routes {
+        list: ROUTE,
+        details: "customer_details",
+        permissions: "admin_customer_permissions",
+        create_team: "customer_team_create",
+        delete: "admin_customer_delete",
+        add_comment: "customer_comment_add",
+        add_rate: "admin_customer_rate_add",
+        edit_rate: "admin_customer_rate_edit",
+    },
+    comment: Detail {
+        class: CUSTOMER_COMMENT,
+        form: CUSTOMER_COMMENT_FORM,
+    },
+    rate: Detail {
+        class: CUSTOMER_RATE,
+        form: CUSTOMER_RATE_FORM,
+    },
+    permission_form: CUSTOMER_TEAM_PERMISSION_FORM,
+    link,
+    deletion: Deletion {
+        event: "kimai.customerDelete",
+        field: CUSTOMER_TYPE,
+        replacements: |manager, viewer, deleted, _| {
+            choices::customers(manager, viewer, &[], Some(id(deleted)?))
+        },
+        delete: customer::delete,
+    },
+};
 
 pub(super) fn class(services: &Arc<Services>) -> Class {
     let page = Parameter::new("page").typed("int");
@@ -52,12 +92,12 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
         .with_method(action("indexAction", vec![page], index))
         .with_method(action("createAction", vec![], customer_form::create))
         .with_method(action("editAction", id(), customer_form::edit))
-        .with_method(action(
-            "teamPermissionsAction",
-            id(),
-            customer_form::permissions,
-        ))
-        .with_method(action("deleteAction", id(), customer_form::delete))
+        .with_method(action("teamPermissionsAction", id(), |s, r, a| {
+            PAGES.permissions(s, r, a)
+        }))
+        .with_method(action("deleteAction", id(), |s, r, a| {
+            PAGES.delete(s, r, a)
+        }))
         .with_method(action("detailsAction", id(), customer_details::details))
         .with_method(action(
             "projectsAction",
@@ -68,18 +108,20 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
             ],
             customer_details::projects,
         ))
-        .with_method(action(
-            "addCommentAction",
-            id(),
-            customer_details::add_comment,
-        ))
-        .with_method(action("addRateAction", id(), customer_details::add_rate))
+        .with_method(action("addCommentAction", id(), |s, r, a| {
+            PAGES.add_comment(s, r, a)
+        }))
+        .with_method(action("addRateAction", id(), |s, r, a| {
+            PAGES.add_rate(s, r, a)
+        }))
         .with_method(action(
             "editRateAction",
             vec![id_of("id"), id_of("rate")],
-            customer_details::edit_rate,
+            |s, r, a| PAGES.edit_rate(s, r, a),
         ))
-        .with_method(action("createTeam", id(), customer_form::create_team))
+        .with_method(action("createTeam", id(), |s, r, a| {
+            PAGES.create_team(s, r, a)
+        }))
         .with_method(action("exportAction", vec![], export))
 }
 
@@ -178,7 +220,7 @@ fn index(
             query.count_filter(),
             &search,
         ),
-        records: result.customers,
+        records: result.records,
         pagination: result.pagination,
         pagination_route: "admin_customer_paginated",
         reload_events: "kimai.customerUpdate kimai.customerDelete kimai.customerTeamUpdate",
@@ -218,19 +260,5 @@ fn export(
 
     let manager = services.database.manager().map_err(throwable)?;
     let customers = customer::find_all(manager, &query).map_err(throwable)?;
-    let translator = RequestTranslator::new(locale(request));
-    let table = Table::new(
-        &CUSTOMER_COLUMNS,
-        &customers,
-        |label| {
-            let title = translator.trans(Some(label.as_bytes()), &PhpArray::new(), None, None);
-            Ok(title.map_err(throwable)?.to_string_lossy().into_owned())
-        },
-        |permission, customer| services.is_granted_on(permission, &Value::Object(customer.clone())),
-    )?;
-    let content = entity::file(&table).map_err(throwable)?;
-    // Kimai also writes the month after the minutes.
-    let time = DateTimeImmutable::now().format("YmdHim");
-    let name = format!("{}-customers_{time}.xlsx", SOFTWARE.to_lowercase());
-    attachment(content, &name, FileFormat::Xlsx)
+    entity_file(services, request, &CUSTOMER_COLUMNS, &customers, "customers")
 }

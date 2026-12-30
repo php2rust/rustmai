@@ -129,6 +129,7 @@ pub(super) fn current_projects(
             &selected,
             &customers,
             Some(&today),
+            None,
         )
     })
 }

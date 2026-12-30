@@ -15,8 +15,8 @@ use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
 use symfony_options_resolver::OptionsResolver;
 
 use super::entity::{
-    INVOICE_TEMPLATE_TYPE, MAIL_TYPE, TEAM_TYPE, TIMEZONE_TYPE, USER_LANGUAGE_TYPE,
-    add_common_fields,
+    DataForm, INVOICE_TEMPLATE_TYPE, MAIL_TYPE, TIMEZONE_TYPE, USER_LANGUAGE_TYPE,
+    add_common_fields, add_first_teams, add_message, add_teams,
 };
 use super::rate::add_rate_fields;
 use super::{option, set_defaults};
@@ -37,9 +37,27 @@ pub const CUSTOMER_RATE_FORM: &str = "App\\Form\\CustomerRateForm";
 pub fn types() -> Vec<FormTypeRef> {
     vec![
         Arc::new(CustomerEditForm),
-        Arc::new(CustomerTeamPermissionForm),
-        Arc::new(CustomerCommentForm),
-        Arc::new(CustomerRateForm),
+        Arc::new(DataForm {
+            class: CUSTOMER_TEAM_PERMISSION_FORM,
+            data_class: CUSTOMER,
+            token: "admin_customer_teams_edit",
+            event: "kimai.customerTeamUpdate",
+            build: add_teams,
+        }),
+        Arc::new(DataForm {
+            class: CUSTOMER_COMMENT_FORM,
+            data_class: CUSTOMER_COMMENT,
+            token: "admin_customer_comment",
+            event: "kimai.customerComment",
+            build: add_message,
+        }),
+        Arc::new(DataForm {
+            class: CUSTOMER_RATE_FORM,
+            data_class: CUSTOMER_RATE,
+            token: "admin_customer_rate_edit",
+            event: "kimai.customerUpdate",
+            build: add_rate,
+        }),
     ]
 }
 
@@ -190,14 +208,7 @@ impl FormTypeInterface for CustomerEditForm {
         add_contacts(builder)?;
         add_invoice(builder)?;
         if is_new {
-            let teams = php_array![
-                "required" => false,
-                "multiple" => true,
-                "expanded" => false,
-                "by_reference" => false,
-                "help" => "help.teams",
-            ];
-            builder.add("teams".into(), Some(TEAM_TYPE), teams)?;
+            add_first_teams(builder)?;
         }
         add_common_fields(builder, options, currency)
     }
@@ -224,110 +235,14 @@ impl FormTypeInterface for CustomerEditForm {
     }
 }
 
-/// `CustomerTeamPermissionForm`: the teams that see the customer.
-struct CustomerTeamPermissionForm;
-
-impl FormTypeInterface for CustomerTeamPermissionForm {
-    fn class(&self) -> &'static str {
-        CUSTOMER_TEAM_PERMISSION_FORM
-    }
-
-    fn build_form(&self, builder: &dyn FormBuilderInterface, _: &PhpArray) -> Result<(), Error> {
-        let teams = php_array!["multiple" => true, "expanded" => true, "by_reference" => false];
-        builder.add("teams".into(), Some(TEAM_TYPE), teams)?;
-        Ok(())
-    }
-
-    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
-        let attributes = php_array!["data-form-event" => "kimai.customerTeamUpdate"];
-        set_defaults(
-            resolver,
-            [
-                ("data_class", CUSTOMER.into()),
-                ("csrf_protection", true.into()),
-                ("csrf_field_name", "_token".into()),
-                ("csrf_token_id", "admin_customer_teams_edit".into()),
-                ("attr", attributes.into()),
-            ],
-        )
-    }
-
-    fn as_any(&self) -> &dyn Any {
-        self
-    }
-}
-
-/// `CustomerCommentForm`.
-struct CustomerCommentForm;
-
-impl FormTypeInterface for CustomerCommentForm {
-    fn class(&self) -> &'static str {
-        CUSTOMER_COMMENT_FORM
-    }
-
-    fn build_form(&self, builder: &dyn FormBuilderInterface, _: &PhpArray) -> Result<(), Error> {
-        let message = php_array!["label" => false];
-        builder.add("message".into(), Some(textarea_type::CLASS), message)?;
-        Ok(())
-    }
-
-    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
-        let attributes = php_array!["data-form-event" => "kimai.customerComment"];
-        set_defaults(
-            resolver,
-            [
-                ("data_class", CUSTOMER_COMMENT.into()),
-                ("csrf_protection", true.into()),
-                ("csrf_field_name", "_token".into()),
-                ("csrf_token_id", "admin_customer_comment".into()),
-                ("attr", attributes.into()),
-            ],
-        )
-    }
-
-    fn as_any(&self) -> &dyn Any {
-        self
-    }
-}
-
-/// `CustomerRateForm`.
-struct CustomerRateForm;
-
-impl FormTypeInterface for CustomerRateForm {
-    fn class(&self) -> &'static str {
-        CUSTOMER_RATE_FORM
-    }
-
-    fn build_form(
-        &self,
-        builder: &dyn FormBuilderInterface,
-        options: &PhpArray,
-    ) -> Result<(), Error> {
-        let currency = match option(options, "data") {
-            Value::Object(rate) => match related(&rate, "customer")? {
-                Some(customer) => read(&customer, "currency")?,
-                None => Value::Null,
-            },
-            _ => Value::Null,
-        };
-        add_rate_fields(builder, &currency)
-    }
-
-    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
-        let attributes = php_array!["data-form-event" => "kimai.customerUpdate"];
-        set_defaults(
-            resolver,
-            [
-                ("data_class", CUSTOMER_RATE.into()),
-                ("csrf_protection", true.into()),
-                ("csrf_field_name", "_token".into()),
-                ("csrf_token_id", "admin_customer_rate_edit".into()),
-                ("attr", attributes.into()),
-            ],
-        )
-    }
-
-    fn as_any(&self) -> &dyn Any {
-        self
-    }
+/// The fields of `CustomerRateForm`.
+fn add_rate(builder: &dyn FormBuilderInterface, options: &PhpArray) -> Result<(), Error> {
+    let currency = match option(options, "data") {
+        Value::Object(rate) => match related(&rate, "customer")? {
+            Some(customer) => read(&customer, "currency")?,
+            None => Value::Null,
+        },
+        _ => Value::Null,
+    };
+    add_rate_fields(builder, &currency)
 }

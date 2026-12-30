@@ -1,6 +1,7 @@
 //! `src/Event/PageActionsEvent.php` and `src/EventSubscriber/Actions/*.php`:
 //! the buttons of a page and of a record.
 
+mod activity;
 mod customer;
 mod project;
 mod timesheet;
@@ -80,8 +81,10 @@ pub fn actions(context: &Context<'_>, name: &str, payload: &PhpArray) -> Result<
         entity.ok_or_else(|| Error::logic("The buttons need an entity."))
     };
     let actions = match name {
+        "activity" => activity::entity(context, entity()?)?,
         "customers" => customer::list(context)?,
         "customer" => customer::entity(context, entity()?)?,
+        "projects" => project::list(context)?,
         "project" => {
             let dates = payload.get(&Key::from("daterange"));
             let dates = dates.filter(|dates| matches!(dates, Value::String(_)));
@@ -130,6 +133,16 @@ impl Actions {
             "title" => "trash",
         ];
         self.add("trash", trash);
+    }
+
+    /// `addQuickExport($url)`.
+    fn add_quick_export(&mut self, url: Value) {
+        let export = php_array![
+            "url" => url,
+            "class" => "toolbar-action",
+            "title" => "export",
+        ];
+        self.add("download", export);
     }
 
     /// `addDivider()`.

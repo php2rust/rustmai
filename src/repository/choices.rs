@@ -45,6 +45,20 @@ pub(super) fn add_permissions(
     Ok(())
 }
 
+/// The permissions for the projects `p` of the customers `c`.
+pub(super) fn add_project_permissions(
+    builder: &mut QueryBuilder,
+    viewer: &Viewer,
+) -> Result<(), Thrown> {
+    // Kimai has another order for a user without a team.
+    let entities = if viewer.teams.is_empty() {
+        ["c", "p"]
+    } else {
+        ["p", "c"]
+    };
+    add_permissions(builder, viewer, &entities)
+}
+
 /// The usual condition, or one of the selected entities. A selected entity
 /// can be hidden, but the user must have the permission for it.
 fn add_selected(
@@ -196,7 +210,7 @@ fn add_day(builder: &mut QueryBuilder, main: &Andx, day: &DateTimeImmutable) -> 
 }
 
 /// The projects of these customers, or of all: those of one day, or those of
-/// each date.
+/// each date. The `ignored` one is not there.
 ///
 /// # Errors
 ///
@@ -207,6 +221,7 @@ pub fn projects(
     selected: &[i64],
     customers: &[i64],
     day: Option<&DateTimeImmutable>,
+    ignored: Option<i64>,
 ) -> Result<QueryBuilder, Thrown> {
     let mut builder = manager.create_query_builder();
     let expr = builder.expr();
@@ -218,7 +233,7 @@ pub fn projects(
         .add_order_by("p.name", Some("ASC".into()))?
         .set_parameter("visible", true, Some(BOOLEAN.into()))
         .set_parameter("customer_visible", true, Some(BOOLEAN.into()));
-    let main = expr.and_x(vec![
+    let mut main = expr.and_x(vec![
         expr.eq("p.visible", ":visible").into(),
         expr.eq("c.visible", ":customer_visible").into(),
     ])?;
@@ -230,14 +245,12 @@ pub fn projects(
         main.add(expr.r#in("p.customer", ":customer")?)?;
         builder.set_parameter("customer", list(customers), None);
     }
+    if let Some(ignored) = ignored {
+        main = expr.and_x(vec![main.into(), expr.neq("p.id", ":ignored").into()])?;
+        builder.set_parameter("ignored", ignored, None);
+    }
     add_selected(&mut builder, main, "p", "project", selected)?;
-    // Kimai has another order for a user without a team.
-    let entities = if viewer.teams.is_empty() {
-        ["c", "p"]
-    } else {
-        ["p", "c"]
-    };
-    add_permissions(&mut builder, viewer, &entities)?;
+    add_project_permissions(&mut builder, viewer)?;
     Ok(builder)
 }
 

@@ -10,7 +10,9 @@ use symfony_doctrine_bridge::form::types::entity_type;
 use symfony_form::callable::Callable;
 use symfony_form::callback_transformer::CallbackTransformer;
 use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{choice_type, email_type, money_type, timezone_type};
+use symfony_form::extension::core::types::{
+    choice_type, email_type, money_type, textarea_type, timezone_type,
+};
 use symfony_form::form_builder_interface::FormBuilderInterface;
 use symfony_form::form_interface::FormRef;
 use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
@@ -74,6 +76,77 @@ pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
         Arc::new(InvoiceTemplateType(Arc::clone(context))),
         Arc::new(TeamType(Arc::clone(context))),
     ]
+}
+
+/// A small form for the data of an entity. It has the usual protection and
+/// tells the page which event follows.
+pub(super) struct DataForm {
+    pub(super) class: &'static str,
+    pub(super) data_class: &'static str,
+    /// The id of the token.
+    pub(super) token: &'static str,
+    /// The event that the page sends after the form is stored.
+    pub(super) event: &'static str,
+    pub(super) build: fn(&dyn FormBuilderInterface, &PhpArray) -> Result<(), Error>,
+}
+
+impl FormTypeInterface for DataForm {
+    fn class(&self) -> &'static str {
+        self.class
+    }
+
+    fn build_form(
+        &self,
+        builder: &dyn FormBuilderInterface,
+        options: &PhpArray,
+    ) -> Result<(), Error> {
+        (self.build)(builder, options)
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        let attributes = php_array!["data-form-event" => self.event];
+        set_defaults(
+            resolver,
+            [
+                ("data_class", self.data_class.into()),
+                ("csrf_protection", true.into()),
+                ("csrf_field_name", "_token".into()),
+                ("csrf_token_id", self.token.into()),
+                ("attr", attributes.into()),
+            ],
+        )
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// The field of a form with the teams that see an entity.
+pub(super) fn add_teams(builder: &dyn FormBuilderInterface, _: &PhpArray) -> Result<(), Error> {
+    let teams = php_array!["multiple" => true, "expanded" => true, "by_reference" => false];
+    builder.add("teams".into(), Some(TEAM_TYPE), teams)?;
+    Ok(())
+}
+
+/// The field with the teams of a new entity.
+pub(super) fn add_first_teams(builder: &dyn FormBuilderInterface) -> Result<(), Error> {
+    let teams = php_array![
+        "required" => false,
+        "multiple" => true,
+        "expanded" => false,
+        "by_reference" => false,
+        "help" => "help.teams",
+    ];
+    builder.add("teams".into(), Some(TEAM_TYPE), teams)?;
+    Ok(())
+}
+
+/// The field of a form for a comment.
+pub(super) fn add_message(builder: &dyn FormBuilderInterface, _: &PhpArray) -> Result<(), Error> {
+    let message = php_array!["label" => false];
+    builder.add("message".into(), Some(textarea_type::CLASS), message)?;
+    Ok(())
 }
 
 /// `addCommonFields()`: the color, the budgets, the own fields and the

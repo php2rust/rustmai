@@ -3,8 +3,10 @@
 use php2rs_compatibility_tools::value::{PhpArray, php_array};
 use symfony_form::form_error::FormError;
 use symfony_form::form_interface::FormRef;
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::response::Response;
 use symfony_http_kernel::exception::Throwable;
 use symfony_translation_contracts::TranslatorInterface as _;
 use symfony_validator::constraint_violation_list::ConstraintViolationList;
@@ -24,6 +26,12 @@ pub(super) fn is_sent(request: &RequestHandle, form: &FormRef) -> Result<bool, T
     form.handle_request(&RequestObject::value(request.clone()))
         .map_err(throwable)?;
     Ok(form.is_submitted() && form.is_valid().map_err(throwable)?)
+}
+
+/// `new Response()`: the user cannot see the page of the stored entity.
+pub(super) fn empty_response() -> Result<Response, Throwable> {
+    let headers = ResponseHeaderBag::new(Vec::<(&str, &str)>::new()).map_err(throwable)?;
+    Response::new(None::<&str>, 200, headers).map_err(throwable)
 }
 
 /// `flashException($exception, $translationKey)`.

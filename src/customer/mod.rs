@@ -3,27 +3,17 @@
 
 pub mod service;
 
-use php2rs_compatibility_tools::date::object::thrown;
-use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
-use php2rs_compatibility_tools::value::ops::{to_float, to_int};
-use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
-use php2rs_doctrine_orm::collection_object::ArrayCollectionObject;
+use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 use php2rs_doctrine_orm::object::{register_method, void_method};
 
 use crate::doctrine::entity::{change, write};
 use crate::doctrine::mapping::{CUSTOMER, TEAM};
-use crate::doctrine::methods::entity;
+use crate::doctrine::methods::{budget_setters, entity, start};
 
 /// `Customer::__construct($name)`.
 fn construct(customer: &Object, name: Value) -> Result<(), Thrown> {
     write(customer, "name", name)?;
-    for property in ["meta", "teams"] {
-        let empty = ArrayCollectionObject::new(PhpArray::new());
-        write(customer, property, Value::Object(empty))?;
-    }
-    let utc = DateTimeZone::new("UTC").map_err(|error| thrown(&error))?;
-    let now = DateTimeImmutable::now().set_timezone(&utc);
-    write(customer, "createdAt", Value::new_object(now))
+    start(customer)
 }
 
 /// `addTeam()`, `removeTeam()` and the same methods of the team: both sides
@@ -36,16 +26,6 @@ pub fn link(customer: &Object, team: &Object, adds: bool) -> Result<(), Thrown> 
     change(customer, "teams", team, adds)?;
     change(team, "customers", customer, adds)?;
     Ok(())
-}
-
-/// `setBudgetType($budgetType)`.
-fn set_budget_type(entity: &Object, budget_type: Value) -> Result<(), Thrown> {
-    let name = budget_type.to_php_string().unwrap_or_default();
-    if !budget_type.is_null() && *name != *b"month" {
-        let message = format!("Unknown budget type: {}", name.to_string_lossy());
-        return Err(Thrown::new("InvalidArgumentException", message, 0));
-    }
-    write(entity, "budgetType", budget_type)
 }
 
 /// The setters that only give a property its value.
@@ -90,14 +70,7 @@ pub fn register() {
         let setter = void_method(move |this, call| write(this, property, call.argument(0)));
         declare(CUSTOMER, name, setter);
     }
-    let set_budget =
-        void_method(|this, call| write(this, "budget", to_float(&call.argument(0)).into()));
-    declare(CUSTOMER, "setBudget", set_budget);
-    let set_time_budget =
-        void_method(|this, call| write(this, "timeBudget", to_int(&call.argument(0)).into()));
-    declare(CUSTOMER, "setTimeBudget", set_time_budget);
-    let set_type = void_method(|this, call| set_budget_type(this, call.argument(0)));
-    declare(CUSTOMER, "setBudgetType", set_type);
+    budget_setters(CUSTOMER);
     for (name, adds) in [("addTeam", true), ("removeTeam", false)] {
         let method = void_method(move |this, call| link(this, &entity(call)?, adds));
         declare(CUSTOMER, name, method);

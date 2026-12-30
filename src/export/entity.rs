@@ -5,8 +5,10 @@
 //!
 //! The columns for the fields of plugins are not ported yet.
 
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::object::date_of;
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
-use php2rs_compatibility_tools::value::{Object, Value};
+use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 use rust_xlsxwriter::{
     ColNum, Format, FormatAlign, Formula, RowNum, Workbook, Worksheet, XlsxError,
 };
@@ -14,10 +16,14 @@ use symfony_http_kernel::exception::Throwable;
 use unicode_width::UnicodeWidthChar as _;
 
 use super::format::harmless_text;
-use crate::doctrine::entity::{read, text};
+use crate::doctrine::entity::{read, related, text};
+use crate::doctrine::getters::project_date;
 use crate::error::throwable;
 
 const SECONDS_PER_DAY: i64 = 86_400;
+/// The days from the first day of a workbook to the year 1970.
+const DAYS_BEFORE_1970: i64 = 25_569;
+const DATE_FORMAT: &str = "yyyy-mm-dd";
 const DURATION_FORMAT: &str = "[hh]:mm";
 /// The largest whole number that a cell can show with all its digits.
 const LARGEST_NUMBER: f64 = 999_999_999_999_999.0;
@@ -31,6 +37,8 @@ pub enum Kind {
     Boolean,
     /// Some seconds.
     Duration,
+    /// A day, without its time.
+    Date,
     /// A number, which has no formatter.
     Number,
 }
@@ -45,7 +53,11 @@ pub struct Column {
     /// A user with one of these permissions for the entity sees the value.
     /// Without any name here, each user sees it.
     pub permissions: &'static [&'static str],
+    /// Gets the value of the property.
+    read: Reader,
 }
+
+type Reader = fn(&Object, &str) -> Result<Value, Thrown>;
 
 impl Column {
     const fn new(property: &'static str, label: &'static str, kind: Kind) -> Self {
@@ -54,11 +66,19 @@ impl Column {
             label,
             kind,
             permissions: &[],
+            read,
         }
     }
 
     const fn text(property: &'static str, label: &'static str) -> Self {
         Self::new(property, label, Kind::Text)
+    }
+
+    const fn date(property: &'static str, label: &'static str) -> Self {
+        Self {
+            read: project_date,
+            ..Self::new(property, label, Kind::Date)
+        }
     }
 
     const fn with_permissions(self, permissions: &'static [&'static str]) -> Self {
@@ -103,6 +123,37 @@ pub const CUSTOMER_COLUMNS: [Column; 30] = [
     Column::text("buyerReference", "buyerReference"),
 ];
 
+/// The name of the customer of a project.
+fn customer_name(project: &Object, _: &str) -> Result<Value, Thrown> {
+    match related(project, "customer")? {
+        Some(customer) => read(&customer, "name"),
+        None => Ok(Value::Null),
+    }
+}
+
+/// The columns for `App\Entity\Project`.
+pub const PROJECT_COLUMNS: [Column; 16] = [
+    Column::new("id", "id", Kind::Number),
+    Column::text("name", "name"),
+    Column {
+        read: customer_name,
+        ..Column::text("customer", "customer")
+    },
+    Column::text("orderNumber", "orderNumber"),
+    Column::date("orderDate", "orderDate"),
+    Column::date("start", "project_start"),
+    Column::date("end", "project_end"),
+    Column::date("lockedUntil", "project_locked_until"),
+    Column::new("budget", "budget", Kind::Number).with_permissions(&["budget"]),
+    Column::new("timeBudget", "timeBudget", Kind::Duration).with_permissions(&["time"]),
+    Column::text("budgetType", "budgetType").with_permissions(&["time", "budget"]),
+    Column::text("color", "color"),
+    Column::new("visible", "visible", Kind::Boolean),
+    Column::text("comment", "comment"),
+    Column::new("billable", "billable", Kind::Boolean),
+    Column::text("number", "project_number"),
+];
+
 /// The value of a cell.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Cell {
@@ -112,6 +163,12 @@ pub enum Cell {
     Bool(bool),
     /// Some seconds.
     Duration(i64),
+    Date {
+        /// The days since the first day of a workbook.
+        days: f64,
+        /// The year, the month and the day.
+        shown: String,
+    },
 }
 
 impl Cell {
@@ -124,6 +181,10 @@ impl Cell {
         match kind {
             Kind::Duration => Self::Duration(to_int(value)),
             _ if value.is_null() => Self::Empty,
+            Kind::Date => date_of(value).map_or(Self::Empty, |date| Self::Date {
+                days: days_of(&date),
+                shown: date.format("Y-m-d"),
+            }),
             Kind::Boolean => Self::Bool(value.is_truthy()),
             Kind::Number => Self::Number(to_float(value)),
             Kind::Text => Self::of_text(&harmless_text(&text(value).unwrap_or_default())),
@@ -147,6 +208,7 @@ impl Cell {
             Self::Text(text) => text.clone(),
             Self::Number(number) if number.abs() <= LARGEST_NUMBER => number.to_string(),
             Self::Number(number) => text(&Value::Float(*number)).unwrap_or_default(),
+            Self::Date { shown, .. } => shown.clone(),
             Self::Bool(value) => value.to_string().to_uppercase(),
             Self::Duration(seconds) => {
                 let minutes = seconds / 60;
@@ -154,6 +216,13 @@ impl Cell {
             }
         }
     }
+}
+
+/// `Date::PHPToExcel()`: the days since 30 December 1899 where the date is.
+fn days_of(date: &DateTimeImmutable) -> f64 {
+    let seconds = date.get_timestamp() + i64::from(date.get_offset());
+    let number = |value| to_float(&Value::Int(value));
+    number(DAYS_BEFORE_1970) + number(seconds) / number(SECONDS_PER_DAY)
 }
 
 /// The number that is the whole text, if a cell can hold it.
@@ -226,7 +295,7 @@ impl Table {
             if !is_visible(column, entity)? {
                 return Ok(Cell::Empty);
             }
-            let value = read(entity, column.property).map_err(throwable)?;
+            let value = (column.read)(entity, column.property).map_err(throwable)?;
             Ok::<_, Throwable>(Cell::new(column.kind, Some(&value)))
         };
         let titles = columns.iter().map(|column| translate(column.label));
@@ -259,6 +328,10 @@ fn write_cell(
         Cell::Empty => sheet.write_blank(row, column, style)?,
         Cell::Text(text) => sheet.write_string_with_format(row, column, text, style)?,
         Cell::Number(number) => sheet.write_number_with_format(row, column, *number, style)?,
+        Cell::Date { days, .. } => {
+            let style = style.clone().set_num_format(DATE_FORMAT);
+            sheet.write_number_with_format(row, column, *days, &style)?
+        }
         Cell::Bool(value) => sheet.write_boolean_with_format(row, column, *value, style)?,
         Cell::Duration(seconds) => {
             let number = |value| to_float(&Value::Int(value));

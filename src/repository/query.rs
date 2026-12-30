@@ -270,3 +270,40 @@ impl CustomerQuery {
             ])
     }
 }
+
+/// `ProjectQuery`.
+#[derive(Debug, Clone)]
+pub struct ProjectQuery {
+    pub base: BaseQuery,
+    /// The user whose teams limit the list.
+    pub viewer: Viewer,
+    pub visibility: Visibility,
+    /// The ids of the only customers in the list.
+    pub customers: Vec<i64>,
+}
+
+impl ProjectQuery {
+    fn default_base() -> BaseQuery {
+        BaseQuery::new("name", Order::Ascending)
+    }
+
+    /// `new ProjectQuery()` with `setCurrentUser()`.
+    pub fn new(viewer: Viewer) -> Self {
+        Self {
+            base: Self::default_base(),
+            viewer,
+            visibility: Visibility::default(),
+            customers: Vec::new(),
+        }
+    }
+
+    /// `countFilter()`: how many fields of the search form have another value
+    /// than the default one.
+    pub fn count_filter(&self) -> i64 {
+        self.base.count_filter(&Self::default_base())
+            + count([
+                self.visibility != Visibility::default(),
+                !self.customers.is_empty(),
+            ])
+    }
+}

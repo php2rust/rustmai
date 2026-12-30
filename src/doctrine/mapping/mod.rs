@@ -40,6 +40,10 @@ pub const CUSTOMER_RATE: &str = "App\\Entity\\CustomerRate";
 pub const PROJECT: &str = "App\\Entity\\Project";
 /// `App\Entity\ProjectMeta`.
 pub const PROJECT_META: &str = "App\\Entity\\ProjectMeta";
+/// `App\Entity\ProjectComment`.
+pub const PROJECT_COMMENT: &str = "App\\Entity\\ProjectComment";
+/// `App\Entity\ProjectRate`.
+pub const PROJECT_RATE: &str = "App\\Entity\\ProjectRate";
 /// `App\Entity\Activity`.
 pub const ACTIVITY: &str = "App\\Entity\\Activity";
 /// `App\Entity\ActivityMeta`.
@@ -53,7 +57,7 @@ pub const TEAM_MEMBER: &str = "App\\Entity\\TeamMember";
 pub const INVOICE_TEMPLATE: &str = "App\\Entity\\InvoiceTemplate";
 
 /// The mapped classes.
-const CLASSES: [&str; 16] = [
+const CLASSES: [&str; 18] = [
     USER,
     USER_PREFERENCE,
     TIMESHEET,
@@ -65,6 +69,8 @@ const CLASSES: [&str; 16] = [
     CUSTOMER_RATE,
     PROJECT,
     PROJECT_META,
+    PROJECT_COMMENT,
+    PROJECT_RATE,
     ACTIVITY,
     ACTIVITY_META,
     TEAM,

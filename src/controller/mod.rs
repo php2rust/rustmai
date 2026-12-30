@@ -8,10 +8,15 @@ mod customer;
 mod customer_details;
 mod customer_form;
 mod data_table;
+mod entity_export;
+mod entity_pages;
 pub mod error;
 mod form_page;
 pub mod homepage;
 mod page_setup;
+mod project;
+mod project_details;
+mod project_form;
 pub mod redirect;
 mod search;
 pub mod security;
@@ -57,6 +62,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         customer::class(services),
         error::class(services),
         homepage::class(services),
+        project::class(services),
         redirect::framework_class(services),
         redirect::routing_class(services),
         security::class(services),

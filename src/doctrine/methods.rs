@@ -1,14 +1,16 @@
-//! The methods of `src/Entity/CommentTableTypeTrait.php` and
-//! `src/Entity/Rate.php`, for each entity that has comments and rates.
+//! The methods of `src/Entity/CommentTableTypeTrait.php`,
+//! `src/Entity/Rate.php` and `src/Entity/BudgetTrait.php`, for each entity
+//! that has comments, rates and budgets.
 
-use php2rs_compatibility_tools::date::DateTimeImmutable;
-use php2rs_compatibility_tools::date::object::DateTime;
-use php2rs_compatibility_tools::value::ops::to_float;
-use php2rs_compatibility_tools::value::{Object, Thrown, Value};
+use php2rs_compatibility_tools::date::object::{DateTime, thrown};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::ops::{to_float, to_int};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
+use php2rs_doctrine_orm::collection_object::ArrayCollectionObject;
 use php2rs_doctrine_orm::object::{Call, method, register_method, void_method};
 
 use super::entity::{read, write};
-use super::mapping::{CUSTOMER_COMMENT, CUSTOMER_RATE};
+use super::mapping::{CUSTOMER_COMMENT, CUSTOMER_RATE, PROJECT_COMMENT, PROJECT_RATE};
 
 /// Declares a method that gives the value of a property.
 pub(crate) fn getter(class: &str, name: &str, property: &'static str) {
@@ -27,6 +29,40 @@ pub(crate) fn entity(call: Call<'_>) -> Result<Object, Thrown> {
         Value::Object(entity) => Ok(entity),
         _ => Err(Thrown::new("TypeError", "The argument is no entity.", 0)),
     }
+}
+
+/// What the constructors of customers, projects and activities have in
+/// common.
+pub(crate) fn start(entity: &Object) -> Result<(), Thrown> {
+    for property in ["meta", "teams"] {
+        let empty = ArrayCollectionObject::new(PhpArray::new());
+        write(entity, property, Value::Object(empty))?;
+    }
+    let utc = DateTimeZone::new("UTC").map_err(|error| thrown(&error))?;
+    let now = DateTimeImmutable::now().set_timezone(&utc);
+    write(entity, "createdAt", Value::new_object(now))
+}
+
+/// `setBudgetType($budgetType)`.
+fn set_budget_type(entity: &Object, budget_type: Value) -> Result<(), Thrown> {
+    let name = budget_type.to_php_string().unwrap_or_default();
+    if !budget_type.is_null() && *name != *b"month" {
+        let message = format!("Unknown budget type: {}", name.to_string_lossy());
+        return Err(Thrown::new("InvalidArgumentException", message, 0));
+    }
+    write(entity, "budgetType", budget_type)
+}
+
+/// Declares the setters of an entity with a budget.
+pub(crate) fn budget_setters(class: &str) {
+    let set_budget =
+        void_method(|this, call| write(this, "budget", to_float(&call.argument(0)).into()));
+    register_method(class, "setBudget", set_budget);
+    let set_time_budget =
+        void_method(|this, call| write(this, "timeBudget", to_int(&call.argument(0)).into()));
+    register_method(class, "setTimeBudget", set_time_budget);
+    let set_type = void_method(|this, call| set_budget_type(this, call.argument(0)));
+    register_method(class, "setBudgetType", set_type);
 }
 
 /// `__construct($entity)` of a comment.
@@ -73,9 +109,26 @@ fn register_rate(class: &str) {
 
 /// Declares the methods, one time for the process.
 pub fn register() {
-    register_comment(CUSTOMER_COMMENT, "customer");
-    getter(CUSTOMER_COMMENT, "getCustomer", "customer");
-    register_rate(CUSTOMER_RATE);
-    getter(CUSTOMER_RATE, "getCustomer", "customer");
-    setter(CUSTOMER_RATE, "setCustomer", "customer");
+    for (comment, rate, owner, get, set) in [
+        (
+            CUSTOMER_COMMENT,
+            CUSTOMER_RATE,
+            "customer",
+            "getCustomer",
+            "setCustomer",
+        ),
+        (
+            PROJECT_COMMENT,
+            PROJECT_RATE,
+            "project",
+            "getProject",
+            "setProject",
+        ),
+    ] {
+        register_comment(comment, owner);
+        getter(comment, get, owner);
+        register_rate(rate);
+        getter(rate, get, owner);
+        setter(rate, set, owner);
+    }
 }
