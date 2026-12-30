@@ -81,25 +81,6 @@ impl CustomerService {
     /// The customer breaks a rule, or the database does not take it.
     pub fn save(&self, customer: &Object) -> Result<(), SaveError> {
         check(&self.validator, customer)?;
-        Ok(self.store(customer)?)
-    }
-
-    /// `CustomerRepository::saveCustomer($customer)`: without the rules.
-    ///
-    /// # Errors
-    ///
-    /// The database does not take the customer.
-    pub fn store(&self, customer: &Object) -> Result<(), Thrown> {
-        self.rules.database.store(customer)
-    }
-
-    /// `deleteCustomer($customer, $replace)`: the projects go to another
-    /// customer, if there is one.
-    ///
-    /// # Errors
-    ///
-    /// What the database reports.
-    pub fn delete(&self, customer: &Object, replacement: Option<&Object>) -> Result<(), Thrown> {
-        repository::delete(self.manager()?, customer, replacement)
+        Ok(self.rules.database.store(customer)?)
     }
 }

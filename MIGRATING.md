@@ -32,6 +32,15 @@ Kimai: use them for other applications built on Symfony too.
 - **Versions.** The ports follow Symfony 8. An application for Symfony 6.4
   shows small differences, such as `zh-Hant` in place of `zh_Hant` in
   `Content-Language`. Read the source of both versions before you accept one.
+- **Refused values.** What is only deprecated in Symfony 6.4 is an error in
+  Symfony 8. A date field refuses a date whose time zone is not that of
+  `model_timezone`. Convert the date in a listener for `PRE_SET_DATA` (see
+  `DatePickerType` in `src/form/fields.rs`).
+- **Pages that are the same for some entities.** Kimai repeats the pages for
+  teams, comments, rates and the deletion in each controller. The port has them
+  one time, with the names as data (`src/controller/entity_pages.rs`,
+  `src/controller/api_entity.rs`, `src/repository/details.rs`). Compare the PHP
+  methods line by line first: small differences become a field of the data.
 - **Default options.** A form type of Symfony 8 can have other defaults. For
   example, `CurrencyType` leaves out currencies that are not in use. Set the
   options `active_at` and `legal_tender` to `null` for the list of Symfony 6.4.

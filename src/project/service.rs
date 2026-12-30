@@ -93,14 +93,4 @@ impl ProjectService {
         }
         Ok(self.rules.database.store(project)?)
     }
-
-    /// `deleteProject($project, $replace)`: the records and the activities go
-    /// to another project, if there is one.
-    ///
-    /// # Errors
-    ///
-    /// What the database reports.
-    pub fn delete(&self, project: &Object, replacement: Option<&Object>) -> Result<(), Thrown> {
-        repository::delete(self.manager()?, project, replacement)
-    }
 }
