@@ -9,6 +9,7 @@ pub mod fields;
 pub mod label;
 pub mod multi_update;
 pub mod period;
+pub mod preferences;
 pub mod project;
 pub mod project_reporting;
 pub mod quick_entry;
@@ -129,6 +130,7 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(user::types(context))
         .add_types(user_access::types(context))
         .add_types(user_edit::types(context))
+        .add_types(preferences::types())
         .add_types(team::types())
         .add_type(Arc::new(tag::TagEditForm))
         .add_type(Arc::new(role::RoleType))

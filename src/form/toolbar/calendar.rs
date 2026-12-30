@@ -16,13 +16,21 @@ use symfony_options_resolver::OptionsResolver;
 use crate::calendar;
 use crate::doctrine::entity::text;
 use crate::form::fields::DAY_PICKER_TYPE;
+use crate::form::preferences::choices;
 use crate::form::user::USER_TYPE;
 use crate::form::{FormContext, is_on, set_defaults};
 
 /// `CalendarToolbarForm::class`.
 pub const CALENDAR_TOOLBAR_FORM: &str = "App\\Form\\Toolbar\\CalendarToolbarForm";
 /// `CalendarViewType::class`.
-const CALENDAR_VIEW_TYPE: &str = "App\\Form\\Type\\CalendarViewType";
+pub const CALENDAR_VIEW_TYPE: &str = "App\\Form\\Type\\CalendarViewType";
+
+/// `CalendarViewType::CHOICES`.
+pub const CALENDAR_VIEWS: [(&str, &str); 3] = [
+    ("month", "month"),
+    ("agendaWeek", "week"),
+    ("agendaDay", "day"),
+];
 
 /// `CalendarToolbarForm`.
 pub struct CalendarToolbarForm(Arc<FormContext>);
@@ -95,16 +103,11 @@ impl FormTypeInterface for CalendarViewType {
     }
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
-        let choices = php_array![
-            "month" => "month",
-            "agendaWeek" => "week",
-            "agendaDay" => "day",
-        ];
         set_defaults(
             resolver,
             [
                 ("required", true.into()),
-                ("choices", choices.into()),
+                ("choices", choices(&CALENDAR_VIEWS).into()),
                 ("search", false.into()),
             ],
         )

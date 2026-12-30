@@ -185,6 +185,31 @@ impl MainMenu {
             .collect()
     }
 
+    /// `MenuChoiceType::getChoices($filter)`: the labels and the identifiers of
+    /// the pages, without some items. The first of two equal labels stays.
+    pub fn choices(&self, filter: &[&str]) -> PhpArray {
+        let mut choices = PhpArray::new();
+        let items = self.main.iter();
+        let items = items.chain(&self.admin.children);
+        for item in items.chain(&self.system.children) {
+            if filter.contains(&item.identifier) {
+                continue;
+            }
+            let pages = if item.has_children() {
+                item.children.as_slice()
+            } else {
+                std::slice::from_ref(item)
+            };
+            for page in pages {
+                let is_known = choices.contains_key(&page.label.into());
+                if page.route.is_some() && page.route_arguments.is_empty() && !is_known {
+                    choices.insert(page.label, page.identifier.into());
+                }
+            }
+        }
+        choices
+    }
+
     /// `MenuBuilderSubscriber`: the items to show, with the active one for
     /// the route of the page.
     pub fn into_items(self, route: Option<&str>) -> Vec<MenuItem> {

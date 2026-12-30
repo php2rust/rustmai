@@ -41,6 +41,15 @@ impl Property {
         }
     }
 
+    /// `private $php_type $name = $default`, without a column.
+    pub fn unmapped(name: &str, php_type: &str, default: Value) -> Self {
+        let info = PropertyInfo::typed(name, php_type, false).default_value(default);
+        Self {
+            info: info.visibility(Visibility::Private),
+            attributes: Vec::new(),
+        }
+    }
+
     /// The property with another value than `null` in a new object.
     pub fn starts_with(self, value: Value) -> Self {
         Self {

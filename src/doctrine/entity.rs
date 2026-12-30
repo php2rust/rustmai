@@ -92,8 +92,16 @@ pub fn id(entity: &Object) -> Result<i64, Thrown> {
 ///
 /// See [`read`].
 pub fn items(entity: &Object, property: &str) -> Result<Vec<Object>, Thrown> {
-    let collection = read(entity, property)?;
-    let values = run_now(collection_object::get_values(&collection))?;
+    collection_items(&read(entity, property)?)
+}
+
+/// The entities of a collection that is not a property.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn collection_items(collection: &Value) -> Result<Vec<Object>, Thrown> {
+    let values = run_now(collection_object::get_values(collection))?;
     let items = values.into_iter().filter_map(|value| match value {
         Value::Object(item) => Some(item),
         _ => None,

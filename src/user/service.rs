@@ -20,7 +20,7 @@ use crate::validator::{SaveError, check_groups};
 
 /// The preferences of `WorkContractPreferenceSubscriber` that each new user
 /// has.
-const WORK_CONTRACT: [(&str, Option<&str>); 12] = [
+pub(super) const WORK_CONTRACT: [(&str, Option<&str>); 12] = [
     ("work_contract_type", Some("none")),
     ("work_monday", Some("0")),
     ("work_tuesday", Some("0")),
@@ -136,9 +136,19 @@ pub fn add_default_preferences(
 ) -> Result<(), Thrown> {
     let language = language_of(user)?;
     for (name, value) in default_preferences(configuration, &language) {
-        if preference(user, name)?.is_none() {
-            add_preference(user, name, value.as_deref())?;
-        }
+        add_missing_preference(user, name, value.as_deref())?;
+    }
+    Ok(())
+}
+
+/// Adds a preference that the user does not have.
+pub(super) fn add_missing_preference(
+    user: &Object,
+    name: &str,
+    value: Option<&str>,
+) -> Result<(), Thrown> {
+    if preference(user, name)?.is_none() {
+        add_preference(user, name, value)?;
     }
     Ok(())
 }

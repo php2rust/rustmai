@@ -9,10 +9,11 @@ use php2rs_doctrine_orm::collection_object::ArrayCollectionObject;
 use php2rs_doctrine_orm::object::{Call, construct, method, register_method, void_method};
 use php2rs_doctrine_orm::run_now::run_now;
 
+use super::preference::merge;
 use super::{
     PASSWORD_RESET, ROLE_USER, language_of, preference_of, remove_role, stored_roles, timezone_of,
 };
-use crate::doctrine::entity::{read, read_text, text, write};
+use crate::doctrine::entity::{collection_items, read, read_text, text, write};
 use crate::doctrine::mapping::{USER, USER_PREFERENCE};
 use crate::doctrine::methods::{entity, getter, setter};
 use crate::team::{add_team, remove_team};
@@ -248,6 +249,9 @@ pub fn register() {
         value.map_or(Ok(call.argument(1)), |value| read(&value, "value"))
     });
     register_method(USER, "getPreferenceValue", value);
+    let merge = void_method(|this, call| merge(this, &collection_items(&call.argument(0))?));
+    register_method(USER, "setPreferences", merge);
+    getter(USER, "getPreferences", "preferences");
     register_access();
 
     let construct_preference = void_method(|this, call| {
@@ -255,4 +259,5 @@ pub fn register() {
         write(this, "value", call.argument(1))
     });
     register_method(USER_PREFERENCE, "__construct", construct_preference);
+    super::preference::register();
 }

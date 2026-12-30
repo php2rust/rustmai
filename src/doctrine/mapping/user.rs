@@ -1,6 +1,6 @@
 //! `src/Entity/User.php` and `src/Entity/UserPreference.php`.
 
-use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use php2rs_doctrine_orm::mapping::attributes::{Column, OneToMany};
 
 use super::property::{self, Property, class_attributes, column, join_column, unique};
@@ -94,6 +94,13 @@ fn preference_properties() -> Vec<Property> {
         ),
         Property::text("name", "name", 50, false),
         Property::text("value", "value", 255, true),
+        // The database does not have these: how a form shows the preference.
+        Property::nullable("type", "string", vec![]),
+        Property::unmapped("enabled", "bool", Value::Bool(true)),
+        Property::unmapped("constraints", "array", PhpArray::new().into()),
+        Property::unmapped("options", "array", PhpArray::new().into()),
+        Property::unmapped("order", "int", Value::Int(1000)),
+        Property::unmapped("section", "string", Value::from("default")),
     ]
 }
 

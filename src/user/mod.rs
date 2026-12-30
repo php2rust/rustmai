@@ -2,6 +2,7 @@
 //! the queries of `src/Repository/UserRepository.php`.
 
 pub mod entity;
+pub mod preference;
 pub mod service;
 
 use php2rs_compatibility_tools::date::object::date_of;

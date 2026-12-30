@@ -5,6 +5,7 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::date::object::{DateTime, thrown};
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_array};
 use symfony_form::form_factory_interface::FormFactoryInterface as _;
 use symfony_form::form_interface::FormRef;
@@ -24,16 +25,19 @@ use super::{
     redirect_to, render, url,
 };
 use crate::date_time_factory::{DateTimeFactory, end_of_month, start_of_month, year_of};
-use crate::doctrine::entity::{id, items, read, text};
+use crate::doctrine::entity::{id, items, read, read_text, text};
 use crate::error::throwable;
+use crate::form::preferences::USER_PREFERENCES_FORM;
 use crate::form::user_access::{USER_PASSWORD_TYPE, USER_ROLES_TYPE, USER_TEAMS_TYPE};
 use crate::form::user_edit::USER_EDIT_TYPE;
+use crate::menu::MainMenu;
 use crate::reporting::statistic::Unit;
 use crate::repository::statistic::{StatisticQuery, by_user};
 use crate::repository::timesheet_statistic::{first_date, visible_duration};
 use crate::repository::user::find_by_identifier;
 use crate::services::Services;
 use crate::user::entity::{add_role, work_starting_day};
+use crate::user::preference::{Rights, prepare};
 use crate::user::service::add_default_preferences;
 use crate::user::{ROLE_SUPER_ADMIN, User, preference_of, stored_roles, timezone_of};
 
@@ -48,6 +52,7 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
         .with_method(action("editAction", name(), edit))
         .with_method(action("passwordAction", name(), password))
         .with_method(action("rolesAction", name(), roles))
+        .with_method(action("preferencesAction", name(), preferences))
         .with_method(action("teamsAction", name(), teams))
 }
 
@@ -93,6 +98,12 @@ const ROLES: Page = Page {
     route: "user_profile_roles",
     template: "user/form.html.twig",
     form: USER_ROLES_TYPE,
+};
+const PREFERENCES: Page = Page {
+    tab: "settings",
+    route: "user_profile_preferences",
+    template: "user/preferences.html.twig",
+    form: USER_PREFERENCES_FORM,
 };
 const TEAMS: Page = Page {
     tab: "teams",
@@ -187,8 +198,21 @@ impl<'a> Profile<'a> {
     }
 
     fn show(&self, page: &Page, form: &FormRef) -> Result<Response, Throwable> {
+        self.show_with(page, form, PhpArray::new())
+    }
+
+    /// Shows a form with more variables for the template.
+    fn show_with(
+        &self,
+        page: &Page,
+        form: &FormRef,
+        variables: PhpArray,
+    ) -> Result<Response, Throwable> {
         self.update_viewer()?;
         let mut parameters = self.parameters(page.tab);
+        for (name, value) in &variables {
+            parameters.insert(name.clone(), value.clone());
+        }
         let view = form.create_view(None).map_err(throwable)?;
         parameters.insert("form", view_object(&view));
         render(self.services, self.request, page.template, parameters)
@@ -364,6 +388,52 @@ fn roles(
         return profile.saved(&ROLES, None);
     }
     profile.show(&ROLES, &form)
+}
+
+/// The sections with a preference that the signed-in user can change, in the
+/// order of the page.
+fn sections(user: &Object) -> Result<PhpArray, Thrown> {
+    let mut found = Vec::new();
+    for preference in items(user, "preferences")? {
+        if read(&preference, "enabled")?.is_truthy() {
+            let order = to_int(&read(&preference, "order")?);
+            found.push((order, read_text(&preference, "section")?));
+        }
+    }
+    found.sort();
+    let mut sections = PhpArray::new();
+    for (_, section) in found {
+        sections.insert(section.as_str(), section.as_str().into());
+    }
+    Ok(sections)
+}
+
+/// `preferencesAction($profile)`.
+fn preferences(
+    services: &Arc<Services>,
+    request: &RequestHandle,
+    arguments: &[Value],
+) -> Result<Response, Throwable> {
+    let profile = Profile::find(services, request, arguments)?;
+    deny_access_unless_granted_on(services, "preferences", &profile.value())?;
+    let is_granted = |attribute: &str, subject: &Value| services.is_granted_on(attribute, subject);
+    let menu = MainMenu::new(&Value::new_object(profile.viewer.clone()), &is_granted)?;
+    let rights = Rights {
+        rates: is_granted("hourly-rate", &profile.value())?.into(),
+        contract: is_granted("contract", &profile.value())?.into(),
+    };
+    prepare(&services.configuration, &profile.user, rights, |filter| {
+        menu.choices(filter)
+    })
+    .map_err(throwable)?;
+
+    let form = profile.form(&PREFERENCES, PhpArray::new())?;
+    if is_sent(request, &form)? {
+        profile.store()?;
+        return profile.saved(&PREFERENCES, Some(profile.next_locale()?));
+    }
+    let sections = sections(&profile.user).map_err(throwable)?;
+    profile.show_with(&PREFERENCES, &form, php_array!["sections" => sections])
 }
 
 /// `teamsAction($profile)`.
