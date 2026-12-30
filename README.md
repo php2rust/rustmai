@@ -2,14 +2,15 @@
 
 An independent port to Rust of the time-tracking application
 [Kimai](https://github.com/kimai/kimai), version 2.78.0. It runs on the
-[php2rust](https://github.com/php2rust) ports of Symfony, Doctrine and Twig.
+[php2rust](https://php2rust.io) ports of Symfony, Doctrine and Twig
+([source code](https://github.com/php2rust)).
 
 **This project is based on Kimai. It is not affiliated with, or endorsed by,
 the Kimai project.** "Kimai" is a registered trademark of its owner. This port
 has a name and a logo of its own, and it contains no code of paid plugins.
 
-**The port is not complete. Do not use it for real data.** The sign-in works.
-Each page that is not ported yet answers with status 501. See [PLAN.md](PLAN.md).
+**The port is not complete. Do not use it for real data.** The sign-in,
+the menu and the About page work. Each page that is not ported yet answers with status 501. See [PLAN.md](PLAN.md).
 
 ## Run it
 
@@ -35,7 +36,7 @@ cargo run
 
 `cargo test` compares the port with answers that were recorded from Kimai.
 [compare/README.md](compare/README.md) tells how to compare the pages with a
-Kimai server that runs.
+Kimai server that runs, and [MIGRATING.md](MIGRATING.md) how to port a page.
 
 ## Licence
 
