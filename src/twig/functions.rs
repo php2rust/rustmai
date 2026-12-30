@@ -463,7 +463,7 @@ pub fn duration(_: &Call<'_>, arguments: Vec<Value>) -> R {
         return Err(Error::logic("A decimal duration is not ported."));
     }
     let seconds = timesheet::seconds_of(arguments.first().unwrap_or(&Value::Null))?;
-    Ok(Value::from(timesheet::format_duration(seconds)))
+    Ok(Value::from(timesheet::duration::format(seconds)))
 }
 
 /// `$url|docu_link($medium)`: a page of the documentation of Kimai. The

@@ -34,11 +34,13 @@ use crate::form::{self, FormContext};
 use crate::repository::query::Viewer;
 use crate::routing::{self, RouteMatcher, Router};
 use crate::security::permissions::RolePermissionManager;
+use crate::timesheet::service::TimesheetService;
 use crate::twig::Renderer;
 use crate::twig::encore::Entrypoints;
 use crate::twig::translator::RequestTranslator;
 use crate::user::User;
-use crate::{json, security};
+use crate::validator::RuleContext;
+use crate::{json, security, validator};
 
 /// The entry points of the assets, below the static directory.
 const ENTRYPOINTS: &str = "build/entrypoints.json";
@@ -221,18 +223,49 @@ impl Services {
     ) -> Result<Arc<FormFactory>, Throwable> {
         let (locale, timezone) = (user.locale(), user.timezone());
         let translator = RequestTranslator::new(request_locale(request));
+        let rules = self.rules(user)?;
         let context = FormContext {
+            configuration: self.configuration.clone(),
+            validator: validator::validator(&rules, Arc::new(translator.clone())),
             database: Arc::clone(&self.database),
             router: Arc::clone(&self.router),
-            viewer: self.viewer(user)?,
+            viewer: rules.viewer.clone(),
             labels: Labels::new(&self.configuration, locale, timezone, translator.clone()),
             dates: DateTimeFactory::for_user(user).map_err(throwable)?,
             locale: locale.to_owned(),
             timezone: timezone.to_owned(),
             translator,
             csrf_tokens: Arc::clone(&self.csrf_tokens),
+            can_create_tags: self.is_granted("create_tag")?,
         };
         form::factory(&Arc::new(context)).map_err(throwable)
+    }
+
+    /// What the rules for the records of a user need.
+    fn rules(&self, user: &User) -> Result<Arc<RuleContext>, Throwable> {
+        Ok(Arc::new(RuleContext {
+            configuration: self.configuration.clone(),
+            database: Arc::clone(&self.database),
+            checker: Arc::clone(&self.checker),
+            user: user.clone(),
+            viewer: self.viewer(user)?,
+        }))
+    }
+
+    /// `TimesheetService`, for the signed-in user.
+    ///
+    /// # Errors
+    ///
+    /// The database does not answer.
+    pub fn timesheet_service(
+        &self,
+        request: &RequestHandle,
+        user: &User,
+    ) -> Result<TimesheetService, Throwable> {
+        let rules = self.rules(user)?;
+        let translator = RequestTranslator::new(request_locale(request));
+        let validator = validator::validator(&rules, Arc::new(translator));
+        Ok(TimesheetService::new(rules, validator))
     }
 
     /// `isGranted($attribute)`.
@@ -241,8 +274,17 @@ impl Services {
     ///
     /// What a voter reports.
     pub fn is_granted(&self, attribute: &str) -> Result<bool, Throwable> {
+        self.is_granted_on(attribute, &Value::Null)
+    }
+
+    /// `isGranted($attribute, $subject)`.
+    ///
+    /// # Errors
+    ///
+    /// What a voter reports.
+    pub fn is_granted_on(&self, attribute: &str, subject: &Value) -> Result<bool, Throwable> {
         self.checker
-            .is_granted(&Value::from(attribute), &Value::Null, None)
+            .is_granted(&Value::from(attribute), subject, None)
             .map_err(throwable)
     }
 }

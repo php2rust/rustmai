@@ -1,13 +1,16 @@
 //! `getQueryBuilderForFormType()` of the repositories: the customers,
 //! projects, activities and tags that a user can select in a form.
 
-use php2rs_compatibility_tools::value::{Thrown, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::datetime::DateTime;
+use php2rs_compatibility_tools::value::{Key, Thrown, Value, php_array};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::query::expr::Andx;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
 
 use super::list;
 use super::query::Viewer;
+use crate::doctrine::RequestDatabase;
 use crate::doctrine::mapping::{ACTIVITY, CUSTOMER, PROJECT, TAG};
 
 /// The type of a parameter that is `true` or `false`.
@@ -85,7 +88,30 @@ pub fn customers(
     Ok(builder)
 }
 
-/// The projects of these customers, or of all, for each date.
+/// `addProjectStartAndEndDate()`: the project has begun and has not ended on
+/// a day.
+fn add_day(builder: &mut QueryBuilder, main: &Andx, day: &DateTimeImmutable) -> Result<(), Thrown> {
+    let expr = builder.expr();
+    let begun = ("DATE(p.start) <= DATE", "p.start");
+    let not_ended = ("DATE(p.end) >= DATE", "p.end");
+    // The original has one condition for the begin and one for the end of a
+    // period. For a day they are the same.
+    for (parameter, rules) in [("start", [begun, not_ended]), ("end", [not_ended, begun])] {
+        let period = expr.and_x(Vec::new())?;
+        for (comparison, column) in rules {
+            period.add(expr.or_x(vec![
+                format!("{comparison}(:{parameter})").into(),
+                expr.is_null(column).into(),
+            ])?)?;
+        }
+        main.add(period)?;
+        builder.set_parameter(parameter, DateTime::object(day.into()), None);
+    }
+    Ok(())
+}
+
+/// The projects of these customers, or of all: those of one day, or those of
+/// each date.
 ///
 /// # Errors
 ///
@@ -95,6 +121,7 @@ pub fn projects(
     viewer: &Viewer,
     selected: &[i64],
     customers: &[i64],
+    day: Option<&DateTimeImmutable>,
 ) -> Result<QueryBuilder, Thrown> {
     let mut builder = manager.create_query_builder();
     let expr = builder.expr();
@@ -110,6 +137,10 @@ pub fn projects(
         expr.eq("p.visible", ":visible").into(),
         expr.eq("c.visible", ":customer_visible").into(),
     ])?;
+    if let Some(day) = day {
+        builder.add_select(vec![Value::from("c")])?;
+        add_day(&mut builder, &main, day)?;
+    }
     if !customers.is_empty() {
         main.add(expr.r#in("p.customer", ":customer")?)?;
         builder.set_parameter("customer", list(customers), None);
@@ -201,6 +232,41 @@ pub fn activities(
     };
     add_permissions(&mut builder, viewer, entities)?;
     Ok(builder)
+}
+
+/// `isGlobalActivities()`: a project can refuse the activities that have no
+/// project. The question is only for one project.
+fn includes_global(database: &RequestDatabase, projects: &[i64]) -> Result<bool, Thrown> {
+    let &[project] = projects else {
+        return Ok(true);
+    };
+    let sql = "SELECT global_activities FROM kimai2_projects WHERE id = ?";
+    let rows = database.rows(sql, &php_array![project])?;
+    let row = rows.first();
+    let setting = row.and_then(|row| row.get(&Key::from("global_activities")));
+    Ok(setting.is_none_or(Value::is_truthy))
+}
+
+/// The activities for these projects, or without a project the global ones.
+///
+/// # Errors
+///
+/// The query is not valid, or the database does not answer.
+pub fn activities_of(
+    database: &RequestDatabase,
+    viewer: &Viewer,
+    selected: &[i64],
+    projects: &[i64],
+) -> Result<QueryBuilder, Thrown> {
+    let scope = if projects.is_empty() {
+        ActivityScope::Global
+    } else {
+        ActivityScope::Projects {
+            ids: projects,
+            includes_global: includes_global(database, projects)?,
+        }
+    };
+    activities(database.manager()?, viewer, selected, scope)
 }
 
 /// The tags, which are the same for each user.

@@ -1,6 +1,7 @@
 //! Doctrine and the database (`config/packages/doctrine.yaml`).
 
 pub mod entity;
+mod functions;
 pub mod getters;
 pub mod mapping;
 pub mod registry;
@@ -61,11 +62,13 @@ impl Database {
         mapping::register();
         getters::register();
         record::register();
+        mapping::declare_for_symfony();
         let configuration = Configuration::new();
         let driver = AttributeDriver::new(mapping::paths(), true)?;
         configuration.set_metadata_driver_impl(Arc::new(driver));
         configuration.set_naming_strategy(Arc::new(UnderscoreNamingStrategy::default()));
         configuration.enable_native_lazy_objects(true)?;
+        functions::register(&configuration);
         configuration.set_metadata_cache(Arc::new(ArrayAdapter::new()));
         configuration.set_query_cache(Arc::new(ArrayAdapter::new()));
         // The database has all dates in UTC, for each time zone of the server.

@@ -46,6 +46,7 @@ use twig::{Environment, EnvironmentOptions, Error, TwigCallable};
 use twig_intl_extra::IntlExtension;
 
 use self::encore::Entrypoints;
+use self::object::view_object;
 use self::tables::Tables;
 use self::translator::RequestTranslator;
 use crate::configuration::SystemConfiguration;
@@ -93,6 +94,8 @@ pub struct Page {
     pub user: Option<UserRef>,
     /// The name of the route.
     pub route: Option<String>,
+    /// `kimai_context.modalRequest`: a script loads the page for a window.
+    pub is_modal: bool,
 }
 
 impl AppExtension {
@@ -171,6 +174,10 @@ impl Renderer {
         let translator: Arc<dyn TranslatorInterface> =
             Arc::new(RequestTranslator::new(page.locale.clone()));
         let theme = page.theme;
+        let context = view_object(
+            "App\\Twig\\Context",
+            [("isModalRequest", Value::Bool(page.is_modal))],
+        );
         let extensions: Vec<Rc<dyn Extension>> = vec![
             Rc::new(AppExtension {
                 configuration: self.configuration.clone(),
@@ -212,6 +219,7 @@ impl Renderer {
             templates: &TEMPLATES,
         }));
         environment.add_global("app", Value::Object(Arc::clone(&self.app) as Object))?;
+        environment.add_global("kimai_context", context)?;
         environment.add_global("tabler_bundle", theme.context_helper())?;
         let tokens = self.csrf_tokens.clone();
         let form_tokens = self.csrf_tokens.clone();

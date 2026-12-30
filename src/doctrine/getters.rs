@@ -2,7 +2,7 @@
 
 use php2rs_compatibility_tools::date::object::{DateTime, date_of, thrown};
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
-use php2rs_compatibility_tools::value::{Object, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, Thrown, Value, datetime};
 use php2rs_doctrine_orm::object::{method, register_method};
 
 use super::entity::{read, read_text, write};
@@ -73,7 +73,9 @@ fn localize_dates(record: &Object) -> Result<(), Thrown> {
         let date = date.as_object().and_then(|date| date.downcast_ref());
         if let Some(date) = date {
             let zone = DateTimeZone::new(&read_text(record, "timezone")?);
-            DateTime::set_timezone(date, &zone.map_err(|error| thrown(&error))?);
+            let zone = zone.map_err(|error| thrown(&error))?;
+            // An entity has the date objects of Doctrine.
+            datetime::DateTime::set_timezone(date, zone.into());
         }
     }
     write(record, "localized", Value::Bool(true))

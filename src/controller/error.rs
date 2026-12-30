@@ -81,6 +81,9 @@ impl ErrorRenderer {
 impl ErrorRendererInterface for ErrorRenderer {
     fn render(&self, exception: &dyn ErrorThrowable) -> Result<FlattenException, Error> {
         let mut flat = FlattenException::create_from_throwable(exception, None, PhpArray::new());
+        if flat.get_status_code() >= 500 {
+            tracing::error!("{}", flat.get_message());
+        }
         match self.page(&flat) {
             Ok(page) => {
                 flat.set_as_string(Some(PhpString::from(page)));

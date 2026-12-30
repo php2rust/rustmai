@@ -43,7 +43,7 @@ fn duration(#[values(0, 59, 60, 3599, 3600, 36000, 360_059, -1, -59, -60, -3661)
     let recorded = durations.iter().find(|entry| entry["seconds"] == seconds);
     assert_eq!(
         recorded.unwrap()["text"],
-        timesheet::format_duration(seconds)
+        timesheet::duration::format(seconds)
     );
 }
 

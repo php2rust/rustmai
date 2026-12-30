@@ -48,7 +48,11 @@ pub struct RuleContext {
 
 impl RuleContext {
     /// `isGranted($attribute, $subject)`.
-    fn is_granted(&self, attribute: &str, subject: &Value) -> Result<bool, Thrown> {
+    ///
+    /// # Errors
+    ///
+    /// What a voter reports.
+    pub fn is_granted(&self, attribute: &str, subject: &Value) -> Result<bool, Thrown> {
         self.checker
             .is_granted(&Value::from(attribute), subject, None)
             .map_err(|error| error.to_thrown())
@@ -56,7 +60,11 @@ impl RuleContext {
 
     /// The owner of a record. The signed-in user has also the preferences
     /// that are not stored.
-    fn owner(&self, record: &crate::timesheet::record::Timesheet) -> Result<User, Thrown> {
+    ///
+    /// # Errors
+    ///
+    /// The database does not answer.
+    pub fn owner(&self, record: &crate::timesheet::record::Timesheet) -> Result<User, Thrown> {
         match record.user()? {
             Some(owner) if id_of(&owner)? != Some(self.user.id()) => User::from_entity(&owner),
             _ => Ok(self.user.clone()),
@@ -112,7 +120,8 @@ impl LoaderInterface for Attributes {
             let constraint = NotNull::default_constraint();
             metadata.add_property_constraint(property, Arc::new(constraint))?;
         }
-        metadata.add_property_constraint("billableMode", Arc::new(NotNull::default_constraint()))?;
+        metadata
+            .add_property_constraint("billableMode", Arc::new(NotNull::default_constraint()))?;
         for property in ["break", "rate", "fixedRate", "hourlyRate"] {
             let constraint = PositiveOrZero::new(ZeroComparisonOptions {
                 common: Common::default(),

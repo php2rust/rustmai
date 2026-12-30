@@ -50,7 +50,10 @@ fn is_visible(entity: &Object) -> Result<bool, Thrown> {
 
 /// `isProjectLocked($timesheet, $begin)`: nobody can change the records of a
 /// project before the day until which it is locked.
-pub fn is_project_locked(record: &Object, begin: Option<&DateTimeImmutable>) -> Result<bool, Thrown> {
+pub fn is_project_locked(
+    record: &Object,
+    begin: Option<&DateTimeImmutable>,
+) -> Result<bool, Thrown> {
     let project = related(record, "project")?;
     let (Some(project), Some(begin)) = (project, begin) else {
         return Ok(false);

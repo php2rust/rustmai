@@ -2,18 +2,23 @@
 
 pub mod date_range;
 pub mod extensions;
+pub mod fields;
 pub mod label;
 pub mod multi_update;
 pub mod search;
 pub mod select;
+pub mod timesheet;
 pub mod toolbar;
 
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
+use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use symfony_doctrine_bridge::form::doctrine_orm_extension::doctrine_orm_extension;
+use symfony_doctrine_bridge::form::values::QueryBuilderObject;
 use symfony_form::exception::Error;
 use symfony_form::extension::csrf::csrf_extension::csrf_extension;
+use symfony_form::extension::http_foundation::http_foundation_extension::http_foundation_extension;
 use symfony_form::extension::validator::validator_extension::validator_extension;
 use symfony_form::form_factory::FormFactory;
 use symfony_form::form_view::FormViewRef;
@@ -22,9 +27,10 @@ use symfony_options_resolver::{DefaultValue, Error as ResolverError, OptionsReso
 use symfony_security_csrf::CsrfTokenManagerRef;
 use symfony_security_csrf::values::token_manager_value;
 use symfony_translation_contracts::TranslatorInterface;
-use symfony_validator::validator_builder::ValidatorBuilder;
+use symfony_validator::validator::recursive_validator::RecursiveValidator;
 
 use self::label::Labels;
+use crate::configuration::SystemConfiguration;
 use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::registry::Registry;
@@ -47,6 +53,10 @@ pub struct FormContext {
     /// The texts of the page.
     pub translator: RequestTranslator,
     pub csrf_tokens: CsrfTokenManagerRef,
+    pub configuration: SystemConfiguration,
+    pub validator: Arc<RecursiveValidator>,
+    /// `create_tag`: the user can type a tag that does not exist.
+    pub can_create_tags: bool,
 }
 
 /// `form.factory` of a request.
@@ -56,33 +66,39 @@ pub struct FormContext {
 /// The server refuses the connection, or the validator cannot be built.
 pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
     let translator: Arc<dyn TranslatorInterface> = Arc::new(context.translator.clone());
-    let mut builder = ValidatorBuilder::new();
-    builder
-        .set_translator(Arc::clone(&translator))
-        .set_translation_domain(Some("validators"));
-    let validator = builder.get_validator();
-
     let registry = Arc::new(Registry::new(&context.database)?);
     let mut factory = forms::create_form_factory_builder();
     factory
         .add_extension(Arc::new(doctrine_orm_extension(registry)))
         .add_extension(Arc::new(validator_extension(
-            validator,
+            Arc::clone(&context.validator) as _,
             None,
             None,
             Some(Arc::clone(&translator)),
         )?))
+        .add_extension(Arc::new(http_foundation_extension()))
         .add_extension(Arc::new(csrf_extension(
             token_manager_value(context.csrf_tokens.clone()),
             Some(translator),
             Some("validators"),
         )))
         .add_type_extensions(&extensions::all(context))
-        .add_types(select::types(context))
+        .add_types(select::types(context)?)
         .add_types(search::types(context))
+        .add_types(fields::types(context))
+        .add_types(timesheet::types(context))
         .add_type(Arc::new(toolbar::TimesheetToolbarForm::new(context)))
         .add_type(Arc::new(multi_update::MultiUpdateTable));
     Ok(factory.get_form_factory())
+}
+
+/// The option `query_builder`.
+fn query(
+    context: &Arc<FormContext>,
+    build: impl Fn(&FormContext) -> Result<QueryBuilder, Thrown> + Send + Sync + 'static,
+) -> Value {
+    let context = Arc::clone(context);
+    QueryBuilderObject::value(Arc::new(move || build(&context)))
 }
 
 /// An error of an option as an error of the form.

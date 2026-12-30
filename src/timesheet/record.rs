@@ -1,13 +1,11 @@
 //! `src/Entity/Timesheet.php`: a time record, as an object with methods.
 
-use php2rs_compatibility_tools::date::object::{DateTime, date_of, thrown};
+use php2rs_compatibility_tools::date::object::{date_of, thrown};
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
-use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, datetime};
 use php2rs_doctrine_orm::collection_object::{self, ArrayCollectionObject};
-use php2rs_doctrine_orm::object::{
-    Call, clone_object, construct, register_method, void_method,
-};
+use php2rs_doctrine_orm::object::{Call, clone_object, construct, register_method, void_method};
 use php2rs_doctrine_orm::run_now::run_now;
 
 use crate::doctrine::entity::{id_of, read, read_text, related, write};
@@ -51,6 +49,11 @@ pub struct Timesheet(Object);
 fn now_in_utc() -> Result<DateTimeImmutable, Thrown> {
     let utc = DateTimeZone::new("UTC").map_err(|error| thrown(&error))?;
     Ok(DateTimeImmutable::now().set_timezone(&utc))
+}
+
+/// A `\\DateTime` object, as Doctrine reads and writes it.
+fn date_object(date: &DateTimeImmutable) -> Value {
+    datetime::DateTime::object(date.into())
 }
 
 /// `(int) $value` or `null`.
@@ -163,13 +166,13 @@ impl Timesheet {
     /// `setBegin($begin)`: the time zone of the date becomes that of the
     /// record.
     pub fn set_begin(&self, begin: &DateTimeImmutable) -> Result<(), Thrown> {
-        self.set("begin", DateTime::object(begin.clone()))?;
+        self.set("begin", date_object(begin))?;
         self.set_timezone(&begin.get_timezone().get_name())?;
         // The day is in UTC, without a conversion.
         let utc = DateTimeZone::new("UTC").map_err(|error| thrown(&error))?;
         let day = DateTimeImmutable::new(&begin.format("Y-m-d 00:00:00"), Some(&utc))
             .map_err(|error| thrown(&error))?;
-        self.set("date", Value::new_object(day))
+        self.set("date", datetime::DateTimeImmutable::from(&day).object())
     }
 
     /// `setEnd($end)`: without an end, the record runs.
@@ -179,7 +182,7 @@ impl Timesheet {
             self.set_duration(Some(0))?;
             return self.set("rate", Value::Float(0.0));
         };
-        self.set("end", DateTime::object(end.clone()))?;
+        self.set("end", date_object(end))?;
         self.set_timezone(&end.get_timezone().get_name())
     }
 
@@ -293,7 +296,8 @@ impl Timesheet {
 
     /// `markAsModified()`.
     pub fn mark_as_modified(&self) -> Result<(), Thrown> {
-        self.set("modifiedAt", Value::new_object(now_in_utc()?))
+        let now = datetime::DateTimeImmutable::from(&now_in_utc()?);
+        self.set("modifiedAt", now.object())
     }
 
     /// `clone $timesheet`: a new record that is not exported.
@@ -390,7 +394,9 @@ pub fn register() {
         ("setDescription", "description"),
         ("setBillableMode", "billableMode"),
     ] {
-        declare(name, move |record, call| record.set(property, call.argument(0)));
+        declare(name, move |record, call| {
+            record.set(property, call.argument(0))
+        });
     }
     for (name, property) in [("setExported", "exported"), ("setBillable", "billable")] {
         declare(name, move |record, call| {
@@ -419,7 +425,9 @@ pub fn register() {
     declare("setEnd", |record, call| {
         record.set_end(date_argument(call)?.as_ref())
     });
-    declare("addTag", |record, call| record.add_tag(&tag_argument(call)?));
+    declare("addTag", |record, call| {
+        record.add_tag(&tag_argument(call)?)
+    });
     declare("removeTag", |record, call| {
         record.remove_tag(&tag_argument(call)?)
     });

@@ -21,12 +21,13 @@ use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
 use symfony_form::form_view::FormViewRef;
 use symfony_options_resolver::{DefaultValue, OptionsResolver};
 
+use super::fields::TAGS_INPUT_TYPE;
 use super::{FormContext, is_on, merge_attributes, option, set_defaults};
 use crate::color;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{id, read, read_text, related, text};
 use crate::doctrine::mapping::{ACTIVITY, CUSTOMER, PROJECT, TAG};
-use crate::repository::choices;
+use crate::repository::{choices, tag};
 
 /// `CustomerType::class`.
 pub const CUSTOMER_TYPE: &str = "App\\Form\\Type\\CustomerType";
@@ -43,14 +44,21 @@ pub const TAGS_TYPE: &str = "App\\Form\\Type\\TagsType";
 const SHOW_VISIBLE: i64 = 1;
 
 /// The types of this file.
-pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
-    vec![
+///
+/// # Errors
+///
+/// The database does not answer.
+pub fn types(context: &Arc<FormContext>) -> Result<Vec<FormTypeRef>, Thrown> {
+    Ok(vec![
         Arc::new(CustomerType(Arc::clone(context))),
         Arc::new(ProjectType(Arc::clone(context))),
         Arc::new(ActivityType(Arc::clone(context))),
         Arc::new(TagsSelectType(Arc::clone(context))),
-        Arc::new(TagsType),
-    ]
+        Arc::new(TagsType {
+            can_create: context.can_create_tags,
+            is_text: tag::are_many(&context.database)?,
+        }),
+    ])
 }
 
 /// A callable that gets an entity.
@@ -325,22 +333,16 @@ struct TagsSelectType(Arc<FormContext>);
 
 /// The id of the tag with this id, or else with this name.
 fn find_tag(database: &RequestDatabase, tag: &Value) -> Result<Option<Value>, Thrown> {
-    let mut statements = vec!["SELECT id FROM kimai2_tags WHERE name = ?"];
-    let text = tag.to_php_string().unwrap_or_default();
-    if is_numeric(&text) {
-        statements.insert(0, "SELECT id FROM kimai2_tags WHERE id = ?");
+    if is_numeric(&tag.to_php_string().unwrap_or_default())
+        && let Some(id) = tag::known_id(database, tag)?
+    {
+        return Ok(Some(id));
     }
-    for statement in statements {
-        let rows = database.rows(statement, &php_array![tag.clone()])?;
-        if let Some(row) = rows.first() {
-            return Ok(Some(option(row, "id")));
-        }
-    }
-    Ok(None)
+    tag::id_by_name(database, tag)
 }
 
 /// The tags of a text with commas. A link can have this in place of a list.
-fn split(tags: &PhpString) -> Vec<Value> {
+pub(super) fn tag_names(tags: &PhpString) -> Vec<Value> {
     let tags = tags.to_string_lossy();
     let mut unique: Vec<&str> = Vec::new();
     for tag in tags.split(',').map(str::trim) {
@@ -352,18 +354,28 @@ fn split(tags: &PhpString) -> Vec<Value> {
     unique.into_iter().map(Value::from).collect()
 }
 
-/// Replaces the names of tags by their ids, and removes unknown tags.
-fn to_ids(database: &RequestDatabase, event: &mut FormEvent) -> Result<(), Error> {
+/// Replaces the names of tags by their ids. An unknown tag is stored
+/// (`allow_create`) or removed.
+fn to_ids(
+    database: &RequestDatabase,
+    allow_create: bool,
+    event: &mut FormEvent,
+) -> Result<(), Error> {
     let tags = match event.get_data() {
         Value::Array(tags) => tags.values().cloned().collect(),
         data @ (Value::String(_) | Value::Int(_)) => {
-            split(&data.to_php_string().unwrap_or_default())
+            tag_names(&data.to_php_string().unwrap_or_default())
         }
         _ => return Ok(()),
     };
     let mut ids = Vec::new();
     for tag in &tags {
-        ids.extend(find_tag(database, tag)?);
+        if let Some(id) = find_tag(database, tag)? {
+            ids.push(id);
+        } else if allow_create {
+            let name = text(tag).unwrap_or_default();
+            ids.push(read(&tag::create(database, &name)?, "id")?);
+        }
     }
     event.set_data(Value::Array(PhpArray::list(ids)))
 }
@@ -377,9 +389,14 @@ impl FormTypeInterface for TagsSelectType {
         Some(entity_type::CLASS.to_owned())
     }
 
-    fn build_form(&self, builder: &dyn FormBuilderInterface, _: &PhpArray) -> Result<(), Error> {
+    fn build_form(
+        &self,
+        builder: &dyn FormBuilderInterface,
+        options: &PhpArray,
+    ) -> Result<(), Error> {
         let database = Arc::clone(&self.0.database);
-        let listener = form_event::listener(move |event| to_ids(&database, event));
+        let allow_create = is_on(options, "allow_create");
+        let listener = form_event::listener(move |event| to_ids(&database, allow_create, event));
         builder.add_event_listener(form_events::PRE_SUBMIT, listener, 1000)
     }
 
@@ -422,10 +439,12 @@ impl FormTypeInterface for TagsSelectType {
     }
 }
 
-/// `TagsType`. The original has a text field in place of the select box for
-/// more than 500 tags.
-#[derive(Debug)]
-struct TagsType;
+/// `TagsType`: a select box, or a text field when there are too many tags for
+/// one.
+struct TagsType {
+    can_create: bool,
+    is_text: bool,
+}
 
 impl FormTypeInterface for TagsType {
     fn class(&self) -> &'static str {
@@ -433,7 +452,16 @@ impl FormTypeInterface for TagsType {
     }
 
     fn get_parent(&self) -> Option<String> {
-        Some(TAGS_SELECT_TYPE.to_owned())
+        let parent = if self.is_text {
+            TAGS_INPUT_TYPE
+        } else {
+            TAGS_SELECT_TYPE
+        };
+        Some(parent.to_owned())
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        set_defaults(resolver, [("allow_create", self.can_create.into())])
     }
 
     fn as_any(&self) -> &dyn Any {

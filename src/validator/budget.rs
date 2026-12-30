@@ -11,10 +11,9 @@ use super::{RuleContext, violate};
 use crate::date_time_factory::{end_of_month, start_of_month};
 use crate::doctrine::entity::{id_of, read, read_text};
 use crate::format;
-use crate::timesheet::duration;
 use crate::timesheet::money::RateCalculator;
-use crate::timesheet::rates;
 use crate::timesheet::record::Timesheet;
+use crate::timesheet::{duration, rates};
 
 /// Some time and the amount for it.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -73,11 +72,7 @@ fn field(row: &PhpArray, name: &str) -> Value {
 }
 
 /// The stored values of a record, with its begin in the time zone of `now`.
-fn stored(
-    rules: &RuleContext,
-    id: i64,
-    zone: &DateTimeZone,
-) -> Result<Option<Stored>, Thrown> {
+fn stored(rules: &RuleContext, id: i64, zone: &DateTimeZone) -> Result<Option<Stored>, Thrown> {
     let rows = rules.database.rows(
         "SELECT t.rate, t.start_time, t.duration, t.billable, t.activity_id, t.project_id, \
          p.customer_id FROM kimai2_timesheet t \
@@ -253,8 +248,9 @@ impl Budget<'_> {
         {
             let owner = self.rules.owner(self.record)?;
             let customer = self.record.customer()?;
-            let currency =
-                customer.map_or(Ok(String::new()), |customer| read_text(&customer, "currency"))?;
+            let currency = customer.map_or(Ok(String::new()), |customer| {
+                read_text(&customer, "currency")
+            })?;
             let money = |amount| format::money(owner.locale(), amount, Some(&currency), true);
             let free = (limit.amount - spent.amount).max(0.0);
             let texts = [money(spent.amount)?, money(limit.amount)?, money(free)?];

@@ -55,7 +55,11 @@ pub fn calculate_billable(record: &Timesheet) -> Result<(), Thrown> {
 
 /// `RateResetCalculator`.
 fn reset_rates(record: &Timesheet, changes: &PhpArray) -> Result<(), Thrown> {
-    let has = |names: &[&str]| names.iter().any(|name| changes.contains_key(&Key::from(*name)));
+    let has = |names: &[&str]| {
+        names
+            .iter()
+            .any(|name| changes.contains_key(&Key::from(*name)))
+    };
     if !has(&RATES) && has(&SOURCES_OF_RATES) {
         return record.reset_rates();
     }

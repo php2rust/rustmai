@@ -16,10 +16,10 @@ use super::{RuleContext, TimesheetConstraint, budget, violate};
 use crate::doctrine::entity::{id_of, read, related};
 use crate::format;
 use crate::lockdown::Lockdown;
-use crate::security::{teams, timesheet::is_project_locked};
-use crate::timesheet::TrackingMode;
-use crate::timesheet::duration;
+use crate::security::teams;
+use crate::security::timesheet::is_project_locked;
 use crate::timesheet::record::Timesheet;
+use crate::timesheet::{TrackingMode, duration};
 
 /// `TimesheetLongRunningValidator`: no record can be longer than a year.
 const LONGEST_DURATION: i64 = 31_536_000;

@@ -82,7 +82,8 @@ fn at(date: &DateTimeImmutable, timestamp: i64) -> DateTimeImmutable {
 impl Rounding {
     /// The rule of the settings.
     pub fn new(configuration: &SystemConfiguration) -> Self {
-        let setting = |name: &str| configuration.find(&format!("timesheet.rounding.default.{name}"));
+        let setting =
+            |name: &str| configuration.find(&format!("timesheet.rounding.default.{name}"));
         let seconds = |name| to_int(&setting(name)) * 60;
         let days = text(&setting("days")).unwrap_or_default();
         Self {
