@@ -8,7 +8,7 @@
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::date::object::date_of;
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
-use php2rs_compatibility_tools::value::{Object, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use rust_xlsxwriter::{
     ColNum, Format, FormatAlign, Formula, RowNum, Workbook, Worksheet, XlsxError,
 };
@@ -17,13 +17,15 @@ use unicode_width::UnicodeWidthChar as _;
 
 use super::format::harmless_text;
 use crate::doctrine::entity::{read, related, text};
-use crate::doctrine::getters::project_date;
+use crate::doctrine::getters::{last_login, project_date};
 use crate::error::throwable;
+use crate::user::{language_of, roles_of, timezone_of};
 
 const SECONDS_PER_DAY: i64 = 86_400;
 /// The days from the first day of a workbook to the year 1970.
 const DAYS_BEFORE_1970: i64 = 25_569;
 const DATE_FORMAT: &str = "yyyy-mm-dd";
+const DATE_TIME_FORMAT: &str = "yyyy-mm-dd hh:mm";
 const DURATION_FORMAT: &str = "[hh]:mm";
 /// The largest whole number that a cell can show with all its digits.
 const LARGEST_NUMBER: f64 = 999_999_999_999_999.0;
@@ -37,6 +39,10 @@ pub enum Kind {
     Boolean,
     /// Some seconds.
     Duration,
+    /// A day with its time.
+    DateTime,
+    /// Some texts.
+    List,
     /// A day, without its time.
     Date,
     /// A number, which has no formatter.
@@ -180,6 +186,41 @@ pub const ACTIVITY_COLUMNS: [Column; 11] = [
     Column::text("number", "activity_number"),
 ];
 
+/// `getRoles()`.
+fn roles(user: &Object, _: &str) -> Result<Value, Thrown> {
+    let roles = roles_of(user)?.into_iter().map(Value::from);
+    Ok(Value::Array(PhpArray::list(roles)))
+}
+
+/// The columns for `App\Entity\User`.
+pub const USER_COLUMNS: [Column; 13] = [
+    Column::new("id", "id", Kind::Number),
+    Column::text("username", "username"),
+    Column::text("alias", "alias"),
+    Column::text("title", "title"),
+    Column::text("email", "email"),
+    Column {
+        read: last_login,
+        ..Column::new("lastLogin", "lastLogin", Kind::DateTime)
+    },
+    Column {
+        read: |user, _| language_of(user).map(Value::from),
+        ..Column::text("language", "language")
+    },
+    Column {
+        read: |user, _| timezone_of(user).map(Value::from),
+        ..Column::text("timezone", "timezone")
+    },
+    Column::new("enabled", "active", Kind::Boolean),
+    Column::new("registeredAt", "profile.registration_date", Kind::DateTime),
+    Column {
+        read: roles,
+        ..Column::new("roles", "roles", Kind::List)
+    },
+    Column::text("color", "color"),
+    Column::text("accountNumber", "account_number"),
+];
+
 /// The value of a cell.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Cell {
@@ -190,9 +231,10 @@ pub enum Cell {
     /// Some seconds.
     Duration(i64),
     Date {
+        format: &'static str,
         /// The days since the first day of a workbook.
         days: f64,
-        /// The year, the month and the day.
+        /// The text that a program shows.
         shown: String,
     },
 }
@@ -207,14 +249,28 @@ impl Cell {
         match kind {
             Kind::Duration => Self::Duration(to_int(value)),
             _ if value.is_null() => Self::Empty,
-            Kind::Date => date_of(value).map_or(Self::Empty, |date| Self::Date {
-                days: days_of(&date),
-                shown: date.format("Y-m-d"),
-            }),
+            Kind::Date => Self::of_date(value, DATE_FORMAT, "Y-m-d"),
+            Kind::DateTime => Self::of_date(value, DATE_TIME_FORMAT, "Y-m-d H:i"),
+            Kind::List => {
+                let texts = match value {
+                    Value::Array(values) => values.values().filter_map(text).collect(),
+                    _ => Vec::new(),
+                };
+                Self::of_text(&texts.join(";"))
+            }
             Kind::Boolean => Self::Bool(value.is_truthy()),
             Kind::Number => Self::Number(to_float(value)),
             Kind::Text => Self::of_text(&harmless_text(&text(value).unwrap_or_default())),
         }
+    }
+
+    /// The cell for a date, with its format in the file and that of PHP.
+    fn of_date(value: &Value, format: &'static str, shown: &str) -> Self {
+        date_of(value).map_or(Self::Empty, |date| Self::Date {
+            format,
+            days: days_of(&date),
+            shown: date.format(shown),
+        })
     }
 
     /// `DefaultValueBinder::bindValue()`: a text with a number becomes a
@@ -374,8 +430,8 @@ fn write_cell(
         Cell::Empty => sheet.write_blank(row, column, style)?,
         Cell::Text(text) => sheet.write_string_with_format(row, column, text, style)?,
         Cell::Number(number) => sheet.write_number_with_format(row, column, *number, style)?,
-        Cell::Date { days, .. } => {
-            let style = style.clone().set_num_format(DATE_FORMAT);
+        Cell::Date { days, format, .. } => {
+            let style = style.clone().set_num_format(*format);
             sheet.write_number_with_format(row, column, *days, &style)?
         }
         Cell::Bool(value) => sheet.write_boolean_with_format(row, column, *value, style)?,

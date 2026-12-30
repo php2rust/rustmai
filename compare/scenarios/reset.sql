@@ -16,7 +16,10 @@ DELETE FROM kimai2_bookmarks;
 DELETE FROM kimai2_configuration WHERE name LIKE 'timesheet.%' OR name LIKE '%.choice_pattern'
   OR name LIKE 'defaults.customer.%' OR name LIKE 'customer.%' OR name LIKE 'project.%' OR name LIKE 'activity.%' OR name LIKE 'calendar.%' OR name LIKE 'quick_entry.%' OR name = 'theme.color_choices';
 DELETE FROM kimai2_roles_permissions;
+DELETE FROM kimai2_roles WHERE name NOT IN ('ROLE_USER', 'ROLE_TEAMLEAD', 'ROLE_ADMIN', 'ROLE_SUPER_ADMIN');
+UPDATE kimai2_users SET roles = ELT(FIELD(username, 'worker', 'lead'), '[]', '["ROLE_TEAMLEAD"]') WHERE username IN ('worker', 'lead');
 DELETE FROM kimai2_teams;
+DELETE FROM kimai2_users WHERE id > 4;
 DELETE FROM kimai2_user_preferences WHERE user_id IN (@worker, @lead)
   AND name IN ('locale', 'timezone', 'first_weekday', 'daily_stats', 'calendar_initial_view');
 DELETE FROM kimai2_user_preferences WHERE user_id IN (@worker, @lead)

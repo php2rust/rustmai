@@ -345,10 +345,12 @@ pub fn actions(call: &Call<'_>, arguments: Vec<Value>) -> R {
     with_extension(call, |extension| {
         let is_granted =
             |attribute: &str, subject: &Value| extension.is_granted(attribute, subject);
+        let user = extension.page.user.as_ref().and_then(User::of);
         let context = page_actions::Context {
             is_granted: &is_granted,
             router: &extension.router,
             database: &extension.database,
+            user_id: user.map(User::id),
             view: &view,
             locale: None,
         };

@@ -24,6 +24,8 @@ pub struct Context<'a> {
     pub is_granted: &'a dyn Fn(&str, &Value) -> Result<bool, Error>,
     pub router: &'a Router,
     pub database: &'a RequestDatabase,
+    /// The id of the signed-in user.
+    pub user_id: Option<i64>,
     /// The name of the view: "index" for a list, or the page of a record.
     pub view: &'a str,
     /// The language of the pages to which the buttons go, if it is not that of
@@ -106,6 +108,8 @@ pub fn actions(context: &Context<'_>, name: &str, payload: &PhpArray) -> Result<
         }
         "quick_entry_links" => quick_entry::links(context, payload)?,
         "tags" => tag::list(context)?,
+        "users" => user::list(context)?,
+        "user" => user::entity(context, entity()?)?,
         "user_permissions" => user::permissions(context)?,
         "tag" => tag::row(context, entity()?)?,
         "teams" => team::list(context)?,

@@ -13,6 +13,8 @@ const LIKE_ESCAPE: &str = " ESCAPE '!'";
 #[derive(Debug, Clone, Copy)]
 pub struct MetaFields {
     pub class: &'static str,
+    /// The property of the entity with the fields.
+    pub property: &'static str,
     /// The property of that class with the owner.
     pub owner: &'static str,
 }
@@ -48,7 +50,7 @@ fn meta_condition(
     let has_name = || expr.eq(format!("{alias}.name"), parameter.as_str());
     let field = format!("{alias}.value");
     let is_missing = {
-        let MetaFields { class, owner } = meta;
+        let MetaFields { class, owner, .. } = meta;
         let other = format!("metaNotExists{index}");
         format!(
             "NOT EXISTS(SELECT {other} FROM {class} {other} \
@@ -57,7 +59,7 @@ fn meta_condition(
     };
 
     builder.left_join(
-        &format!("{root}.meta"),
+        &format!("{root}.{}", meta.property),
         &alias,
         Some(Join::WITH),
         Some(Value::from(has_name())),

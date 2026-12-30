@@ -7,7 +7,9 @@
 Each file in `compare/scenarios` changes the test database. Its first comment
 has the paths to compare. `DATABASE_SHELL` is a command that runs the SQL of
 its input. `CLEAR_CACHE` is a command that deletes `var/cache/prod/pools` of
-Kimai, because Kimai keeps the permissions there. The script needs both servers, and it runs `reset.sql` after each
+Kimai, because Kimai keeps the permissions there. With the comment
+`-- signs in`, the users sign in with their passwords, for the pages that a
+remember-me cookie does not permit. The script needs both servers, and it runs `reset.sql` after each
 scenario. Use only a test database.
 """
 
@@ -135,6 +137,15 @@ def is_same(name: str, answers: list[tuple[int, str, str]]) -> bool:
     return same
 
 
+def browsers_of(scenario: str, user: str, password: str, cookie: str) -> list[Browser]:
+    """The signed-in browsers of a user for both servers."""
+    browsers = [Browser(address, cookie) for address in SERVERS.values()]
+    if "-- signs in\n" in scenario:
+        for browser in browsers:
+            browser.opener = sign_in(browser.address, user, password)
+    return browsers
+
+
 def compare_stored_search(cookie: str) -> list[bool]:
     """Stores, uses and removes a default search in one session."""
     search = "searchTerm=line&daterange=1/1/2026+-+4/30/2026&customers[]=1&billable=1&size=25"
@@ -179,8 +190,8 @@ def main() -> int:
         paths = re.findall(r"^-- (/.*)$", scenario, re.MULTILINE)
         change(reset + scenario)
         try:
-            for user, cookie in cookies.items():
-                browsers = [Browser(address, cookie) for address in SERVERS.values()]
+            for user, password in accounts:
+                browsers = browsers_of(scenario, user, password, cookies[user])
                 for path in paths:
                     answers = [browser.get(path) for browser in browsers]
                     results.append(is_same(f"{name}: {user} {path}", answers))

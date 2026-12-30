@@ -36,6 +36,7 @@ pub mod timesheet;
 mod timesheet_batch;
 mod timesheet_export;
 mod timesheet_form;
+mod user;
 
 use std::sync::Arc;
 
@@ -84,6 +85,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         security::class(services),
         team::class(services),
         timesheet::class(services),
+        user::class(services),
     ];
     let classes = classes
         .into_iter()

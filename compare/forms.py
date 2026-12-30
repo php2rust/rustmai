@@ -12,7 +12,8 @@ sends it. The script compares the answer, the page after a redirect and the
 rows of the database, and it brings the rows back after each submission. The
 key `action` is an address in place of that of the form, `then` has the fields
 of the form on the next page, and `signs_in` is true for an action that a
-remember-me cookie does not permit. See
+remember-me cookie does not permit. In place of a form, `json` has the values
+that a script sends to `action` with the token of the page. See
 `scenarios.py` for the variables; `SHOW=1` also prints the errors and the new
 rows of Kimai. Use only a test database.
 """
@@ -34,7 +35,7 @@ from signed_in import remember_me
 
 FILES = pathlib.Path(__file__).resolve().parent / "forms"
 # The tables that a submission changes, with their parents first.
-TABLES = ["kimai2_tags", "kimai2_teams", "kimai2_users_teams",
+TABLES = ["kimai2_users", "kimai2_roles", "kimai2_roles_permissions", "kimai2_tags", "kimai2_teams", "kimai2_users_teams",
           "kimai2_customers", "kimai2_customers_meta", "kimai2_customers_teams",
           "kimai2_customers_comments", "kimai2_projects", "kimai2_projects_meta", "kimai2_projects_teams",
           "kimai2_projects_comments",
@@ -44,7 +45,12 @@ TABLES = ["kimai2_tags", "kimai2_teams", "kimai2_users_teams",
           "kimai2_user_preferences", "kimai2_bookmarks"]
 # These tables have no generated id.
 JOIN_TABLES = {"kimai2_timesheet_tags", "kimai2_customers_teams", "kimai2_projects_teams", "kimai2_activities_teams"}
+# To delete the rows of this table is to delete rows of tables that are not in the list.
+USERS = "kimai2_users"
 ROWS = r"""
+SELECT id, name FROM kimai2_roles ORDER BY id;
+SELECT id, role_id, permission, allowed FROM kimai2_roles_permissions ORDER BY id;
+SELECT id, username, roles FROM kimai2_users ORDER BY id;
 SELECT id, name, color, visible FROM kimai2_tags ORDER BY id;
 SELECT id, `user`, activity_id, project_id,
   IF(TIMESTAMPDIFF(MINUTE, start_time, UTC_TIMESTAMP()) IN (0, 1), 'now', start_time) AS start_time, end_time, duration, description, rate,
@@ -89,6 +95,9 @@ FORM = "timesheet_edit_form"
 NOT_PORTED = 501
 # The time of a record that starts now.
 NOW = re.compile(f'(data-since="{datetime.datetime.now(datetime.UTC):%Y-%m-%d}T)[0-9:]{{8}}')
+
+# A token in an answer for a script.
+TOKEN = re.compile(r'"token":"[^"]+"')
 
 
 class Fields(html.parser.HTMLParser):
@@ -156,8 +165,14 @@ def snapshot() -> None:
 
 def restore() -> None:
     """Brings the rows and the next ids back."""
-    changes = [f"DELETE FROM {table};" for table in reversed(TABLES)]
+    columns = [line.split("\t")[0] for line in sql(f"SHOW COLUMNS FROM {USERS};").splitlines()[1:]]
+    values = ", ".join(f"`{column}` = VALUES(`{column}`)" for column in columns)
+    changes = [f"DELETE FROM {table};" for table in reversed(TABLES) if table != USERS]
+    changes.append(f"DELETE FROM {USERS} WHERE id NOT IN (SELECT id FROM compare_{USERS});"
+                   f"INSERT INTO {USERS} SELECT * FROM compare_{USERS} ON DUPLICATE KEY UPDATE {values};")
     for table in TABLES:
+        if table == USERS:
+            continue
         changes.append(f"INSERT INTO {table} SELECT * FROM compare_{table};")
         if table not in JOIN_TABLES:
             changes.append(f"ALTER TABLE {table} AUTO_INCREMENT = 1;")
@@ -171,7 +186,7 @@ def forget() -> None:
 
 def request(browser: Browser, path: str, fields, headers) -> tuple[int, str, str]:
     """Sends a request and gives the status, the redirect and the page."""
-    data = urllib.parse.urlencode(fields).encode() if fields is not None else None
+    data = urllib.parse.urlencode(fields).encode() if isinstance(fields, list) else fields
     query = urllib.request.Request(browser.address + path, data, headers)
     try:
         answer = browser.opener.open(query)
@@ -190,6 +205,13 @@ def submit(browser: Browser, submission: dict) -> list[tuple[int, str, str]]:
 def send(browser: Browser, submission: dict, page) -> list[tuple[int, str, str]]:
     """Sends the form of a page and follows a redirect."""
     headers = submission.get("headers", {})
+    if "json" in submission:
+        # The script of the page sends this with the token of the page.
+        token = re.search(r'id="permission-token" data-value="([^"]+)"', page[2])
+        content = {"token": token[1] if token else "", **submission["json"]}
+        body = json.dumps(content).encode()
+        answer = request(browser, submission["action"], body, {"Content-Type": "application/json", **headers})
+        return [(*answer[:2], TOKEN.sub('"token":"..."', answer[2]))]
     form = Fields(submission.get("form", FORM))
     form.feed(page[2])
     if form.action is None:

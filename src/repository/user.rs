@@ -5,9 +5,30 @@ use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
 
 use super::choices::BOOLEAN;
-use super::query::Viewer;
-use super::{details, list, load, objects};
-use crate::doctrine::mapping::USER;
+use super::query::{UserQuery, Viewer};
+use super::search::{Configuration, MetaFields, add_search_term};
+use super::{details, list, load, objects, team};
+use crate::doctrine::entity::id;
+use crate::doctrine::mapping::{USER, USER_PREFERENCE};
+use crate::pagination::Page;
+use crate::team::users;
+use crate::user::ROLE_USER;
+
+/// Where the search of the list looks.
+const SEARCH: Configuration = Configuration {
+    fields: &[
+        "u.alias",
+        "u.title",
+        "u.accountNumber",
+        "u.email",
+        "u.username",
+    ],
+    meta: Some(MetaFields {
+        class: USER_PREFERENCE,
+        property: "preferences",
+        owner: "user",
+    }),
+};
 
 /// `addPermissionCriteria($qb, $user)`: all users, or the members of the
 /// teams that the user leads and the user.
@@ -65,6 +86,57 @@ pub fn find_for_report(
     objects(&builder)
 }
 
+/// Loads the preferences and the teams of the users (`UserLoader`).
+fn load_details(manager: &EntityManager, users: &[Object]) -> Result<(), Thrown> {
+    load(
+        manager,
+        USER,
+        users,
+        &[("entity.preferences", "preferences")],
+    )?;
+    let joins = [
+        ("entity.memberships", "memberships"),
+        ("memberships.team", "team"),
+    ];
+    load(manager, USER, users, &joins)
+}
+
+/// The users, by their names.
+fn by_name(manager: &EntityManager) -> Result<QueryBuilder, Thrown> {
+    let mut builder = manager.create_query_builder();
+    builder
+        .select(vec![Value::from("u")])?
+        .from(USER, "u", None)?
+        .add_order_by("u.username", Some("ASC".into()))?;
+    Ok(builder)
+}
+
+/// Selects the users that have this role.
+fn add_role(builder: &mut QueryBuilder, role: &str) -> Result<(), Thrown> {
+    // The roles are a JSON list. With the quotes, a part of a name is not
+    // found.
+    builder.set_parameter("role", format!("%\"{role}\"%"), None);
+    // The role that all users have is not stored.
+    let condition = if role == ROLE_USER {
+        builder.set_parameter("role1", "[]", None);
+        "u.roles LIKE :role OR u.roles LIKE :role1"
+    } else {
+        "u.roles LIKE :role"
+    };
+    builder.and_where(vec![condition.into()]).map(drop)
+}
+
+/// Selects the users that are enabled, or those that are not.
+fn add_enabled(builder: &mut QueryBuilder, is_enabled: bool) -> Result<(), Thrown> {
+    let condition = builder.expr().eq("u.enabled", ":enabled");
+    builder.and_where(vec![condition.into()])?.set_parameter(
+        "enabled",
+        is_enabled,
+        Some(BOOLEAN.into()),
+    );
+    Ok(())
+}
+
 /// `getUsersForQuery(new UserQuery())` without a current user: all enabled
 /// users.
 ///
@@ -72,21 +144,10 @@ pub fn find_for_report(
 ///
 /// What the database reports.
 pub fn find_enabled(manager: &EntityManager) -> Result<Vec<Object>, Thrown> {
-    let mut builder = manager.create_query_builder();
-    let is_enabled = builder.expr().eq("u.enabled", ":enabled");
-    builder
-        .select(vec![Value::from("u")])?
-        .from(USER, "u", None)?
-        .add_order_by("u.username", Some("ASC".into()))?
-        .and_where(vec![is_enabled.into()])?
-        .set_parameter("enabled", true, Some(BOOLEAN.into()));
+    let mut builder = by_name(manager)?;
+    add_enabled(&mut builder, true)?;
     let users = objects(&builder)?;
-    load(
-        manager,
-        USER,
-        &users,
-        &[("entity.preferences", "preferences")],
-    )?;
+    load_details(manager, &users)?;
     Ok(users)
 }
 
@@ -96,17 +157,75 @@ pub fn find_enabled(manager: &EntityManager) -> Result<Vec<Object>, Thrown> {
 ///
 /// What the database reports.
 pub fn find_with_role(manager: &EntityManager, role: &str) -> Result<Vec<Object>, Thrown> {
+    let mut builder = by_name(manager)?;
+    add_role(&mut builder, role)?;
+    objects(&builder)
+}
+
+/// `getQueryBuilderForQuery($query)`.
+///
+/// # Errors
+///
+/// The query is not valid, or the database does not answer.
+fn query_builder(manager: &EntityManager, query: &UserQuery) -> Result<QueryBuilder, Thrown> {
     let mut builder = manager.create_query_builder();
-    // The roles are a JSON list. With the quotes, a part of a name is not
-    // found.
-    let has_role = builder.expr().like("u.roles", ":role");
+    let column = format!("u.{}", query.base.order_by);
     builder
         .select(vec![Value::from("u")])?
         .from(USER, "u", None)?
-        .add_order_by("u.username", Some("ASC".into()))?
-        .and_where(vec![has_role.into()])?
-        .set_parameter("role", format!("%\"{role}\"%"), None);
-    objects(&builder)
+        .add_order_by(column, Some(query.base.order.keyword().into()))?;
+    add_permissions(&mut builder, &query.viewer)?;
+    if !query.teams.is_empty() {
+        let mut members = Vec::new();
+        for team in team::with_ids(manager, &query.teams)? {
+            for user in users(&team)? {
+                members.push(id(&user)?);
+            }
+        }
+        let is_member = builder.expr().r#in("u.id", ":searchTeams")?;
+        builder.and_where(vec![is_member.into()])?.set_parameter(
+            "searchTeams",
+            list(&members),
+            None,
+        );
+    }
+    if let Some(is_enabled) = query.visibility.condition() {
+        add_enabled(&mut builder, is_enabled)?;
+    }
+    if let Some(role) = &query.role {
+        add_role(&mut builder, role)?;
+    }
+    if let Some(search) = &query.base.search_term {
+        add_search_term(&mut builder, &SEARCH, search)?;
+    }
+    Ok(builder)
+}
+
+/// `getUsersForQuery($query)`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn find_all(manager: &EntityManager, query: &UserQuery) -> Result<Vec<Object>, Thrown> {
+    let users = objects(&query_builder(manager, query)?)?;
+    load_details(manager, &users)?;
+    Ok(users)
+}
+
+/// `getPagerfantaForQuery($query)`. A page after the last one becomes the
+/// last one.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn find(manager: &EntityManager, query: &UserQuery) -> Result<Page, Thrown> {
+    let base = &query.base;
+    let build = || query_builder(manager, query);
+    details::page("u.id", build, base.page_size, base.page, |builder| {
+        let users = objects(&builder)?;
+        load_details(manager, &users)?;
+        Ok(users)
+    })
 }
 
 /// `countUsersForQuery(new UserQuery())`: how many enabled users this user can

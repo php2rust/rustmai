@@ -309,6 +309,46 @@ impl TeamQuery {
     }
 }
 
+/// `UserQuery`. Its other filters are not here, because no list uses them.
+#[derive(Debug, Clone)]
+pub struct UserQuery {
+    pub base: BaseQuery,
+    /// The user who sees only the members of the teams that this user leads.
+    pub viewer: Viewer,
+    pub visibility: Visibility,
+    /// The role that each user has.
+    pub role: Option<String>,
+    /// The ids of the teams, of which each user is a member of one.
+    pub teams: Vec<i64>,
+}
+
+impl UserQuery {
+    fn default_base() -> BaseQuery {
+        BaseQuery::new("username", Order::Ascending)
+    }
+
+    /// `new UserQuery()` with `setCurrentUser()`.
+    pub fn new(viewer: Viewer) -> Self {
+        Self {
+            base: Self::default_base(),
+            viewer,
+            visibility: Visibility::default(),
+            role: None,
+            teams: Vec::new(),
+        }
+    }
+
+    /// `countFilter()`: how many fields of the search form have another value
+    /// than the default one. The original forgets the role.
+    pub fn count_filter(&self) -> i64 {
+        self.base.count_filter(&Self::default_base())
+            + count([
+                self.visibility != Visibility::default(),
+                !self.teams.is_empty(),
+            ])
+    }
+}
+
 /// `CustomerQuery`.
 #[derive(Debug, Clone)]
 pub struct CustomerQuery {

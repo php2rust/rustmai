@@ -1,8 +1,6 @@
 //! `src/Entity/Role.php`, `src/Entity/RolePermission.php` and
 //! `src/Security/RoleService.php`: the roles of the users.
 
-use std::collections::BTreeSet;
-
 use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::object::{construct, method, register_method, void_method};
@@ -55,16 +53,20 @@ pub fn new(name: &str) -> Result<Object, Thrown> {
     Ok(role)
 }
 
-/// `getAvailableNames()`: the names of all roles, in capital letters.
+/// `getAvailableNames()`: the names of all roles, in capital letters. Those of
+/// the application come first.
 ///
 /// # Errors
 ///
 /// What the database reports.
-pub fn available_names(manager: &EntityManager) -> Result<BTreeSet<String>, Thrown> {
-    let mut names: BTreeSet<_> = SYSTEM_ROLES.map(str::to_owned).into();
+pub fn available_names(manager: &EntityManager) -> Result<Vec<String>, Thrown> {
+    let mut names: Vec<_> = SYSTEM_ROLES.map(str::to_owned).into();
     for role in all(manager)? {
         if let Some(name) = text(&read(&role, "name")?) {
-            names.insert(name.to_ascii_uppercase());
+            let name = name.to_ascii_uppercase();
+            if !names.contains(&name) {
+                names.push(name);
+            }
         }
     }
     Ok(names)

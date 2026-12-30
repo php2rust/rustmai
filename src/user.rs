@@ -1,7 +1,7 @@
 //! `src/Entity/User.php` as the security component and the pages use it, and
 //! the queries of `src/Repository/UserRepository.php`.
 
-use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, date_default_timezone_get};
 use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_EMAIL, filter_var};
 use php2rs_compatibility_tools::value::{
     Key, Object, PhpArray, PhpObject, Thrown, Value, php_array,
@@ -15,7 +15,7 @@ use symfony_security_core::user::user_interface::{
 
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
-use crate::doctrine::entity::{read, read_text, text, write};
+use crate::doctrine::entity::{items, read, read_text, related, text, write};
 use crate::doctrine::mapping::USER;
 use crate::locales;
 use crate::twig::object::view_object;
@@ -138,6 +138,40 @@ pub fn preference_of(entity: &Object, name: &str) -> Result<Option<String>, Thro
     Ok(found.and_then(|(_, value)| value))
 }
 
+/// `getTimezone()` of a `User` entity. A user without a time zone gets that of
+/// the signed-in user.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn timezone_of(entity: &Object) -> Result<String, Thrown> {
+    let stored = preference_of(entity, "timezone")?;
+    Ok(stored.unwrap_or_else(|| date_default_timezone_get().get_name()))
+}
+
+/// `getLanguage()` of a `User` entity.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn language_of(entity: &Object) -> Result<String, Thrown> {
+    let stored = preference_of(entity, "language")?;
+    Ok(stored.unwrap_or_else(|| locales::DEFAULT.to_owned()))
+}
+
+/// `getTeams()` of a `User` entity.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn teams_of(entity: &Object) -> Result<Vec<Object>, Thrown> {
+    let mut teams = Vec::new();
+    for membership in items(entity, "memberships")? {
+        teams.extend(related(&membership, "team")?);
+    }
+    Ok(teams)
+}
+
 /// `getDisplayName()`: the alias, or else the user name. `empty()` is also
 /// true for the alias "0".
 fn display_name<'a>(alias: Option<&'a str>, username: &'a str) -> &'a str {
@@ -156,6 +190,25 @@ pub fn stored_roles(entity: &Object) -> Result<Vec<String>, Thrown> {
         Value::Array(roles) => roles.values().filter_map(text).collect(),
         _ => Vec::new(),
     })
+}
+
+/// `getRoles()` of a `User` entity: these names, with the role that each user
+/// has.
+///
+/// # Errors
+///
+/// The entity has no such property.
+pub fn roles_of(entity: &Object) -> Result<Vec<String>, Thrown> {
+    let mut roles: Vec<String> = Vec::new();
+    for role in stored_roles(entity)?
+        .into_iter()
+        .chain([ROLE_USER.to_owned()])
+    {
+        if !roles.contains(&role) {
+            roles.push(role);
+        }
+    }
+    Ok(roles)
 }
 
 /// `hasRole($role)` of a `User` entity.

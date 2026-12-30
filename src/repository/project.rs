@@ -20,6 +20,7 @@ const SEARCH: search::Configuration = search::Configuration {
     fields: &["p.name", "p.comment", "p.orderNumber", "p.number"],
     meta: Some(MetaFields {
         class: PROJECT_META,
+        property: "meta",
         owner: "project",
     }),
 };

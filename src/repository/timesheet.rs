@@ -271,6 +271,7 @@ pub fn query_builder(
             fields: &["t.description"],
             meta: Some(MetaFields {
                 class: TIMESHEET_META,
+                property: "meta",
                 owner: "timesheet",
             }),
         };

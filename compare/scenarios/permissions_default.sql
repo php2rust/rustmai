@@ -1,0 +1,4 @@
+-- The permissions of the roles without a change. The users come with a cookie
+-- of an earlier sign-in, which the page does not permit.
+-- /en/admin/permissions
+-- /en/admin/permissions/roles/create
