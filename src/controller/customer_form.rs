@@ -56,13 +56,20 @@ pub(super) fn signed_in(services: &Services) -> Result<User, Throwable> {
 }
 
 /// The address of a page of a stored customer.
-pub(super) fn customer_url(services: &Services, route: &str, customer: &Object) -> Result<Value, Throwable> {
+pub(super) fn customer_url(
+    services: &Services,
+    route: &str,
+    customer: &Object,
+) -> Result<Value, Throwable> {
     let id = id(customer).map_err(throwable)?;
     url(services, route, php_array!["id" => id])
 }
 
 /// `redirectToRoute('customer_details', …)`.
-pub(super) fn redirect_to_details(services: &Services, customer: &Object) -> Result<Response, Throwable> {
+pub(super) fn redirect_to_details(
+    services: &Services,
+    customer: &Object,
+) -> Result<Response, Throwable> {
     let url = customer_url(services, DETAILS, customer)?;
     redirect_to(url.to_php_string().unwrap_or_default(), 302)
 }
@@ -202,7 +209,11 @@ pub(super) fn permissions(
 }
 
 /// `flashUpdateException()` and `flashDeleteException()`.
-pub(super) fn flash_thrown(request: &RequestHandle, error: &Thrown, key: &str) -> Result<(), Throwable> {
+pub(super) fn flash_thrown(
+    request: &RequestHandle,
+    error: &Thrown,
+    key: &str,
+) -> Result<(), Throwable> {
     flash_error(request, &error.message.to_string_lossy(), key)
 }
 

@@ -105,9 +105,7 @@ fn statistic(
         let month = is_monthly_budget(customer)?.then_some(now);
         Statistic::load(&services.database, Owner::Customer, id(customer)?, month)
     };
-    load()
-        .map(|statistic| statistic.value())
-        .map_err(throwable)
+    load().map(|statistic| statistic.value()).map_err(throwable)
 }
 
 /// The teams of the customer, for a user who can know them.
@@ -267,7 +265,13 @@ fn save_rate(
             Err(error) => flash_thrown(request, &error, UPDATE_ERROR)?,
         }
     }
-    show(services, request, "customer/form.html.twig", customer, &form)
+    show(
+        services,
+        request,
+        "customer/form.html.twig",
+        customer,
+        &form,
+    )
 }
 
 /// `addRateAction($customer)`.

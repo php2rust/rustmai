@@ -27,8 +27,8 @@ use symfony_routing::route_collection::RouteCollection;
 use symfony_routing::url_generator::UrlGenerator;
 use symfony_security_http::logout::LogoutUrlGenerator;
 use symfony_twig_bridge::extension::{
-    AssetExtension, CsrfExtension, FormExtension, HttpKernelExtension, LogoutUrlExtension, RoutingExtension,
-    SecurityExtension, TranslationExtension,
+    AssetExtension, CsrfExtension, FormExtension, HttpKernelExtension, LogoutUrlExtension,
+    RoutingExtension, SecurityExtension, TranslationExtension,
 };
 use twig::environment::Autoescape;
 use twig::extension::Extension;

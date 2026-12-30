@@ -1,0 +1,151 @@
+[
+ {
+  "name": "pin a comment",
+  "method": "PATCH",
+  "path": "/api/customers/1/comments/1/pin",
+  "user": "boss"
+ },
+ {
+  "name": "pin of the lead",
+  "method": "PATCH",
+  "path": "/api/customers/1/comments/2/pin",
+  "user": "lead"
+ },
+ {
+  "name": "pin of the worker",
+  "method": "PATCH",
+  "path": "/api/customers/1/comments/1/pin",
+  "user": "worker"
+ },
+ {
+  "name": "pin a comment of another customer",
+  "method": "PATCH",
+  "path": "/api/customers/1/comments/3/pin",
+  "user": "boss"
+ },
+ {
+  "name": "pin an unknown comment",
+  "method": "PATCH",
+  "path": "/api/customers/1/comments/99/pin",
+  "user": "boss"
+ },
+ {
+  "name": "pin a comment of an unknown customer",
+  "method": "PATCH",
+  "path": "/api/customers/99/comments/1/pin",
+  "user": "boss"
+ },
+ {
+  "name": "pin a comment of a customer without a permission",
+  "method": "PATCH",
+  "path": "/api/customers/2/comments/3/pin",
+  "user": "lead"
+ },
+ {
+  "name": "pin with a cookie",
+  "method": "PATCH",
+  "path": "/api/customers/1/comments/1/pin",
+  "user": "boss",
+  "session": "remembered"
+ },
+ {
+  "name": "pin without a session",
+  "method": "PATCH",
+  "path": "/api/customers/1/comments/1/pin",
+  "user": "boss",
+  "session": "none"
+ },
+ {
+  "name": "wrong method for the pin",
+  "method": "POST",
+  "path": "/api/customers/1/comments/1/pin",
+  "user": "boss"
+ },
+ {
+  "name": "delete a comment",
+  "method": "DELETE",
+  "path": "/api/customers/1/comments/1",
+  "user": "boss"
+ },
+ {
+  "name": "delete a comment as the lead",
+  "method": "DELETE",
+  "path": "/api/customers/1/comments/1",
+  "user": "lead"
+ },
+ {
+  "name": "delete a comment as the worker",
+  "method": "DELETE",
+  "path": "/api/customers/1/comments/1",
+  "user": "worker"
+ },
+ {
+  "name": "delete a comment of another customer",
+  "method": "DELETE",
+  "path": "/api/customers/1/comments/3",
+  "user": "boss"
+ },
+ {
+  "name": "delete an unknown comment",
+  "method": "DELETE",
+  "path": "/api/customers/1/comments/99",
+  "user": "boss"
+ },
+ {
+  "name": "delete a comment with a cookie",
+  "method": "DELETE",
+  "path": "/api/customers/1/comments/1",
+  "user": "boss",
+  "session": "remembered"
+ },
+ {
+  "name": "delete a rate",
+  "method": "DELETE",
+  "path": "/api/customers/1/rates/1",
+  "user": "boss"
+ },
+ {
+  "name": "delete a rate as the lead",
+  "method": "DELETE",
+  "path": "/api/customers/1/rates/2",
+  "user": "lead"
+ },
+ {
+  "name": "delete a rate as the worker",
+  "method": "DELETE",
+  "path": "/api/customers/1/rates/1",
+  "user": "worker"
+ },
+ {
+  "name": "delete a rate of another customer",
+  "method": "DELETE",
+  "path": "/api/customers/1/rates/3",
+  "user": "boss"
+ },
+ {
+  "name": "delete an unknown rate",
+  "method": "DELETE",
+  "path": "/api/customers/1/rates/99",
+  "user": "boss"
+ },
+ {
+  "name": "delete a rate of an unknown customer",
+  "method": "DELETE",
+  "path": "/api/customers/99/rates/1",
+  "user": "boss"
+ },
+ {
+  "name": "delete a rate with a cookie",
+  "method": "DELETE",
+  "path": "/api/customers/1/rates/1",
+  "user": "boss",
+  "session": "remembered"
+ },
+ {
+  "name": "delete a rate without a session",
+  "method": "DELETE",
+  "path": "/api/customers/1/rates/1",
+  "user": "boss",
+  "session": "none"
+ }
+]

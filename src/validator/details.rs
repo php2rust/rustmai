@@ -31,10 +31,7 @@ pub(super) fn add_comment_constraints(
 
 /// Adds the constraints of a rate for the entity in the property `owner`: a
 /// user has one rate, and there is one for all other users.
-pub(super) fn add_rate_constraints(
-    metadata: &mut ClassMetadata,
-    owner: &str,
-) -> Result<(), Error> {
+pub(super) fn add_rate_constraints(metadata: &mut ClassMetadata, owner: &str) -> Result<(), Error> {
     let fields = PhpArray::list(["user", owner].map(Value::from));
     let mut unique = UniqueEntity::new(fields);
     unique.ignore_null = Value::Bool(false);

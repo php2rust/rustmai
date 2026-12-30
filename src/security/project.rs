@@ -57,15 +57,15 @@ impl Rule for ProjectAccess {
         }
         let viewer = self.0.viewer(user)?;
         // The user needs the teams of each level before one team is enough.
-        if !teams::check_project(&*viewer, project)? {
+        if !teams::check_project(&viewer, project)? {
             return Ok(false);
         }
         let rule = |team: &Team| for_members || team.is_led;
-        if teams::has_team_of(&*viewer, project, rule)? {
+        if teams::has_team_of(&viewer, project, rule)? {
             return Ok(true);
         }
         related(project, "customer")?.map_or(Ok(false), |customer| {
-            teams::has_team_of(&*viewer, &customer, rule)
+            teams::has_team_of(&viewer, &customer, rule)
         })
     }
 }

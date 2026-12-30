@@ -19,7 +19,8 @@ use super::data_table::{Columns, DataTable, SortBy};
 use super::page_setup::PageSetup;
 use super::search::{handle_search, query_object};
 use super::{
-    action, customer_details, customer_form, deny_access_unless_granted_on, locale, redirect_to_route, render, url,
+    action, customer_details, customer_form, deny_access_unless_granted_on, locale,
+    redirect_to_route, render, url,
 };
 use crate::date_time_factory::DateTimeFactory;
 use crate::error::{message, throwable};
@@ -53,7 +54,11 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
         .with_method(action("detailsAction", id(), customer_details::details))
         .with_method(action(
             "projectsAction",
-            vec![optional("id"), optional("customer"), Parameter::new("page").typed("int")],
+            vec![
+                optional("id"),
+                optional("customer"),
+                Parameter::new("page").typed("int"),
+            ],
             customer_details::projects,
         ))
         .with_method(action(

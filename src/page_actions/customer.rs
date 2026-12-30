@@ -87,7 +87,10 @@ pub(super) fn entity(context: &Context<'_>, customer: &Object) -> Result<Actions
         let url = path("admin_customer_permissions")?;
         actions.add("permissions", context.permissions(url));
     }
-    if context.is_listing() && read(customer, "visible")?.is_truthy() && context.can("create_project")? {
+    if context.is_listing()
+        && read(customer, "visible")?.is_truthy()
+        && context.can("create_project")?
+    {
         let route = "admin_project_create_with_customer";
         let create = php_array![
             "icon" => "create",

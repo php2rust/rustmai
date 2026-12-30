@@ -145,7 +145,11 @@ impl Kernel {
         }
 
         services.kernel.set(&self.kernel);
-        security::register(services, &self.dispatcher, Arc::clone(&services.kernel) as _)?;
+        security::register(
+            services,
+            &self.dispatcher,
+            Arc::clone(&services.kernel) as _,
+        )?;
         event_subscriber::register(services, &*self.dispatcher)
     }
 

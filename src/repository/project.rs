@@ -2,7 +2,7 @@
 //! projects.
 
 use php2rs_compatibility_tools::value::ops::to_int;
-use php2rs_compatibility_tools::value::{Object, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use php2rs_doctrine_orm::run_now::run_now;
@@ -34,7 +34,7 @@ pub fn of_customer(
         .add_order_by("p.visible", Some("DESC".into()))?
         .add_order_by("p.name", Some("ASC".into()))?
         .and_where(vec![is_owner.into()])?
-        .set_parameter("customer", customer, None);
+        .set_parameter("customer", PhpArray::list([customer.into()]), None);
     // Kimai has another order for a user without a team.
     let entities = if viewer.teams.is_empty() {
         ["c", "p"]

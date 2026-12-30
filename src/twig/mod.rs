@@ -86,6 +86,18 @@ pub struct AppExtension {
     page: Page,
 }
 
+/// What asked for a page.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Client {
+    /// The user opens an address.
+    Browser,
+    /// A script loads the page (`kimai_context.javascriptRequest`).
+    Script,
+    /// A script loads the page for a window. It is also a script request
+    /// (`kimai_context.modalRequest`).
+    Dialog,
+}
+
 /// What the templates read of the request.
 #[derive(Clone)]
 pub struct Page {
@@ -96,10 +108,9 @@ pub struct Page {
     pub user: Option<UserRef>,
     /// The name of the route.
     pub route: Option<String>,
-    /// `kimai_context.modalRequest`: a script loads the page for a window.
-    pub is_modal: bool,
-    /// `kimai_context.javascriptRequest`: a script loads the page.
-    pub is_javascript: bool,
+    pub client: Client,
+    /// The page is a part of another page, which a template asks for.
+    pub is_embedded: bool,
 }
 
 impl AppExtension {
@@ -117,9 +128,13 @@ impl AppExtension {
 
 impl AppExtension {
     /// The locale of dates and numbers: that of the user, not of the page.
+    /// An embedded page has that of the page, because
+    /// `UserEnvironmentSubscriber` ignores sub-requests.
     fn format_locale(&self) -> &str {
-        let user = self.page.user.as_ref().and_then(User::of);
-        user.map_or(self.page.locale.as_str(), User::locale)
+        let page = &self.page;
+        let user = page.user.as_ref().filter(|_| !page.is_embedded);
+        let user = user.and_then(User::of);
+        user.map_or(page.locale.as_str(), User::locale)
     }
 }
 
@@ -185,8 +200,11 @@ impl Renderer {
         let context = view_object(
             "App\\Twig\\Context",
             [
-                ("isModalRequest", Value::Bool(page.is_modal)),
-                ("isJavascriptRequest", Value::Bool(page.is_javascript)),
+                ("isModalRequest", Value::Bool(page.client == Client::Dialog)),
+                (
+                    "isJavascriptRequest",
+                    Value::Bool(page.client != Client::Browser),
+                ),
             ],
         );
         let extensions: Vec<Rc<dyn Extension>> = vec![

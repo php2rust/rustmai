@@ -88,8 +88,11 @@ pub(super) fn entity(
         actions.add("filter", submenu(filters));
         actions.add_divider();
     }
-    let is_visible =
-        || Ok::<_, Error>(read(project, "visible")?.is_truthy() && read(&customer, "visible")?.is_truthy());
+    let is_visible = || {
+        Ok::<_, Error>(
+            read(project, "visible")?.is_truthy() && read(&customer, "visible")?.is_truthy(),
+        )
+    };
     if context.is_listing() && is_visible()? && context.can("create_activity")? {
         let route = "admin_activity_create_with_project";
         let create = php_array![

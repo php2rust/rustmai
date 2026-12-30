@@ -14,7 +14,7 @@ $kernel = new App\Kernel('prod', false);
 $kernel->boot();
 $em = $kernel->getContainer()->get('doctrine')->getManager();
 $out = [];
-foreach (['User', 'UserPreference', 'Timesheet', 'TimesheetMeta', 'Project', 'ProjectMeta', 'Activity', 'ActivityMeta', 'Customer', 'CustomerMeta', 'Tag', 'Team', 'TeamMember'] as $name) {
+foreach (['User', 'UserPreference', 'Timesheet', 'TimesheetMeta', 'Project', 'ProjectMeta', 'Activity', 'ActivityMeta', 'Customer', 'CustomerMeta', 'CustomerComment', 'CustomerRate', 'Tag', 'Team', 'TeamMember'] as $name) {
     $metadata = $em->getClassMetadata('App\\Entity\\' . $name);
     $fields = [];
     foreach ($metadata->fieldMappings as $field => $mapping) {
@@ -157,5 +157,16 @@ foreach ($customers as $name => $change) {
     $query->setCurrentUser($user(2));
     $change($query);
     $out['customers'][$name] = $describe($method->invoke($em->getRepository(Customer::class), $query)) + ['filters' => $query->countFilter()];
+}
+// The projects on the page of a customer.
+$method = new ReflectionMethod(App\Repository\ProjectRepository::class, 'getQueryBuilderForQuery');
+foreach (['no_team' => $user(2), 'member' => $member, 'super_admin' => $boss] as $who => $viewer) {
+    $query = new App\Repository\Query\ProjectQuery();
+    $query->setCurrentUser($viewer);
+    $query->addCustomer(entity(Customer::class, 4));
+    $query->setVisibility(App\Repository\Query\VisibilityInterface::SHOW_BOTH);
+    $query->addOrderGroup('visible', 'DESC');
+    $query->addOrderGroup('name', 'ASC');
+    $out['projects'][$who] = $describe($method->invoke($em->getRepository(Project::class), $query));
 }
 echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), "\n";

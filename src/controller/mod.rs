@@ -40,7 +40,7 @@ use symfony_security_core::exception::Error as SecurityError;
 use crate::error::{message, throwable};
 use crate::services::Services;
 use crate::theme::Theme;
-use crate::twig::Page;
+use crate::twig::{Client, Page};
 use crate::user::User;
 
 /// The classes with all controllers that are ported.
@@ -168,17 +168,19 @@ pub(crate) fn locale(request: &RequestHandle) -> String {
         .into_owned()
 }
 
-/// `isModalRequest()` with the marker "kimai-modal": a script asks for the
-/// content of a window. `isJavascriptRequest()` with the marker "kimai": a
-/// script asks for any page.
-fn is_script_request(request: &RequestHandle, marker: &str) -> bool {
+/// `isModalRequest()` and `isJavascriptRequest()` of `kimai_context`.
+fn client(request: &RequestHandle) -> Client {
     request.with(|request| {
-        if request.is_xml_http_request() {
-            return true;
-        }
         let header = request.headers().get("X-Requested-With", None);
         let header = header.map(|header| header.to_string_lossy().to_ascii_lowercase());
-        header.is_some_and(|header| header.contains(marker))
+        let header = header.unwrap_or_default();
+        if request.is_xml_http_request() || header.contains("kimai-modal") {
+            Client::Dialog
+        } else if header.contains("kimai") {
+            Client::Script
+        } else {
+            Client::Browser
+        }
     })
 }
 
@@ -201,8 +203,8 @@ pub(crate) fn page(
         locale,
         route,
         user,
-        is_modal: false,
-        is_javascript: false,
+        client: Client::Browser,
+        is_embedded: false,
     })
 }
 
@@ -217,8 +219,8 @@ fn render(
     let route = route.to_php_string();
     let route = route.map(|route| route.to_string_lossy().into_owned());
     let mut page = page(services, locale(request), route)?;
-    page.is_modal = is_script_request(request, "kimai-modal");
-    page.is_javascript = is_script_request(request, "kimai");
+    page.client = client(request);
+    page.is_embedded = services.request_stack.get_parent_request().is_some();
     let page = services
         .renderer
         .render(template, parameters, page)

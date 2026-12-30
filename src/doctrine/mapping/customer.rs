@@ -8,7 +8,8 @@ use super::details::{declare_comment, declare_rate};
 use super::meta::declare_meta;
 use super::property::{self, Property, class_attributes, column, join_column};
 use super::{
-    ACTIVITY, ACTIVITY_META, CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_META, CUSTOMER_RATE, INVOICE_TEMPLATE, PROJECT, PROJECT_META, TEAM,
+    ACTIVITY, ACTIVITY_META, CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_META, CUSTOMER_RATE,
+    INVOICE_TEMPLATE, PROJECT, PROJECT_META, TEAM,
 };
 
 /// The properties of `Customer`.
