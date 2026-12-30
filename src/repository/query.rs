@@ -1,5 +1,4 @@
-//! `src/Repository/Query/TimesheetQuery.php` and its parents: what a list of
-//! timesheet records shows.
+//! `src/Repository/Query/BaseQuery.php` and its children: what a list shows.
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::ops::to_int;
@@ -95,15 +94,50 @@ impl Viewer {
     }
 }
 
-/// `TimesheetQuery`. Entities are here by their ids. `None` is the same as
-/// the state "all" of Kimai.
+/// `BaseQuery`: the page, the order and the search of a list.
 #[derive(Debug, Clone)]
-pub struct TimesheetQuery {
+pub struct BaseQuery {
     pub page: i64,
     pub page_size: i64,
     pub order_by: String,
     pub order: Order,
     pub search_term: Option<SearchTerm>,
+}
+
+impl BaseQuery {
+    /// The first page of a list with its default order.
+    pub fn new(order_by: &str, order: Order) -> Self {
+        Self {
+            page: 1,
+            page_size: DEFAULT_PAGE_SIZE,
+            order_by: order_by.to_owned(),
+            order,
+            search_term: None,
+        }
+    }
+
+    /// `countFilter()` for these fields: how many have another value than in
+    /// `default`. The page is no filter.
+    fn count_filter(&self, default: &Self) -> i64 {
+        count([
+            self.page_size != default.page_size,
+            self.order_by != default.order_by,
+            self.order != default.order,
+            self.search_term.is_some(),
+        ])
+    }
+}
+
+/// How many of the conditions are true.
+fn count(conditions: impl IntoIterator<Item = bool>) -> i64 {
+    conditions.into_iter().map(i64::from).sum()
+}
+
+/// `TimesheetQuery`. Entities are here by their ids. `None` is the same as
+/// the state "all" of Kimai.
+#[derive(Debug, Clone)]
+pub struct TimesheetQuery {
+    pub base: BaseQuery,
     /// The only user whose records are in the list.
     pub user: Option<i64>,
     /// The user whose teams limit the list. The list with the own records has
@@ -121,14 +155,14 @@ pub struct TimesheetQuery {
 }
 
 impl TimesheetQuery {
+    fn default_base() -> BaseQuery {
+        BaseQuery::new("begin", Order::Descending)
+    }
+
     /// `new TimesheetQuery()`, with `setCurrentUser()` for a viewer.
     pub fn new(viewer: Option<Viewer>) -> Self {
         Self {
-            page: 1,
-            page_size: DEFAULT_PAGE_SIZE,
-            order_by: "begin".to_owned(),
-            order: Order::Descending,
-            search_term: None,
+            base: Self::default_base(),
             user: None,
             viewer,
             begin: None,
@@ -142,23 +176,97 @@ impl TimesheetQuery {
             tags: Vec::new(),
         }
     }
+
     /// `countFilter()`: how many fields of the search form have another value
-    /// than the default one. The page is no filter.
+    /// than the default one.
     pub fn count_filter(&self) -> i64 {
-        let has_filter = [
-            self.page_size != DEFAULT_PAGE_SIZE,
-            self.order_by != "begin",
-            self.order != Order::Descending,
-            self.search_term.is_some(),
-            self.begin.is_some() || self.end.is_some(),
-            self.is_exported.is_some(),
-            self.state.is_some(),
-            self.is_billable.is_some(),
-            !self.tags.is_empty(),
-            !self.activities.is_empty(),
-            !self.projects.is_empty(),
-            !self.customers.is_empty(),
-        ];
-        has_filter.into_iter().map(i64::from).sum()
+        self.base.count_filter(&Self::default_base())
+            + count([
+                self.begin.is_some() || self.end.is_some(),
+                self.is_exported.is_some(),
+                self.state.is_some(),
+                self.is_billable.is_some(),
+                !self.tags.is_empty(),
+                !self.activities.is_empty(),
+                !self.projects.is_empty(),
+                !self.customers.is_empty(),
+            ])
+    }
+}
+
+/// `VisibilityInterface`: a list shows the visible entities, the hidden ones
+/// or both.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Visibility {
+    #[default]
+    Visible,
+    Hidden,
+    Both,
+}
+
+impl Visibility {
+    /// The value in the search form.
+    pub const fn value(self) -> i64 {
+        match self {
+            Self::Visible => 1,
+            Self::Hidden => 2,
+            Self::Both => 3,
+        }
+    }
+
+    /// The visibility for a value of the search form.
+    pub const fn from_value(value: i64) -> Option<Self> {
+        match value {
+            1 => Some(Self::Visible),
+            2 => Some(Self::Hidden),
+            3 => Some(Self::Both),
+            _ => None,
+        }
+    }
+
+    /// The value that `visible` must have, if there is a condition.
+    pub const fn condition(self) -> Option<bool> {
+        match self {
+            Self::Visible => Some(true),
+            Self::Hidden => Some(false),
+            Self::Both => None,
+        }
+    }
+}
+
+/// `CustomerQuery`.
+#[derive(Debug, Clone)]
+pub struct CustomerQuery {
+    pub base: BaseQuery,
+    /// The user whose teams limit the list.
+    pub viewer: Viewer,
+    pub visibility: Visibility,
+    /// The code of the only country in the list.
+    pub country: Option<String>,
+}
+
+impl CustomerQuery {
+    fn default_base() -> BaseQuery {
+        BaseQuery::new("name", Order::Ascending)
+    }
+
+    /// `new CustomerQuery()` with `setCurrentUser()`.
+    pub fn new(viewer: Viewer) -> Self {
+        Self {
+            base: Self::default_base(),
+            viewer,
+            visibility: Visibility::default(),
+            country: None,
+        }
+    }
+
+    /// `countFilter()`: how many fields of the search form have another value
+    /// than the default one.
+    pub fn count_filter(&self) -> i64 {
+        self.base.count_filter(&Self::default_base())
+            + count([
+                self.visibility != Visibility::default(),
+                self.country.is_some(),
+            ])
     }
 }

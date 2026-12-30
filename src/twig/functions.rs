@@ -290,7 +290,7 @@ pub fn actions(call: &Call<'_>, arguments: Vec<Value>) -> R {
             is_granted: &is_granted,
             router: &extension.router,
             database: &extension.database,
-            is_index: view == "index",
+            view: &view,
         };
         let actions = page_actions::actions(&context, &name, &payload)?;
         Ok(view_object(

@@ -150,3 +150,18 @@ fn locked_period(
     });
     assert_eq!(*recorded, answers.collect::<Json>());
 }
+
+/// The first line of a comment, in full and cut to a short text.
+#[test]
+fn first_line_of_a_comment() {
+    let recorded = &FORMATS["comments"];
+    let actual = recorded.as_array().unwrap().iter().map(|row| {
+        let text = row[0].as_str().unwrap();
+        let line = |is_full| {
+            let line = format::first_line(text.as_bytes(), is_full);
+            String::from_utf8(line).unwrap()
+        };
+        json!([text, line(true), line(false)])
+    });
+    assert_eq!(*recorded, actual.collect::<Json>());
+}

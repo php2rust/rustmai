@@ -71,4 +71,8 @@ foreach ($periods as $name => $settings) {
     }
     $out['lockdown'][] = ['settings' => (object) $stored, 'name' => $name, 'answers' => $answers];
 }
+$markdown = (new ReflectionClass(App\Twig\Runtime\MarkdownExtension::class))->newInstanceWithoutConstructor();
+foreach (['', '0', 'one line', "one\ntwo", "one\r\ntwo", "\ntwo", str_repeat('x', 52), str_repeat('x', 53), str_repeat('long ', 20), 'short' . str_repeat(' ', 60) . "x\ny", str_repeat("line\n", 15)] as $text) {
+    $out['comments'][] = [$text, $markdown->commentOneLiner($text), $markdown->commentOneLiner($text, false)];
+}
 echo json_encode($out, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR), "\n";

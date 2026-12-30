@@ -14,11 +14,11 @@ use crate::doctrine::RequestDatabase;
 use crate::doctrine::mapping::{ACTIVITY, CUSTOMER, PROJECT, TAG};
 
 /// The type of a parameter that is `true` or `false`.
-const BOOLEAN: &str = "boolean";
+pub(super) const BOOLEAN: &str = "boolean";
 
 /// `getPermissionCriteria()`: each of these entities has no team, or a team
 /// of the user. The names are the aliases in the query.
-fn add_permissions(
+pub(super) fn add_permissions(
     builder: &mut QueryBuilder,
     viewer: &Viewer,
     entities: &[&str],

@@ -3,6 +3,7 @@
 
 pub mod about;
 mod api_timesheet;
+mod customer;
 mod data_table;
 pub mod error;
 pub mod homepage;
@@ -29,6 +30,7 @@ use symfony_http_kernel::controller::{
 use symfony_http_kernel::controller_resolver::{ClassRegistry, Method};
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::http_kernel::response_handle;
+use symfony_routing::url_generator::ReferenceType;
 use symfony_security_core::exception::Error as SecurityError;
 
 use crate::error::{message, throwable};
@@ -47,6 +49,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
     for class in [
         about::class(services),
         api_timesheet::class(services),
+        customer::class(services),
         error::class(services),
         homepage::class(services),
         redirect::framework_class(services),
@@ -119,6 +122,15 @@ fn flash(request: &RequestHandle, kind: &str, message: &str) -> Result<(), Throw
     };
     let messages = session.get_flash_bag().map_err(throwable)?;
     messages.add(kind, Value::from(message)).map_err(throwable)
+}
+
+/// `generateUrl($route, $parameters)`.
+fn url(services: &Services, route: &str, parameters: PhpArray) -> Result<Value, Throwable> {
+    let router = &services.router;
+    router
+        .generate(route.as_bytes(), parameters, ReferenceType::AbsolutePath)
+        .map(Value::String)
+        .map_err(throwable)
 }
 
 /// `redirectToRoute($route)` in the locale of the request.

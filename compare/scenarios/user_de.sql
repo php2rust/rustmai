@@ -1,6 +1,7 @@
 -- German formats, New York time, weeks from Sunday.
 -- /en/timesheet/?size=150
 -- /en/timesheet/page/2
+-- /en/admin/customer/?visibility=3
 INSERT INTO kimai2_user_preferences (user_id, name, value)
 SELECT u.id, p.name, p.value FROM kimai2_users u, (
   SELECT 'locale' AS name, 'de' AS value

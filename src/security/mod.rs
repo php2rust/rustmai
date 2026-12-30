@@ -5,6 +5,7 @@
 //! login links.
 
 pub mod api;
+mod customer;
 pub mod permissions;
 pub mod provider;
 pub mod teams;

@@ -19,8 +19,8 @@ use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
 use symfony_translation_contracts::TranslatorInterface as _;
 
 use super::page_setup::PageSetup;
-use super::timesheet::{ROUTE, url};
-use super::{deny_access_unless_granted, flash, locale, redirect_to_route, render};
+use super::timesheet::ROUTE;
+use super::{deny_access_unless_granted, flash, locale, redirect_to_route, render, url};
 use crate::doctrine::entity::id;
 use crate::doctrine::mapping::{TIMESHEET, USER};
 use crate::error::{message, throwable};

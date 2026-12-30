@@ -6,6 +6,7 @@ use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::intl_format::{IntlDateFormatter, Number, NumberFormatter};
 use php2rs_compatibility_tools::regex::preg_quote;
 use php2rs_compatibility_tools::value::Thrown;
+use php2rs_compatibility_tools::value::string::trim;
 use symfony_intl::currencies::Currencies;
 
 use crate::locales;
@@ -240,4 +241,30 @@ pub fn money(
     formatter
         .format(Number::Float(amount), NumberFormatter::TYPE_DEFAULT)
         .map_err(error)
+}
+
+/// The length after which `comment1line` cuts a text that must be short, and
+/// the length of what stays, in bytes.
+const SHORT_COMMENT: (usize, usize) = (52, 50);
+
+/// `commentOneLiner($content, $fullLength)` of
+/// `src/Twig/Runtime/MarkdownExtension.php`: the first line of a text that is
+/// already HTML, with a mark when there is more text.
+pub fn first_line(content: &[u8], is_full: bool) -> Vec<u8> {
+    if content.is_empty() || content == b"0" {
+        return Vec::new();
+    }
+    let (limit, length) = SHORT_COMMENT;
+    let is_cut = !is_full && content.len() > limit;
+    let content = if is_cut {
+        trim(&content[..length])
+    } else {
+        content
+    };
+    let end = content.iter().position(|&byte| byte == b'\n');
+    let mut line = content[..end.unwrap_or(content.len())].to_vec();
+    if end.is_some() || is_cut {
+        line.extend_from_slice(b" &hellip;");
+    }
+    line
 }

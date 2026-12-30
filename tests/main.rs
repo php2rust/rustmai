@@ -3,10 +3,12 @@
 
 mod api;
 mod configuration;
+mod customer_list;
 mod entities;
 mod exports;
 mod formats;
 mod locales;
+mod queries;
 mod routing;
 mod timesheet_list;
 mod timesheet_values;

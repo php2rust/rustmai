@@ -49,7 +49,7 @@ script lists each difference that is accepted, with its reason.
 
 ## Settings, teams and permissions
 
-`scenarios.py` compares the timesheet list for each file in `scenarios/`. A
+`scenarios.py` compares the lists for each file in `scenarios/`. A
 file changes the database, and its first comment names the paths. The script
 also stores, uses and removes a default search. Both servers must run on a
 database with the data of `timesheets.sql`:

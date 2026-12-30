@@ -13,7 +13,7 @@ use php2rs_compatibility_tools::date::{
 };
 use php2rs_compatibility_tools::value::html::htmlspecialchars;
 use php2rs_compatibility_tools::value::ops::to_float;
-use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use twig::Error;
 use twig::runtime::{Call, R};
 
@@ -202,6 +202,18 @@ pub fn money(call: &Call<'_>, arguments: Vec<Value>) -> R {
 pub fn desc2html(_: &Call<'_>, arguments: Vec<Value>) -> R {
     let escaped = htmlspecialchars(text(&arguments, 0).as_bytes());
     Ok(Value::from(line_breaks(&String::from_utf8_lossy(&escaped))))
+}
+
+/// `$content|comment1line($fullLength)`: the first line of a text that is
+/// already HTML.
+pub fn comment1line(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    let content = arguments.first().and_then(Value::to_php_string);
+    let content = content.unwrap_or_default();
+    let is_full = arguments.get(1).is_none_or(Value::is_truthy);
+    Ok(Value::String(PhpString::from(format::first_line(
+        content.as_bytes(),
+        is_full,
+    ))))
 }
 
 /// `nl2br($text)`: an element before each line end.

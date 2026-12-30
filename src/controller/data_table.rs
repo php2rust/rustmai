@@ -44,12 +44,13 @@ pub(super) struct DataTable {
     pub(super) pagination_route: &'static str,
     pub(super) reload_events: &'static str,
     pub(super) search_form: FormRef,
-    pub(super) batch_form: FormRef,
+    /// The actions for the selected rows.
+    pub(super) batch_form: Option<FormRef>,
     pub(super) columns: Columns,
 }
 
 /// The columns with their settings, in their order.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub(super) struct Columns(PhpArray);
 
 impl Columns {
@@ -66,7 +67,16 @@ impl Columns {
 
     /// `addColumn($name, ['class' => $class, 'orderBy' => $sort])`.
     pub(super) fn add(&mut self, name: &str, class: &str, sort: SortBy) {
-        let mut column = php_array!["class" => class];
+        self.insert(name, php_array!["class" => class], sort);
+    }
+
+    /// `addColumn()` for a column whose title is not its name.
+    pub(super) fn add_with_title(&mut self, name: &str, class: &str, title: &str) {
+        let column = php_array!["class" => class, "title" => title];
+        self.insert(name, column, SortBy::Name);
+    }
+
+    fn insert(&mut self, name: &str, mut column: PhpArray, sort: SortBy) {
         match sort {
             SortBy::Name => {}
             SortBy::Field(field) => column.insert("orderBy", field.into()),
@@ -96,7 +106,10 @@ impl DataTable {
     }
 
     fn batch_form(&self) -> Result<Value, Thrown> {
-        let view = self.batch_form.create_view(None);
+        let Some(form) = &self.batch_form else {
+            return Ok(Value::Null);
+        };
+        let view = form.create_view(None);
         view.map(|view| view_object(&view))
             .map_err(|error| error.to_thrown())
     }

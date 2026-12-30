@@ -9,6 +9,7 @@
 -- /en/timesheet/?projects[]=999
 -- /en/timesheet/?orderBy=nope&order=nope
 -- /en/timesheet/?searchTerm[]=a&unknown=1
+-- /en/admin/customer/
 SET @worker = (SELECT id FROM kimai2_users WHERE username = 'worker');
 SET @lead = (SELECT id FROM kimai2_users WHERE username = 'lead');
 DELETE FROM kimai2_bookmarks;
@@ -24,7 +25,11 @@ DELETE FROM kimai2_projects_rates;
 DELETE FROM kimai2_activities_rates;
 DELETE FROM kimai2_export_templates;
 UPDATE kimai2_users SET alias = NULL, account = NULL;
-UPDATE kimai2_customers SET number = NULL, vat_id = NULL, company = NULL, budget = 0, time_budget = 0, budget_type = NULL;
+DELETE FROM kimai2_customers WHERE id > 3;
+DELETE FROM kimai2_customers_meta;
+UPDATE kimai2_customers SET number = NULL, vat_id = NULL, company = NULL, comment = NULL, contact = NULL, address_line1 = NULL,
+  postcode = NULL, city = NULL, phone = NULL, fax = NULL, mobile = NULL, email = NULL, homepage = NULL, invoice_email = NULL,
+  budget = 0, time_budget = 0, budget_type = NULL, language = ELT(id, 'de', 'ja', 'en');
 UPDATE kimai2_projects SET number = NULL, order_number = NULL, locked_until = NULL, start = NULL, end = NULL, timezone = NULL,
   budget = 0, time_budget = 0, budget_type = NULL;
 UPDATE kimai2_activities SET number = NULL, visible = 1, budget = 0, time_budget = 0, budget_type = NULL;

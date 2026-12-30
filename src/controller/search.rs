@@ -11,7 +11,9 @@ use symfony_security_csrf::csrf_token::CsrfToken;
 use super::flash;
 use crate::bookmark::{self, Bookmark, Kind};
 use crate::error::{message, throwable};
+use crate::repository::query::BaseQuery;
 use crate::services::Services;
+use crate::twig::object::view_object;
 use crate::user::User;
 
 /// The parameters that delete or store the default search.
@@ -31,6 +33,30 @@ pub(super) struct Search {
     pub(super) bookmark: Option<Bookmark>,
     /// The list is that of the default search.
     pub(super) is_bookmark: bool,
+}
+
+/// The query as the templates read it. `filters` is the number of filters
+/// (`countFilter()`).
+pub(super) fn query_object(
+    class: &'static str,
+    query: &BaseQuery,
+    filters: i64,
+    search: &Search,
+) -> Value {
+    let bookmark = search.bookmark.as_ref().map_or(Value::Null, |bookmark| {
+        let name = Value::from(bookmark.name.as_str());
+        view_object("App\\Entity\\Bookmark", [("getName", name)])
+    });
+    view_object(
+        class,
+        [
+            ("getOrderBy", Value::from(query.order_by.as_str())),
+            ("getOrder", Value::from(query.order.keyword())),
+            ("countFilter", Value::Int(filters)),
+            ("getBookmark", bookmark),
+            ("isBookmarkSearch", Value::Bool(search.is_bookmark)),
+        ],
+    )
 }
 
 /// Removes the values that are no field of the form.

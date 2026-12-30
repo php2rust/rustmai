@@ -14,7 +14,9 @@ is corrected in the repository of that port, not here.
    the forms to create, edit and duplicate a record, the start, the stop and
    the deletion, the actions for selected rows, and the export as a CSV file,
    an XLSX file and a page to print, also with stored templates.
-3. Customers, projects, activities, tags and teams.
+3. Customers, projects, activities, tags and teams. Done: the list of the
+   customers with its search form, stored search, columns, pages, buttons and
+   the rules for teams. Next: the pages and forms of a customer.
 4. Dashboard, calendar, quick entry and reports.
 5. Users, profiles, permissions and system settings.
 6. JSON API. Done: the firewall with the access tokens, and the routes to
@@ -76,6 +78,12 @@ is corrected in the repository of that port, not here.
 - An XLSX file has the same cells, formulas, formats and widths, but not the
   same bytes. The cells with sums also have their result, for programs that do
   not calculate them.
+
+## Different in the list of the customers
+
+- An empty `visibility` in the URL (`?visibility=`) shows the visible
+  customers. Kimai answers with status 500, because `setVisibility()` refuses
+  `null`. The search form never sends this value.
 
 ## Not ported in the API
 

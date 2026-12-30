@@ -2,6 +2,7 @@
 
 use php2rs_compatibility_tools::date::object::{DateTime, date_of, thrown};
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::ops::to_float;
 use php2rs_compatibility_tools::value::{Object, Thrown, Value, datetime};
 use php2rs_doctrine_orm::object::{method, register_method};
 
@@ -46,8 +47,28 @@ const PLAIN: [(&str, &[(&str, &str)]); 5] = [
         &[
             ("getId", "id"),
             ("getName", "name"),
+            ("getNumber", "number"),
+            ("getComment", "comment"),
+            ("getCompany", "company"),
+            ("getVatId", "vatId"),
+            ("getContact", "contact"),
+            ("getAddressLine1", "addressLine1"),
+            ("getPostCode", "postCode"),
+            ("getCity", "city"),
+            ("getCountry", "country"),
+            ("getLanguage", "language"),
             ("getCurrency", "currency"),
+            ("getPhone", "phone"),
+            ("getFax", "fax"),
+            ("getMobile", "mobile"),
+            ("getEmail", "email"),
+            ("getHomepage", "homepage"),
+            ("getInvoiceEmail", "invoiceEmail"),
+            ("getBudget", "budget"),
+            ("getTimeBudget", "timeBudget"),
+            ("isBillable", "billable"),
             ("isVisible", "visible"),
+            ("getTeams", "teams"),
         ],
     ),
     (
@@ -129,6 +150,13 @@ pub fn register() {
             Ok(if is_set { color.into() } else { Value::Null })
         });
         register_method(class, "getColor", getter);
+    }
+    for (name, property) in [("hasBudget", "budget"), ("hasTimeBudget", "timeBudget")] {
+        let getter = method(move |this, _| {
+            let budget = to_float(&read(this, property)?);
+            Ok(Value::Bool(budget > 0.0))
+        });
+        register_method(CUSTOMER, name, getter);
     }
     for (name, property) in [("getBegin", "begin"), ("getEnd", "end")] {
         let date = move |this: &Object| -> Result<Value, Thrown> {
