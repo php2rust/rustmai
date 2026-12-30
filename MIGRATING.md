@@ -118,6 +118,10 @@ Kimai: use them for other applications built on Symfony too.
 - **Forms of an API.** An API can use the form of a page with other fields. The
   body of the request also has its own rules before the form gets it: `false`
   becomes `null`, and `hourly_rate` becomes `hourlyRate`.
+- **Rows without an order.** A collection of Doctrine without `OrderBy` gets
+  its rows in the order that the database likes, which can change with an index
+  or after a write. Sort such a list in the comparison, not in the port
+  (`with_ordered_preferences` in `compare/api.py`).
 - **Copies.** `clone` in PHP runs `__clone()` of the entity, which leaves out
   the id and the number and copies the collections. Write a copy as a list of
   its properties, and compare all columns and all related rows. Look also for

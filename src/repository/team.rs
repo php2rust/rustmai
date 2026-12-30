@@ -67,6 +67,17 @@ pub fn find(manager: &EntityManager, query: &TeamQuery) -> Result<Page, Thrown> 
     })
 }
 
+/// `getTeamsForQuery($query)`: all teams, not only those of a page.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn find_all(manager: &EntityManager, query: &TeamQuery) -> Result<Vec<Object>, Thrown> {
+    let teams = objects(&query_builder(manager, query)?)?;
+    load_members(manager, &teams)?;
+    Ok(teams)
+}
+
 /// The teams with these ids and their members (`TeamLoader`).
 ///
 /// # Errors

@@ -103,10 +103,17 @@ impl ErrorRendererInterface for JsonErrorRenderer {
         if flat.get_status_code() >= 500 {
             tracing::error!("{}", flat.get_message());
         }
+        // `fos_rest.exception.messages`: a client reads there what replaces a
+        // route that is gone.
+        let message = if flat.get_status_code() == 410 {
+            Value::from(flat.get_message().to_string())
+        } else {
+            Value::from(flat.get_status_text().clone())
+        };
         let body = self.violations.clone().unwrap_or_else(|| {
             Value::Array(php_array![
                 "code" => flat.get_status_code(),
-                "message" => flat.get_status_text().clone(),
+                "message" => message,
             ])
         });
         let body = to_json(&body).unwrap_or_else(|error| {

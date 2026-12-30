@@ -1,0 +1,796 @@
+[
+ {
+  "name": "hourly_rate: 12.5",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "hourly_rate",
+    "value": 12.5
+   }
+  ]
+ },
+ {
+  "name": "hourly_rate: -1",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "hourly_rate",
+    "value": -1
+   }
+  ]
+ },
+ {
+  "name": "hourly_rate: ''",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "hourly_rate",
+    "value": ""
+   }
+  ]
+ },
+ {
+  "name": "hourly_rate: 'x'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "hourly_rate",
+    "value": "x"
+   }
+  ]
+ },
+ {
+  "name": "internal_rate: ''",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "internal_rate",
+    "value": ""
+   }
+  ]
+ },
+ {
+  "name": "internal_rate: 7",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "internal_rate",
+    "value": 7
+   }
+  ]
+ },
+ {
+  "name": "timezone: 'Europe/Berlin'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "timezone",
+    "value": "Europe/Berlin"
+   }
+  ]
+ },
+ {
+  "name": "timezone: 'Mars'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "timezone",
+    "value": "Mars"
+   }
+  ]
+ },
+ {
+  "name": "timezone: ''",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "timezone",
+    "value": ""
+   }
+  ]
+ },
+ {
+  "name": "language: 'de'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "language",
+    "value": "de"
+   }
+  ]
+ },
+ {
+  "name": "language: 'xx'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "language",
+    "value": "xx"
+   }
+  ]
+ },
+ {
+  "name": "locale: 'de'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "locale",
+    "value": "de"
+   }
+  ]
+ },
+ {
+  "name": "skin: 'dark'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "skin",
+    "value": "dark"
+   }
+  ]
+ },
+ {
+  "name": "skin: 'pink'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "skin",
+    "value": "pink"
+   }
+  ]
+ },
+ {
+  "name": "first_weekday: 'sunday'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "first_weekday",
+    "value": "sunday"
+   }
+  ]
+ },
+ {
+  "name": "first_weekday: 'friday'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "first_weekday",
+    "value": "friday"
+   }
+  ]
+ },
+ {
+  "name": "daily_stats: True",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "daily_stats",
+    "value": true
+   }
+  ]
+ },
+ {
+  "name": "daily_stats: False",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "daily_stats",
+    "value": false
+   }
+  ]
+ },
+ {
+  "name": "daily_stats: '1'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "daily_stats",
+    "value": "1"
+   }
+  ]
+ },
+ {
+  "name": "work_monday: 3600",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "work_monday",
+    "value": 3600
+   }
+  ]
+ },
+ {
+  "name": "work_monday: -1",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "work_monday",
+    "value": -1
+   }
+  ]
+ },
+ {
+  "name": "work_monday: 90000",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "work_monday",
+    "value": 90000
+   }
+  ]
+ },
+ {
+  "name": "work_monday: ''",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "work_monday",
+    "value": ""
+   }
+  ]
+ },
+ {
+  "name": "holidays: '30'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "holidays",
+    "value": "30"
+   }
+  ]
+ },
+ {
+  "name": "holidays: -5",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "holidays",
+    "value": -5
+   }
+  ]
+ },
+ {
+  "name": "work_start_day: '2026-01-01'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "work_start_day",
+    "value": "2026-01-01"
+   }
+  ]
+ },
+ {
+  "name": "work_start_day: 'x'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "work_start_day",
+    "value": "x"
+   }
+  ]
+ },
+ {
+  "name": "work_last_day: ''",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "work_last_day",
+    "value": ""
+   }
+  ]
+ },
+ {
+  "name": "work_contract_type: 'week'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "work_contract_type",
+    "value": "week"
+   }
+  ]
+ },
+ {
+  "name": "work_contract_type: 'x'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "work_contract_type",
+    "value": "x"
+   }
+  ]
+ },
+ {
+  "name": "public_holiday_group: '5'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "public_holiday_group",
+    "value": "5"
+   }
+  ]
+ },
+ {
+  "name": "calendar_initial_view: 'month'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "calendar_initial_view",
+    "value": "month"
+   }
+  ]
+ },
+ {
+  "name": "calendar_initial_view: 'x'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "calendar_initial_view",
+    "value": "x"
+   }
+  ]
+ },
+ {
+  "name": "login_initial_view: 'timesheet'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "login_initial_view",
+    "value": "timesheet"
+   }
+  ]
+ },
+ {
+  "name": "favorite_routes: 'timesheet'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "favorite_routes",
+    "value": "timesheet"
+   }
+  ]
+ },
+ {
+  "name": "export_decimal: True",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "export_decimal",
+    "value": true
+   }
+  ]
+ },
+ {
+  "name": "own_field: 'new'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "own_field",
+    "value": "new"
+   }
+  ]
+ },
+ {
+  "name": "own.field: 'dots'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "own.field",
+    "value": "dots"
+   }
+  ]
+ },
+ {
+  "name": "own-field: 'x'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "own-field",
+    "value": "x"
+   }
+  ]
+ },
+ {
+  "name": "foo: 'x'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "foo",
+    "value": "x"
+   }
+  ]
+ },
+ {
+  "name": "__pw_reset__: '1'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "__pw_reset__",
+    "value": "1"
+   }
+  ]
+ },
+ {
+  "name": "..pw_reset..: '1'",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "..pw_reset..",
+    "value": "1"
+   }
+  ]
+ },
+ {
+  "name": "hourly_rate: None",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "hourly_rate",
+    "value": null
+   }
+  ]
+ },
+ {
+  "name": "hourly_rate: ['a']",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "hourly_rate",
+    "value": [
+     "a"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "two",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "skin",
+    "value": "dark"
+   },
+   {
+    "name": "hourly_rate",
+    "value": 3
+   }
+  ]
+ },
+ {
+  "name": "second is wrong",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "skin",
+    "value": "dark"
+   },
+   {
+    "name": "foo",
+    "value": 3
+   }
+  ]
+ },
+ {
+  "name": "nothing",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": []
+ },
+ {
+  "name": "a text",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   "a"
+  ]
+ },
+ {
+  "name": "no value",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "skin"
+   }
+  ]
+ },
+ {
+  "name": "no name",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "value": "dark"
+   }
+  ]
+ },
+ {
+  "name": "name is a number",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": 5,
+    "value": "dark"
+   }
+  ]
+ },
+ {
+  "name": "one object",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": {
+   "name": "skin",
+   "value": "dark"
+  }
+ },
+ {
+  "name": "worker, user 2, skin",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "worker",
+  "json": [
+   {
+    "name": "skin",
+    "value": "dark"
+   }
+  ]
+ },
+ {
+  "name": "worker, user 2, hourly_rate",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "worker",
+  "json": [
+   {
+    "name": "hourly_rate",
+    "value": 5
+   }
+  ]
+ },
+ {
+  "name": "worker, user 2, work_monday",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "worker",
+  "json": [
+   {
+    "name": "work_monday",
+    "value": 60
+   }
+  ]
+ },
+ {
+  "name": "worker, user 3, skin",
+  "method": "PATCH",
+  "path": "/api/users/3/preferences",
+  "user": "worker",
+  "json": [
+   {
+    "name": "skin",
+    "value": "dark"
+   }
+  ]
+ },
+ {
+  "name": "worker, user 3, hourly_rate",
+  "method": "PATCH",
+  "path": "/api/users/3/preferences",
+  "user": "worker",
+  "json": [
+   {
+    "name": "hourly_rate",
+    "value": 5
+   }
+  ]
+ },
+ {
+  "name": "worker, user 3, work_monday",
+  "method": "PATCH",
+  "path": "/api/users/3/preferences",
+  "user": "worker",
+  "json": [
+   {
+    "name": "work_monday",
+    "value": 60
+   }
+  ]
+ },
+ {
+  "name": "lead, user 2, skin",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "lead",
+  "json": [
+   {
+    "name": "skin",
+    "value": "dark"
+   }
+  ]
+ },
+ {
+  "name": "lead, user 2, hourly_rate",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "lead",
+  "json": [
+   {
+    "name": "hourly_rate",
+    "value": 5
+   }
+  ]
+ },
+ {
+  "name": "lead, user 2, work_monday",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "lead",
+  "json": [
+   {
+    "name": "work_monday",
+    "value": 60
+   }
+  ]
+ },
+ {
+  "name": "lead, user 3, skin",
+  "method": "PATCH",
+  "path": "/api/users/3/preferences",
+  "user": "lead",
+  "json": [
+   {
+    "name": "skin",
+    "value": "dark"
+   }
+  ]
+ },
+ {
+  "name": "lead, user 3, hourly_rate",
+  "method": "PATCH",
+  "path": "/api/users/3/preferences",
+  "user": "lead",
+  "json": [
+   {
+    "name": "hourly_rate",
+    "value": 5
+   }
+  ]
+ },
+ {
+  "name": "lead, user 3, work_monday",
+  "method": "PATCH",
+  "path": "/api/users/3/preferences",
+  "user": "lead",
+  "json": [
+   {
+    "name": "work_monday",
+    "value": 60
+   }
+  ]
+ },
+ {
+  "name": "unknown user",
+  "method": "PATCH",
+  "path": "/api/users/99/preferences",
+  "user": "boss",
+  "json": []
+ },
+ {
+  "name": "no user",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "worker",
+  "json": [],
+  "session": "none"
+ },
+ {
+  "name": "remembered",
+  "method": "PATCH",
+  "path": "/api/users/2/preferences",
+  "user": "boss",
+  "json": [
+   {
+    "name": "skin",
+    "value": "dark"
+   }
+  ],
+  "session": "remembered"
+ }
+]

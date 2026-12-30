@@ -1,5 +1,4 @@
-//! `src/Controller/TagController.php`: the pages for the tags, and
-//! `deleteAction()` of `src/API/TagController.php`.
+//! `src/Controller/TagController.php`: the pages for the tags.
 
 use std::sync::Arc;
 
@@ -22,7 +21,6 @@ use super::page_setup::PageSetup;
 use super::search::{handle_search, query_object};
 use super::timesheet_form::find;
 use super::{Body, action, deny_access_unless_granted, flash, redirect_to_route, render, url};
-use crate::api::no_content;
 use crate::doctrine::entity::{id_of, write};
 use crate::doctrine::mapping::TAG;
 use crate::error::throwable;
@@ -34,16 +32,15 @@ use crate::repository::tag;
 use crate::services::Services;
 
 const CLASS: &str = "App\\Controller\\TagController";
-const API: &str = "App\\API\\TagController";
 /// The name of the class of the query, which is also that of its default
 /// search.
 const QUERY: &str = "TagQuery";
 const ROUTE: &str = "tags";
 
-pub(super) fn classes(services: &Arc<Services>) -> [Class; 2] {
+pub(super) fn class(services: &Arc<Services>) -> Class {
     let id_of = |name| Parameter::new(name).typed("int");
     let action = |name, parameters, body: Body| action(services, CLASS, name, parameters, body);
-    let pages = Class::new(CLASS)
+    Class::new(CLASS)
         .with_method(action("listTags", vec![id_of("page")], list))
         .with_method(action("editAction", vec![id_of("id")], edit))
         .with_method(action("createAction", vec![], create))
@@ -53,9 +50,7 @@ pub(super) fn classes(services: &Arc<Services>) -> [Class; 2] {
         }))
         .with_method(action("multiVisible", vec![], |s, r, _| {
             show_selected(s, r, true)
-        }));
-    let delete = super::action(services, API, "deleteAction", vec![id_of("id")], delete);
-    [pages, Class::new(API).with_method(delete)]
+        }))
 }
 
 /// `new PageSetup('tags')` with the page of the help.
@@ -276,17 +271,4 @@ fn show_selected(
         }
         tag::store_all(services.database.manager()?, tags)
     })
-}
-
-/// `deleteAction($tag)` of the API.
-fn delete(
-    services: &Arc<Services>,
-    _: &RequestHandle,
-    arguments: &[Value],
-) -> Result<Response, Throwable> {
-    let tag = find(services, TAG, arguments.get(1).map_or(0, to_int))?;
-    deny_access_unless_granted(services, "IS_AUTHENTICATED_FULLY")?;
-    deny_access_unless_granted(services, "delete_tag")?;
-    services.database.remove(&tag).map_err(throwable)?;
-    no_content()
 }

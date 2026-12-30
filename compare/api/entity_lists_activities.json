@@ -1,0 +1,201 @@
+[
+ {
+  "name": "activities, boss",
+  "method": "GET",
+  "path": "/api/activities",
+  "user": "boss"
+ },
+ {
+  "name": "activities, lead",
+  "method": "GET",
+  "path": "/api/activities",
+  "user": "lead"
+ },
+ {
+  "name": "activities, worker",
+  "method": "GET",
+  "path": "/api/activities",
+  "user": "worker"
+ },
+ {
+  "name": "activities, no user",
+  "method": "GET",
+  "path": "/api/activities",
+  "user": "worker",
+  "session": "none"
+ },
+ {
+  "name": "activities, visible 1",
+  "method": "GET",
+  "path": "/api/activities?visible=1",
+  "user": "boss"
+ },
+ {
+  "name": "activities, visible 2",
+  "method": "GET",
+  "path": "/api/activities?visible=2",
+  "user": "boss"
+ },
+ {
+  "name": "activities, visible 3",
+  "method": "GET",
+  "path": "/api/activities?visible=3",
+  "user": "boss"
+ },
+ {
+  "name": "activities, visible empty",
+  "method": "GET",
+  "path": "/api/activities?visible=",
+  "user": "boss"
+ },
+ {
+  "name": "activities, visible 4",
+  "method": "GET",
+  "path": "/api/activities?visible=4",
+  "user": "boss"
+ },
+ {
+  "name": "activities, order by id",
+  "method": "GET",
+  "path": "/api/activities?orderBy=id&order=DESC",
+  "user": "boss"
+ },
+ {
+  "name": "activities, order by name",
+  "method": "GET",
+  "path": "/api/activities?orderBy=name&order=DESC",
+  "user": "boss"
+ },
+ {
+  "name": "activities, order by project",
+  "method": "GET",
+  "path": "/api/activities?orderBy=project&order=DESC",
+  "user": "boss"
+ },
+ {
+  "name": "activities, unknown order",
+  "method": "GET",
+  "path": "/api/activities?order=up",
+  "user": "boss"
+ },
+ {
+  "name": "activities, unknown column",
+  "method": "GET",
+  "path": "/api/activities?orderBy=comment",
+  "user": "boss"
+ },
+ {
+  "name": "activities, search",
+  "method": "GET",
+  "path": "/api/activities?term=a&visible=3",
+  "user": "boss"
+ },
+ {
+  "name": "activities, search a field",
+  "method": "GET",
+  "path": "/api/activities?term=color:blue",
+  "user": "boss"
+ },
+ {
+  "name": "activities, first page",
+  "method": "GET",
+  "path": "/api/activities?page=1&size=2",
+  "user": "boss"
+ },
+ {
+  "name": "activities, second page",
+  "method": "GET",
+  "path": "/api/activities?page=2&size=1",
+  "user": "boss"
+ },
+ {
+  "name": "activities, only a page",
+  "method": "GET",
+  "path": "/api/activities?page=1",
+  "user": "boss"
+ },
+ {
+  "name": "activities, only a size",
+  "method": "GET",
+  "path": "/api/activities?size=1",
+  "user": "boss"
+ },
+ {
+  "name": "activities, page after the last",
+  "method": "GET",
+  "path": "/api/activities?page=99&size=2",
+  "user": "boss"
+ },
+ {
+  "name": "activities, page 0",
+  "method": "GET",
+  "path": "/api/activities?page=0&size=0",
+  "user": "boss"
+ },
+ {
+  "name": "activities, wrong page",
+  "method": "GET",
+  "path": "/api/activities?page=x",
+  "user": "boss"
+ },
+ {
+  "name": "activities, one project",
+  "method": "GET",
+  "path": "/api/activities?project=1",
+  "user": "boss"
+ },
+ {
+  "name": "activities, projects",
+  "method": "GET",
+  "path": "/api/activities?projects[]=1&projects[]=2",
+  "user": "boss"
+ },
+ {
+  "name": "activities, unknown project",
+  "method": "GET",
+  "path": "/api/activities?project=99",
+  "user": "boss"
+ },
+ {
+  "name": "activities, wrong project",
+  "method": "GET",
+  "path": "/api/activities?project=x",
+  "user": "boss"
+ },
+ {
+  "name": "activities, globals",
+  "method": "GET",
+  "path": "/api/activities?globals=1",
+  "user": "boss"
+ },
+ {
+  "name": "activities, globals true",
+  "method": "GET",
+  "path": "/api/activities?globals=true",
+  "user": "boss"
+ },
+ {
+  "name": "activities, globals 0",
+  "method": "GET",
+  "path": "/api/activities?globals=0",
+  "user": "boss"
+ },
+ {
+  "name": "activities, globals wrong",
+  "method": "GET",
+  "path": "/api/activities?globals=2",
+  "user": "boss"
+ },
+ {
+  "name": "activities, globals and a project",
+  "method": "GET",
+  "path": "/api/activities?globals=1&project=1",
+  "user": "boss"
+ },
+ {
+  "name": "activities, project without access",
+  "method": "GET",
+  "path": "/api/activities?project=2",
+  "user": "worker"
+ }
+]

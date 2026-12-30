@@ -1,0 +1,273 @@
+[
+ {
+  "name": "projects, boss",
+  "method": "GET",
+  "path": "/api/projects",
+  "user": "boss"
+ },
+ {
+  "name": "projects, lead",
+  "method": "GET",
+  "path": "/api/projects",
+  "user": "lead"
+ },
+ {
+  "name": "projects, worker",
+  "method": "GET",
+  "path": "/api/projects",
+  "user": "worker"
+ },
+ {
+  "name": "projects, no user",
+  "method": "GET",
+  "path": "/api/projects",
+  "user": "worker",
+  "session": "none"
+ },
+ {
+  "name": "projects, visible 1",
+  "method": "GET",
+  "path": "/api/projects?visible=1",
+  "user": "boss"
+ },
+ {
+  "name": "projects, visible 2",
+  "method": "GET",
+  "path": "/api/projects?visible=2",
+  "user": "boss"
+ },
+ {
+  "name": "projects, visible 3",
+  "method": "GET",
+  "path": "/api/projects?visible=3",
+  "user": "boss"
+ },
+ {
+  "name": "projects, visible empty",
+  "method": "GET",
+  "path": "/api/projects?visible=",
+  "user": "boss"
+ },
+ {
+  "name": "projects, visible 4",
+  "method": "GET",
+  "path": "/api/projects?visible=4",
+  "user": "boss"
+ },
+ {
+  "name": "projects, order by id",
+  "method": "GET",
+  "path": "/api/projects?orderBy=id&order=DESC",
+  "user": "boss"
+ },
+ {
+  "name": "projects, order by name",
+  "method": "GET",
+  "path": "/api/projects?orderBy=name&order=DESC",
+  "user": "boss"
+ },
+ {
+  "name": "projects, order by customer",
+  "method": "GET",
+  "path": "/api/projects?orderBy=customer&order=DESC",
+  "user": "boss"
+ },
+ {
+  "name": "projects, unknown order",
+  "method": "GET",
+  "path": "/api/projects?order=up",
+  "user": "boss"
+ },
+ {
+  "name": "projects, unknown column",
+  "method": "GET",
+  "path": "/api/projects?orderBy=comment",
+  "user": "boss"
+ },
+ {
+  "name": "projects, search",
+  "method": "GET",
+  "path": "/api/projects?term=a&visible=3",
+  "user": "boss"
+ },
+ {
+  "name": "projects, search a field",
+  "method": "GET",
+  "path": "/api/projects?term=color:blue",
+  "user": "boss"
+ },
+ {
+  "name": "projects, first page",
+  "method": "GET",
+  "path": "/api/projects?page=1&size=2",
+  "user": "boss"
+ },
+ {
+  "name": "projects, second page",
+  "method": "GET",
+  "path": "/api/projects?page=2&size=1",
+  "user": "boss"
+ },
+ {
+  "name": "projects, only a page",
+  "method": "GET",
+  "path": "/api/projects?page=1",
+  "user": "boss"
+ },
+ {
+  "name": "projects, only a size",
+  "method": "GET",
+  "path": "/api/projects?size=1",
+  "user": "boss"
+ },
+ {
+  "name": "projects, page after the last",
+  "method": "GET",
+  "path": "/api/projects?page=99&size=2",
+  "user": "boss"
+ },
+ {
+  "name": "projects, page 0",
+  "method": "GET",
+  "path": "/api/projects?page=0&size=0",
+  "user": "boss"
+ },
+ {
+  "name": "projects, wrong page",
+  "method": "GET",
+  "path": "/api/projects?page=x",
+  "user": "boss"
+ },
+ {
+  "name": "projects, one customer",
+  "method": "GET",
+  "path": "/api/projects?customer=1",
+  "user": "boss"
+ },
+ {
+  "name": "projects, customers",
+  "method": "GET",
+  "path": "/api/projects?customers[]=1&customers[]=2",
+  "user": "boss"
+ },
+ {
+  "name": "projects, unknown customer",
+  "method": "GET",
+  "path": "/api/projects?customer=99",
+  "user": "boss"
+ },
+ {
+  "name": "projects, wrong customer",
+  "method": "GET",
+  "path": "/api/projects?customer=x",
+  "user": "boss"
+ },
+ {
+  "name": "projects, wrong customers",
+  "method": "GET",
+  "path": "/api/projects?customers=1",
+  "user": "boss"
+ },
+ {
+  "name": "projects, twice the same",
+  "method": "GET",
+  "path": "/api/projects?customer=1&customers[]=1",
+  "user": "boss"
+ },
+ {
+  "name": "projects, ignored dates",
+  "method": "GET",
+  "path": "/api/projects?ignoreDates=1",
+  "user": "boss"
+ },
+ {
+  "name": "projects, wrong ignored dates",
+  "method": "GET",
+  "path": "/api/projects?ignoreDates=0",
+  "user": "boss"
+ },
+ {
+  "name": "projects, with global activities",
+  "method": "GET",
+  "path": "/api/projects?globalActivities=1&ignoreDates=1",
+  "user": "boss"
+ },
+ {
+  "name": "projects, without global activities",
+  "method": "GET",
+  "path": "/api/projects?globalActivities=0&ignoreDates=1",
+  "user": "boss"
+ },
+ {
+  "name": "projects, empty global activities",
+  "method": "GET",
+  "path": "/api/projects?globalActivities=&ignoreDates=1",
+  "user": "boss"
+ },
+ {
+  "name": "projects, wrong global activities",
+  "method": "GET",
+  "path": "/api/projects?globalActivities=2",
+  "user": "boss"
+ },
+ {
+  "name": "projects, start",
+  "method": "GET",
+  "path": "/api/projects?start=2026-02-15T00:00:00",
+  "user": "boss"
+ },
+ {
+  "name": "projects, start as a day",
+  "method": "GET",
+  "path": "/api/projects?start=2026-02-15",
+  "user": "boss"
+ },
+ {
+  "name": "projects, end",
+  "method": "GET",
+  "path": "/api/projects?end=2026-01-15T00:00:00",
+  "user": "boss"
+ },
+ {
+  "name": "projects, end as a day",
+  "method": "GET",
+  "path": "/api/projects?end=2026-01-15",
+  "user": "boss"
+ },
+ {
+  "name": "projects, period",
+  "method": "GET",
+  "path": "/api/projects?start=2026-01-15&end=2026-03-15T12:00:00",
+  "user": "boss"
+ },
+ {
+  "name": "projects, wrong start",
+  "method": "GET",
+  "path": "/api/projects?start=yesterday",
+  "user": "boss"
+ },
+ {
+  "name": "projects, wrong end",
+  "method": "GET",
+  "path": "/api/projects?end=2026-13-45",
+  "user": "boss"
+ },
+ {
+  "name": "projects, empty start",
+  "method": "GET",
+  "path": "/api/projects?start=&end=",
+  "user": "boss"
+ },
+ {
+  "name": "projects, customer without access",
+  "method": "GET",
+  "path": "/api/projects?customer=1",
+  "user": "worker"
+ },
+ {
+  "name": "projects, customer of the team",
+  "method": "GET",
+  "path": "/api/projects?customer=1",
+  "user": "lead"
+ }
+]

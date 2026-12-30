@@ -1,0 +1,322 @@
+[
+ {
+  "name": "activities, one, boss",
+  "method": "GET",
+  "path": "/api/activities/1",
+  "user": "boss"
+ },
+ {
+  "name": "activities, new, boss",
+  "method": "POST",
+  "path": "/api/activities",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "project": 1
+  }
+ },
+ {
+  "name": "activities, change, boss",
+  "method": "PATCH",
+  "path": "/api/activities/1",
+  "user": "boss",
+  "json": {
+   "comment": "Changed",
+   "visible": false
+  }
+ },
+ {
+  "name": "activities, delete, boss",
+  "method": "DELETE",
+  "path": "/api/activities/2",
+  "user": "boss"
+ },
+ {
+  "name": "activities, one, lead",
+  "method": "GET",
+  "path": "/api/activities/1",
+  "user": "lead"
+ },
+ {
+  "name": "activities, new, lead",
+  "method": "POST",
+  "path": "/api/activities",
+  "user": "lead",
+  "json": {
+   "name": "New one",
+   "project": 1
+  }
+ },
+ {
+  "name": "activities, change, lead",
+  "method": "PATCH",
+  "path": "/api/activities/1",
+  "user": "lead",
+  "json": {
+   "comment": "Changed",
+   "visible": false
+  }
+ },
+ {
+  "name": "activities, delete, lead",
+  "method": "DELETE",
+  "path": "/api/activities/2",
+  "user": "lead"
+ },
+ {
+  "name": "activities, one, worker",
+  "method": "GET",
+  "path": "/api/activities/1",
+  "user": "worker"
+ },
+ {
+  "name": "activities, new, worker",
+  "method": "POST",
+  "path": "/api/activities",
+  "user": "worker",
+  "json": {
+   "name": "New one",
+   "project": 1
+  }
+ },
+ {
+  "name": "activities, change, worker",
+  "method": "PATCH",
+  "path": "/api/activities/1",
+  "user": "worker",
+  "json": {
+   "comment": "Changed",
+   "visible": false
+  }
+ },
+ {
+  "name": "activities, delete, worker",
+  "method": "DELETE",
+  "path": "/api/activities/2",
+  "user": "worker"
+ },
+ {
+  "name": "activities, one, no user",
+  "method": "GET",
+  "path": "/api/activities/1",
+  "user": "worker",
+  "session": "none"
+ },
+ {
+  "name": "activities, unknown",
+  "method": "GET",
+  "path": "/api/activities/99",
+  "user": "boss"
+ },
+ {
+  "name": "activities, delete unknown",
+  "method": "DELETE",
+  "path": "/api/activities/99",
+  "user": "boss"
+ },
+ {
+  "name": "activities, delete, remembered",
+  "method": "DELETE",
+  "path": "/api/activities/2",
+  "user": "boss",
+  "session": "remembered"
+ },
+ {
+  "name": "activities, change unknown",
+  "method": "PATCH",
+  "path": "/api/activities/99",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "activities, new, empty",
+  "method": "POST",
+  "path": "/api/activities",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "activities, new, no name",
+  "method": "POST",
+  "path": "/api/activities",
+  "user": "boss",
+  "json": {
+   "name": "",
+   "project": 1
+  }
+ },
+ {
+  "name": "activities, new, short name",
+  "method": "POST",
+  "path": "/api/activities",
+  "user": "boss",
+  "json": {
+   "name": "x",
+   "project": 1
+  }
+ },
+ {
+  "name": "activities, new, unknown field",
+  "method": "POST",
+  "path": "/api/activities",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "project": 1,
+   "foo": "bar"
+  }
+ },
+ {
+  "name": "activities, new, all fields",
+  "method": "POST",
+  "path": "/api/activities",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "project": 1,
+   "number": "N-1",
+   "comment": "Text",
+   "visible": true,
+   "billable": false,
+   "color": "#aabbcc",
+   "budget": 12.5,
+   "timeBudget": "01:30",
+   "budgetType": "month",
+   "invoiceText": "Inv"
+  }
+ },
+ {
+  "name": "activities, new, wrong values",
+  "method": "POST",
+  "path": "/api/activities",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "project": 1,
+   "color": "red",
+   "budget": -1,
+   "timeBudget": "x",
+   "budgetType": "year"
+  }
+ },
+ {
+  "name": "activities, change, empty",
+  "method": "PATCH",
+  "path": "/api/activities/1",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "activities, change, budget",
+  "method": "PATCH",
+  "path": "/api/activities/1",
+  "user": "boss",
+  "json": {
+   "budget": 7,
+   "timeBudget": 7200,
+   "budgetType": null
+  }
+ },
+ {
+  "name": "activities, change, a list",
+  "method": "PATCH",
+  "path": "/api/activities/1",
+  "user": "boss",
+  "json": {
+   "name": [
+    "a"
+   ]
+  }
+ },
+ {
+  "name": "activities, removed route",
+  "method": "POST",
+  "path": "/api/activities/1/team",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "activities, removed route, worker",
+  "method": "POST",
+  "path": "/api/activities/99/team",
+  "user": "worker",
+  "json": {}
+ },
+ {
+  "name": "activities, body with an error",
+  "method": "POST",
+  "path": "/api/activities",
+  "user": "boss",
+  "body": "{\"name\":",
+  "headers": {
+   "Content-Type": "application/json"
+  }
+ },
+ {
+  "name": "activities, body of a form",
+  "method": "POST",
+  "path": "/api/activities",
+  "user": "boss",
+  "body": "name=Of+a+form&customer=1&project=1",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  }
+ },
+ {
+  "name": "activities, change, other project",
+  "method": "PATCH",
+  "path": "/api/activities/1",
+  "user": "boss",
+  "json": {
+   "project": 2
+  }
+ },
+ {
+  "name": "activities, new, other project",
+  "method": "POST",
+  "path": "/api/activities",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "project": 2
+  }
+ },
+ {
+  "name": "activities, change, no project",
+  "method": "PATCH",
+  "path": "/api/activities/1",
+  "user": "boss",
+  "json": {
+   "project": null
+  }
+ },
+ {
+  "name": "activities, new, no project",
+  "method": "POST",
+  "path": "/api/activities",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "project": null
+  }
+ },
+ {
+  "name": "activities, change, unknown project",
+  "method": "PATCH",
+  "path": "/api/activities/1",
+  "user": "boss",
+  "json": {
+   "project": 99
+  }
+ },
+ {
+  "name": "activities, new, unknown project",
+  "method": "POST",
+  "path": "/api/activities",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "project": 99
+  }
+ }
+]

@@ -1,0 +1,386 @@
+[
+ {
+  "name": "activities, own field, value",
+  "method": "PATCH",
+  "path": "/api/activities/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": "red"
+  }
+ },
+ {
+  "name": "activities, own field, same value",
+  "method": "PATCH",
+  "path": "/api/activities/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": "blue"
+  }
+ },
+ {
+  "name": "activities, own field, other case",
+  "method": "PATCH",
+  "path": "/api/activities/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "COLOR",
+   "value": "red"
+  }
+ },
+ {
+  "name": "activities, own field, number",
+  "method": "PATCH",
+  "path": "/api/activities/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": 5
+  }
+ },
+ {
+  "name": "activities, own field, true",
+  "method": "PATCH",
+  "path": "/api/activities/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": true
+  }
+ },
+ {
+  "name": "activities, own field, false",
+  "method": "PATCH",
+  "path": "/api/activities/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": false
+  }
+ },
+ {
+  "name": "activities, own field, empty",
+  "method": "PATCH",
+  "path": "/api/activities/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": ""
+  }
+ },
+ {
+  "name": "activities, own field, null",
+  "method": "PATCH",
+  "path": "/api/activities/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": null
+  }
+ },
+ {
+  "name": "activities, own field, no value",
+  "method": "PATCH",
+  "path": "/api/activities/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color"
+  }
+ },
+ {
+  "name": "activities, own field, no name",
+  "method": "PATCH",
+  "path": "/api/activities/1/meta",
+  "user": "boss",
+  "json": {
+   "value": "x"
+  }
+ },
+ {
+  "name": "activities, own field, list",
+  "method": "PATCH",
+  "path": "/api/activities/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": [
+    "a"
+   ]
+  }
+ },
+ {
+  "name": "activities, own field, name is a list",
+  "method": "PATCH",
+  "path": "/api/activities/1/meta",
+  "user": "boss",
+  "json": {
+   "name": [
+    "color"
+   ],
+   "value": "a"
+  }
+ },
+ {
+  "name": "activities, own field, name is a number",
+  "method": "PATCH",
+  "path": "/api/activities/1/meta",
+  "user": "boss",
+  "json": {
+   "name": 5,
+   "value": "a"
+  }
+ },
+ {
+  "name": "activities, own field, unknown",
+  "method": "PATCH",
+  "path": "/api/activities/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "foo",
+   "value": "a"
+  }
+ },
+ {
+  "name": "activities, own field, internal",
+  "method": "PATCH",
+  "path": "/api/activities/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "_foo",
+   "value": "a"
+  }
+ },
+ {
+  "name": "activities, own field, hidden",
+  "method": "PATCH",
+  "path": "/api/activities/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "secret",
+   "value": "y"
+  }
+ },
+ {
+  "name": "activities, own field, nothing",
+  "method": "PATCH",
+  "path": "/api/activities/1/meta",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "activities, own field, lead",
+  "method": "PATCH",
+  "path": "/api/activities/1/meta",
+  "user": "lead",
+  "json": {
+   "name": "color",
+   "value": "red"
+  }
+ },
+ {
+  "name": "activities, own field, worker",
+  "method": "PATCH",
+  "path": "/api/activities/1/meta",
+  "user": "worker",
+  "json": {
+   "name": "color",
+   "value": "red"
+  }
+ },
+ {
+  "name": "activities, own field, unknown entity",
+  "method": "PATCH",
+  "path": "/api/activities/99/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": "red"
+  }
+ },
+ {
+  "name": "activities, rates, boss",
+  "method": "GET",
+  "path": "/api/activities/1/rates",
+  "user": "boss"
+ },
+ {
+  "name": "activities, new rate, boss",
+  "method": "POST",
+  "path": "/api/activities/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": 12.5
+  }
+ },
+ {
+  "name": "activities, rates, lead",
+  "method": "GET",
+  "path": "/api/activities/1/rates",
+  "user": "lead"
+ },
+ {
+  "name": "activities, new rate, lead",
+  "method": "POST",
+  "path": "/api/activities/1/rates",
+  "user": "lead",
+  "json": {
+   "rate": 12.5
+  }
+ },
+ {
+  "name": "activities, rates, worker",
+  "method": "GET",
+  "path": "/api/activities/1/rates",
+  "user": "worker"
+ },
+ {
+  "name": "activities, new rate, worker",
+  "method": "POST",
+  "path": "/api/activities/1/rates",
+  "user": "worker",
+  "json": {
+   "rate": 12.5
+  }
+ },
+ {
+  "name": "activities, rates, none",
+  "method": "GET",
+  "path": "/api/activities/2/rates",
+  "user": "boss"
+ },
+ {
+  "name": "activities, rates, unknown",
+  "method": "GET",
+  "path": "/api/activities/99/rates",
+  "user": "boss"
+ },
+ {
+  "name": "activities, new rate, all fields",
+  "method": "POST",
+  "path": "/api/activities/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": 10,
+   "internalRate": 5.5,
+   "isFixed": true,
+   "user": 1
+  }
+ },
+ {
+  "name": "activities, new rate, fixed as text",
+  "method": "POST",
+  "path": "/api/activities/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": "10",
+   "isFixed": "false"
+  }
+ },
+ {
+  "name": "activities, new rate, no rate",
+  "method": "POST",
+  "path": "/api/activities/1/rates",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "activities, new rate, negative",
+  "method": "POST",
+  "path": "/api/activities/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": -1
+  }
+ },
+ {
+  "name": "activities, new rate, wrong",
+  "method": "POST",
+  "path": "/api/activities/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": "x"
+  }
+ },
+ {
+  "name": "activities, new rate, unknown user",
+  "method": "POST",
+  "path": "/api/activities/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": 1,
+   "user": 99
+  }
+ },
+ {
+  "name": "activities, new rate, known user",
+  "method": "POST",
+  "path": "/api/activities/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": 1,
+   "user": 2
+  }
+ },
+ {
+  "name": "activities, new rate, unknown field",
+  "method": "POST",
+  "path": "/api/activities/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": 1,
+   "foo": 1
+  }
+ },
+ {
+  "name": "timesheets, own field",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": "red"
+  }
+ },
+ {
+  "name": "timesheets, own field, unknown",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "foo",
+   "value": "red"
+  }
+ },
+ {
+  "name": "timesheets, own field, list",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": [
+    "red"
+   ]
+  }
+ },
+ {
+  "name": "timesheets, own field, other user",
+  "method": "PATCH",
+  "path": "/api/timesheets/2/meta",
+  "user": "worker",
+  "json": {
+   "name": "color",
+   "value": "red"
+  }
+ },
+ {
+  "name": "timesheets, own field, no value",
+  "method": "PATCH",
+  "path": "/api/timesheets/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color"
+  }
+ }
+]

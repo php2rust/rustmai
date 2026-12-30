@@ -1,0 +1,449 @@
+[
+ {
+  "name": "customers, own field, value",
+  "method": "PATCH",
+  "path": "/api/customers/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": "red"
+  }
+ },
+ {
+  "name": "customers, own field, same value",
+  "method": "PATCH",
+  "path": "/api/customers/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": "blue"
+  }
+ },
+ {
+  "name": "customers, own field, other case",
+  "method": "PATCH",
+  "path": "/api/customers/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "COLOR",
+   "value": "red"
+  }
+ },
+ {
+  "name": "customers, own field, number",
+  "method": "PATCH",
+  "path": "/api/customers/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": 5
+  }
+ },
+ {
+  "name": "customers, own field, true",
+  "method": "PATCH",
+  "path": "/api/customers/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": true
+  }
+ },
+ {
+  "name": "customers, own field, false",
+  "method": "PATCH",
+  "path": "/api/customers/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": false
+  }
+ },
+ {
+  "name": "customers, own field, empty",
+  "method": "PATCH",
+  "path": "/api/customers/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": ""
+  }
+ },
+ {
+  "name": "customers, own field, null",
+  "method": "PATCH",
+  "path": "/api/customers/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": null
+  }
+ },
+ {
+  "name": "customers, own field, no value",
+  "method": "PATCH",
+  "path": "/api/customers/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color"
+  }
+ },
+ {
+  "name": "customers, own field, no name",
+  "method": "PATCH",
+  "path": "/api/customers/1/meta",
+  "user": "boss",
+  "json": {
+   "value": "x"
+  }
+ },
+ {
+  "name": "customers, own field, list",
+  "method": "PATCH",
+  "path": "/api/customers/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": [
+    "a"
+   ]
+  }
+ },
+ {
+  "name": "customers, own field, name is a list",
+  "method": "PATCH",
+  "path": "/api/customers/1/meta",
+  "user": "boss",
+  "json": {
+   "name": [
+    "color"
+   ],
+   "value": "a"
+  }
+ },
+ {
+  "name": "customers, own field, name is a number",
+  "method": "PATCH",
+  "path": "/api/customers/1/meta",
+  "user": "boss",
+  "json": {
+   "name": 5,
+   "value": "a"
+  }
+ },
+ {
+  "name": "customers, own field, unknown",
+  "method": "PATCH",
+  "path": "/api/customers/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "foo",
+   "value": "a"
+  }
+ },
+ {
+  "name": "customers, own field, internal",
+  "method": "PATCH",
+  "path": "/api/customers/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "_foo",
+   "value": "a"
+  }
+ },
+ {
+  "name": "customers, own field, hidden",
+  "method": "PATCH",
+  "path": "/api/customers/1/meta",
+  "user": "boss",
+  "json": {
+   "name": "secret",
+   "value": "y"
+  }
+ },
+ {
+  "name": "customers, own field, nothing",
+  "method": "PATCH",
+  "path": "/api/customers/1/meta",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "customers, own field, lead",
+  "method": "PATCH",
+  "path": "/api/customers/1/meta",
+  "user": "lead",
+  "json": {
+   "name": "color",
+   "value": "red"
+  }
+ },
+ {
+  "name": "customers, own field, worker",
+  "method": "PATCH",
+  "path": "/api/customers/1/meta",
+  "user": "worker",
+  "json": {
+   "name": "color",
+   "value": "red"
+  }
+ },
+ {
+  "name": "customers, own field, unknown entity",
+  "method": "PATCH",
+  "path": "/api/customers/99/meta",
+  "user": "boss",
+  "json": {
+   "name": "color",
+   "value": "red"
+  }
+ },
+ {
+  "name": "customers, rates, boss",
+  "method": "GET",
+  "path": "/api/customers/1/rates",
+  "user": "boss"
+ },
+ {
+  "name": "customers, new rate, boss",
+  "method": "POST",
+  "path": "/api/customers/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": 12.5
+  }
+ },
+ {
+  "name": "customers, rates, lead",
+  "method": "GET",
+  "path": "/api/customers/1/rates",
+  "user": "lead"
+ },
+ {
+  "name": "customers, new rate, lead",
+  "method": "POST",
+  "path": "/api/customers/1/rates",
+  "user": "lead",
+  "json": {
+   "rate": 12.5
+  }
+ },
+ {
+  "name": "customers, rates, worker",
+  "method": "GET",
+  "path": "/api/customers/1/rates",
+  "user": "worker"
+ },
+ {
+  "name": "customers, new rate, worker",
+  "method": "POST",
+  "path": "/api/customers/1/rates",
+  "user": "worker",
+  "json": {
+   "rate": 12.5
+  }
+ },
+ {
+  "name": "customers, rates, none",
+  "method": "GET",
+  "path": "/api/customers/2/rates",
+  "user": "boss"
+ },
+ {
+  "name": "customers, rates, unknown",
+  "method": "GET",
+  "path": "/api/customers/99/rates",
+  "user": "boss"
+ },
+ {
+  "name": "customers, new rate, all fields",
+  "method": "POST",
+  "path": "/api/customers/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": 10,
+   "internalRate": 5.5,
+   "isFixed": true,
+   "user": 1
+  }
+ },
+ {
+  "name": "customers, new rate, fixed as text",
+  "method": "POST",
+  "path": "/api/customers/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": "10",
+   "isFixed": "false"
+  }
+ },
+ {
+  "name": "customers, new rate, no rate",
+  "method": "POST",
+  "path": "/api/customers/1/rates",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "customers, new rate, negative",
+  "method": "POST",
+  "path": "/api/customers/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": -1
+  }
+ },
+ {
+  "name": "customers, new rate, wrong",
+  "method": "POST",
+  "path": "/api/customers/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": "x"
+  }
+ },
+ {
+  "name": "customers, new rate, unknown user",
+  "method": "POST",
+  "path": "/api/customers/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": 1,
+   "user": 99
+  }
+ },
+ {
+  "name": "customers, new rate, known user",
+  "method": "POST",
+  "path": "/api/customers/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": 1,
+   "user": 2
+  }
+ },
+ {
+  "name": "customers, new rate, unknown field",
+  "method": "POST",
+  "path": "/api/customers/1/rates",
+  "user": "boss",
+  "json": {
+   "rate": 1,
+   "foo": 1
+  }
+ },
+ {
+  "name": "customers, comments, boss",
+  "method": "GET",
+  "path": "/api/customers/1/comments",
+  "user": "boss"
+ },
+ {
+  "name": "customers, new comment, boss",
+  "method": "POST",
+  "path": "/api/customers/1/comments",
+  "user": "boss",
+  "json": {
+   "message": "Hello"
+  }
+ },
+ {
+  "name": "customers, comments, lead",
+  "method": "GET",
+  "path": "/api/customers/1/comments",
+  "user": "lead"
+ },
+ {
+  "name": "customers, new comment, lead",
+  "method": "POST",
+  "path": "/api/customers/1/comments",
+  "user": "lead",
+  "json": {
+   "message": "Hello"
+  }
+ },
+ {
+  "name": "customers, comments, worker",
+  "method": "GET",
+  "path": "/api/customers/1/comments",
+  "user": "worker"
+ },
+ {
+  "name": "customers, new comment, worker",
+  "method": "POST",
+  "path": "/api/customers/1/comments",
+  "user": "worker",
+  "json": {
+   "message": "Hello"
+  }
+ },
+ {
+  "name": "customers, comments, none",
+  "method": "GET",
+  "path": "/api/customers/2/comments",
+  "user": "boss"
+ },
+ {
+  "name": "customers, comments, unknown",
+  "method": "GET",
+  "path": "/api/customers/99/comments",
+  "user": "boss"
+ },
+ {
+  "name": "customers, new comment, pinned",
+  "method": "POST",
+  "path": "/api/customers/1/comments",
+  "user": "boss",
+  "json": {
+   "message": "Hi",
+   "pinned": true
+  }
+ },
+ {
+  "name": "customers, new comment, not pinned",
+  "method": "POST",
+  "path": "/api/customers/1/comments",
+  "user": "boss",
+  "json": {
+   "message": "Hi",
+   "pinned": false
+  }
+ },
+ {
+  "name": "customers, new comment, empty",
+  "method": "POST",
+  "path": "/api/customers/1/comments",
+  "user": "boss",
+  "json": {
+   "message": ""
+  }
+ },
+ {
+  "name": "customers, new comment, nothing",
+  "method": "POST",
+  "path": "/api/customers/1/comments",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "customers, new comment, unknown field",
+  "method": "POST",
+  "path": "/api/customers/1/comments",
+  "user": "boss",
+  "json": {
+   "message": "Hi",
+   "foo": 1
+  }
+ },
+ {
+  "name": "customers, new comment, a list",
+  "method": "POST",
+  "path": "/api/customers/1/comments",
+  "user": "boss",
+  "json": {
+   "message": [
+    "a"
+   ]
+  }
+ }
+]

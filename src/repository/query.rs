@@ -402,6 +402,12 @@ pub struct ProjectQuery {
     pub visibility: Visibility,
     /// The ids of the only customers in the list.
     pub customers: Vec<i64>,
+    /// `isGlobalActivities()` of each project in the list.
+    pub global_activities: Option<bool>,
+    /// The projects in the list have begun and have not ended on this day.
+    pub start: Option<DateTimeImmutable>,
+    /// The same for the last day of a period.
+    pub end: Option<DateTimeImmutable>,
 }
 
 impl ProjectQuery {
@@ -416,6 +422,9 @@ impl ProjectQuery {
             viewer,
             visibility: Visibility::default(),
             customers: Vec::new(),
+            global_activities: None,
+            start: None,
+            end: None,
         }
     }
 
@@ -426,6 +435,9 @@ impl ProjectQuery {
             + count([
                 self.visibility != Visibility::default(),
                 !self.customers.is_empty(),
+                self.global_activities.is_some(),
+                self.start.is_some(),
+                self.end.is_some(),
             ])
     }
 }

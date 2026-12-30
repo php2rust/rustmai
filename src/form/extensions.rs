@@ -18,8 +18,8 @@ use symfony_form::form_view::FormViewRef;
 use symfony_options_resolver::OptionsResolver;
 use symfony_routing::url_generator::ReferenceType;
 
+use super::api::API_FORMS;
 use super::fields::{BILLABLE_TYPE, YES_NO_TYPE};
-use super::timesheet::TIMESHEET_API_EDIT_FORM;
 use super::{FormContext, define, is_on, merge_attributes, option, resolver_error};
 use crate::routing::Router;
 
@@ -102,9 +102,6 @@ impl FormTypeExtensionInterface for HelpTranslationDomainExtension {
 #[derive(Debug)]
 struct ApiFormExtension;
 
-/// The forms that have the interface `ApiFormInterface`.
-const API_FORMS: [&str; 1] = [TIMESHEET_API_EDIT_FORM];
-
 impl FormTypeExtensionInterface for ApiFormExtension {
     fn get_extended_types(&self) -> Vec<String> {
         API_FORMS.map(str::to_owned).into()
@@ -115,6 +112,9 @@ impl FormTypeExtensionInterface for ApiFormExtension {
     }
 
     fn build_form(&self, builder: &dyn FormBuilderInterface, _: &PhpArray) -> Result<(), Error> {
+        if builder.has("metaFields")? {
+            builder.remove("metaFields")?;
+        }
         let mut flags = Vec::new();
         for (name, field) in builder.all()? {
             let parent = field.get_type()?.get_inner_type().get_parent();

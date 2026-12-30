@@ -22,6 +22,8 @@ pub enum Rule {
     OneOf(&'static [&'static str]),
     /// `new DateTime(format: 'Y-m-d\TH:i:s')`.
     DateTime,
+    /// The same, or `Y-m-d`.
+    DateOrDateTime,
 }
 
 impl Rule {
@@ -36,13 +38,14 @@ impl Rule {
             Self::Digits => is_number(),
             Self::DigitsOr(word) => line == word || is_number(),
             Self::OneOf(words) => words.contains(&line),
-            Self::DateTime => is_date(text),
+            Self::DateTime => is_date(text, DATE_FORMAT),
+            Self::DateOrDateTime => is_date(text, DATE_FORMAT) || is_date(text, "Y-m-d"),
         }
     }
 }
 
-fn is_date(text: &str) -> bool {
-    DateTimeImmutable::create_from_format_with_errors(DATE_FORMAT, text, None)
+fn is_date(text: &str, format: &str) -> bool {
+    DateTimeImmutable::create_from_format_with_errors(format, text, None)
         .is_ok_and(|(_, errors)| errors.warning_count == 0)
 }
 
@@ -80,6 +83,20 @@ impl Parameters {
                 None if matches!(rule, Rule::Any) => Ok(None),
                 None => Err(refuse(name)),
             },
+        }
+    }
+
+    /// The parameters `name` and `value` of an own field.
+    ///
+    /// # Errors
+    ///
+    /// The name is not a text, or one of the two is not there.
+    pub fn field(&self) -> Result<(String, Value), Throwable> {
+        let name = self.text("name", Rule::Any)?;
+        let name = name.ok_or_else(|| refuse("name"))?;
+        match self.0.get(&Key::from("value")) {
+            None | Some(Value::Null) => Err(refuse("value")),
+            Some(value) => Ok((name, value.clone())),
         }
     }
 

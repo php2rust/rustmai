@@ -5,7 +5,7 @@ use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
 
-use super::choices::{BOOLEAN, add_project_permissions};
+use super::choices::{BOOLEAN, add_period, add_project_permissions};
 use super::query::{ProjectQuery, Viewer};
 use super::search::{self, MetaFields, add_search_term};
 use super::{details, list, load_teams, objects};
@@ -77,6 +77,20 @@ pub fn query_builder(
         builder
             .and_where(vec![expr.r#in("p.customer", ":customer")?.into()])?
             .set_parameter("customer", list(&query.customers), None);
+    }
+    if let Some(is_global) = query.global_activities {
+        let condition = expr.eq("p.globalActivities", ":globalActivities");
+        builder.and_where(vec![condition.into()])?.set_parameter(
+            "globalActivities",
+            is_global,
+            Some(BOOLEAN.into()),
+        );
+    }
+    let period = expr.and_x(Vec::new())?;
+    let (start, end) = (query.start.as_ref(), query.end.as_ref());
+    add_period(&mut builder, &period, start, end)?;
+    if period.count() > 0 {
+        builder.and_where(vec![period.into()])?;
     }
     add_project_permissions(&mut builder, &query.viewer)?;
     if let Some(search) = &query.base.search_term {

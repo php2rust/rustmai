@@ -8,8 +8,15 @@ mod activity_details;
 mod activity_form;
 mod api_actions;
 mod api_entity;
+mod api_entity_details;
+mod api_entity_lists;
+mod api_form;
+mod api_list;
+mod api_status;
+mod api_tag;
 mod api_team;
 mod api_timesheet;
+mod api_user;
 mod bookmark;
 mod calendar;
 mod contract;
@@ -84,9 +91,11 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
     let classes = [
         about::class(services),
         api_actions::class(services),
+        api_tag::class(services),
         api_team::class(services),
         activity::class(services),
         api_timesheet::class(services),
+        api_user::class(services),
         bookmark::class(services),
         calendar::class(services),
         contract::class(services),
@@ -97,6 +106,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         homepage::class(services),
         wizard::class(services),
         plugin::class(services),
+        permission::class(services),
         profile::class(services),
         password_reset::class(services),
         project::class(services),
@@ -107,6 +117,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         registration::class(services),
         security::class(services),
         security::two_factor_class(services),
+        tag::class(services),
         team::class(services),
         timesheet::class(services),
         timesheet::team_class(services),
@@ -115,11 +126,10 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
     let classes = classes
         .into_iter()
         .chain(api_entity::classes(services))
+        .chain(api_status::classes(services))
         .chain(dashboard::classes(services))
         .chain(favorite::classes(services))
-        .chain(permission::classes(services))
-        .chain(reporting::classes(services))
-        .chain(tag::classes(services));
+        .chain(reporting::classes(services));
     for class in classes {
         registry.declare_class(class).map_err(throwable)?;
     }

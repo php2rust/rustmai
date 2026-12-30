@@ -3,6 +3,7 @@
 use kimai_rs::repository::project::{of_customer, query_builder};
 use kimai_rs::repository::query::{BaseQuery, Order, ProjectQuery, Viewer, Visibility};
 use kimai_rs::search_term::SearchTerm;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 use rstest::rstest;
 use serde_json::json;
 
@@ -45,6 +46,41 @@ fn filters(
     let query = ProjectQuery {
         visibility,
         customers: customers.to_vec(),
+        ..ProjectQuery::new(viewer)
+    };
+    assert_query(name, &query);
+}
+
+/// The same time in the time zone of the user.
+fn noon(day: &str) -> DateTimeImmutable {
+    let zone = DateTimeZone::new("Asia/Tokyo").unwrap();
+    DateTimeImmutable::new(&format!("{day} 12:00"), Some(&zone)).unwrap()
+}
+
+#[rstest]
+#[case::start("start", Some(noon("2026-03-01")), None)]
+#[case::end("end", None, Some(noon("2026-03-31")))]
+#[case::period("period", Some(noon("2026-03-01")), Some(noon("2026-03-31")))]
+fn dates_of_a_client_of_the_api(
+    viewer: Viewer,
+    #[case] name: &str,
+    #[case] start: Option<DateTimeImmutable>,
+    #[case] end: Option<DateTimeImmutable>,
+) {
+    let query = ProjectQuery {
+        start,
+        end,
+        ..ProjectQuery::new(viewer)
+    };
+    assert_query(name, &query);
+}
+
+#[rstest]
+#[case::with("global_activities", true)]
+#[case::without("no_global_activities", false)]
+fn global_activities(viewer: Viewer, #[case] name: &str, #[case] has_globals: bool) {
+    let query = ProjectQuery {
+        global_activities: Some(has_globals),
         ..ProjectQuery::new(viewer)
     };
     assert_query(name, &query);

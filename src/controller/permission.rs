@@ -24,9 +24,7 @@ use super::entity_pages::{flash_thrown, signed_in};
 use super::form_page::{UPDATE_ERROR, UPDATE_SUCCESS, is_sent};
 use super::page_setup::PageSetup;
 use super::timesheet_form::find;
-use super::{
-    Body, access_token, action, deny_access_unless_granted, flash, redirect_to_route, render, url,
-};
+use super::{Body, action, deny_access_unless_granted, flash, redirect_to_route, render, url};
 use crate::api::no_content;
 use crate::doctrine::entity::{read_text, write};
 use crate::doctrine::mapping::ROLE;
@@ -39,7 +37,6 @@ use crate::services::Services;
 use crate::user::{ROLE_ADMIN, ROLE_SUPER_ADMIN, ROLE_TEAMLEAD, ROLE_USER};
 
 const CLASS: &str = "App\\Controller\\PermissionController";
-const API: &str = "App\\API\\UserController";
 const ROUTE: &str = "admin_user_permissions";
 /// `PermissionController::TOKEN_NAME`.
 const TOKEN_NAME: &str = "user_role_permissions";
@@ -69,24 +66,16 @@ const SECTIONS: [(&str, &str); 20] = [
     ("Reporting", "_reporting"),
 ];
 
-pub(super) fn classes(services: &Arc<Services>) -> [Class; 2] {
+pub(super) fn class(services: &Arc<Services>) -> Class {
     let action = |name, parameters, body: Body| action(services, CLASS, name, parameters, body);
     let names = vec![
         Parameter::new("role"),
         Parameter::new("name").typed("string"),
     ];
-    let pages = Class::new(CLASS)
+    Class::new(CLASS)
         .with_method(action("permissions", vec![], list))
         .with_method(action("createRole", vec![], create))
-        .with_method(action("savePermission", names, save_permission));
-    let method = |name, body: Body| {
-        let id = vec![Parameter::new("id").typed("int")];
-        super::action(services, API, name, id, body)
-    };
-    let api = Class::new(API)
-        .with_method(method("deleteRole", delete))
-        .with_method(method("deleteApiToken", access_token::delete));
-    [pages, api]
+        .with_method(action("savePermission", names, save_permission))
 }
 
 /// `new PageSetup('profile.roles')` with the page of the help.
@@ -313,7 +302,7 @@ fn store_permission(
 }
 
 /// `deleteRole($role)` of the API.
-fn delete(
+pub(super) fn delete(
     services: &Arc<Services>,
     _: &RequestHandle,
     arguments: &[Value],

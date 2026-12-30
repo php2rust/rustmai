@@ -18,7 +18,7 @@ use super::entity::{
 use super::fields::{DATE_PICKER_TYPE, YES_NO_TYPE};
 use super::rate::add_rate_fields;
 use super::select::CUSTOMER_TYPE;
-use super::{FormContext, option, query, set_defaults};
+use super::{FormContext, define, option, query, set_defaults};
 use crate::doctrine::entity::{id, id_of, read, related};
 use crate::doctrine::mapping::{PROJECT, PROJECT_COMMENT, PROJECT_RATE};
 use crate::repository::choices;
@@ -86,8 +86,15 @@ fn add_texts(builder: &dyn FormBuilderInterface) -> Result<(), Error> {
     Ok(())
 }
 
-/// The fields for the days.
-fn add_dates(builder: &dyn FormBuilderInterface) -> Result<(), Error> {
+/// The fields for the days. The API has a format that is not that of the user.
+fn add_dates(builder: &dyn FormBuilderInterface, format: &Value) -> Result<(), Error> {
+    let add = |name: &str, mut options: PhpArray| {
+        if !format.is_null() {
+            options.insert("format", format.clone());
+        }
+        let class = Some(DATE_PICKER_TYPE);
+        builder.add(name.into(), class, options).map(drop)
+    };
     for (name, label, help, time) in [
         ("orderDate", "orderDate", Value::Null, "start"),
         (
@@ -104,7 +111,7 @@ fn add_dates(builder: &dyn FormBuilderInterface) -> Result<(), Error> {
             "required" => false,
             "force_time" => time,
         ];
-        builder.add(name.into(), Some(DATE_PICKER_TYPE), options)?;
+        add(name, options)?;
     }
     // A day of the calendar, without a time zone.
     let locked_until = php_array![
@@ -113,8 +120,7 @@ fn add_dates(builder: &dyn FormBuilderInterface) -> Result<(), Error> {
         "required" => false,
         "input" => "datetime_immutable",
     ];
-    builder.add("lockedUntil".into(), Some(DATE_PICKER_TYPE), locked_until)?;
-    Ok(())
+    add("lockedUntil", locked_until)
 }
 
 impl ProjectEditForm {
@@ -160,7 +166,7 @@ impl FormTypeInterface for ProjectEditForm {
             None => Value::Null,
         };
         add_texts(builder)?;
-        add_dates(builder)?;
+        add_dates(builder, &option(options, "date_format"))?;
         self.add_customer(builder, is_new, customer.as_ref())?;
         let global = php_array!["label" => "globalActivities", "help" => "help.globalActivities"];
         builder.add("globalActivities".into(), Some(YES_NO_TYPE), global)?;
@@ -171,6 +177,7 @@ impl FormTypeInterface for ProjectEditForm {
     }
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        define(resolver, "date_format", &["string", "null"], Value::Null)?;
         let attributes = php_array!["data-form-event" => "kimai.projectUpdate"];
         set_defaults(
             resolver,

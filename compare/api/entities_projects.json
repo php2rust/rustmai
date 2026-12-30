@@ -1,0 +1,414 @@
+[
+ {
+  "name": "projects, one, boss",
+  "method": "GET",
+  "path": "/api/projects/1",
+  "user": "boss"
+ },
+ {
+  "name": "projects, new, boss",
+  "method": "POST",
+  "path": "/api/projects",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "customer": 1
+  }
+ },
+ {
+  "name": "projects, change, boss",
+  "method": "PATCH",
+  "path": "/api/projects/1",
+  "user": "boss",
+  "json": {
+   "comment": "Changed",
+   "visible": false
+  }
+ },
+ {
+  "name": "projects, delete, boss",
+  "method": "DELETE",
+  "path": "/api/projects/2",
+  "user": "boss"
+ },
+ {
+  "name": "projects, one, lead",
+  "method": "GET",
+  "path": "/api/projects/1",
+  "user": "lead"
+ },
+ {
+  "name": "projects, new, lead",
+  "method": "POST",
+  "path": "/api/projects",
+  "user": "lead",
+  "json": {
+   "name": "New one",
+   "customer": 1
+  }
+ },
+ {
+  "name": "projects, change, lead",
+  "method": "PATCH",
+  "path": "/api/projects/1",
+  "user": "lead",
+  "json": {
+   "comment": "Changed",
+   "visible": false
+  }
+ },
+ {
+  "name": "projects, delete, lead",
+  "method": "DELETE",
+  "path": "/api/projects/2",
+  "user": "lead"
+ },
+ {
+  "name": "projects, one, worker",
+  "method": "GET",
+  "path": "/api/projects/1",
+  "user": "worker"
+ },
+ {
+  "name": "projects, new, worker",
+  "method": "POST",
+  "path": "/api/projects",
+  "user": "worker",
+  "json": {
+   "name": "New one",
+   "customer": 1
+  }
+ },
+ {
+  "name": "projects, change, worker",
+  "method": "PATCH",
+  "path": "/api/projects/1",
+  "user": "worker",
+  "json": {
+   "comment": "Changed",
+   "visible": false
+  }
+ },
+ {
+  "name": "projects, delete, worker",
+  "method": "DELETE",
+  "path": "/api/projects/2",
+  "user": "worker"
+ },
+ {
+  "name": "projects, one, no user",
+  "method": "GET",
+  "path": "/api/projects/1",
+  "user": "worker",
+  "session": "none"
+ },
+ {
+  "name": "projects, unknown",
+  "method": "GET",
+  "path": "/api/projects/99",
+  "user": "boss"
+ },
+ {
+  "name": "projects, delete unknown",
+  "method": "DELETE",
+  "path": "/api/projects/99",
+  "user": "boss"
+ },
+ {
+  "name": "projects, delete, remembered",
+  "method": "DELETE",
+  "path": "/api/projects/2",
+  "user": "boss",
+  "session": "remembered"
+ },
+ {
+  "name": "projects, change unknown",
+  "method": "PATCH",
+  "path": "/api/projects/99",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "projects, new, empty",
+  "method": "POST",
+  "path": "/api/projects",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "projects, new, no name",
+  "method": "POST",
+  "path": "/api/projects",
+  "user": "boss",
+  "json": {
+   "name": "",
+   "customer": 1
+  }
+ },
+ {
+  "name": "projects, new, short name",
+  "method": "POST",
+  "path": "/api/projects",
+  "user": "boss",
+  "json": {
+   "name": "x",
+   "customer": 1
+  }
+ },
+ {
+  "name": "projects, new, unknown field",
+  "method": "POST",
+  "path": "/api/projects",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "customer": 1,
+   "foo": "bar"
+  }
+ },
+ {
+  "name": "projects, new, all fields",
+  "method": "POST",
+  "path": "/api/projects",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "customer": 1,
+   "number": "N-1",
+   "comment": "Text",
+   "visible": true,
+   "billable": false,
+   "color": "#aabbcc",
+   "budget": 12.5,
+   "timeBudget": "01:30",
+   "budgetType": "month",
+   "invoiceText": "Inv"
+  }
+ },
+ {
+  "name": "projects, new, wrong values",
+  "method": "POST",
+  "path": "/api/projects",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "customer": 1,
+   "color": "red",
+   "budget": -1,
+   "timeBudget": "x",
+   "budgetType": "year"
+  }
+ },
+ {
+  "name": "projects, change, empty",
+  "method": "PATCH",
+  "path": "/api/projects/1",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "projects, change, budget",
+  "method": "PATCH",
+  "path": "/api/projects/1",
+  "user": "boss",
+  "json": {
+   "budget": 7,
+   "timeBudget": 7200,
+   "budgetType": null
+  }
+ },
+ {
+  "name": "projects, change, a list",
+  "method": "PATCH",
+  "path": "/api/projects/1",
+  "user": "boss",
+  "json": {
+   "name": [
+    "a"
+   ]
+  }
+ },
+ {
+  "name": "projects, removed route",
+  "method": "POST",
+  "path": "/api/projects/1/team",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "projects, removed route, worker",
+  "method": "POST",
+  "path": "/api/projects/99/team",
+  "user": "worker",
+  "json": {}
+ },
+ {
+  "name": "projects, body with an error",
+  "method": "POST",
+  "path": "/api/projects",
+  "user": "boss",
+  "body": "{\"name\":",
+  "headers": {
+   "Content-Type": "application/json"
+  }
+ },
+ {
+  "name": "projects, body of a form",
+  "method": "POST",
+  "path": "/api/projects",
+  "user": "boss",
+  "body": "name=Of+a+form&customer=1&project=1",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  }
+ },
+ {
+  "name": "projects, change, dates",
+  "method": "PATCH",
+  "path": "/api/projects/1",
+  "user": "boss",
+  "json": {
+   "start": "2026-01-02T03:04:05",
+   "end": "2026-02-03T04:05:06",
+   "orderDate": "2026-01-01T00:00:00"
+  }
+ },
+ {
+  "name": "projects, new, dates",
+  "method": "POST",
+  "path": "/api/projects",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "customer": 1,
+   "start": "2026-01-02T03:04:05",
+   "end": "2026-02-03T04:05:06",
+   "orderDate": "2026-01-01T00:00:00"
+  }
+ },
+ {
+  "name": "projects, change, only days",
+  "method": "PATCH",
+  "path": "/api/projects/1",
+  "user": "boss",
+  "json": {
+   "start": "2026-01-02",
+   "end": "2026-02-03",
+   "orderDate": "2026-01-01"
+  }
+ },
+ {
+  "name": "projects, new, only days",
+  "method": "POST",
+  "path": "/api/projects",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "customer": 1,
+   "start": "2026-01-02",
+   "end": "2026-02-03",
+   "orderDate": "2026-01-01"
+  }
+ },
+ {
+  "name": "projects, change, end before start",
+  "method": "PATCH",
+  "path": "/api/projects/1",
+  "user": "boss",
+  "json": {
+   "start": "2026-05-02T00:00:00",
+   "end": "2026-02-03T00:00:00"
+  }
+ },
+ {
+  "name": "projects, new, end before start",
+  "method": "POST",
+  "path": "/api/projects",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "customer": 1,
+   "start": "2026-05-02T00:00:00",
+   "end": "2026-02-03T00:00:00"
+  }
+ },
+ {
+  "name": "projects, change, order",
+  "method": "PATCH",
+  "path": "/api/projects/1",
+  "user": "boss",
+  "json": {
+   "orderNumber": "O-1",
+   "globalActivities": false
+  }
+ },
+ {
+  "name": "projects, new, order",
+  "method": "POST",
+  "path": "/api/projects",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "customer": 1,
+   "orderNumber": "O-1",
+   "globalActivities": false
+  }
+ },
+ {
+  "name": "projects, change, other customer",
+  "method": "PATCH",
+  "path": "/api/projects/1",
+  "user": "boss",
+  "json": {
+   "customer": 2
+  }
+ },
+ {
+  "name": "projects, new, other customer",
+  "method": "POST",
+  "path": "/api/projects",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "customer": 2
+  }
+ },
+ {
+  "name": "projects, change, unknown customer",
+  "method": "PATCH",
+  "path": "/api/projects/1",
+  "user": "boss",
+  "json": {
+   "customer": 99
+  }
+ },
+ {
+  "name": "projects, new, unknown customer",
+  "method": "POST",
+  "path": "/api/projects",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "customer": 99
+  }
+ },
+ {
+  "name": "projects, change, no customer",
+  "method": "PATCH",
+  "path": "/api/projects/1",
+  "user": "boss",
+  "json": {
+   "customer": null
+  }
+ },
+ {
+  "name": "projects, new, no customer",
+  "method": "POST",
+  "path": "/api/projects",
+  "user": "boss",
+  "json": {
+   "name": "New one",
+   "customer": null
+  }
+ }
+]

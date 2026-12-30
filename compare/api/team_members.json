@@ -1,0 +1,763 @@
+[
+ {
+  "name": "list, boss",
+  "method": "GET",
+  "path": "/api/teams",
+  "user": "boss"
+ },
+ {
+  "name": "one, boss",
+  "method": "GET",
+  "path": "/api/teams/1",
+  "user": "boss"
+ },
+ {
+  "name": "new, boss",
+  "method": "POST",
+  "path": "/api/teams",
+  "user": "boss",
+  "json": {
+   "name": "New",
+   "members": [
+    {
+     "user": 2,
+     "teamlead": true
+    }
+   ]
+  }
+ },
+ {
+  "name": "change, boss",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "name": "Changed"
+  }
+ },
+ {
+  "name": "add a member, boss",
+  "method": "POST",
+  "path": "/api/teams/3/members/4",
+  "user": "boss"
+ },
+ {
+  "name": "add a member to the first team, boss",
+  "method": "POST",
+  "path": "/api/teams/1/members/4",
+  "user": "boss"
+ },
+ {
+  "name": "remove a member, boss",
+  "method": "DELETE",
+  "path": "/api/teams/1/members/2",
+  "user": "boss"
+ },
+ {
+  "name": "remove a lead, boss",
+  "method": "DELETE",
+  "path": "/api/teams/1/members/3",
+  "user": "boss"
+ },
+ {
+  "name": "list, lead",
+  "method": "GET",
+  "path": "/api/teams",
+  "user": "lead"
+ },
+ {
+  "name": "one, lead",
+  "method": "GET",
+  "path": "/api/teams/1",
+  "user": "lead"
+ },
+ {
+  "name": "new, lead",
+  "method": "POST",
+  "path": "/api/teams",
+  "user": "lead",
+  "json": {
+   "name": "New",
+   "members": [
+    {
+     "user": 2,
+     "teamlead": true
+    }
+   ]
+  }
+ },
+ {
+  "name": "change, lead",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "lead",
+  "json": {
+   "name": "Changed"
+  }
+ },
+ {
+  "name": "add a member, lead",
+  "method": "POST",
+  "path": "/api/teams/3/members/4",
+  "user": "lead"
+ },
+ {
+  "name": "add a member to the first team, lead",
+  "method": "POST",
+  "path": "/api/teams/1/members/4",
+  "user": "lead"
+ },
+ {
+  "name": "remove a member, lead",
+  "method": "DELETE",
+  "path": "/api/teams/1/members/2",
+  "user": "lead"
+ },
+ {
+  "name": "remove a lead, lead",
+  "method": "DELETE",
+  "path": "/api/teams/1/members/3",
+  "user": "lead"
+ },
+ {
+  "name": "list, worker",
+  "method": "GET",
+  "path": "/api/teams",
+  "user": "worker"
+ },
+ {
+  "name": "one, worker",
+  "method": "GET",
+  "path": "/api/teams/1",
+  "user": "worker"
+ },
+ {
+  "name": "new, worker",
+  "method": "POST",
+  "path": "/api/teams",
+  "user": "worker",
+  "json": {
+   "name": "New",
+   "members": [
+    {
+     "user": 2,
+     "teamlead": true
+    }
+   ]
+  }
+ },
+ {
+  "name": "change, worker",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "worker",
+  "json": {
+   "name": "Changed"
+  }
+ },
+ {
+  "name": "add a member, worker",
+  "method": "POST",
+  "path": "/api/teams/3/members/4",
+  "user": "worker"
+ },
+ {
+  "name": "add a member to the first team, worker",
+  "method": "POST",
+  "path": "/api/teams/1/members/4",
+  "user": "worker"
+ },
+ {
+  "name": "remove a member, worker",
+  "method": "DELETE",
+  "path": "/api/teams/1/members/2",
+  "user": "worker"
+ },
+ {
+  "name": "remove a lead, worker",
+  "method": "DELETE",
+  "path": "/api/teams/1/members/3",
+  "user": "worker"
+ },
+ {
+  "name": "list, page",
+  "method": "GET",
+  "path": "/api/teams?page=1&size=2",
+  "user": "boss"
+ },
+ {
+  "name": "list, second page",
+  "method": "GET",
+  "path": "/api/teams?page=2&size=2",
+  "user": "boss"
+ },
+ {
+  "name": "list, no page",
+  "method": "GET",
+  "path": "/api/teams?page=5&size=2",
+  "user": "boss"
+ },
+ {
+  "name": "list, wrong page",
+  "method": "GET",
+  "path": "/api/teams?page=x",
+  "user": "boss"
+ },
+ {
+  "name": "list, other parameters",
+  "method": "GET",
+  "path": "/api/teams?order=DESC&orderBy=id&term=A",
+  "user": "boss"
+ },
+ {
+  "name": "one, unknown",
+  "method": "GET",
+  "path": "/api/teams/99",
+  "user": "boss"
+ },
+ {
+  "name": "change, unknown",
+  "method": "PATCH",
+  "path": "/api/teams/99",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "new, remembered",
+  "method": "POST",
+  "path": "/api/teams",
+  "user": "boss",
+  "json": {
+   "name": "New"
+  },
+  "session": "remembered"
+ },
+ {
+  "name": "new, empty",
+  "method": "POST",
+  "path": "/api/teams",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "change, empty",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "new, no lead",
+  "method": "POST",
+  "path": "/api/teams",
+  "user": "boss",
+  "json": {
+   "name": "New",
+   "members": [
+    {
+     "user": 2
+    }
+   ]
+  }
+ },
+ {
+  "name": "change, no lead",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "name": "New",
+   "members": [
+    {
+     "user": 2
+    }
+   ]
+  }
+ },
+ {
+  "name": "new, no members",
+  "method": "POST",
+  "path": "/api/teams",
+  "user": "boss",
+  "json": {
+   "name": "New"
+  }
+ },
+ {
+  "name": "change, no members",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "name": "New"
+  }
+ },
+ {
+  "name": "new, two members",
+  "method": "POST",
+  "path": "/api/teams",
+  "user": "boss",
+  "json": {
+   "name": "New",
+   "color": "#aabbcc",
+   "members": [
+    {
+     "user": 2,
+     "teamlead": true
+    },
+    {
+     "user": 3
+    }
+   ]
+  }
+ },
+ {
+  "name": "change, two members",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "name": "New",
+   "color": "#aabbcc",
+   "members": [
+    {
+     "user": 2,
+     "teamlead": true
+    },
+    {
+     "user": 3
+    }
+   ]
+  }
+ },
+ {
+  "name": "new, same member twice",
+  "method": "POST",
+  "path": "/api/teams",
+  "user": "boss",
+  "json": {
+   "name": "New",
+   "members": [
+    {
+     "user": 2,
+     "teamlead": true
+    },
+    {
+     "user": 2
+    }
+   ]
+  }
+ },
+ {
+  "name": "change, same member twice",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "name": "New",
+   "members": [
+    {
+     "user": 2,
+     "teamlead": true
+    },
+    {
+     "user": 2
+    }
+   ]
+  }
+ },
+ {
+  "name": "new, known name",
+  "method": "POST",
+  "path": "/api/teams",
+  "user": "boss",
+  "json": {
+   "name": "A",
+   "members": [
+    {
+     "user": 2,
+     "teamlead": true
+    }
+   ]
+  }
+ },
+ {
+  "name": "change, known name",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "name": "A",
+   "members": [
+    {
+     "user": 2,
+     "teamlead": true
+    }
+   ]
+  }
+ },
+ {
+  "name": "new, unknown user",
+  "method": "POST",
+  "path": "/api/teams",
+  "user": "boss",
+  "json": {
+   "name": "New",
+   "members": [
+    {
+     "user": 99,
+     "teamlead": true
+    }
+   ]
+  }
+ },
+ {
+  "name": "change, unknown user",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "name": "New",
+   "members": [
+    {
+     "user": 99,
+     "teamlead": true
+    }
+   ]
+  }
+ },
+ {
+  "name": "new, unknown field",
+  "method": "POST",
+  "path": "/api/teams",
+  "user": "boss",
+  "json": {
+   "name": "New",
+   "foo": 1,
+   "members": [
+    {
+     "user": 2,
+     "teamlead": true
+    }
+   ]
+  }
+ },
+ {
+  "name": "change, unknown field",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "name": "New",
+   "foo": 1,
+   "members": [
+    {
+     "user": 2,
+     "teamlead": true
+    }
+   ]
+  }
+ },
+ {
+  "name": "new, wrong color",
+  "method": "POST",
+  "path": "/api/teams",
+  "user": "boss",
+  "json": {
+   "name": "New",
+   "color": "red",
+   "members": [
+    {
+     "user": 2,
+     "teamlead": true
+    }
+   ]
+  }
+ },
+ {
+  "name": "change, wrong color",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "name": "New",
+   "color": "red",
+   "members": [
+    {
+     "user": 2,
+     "teamlead": true
+    }
+   ]
+  }
+ },
+ {
+  "name": "new, member is a text",
+  "method": "POST",
+  "path": "/api/teams",
+  "user": "boss",
+  "json": {
+   "name": "New",
+   "members": [
+    "2"
+   ]
+  }
+ },
+ {
+  "name": "change, member is a text",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "name": "New",
+   "members": [
+    "2"
+   ]
+  }
+ },
+ {
+  "name": "new, members is a text",
+  "method": "POST",
+  "path": "/api/teams",
+  "user": "boss",
+  "json": {
+   "name": "New",
+   "members": "2"
+  }
+ },
+ {
+  "name": "change, members is a text",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "name": "New",
+   "members": "2"
+  }
+ },
+ {
+  "name": "new, users",
+  "method": "POST",
+  "path": "/api/teams",
+  "user": "boss",
+  "json": {
+   "name": "New",
+   "users": [
+    2
+   ],
+   "members": [
+    {
+     "user": 2,
+     "teamlead": true
+    }
+   ]
+  }
+ },
+ {
+  "name": "change, users",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "name": "New",
+   "users": [
+    2
+   ],
+   "members": [
+    {
+     "user": 2,
+     "teamlead": true
+    }
+   ]
+  }
+ },
+ {
+  "name": "members, swap",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "members": [
+    {
+     "user": 3,
+     "teamlead": false
+    },
+    {
+     "user": 2,
+     "teamlead": true
+    }
+   ]
+  }
+ },
+ {
+  "name": "members, replace all",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "members": [
+    {
+     "user": 1,
+     "teamlead": true
+    },
+    {
+     "user": 4,
+     "teamlead": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "members, replace one",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "members": [
+    {
+     "user": 2,
+     "teamlead": true
+    },
+    {
+     "user": 4,
+     "teamlead": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "members, one more",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "members": [
+    {
+     "user": 4,
+     "teamlead": true
+    },
+    {
+     "user": 2,
+     "teamlead": false
+    },
+    {
+     "user": 3,
+     "teamlead": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "members, other order",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "members": [
+    {
+     "user": 2,
+     "teamlead": true
+    },
+    {
+     "user": 3,
+     "teamlead": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "members, only one",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "members": [
+    {
+     "user": 2,
+     "teamlead": true
+    }
+   ]
+  }
+ },
+ {
+  "name": "members, new before known",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "members": [
+    {
+     "user": 4,
+     "teamlead": true
+    },
+    {
+     "user": 2,
+     "teamlead": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "members, none",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "members": []
+  }
+ },
+ {
+  "name": "members, keys",
+  "method": "PATCH",
+  "path": "/api/teams/1",
+  "user": "boss",
+  "json": {
+   "members": {
+    "5": {
+     "user": 4,
+     "teamlead": true
+    },
+    "1": {
+     "user": 2,
+     "teamlead": false
+    }
+   }
+  }
+ },
+ {
+  "name": "add a known member",
+  "method": "POST",
+  "path": "/api/teams/1/members/2",
+  "user": "boss"
+ },
+ {
+  "name": "add an unknown user",
+  "method": "POST",
+  "path": "/api/teams/1/members/99",
+  "user": "boss"
+ },
+ {
+  "name": "add to an unknown team",
+  "method": "POST",
+  "path": "/api/teams/99/members/2",
+  "user": "boss"
+ },
+ {
+  "name": "remove no member",
+  "method": "DELETE",
+  "path": "/api/teams/1/members/4",
+  "user": "boss"
+ },
+ {
+  "name": "remove an unknown user",
+  "method": "DELETE",
+  "path": "/api/teams/1/members/99",
+  "user": "boss"
+ },
+ {
+  "name": "add, remembered",
+  "method": "POST",
+  "path": "/api/teams/1/members/4",
+  "user": "boss",
+  "session": "remembered"
+ }
+]

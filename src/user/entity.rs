@@ -16,7 +16,7 @@ use super::{
     PASSWORD_RESET, ROLE_USER, language_of, midnight, preference_of, remove_role, stored_roles,
     timezone_of,
 };
-use crate::doctrine::entity::{collection_items, read, read_text, text, write};
+use crate::doctrine::entity::{collection_items, items, read, read_text, text, write};
 use crate::doctrine::mapping::{USER, USER_PREFERENCE};
 use crate::doctrine::methods::{argument_error, entity, getter, setter};
 use crate::team::{add_team, remove_team};
@@ -44,6 +44,38 @@ pub fn preference(user: &Object, name: &str) -> Result<Option<Object>, Thrown> {
         }
     }
     Ok(None)
+}
+
+/// The preferences that `getVisiblePreferences()` leaves out: an answer has
+/// them in other fields, or only the pages use them.
+const HIDDEN: [&str; 9] = [
+    "timezone",
+    "locale",
+    "language",
+    "skin",
+    "calendar_initial_view",
+    "login_initial_view",
+    "update_browser_title",
+    "daily_stats",
+    "export_decimal",
+];
+
+/// `getVisiblePreferences()`: the preferences for a client of the API.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn visible_preferences(user: &Object) -> Result<Vec<Object>, Thrown> {
+    let mut visible = Vec::new();
+    for preference in items(user, "preferences")? {
+        let name = read_text(&preference, "name")?;
+        let is_internal = name.is_empty() || name.starts_with('_');
+        let is_enabled = read(&preference, "enabled")?.is_truthy();
+        if !is_internal && is_enabled && !HIDDEN.contains(&name.as_str()) {
+            visible.push(preference);
+        }
+    }
+    Ok(visible)
 }
 
 /// `addPreference(new UserPreference($name, $value))`.
@@ -305,12 +337,14 @@ pub fn register() {
         ("setSystemAccount", "systemAccount"),
         ("setSupervisor", "supervisor"),
         ("setPlainPassword", "plainPassword"),
+        ("setPlainApiToken", "plainApiToken"),
     ] {
         setter(USER, name, property);
     }
     for (name, property) in [
         ("getPassword", "password"),
         ("getPlainPassword", "plainPassword"),
+        ("getPlainApiToken", "plainApiToken"),
         ("getSignatureDate", "signatureDate"),
         ("isTotpAuthenticationEnabled", "totpEnabled"),
     ] {

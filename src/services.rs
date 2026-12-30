@@ -42,6 +42,7 @@ use crate::project::duplication::ProjectDuplicationService;
 use crate::project::service::ProjectService;
 use crate::repository::query::Viewer;
 use crate::routing::{self, RouteMatcher, Router};
+use crate::security::api::TOKEN_ATTRIBUTE;
 use crate::security::permissions::RolePermissionManager;
 use crate::team::service::TeamService;
 use crate::timesheet::service::TimesheetService;
@@ -52,6 +53,7 @@ use crate::twig::translator::RequestTranslator;
 use crate::user::User;
 use crate::user::service::UserService;
 use crate::validator::RuleContext;
+use crate::validator::meta_field::MetaFieldValidator;
 use crate::{json, security, validator};
 
 /// The entry points of the assets, below the static directory.
@@ -445,6 +447,30 @@ impl Services {
             configuration,
             notifications,
         ))
+    }
+
+    /// `MetaFieldValidator`, for the signed-in user.
+    ///
+    /// # Errors
+    ///
+    /// The database does not answer.
+    pub fn meta_field_validator(
+        &self,
+        request: &RequestHandle,
+        user: &User,
+    ) -> Result<MetaFieldValidator, Throwable> {
+        let validator = Self::validator(request, &self.rules(user)?)?;
+        Ok(MetaFieldValidator::new(validator))
+    }
+
+    /// If the client of the API is signed in with an access token.
+    ///
+    /// # Errors
+    ///
+    /// What the token storage reports.
+    pub fn uses_access_token(&self) -> Result<bool, Throwable> {
+        let token = self.token_storage.get_token().map_err(throwable)?;
+        Ok(token.is_some_and(|token| token.has_attribute(TOKEN_ATTRIBUTE)))
     }
 
     /// `isGranted($attribute)`.
