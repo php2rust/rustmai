@@ -10,6 +10,7 @@
 pub mod activity;
 pub mod customer;
 pub mod project;
+pub mod tag;
 pub mod timesheet;
 
 use std::sync::Arc;
@@ -189,6 +190,17 @@ fn add_projects(
 /// A field with an error does not change the query (`resetByFormError()`).
 fn is_valid(field: &FormRef) -> Result<bool, Error> {
     Ok(field.is_synchronized() && field.get_errors(true, true)?.count() == 0)
+}
+
+/// The data of the fields without an error.
+fn valid_values(form: &FormRef) -> Result<PhpArray, Error> {
+    let mut values = PhpArray::new();
+    for (name, field) in form.all() {
+        if is_valid(&field)? {
+            values.insert(name.as_str(), field.get_data()?);
+        }
+    }
+    Ok(values)
 }
 
 /// Puts the submitted data of the fields that each search form has in the

@@ -234,6 +234,35 @@ impl Visibility {
     }
 }
 
+/// `TagQuery`.
+#[derive(Debug, Clone)]
+pub struct TagQuery {
+    pub base: BaseQuery,
+    pub visibility: Visibility,
+}
+
+impl Default for TagQuery {
+    fn default() -> Self {
+        Self {
+            base: Self::default_base(),
+            visibility: Visibility::default(),
+        }
+    }
+}
+
+impl TagQuery {
+    fn default_base() -> BaseQuery {
+        BaseQuery::new("name", Order::Ascending)
+    }
+
+    /// `countFilter()`: how many fields of the search form have another value
+    /// than the default one.
+    pub fn count_filter(&self) -> i64 {
+        self.base.count_filter(&Self::default_base())
+            + count([self.visibility != Visibility::default()])
+    }
+}
+
 /// `CustomerQuery`.
 #[derive(Debug, Clone)]
 pub struct CustomerQuery {

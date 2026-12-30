@@ -23,6 +23,7 @@ mod project_form;
 pub mod redirect;
 mod search;
 pub mod security;
+mod tag;
 pub mod timesheet;
 mod timesheet_batch;
 mod timesheet_export;
@@ -71,7 +72,11 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         security::class(services),
         timesheet::class(services),
     ];
-    for class in classes.into_iter().chain(api_entity::classes(services)) {
+    let classes = classes
+        .into_iter()
+        .chain(api_entity::classes(services))
+        .chain(tag::classes(services));
+    for class in classes {
         registry.declare_class(class).map_err(throwable)?;
     }
     Ok(Arc::new(registry))

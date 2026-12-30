@@ -4,6 +4,7 @@
 mod activity;
 mod customer;
 mod project;
+mod tag;
 mod timesheet;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
@@ -92,6 +93,8 @@ pub fn actions(context: &Context<'_>, name: &str, payload: &PhpArray) -> Result<
             let dates = dates.cloned().unwrap_or_else(|| Value::from(""));
             project::entity(context, entity()?, &dates)?
         }
+        "tags" => tag::list(context)?,
+        "tag" => tag::row(context, entity()?)?,
         "timesheets" => timesheet::list(context)?,
         "timesheet" => timesheet::entity(context, entity()?)?,
         _ => {
@@ -132,6 +135,23 @@ impl Actions {
             "url" => url,
             "class" => "modal-ajax-form text-red",
             "title" => "trash",
+        ];
+        self.add("trash", trash);
+    }
+
+    /// A button that deletes an entity with the API. Then the page sends the
+    /// events.
+    fn add_api_delete(&mut self, url: Value, events: &str) {
+        let trash = php_array![
+            "url" => url,
+            "class" => "api-link text-red",
+            "attr" => php_array![
+                "data-event" => events,
+                "data-method" => "DELETE",
+                "data-question" => "confirm.delete",
+                "data-msg-error" => "action.delete.error",
+                "data-msg-success" => "action.delete.success",
+            ],
         ];
         self.add("trash", trash);
     }

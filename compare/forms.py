@@ -44,7 +44,7 @@ TABLES = ["kimai2_tags", "kimai2_teams", "kimai2_users_teams",
 # These tables have no generated id.
 JOIN_TABLES = {"kimai2_timesheet_tags", "kimai2_customers_teams", "kimai2_projects_teams", "kimai2_activities_teams"}
 ROWS = r"""
-SELECT id, name, color, visible FROM kimai2_tags WHERE id > 2;
+SELECT id, name, color, visible FROM kimai2_tags ORDER BY id;
 SELECT id, `user`, activity_id, project_id,
   IF(TIMESTAMPDIFF(MINUTE, start_time, UTC_TIMESTAMP()) IN (0, 1), 'now', start_time) AS start_time, end_time, duration, description, rate,
   fixed_rate, hourly_rate, exported, timezone, internal_rate, billable, category, date_tz, `break`,

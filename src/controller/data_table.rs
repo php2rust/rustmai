@@ -9,13 +9,14 @@ use symfony_form::form_view::view_object;
 use crate::pagination::Pagination;
 
 /// The methods that the templates call.
-const METHODS: [&str; 12] = [
+const METHODS: [&str; 13] = [
     "hasResults",
     "getPagination",
     "getTableName",
     "getQuery",
     "getSearchForm",
     "getBatchForm",
+    "hasBatchForm",
     "getSortedColumnNames",
     "getColumns",
     "hasConfiguration",
@@ -158,6 +159,7 @@ impl PhpObject for DataTable {
             "getQuery" => self.query.clone(),
             "getSearchForm" => return Some(self.search_form()),
             "getBatchForm" => return Some(self.batch_form()),
+            "hasBatchForm" => Value::Bool(self.batch_form.is_some()),
             "getSortedColumnNames" => self.sorted_column_names().into(),
             "getColumns" => self.columns.0.clone().into(),
             "hasConfiguration" => Value::Bool(true),

@@ -8,7 +8,7 @@ use php2rs_doctrine_orm::run_now::run_now;
 
 use super::choices::{BOOLEAN, add_permissions};
 use super::query::CustomerQuery;
-use super::search::{self, add_search_term};
+use super::search::{self, MetaFields, add_search_term};
 use super::{details, load_teams, objects};
 use crate::doctrine::entity::text;
 use crate::doctrine::mapping::{CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_META, CUSTOMER_RATE, PROJECT};
@@ -28,8 +28,10 @@ const SEARCH: search::Configuration = search::Configuration {
         "c.address",
         "c.invoiceEmail",
     ],
-    meta_class: CUSTOMER_META,
-    meta_owner: "customer",
+    meta: Some(MetaFields {
+        class: CUSTOMER_META,
+        owner: "customer",
+    }),
 };
 
 /// `getQueryBuilderForQuery($query)`.

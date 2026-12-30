@@ -1,16 +1,31 @@
 //! `src/Repository/TagRepository.php`.
 
+use php2rs_compatibility_tools::value::object::StdClass;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
+use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::object::construct;
+use php2rs_doctrine_orm::query::context::HYDRATE_OBJECT;
+use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use php2rs_doctrine_orm::run_now::run_now;
 
+use super::choices::BOOLEAN;
+use super::details::in_transaction;
+use super::query::TagQuery;
+use super::search::{Configuration, add_search_term};
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::write;
-use crate::doctrine::mapping::TAG;
+use crate::doctrine::mapping::{TAG, TIMESHEET};
+use crate::pagination::{Page, Pagination};
 
 /// The most tags that a select box shows (`TagsType::MAX_AMOUNT_SELECT`).
 const MOST_IN_A_SELECT_BOX: i64 = 500;
+
+/// Where the search of the list looks.
+const SEARCH: Configuration = Configuration {
+    fields: &["tag.name"],
+    meta: None,
+};
 
 /// The column of the first row, if there is one.
 fn first(rows: &[PhpArray], column: &str) -> Option<Value> {
@@ -63,4 +78,98 @@ pub fn create(database: &RequestDatabase, name: &str) -> Result<Object, Thrown> 
     manager.persist(&tag)?;
     run_now(manager.flush())?;
     Ok(tag)
+}
+
+/// `getQueryBuilderForQuery($query)`: some columns of the tags, and how many
+/// time records have the tag.
+///
+/// # Errors
+///
+/// The query is not valid.
+pub fn query_builder(manager: &EntityManager, query: &TagQuery) -> Result<QueryBuilder, Thrown> {
+    let mut records = manager.create_query_builder();
+    records
+        .from(TIMESHEET, "t", None)?
+        .select(vec![Value::from("COUNT(tags)")])?
+        .inner_join("t.tags", "tags", None, None, None)?
+        .r#where(vec!["tags.id = tag.id".into()])?;
+    let amount = format!("({}) as amount", records.get_dql()?);
+
+    let mut builder = manager.create_query_builder();
+    builder
+        .from(TAG, "tag", None)?
+        .select(vec!["tag.id, tag.name, tag.color, tag.visible".into()])?
+        .add_select(vec![amount.into()])?;
+    if let Some(is_visible) = query.visibility.condition() {
+        let condition = builder.expr().eq("tag.visible", ":visible");
+        builder.and_where(vec![condition.into()])?.set_parameter(
+            "visible",
+            is_visible,
+            Some(BOOLEAN.into()),
+        );
+    }
+    let column = match query.base.order_by.as_str() {
+        "amount" => "amount".to_owned(),
+        column => format!("tag.{column}"),
+    };
+    let order = query.base.order.keyword();
+    builder.add_order_by(column, Some(order.into()))?;
+    if let Some(search) = &query.base.search_term {
+        add_search_term(&mut builder, &SEARCH, search)?;
+    }
+    Ok(builder)
+}
+
+/// `getTagCount($query)`: one page of the rows of [`query_builder`]. A page
+/// after the last one becomes the last one.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn find(manager: &EntityManager, query: &TagQuery) -> Result<Page, Thrown> {
+    let mut counter = query_builder(manager, query)?;
+    counter.reset_dql_part("orderBy");
+    let count = counter.expr().count("tag");
+    counter.select(vec![count.into()])?;
+    let count = run_now(counter.get_query()?.get_single_scalar_result())?;
+
+    let pagination = Pagination::new(to_int(&count), query.base.page_size, query.base.page);
+    let mut builder = query_builder(manager, query)?;
+    builder
+        .set_first_result(Some(pagination.offset()))
+        .set_max_results(Some(query.base.page_size))?;
+    let rows = match run_now(builder.get_query()?.get_result(HYDRATE_OBJECT))? {
+        Value::Array(rows) => rows,
+        _ => PhpArray::new(),
+    };
+    let rows = rows.values().filter_map(|row| match row {
+        Value::Array(row) => StdClass::object(row.clone()).as_object().cloned(),
+        _ => None,
+    });
+    Ok(Page {
+        pagination,
+        records: rows.collect(),
+    })
+}
+
+/// `multiDelete($tags)`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn delete_all(manager: &EntityManager, tags: &[Object]) -> Result<(), Thrown> {
+    in_transaction(manager, || {
+        tags.iter().try_for_each(|tag| run_now(manager.remove(tag)))
+    })
+}
+
+/// `multiUpdate($tags)`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn store_all(manager: &EntityManager, tags: &[Object]) -> Result<(), Thrown> {
+    in_transaction(manager, || {
+        tags.iter().try_for_each(|tag| manager.persist(tag))
+    })
 }

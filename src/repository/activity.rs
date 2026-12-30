@@ -8,7 +8,7 @@ use php2rs_doctrine_orm::query_builder::QueryBuilder;
 
 use super::choices::{BOOLEAN, add_permissions, includes_global};
 use super::query::{ActivityQuery, Viewer};
-use super::search::{self, add_search_term};
+use super::search::{self, MetaFields, add_search_term};
 use super::{details, list, load_teams, objects};
 use crate::doctrine::entity::{id, read, related};
 use crate::doctrine::mapping::{ACTIVITY, ACTIVITY_META, ACTIVITY_RATE, TIMESHEET};
@@ -18,8 +18,10 @@ use crate::repository::choices::{self, ActivityScope};
 /// Where a search looks.
 const SEARCH: search::Configuration = search::Configuration {
     fields: &["a.name", "a.comment", "a.number"],
-    meta_class: ACTIVITY_META,
-    meta_owner: "activity",
+    meta: Some(MetaFields {
+        class: ACTIVITY_META,
+        owner: "activity",
+    }),
 };
 
 /// The activities `a`, with their projects `p` and customers `c` for the

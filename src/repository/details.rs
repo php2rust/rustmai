@@ -75,9 +75,19 @@ pub(super) fn delete(
     entity: &Object,
     prepare: impl FnOnce() -> Result<(), Thrown>,
 ) -> Result<(), Thrown> {
+    in_transaction(manager, || {
+        prepare()?;
+        run_now(manager.remove(entity))
+    })
+}
+
+/// Makes changes and writes them in one transaction.
+pub(super) fn in_transaction(
+    manager: &EntityManager,
+    change: impl FnOnce() -> Result<(), Thrown>,
+) -> Result<(), Thrown> {
     run_now(manager.begin_transaction())?;
-    let result = prepare()
-        .and_then(|()| run_now(manager.remove(entity)))
+    let result = change()
         .and_then(|()| run_now(manager.flush()))
         .and_then(|()| run_now(manager.commit()));
     if result.is_err() {
