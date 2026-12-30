@@ -2,7 +2,10 @@
 //! timesheet records shows.
 
 use php2rs_compatibility_tools::value::datetime::DateTimeImmutable;
+use php2rs_compatibility_tools::value::ops::to_int;
+use php2rs_compatibility_tools::value::{Key, Thrown, php_array};
 
+use crate::doctrine::RequestDatabase;
 use crate::search_term::SearchTerm;
 
 /// `BaseQuery::DEFAULT_PAGESIZE`.
@@ -49,6 +52,47 @@ pub struct Viewer {
     /// `canSeeAllData()`.
     pub sees_all_data: bool,
     pub teams: Vec<Team>,
+}
+
+impl Viewer {
+    /// Reads the teams of a user.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn load(
+        database: &RequestDatabase,
+        user_id: i64,
+        sees_all_data: bool,
+    ) -> Result<Self, Thrown> {
+        let rows = database.rows(
+            "SELECT m.team_id, m.user_id, m.teamlead FROM kimai2_users_teams m \
+             INNER JOIN kimai2_users_teams o ON o.team_id = m.team_id AND o.user_id = ? \
+             ORDER BY o.id, m.id",
+            &php_array![user_id],
+        )?;
+        let mut teams: Vec<Team> = Vec::new();
+        for row in &rows {
+            let field = |name: &str| row.get(&Key::from(name)).map_or(0, to_int);
+            let (id, member) = (field("team_id"), field("user_id"));
+            if teams.last().is_none_or(|team| team.id != id) {
+                teams.push(Team {
+                    id,
+                    is_led: false,
+                    members: Vec::new(),
+                });
+            }
+            if let Some(team) = teams.last_mut() {
+                team.members.push(member);
+                team.is_led |= member == user_id && field("teamlead") != 0;
+            }
+        }
+        Ok(Self {
+            id: user_id,
+            sees_all_data,
+            teams,
+        })
+    }
 }
 
 /// `TimesheetQuery`. Entities are here by their ids. `None` is the same as

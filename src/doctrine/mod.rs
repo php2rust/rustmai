@@ -1,6 +1,8 @@
 //! Doctrine and the database (`config/packages/doctrine.yaml`).
 
+pub mod entity;
 pub mod mapping;
+pub mod registry;
 
 use std::fmt::Display;
 use std::sync::{Arc, OnceLock};

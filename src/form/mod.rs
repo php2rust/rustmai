@@ -1,0 +1,136 @@
+//! The forms: `src/Form` of the original.
+
+pub mod date_range;
+pub mod extensions;
+pub mod label;
+pub mod search;
+pub mod select;
+pub mod toolbar;
+
+use std::sync::Arc;
+
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
+use symfony_doctrine_bridge::form::doctrine_orm_extension::doctrine_orm_extension;
+use symfony_form::exception::Error;
+use symfony_form::extension::validator::validator_extension::validator_extension;
+use symfony_form::form_factory::FormFactory;
+use symfony_form::form_view::FormViewRef;
+use symfony_form::forms;
+use symfony_options_resolver::{DefaultValue, Error as ResolverError, OptionsResolver};
+use symfony_translation_contracts::TranslatorInterface;
+use symfony_validator::validator_builder::ValidatorBuilder;
+
+use self::label::Labels;
+use crate::date_time_factory::DateTimeFactory;
+use crate::doctrine::RequestDatabase;
+use crate::doctrine::registry::Registry;
+use crate::repository::query::Viewer;
+use crate::routing::Router;
+use crate::twig::translator::RequestTranslator;
+
+/// What the form types of a request use.
+pub struct FormContext {
+    pub database: Arc<RequestDatabase>,
+    pub router: Arc<Router>,
+    /// The user who is signed in.
+    pub viewer: Viewer,
+    pub labels: Labels,
+    /// The dates of the user.
+    pub dates: DateTimeFactory,
+    /// The locale of the dates (`\Locale::getDefault()`).
+    pub locale: String,
+    pub timezone: String,
+    /// The texts of the page.
+    pub translator: RequestTranslator,
+}
+
+/// `form.factory` of a request.
+///
+/// # Errors
+///
+/// The server refuses the connection, or the validator cannot be built.
+pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
+    let translator: Arc<dyn TranslatorInterface> = Arc::new(context.translator.clone());
+    let mut builder = ValidatorBuilder::new();
+    builder
+        .set_translator(Arc::clone(&translator))
+        .set_translation_domain(Some("validators"));
+    let validator = builder.get_validator();
+
+    let registry = Arc::new(Registry::new(&context.database)?);
+    let mut factory = forms::create_form_factory_builder();
+    factory
+        .add_extension(Arc::new(doctrine_orm_extension(registry)))
+        .add_extension(Arc::new(validator_extension(
+            validator,
+            None,
+            None,
+            Some(translator),
+        )?))
+        .add_type_extensions(&extensions::all(context))
+        .add_types(select::types(context))
+        .add_types(search::types(context))
+        .add_type(Arc::new(toolbar::TimesheetToolbarForm::new(context)));
+    Ok(factory.get_form_factory())
+}
+
+/// An error of an option as an error of the form.
+fn resolver_error(error: &ResolverError) -> Error {
+    let (class, message) = (error.class().name(), error.message().clone());
+    Error::php(Thrown::new(class, message, 0))
+}
+
+/// `$resolver->setDefaults($defaults)`.
+fn set_defaults<const N: usize>(
+    resolver: &OptionsResolver,
+    defaults: [(&str, DefaultValue); N],
+) -> Result<(), Error> {
+    let result = resolver.set_defaults(defaults);
+    result.map(drop).map_err(|error| resolver_error(&error))
+}
+
+/// Defines an option with its types and its default value.
+fn define(
+    resolver: &OptionsResolver,
+    name: &str,
+    types: &[&str],
+    default: impl Into<DefaultValue>,
+) -> Result<(), Error> {
+    let result = resolver
+        .set_default(name, default)
+        .and_then(|resolver| resolver.set_allowed_types(name, types));
+    result.map(drop).map_err(|error| resolver_error(&error))
+}
+
+/// `$options[$name]`; `null` when there is none.
+fn option(options: &PhpArray, name: &str) -> Value {
+    options.get(&Key::from(name)).cloned().unwrap_or_default()
+}
+
+/// `$options[$name] === true`.
+fn is_on(options: &PhpArray, name: &str) -> bool {
+    matches!(option(options, name), Value::Bool(true))
+}
+
+/// An option as text; empty when it is no text.
+fn text_option(options: &PhpArray, name: &str) -> String {
+    match option(options, name) {
+        Value::String(text) => text.to_string_lossy().into_owned(),
+        _ => String::new(),
+    }
+}
+
+/// `$view->vars['attr'] = array_merge($view->vars['attr'], $attributes)`.
+fn merge_attributes(
+    view: &FormViewRef,
+    attributes: impl IntoIterator<Item = (&'static str, Value)>,
+) {
+    let mut merged = match view.var("attr") {
+        Value::Array(existing) => existing,
+        _ => PhpArray::new(),
+    };
+    for (name, value) in attributes {
+        merged.insert(name, value);
+    }
+    view.set_var("attr", Value::Array(merged));
+}
