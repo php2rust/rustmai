@@ -1,0 +1,6 @@
+[
+  {"name": "week of New York", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-05-13", "fields": {"[rows][0][timesheets][2][duration]": "1:15", "[rows][1][timesheets][1][duration]": "1:15", "[rows][2][timesheets][4][duration]": "45"}},
+  {"name": "begin at the default time", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-11-01", "fields": {"[rows][0][project]": "1", "[rows][0][activity]": "1", "[rows][0][timesheets][0][duration]": "12:00", "[rows][0][timesheets][1][duration]": "0:10"}},
+  {"name": "overlap", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-11-04", "fields": {"[rows][0][project]": "1", "[rows][0][activity]": "1", "[rows][0][timesheets][3][duration]": "2:00", "[rows][1][project]": "2", "[rows][1][activity]": "3", "[rows][1][timesheets][3][duration]": "3:00"}},
+  {"name": "overlap with a stored record", "user": "worker", "form": "quick_entry_form", "path": "/en/quick_entry/?date=2026-05-13", "fields": {"[rows][0][timesheets][3][duration]": "14:00"}}
+]

@@ -4,6 +4,7 @@
 mod activity;
 mod customer;
 mod project;
+mod quick_entry;
 mod tag;
 mod team;
 mod timesheet;
@@ -100,12 +101,15 @@ pub fn actions(context: &Context<'_>, name: &str, payload: &PhpArray) -> Result<
             let dates = dates.cloned().unwrap_or_else(|| Value::from(""));
             project::entity(context, entity()?, &dates)?
         }
+        "quick_entry_links" => quick_entry::links(context, payload)?,
         "tags" => tag::list(context)?,
         "tag" => tag::row(context, entity()?)?,
         "teams" => team::list(context)?,
         "team" => team::entity(context, entity()?)?,
         "timesheets" => timesheet::list(context)?,
         "timesheet" => timesheet::entity(context, entity()?)?,
+        // Only a plugin has buttons for this page.
+        "weekly-times" => Actions::default(),
         _ => {
             let message = format!("The buttons of \"{name}\" are not ported.");
             return Err(Error::logic(message));

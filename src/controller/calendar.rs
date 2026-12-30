@@ -36,7 +36,7 @@ pub(super) fn class(services: &Arc<Services>) -> Class {
 
 /// The data of a field. A field with a value that it cannot read has the one
 /// from before.
-fn data(form: &FormRef, name: &str, before: Value) -> Result<Value, Throwable> {
+pub(super) fn data(form: &FormRef, name: &str, before: Value) -> Result<Value, Throwable> {
     if !form.has(name) {
         return Ok(before);
     }
@@ -47,16 +47,16 @@ fn data(form: &FormRef, name: &str, before: Value) -> Result<Value, Throwable> {
     field.get_data().map_err(throwable)
 }
 
-/// The user whose calendar the page shows.
-struct Profile {
-    user: User,
+/// The user whose records the page shows.
+pub(super) struct Profile {
+    pub(super) user: User,
     /// The user for the template, which compares it with `app.user`.
-    value: Value,
-    is_other: bool,
+    pub(super) value: Value,
+    pub(super) is_other: bool,
 }
 
 impl Profile {
-    fn of(services: &Services, selected: &Value) -> Result<Self, Throwable> {
+    pub(super) fn of(services: &Services, selected: &Value) -> Result<Self, Throwable> {
         let current = signed_in(services)?;
         if let Value::Object(entity) = selected {
             let user = User::from_entity(entity).map_err(throwable)?;

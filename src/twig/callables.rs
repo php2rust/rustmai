@@ -267,6 +267,15 @@ pub fn filters() -> Vec<TwigCallable> {
             )
             .safe(&["html"]),
         format("chart_duration"),
+        TwigCallable::filter("date_weekday", None)
+            .rust(
+                "crate::twig::formats::date_weekday",
+                vec![
+                    Parameter::required("date"),
+                    Parameter::with_default("spacer", Attr::Str(" ".into())),
+                ],
+            )
+            .safe(&["html"]),
         TwigCallable::filter("month_name", None).rust(
             "crate::twig::formats::month_name",
             vec![

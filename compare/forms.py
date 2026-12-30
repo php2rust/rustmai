@@ -40,7 +40,8 @@ TABLES = ["kimai2_tags", "kimai2_teams", "kimai2_users_teams",
           "kimai2_projects_comments",
           "kimai2_activities", "kimai2_activities_meta", "kimai2_activities_teams",
           "kimai2_customers_rates", "kimai2_projects_rates", "kimai2_activities_rates",
-          "kimai2_timesheet", "kimai2_timesheet_tags", "kimai2_timesheet_meta"]
+          "kimai2_timesheet", "kimai2_timesheet_tags", "kimai2_timesheet_meta",
+          "kimai2_user_preferences", "kimai2_bookmarks"]
 # These tables have no generated id.
 JOIN_TABLES = {"kimai2_timesheet_tags", "kimai2_customers_teams", "kimai2_projects_teams", "kimai2_activities_teams"}
 ROWS = r"""
@@ -80,6 +81,8 @@ SELECT id, project_id, created_by_id, message, pinned,
 FROM kimai2_projects_comments ORDER BY id;
 SELECT id, user_id, project_id, rate, fixed, internal_rate FROM kimai2_projects_rates ORDER BY id;
 SELECT id, user_id, activity_id, rate, fixed, internal_rate FROM kimai2_activities_rates ORDER BY id;
+SELECT user_id, name, value FROM kimai2_user_preferences WHERE name = '_latest_approval' ORDER BY 1;
+SELECT user_id, name, content FROM kimai2_bookmarks WHERE type = 'favorite' ORDER BY 1, 2;
 """
 FORM = "timesheet_edit_form"
 # The status that the port has for a page of a later phase.
@@ -110,6 +113,9 @@ class Fields(html.parser.HTMLParser):
         if not self.is_inside:
             return
         name = values.get("name", "")
+        if "disabled" in values and tag != "option":
+            # A browser does not send these fields.
+            return
         if tag == "input" and name:
             kind = values.get("type")
             if kind not in ("checkbox", "radio") or "checked" in values:

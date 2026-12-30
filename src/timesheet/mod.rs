@@ -3,6 +3,7 @@
 
 pub mod calculators;
 pub mod duration;
+pub mod favorite;
 pub mod money;
 pub mod multi_update;
 pub mod rates;

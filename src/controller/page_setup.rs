@@ -12,6 +12,7 @@ pub(super) struct PageSetup {
     actions: Option<&'static str>,
     view: &'static str,
     payload: PhpArray,
+    pagination_form: Value,
 }
 
 impl PageSetup {
@@ -23,6 +24,7 @@ impl PageSetup {
             actions: None,
             view: "index",
             payload: PhpArray::new(),
+            pagination_form: Value::Null,
         }
     }
 
@@ -30,6 +32,15 @@ impl PageSetup {
     pub(super) fn with_help(mut self, help: &'static str) -> Self {
         self.help = Some(help);
         self
+    }
+
+    /// `setPaginationForm($form)`: the form for the period and the user, as a
+    /// view.
+    pub(super) fn with_pagination_form(self, form: Value) -> Self {
+        Self {
+            pagination_form: form,
+            ..self
+        }
     }
 
     /// `setActionName($actionName)`: the name of the buttons.
@@ -69,6 +80,11 @@ impl PageSetup {
                 ("getActionPayload", Value::Array(self.payload.clone())),
                 ("isTableAction", Value::Bool(false)),
                 ("hasSearchForm", Value::Bool(false)),
+                (
+                    "hasPaginationForm",
+                    Value::Bool(!self.pagination_form.is_null()),
+                ),
+                ("getPaginationForm", self.pagination_form.clone()),
             ],
         )
     }

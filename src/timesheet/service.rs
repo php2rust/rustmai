@@ -172,8 +172,7 @@ impl TimesheetService {
         run_now(manager.flush())
     }
 
-    /// `validateTimesheet()` for each record and
-    /// `updateMultipleTimesheets($timesheets)`: writes all records or none.
+    /// `validateTimesheet()` for each record, and [`Self::store_all`].
     ///
     /// # Errors
     ///
@@ -182,10 +181,19 @@ impl TimesheetService {
         for record in records {
             self.validate(record)?;
         }
-        Ok(self.in_transaction(|manager| {
+        Ok(self.store_all(records)?)
+    }
+
+    /// `updateMultipleTimesheets($timesheets)`: writes all records or none.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn store_all(&self, records: &[Timesheet]) -> Result<(), Thrown> {
+        self.in_transaction(|manager| {
             let mut records = records.iter();
             records.try_for_each(|record| manager.persist(record.object()))
-        })?)
+        })
     }
 
     /// `deleteMultipleTimesheets($timesheets)`: deletes all records or none.

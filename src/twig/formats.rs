@@ -93,6 +93,19 @@ pub fn month_name(call: &Call<'_>, arguments: Vec<Value>) -> R {
     })
 }
 
+/// `$date|date_weekday($spacer)`: the name and the number of the day.
+pub fn date_weekday(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    let date = required_date(&arguments)?;
+    let spacer = match arguments.get(1) {
+        Some(_) => text(&arguments, 1),
+        None => " ".to_owned(),
+    };
+    with_extension(call, |extension| {
+        let name = format::short_day(extension.format_locale(), &date)?;
+        Ok(Value::from(format!("{name}{spacer}{}", date.format("d"))))
+    })
+}
+
 /// `$date|report_date`.
 pub fn report_date(_: &Call<'_>, arguments: Vec<Value>) -> R {
     Ok(Value::from(required_date(&arguments)?.format("Y-m-d")))

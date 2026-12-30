@@ -223,6 +223,16 @@ impl Timesheet {
         }
     }
 
+    /// `getDuration(false)`: the stored duration.
+    pub fn stored_duration(&self) -> Result<Option<i64>, Thrown> {
+        Ok(optional_int(&self.get("duration")?))
+    }
+
+    /// `setUser($user)`.
+    pub fn set_user(&self, user: &Object) -> Result<(), Thrown> {
+        self.set("user", Value::Object(user.clone()))
+    }
+
     /// `setDuration($duration)`.
     pub fn set_duration(&self, duration: Option<i64>) -> Result<(), Thrown> {
         self.set("duration", nullable(duration))
