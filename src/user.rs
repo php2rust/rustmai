@@ -102,23 +102,45 @@ fn timestamp(value: &Value) -> Option<i64> {
     }
 }
 
+/// The names and the values of the stored preferences of a `User` entity.
+fn preferences_of(entity: &Object) -> Result<Vec<(String, Option<String>)>, Thrown> {
+    let mut preferences = Vec::new();
+    let collection = read(entity, "preferences")?;
+    for item in run_now(collection_object::get_values(&collection))? {
+        if let Value::Object(item) = item
+            && let Some(name) = text(&read(&item, "name")?)
+        {
+            preferences.push((name, text(&read(&item, "value")?)));
+        }
+    }
+    Ok(preferences)
+}
+
+/// `getPreferenceValue($name)` of a `User` entity; `None` for one that is not
+/// stored.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn preference_of(entity: &Object, name: &str) -> Result<Option<String>, Thrown> {
+    let preferences = preferences_of(entity)?;
+    let found = preferences.into_iter().find(|(known, _)| known == name);
+    Ok(found.and_then(|(_, value)| value))
+}
+
 impl User {
     /// Reads a `User` entity and its preferences.
-    fn from_entity(entity: &Object) -> Result<Self, Thrown> {
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn from_entity(entity: &Object) -> Result<Self, Thrown> {
         let string = |property| Ok::<_, Thrown>(text(&read(entity, property)?));
         let roles = match read(entity, "roles")? {
             Value::Array(roles) => roles.values().filter_map(text).collect(),
             _ => Vec::new(),
         };
-        let mut preferences = Vec::new();
-        let collection = read(entity, "preferences")?;
-        for item in run_now(collection_object::get_values(&collection))? {
-            if let Value::Object(item) = item
-                && let Some(name) = text(&read(&item, "name")?)
-            {
-                preferences.push((name, text(&read(&item, "value")?)));
-            }
-        }
+        let preferences = preferences_of(entity)?;
         Ok(Self {
             id: match read(entity, "id")? {
                 Value::Int(id) => id,

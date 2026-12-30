@@ -10,10 +10,10 @@ is corrected in the repository of that port, not here.
    remember-me cookie, throttling, logout, wizard redirect, error pages.
 2. **Timesheet pages: in work.** Done: the page layout, the menu, the
    permissions of the roles, the About page, and the list of the user's own
-   times with its search form, stored search, columns, pages and buttons.
-   Next: create, edit, duplicate, start, stop, delete and the actions for
-   selected rows. They need forms and some routes of the API. Then the
-   export.
+   times with its search form, stored search, columns, pages and buttons, and
+   the forms to create, edit and duplicate a record. Next: start, stop,
+   delete and the actions for selected rows. They need some routes of the
+   API. Then the export.
 3. Customers, projects, activities, tags and teams.
 4. Dashboard, calendar, quick entry and reports.
 5. Users, profiles, permissions and system settings.
@@ -56,7 +56,13 @@ is corrected in the repository of that port, not here.
   who does not see all data.
 - The routes behind the dialog with the columns (`bookmark_*`). The page uses
   stored columns.
-- The search field for more than 500 tags (`TagsInputType`).
+
+## Not ported in the timesheet forms
+
+- The own fields of plugins (`metaFields`). The form keeps the place for them.
+- `UniqueEntity` and `HexColor` for a tag. They come with the page for tags.
+- The options of `DatePickerType`, `TimePickerType` and `DurationType` that
+  only other forms use.
 
 ## Before users can use it on a network
 

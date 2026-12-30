@@ -1,0 +1,15 @@
+[
+  {"name": "before the project", "path": "/en/timesheet/create", "fields": {"begin_date": "3/1/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "2"}},
+  {"name": "in the project", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "2"}},
+  {"name": "after the project", "path": "/en/timesheet/create", "fields": {"begin_date": "3/25/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "2"}},
+  {"name": "over the end", "path": "/en/timesheet/create", "fields": {"begin_date": "3/20/2026", "begin_time": "11:00 PM", "end_time": "1:00 AM", "project": "1", "activity": "2"}},
+  {"name": "locked", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "2", "activity": "3"}},
+  {"name": "after the lock", "path": "/en/timesheet/create", "fields": {"begin_date": "3/16/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "2", "activity": "3"}},
+  {"name": "locked record", "path": "/en/timesheet/3/edit", "fields": {"description": "z"}},
+  {"name": "hidden activity", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "1"}},
+  {"name": "record with a hidden activity", "path": "/en/timesheet/1/edit", "fields": {"description": "z"}},
+  {"name": "record after the end of the project", "path": "/en/timesheet/1/edit", "fields": {"begin_date": "3/25/2026"}},
+  {"name": "record over the end of the project", "path": "/en/timesheet/1/edit", "fields": {"begin_date": "3/20/2026", "begin_time": "11:00 PM", "end_time": "1:00 AM", "duration": ""}},
+  {"name": "remove the end of a record with a hidden activity", "path": "/en/timesheet/1/edit", "fields": {"end_time": "", "duration": ""}},
+  {"name": "duplicate with a hidden activity", "path": "/en/timesheet/1/duplicate", "fields": {}}
+]

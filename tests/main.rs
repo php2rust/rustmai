@@ -7,6 +7,7 @@ mod formats;
 mod locales;
 mod routing;
 mod timesheet_list;
+mod timesheet_values;
 mod view;
 
 use std::sync::LazyLock;

@@ -1,0 +1,11 @@
+[
+  {"name": "in the budget", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "1"}},
+  {"name": "more time than the project has", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "", "project": "1", "activity": "1", "duration": "700:00"}},
+  {"name": "more money than the activity has", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "1:00 PM", "project": "1", "activity": "2"}},
+  {"name": "boss exceeds the budget", "user": "boss", "path": "/en/timesheet/2/edit", "fields": {"end_time": "", "duration": "300:00"}},
+  {"name": "a record that already counts", "path": "/en/timesheet/1/edit", "fields": {}},
+  {"name": "a longer record", "path": "/en/timesheet/1/edit", "fields": {"end_time": "", "duration": "150:00"}},
+  {"name": "other month", "path": "/en/timesheet/create", "fields": {"begin_date": "7/10/2026", "begin_time": "8:00 AM", "end_time": "", "project": "1", "activity": "1", "duration": "50:00"}},
+  {"name": "more than another month has", "path": "/en/timesheet/create", "fields": {"begin_date": "7/10/2026", "begin_time": "8:00 AM", "end_time": "", "project": "1", "activity": "1", "duration": "61:00"}},
+  {"name": "not billable", "user": "boss", "path": "/en/timesheet/1/edit", "fields": {"end_time": "", "duration": "700:00", "billableMode": "no"}}
+]

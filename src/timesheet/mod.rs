@@ -1,6 +1,15 @@
 //! The time records: `src/Repository/TimesheetRepository.php`,
 //! `src/Utils/Duration.php` and `src/Timesheet/TrackingMode/*.php`.
 
+pub mod calculators;
+pub mod duration;
+pub mod money;
+pub mod rates;
+pub mod record;
+pub mod rounding;
+pub mod service;
+mod tracking;
+
 use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 use php2rs_compatibility_tools::value::{Key, Thrown, Value, php_array};
@@ -58,13 +67,11 @@ impl TrackingMode {
     pub const fn can_edit_end(self) -> bool {
         matches!(self, Self::Default)
     }
-}
 
-/// `Duration::format($seconds)`: hours and minutes.
-pub fn format_duration(seconds: i64) -> String {
-    let sign = if seconds <= -60 { "-" } else { "" };
-    let seconds = seconds.unsigned_abs();
-    format!("{sign}{}:{:02}", seconds / 3600, seconds / 60 % 60)
+    /// `canEditBegin()`.
+    pub const fn can_edit_begin(self) -> bool {
+        matches!(self, Self::Default)
+    }
 }
 
 /// `getActiveEntries($user, true)`: the newest record of a user that runs.

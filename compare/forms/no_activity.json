@@ -1,0 +1,4 @@
+[
+  {"name": "create without an activity", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": ""}},
+  {"name": "edit without an activity", "path": "/en/timesheet/1/edit", "fields": {"activity": ""}}
+]

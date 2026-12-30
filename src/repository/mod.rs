@@ -3,6 +3,7 @@
 pub mod choices;
 pub mod query;
 mod search;
+pub mod tag;
 pub mod timesheet;
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};

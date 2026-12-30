@@ -1,0 +1,17 @@
+[
+  {"name": "rate of the project", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "1"}},
+  {"name": "fixed rate of the activity", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "2"}},
+  {"name": "rate of the user", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "2", "activity": "3"}},
+  {"name": "rate of the customer", "user": "lead", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "1"}},
+  {"name": "fixed rate of the customer for a user", "user": "lead", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "2", "activity": "3"}},
+  {"name": "a running record has no rate", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "", "project": "1", "activity": "1"}},
+  {"name": "20 minutes", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "8:20 AM", "project": "1", "activity": "1"}},
+  {"name": "other activity of a record", "path": "/en/timesheet/1/edit", "fields": {"activity": "2"}},
+  {"name": "other project of a record", "path": "/en/timesheet/1/edit", "fields": {"project": "2", "activity": "3", "customer": "2"}},
+  {"name": "other times of a record", "path": "/en/timesheet/1/edit", "fields": {"end_time": "11:00 AM"}},
+  {"name": "boss removes the rates", "user": "boss", "path": "/en/timesheet/1/edit", "fields": {"hourlyRate": ""}},
+  {"name": "boss sets a fixed rate", "user": "boss", "path": "/en/timesheet/1/edit", "fields": {"fixedRate": "12.345"}},
+  {"name": "boss sets billable", "user": "boss", "path": "/en/timesheet/3/edit", "fields": {"billableMode": "yes"}},
+  {"name": "boss sets automatic billable", "user": "boss", "path": "/en/timesheet/3/edit", "fields": {"billableMode": "auto"}},
+  {"name": "duplicate with other rates", "path": "/en/timesheet/1/duplicate", "fields": {}}
+]

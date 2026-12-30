@@ -82,7 +82,18 @@ impl SystemConfiguration {
     /// `getTimesheetIncrementMinutes()`: the minutes between two times that a
     /// field offers.
     pub fn time_increment_minutes(&self) -> i64 {
-        let step = self.find("timesheet.time_increment");
+        self.increment("timesheet.time_increment")
+    }
+
+    /// `getTimesheetIncrementDuration()`: the minutes between two durations
+    /// that a field offers.
+    pub fn duration_increment_minutes(&self) -> i64 {
+        self.increment("timesheet.duration_increment")
+    }
+
+    /// `getIncrement()`: without an own value, the rounding of the duration.
+    fn increment(&self, name: &str) -> i64 {
+        let step = self.find(name);
         let is_empty = step
             .to_php_string()
             .is_none_or(|step| step.trim_ascii().is_empty());

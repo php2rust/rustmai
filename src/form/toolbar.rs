@@ -9,9 +9,7 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::datetime::DateTimeImmutable;
 use php2rs_compatibility_tools::value::ops::to_int;
-use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array};
-use php2rs_doctrine_orm::query_builder::QueryBuilder;
-use symfony_doctrine_bridge::form::values::QueryBuilderObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::{choice_type, hidden_type};
 use symfony_form::form_builder_interface::FormBuilderInterface;
@@ -24,11 +22,12 @@ use symfony_options_resolver::OptionsResolver;
 use super::date_range::{DATE_RANGE_TYPE, DateRange};
 use super::search::{BILLABLE_SEARCH_TYPE, PAGE_SIZE_TYPE, SEARCH_TERM_TYPE};
 use super::select::{ACTIVITY_TYPE, CUSTOMER_TYPE, PROJECT_TYPE, TAGS_TYPE};
-use super::{FormContext, option, set_defaults, text_option};
-use crate::doctrine::RequestDatabase;
-use crate::repository::choices::{self, ActivityScope};
+use super::{FormContext, option, query, set_defaults, text_option};
+use crate::doctrine::entity::id_of;
+use crate::repository::choices;
 use crate::repository::query::{Order, State, TimesheetQuery};
 use crate::search_term::SearchTerm;
+use crate::timesheet::record::elements;
 
 /// `TimesheetToolbarForm::class`.
 pub const TIMESHEET_TOOLBAR_FORM: &str = "App\\Form\\Toolbar\\TimesheetToolbarForm";
@@ -68,27 +67,6 @@ fn submitted_ids(data: &Value, name: &str) -> Vec<i64> {
     }
 }
 
-/// The option `query_builder`.
-fn query(
-    context: &Arc<FormContext>,
-    build: impl Fn(&FormContext) -> Result<QueryBuilder, Thrown> + Send + Sync + 'static,
-) -> Value {
-    let context = Arc::clone(context);
-    QueryBuilderObject::value(Arc::new(move || build(&context)))
-}
-
-/// `isGlobalActivities()`: a project can refuse the activities that have no
-/// project. The question is only for one project.
-fn includes_global(database: &RequestDatabase, projects: &[i64]) -> Result<bool, Thrown> {
-    let &[project] = projects else {
-        return Ok(true);
-    };
-    let sql = "SELECT global_activities FROM kimai2_projects WHERE id = ?";
-    let rows = database.rows(sql, &php_array![project])?;
-    let row = rows.first();
-    Ok(row.is_none_or(|row| option(row, "global_activities").is_truthy()))
-}
-
 /// Replaces the three empty select boxes by those for the submitted data.
 /// Each one depends on the selection in the others.
 fn add_entities(context: &Arc<FormContext>, event: &FormEvent) -> Result<(), Error> {
@@ -116,7 +94,7 @@ fn add_entities(context: &Arc<FormContext>, event: &FormEvent) -> Result<(), Err
 
     let builder = query(context, move |context| {
         let manager = context.database.manager()?;
-        choices::projects(manager, &context.viewer, &projects, &chosen_customers)
+        choices::projects(manager, &context.viewer, &projects, &chosen_customers, None)
     });
     let options = php_array![
         "multiple" => true,
@@ -129,16 +107,8 @@ fn add_entities(context: &Arc<FormContext>, event: &FormEvent) -> Result<(), Err
     form.add("projects".into(), Some(PROJECT_TYPE), &options)?;
 
     let builder = query(context, move |context| {
-        let scope = if chosen_projects.is_empty() {
-            ActivityScope::Global
-        } else {
-            ActivityScope::Projects {
-                ids: &chosen_projects,
-                includes_global: includes_global(&context.database, &chosen_projects)?,
-            }
-        };
-        let manager = context.database.manager()?;
-        choices::activities(manager, &context.viewer, &activities, scope)
+        let database = &context.database;
+        choices::activities_of(database, &context.viewer, &activities, &chosen_projects)
     });
     let options = php_array![
         "multiple" => true,
@@ -267,6 +237,24 @@ fn selected_ids(field: &FormRef) -> Result<Vec<i64>, Error> {
     })
 }
 
+/// The ids of the tags, which come from a select box or from a text.
+fn tag_ids(tags: &Value) -> Result<Vec<i64>, Error> {
+    let tags = match tags {
+        Value::Array(tags) => tags
+            .values()
+            .filter_map(Value::as_object)
+            .cloned()
+            .collect(),
+        Value::Object(_) => elements(tags)?,
+        _ => Vec::new(),
+    };
+    let mut ids = Vec::new();
+    for tag in &tags {
+        ids.extend(id_of(tag)?);
+    }
+    Ok(ids)
+}
+
 /// Puts the submitted data in the query. A field with an error keeps its
 /// default value (`resetByFormError()`).
 ///
@@ -284,7 +272,7 @@ pub fn apply(form: &FormRef, query: &mut TimesheetQuery) -> Result<(), Error> {
             "customers" => query.customers = selected_ids(&field)?,
             "projects" => query.projects = selected_ids(&field)?,
             "activities" => query.activities = selected_ids(&field)?,
-            "tags" => query.tags = selected_ids(&field)?,
+            "tags" => query.tags = tag_ids(&field.get_data()?)?,
             _ => values.insert(name.as_str(), field.get_data()?),
         }
     }

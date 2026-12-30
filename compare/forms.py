@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Submits the timesheet forms to Kimai and to the port.
+
+    COMPARE_USERS=worker:password,lead:password,boss:password \
+        DATABASE_SHELL='mariadb ... kimai' CLEAR_CACHE='...' \
+        python3 compare/forms.py [NAME ...]
+
+Each file `NAME.json` in `compare/forms` has a list of submissions, and the
+file `NAME.sql` next to it, if there is one, changes the settings first. A
+submission opens a form as a browser does, changes some of its fields and
+sends it. The script compares the answer, the page after a redirect and the
+rows of the database, and it brings the rows back after each submission. See
+`scenarios.py` for the variables; `SHOW=1` also prints the errors and the new
+rows of Kimai. Use only a test database.
+"""
+
+import datetime
+import html.parser
+import json
+import os
+import pathlib
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from scenarios import FILES as SCENARIOS
+from scenarios import SERVERS, Browser, change, is_same, sql
+from signed_in import remember_me
+
+FILES = pathlib.Path(__file__).resolve().parent / "forms"
+# The tables that a submission changes, with their parents first.
+TABLES = ["kimai2_tags", "kimai2_timesheet", "kimai2_timesheet_tags", "kimai2_timesheet_meta"]
+ROWS = r"""
+SELECT id, name, color, visible FROM kimai2_tags WHERE id > 2;
+SELECT id, `user`, activity_id, project_id,
+  IF(TIMESTAMPDIFF(MINUTE, start_time, UTC_TIMESTAMP()) IN (0, 1), 'now', start_time) AS start_time, end_time, duration, description, rate,
+  fixed_rate, hourly_rate, exported, timezone, internal_rate, billable, category, date_tz, `break`,
+  TIMESTAMPDIFF(MINUTE, modified_at, UTC_TIMESTAMP()) < 2 AS is_modified_now
+FROM kimai2_timesheet WHERE id < 100 OR id > 240 ORDER BY id;
+SELECT timesheet_id, tag_id FROM kimai2_timesheet_tags WHERE timesheet_id < 100 OR timesheet_id > 240
+ORDER BY 1, 2;
+"""
+FORM = "timesheet_edit_form"
+# The time of a record that starts now.
+NOW = re.compile(f'(data-since="{datetime.datetime.now(datetime.UTC):%Y-%m-%d}T)[0-9:]{{8}}')
+
+
+class Fields(html.parser.HTMLParser):
+    """The fields that a browser sends for the form with a name."""
+
+    def __init__(self, name: str):
+        super().__init__()
+        self.name = name
+        self.fields: list[tuple[str, str]] = []
+        self.action: str | None = None
+        self.is_inside = False
+        self.select: str | None = None
+        self.multiple: str | None = None
+        self.text: str | None = None
+
+    def handle_starttag(self, tag, attrs):
+        values = {name: value or "" for name, value in attrs}
+        if tag == "form":
+            self.is_inside = values.get("name") == self.name
+            if self.is_inside:
+                self.action = values.get("action")
+        if not self.is_inside:
+            return
+        name = values.get("name", "")
+        if tag == "input" and name:
+            kind = values.get("type")
+            if kind not in ("checkbox", "radio") or "checked" in values:
+                self.fields.append((name, values.get("value", "")))
+        elif tag == "select":
+            self.select = None if "multiple" in values else name
+            self.multiple = name if "multiple" in values else None
+        elif tag == "option" and "selected" in values:
+            if self.select:
+                self.fields.append((self.select, values.get("value", "")))
+                self.select = None
+            elif self.multiple:
+                self.fields.append((self.multiple, values.get("value", "")))
+        elif tag == "textarea":
+            self.text = name
+            self.fields.append((name, ""))
+
+    def handle_data(self, data):
+        if self.text is not None:
+            name, value = self.fields[-1]
+            self.fields[-1] = (name, (value + data).removeprefix("\n"))
+
+    def handle_endtag(self, tag):
+        if tag == "form":
+            self.is_inside = False
+        elif tag == "textarea":
+            self.text = None
+        elif tag == "select" and self.is_inside and self.select:
+            self.fields.append((self.select, ""))
+            self.select = None
+
+
+def snapshot() -> None:
+    """Keeps the rows of the tables."""
+    for table in TABLES:
+        sql(f"DROP TABLE IF EXISTS compare_{table}; CREATE TABLE compare_{table} SELECT * FROM {table};")
+
+
+def restore() -> None:
+    """Brings the rows and the next ids back."""
+    changes = [f"DELETE FROM {table};" for table in reversed(TABLES)]
+    for table in TABLES:
+        changes.append(f"INSERT INTO {table} SELECT * FROM compare_{table};")
+        if table != "kimai2_timesheet_tags":
+            changes.append(f"ALTER TABLE {table} AUTO_INCREMENT = 1;")
+    sql("".join(changes))
+
+
+def forget() -> None:
+    """Removes the copies of the tables."""
+    sql("".join(f"DROP TABLE IF EXISTS compare_{table};" for table in TABLES))
+
+
+def request(browser: Browser, path: str, fields, headers) -> tuple[int, str, str]:
+    """Sends a request and gives the status, the redirect and the page."""
+    data = urllib.parse.urlencode(fields).encode() if fields is not None else None
+    query = urllib.request.Request(browser.address + path, data, headers)
+    try:
+        answer = browser.opener.open(query)
+    except urllib.error.HTTPError as error:
+        answer = error
+    target = (answer.headers.get("Location") or "").replace(browser.address, "")
+    return answer.status, target, NOW.sub(r"\1", answer.read().decode())
+
+
+def submit(browser: Browser, submission: dict) -> list[tuple[int, str, str]]:
+    """Opens the form, sends it and follows a redirect."""
+    headers = submission.get("headers", {})
+    path = submission["path"]
+    page = request(browser, path, None, headers)
+    form = Fields(submission.get("form", FORM))
+    form.feed(page[2])
+    if form.action is None:
+        return [page]
+    changes = {f"{form.name}[{key}]" if "[" not in key else f"{form.name}{key}": value
+               for key, value in submission.get("fields", {}).items()}
+    fields = [field for field in form.fields if field[0] not in changes]
+    for name, value in changes.items():
+        values = value if isinstance(value, list) else [value]
+        fields.extend((name, text) for text in values if text is not None)
+    answers = [request(browser, form.action, fields, headers)]
+    if answers[0][1].startswith("/"):
+        answers.append(request(browser, answers[0][1], None, {}))
+    return answers
+
+
+def compare(name: str, submission: dict, cookies: dict[str, str]) -> bool:
+    """Compares one submission."""
+    results, rows = [], []
+    for address in SERVERS.values():
+        browser = Browser(address, cookies[submission.get("user", "worker")])
+        try:
+            results.append(submit(browser, submission))
+            rows.append(sql(ROWS))
+        finally:
+            restore()
+    title = f"{name}: {submission['name']}"
+    same = len(results[0]) == len(results[1])
+    for step, answers in enumerate(zip(*results)):
+        same &= is_same(title if step == 0 else f"{title}, next page", list(answers))
+    if rows[0] != rows[1]:
+        lines = [set(text.splitlines()) for text in rows]
+        print("  the database is different:")
+        print(*(f"  Kimai: {line}" for line in sorted(lines[0] - lines[1])), sep="\n")
+        print(*(f"  port:  {line}" for line in sorted(lines[1] - lines[0])), sep="\n")
+        same = False
+    if os.environ.get("SHOW"):
+        errors = re.findall(r'(?s)invalid-feedback d-block"[^>]*>(.*?)</div>', results[0][0][2])
+        print("    ", [re.sub(r"\s+", " ", error).strip() for error in errors])
+        print("    ", *(line for line in rows[0].splitlines()[-9:] if line.startswith("24")), sep="\n     ")
+    return same
+
+
+def main() -> int:
+    accounts = [account.split(":", 1) for account in os.environ["COMPARE_USERS"].split(",")]
+    cookies = {user: remember_me(user, password) for user, password in accounts}
+    reset = (SCENARIOS / "reset.sql").read_text(encoding="utf-8")
+    results = []
+    for name in sys.argv[1:] or sorted(file.stem for file in FILES.glob("*.json")):
+        settings = FILES / f"{name}.sql"
+        change(reset + (settings.read_text(encoding="utf-8") if settings.exists() else ""))
+        snapshot()
+        try:
+            for submission in json.loads((FILES / f"{name}.json").read_text(encoding="utf-8")):
+                results.append(compare(name, submission, cookies))
+        finally:
+            restore()
+            forget()
+            change(reset)
+    print(f"{results.count(True)} of {len(results)} submissions are the same")
+    return 0 if all(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

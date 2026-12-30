@@ -1,0 +1,11 @@
+[
+  {"name": "German", "path": "/en/timesheet/create", "fields": {"begin_date": "10.03.2026", "begin_time": "08:00", "end_time": "", "project": "1", "activity": "1", "duration": "1,5"}},
+  {"name": "over the change to summer time", "path": "/en/timesheet/create", "fields": {"begin_date": "28.03.2026", "begin_time": "23:00", "end_time": "04:00", "project": "1", "activity": "1"}},
+  {"name": "time that does not exist", "path": "/en/timesheet/create", "fields": {"begin_date": "29.03.2026", "begin_time": "02:30", "end_time": "04:00", "project": "1", "activity": "1"}},
+  {"name": "time that is there twice", "path": "/en/timesheet/create", "fields": {"begin_date": "25.10.2026", "begin_time": "02:30", "end_time": "04:00", "project": "1", "activity": "1"}},
+  {"name": "record with another time zone", "path": "/en/timesheet/1/edit", "fields": {"description": "z"}},
+  {"name": "error in German", "path": "/de/timesheet/create", "fields": {"begin_date": "x", "begin_time": "08:00", "end_time": "9:30 AM", "project": "", "activity": "1"}},
+  {"name": "Japanese", "user": "lead", "path": "/en/timesheet/create", "fields": {"begin_date": "2026/03/10", "begin_time": "0:10", "end_time": "1:20", "project": "1", "activity": "1"}},
+  {"name": "wrong Japanese date", "user": "lead", "path": "/ja/timesheet/create", "fields": {"begin_date": "10.3.2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "1"}},
+  {"name": "Arabic digits", "path": "/en/timesheet/create", "fields": {"begin_date": "10.03.2026", "begin_time": "٠٨:٠٠", "end_time": "", "project": "1", "activity": "1"}}
+]

@@ -10,6 +10,7 @@ pub mod redirect;
 mod search;
 pub mod security;
 pub mod timesheet;
+mod timesheet_form;
 
 use std::sync::Arc;
 
@@ -89,7 +90,16 @@ fn action(
 
 /// `denyAccessUnlessGranted($attribute)`, and the attribute `IsGranted`.
 fn deny_access_unless_granted(services: &Services, attribute: &str) -> Result<(), Throwable> {
-    if services.is_granted(attribute)? {
+    deny_access_unless_granted_on(services, attribute, &Value::Null)
+}
+
+/// `denyAccessUnlessGranted($attribute, $subject)`.
+fn deny_access_unless_granted_on(
+    services: &Services,
+    attribute: &str,
+    subject: &Value,
+) -> Result<(), Throwable> {
+    if services.is_granted_on(attribute, subject)? {
         return Ok(());
     }
     let message = format!("Access Denied by #[IsGranted(\"{attribute}\")] on controller");
@@ -137,6 +147,18 @@ pub(crate) fn locale(request: &RequestHandle) -> String {
         .into_owned()
 }
 
+/// `isModalRequest()`: a script asks for the content of a window.
+fn is_modal_request(request: &RequestHandle) -> bool {
+    request.with(|request| {
+        if request.is_xml_http_request() {
+            return true;
+        }
+        let header = request.headers().get("X-Requested-With", None);
+        let header = header.map(|header| header.to_string_lossy().to_ascii_lowercase());
+        header.is_some_and(|header| header.contains("kimai-modal"))
+    })
+}
+
 /// What the templates read of the request. A user has an own skin, and a
 /// guest gets that of the system.
 pub(crate) fn page(
@@ -156,6 +178,7 @@ pub(crate) fn page(
         locale,
         route,
         user,
+        is_modal: false,
     })
 }
 
@@ -169,7 +192,8 @@ fn render(
     let route = request.with(|request| request.attributes().get("_route", Value::Null));
     let route = route.to_php_string();
     let route = route.map(|route| route.to_string_lossy().into_owned());
-    let page = page(services, locale(request), route)?;
+    let mut page = page(services, locale(request), route)?;
+    page.is_modal = is_modal_request(request);
     let page = services
         .renderer
         .render(template, parameters, page)

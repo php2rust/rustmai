@@ -1,0 +1,10 @@
+[
+  {"name": "create", "path": "/en/timesheet/create", "fields": {"duration": "1:30", "project": "1", "activity": "1"}},
+  {"name": "create without a duration", "path": "/en/timesheet/create", "fields": {"project": "1", "activity": "1"}},
+  {"name": "a day in place of today", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "duration": "1:30", "project": "1", "activity": "1"}},
+  {"name": "create with a period in the link", "path": "/en/timesheet/create?begin=2026-03-01&end=2026-03-02&project=1&activity=1", "fields": {}},
+  {"name": "edit", "path": "/en/timesheet/1/edit", "fields": {"description": "y"}},
+  {"name": "edit the duration", "path": "/en/timesheet/1/edit", "fields": {"duration": "3:00"}},
+  {"name": "edit a time that is not in the form", "path": "/en/timesheet/1/edit", "fields": {"begin_time": "1:00 AM"}},
+  {"name": "boss edits", "user": "boss", "path": "/en/timesheet/1/edit", "fields": {"duration": "2:15"}}
+]

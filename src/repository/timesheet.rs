@@ -283,3 +283,30 @@ pub fn find(database: &RequestDatabase, query: &TimesheetQuery) -> Result<Timesh
         records: records.collect(),
     })
 }
+
+/// `getActiveEntries($user)`: the records of a user that run, the newest one
+/// first.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn active_entries(manager: &EntityManager, user_id: i64) -> Result<Vec<Object>, Thrown> {
+    let mut builder = manager.create_query_builder();
+    let is_running = builder.expr().is_null("t.end");
+    builder
+        .select(vec![Value::from("t")])?
+        .from(TIMESHEET, "t", None)?
+        .and_where(vec![is_running.into()])?
+        .and_where(vec![Value::from("t.user = :user")])?
+        .set_parameter("user", user_id, None)
+        .order_by("t.begin", Some("DESC".into()))?;
+    let records = run_now(builder.get_query()?.get_result(HYDRATE_OBJECT))?;
+    let Value::Array(records) = records else {
+        return Ok(Vec::new());
+    };
+    Ok(records
+        .values()
+        .filter_map(Value::as_object)
+        .cloned()
+        .collect())
+}

@@ -1,0 +1,2134 @@
+{
+    "parsed": [
+        [
+            "0",
+            0
+        ],
+        [
+            "8",
+            28800
+        ],
+        [
+            "1.5",
+            5400
+        ],
+        [
+            "1,25",
+            4500
+        ],
+        [
+            "8.20",
+            29520
+        ],
+        [
+            "0.01",
+            36
+        ],
+        [
+            "1:30",
+            5400
+        ],
+        [
+            "01:05:59",
+            3959
+        ],
+        [
+            "100:00",
+            360000
+        ],
+        [
+            "0:90",
+            5400
+        ],
+        [
+            "2h",
+            7200
+        ],
+        [
+            "2H",
+            7200
+        ],
+        [
+            "90m",
+            5400
+        ],
+        [
+            "30s",
+            30
+        ],
+        [
+            "1h30m",
+            5400
+        ],
+        [
+            "1h15s",
+            3615
+        ],
+        [
+            "3m20s",
+            200
+        ],
+        [
+            "1h2m3s",
+            3723
+        ],
+        [
+            "007",
+            25200
+        ],
+        [
+            "87600000",
+            315360000000
+        ],
+        [
+            "87600000.1",
+            315360000360
+        ],
+        [
+            "99999999999999999999h",
+            null
+        ]
+    ],
+    "formatted": [
+        [
+            0,
+            "0:00"
+        ],
+        [
+            59,
+            "0:00"
+        ],
+        [
+            60,
+            "0:01"
+        ],
+        [
+            3599,
+            "0:59"
+        ],
+        [
+            3600,
+            "1:00"
+        ],
+        [
+            360000,
+            "100:00"
+        ],
+        [
+            -59,
+            "0:00"
+        ],
+        [
+            -60,
+            "-0:01"
+        ],
+        [
+            -3661,
+            "-1:01"
+        ]
+    ],
+    "rates": [
+        [
+            60,
+            1200,
+            "EUR",
+            20,
+            19.8
+        ],
+        [
+            85.25,
+            1200,
+            "EUR",
+            28.4167,
+            28.13
+        ],
+        [
+            33.333,
+            2700,
+            "JPY",
+            24.9998,
+            25
+        ],
+        [
+            1.005,
+            3600,
+            "USD",
+            1.005,
+            1.01
+        ],
+        [
+            10,
+            1234,
+            "KWD",
+            3.4278,
+            3.4
+        ],
+        [
+            0,
+            3600,
+            "EUR",
+            0,
+            0
+        ],
+        [
+            -12.5,
+            3600,
+            null,
+            -12.5,
+            -12.5
+        ],
+        [
+            1000000000000,
+            5000,
+            "EUR",
+            1388888888888.889,
+            1390000000000
+        ]
+    ],
+    "rounded": [
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                6301
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                58440
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:00:00+05:45",
+                "2026-03-10T10:00:00+05:45",
+                7200
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:00:00+05:45",
+                "2026-03-11T00:30:00+05:45",
+                59400
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:45:00+05:45",
+                "2026-03-11T00:00:00+05:45",
+                900
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:00+05:45",
+                "2026-03-10T09:55:00+05:45",
+                7200
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:25:00+05:45",
+                59400
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:00+05:45",
+                "2026-03-11T00:05:00+05:45",
+                1800
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "default"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                6301
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                58440
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:15:00+05:45",
+                "2026-03-10T10:00:00+05:45",
+                6300
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:15:00+05:45",
+                "2026-03-11T00:30:00+05:45",
+                58500
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-11T00:00:00+05:45",
+                "2026-03-11T00:00:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-10T09:55:00+05:45",
+                7200
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:25:00+05:45",
+                59400
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-11T00:00:00+05:45",
+                "2026-03-11T00:05:00+05:45",
+                1800
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "ceil"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                6301
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                58440
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:00:00+05:45",
+                "2026-03-10T09:45:00+05:45",
+                6300
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:00:00+05:45",
+                "2026-03-11T00:15:00+05:45",
+                58500
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:45:00+05:45",
+                "2026-03-10T23:45:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:00+05:45",
+                "2026-03-10T09:45:00+05:45",
+                5400
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:15:00+05:45",
+                57600
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:00+05:45",
+                "2026-03-10T23:55:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "floor"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                6301
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                58440
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:00:00+05:45",
+                "2026-03-10T10:00:00+05:45",
+                7200
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:15:00+05:45",
+                "2026-03-11T00:15:00+05:45",
+                57600
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-11T00:00:00+05:45",
+                "2026-03-11T00:00:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:00+05:45",
+                "2026-03-10T09:55:00+05:45",
+                7200
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:25:00+05:45",
+                59400
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "monday,tuesday, Wednesday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-11T00:00:00+05:45",
+                "2026-03-10T23:55:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "sunday",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "0",
+                "timesheet.rounding.default.end": "0",
+                "timesheet.rounding.default.duration": "0",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "15",
+                "timesheet.rounding.default.end": "15",
+                "timesheet.rounding.default.duration": "15",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 08:07:30",
+                "2026-03-10 09:52:31"
+            ],
+            "result": [
+                "2026-03-10T08:07:30+05:45",
+                "2026-03-10T09:52:31+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 08:08:00",
+                "2026-03-11 00:22:00"
+            ],
+            "result": [
+                "2026-03-10T08:08:00+05:45",
+                "2026-03-11T00:22:00+05:45",
+                0
+            ]
+        },
+        {
+            "settings": {
+                "timesheet.rounding.default.days": "",
+                "timesheet.rounding.default.begin": "1",
+                "timesheet.rounding.default.end": "10",
+                "timesheet.rounding.default.duration": "30",
+                "timesheet.rounding.default.mode": "closest"
+            },
+            "times": [
+                "2026-03-10 23:59:59",
+                "2026-03-10 23:59:59"
+            ],
+            "result": [
+                "2026-03-10T23:59:59+05:45",
+                "2026-03-10T23:59:59+05:45",
+                0
+            ]
+        }
+    ]
+}

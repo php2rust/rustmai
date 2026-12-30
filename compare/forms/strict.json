@@ -1,0 +1,13 @@
+[
+  {"name": "in the future", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2031", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "1"}},
+  {"name": "no duration", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "8:00 AM", "project": "1", "activity": "1"}},
+  {"name": "a negative duration", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "", "project": "1", "activity": "1", "duration": "-1:00"}},
+  {"name": "overlap", "path": "/en/timesheet/create", "fields": {"begin_date": "3/2/2026", "begin_time": "8:30 AM", "end_time": "9:00 AM", "project": "1", "activity": "1"}},
+  {"name": "overlap with itself only", "path": "/en/timesheet/3/edit", "fields": {"description": "same"}},
+  {"name": "too long", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "", "project": "1", "activity": "1", "duration": "8:01"}},
+  {"name": "as long as allowed", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "", "project": "1", "activity": "1", "duration": "8:00"}},
+  {"name": "a second running record", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "", "project": "1", "activity": "1"}},
+  {"name": "overlap with a running record", "path": "/en/timesheet/create", "fields": {"begin_date": "5/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "1"}},
+  {"name": "remove the end", "path": "/en/timesheet/1/edit", "fields": {"end_time": "", "duration": ""}},
+  {"name": "next to a record", "path": "/en/timesheet/create", "fields": {"begin_date": "3/5/2026", "begin_time": "1:00 AM", "end_time": "1:30 AM", "project": "1", "activity": "1"}}
+]
