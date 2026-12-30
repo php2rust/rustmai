@@ -1,5 +1,7 @@
-//! The firewall of the API (`src/security/api.rs`).
+//! The firewall of the API (`src/security/api.rs`) and the rules for the
+//! parameters (`src/api/parameters.rs`).
 
+use kimai_rs::api::parameters::Rule;
 use kimai_rs::security::api::uses_api_firewall;
 use rstest::rstest;
 use symfony_http_foundation::request::Request;
@@ -35,4 +37,21 @@ fn a_request_uses_the_firewall_of_kimai(
     }
     let matches = uses_api_firewall(&mut request).unwrap();
     assert_eq!(recorded["matches"], matches);
+}
+
+#[rstest]
+#[case::any("any", Rule::Any)]
+#[case::digits("digits", Rule::Digits)]
+#[case::digits_or_a_word("digits or all", Rule::DigitsOr("all"))]
+#[case::words("one of", Rule::OneOf(&["ASC", "DESC"]))]
+#[case::date("date", Rule::DateTime)]
+fn a_rule_accepts_the_same_texts_as_in_kimai(#[case] name: &str, #[case] rule: Rule) {
+    let recorded = &API["rules"][name];
+    let texts = recorded["texts"].as_array().unwrap();
+    let accepted = texts
+        .iter()
+        .filter(|text| rule.accepts(text.as_str().unwrap()));
+    let accepted: Vec<_> = accepted.collect();
+    let expected: Vec<_> = recorded["accepted"].as_array().unwrap().iter().collect();
+    assert_eq!(expected, accepted);
 }

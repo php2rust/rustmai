@@ -135,16 +135,17 @@ fn show(
     } else {
         "create_own_timesheet"
     };
-    let mut drag_and_drop = PhpArray::new();
-    if mode.can_edit_begin() && services.is_granted(permission)? {
-        drag_and_drop = calendar::drag_and_drop(
+    let drag_and_drop = if mode.can_edit_begin() && services.is_granted(permission)? {
+        calendar::drag_and_drop(
             &services.database,
             &services.configuration,
             profile.user.id(),
             &services.viewer(&current)?,
         )
-        .map_err(throwable)?;
-    }
+        .map_err(throwable)?
+    } else {
+        PhpArray::new()
+    };
 
     let now = dates.date("now").map_err(throwable)?;
     let form = form.create_view(None).map_err(throwable)?;

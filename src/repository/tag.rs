@@ -66,6 +66,22 @@ pub fn id_by_name(database: &RequestDatabase, name: &Value) -> Result<Option<Val
     Ok(first(&rows, "id"))
 }
 
+/// `findTagsByName($names, true)`: the ids of the visible tags with these
+/// names.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn visible_ids(database: &RequestDatabase, names: &[String]) -> Result<Vec<i64>, Thrown> {
+    let mut ids = Vec::new();
+    for name in names {
+        let sql = "SELECT id FROM kimai2_tags WHERE name = ? AND visible = 1";
+        let rows = database.rows(sql, &php_array![name.as_str()])?;
+        ids.extend(first(&rows, "id").as_ref().map(to_int));
+    }
+    Ok(ids)
+}
+
 /// Stores a new tag.
 ///
 /// # Errors

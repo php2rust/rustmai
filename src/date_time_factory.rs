@@ -115,6 +115,17 @@ fn day_of_week(date: &DateTimeImmutable, day: i64) -> Result<DateTimeImmutable, 
         .map_err(exception)
 }
 
+/// `new \DateTimeImmutable($text, new \DateTimeZone('UTC'))`.
+///
+/// # Errors
+///
+/// The text is not a date.
+pub fn utc_date(text: &str) -> Result<DateTimeImmutable, Thrown> {
+    let zone = DateTimeZone::new("UTC").map_err(exception)?;
+    let now = DateTimeImmutable::now().set_timezone(&zone);
+    DateTimeFactory::new(now, false).date(text)
+}
+
 /// `$date->setTime(0, 0, 0)`.
 ///
 /// # Errors

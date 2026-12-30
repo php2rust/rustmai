@@ -23,11 +23,17 @@ pub struct Context<'a> {
     pub database: &'a RequestDatabase,
     /// The name of the view: "index" for a list, or the page of a record.
     pub view: &'a str,
+    /// The language of the pages to which the buttons go, if it is not that of
+    /// the request (`setLocale()`).
+    pub locale: Option<&'a str>,
 }
 
 impl Context<'_> {
     /// `path($route, $parameters)`.
-    fn path(&self, route: &str, parameters: PhpArray) -> Result<Value, Error> {
+    fn path(&self, route: &str, mut parameters: PhpArray) -> Result<Value, Error> {
+        if let Some(locale) = self.locale {
+            parameters.insert("_locale", locale.into());
+        }
         let path = self
             .router
             .generate(route.as_bytes(), parameters, ReferenceType::AbsolutePath)

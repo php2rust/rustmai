@@ -1,5 +1,5 @@
-//! `src/Form/TimesheetEditForm.php` and `TimesheetPreCreateForm.php`: the
-//! forms for one time record.
+//! `src/Form/TimesheetEditForm.php`, `TimesheetPreCreateForm.php` and
+//! `API/TimesheetApiEditForm.php`: the forms for one time record.
 
 use std::any::Any;
 use std::sync::Arc;
@@ -21,10 +21,12 @@ use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
 use symfony_validator::validator::ConstraintObject;
 
 use super::fields::{
-    DATE_PICKER_TYPE, DESCRIPTION_TYPE, DURATION_TYPE, FIXED_RATE_TYPE, HOURLY_RATE_TYPE,
-    META_FIELDS_TYPE, TAGS_INPUT_TYPE, TIME_PICKER_TYPE, TIMESHEET_BILLABLE_TYPE, YES_NO_TYPE,
+    BILLABLE_TYPE, DATE_PICKER_TYPE, DATE_TIME_API_TYPE, DESCRIPTION_TYPE, DURATION_TYPE,
+    FIXED_RATE_TYPE, HOURLY_RATE_TYPE, META_FIELDS_TYPE, TAGS_INPUT_TYPE, TIME_PICKER_TYPE,
+    TIMESHEET_BILLABLE_TYPE, YES_NO_TYPE,
 };
 use super::select::{ACTIVITY_TYPE, CUSTOMER_TYPE, PROJECT_TYPE, TAGS_TYPE};
+use super::user::USER_TYPE;
 use super::{FormContext, define, is_on, option, query, set_defaults, text_option};
 use crate::date_time_factory::modify;
 use crate::doctrine::entity::{id_of, read, related};
@@ -38,6 +40,9 @@ pub const TIMESHEET_EDIT_FORM: &str = "App\\Form\\TimesheetEditForm";
 /// `TimesheetPreCreateForm::class`.
 pub const TIMESHEET_PRE_CREATE_FORM: &str = "App\\Form\\TimesheetPreCreateForm";
 
+/// `TimesheetApiEditForm::class`.
+pub const TIMESHEET_API_EDIT_FORM: &str = "App\\Form\\API\\TimesheetApiEditForm";
+
 /// The hours in the menu of the duration when no setting limits a record.
 const PRESET_HOURS: i64 = 10;
 
@@ -46,6 +51,7 @@ pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
     vec![
         Arc::new(TimesheetEditForm(Arc::clone(context))),
         Arc::new(TimesheetPreCreateForm(Arc::clone(context))),
+        Arc::new(TimesheetApiEditForm(TimesheetEditForm(Arc::clone(context)))),
     ]
 }
 
@@ -461,6 +467,39 @@ fn billable_transformer() -> CallbackTransformer {
     )
 }
 
+/// `addBillable()` of the API: a client only sends if the record is billable.
+fn add_billable_flag(builder: &dyn FormBuilderInterface) -> Result<(), Error> {
+    builder.add("billable".into(), Some(BILLABLE_TYPE), PhpArray::new())?;
+    let set_mode = form_event::listener(|event| {
+        let Value::Array(mut data) = event.get_data().clone() else {
+            return Ok(());
+        };
+        let Some(is_billable) = data.get(&"billable".into()).map(Value::is_truthy) else {
+            return Ok(());
+        };
+        let mode = if is_billable {
+            BillableMode::Yes
+        } else {
+            BillableMode::No
+        };
+        event.get_form().add(
+            "billableMode".into(),
+            Some(TIMESHEET_BILLABLE_TYPE),
+            &PhpArray::new(),
+        )?;
+        data.insert("billableMode", mode.name().into());
+        event.set_data(Value::Array(data))
+    });
+    builder.add_event_listener(form_events::PRE_SUBMIT, set_mode, 0)
+}
+
+/// Who fills in the form.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Client {
+    Browser,
+    Api,
+}
+
 /// `TimesheetEditForm`.
 struct TimesheetEditForm(Arc<FormContext>);
 
@@ -501,17 +540,29 @@ impl TimesheetEditForm {
         options: &PhpArray,
         timezone: &str,
         is_new: bool,
+        client: Client,
     ) -> Result<(), Error> {
-        let zone = php_array!["model_timezone" => timezone, "view_timezone" => timezone];
+        let mut zone = php_array!["model_timezone" => timezone, "view_timezone" => timezone];
+        let format = option(options, "date_format");
+        if !format.is_null() {
+            zone.insert("format", format);
+        }
         let (has_begin, has_end) = (
             is_on(options, "allow_begin_datetime"),
             is_on(options, "allow_end_datetime"),
         );
-        if has_begin {
-            add_begin(builder, &zone)?;
-        }
-        if has_end {
-            add_end(builder, &zone)?;
+        for (name, is_allowed) in [("begin", has_begin), ("end", has_end)] {
+            match client {
+                _ if !is_allowed => {}
+                Client::Api => {
+                    let mut field = zone.clone();
+                    field.insert("label", name.into());
+                    field.insert("required", false.into());
+                    builder.add(name.into(), Some(DATE_TIME_API_TYPE), field)?;
+                }
+                Client::Browser if name == "begin" => add_begin(builder, &zone)?,
+                Client::Browser => add_end(builder, &zone)?,
+            }
         }
         if is_on(options, "allow_duration") {
             add_duration(builder, options, is_new)?;
@@ -521,6 +572,81 @@ impl TimesheetEditForm {
             builder.add("break".into(), Some(DURATION_TYPE), pause)?;
         }
         Ok(())
+    }
+
+    /// `buildForm()`. The form of the API has some other fields, but the same
+    /// rules.
+    fn build(
+        &self,
+        builder: &dyn FormBuilderInterface,
+        options: &PhpArray,
+        client: Client,
+    ) -> Result<(), Error> {
+        let record = Timesheet::of(&option(options, "data"));
+        let selection = record.as_ref().map(Selection::of).transpose()?;
+        let selection = selection.unwrap_or(Selection {
+            is_new: true,
+            ..Selection::default()
+        });
+        let user = record.as_ref().map(Timesheet::user).transpose()?.flatten();
+        let begin = record.map_or(Ok(None), |record| record.begin())?;
+        let timezone = begin.map_or_else(
+            || text_option(options, "timezone"),
+            |begin| begin.get_timezone().get_name(),
+        );
+        let currency = selection.customer.as_ref();
+        let currency = currency.map(|customer| read(customer, "currency"));
+        let currency = currency.transpose()?.unwrap_or(Value::Bool(false));
+
+        self.add_times(builder, options, &timezone, selection.is_new, client)?;
+        if is_on(options, "customer") {
+            self.add_customer(builder, &selection)?;
+        }
+        add_project(&self.0, builder, &selection, true)?;
+        add_activity(&self.0, builder, &selection, true)?;
+
+        let mut description = php_array!["required" => false];
+        if !selection.is_new {
+            description.insert("attr", php_array!["autofocus" => "autofocus"].into());
+        }
+        builder.add("description".into(), Some(DESCRIPTION_TYPE), description)?;
+        let tags = php_array!["required" => false];
+        if client == Client::Browser {
+            builder.add("tags".into(), Some(TAGS_TYPE), tags.clone())?;
+        }
+        if is_on(options, "include_rate") {
+            let rate = php_array!["currency" => currency];
+            builder.add("fixedRate".into(), Some(FIXED_RATE_TYPE), rate.clone())?;
+            builder.add("hourlyRate".into(), Some(HOURLY_RATE_TYPE), rate)?;
+        }
+        if is_on(options, "include_user") {
+            let users = php_array!["include_users" => PhpArray::list(user.map(Value::Object))];
+            builder.add("user".into(), Some(USER_TYPE), users)?;
+            if client == Client::Api {
+                builder.get("user")?.set_required(false)?;
+            }
+        }
+        if client == Client::Browser {
+            builder.add("metaFields".into(), Some(META_FIELDS_TYPE), PhpArray::new())?;
+        }
+        if is_on(options, "include_exported") {
+            let exported = php_array!["label" => "exported"];
+            builder.add("exported".into(), Some(YES_NO_TYPE), exported)?;
+        }
+        if is_on(options, "include_billable") {
+            match client {
+                Client::Browser => {
+                    let class = Some(TIMESHEET_BILLABLE_TYPE);
+                    builder.add("billableMode".into(), class, PhpArray::new())?;
+                }
+                Client::Api => add_billable_flag(builder)?,
+            }
+        }
+        if client == Client::Api {
+            // A client sends the names in one text.
+            builder.add("tags".into(), Some(TAGS_INPUT_TYPE), tags)?;
+        }
+        builder.add_model_transformer(Arc::new(billable_transformer()), false)
     }
 }
 
@@ -534,50 +660,7 @@ impl FormTypeInterface for TimesheetEditForm {
         builder: &dyn FormBuilderInterface,
         options: &PhpArray,
     ) -> Result<(), Error> {
-        let record = Timesheet::of(&option(options, "data"));
-        let selection = record.as_ref().map(Selection::of).transpose()?;
-        let selection = selection.unwrap_or(Selection {
-            is_new: true,
-            ..Selection::default()
-        });
-        let begin = record.map_or(Ok(None), |record| record.begin())?;
-        let timezone = begin.map_or_else(
-            || text_option(options, "timezone"),
-            |begin| begin.get_timezone().get_name(),
-        );
-        let currency = selection.customer.as_ref();
-        let currency = currency.map(|customer| read(customer, "currency"));
-        let currency = currency.transpose()?.unwrap_or(Value::Bool(false));
-
-        self.add_times(builder, options, &timezone, selection.is_new)?;
-        if is_on(options, "customer") {
-            self.add_customer(builder, &selection)?;
-        }
-        add_project(&self.0, builder, &selection, true)?;
-        add_activity(&self.0, builder, &selection, true)?;
-
-        let mut description = php_array!["required" => false];
-        if !selection.is_new {
-            description.insert("attr", php_array!["autofocus" => "autofocus"].into());
-        }
-        builder.add("description".into(), Some(DESCRIPTION_TYPE), description)?;
-        let tags = php_array!["required" => false];
-        builder.add("tags".into(), Some(TAGS_TYPE), tags)?;
-        if is_on(options, "include_rate") {
-            let rate = php_array!["currency" => currency];
-            builder.add("fixedRate".into(), Some(FIXED_RATE_TYPE), rate.clone())?;
-            builder.add("hourlyRate".into(), Some(HOURLY_RATE_TYPE), rate)?;
-        }
-        builder.add("metaFields".into(), Some(META_FIELDS_TYPE), PhpArray::new())?;
-        if is_on(options, "include_exported") {
-            let exported = php_array!["label" => "exported"];
-            builder.add("exported".into(), Some(YES_NO_TYPE), exported)?;
-        }
-        if is_on(options, "include_billable") {
-            let class = Some(TIMESHEET_BILLABLE_TYPE);
-            builder.add("billableMode".into(), class, PhpArray::new())?;
-        }
-        builder.add_model_transformer(Arc::new(billable_transformer()), false)
+        self.build(builder, options, Client::Browser)
     }
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
@@ -594,6 +677,7 @@ impl FormTypeInterface for TimesheetEditForm {
             "data-msg-error" => "action.update.error",
         ];
         for (name, default) in [
+            ("include_user", false),
             ("include_exported", false),
             ("include_billable", true),
             ("include_rate", true),
@@ -606,6 +690,7 @@ impl FormTypeInterface for TimesheetEditForm {
         }
         define(resolver, "duration_minutes", &["int", "null"], Value::Null)?;
         define(resolver, "duration_hours", &["int"], hours)?;
+        define(resolver, "date_format", &["string", "null"], Value::Null)?;
         let timezone = self.0.timezone.as_str();
         define(resolver, "timezone", &["string"], timezone)?;
         set_defaults(
@@ -618,6 +703,39 @@ impl FormTypeInterface for TimesheetEditForm {
                 ("docu_chapter", "timesheet.html".into()),
                 ("method", "POST".into()),
                 ("attr", attributes.into()),
+            ],
+        )
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `TimesheetApiEditForm`: the form for the data that a client of the API
+/// sends. The extension for the forms of the API changes it too.
+struct TimesheetApiEditForm(TimesheetEditForm);
+
+impl FormTypeInterface for TimesheetApiEditForm {
+    fn class(&self) -> &'static str {
+        TIMESHEET_API_EDIT_FORM
+    }
+
+    fn build_form(
+        &self,
+        builder: &dyn FormBuilderInterface,
+        options: &PhpArray,
+    ) -> Result<(), Error> {
+        self.0.build(builder, options, Client::Api)
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        self.0.configure_options(resolver)?;
+        set_defaults(
+            resolver,
+            [
+                ("include_user", true.into()),
+                ("include_exported", true.into()),
             ],
         )
     }

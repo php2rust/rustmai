@@ -5,6 +5,7 @@ pub mod about;
 mod activity;
 mod activity_details;
 mod activity_form;
+mod api_actions;
 mod api_entity;
 mod api_team;
 mod api_timesheet;
@@ -64,6 +65,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
     let mut registry = ClassRegistry::new();
     let classes = [
         about::class(services),
+        api_actions::class(services),
         api_team::class(services),
         activity::class(services),
         api_timesheet::class(services),

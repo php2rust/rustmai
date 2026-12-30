@@ -2,6 +2,7 @@
 
 use std::collections::BTreeSet;
 
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
@@ -141,6 +142,11 @@ fn add_filters(builder: &mut QueryBuilder, query: &TimesheetQuery) -> Result<(),
             );
         }
     }
+    if let Some(time) = &query.modified_after {
+        builder
+            .and_where(vec![expr.gte("t.modifiedAt", ":modified_at").into()])?
+            .set_parameter("modified_at", DateTime::object(time.clone()), None);
+    }
     for (name, field, ids) in [
         ("activity", "t.activity", &query.activities),
         ("project", "t.project", &query.projects),
@@ -190,7 +196,7 @@ pub fn query_builder(
 
     // For a user who sees all data, there is no other condition.
     let viewer = query.viewer.as_ref().filter(|viewer| !viewer.sees_all_data);
-    let mut users: Vec<i64> = query.user.into_iter().collect();
+    let mut users: Vec<i64> = query.users.clone();
     let mut teams = Vec::new();
     if let Some(viewer) = viewer.filter(|_| users.is_empty()) {
         users.push(viewer.id);
@@ -350,9 +356,9 @@ fn load_related(manager: &EntityManager, records: &[Object]) -> Result<(), Throw
     Ok(())
 }
 
-/// `getRecentActivityIds($user, null, $limit, $viewer)`: the newest record for
-/// each project and activity that a user worked on, the newest one first. The
-/// viewer must have access to it.
+/// `getRecentActivityIds($user, $startFrom, $limit, $viewer)`: the newest record for
+/// each project and activity that a user worked on since `begin`, the newest
+/// one first. The viewer must have access to it.
 ///
 /// # Errors
 ///
@@ -360,12 +366,14 @@ fn load_related(manager: &EntityManager, records: &[Object]) -> Result<(), Throw
 pub fn recent_activity_ids(
     database: &RequestDatabase,
     user_id: i64,
+    begin: Option<&DateTimeImmutable>,
     limit: i64,
     viewer: &Viewer,
 ) -> Result<Vec<i64>, Thrown> {
     let builder = recent_activities_builder(
         database.manager()?,
         user_id,
+        begin,
         limit,
         viewer,
         &team_restrictions(database)?,
@@ -388,6 +396,7 @@ pub fn recent_activity_ids(
 pub fn recent_activities_builder(
     manager: &EntityManager,
     user_id: i64,
+    begin: Option<&DateTimeImmutable>,
     limit: i64,
     viewer: &Viewer,
     restricted: &[TeamEntity],
@@ -402,6 +411,11 @@ pub fn recent_activities_builder(
         .order_by("maxid", Some("DESC".into()))?
         .set_max_results(Some(limit))?
         .set_parameter("user", user_id, None);
+    if let Some(begin) = begin {
+        builder
+            .and_where(vec![expr.gte("t.begin", ":begin").into()])?
+            .set_parameter("begin", DateTime::object(begin.clone()), None);
+    }
     let restricted = if viewer.sees_all_data {
         &[]
     } else {

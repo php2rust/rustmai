@@ -59,6 +59,12 @@ impl Viewer {
         self.teams.iter().map(|team| team.id).collect()
     }
 
+    /// `isTeamleadOfUser($user)`: the user leads a team with this member.
+    pub fn leads(&self, user_id: i64) -> bool {
+        let mut led = self.teams.iter().filter(|team| team.is_led);
+        led.any(|team| team.members.contains(&user_id))
+    }
+
     /// Reads the teams of a user.
     ///
     /// # Errors
@@ -143,13 +149,16 @@ fn count(conditions: impl IntoIterator<Item = bool>) -> i64 {
 #[derive(Debug, Clone)]
 pub struct TimesheetQuery {
     pub base: BaseQuery,
-    /// The only user whose records are in the list.
-    pub user: Option<i64>,
+    /// The users whose records are in the list. Without them, it has the
+    /// records of all users that the viewer can see.
+    pub users: Vec<i64>,
     /// The user whose teams limit the list. The list with the own records has
     /// no such limit.
     pub viewer: Option<Viewer>,
     pub begin: Option<DateTimeImmutable>,
     pub end: Option<DateTimeImmutable>,
+    /// The list has only the records that were changed at this time or later.
+    pub modified_after: Option<DateTimeImmutable>,
     pub state: Option<State>,
     pub is_exported: Option<bool>,
     pub is_billable: Option<bool>,
@@ -168,10 +177,11 @@ impl TimesheetQuery {
     pub fn new(viewer: Option<Viewer>) -> Self {
         Self {
             base: Self::default_base(),
-            user: None,
+            users: Vec::new(),
             viewer,
             begin: None,
             end: None,
+            modified_after: None,
             state: None,
             is_exported: None,
             is_billable: None,

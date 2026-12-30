@@ -69,6 +69,14 @@ pub fn initials(name: &str) -> Result<String, Thrown> {
     Ok(initials.to_uppercase())
 }
 
+/// Who uses an account.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum AccountKind {
+    Person,
+    /// `isSystemAccount()`: administration, or a program that uses the API.
+    System,
+}
+
 /// A user, as it was when it was read.
 #[derive(Debug, Clone)]
 pub struct User {
@@ -81,6 +89,7 @@ pub struct User {
     email: String,
     password: String,
     is_enabled: bool,
+    kind: AccountKind,
     roles: Vec<String>,
     auth: Option<String>,
     last_login: Option<i64>,
@@ -173,6 +182,11 @@ impl User {
             email: string("email")?.unwrap_or_default(),
             password: string("password")?.unwrap_or_default(),
             is_enabled: read(entity, "enabled")?.is_truthy(),
+            kind: if read(entity, "systemAccount")?.is_truthy() {
+                AccountKind::System
+            } else {
+                AccountKind::Person
+            },
             roles,
             auth: string("auth")?,
             last_login: timestamp(&read(entity, "lastLogin")?),
@@ -227,6 +241,7 @@ impl User {
             email: text(&field("email")).unwrap_or_default(),
             password: text(&field("password")).unwrap_or_default(),
             is_enabled: field("enabled").is_truthy(),
+            kind: AccountKind::Person,
             roles: Vec::new(),
             auth: None,
             last_login: None,
@@ -315,6 +330,21 @@ impl User {
     /// `isSuperAdmin()`.
     pub fn is_super_admin(&self) -> bool {
         self.has_role(ROLE_SUPER_ADMIN)
+    }
+
+    /// `hasTeamleadRole()`: only the role itself, not a higher one.
+    pub fn is_teamlead(&self) -> bool {
+        self.has_role(ROLE_TEAMLEAD)
+    }
+
+    /// `isRegularUserOnly()`: the user has no role that gives more rights.
+    pub fn has_only_default_role(&self) -> bool {
+        self.roles.iter().all(|role| role == ROLE_USER)
+    }
+
+    /// `isSystemAccount()`.
+    pub fn is_system_account(&self) -> bool {
+        self.kind == AccountKind::System
     }
 
     /// `canAssignRole($role)`: a role that this user can give to a user.

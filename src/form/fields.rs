@@ -14,7 +14,8 @@ use symfony_doctrine_bridge::form::data_transformer::CollectionToArrayTransforme
 use symfony_form::callback_transformer::CallbackTransformer;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::{
-    checkbox_type, choice_type, collection_type, date_type, money_type, text_type, textarea_type,
+    checkbox_type, choice_type, collection_type, date_time_type, date_type, money_type, text_type,
+    textarea_type,
 };
 use symfony_form::form_builder_interface::FormBuilderInterface;
 use symfony_form::form_event::listener;
@@ -57,6 +58,10 @@ pub const FIXED_RATE_TYPE: &str = "App\\Form\\Type\\FixedRateType";
 pub const HOURLY_RATE_TYPE: &str = "App\\Form\\Type\\HourlyRateType";
 /// `TagsInputType::class`.
 pub const TAGS_INPUT_TYPE: &str = "App\\Form\\Type\\TagsInputType";
+/// `BillableType::class`.
+pub const BILLABLE_TYPE: &str = "App\\Form\\Type\\BillableType";
+/// `DateTimeApiType::class`.
+pub const DATE_TIME_API_TYPE: &str = "App\\Form\\Type\\DateTimeApiType";
 /// `MetaFieldsCollectionType::class`.
 pub const META_FIELDS_TYPE: &str = "App\\Form\\Type\\MetaFieldsCollectionType";
 
@@ -101,6 +106,16 @@ pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
             defaults: || php_array!["label" => false],
         }),
         Arc::new(DayPickerType(Arc::clone(context))),
+        Arc::new(SimpleType {
+            class: BILLABLE_TYPE,
+            parent: YES_NO_TYPE,
+            defaults: || php_array!["label" => "billable", "help" => "help.billable"],
+        }),
+        Arc::new(SimpleType {
+            class: DATE_TIME_API_TYPE,
+            parent: date_time_type::CLASS,
+            defaults: || php_array!["widget" => "single_text", "html5" => true, "with_seconds" => false],
+        }),
         Arc::new(TagsInputType(Arc::clone(context))),
     ]
 }

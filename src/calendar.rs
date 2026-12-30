@@ -126,7 +126,7 @@ pub fn drag_and_drop(
         return Ok(PhpArray::new());
     }
     let copies_details = configuration.find("calendar.dragdrop_data").is_truthy();
-    let ids = recent_activity_ids(database, user_id, limit, viewer)?;
+    let ids = recent_activity_ids(database, user_id, None, limit, viewer)?;
     let records = find_by_ids(database, viewer, &ids)?;
     let entries = records.iter().map(|record| entry(record, copies_details));
     let recent = php_array![

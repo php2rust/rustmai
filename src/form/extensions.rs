@@ -7,7 +7,8 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
 use symfony_doctrine_bridge::form::types::entity_type;
 use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{choice_type, text_type};
+use symfony_form::extension::core::types::{checkbox_type, choice_type, text_type};
+use symfony_form::form_builder_interface::FormBuilderInterface;
 use symfony_form::form_interface::FormRef;
 use symfony_form::form_type_extension_interface::{
     FormTypeExtensionInterface, FormTypeExtensionRef,
@@ -17,6 +18,8 @@ use symfony_form::form_view::FormViewRef;
 use symfony_options_resolver::OptionsResolver;
 use symfony_routing::url_generator::ReferenceType;
 
+use super::fields::{BILLABLE_TYPE, YES_NO_TYPE};
+use super::timesheet::TIMESHEET_API_EDIT_FORM;
 use super::{FormContext, define, is_on, merge_attributes, option, resolver_error};
 use crate::routing::Router;
 
@@ -30,6 +33,7 @@ pub fn all(context: &FormContext) -> Vec<FormTypeExtensionRef> {
         Arc::new(SelectWithApiDataExtension {
             router: Arc::clone(&context.router),
         }),
+        Arc::new(ApiFormExtension),
     ]
 }
 
@@ -82,6 +86,58 @@ impl FormTypeExtensionInterface for HelpTranslationDomainExtension {
 
     fn class(&self) -> &'static str {
         "App\\Form\\Extension\\HelpTranslationDomainExtension"
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `ApiFormExtension`: changes the forms for the data that a client of the API
+/// sends. A client has no token against forged requests, and it can send a
+/// field with yes or no as each value that is true.
+///
+/// PHP finds the forms by the interface `ApiFormInterface`. Here they are in
+/// the list [`API_FORMS`].
+#[derive(Debug)]
+struct ApiFormExtension;
+
+/// The forms that have the interface `ApiFormInterface`.
+const API_FORMS: [&str; 1] = [TIMESHEET_API_EDIT_FORM];
+
+impl FormTypeExtensionInterface for ApiFormExtension {
+    fn get_extended_types(&self) -> Vec<String> {
+        API_FORMS.map(str::to_owned).into()
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        define(resolver, "csrf_protection", &["bool"], false)
+    }
+
+    fn build_form(&self, builder: &dyn FormBuilderInterface, _: &PhpArray) -> Result<(), Error> {
+        let mut flags = Vec::new();
+        for (name, field) in builder.all()? {
+            let parent = field.get_type()?.get_inner_type().get_parent();
+            let is_flag = parent.is_some_and(|parent| {
+                [checkbox_type::CLASS, BILLABLE_TYPE, YES_NO_TYPE].contains(&parent.as_str())
+            });
+            if is_flag {
+                let options = php_array![
+                    "label" => field.get_option("label", Value::Null),
+                    "required" => field.get_required(),
+                ];
+                flags.push((name, options));
+            }
+        }
+        for (name, options) in flags {
+            builder.remove(&name)?;
+            builder.add(name.as_str().into(), Some(checkbox_type::CLASS), options)?;
+        }
+        Ok(())
+    }
+
+    fn class(&self) -> &'static str {
+        "App\\Form\\Extension\\ApiFormExtension"
     }
 
     fn as_any(&self) -> &dyn Any {
