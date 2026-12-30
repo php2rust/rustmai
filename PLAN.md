@@ -24,15 +24,18 @@ is corrected in the repository of that port, not here.
    no comments; the list, the forms and the actions for selected rows of the
    tags; the list of the teams, the forms to create, copy and edit a team, and
    its access to customers and projects.
-4. Dashboard, calendar, quick entry and reports.
+4. Dashboard, calendar, quick entry and reports. Done: the calendar with its
+   settings, the calendar of another user, and the records to drag. Next: the
+   quick entry, the dashboard and the reports.
 5. Users, profiles, permissions and system settings.
 6. JSON API. Done: the firewall with the access tokens, and the routes to
-   read, stop, restart, duplicate, export and delete one time record, to pin
+   list, create, read, change, stop, restart, duplicate, export and delete time
+   records, to read the recent ones, to read the buttons of a record, a
+   customer, a project or an activity, to pin
    and delete a comment of a customer or a project, to delete a rate of
    these or of an activity, to copy a project, to delete a tag or a team, and
    to change the customers, projects and activities of a team.
-   Next: the lists, the routes that create and change a record, and the other
-   entities.
+   Next: the lists and the forms of the other entities.
 7. Invoices and exports (PDF, XLSX, CSV).
 8. Console commands and database migrations.
 
@@ -45,9 +48,7 @@ is corrected in the repository of that port, not here.
   the templates to Rust.
 - A route that is not ported answers with status 501, never with a page that
   only looks correct.
-- The query of a list and `TimesheetVoter` have the rules of the teams.
-  `UserVoter` does not have them yet: a question about the data of another
-  user gives an error, not a guess.
+- The queries of the lists and the voters have the rules of the teams.
 - PHP plugins of Kimai cannot run here. The templates keep each event that
   Kimai sends (`ThemeEvent` and others), so that a plugin has a place to be
   ported to.
@@ -130,6 +131,11 @@ is corrected in the repository of that port, not here.
 - The boxes and the attachments that plugins add.
 - Markdown in a comment (`timesheet.markdown_content`), which is off by
   default.
+
+## Not ported in the calendar
+
+- The calendars of Google (`calendar.google` in the configuration file) and
+  the events that plugins add. `src/calendar.rs` has the place for both.
 
 ## Not ported in the API
 

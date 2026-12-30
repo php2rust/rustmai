@@ -109,6 +109,15 @@ Kimai: use them for other applications built on Symfony too.
 - **Hidden choices.** The same field can take a selected value that is hidden
   in one search form and refuse it in another one. Compare each form with a
   hidden entity in the address, also when the forms share their code.
+- **Requests of scripts.** A page can look correct and still not work, because
+  its script calls routes of an API. Read the scripts of the page for their
+  addresses, and port these routes in the same step (`compare/api.py`).
+- **Digits.** `\d` in a PHP pattern with the flag `u` matches the digits of all
+  scripts, but `(int)` knows only those of ASCII. Record such a rule with texts
+  that are at its limits (`src/api/parameters.rs`).
+- **Forms of an API.** An API can use the form of a page with other fields. The
+  body of the request also has its own rules before the form gets it: `false`
+  becomes `null`, and `hourly_rate` becomes `hourlyRate`.
 - **Copies.** `clone` in PHP runs `__clone()` of the entity, which leaves out
   the id and the number and copies the collections. Write a copy as a list of
   its properties, and compare all columns and all related rows. Look also for
