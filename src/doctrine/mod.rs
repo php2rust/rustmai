@@ -8,6 +8,9 @@ use std::sync::{Arc, OnceLock};
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use php2rs_doctrine_dbal::driver::poll_now;
 use php2rs_doctrine_dbal::tools::DsnParser;
+use php2rs_doctrine_dbal::types::{
+    DateTimeUtcImmutableType, DateTimeUtcType, TypeArgument, TypeProvider, TypeRegistry,
+};
 use php2rs_doctrine_dbal::{DriverManager, ParameterTypes};
 use php2rs_doctrine_orm::cache::pool::ArrayAdapter;
 use php2rs_doctrine_orm::configuration::Configuration;
@@ -26,6 +29,7 @@ fn exception(error: impl Display) -> Thrown {
 pub struct Database {
     parameters: PhpArray,
     configuration: Configuration,
+    types: Arc<dyn TypeProvider>,
 }
 
 impl Database {
@@ -54,9 +58,22 @@ impl Database {
         configuration.enable_native_lazy_objects(true)?;
         configuration.set_metadata_cache(Arc::new(ArrayAdapter::new()));
         configuration.set_query_cache(Arc::new(ArrayAdapter::new()));
+        // The database has all dates in UTC, for each time zone of the server.
+        let types = TypeRegistry::with_types([
+            (
+                "datetime".to_owned(),
+                TypeArgument::Instance(Arc::new(DateTimeUtcType)),
+            ),
+            (
+                "datetime_immutable".to_owned(),
+                TypeArgument::Instance(Arc::new(DateTimeUtcImmutableType)),
+            ),
+        ])
+        .map_err(exception)?;
         Ok(Self {
             parameters,
             configuration,
+            types: Arc::new(types),
         })
     }
 
@@ -66,12 +83,23 @@ impl Database {
         Some(value.to_string_lossy().into_owned())
     }
 
+    /// A new entity manager. It is not connected.
+    ///
+    /// # Errors
+    ///
+    /// The parameters of the connection are not valid.
+    pub fn entity_manager(&self) -> Result<Arc<EntityManager>, Thrown> {
+        let mut configuration = php2rs_doctrine_dbal::Configuration::new();
+        configuration.set_type_provider(Arc::clone(&self.types));
+        let connection =
+            DriverManager::get_connection(self.parameters.clone(), Some(configuration))
+                .map_err(exception)?;
+        EntityManager::create(Arc::new(connection), self.configuration.clone(), None)
+    }
+
     /// A new entity manager with a new connection.
     fn connect(&self) -> Result<Arc<EntityManager>, Thrown> {
-        let connection =
-            DriverManager::get_connection(self.parameters.clone(), None).map_err(exception)?;
-        let manager =
-            EntityManager::create(Arc::new(connection), self.configuration.clone(), None)?;
+        let manager = self.entity_manager()?;
         run_now(manager.connect())?;
         Ok(manager)
     }

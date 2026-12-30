@@ -1,0 +1,530 @@
+{
+    "entities": {
+        "User": {
+            "fields": {
+                "id": "id integer",
+                "alias": "alias string null 60",
+                "registeredAt": "registration_date datetime null",
+                "title": "title string null 50",
+                "avatar": "avatar string null 255",
+                "apiToken": "api_token string null 255",
+                "auth": "auth string null 20",
+                "username": "username string 180",
+                "email": "email string 180",
+                "accountNumber": "account string null 30",
+                "enabled": "enabled boolean",
+                "password": "password string",
+                "lastLogin": "last_login datetime null",
+                "confirmationToken": "confirmation_token string null 180",
+                "passwordRequestedAt": "password_requested_at datetime_immutable null",
+                "roles": "roles json",
+                "totpSecret": "totp_secret string null 255",
+                "totpEnabled": "totp_enabled boolean",
+                "systemAccount": "system_account boolean",
+                "signatureDate": "signature_date datetime_immutable null",
+                "color": "color string null 7"
+            },
+            "associations": {
+                "preferences": "App\\Entity\\UserPreference",
+                "memberships": "App\\Entity\\TeamMember",
+                "supervisor": "App\\Entity\\User"
+            },
+            "sql": "SELECT k0_.id AS id_0, k0_.alias AS alias_1, k0_.registration_date AS registration_date_2, k0_.title AS title_3, k0_.avatar AS avatar_4, k0_.api_token AS api_token_5, k0_.auth AS auth_6, k0_.username AS username_7, k0_.email AS email_8, k0_.account AS account_9, k0_.enabled AS enabled_10, k0_.password AS password_11, k0_.last_login AS last_login_12, k0_.confirmation_token AS confirmation_token_13, k0_.password_requested_at AS password_requested_at_14, k0_.roles AS roles_15, k0_.totp_secret AS totp_secret_16, k0_.totp_enabled AS totp_enabled_17, k0_.system_account AS system_account_18, k0_.signature_date AS signature_date_19, k0_.color AS color_20, k0_.supervisor_id AS supervisor_id_21 FROM kimai2_users k0_"
+        },
+        "UserPreference": {
+            "fields": {
+                "id": "id integer",
+                "name": "name string 50",
+                "value": "value string null 255"
+            },
+            "associations": {
+                "user": "App\\Entity\\User"
+            },
+            "sql": "SELECT k0_.id AS id_0, k0_.name AS name_1, k0_.value AS value_2, k0_.user_id AS user_id_3 FROM kimai2_user_preferences k0_"
+        },
+        "Timesheet": {
+            "fields": {
+                "id": "id integer",
+                "date": "date_tz date_immutable",
+                "begin": "start_time datetime",
+                "end": "end_time datetime null",
+                "timezone": "timezone string 64",
+                "duration": "duration integer null",
+                "break": "break integer null",
+                "description": "description text null",
+                "rate": "rate float",
+                "internalRate": "internal_rate float null",
+                "fixedRate": "fixed_rate float null",
+                "hourlyRate": "hourly_rate float null",
+                "exported": "exported boolean",
+                "billable": "billable boolean",
+                "category": "category string 10",
+                "modifiedAt": "modified_at datetime_immutable null"
+            },
+            "associations": {
+                "user": "App\\Entity\\User",
+                "activity": "App\\Entity\\Activity",
+                "project": "App\\Entity\\Project",
+                "tags": "App\\Entity\\Tag",
+                "meta": "App\\Entity\\TimesheetMeta"
+            },
+            "sql": "SELECT k0_.id AS id_0, k0_.date_tz AS date_tz_1, k0_.start_time AS start_time_2, k0_.end_time AS end_time_3, k0_.timezone AS timezone_4, k0_.duration AS duration_5, k0_.break AS break_6, k0_.description AS description_7, k0_.rate AS rate_8, k0_.internal_rate AS internal_rate_9, k0_.fixed_rate AS fixed_rate_10, k0_.hourly_rate AS hourly_rate_11, k0_.exported AS exported_12, k0_.billable AS billable_13, k0_.category AS category_14, k0_.modified_at AS modified_at_15, k0_.`user` AS user_16, k0_.activity_id AS activity_id_17, k0_.project_id AS project_id_18 FROM kimai2_timesheet k0_"
+        },
+        "TimesheetMeta": {
+            "fields": {
+                "id": "id integer",
+                "name": "name string 50",
+                "value": "value text null 65535",
+                "visible": "visible boolean"
+            },
+            "associations": {
+                "timesheet": "App\\Entity\\Timesheet"
+            },
+            "sql": "SELECT k0_.id AS id_0, k0_.name AS name_1, k0_.value AS value_2, k0_.visible AS visible_3, k0_.timesheet_id AS timesheet_id_4 FROM kimai2_timesheet_meta k0_"
+        },
+        "Project": {
+            "fields": {
+                "id": "id integer",
+                "name": "name string 150",
+                "orderNumber": "order_number text null 50",
+                "orderDate": "order_date datetime null",
+                "start": "start datetime null",
+                "end": "end datetime null",
+                "lockedUntil": "locked_until date_immutable null",
+                "timezone": "timezone string null 64",
+                "comment": "comment text null",
+                "visible": "visible boolean",
+                "billable": "billable boolean",
+                "invoiceText": "invoice_text text null",
+                "globalActivities": "global_activities boolean",
+                "number": "number string null 10",
+                "budget": "budget float",
+                "timeBudget": "time_budget integer",
+                "budgetType": "budget_type string null 10",
+                "color": "color string null 7",
+                "createdAt": "created_at datetime_immutable null"
+            },
+            "associations": {
+                "customer": "App\\Entity\\Customer",
+                "meta": "App\\Entity\\ProjectMeta",
+                "teams": "App\\Entity\\Team"
+            },
+            "sql": "SELECT k0_.id AS id_0, k0_.name AS name_1, k0_.order_number AS order_number_2, k0_.order_date AS order_date_3, k0_.start AS start_4, k0_.end AS end_5, k0_.locked_until AS locked_until_6, k0_.timezone AS timezone_7, k0_.comment AS comment_8, k0_.visible AS visible_9, k0_.billable AS billable_10, k0_.invoice_text AS invoice_text_11, k0_.global_activities AS global_activities_12, k0_.number AS number_13, k0_.budget AS budget_14, k0_.time_budget AS time_budget_15, k0_.budget_type AS budget_type_16, k0_.color AS color_17, k0_.created_at AS created_at_18, k0_.customer_id AS customer_id_19 FROM kimai2_projects k0_"
+        },
+        "ProjectMeta": {
+            "fields": {
+                "id": "id integer",
+                "name": "name string 50",
+                "value": "value text null 65535",
+                "visible": "visible boolean"
+            },
+            "associations": {
+                "project": "App\\Entity\\Project"
+            },
+            "sql": "SELECT k0_.id AS id_0, k0_.name AS name_1, k0_.value AS value_2, k0_.visible AS visible_3, k0_.project_id AS project_id_4 FROM kimai2_projects_meta k0_"
+        },
+        "Activity": {
+            "fields": {
+                "id": "id integer",
+                "name": "name string 150",
+                "comment": "comment text null",
+                "visible": "visible boolean",
+                "billable": "billable boolean",
+                "invoiceText": "invoice_text text null",
+                "number": "number string null 10",
+                "budget": "budget float",
+                "timeBudget": "time_budget integer",
+                "budgetType": "budget_type string null 10",
+                "color": "color string null 7",
+                "createdAt": "created_at datetime_immutable null"
+            },
+            "associations": {
+                "project": "App\\Entity\\Project",
+                "meta": "App\\Entity\\ActivityMeta",
+                "teams": "App\\Entity\\Team"
+            },
+            "sql": "SELECT k0_.id AS id_0, k0_.name AS name_1, k0_.comment AS comment_2, k0_.visible AS visible_3, k0_.billable AS billable_4, k0_.invoice_text AS invoice_text_5, k0_.number AS number_6, k0_.budget AS budget_7, k0_.time_budget AS time_budget_8, k0_.budget_type AS budget_type_9, k0_.color AS color_10, k0_.created_at AS created_at_11, k0_.project_id AS project_id_12 FROM kimai2_activities k0_"
+        },
+        "ActivityMeta": {
+            "fields": {
+                "id": "id integer",
+                "name": "name string 50",
+                "value": "value text null 65535",
+                "visible": "visible boolean"
+            },
+            "associations": {
+                "activity": "App\\Entity\\Activity"
+            },
+            "sql": "SELECT k0_.id AS id_0, k0_.name AS name_1, k0_.value AS value_2, k0_.visible AS visible_3, k0_.activity_id AS activity_id_4 FROM kimai2_activities_meta k0_"
+        },
+        "Customer": {
+            "fields": {
+                "id": "id integer",
+                "name": "name string 150",
+                "number": "number string null 50",
+                "comment": "comment text null",
+                "visible": "visible boolean",
+                "billable": "billable boolean",
+                "company": "company string null 100",
+                "vatId": "vat_id string null 50",
+                "contact": "contact string null 100",
+                "address": "address text null",
+                "country": "country string 2",
+                "language": "language string 35",
+                "currency": "currency string 3",
+                "phone": "phone string null 30",
+                "fax": "fax string null 30",
+                "mobile": "mobile string null 30",
+                "email": "email string null 75",
+                "homepage": "homepage string null 100",
+                "timezone": "timezone string 64",
+                "invoiceText": "invoice_text text null",
+                "addressLine1": "address_line1 string null 150",
+                "addressLine2": "address_line2 string null 150",
+                "addressLine3": "address_line3 string null 150",
+                "postCode": "postcode string null 20",
+                "city": "city string null 50",
+                "invoiceEmail": "invoice_email string null 75",
+                "buyerReference": "buyer_reference string null 50",
+                "budget": "budget float",
+                "timeBudget": "time_budget integer",
+                "budgetType": "budget_type string null 10",
+                "color": "color string null 7",
+                "createdAt": "created_at datetime_immutable null"
+            },
+            "associations": {
+                "meta": "App\\Entity\\CustomerMeta",
+                "teams": "App\\Entity\\Team",
+                "invoiceTemplate": "App\\Entity\\InvoiceTemplate"
+            },
+            "sql": "SELECT k0_.id AS id_0, k0_.name AS name_1, k0_.number AS number_2, k0_.comment AS comment_3, k0_.visible AS visible_4, k0_.billable AS billable_5, k0_.company AS company_6, k0_.vat_id AS vat_id_7, k0_.contact AS contact_8, k0_.address AS address_9, k0_.country AS country_10, k0_.language AS language_11, k0_.currency AS currency_12, k0_.phone AS phone_13, k0_.fax AS fax_14, k0_.mobile AS mobile_15, k0_.email AS email_16, k0_.homepage AS homepage_17, k0_.timezone AS timezone_18, k0_.invoice_text AS invoice_text_19, k0_.address_line1 AS address_line1_20, k0_.address_line2 AS address_line2_21, k0_.address_line3 AS address_line3_22, k0_.postcode AS postcode_23, k0_.city AS city_24, k0_.invoice_email AS invoice_email_25, k0_.buyer_reference AS buyer_reference_26, k0_.budget AS budget_27, k0_.time_budget AS time_budget_28, k0_.budget_type AS budget_type_29, k0_.color AS color_30, k0_.created_at AS created_at_31, k0_.invoice_template_id AS invoice_template_id_32 FROM kimai2_customers k0_"
+        },
+        "CustomerMeta": {
+            "fields": {
+                "id": "id integer",
+                "name": "name string 50",
+                "value": "value text null 65535",
+                "visible": "visible boolean"
+            },
+            "associations": {
+                "customer": "App\\Entity\\Customer"
+            },
+            "sql": "SELECT k0_.id AS id_0, k0_.name AS name_1, k0_.value AS value_2, k0_.visible AS visible_3, k0_.customer_id AS customer_id_4 FROM kimai2_customers_meta k0_"
+        },
+        "Tag": {
+            "fields": {
+                "id": "id integer",
+                "name": "name string 100",
+                "visible": "visible boolean",
+                "color": "color string null 7"
+            },
+            "associations": [],
+            "sql": "SELECT k0_.id AS id_0, k0_.name AS name_1, k0_.visible AS visible_2, k0_.color AS color_3 FROM kimai2_tags k0_"
+        },
+        "Team": {
+            "fields": {
+                "id": "id integer",
+                "name": "name string 100",
+                "color": "color string null 7"
+            },
+            "associations": {
+                "members": "App\\Entity\\TeamMember",
+                "customers": "App\\Entity\\Customer",
+                "projects": "App\\Entity\\Project",
+                "activities": "App\\Entity\\Activity"
+            },
+            "sql": "SELECT k0_.id AS id_0, k0_.name AS name_1, k0_.color AS color_2 FROM kimai2_teams k0_"
+        },
+        "TeamMember": {
+            "fields": {
+                "id": "id integer",
+                "teamlead": "teamlead boolean"
+            },
+            "associations": {
+                "user": "App\\Entity\\User",
+                "team": "App\\Entity\\Team"
+            },
+            "sql": "SELECT k0_.id AS id_0, k0_.teamlead AS teamlead_1, k0_.user_id AS user_id_2, k0_.team_id AS team_id_3 FROM kimai2_users_teams k0_"
+        }
+    },
+    "queries": {
+        "default": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {}
+        },
+        "order_begin": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) ORDER BY t.begin ASC, t.id ASC",
+            "parameters": {}
+        },
+        "order_end": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) ORDER BY t.end ASC, t.id ASC",
+            "parameters": {}
+        },
+        "order_duration": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) ORDER BY t.duration ASC, t.id ASC",
+            "parameters": {}
+        },
+        "order_rate": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) ORDER BY t.rate ASC, t.id ASC",
+            "parameters": {}
+        },
+        "order_hourlyRate": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) ORDER BY t.hourlyRate ASC, t.id ASC",
+            "parameters": {}
+        },
+        "order_customer": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.project p LEFT JOIN p.customer c WHERE t.user IN(2) ORDER BY c.name ASC, t.id ASC",
+            "parameters": {}
+        },
+        "order_project": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.project p WHERE t.user IN(2) ORDER BY p.name ASC, t.id ASC",
+            "parameters": {}
+        },
+        "order_activity": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.activity a WHERE t.user IN(2) ORDER BY a.name ASC, t.id ASC",
+            "parameters": {}
+        },
+        "order_description": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) ORDER BY t.description ASC, t.id ASC",
+            "parameters": {}
+        },
+        "order_billable": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) ORDER BY t.billable ASC, t.id ASC",
+            "parameters": {}
+        },
+        "order_exported": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) ORDER BY t.exported ASC, t.id ASC",
+            "parameters": {}
+        },
+        "state_running": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) AND t.end IS NULL ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {}
+        },
+        "state_stopped": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) AND t.end IS NOT NULL ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {}
+        },
+        "exported": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) AND t.exported = :exported ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "exported": true
+            }
+        },
+        "not_exported": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) AND t.exported = :exported ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "exported": false
+            }
+        },
+        "billable": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) AND t.billable = :billable ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "billable": true
+            }
+        },
+        "not_billable": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) AND t.billable = :billable ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "billable": false
+            }
+        },
+        "dates": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) AND t.begin >= :begin AND t.begin <= :end ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "begin": "2026-03-01T00:00:00+09:00",
+                "end": "2026-03-31T23:59:59+09:00"
+            }
+        },
+        "selected": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.project p LEFT JOIN p.customer c WHERE t.user IN(2) AND t.activity IN(:activity) AND t.project IN(:project) AND p.customer IN(:customer) AND :tags MEMBER OF t.tags ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "activity": [
+                    3
+                ],
+                "project": [
+                    4,
+                    5
+                ],
+                "customer": [
+                    6
+                ],
+                "tags": [
+                    7
+                ]
+            }
+        },
+        "teams_all_no_team": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.project p LEFT JOIN p.customer c LEFT JOIN t.activity a WHERE t.user IN(2) AND SIZE(c.teams) = 0 AND SIZE(p.teams) = 0 AND SIZE(a.teams) = 0 ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {}
+        },
+        "teams_project_no_team": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.project p WHERE t.user IN(2) AND SIZE(p.teams) = 0 ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {}
+        },
+        "teams_customer_no_team": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.project p LEFT JOIN p.customer c WHERE t.user IN(2) AND SIZE(c.teams) = 0 ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {}
+        },
+        "teams_activity_no_team": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.activity a WHERE t.user IN(2) AND SIZE(a.teams) = 0 ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {}
+        },
+        "teams_all_member": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.project p LEFT JOIN p.customer c LEFT JOIN t.activity a WHERE t.user IN(2) AND (SIZE(p.teams) = 0 OR :teams MEMBER OF p.teams) AND (SIZE(c.teams) = 0 OR :teams MEMBER OF c.teams) AND (SIZE(a.teams) = 0 OR :teams MEMBER OF a.teams) ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "teams": [
+                    10,
+                    11
+                ]
+            }
+        },
+        "teams_none_member": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {}
+        },
+        "teams_project_member": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.project p WHERE t.user IN(2) AND (SIZE(p.teams) = 0 OR :teams MEMBER OF p.teams) ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "teams": [
+                    10,
+                    11
+                ]
+            }
+        },
+        "teams_customer_member": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.project p LEFT JOIN p.customer c WHERE t.user IN(2) AND (SIZE(c.teams) = 0 OR :teams MEMBER OF c.teams) ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "teams": [
+                    10,
+                    11
+                ]
+            }
+        },
+        "teams_activity_member": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.activity a WHERE t.user IN(2) AND (SIZE(a.teams) = 0 OR :teams MEMBER OF a.teams) ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "teams": [
+                    10,
+                    11
+                ]
+            }
+        },
+        "everyone_teamlead": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.project p LEFT JOIN p.customer c LEFT JOIN t.activity a WHERE t.user IN(3, 2) AND (SIZE(p.teams) = 0 OR :teams MEMBER OF p.teams) AND (SIZE(c.teams) = 0 OR :teams MEMBER OF c.teams) AND (SIZE(a.teams) = 0 OR :teams MEMBER OF a.teams) ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "teams": [
+                    10
+                ]
+            }
+        },
+        "everyone_member": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.project p LEFT JOIN p.customer c LEFT JOIN t.activity a WHERE t.user IN(2) AND (SIZE(p.teams) = 0 OR :teams MEMBER OF p.teams) AND (SIZE(c.teams) = 0 OR :teams MEMBER OF c.teams) AND (SIZE(a.teams) = 0 OR :teams MEMBER OF a.teams) ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "teams": [
+                    10,
+                    11
+                ]
+            }
+        },
+        "everyone_super_admin": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {}
+        },
+        "search_one": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) AND t.description LIKE :searchTerm0 ESCAPE '!' ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "searchTerm0": "%foo%"
+            }
+        },
+        "search_two": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) AND (t.description LIKE :searchTerm0 ESCAPE '!' AND t.description LIKE :searchTerm1 ESCAPE '!') ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "searchTerm0": "%foo%",
+                "searchTerm1": "%bar%"
+            }
+        },
+        "search_excluded": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) AND ((t.description IS NULL OR t.description NOT LIKE :searchTerm1 ESCAPE '!') AND t.description LIKE :searchTerm0 ESCAPE '!') ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "searchTerm0": "%foo%",
+                "searchTerm1": "%bar%"
+            }
+        },
+        "search_only_excluded": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) AND (t.description IS NULL OR t.description NOT LIKE :searchTerm0 ESCAPE '!') ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "searchTerm0": "%bar%"
+            }
+        },
+        "search_mark": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) AND t.description LIKE :searchTerm0 ESCAPE '!' ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "searchTerm0": "%!!%"
+            }
+        },
+        "search_wildcards": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) AND t.description LIKE :searchTerm0 ESCAPE '!' ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "searchTerm0": "%50!%!_!!%"
+            }
+        },
+        "search_field": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.meta meta0 WITH meta0.name = :metaName0 WHERE t.user IN(2) AND (meta0.name = :metaName0 AND meta0.value LIKE :metaValue0 ESCAPE '!') ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "metaValue0": "%b%",
+                "metaName0": "a"
+            }
+        },
+        "search_field_any": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.meta meta0 WITH meta0.name = :metaName0 WHERE t.user IN(2) AND (meta0.name = :metaName0 AND meta0.value IS NOT NULL) ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "metaName0": "a"
+            }
+        },
+        "search_field_missing": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.meta meta0 WITH meta0.name = :metaName0 WHERE t.user IN(2) AND (NOT EXISTS(SELECT metaNotExists0 FROM App\\Entity\\TimesheetMeta metaNotExists0 WHERE metaNotExists0.timesheet = t.id AND metaNotExists0.name = :metaName0)) ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "metaName0": "a"
+            }
+        },
+        "search_field_empty": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.meta meta0 WITH meta0.name = :metaName0 WHERE t.user IN(2) AND ((meta0.name = :metaName0 AND meta0.value IS NULL) OR (NOT EXISTS(SELECT metaNotExists0 FROM App\\Entity\\TimesheetMeta metaNotExists0 WHERE metaNotExists0.timesheet = t.id AND metaNotExists0.name = :metaName0))) ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "metaName0": "a"
+            }
+        },
+        "search_field_excluded": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.meta meta0 WITH meta0.name = :metaName0 WHERE t.user IN(2) AND ((meta0.name = :metaName0 AND (meta0.value IS NULL OR meta0.value NOT LIKE :metaValue0 ESCAPE '!')) AND t.description LIKE :searchTerm0 ESCAPE '!') ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "metaValue0": "%b%",
+                "metaName0": "a",
+                "searchTerm0": "%foo%"
+            }
+        },
+        "search_field_internal": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {}
+        },
+        "search_field_letters": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {}
+        },
+        "search_colon": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) AND t.description LIKE :searchTerm0 ESCAPE '!' ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "searchTerm0": "%a:%"
+            }
+        },
+        "search_two_colons": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t LEFT JOIN t.meta meta0 WITH meta0.name = :metaName0 WHERE t.user IN(2) AND (meta0.name = :metaName0 AND meta0.value LIKE :metaValue0 ESCAPE '!') ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {
+                "metaValue0": "%b:c%",
+                "metaName0": "a"
+            }
+        },
+        "search_empty": {
+            "dql": "SELECT t FROM App\\Entity\\Timesheet t WHERE t.user IN(2) ORDER BY t.begin DESC, t.id DESC",
+            "parameters": {}
+        }
+    }
+}

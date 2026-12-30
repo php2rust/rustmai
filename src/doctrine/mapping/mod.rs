@@ -1,0 +1,77 @@
+//! The mapping of `src/Entity/*.php` for Doctrine: the properties of each
+//! class with their `#[ORM\...]` attributes. The indexes are not here,
+//! because nothing in this application makes the tables.
+
+mod customer;
+mod meta;
+mod property;
+mod team;
+mod timesheet;
+mod user;
+
+use std::sync::{Arc, Once};
+
+use php2rs_doctrine_orm::mapping::driver::attribute_driver::Paths;
+use php2rs_doctrine_orm::mapping::register_orm_classes;
+use php2rs_doctrine_persistence::mapping::driver::ClassNames;
+
+/// `App\Entity\User`.
+pub const USER: &str = "App\\Entity\\User";
+/// `App\Entity\UserPreference`.
+pub const USER_PREFERENCE: &str = "App\\Entity\\UserPreference";
+/// `App\Entity\Timesheet`.
+pub const TIMESHEET: &str = "App\\Entity\\Timesheet";
+/// `App\Entity\TimesheetMeta`.
+pub const TIMESHEET_META: &str = "App\\Entity\\TimesheetMeta";
+/// `App\Entity\Tag`.
+pub const TAG: &str = "App\\Entity\\Tag";
+/// `App\Entity\Customer`.
+pub const CUSTOMER: &str = "App\\Entity\\Customer";
+/// `App\Entity\CustomerMeta`.
+pub const CUSTOMER_META: &str = "App\\Entity\\CustomerMeta";
+/// `App\Entity\Project`.
+pub const PROJECT: &str = "App\\Entity\\Project";
+/// `App\Entity\ProjectMeta`.
+pub const PROJECT_META: &str = "App\\Entity\\ProjectMeta";
+/// `App\Entity\Activity`.
+pub const ACTIVITY: &str = "App\\Entity\\Activity";
+/// `App\Entity\ActivityMeta`.
+pub const ACTIVITY_META: &str = "App\\Entity\\ActivityMeta";
+/// `App\Entity\Team`.
+pub const TEAM: &str = "App\\Entity\\Team";
+/// `App\Entity\TeamMember`.
+pub const TEAM_MEMBER: &str = "App\\Entity\\TeamMember";
+
+/// The mapped classes.
+const CLASSES: [&str; 13] = [
+    USER,
+    USER_PREFERENCE,
+    TIMESHEET,
+    TIMESHEET_META,
+    TAG,
+    CUSTOMER,
+    CUSTOMER_META,
+    PROJECT,
+    PROJECT_META,
+    ACTIVITY,
+    ACTIVITY_META,
+    TEAM,
+    TEAM_MEMBER,
+];
+
+/// Declares the entities, one time for the process.
+pub fn register() {
+    static DECLARED: Once = Once::new();
+    DECLARED.call_once(|| {
+        register_orm_classes();
+        user::declare();
+        team::declare();
+        customer::declare();
+        timesheet::declare();
+    });
+}
+
+/// The classes, in place of the directory `src/Entity`.
+pub fn paths() -> Paths {
+    Paths::Locator(Arc::new(ClassNames::new(CLASSES)))
+}

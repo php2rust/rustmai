@@ -1,0 +1,134 @@
+//! `src/Repository/Search/SearchHelper.php`: the conditions of a search.
+
+use php2rs_compatibility_tools::value::{Thrown, Value};
+use php2rs_doctrine_orm::query::expr::{Andx, Join};
+use php2rs_doctrine_orm::query_builder::QueryBuilder;
+
+use crate::search_term::{SearchTerm, SearchTermPart};
+
+/// Not the backslash: `MySQL` would read `ESCAPE '\'` as a text without an end.
+const LIKE_ESCAPE: &str = " ESCAPE '!'";
+
+/// Where a search looks (`SearchConfiguration`).
+pub struct Configuration {
+    /// The field for the usual words, with its alias.
+    pub field: &'static str,
+    /// The class of the custom fields.
+    pub meta_class: &'static str,
+    /// The property of that class with the owner.
+    pub meta_owner: &'static str,
+}
+
+/// `%$value%`, with the wildcards of the value as usual characters.
+fn contains(value: &str) -> String {
+    let escaped = value
+        .replace('!', "!!")
+        .replace('%', "!%")
+        .replace('_', "!_");
+    format!("%{escaped}%")
+}
+
+/// The condition for one custom field.
+fn meta_condition(
+    builder: &mut QueryBuilder,
+    configuration: &Configuration,
+    part: &SearchTermPart,
+    name: &str,
+    index: usize,
+) -> Result<Andx, Thrown> {
+    let root = builder.get_root_alias()?;
+    let expr = builder.expr();
+    let (alias, parameter) = (format!("meta{index}"), format!(":metaName{index}"));
+    let has_name = || expr.eq(format!("{alias}.name"), parameter.as_str());
+    let field = format!("{alias}.value");
+    let is_missing = {
+        let Configuration {
+            meta_class,
+            meta_owner,
+            ..
+        } = configuration;
+        let other = format!("metaNotExists{index}");
+        format!(
+            "NOT EXISTS(SELECT {other} FROM {meta_class} {other} \
+             WHERE {other}.{meta_owner} = {root}.id AND {other}.name = {parameter})"
+        )
+    };
+
+    builder.left_join(
+        &format!("{root}.meta"),
+        &alias,
+        Some(Join::WITH),
+        Some(Value::from(has_name())),
+        None,
+    )?;
+    let and = expr.and_x(Vec::new())?;
+    match part.term.as_str() {
+        "*" => {
+            and.add(has_name())?.add(expr.is_not_null(&field))?;
+        }
+        "~" => {
+            and.add(is_missing)?;
+        }
+        "" => {
+            let is_empty = expr.and_x(vec![has_name().into(), expr.is_null(&field).into()])?;
+            and.add(expr.or_x(vec![is_empty.into(), is_missing.into()])?)?;
+        }
+        term => {
+            let value = format!("metaValue{index}");
+            let pattern = format!(":{value}{LIKE_ESCAPE}");
+            and.add(has_name())?;
+            if part.is_excluded {
+                let is_other = expr.not_like(&field, pattern);
+                and.add(expr.or_x(vec![expr.is_null(&field).into(), is_other.into()])?)?;
+            } else {
+                and.add(expr.like(&field, pattern))?;
+            }
+            builder.set_parameter(value, contains(term), None);
+        }
+    }
+    builder.set_parameter(format!("metaName{index}"), name, None);
+    Ok(and)
+}
+
+/// `addSearchTerm($qb, $query)`.
+///
+/// # Errors
+///
+/// The query builder has no root alias.
+pub fn add_search_term(
+    builder: &mut QueryBuilder,
+    configuration: &Configuration,
+    search: &SearchTerm,
+) -> Result<(), Thrown> {
+    let expr = builder.expr();
+    let all = expr.and_x(Vec::new())?;
+    let fields = search.parts().iter().filter_map(|part| {
+        let name = part.field.as_deref()?;
+        Some((part, name))
+    });
+    for (index, (part, name)) in fields.enumerate() {
+        all.add(meta_condition(builder, configuration, part, name, index)?)?;
+    }
+
+    let words = expr.and_x(Vec::new())?;
+    let parts = search.parts().iter().filter(|part| part.field.is_none());
+    for (index, part) in parts.enumerate() {
+        let parameter = format!("searchTerm{index}");
+        let pattern = format!(":{parameter}{LIKE_ESCAPE}");
+        let field = configuration.field;
+        if part.is_excluded {
+            let is_other = expr.not_like(field, pattern);
+            all.add(expr.or_x(vec![expr.is_null(field).into(), is_other.into()])?)?;
+        } else {
+            words.add(expr.or_x(vec![expr.like(field, pattern).into()])?)?;
+        }
+        builder.set_parameter(parameter, contains(&part.term), None);
+    }
+    if words.count() > 0 {
+        all.add(words)?;
+    }
+    if all.count() > 0 {
+        builder.and_where(vec![all.into()])?;
+    }
+    Ok(())
+}

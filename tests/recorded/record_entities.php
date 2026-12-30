@@ -1,0 +1,102 @@
+<?php
+// Records the mapping of Kimai's entities and the queries of its timesheet
+// list, for the tests in tests/. It needs no database. Run it in the
+// container image of Kimai: php record_entities.php > entities.json
+putenv('DATABASE_URL=mysql://user:password@localhost/kimai?serverVersion=8.0.36');
+$_SERVER['DATABASE_URL'] = $_ENV['DATABASE_URL'] = getenv('DATABASE_URL');
+require '/opt/kimai/vendor/autoload.php';
+
+use App\Entity\{Activity, Customer, Project, Tag, Team, Timesheet, User};
+use App\Repository\Query\TimesheetQuery;
+use App\Repository\TimesheetRepository;
+use App\Utils\SearchTerm;
+
+$kernel = new App\Kernel('prod', false);
+$kernel->boot();
+$em = $kernel->getContainer()->get('doctrine')->getManager();
+$out = [];
+foreach (['User', 'UserPreference', 'Timesheet', 'TimesheetMeta', 'Project', 'ProjectMeta', 'Activity', 'ActivityMeta', 'Customer', 'CustomerMeta', 'Tag', 'Team', 'TeamMember'] as $name) {
+    $metadata = $em->getClassMetadata('App\\Entity\\' . $name);
+    $fields = [];
+    foreach ($metadata->fieldMappings as $field => $mapping) {
+        $fields[$field] = $mapping['columnName'] . ' ' . $mapping['type'] . (($mapping['nullable'] ?? false) ? ' null' : '') . (isset($mapping['length']) ? ' ' . $mapping['length'] : '');
+    }
+    $associations = [];
+    foreach ($metadata->associationMappings as $field => $mapping) {
+        $associations[$field] = $mapping['targetEntity'];
+    }
+    $out['entities'][$name] = ['fields' => $fields, 'associations' => $associations, 'sql' => $em->createQuery("SELECT e FROM App\\Entity\\$name e")->getSQL()];
+}
+
+/** An object with an id, as the database gives it. */
+function entity(string $class, int $id): object
+{
+    $entity = in_array($class, [Customer::class, Team::class]) ? new $class('') : new $class();
+    (new ReflectionProperty($class, 'id'))->setValue($entity, $id);
+    return $entity;
+}
+$user = fn (int $id) => entity(User::class, $id);
+$team = function (int $id, array $leads, array $members) {
+    $team = entity(Team::class, $id);
+    foreach ($leads as $lead) { $team->addTeamlead($lead); }
+    foreach ($members as $member) { $team->addUser($member); }
+    return $team;
+};
+$none = [Project::class => false, Customer::class => false, Activity::class => false];
+$all = [Project::class => true, Customer::class => true, Activity::class => true];
+$only = fn (string $class) => [$class => true] + $none;
+$own = function (?callable $change = null) use ($user) {
+    $worker = $user(2);
+    $query = new TimesheetQuery();
+    $query->setUser($worker);
+    $query->setCurrentUser($worker);
+    if ($change !== null) { $change($query); }
+    return $query;
+};
+$search = fn (string $term) => $own(fn ($q) => $q->setSearchTerm(new SearchTerm($term)));
+$queries = ['default' => [$none, $own()]];
+foreach (['begin', 'end', 'duration', 'rate', 'hourlyRate', 'customer', 'project', 'activity', 'description', 'billable', 'exported'] as $column) {
+    $queries["order_$column"] = [$none, $own(fn ($q) => $q->setOrderBy($column)->setOrder('ASC'))];
+}
+$queries += [
+    'state_running' => [$none, $own(fn ($q) => $q->setState(TimesheetQuery::STATE_RUNNING))],
+    'state_stopped' => [$none, $own(fn ($q) => $q->setState(TimesheetQuery::STATE_STOPPED))],
+    'exported' => [$none, $own(fn ($q) => $q->setExported(TimesheetQuery::STATE_EXPORTED))],
+    'not_exported' => [$none, $own(fn ($q) => $q->setExported(TimesheetQuery::STATE_NOT_EXPORTED))],
+    'billable' => [$none, $own(fn ($q) => $q->setBillable(true))],
+    'not_billable' => [$none, $own(fn ($q) => $q->setBillable(false))],
+    'dates' => [$none, $own(function ($q) { $q->setBegin(new DateTime('2026-03-01 12:00', new DateTimeZone('Asia/Tokyo'))); $q->setEnd(new DateTime('2026-03-31 12:00', new DateTimeZone('Asia/Tokyo'))); })],
+    'selected' => [$none, $own(function ($q) { $q->addActivity(entity(Activity::class, 3)); $q->addProject(entity(Project::class, 4)); $q->addProject(entity(Project::class, 5)); $q->addCustomer(entity(Customer::class, 6)); $q->addTag(entity(Tag::class, 7)); })],
+    'teams_all_no_team' => [$all, $own()],
+    'teams_project_no_team' => [$only(Project::class), $own()],
+    'teams_customer_no_team' => [$only(Customer::class), $own()],
+    'teams_activity_no_team' => [$only(Activity::class), $own()],
+];
+$member = $user(2); $other = $user(3); $team(10, [$other], [$member]); $second = $team(11, [], [$member]);
+$memberQuery = function () use ($member) { $q = new TimesheetQuery(); $q->setUser($member); $q->setCurrentUser($member); return $q; };
+foreach (['all' => $all, 'none' => $none, 'project' => $only(Project::class), 'customer' => $only(Customer::class), 'activity' => $only(Activity::class)] as $name => $restrictions) {
+    $queries["teams_{$name}_member"] = [$restrictions, $memberQuery()];
+}
+$leadQuery = new TimesheetQuery(); $leadQuery->setCurrentUser($other);
+$queries['everyone_teamlead'] = [$all, $leadQuery];
+$plainQuery = new TimesheetQuery(); $plainQuery->setCurrentUser($member);
+$queries['everyone_member'] = [$all, $plainQuery];
+$boss = $user(1); $boss->addRole('ROLE_SUPER_ADMIN');
+$bossQuery = new TimesheetQuery(); $bossQuery->setCurrentUser($boss);
+$queries['everyone_super_admin'] = [$all, $bossQuery];
+foreach (['one' => 'foo', 'two' => ' foo  bar ', 'excluded' => 'foo !bar', 'only_excluded' => '!bar', 'mark' => '!', 'wildcards' => '50%_!', 'field' => 'a:b', 'field_any' => 'a:*', 'field_missing' => 'a:~', 'field_empty' => 'a:""', 'field_excluded' => 'a:!b foo', 'field_internal' => '__a:b', 'field_letters' => 'é:b', 'colon' => 'a:', 'two_colons' => 'a:b:c', 'empty' => ' '] as $name => $term) {
+    $queries["search_$name"] = [$none, $search($term)];
+}
+$repository = $em->getRepository(Timesheet::class);
+foreach ($queries as $name => [$restrictions, $query]) {
+    (new ReflectionProperty(TimesheetRepository::class, 'hasTeamRestrictions'))->setValue($repository, $restrictions);
+    $builder = $repository->getQueryBuilderForQuery($query);
+    $parameters = [];
+    foreach ($builder->getParameters() as $parameter) {
+        $value = $parameter->getValue();
+        $plain = fn ($v) => match (true) { $v instanceof DateTimeInterface => $v->format(DATE_ATOM), is_object($v) => $v->getId(), default => $v };
+        $parameters[$parameter->getName()] = is_array($value) ? array_map($plain, $value) : $plain($value);
+    }
+    $out['queries'][$name] = ['dql' => $builder->getDQL(), 'parameters' => (object) $parameters];
+}
+echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), "\n";
