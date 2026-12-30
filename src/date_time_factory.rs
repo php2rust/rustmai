@@ -14,6 +14,10 @@ pub struct DateTimeFactory {
 }
 
 /// An error of a date as the exception that PHP throws.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "`map_err` gives the error by value"
+)]
 fn exception(error: DateError) -> Thrown {
     thrown(&error)
 }
@@ -63,7 +67,7 @@ impl DateTimeFactory {
     pub fn start_of_week(&self, date: &DateTimeImmutable) -> Result<DateTimeImmutable, Thrown> {
         let is_sunday = number(date, "N") == 7;
         if !self.starts_on_sunday {
-            return day_of_week(date, 1).and_then(start_of_day);
+            return day_of_week(date, 1).and_then(|day| start_of_day(&day));
         }
         // The week of ISO 8601 ends with the Sunday that starts this week.
         let week = if is_sunday {
@@ -71,7 +75,7 @@ impl DateTimeFactory {
         } else {
             date.modify("-1 week").map_err(exception)?
         };
-        day_of_week(&week, 7).and_then(start_of_day)
+        day_of_week(&week, 7).and_then(|day| start_of_day(&day))
     }
 
     /// `getEndOfWeek($date)`.
@@ -81,14 +85,14 @@ impl DateTimeFactory {
     /// The date is out of range.
     pub fn end_of_week(&self, date: &DateTimeImmutable) -> Result<DateTimeImmutable, Thrown> {
         if !self.starts_on_sunday {
-            return day_of_week(date, 7).and_then(end_of_day);
+            return day_of_week(date, 7).and_then(|day| end_of_day(&day));
         }
         let week = if number(date, "N") == 7 {
             date.modify("+1 week").map_err(exception)?
         } else {
             date.clone()
         };
-        day_of_week(&week, 6).and_then(end_of_day)
+        day_of_week(&week, 6).and_then(|day| end_of_day(&day))
     }
 
     /// `createStartOfYear()`.
@@ -112,7 +116,7 @@ fn day_of_week(date: &DateTimeImmutable, day: i64) -> Result<DateTimeImmutable, 
 /// # Errors
 ///
 /// The date is out of range.
-pub fn start_of_day(date: DateTimeImmutable) -> Result<DateTimeImmutable, Thrown> {
+pub fn start_of_day(date: &DateTimeImmutable) -> Result<DateTimeImmutable, Thrown> {
     date.set_time(0, 0, 0, 0).map_err(exception)
 }
 
@@ -121,7 +125,7 @@ pub fn start_of_day(date: DateTimeImmutable) -> Result<DateTimeImmutable, Thrown
 /// # Errors
 ///
 /// The date is out of range.
-pub fn end_of_day(date: DateTimeImmutable) -> Result<DateTimeImmutable, Thrown> {
+pub fn end_of_day(date: &DateTimeImmutable) -> Result<DateTimeImmutable, Thrown> {
     date.set_time(23, 59, 59, 0).map_err(exception)
 }
 
@@ -132,7 +136,7 @@ pub fn end_of_day(date: DateTimeImmutable) -> Result<DateTimeImmutable, Thrown> 
 /// The date is out of range.
 pub fn start_of_month(date: &DateTimeImmutable) -> Result<DateTimeImmutable, Thrown> {
     let first = date.modify("first day of this month").map_err(exception)?;
-    start_of_day(first)
+    start_of_day(&first)
 }
 
 /// `getEndOfMonth($date)`.
@@ -142,7 +146,7 @@ pub fn start_of_month(date: &DateTimeImmutable) -> Result<DateTimeImmutable, Thr
 /// The date is out of range.
 pub fn end_of_month(date: &DateTimeImmutable) -> Result<DateTimeImmutable, Thrown> {
     let last = date.modify("last day of this month").map_err(exception)?;
-    end_of_day(last)
+    end_of_day(&last)
 }
 
 /// `$date->modify($modifier)`.

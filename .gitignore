@@ -1,3 +1,4 @@
 /target
 /static/build/
 /compare/out/
+__pycache__/

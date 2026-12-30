@@ -3,6 +3,7 @@
 pub mod date_range;
 pub mod extensions;
 pub mod label;
+pub mod multi_update;
 pub mod search;
 pub mod select;
 pub mod toolbar;
@@ -12,11 +13,14 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_doctrine_bridge::form::doctrine_orm_extension::doctrine_orm_extension;
 use symfony_form::exception::Error;
+use symfony_form::extension::csrf::csrf_extension::csrf_extension;
 use symfony_form::extension::validator::validator_extension::validator_extension;
 use symfony_form::form_factory::FormFactory;
 use symfony_form::form_view::FormViewRef;
 use symfony_form::forms;
 use symfony_options_resolver::{DefaultValue, Error as ResolverError, OptionsResolver};
+use symfony_security_csrf::CsrfTokenManagerRef;
+use symfony_security_csrf::values::token_manager_value;
 use symfony_translation_contracts::TranslatorInterface;
 use symfony_validator::validator_builder::ValidatorBuilder;
 
@@ -42,6 +46,7 @@ pub struct FormContext {
     pub timezone: String,
     /// The texts of the page.
     pub translator: RequestTranslator,
+    pub csrf_tokens: CsrfTokenManagerRef,
 }
 
 /// `form.factory` of a request.
@@ -65,12 +70,18 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
             validator,
             None,
             None,
-            Some(translator),
+            Some(Arc::clone(&translator)),
         )?))
+        .add_extension(Arc::new(csrf_extension(
+            token_manager_value(context.csrf_tokens.clone()),
+            Some(translator),
+            Some("validators"),
+        )))
         .add_type_extensions(&extensions::all(context))
         .add_types(select::types(context))
         .add_types(search::types(context))
-        .add_type(Arc::new(toolbar::TimesheetToolbarForm::new(context)));
+        .add_type(Arc::new(toolbar::TimesheetToolbarForm::new(context)))
+        .add_type(Arc::new(multi_update::MultiUpdateTable));
     Ok(factory.get_form_factory())
 }
 

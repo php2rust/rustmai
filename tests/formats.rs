@@ -1,0 +1,152 @@
+//! Dates, amounts, links to pages and locked periods, with answers that Kimai
+//! gave (`tests/recorded/record_formats.php`).
+
+use std::convert::Infallible;
+use std::sync::LazyLock;
+
+use kimai_rs::configuration::SystemConfiguration;
+use kimai_rs::date_time_factory::DateTimeFactory;
+use kimai_rs::format;
+use kimai_rs::lockdown::Lockdown;
+use kimai_rs::pagination::Pagination;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use rstest::rstest;
+use serde_json::{Map, Value as Json, json};
+
+static FORMATS: LazyLock<Json> =
+    LazyLock::new(|| serde_json::from_str(include_str!("recorded/formats.json")).unwrap());
+
+/// The locales whose amounts changed between ICU 76.1, which the recording has,
+/// and ICU 78.3, whose data the port has.
+const CHANGED_AMOUNTS: [&str; 26] = [
+    "de_CH", "de_LI", "en_CH", "en_CZ", "en_EE", "en_ES", "en_FR", "en_GE", "en_GS", "en_HU",
+    "en_ID", "en_IT", "en_LT", "en_LV", "en_NO", "en_PK", "en_PL", "en_PT", "en_RO", "en_SK",
+    "en_UA", "eo", "es_CO", "fr_CH", "hu_HU", "it_CH",
+];
+
+fn date(text: &str, zone: &str) -> DateTimeImmutable {
+    let zone = DateTimeZone::new(zone).unwrap();
+    DateTimeImmutable::new(text, Some(&zone)).unwrap()
+}
+
+/// Compares what Kimai gave for all locales but the `changed` ones.
+#[track_caller]
+fn assert_locales(name: &str, changed: &[&str], actual: impl Fn(&str) -> Json) {
+    let mut recorded = FORMATS[name].as_object().unwrap().clone();
+    recorded.retain(|locale, _| !changed.contains(&locale.as_str()));
+    let actual: Map<String, Json> = recorded
+        .keys()
+        .map(|locale| (locale.clone(), actual(locale)))
+        .collect();
+    assert_eq!(recorded, actual);
+}
+
+#[test]
+fn dates() {
+    let date = date("2026-03-05 17:04:09", "UTC");
+    assert_locales("dates", &[], |locale| {
+        json!([
+            format::date_short(locale, "UTC", &date).unwrap(),
+            format::month(locale, &date).unwrap(),
+            format::month_and_year(locale, &date).unwrap(),
+        ])
+    });
+}
+
+#[test]
+fn amounts() {
+    let amounts = [
+        (1_234_567.895, Some("EUR")),
+        (-0.5, Some("JPY")),
+        (12.0, None),
+    ];
+    assert_locales("money", &CHANGED_AMOUNTS, |locale| {
+        let texts = amounts.map(|(amount, currency)| {
+            [true, false]
+                .map(|with_symbol| format::money(locale, amount, currency, with_symbol).unwrap())
+        });
+        json!(texts)
+    });
+}
+
+#[rstest]
+fn weeks(
+    #[values("monday", "sunday")] first_day: &str,
+    #[values(
+        "2025-12-28",
+        "2025-12-31",
+        "2026-01-01",
+        "2026-03-28",
+        "2026-03-29",
+        "2026-03-30"
+    )]
+    day: &str,
+) {
+    let moment = date(&format!("{day} 13:14:15"), "Europe/Berlin");
+    let factory = DateTimeFactory::new(moment.clone(), first_day == "sunday");
+    let week = [
+        factory.start_of_week(&moment).unwrap().format("c"),
+        factory.end_of_week(&moment).unwrap().format("c"),
+    ];
+    assert_eq!(FORMATS["weeks"][first_day][day], json!(week));
+}
+
+#[rstest]
+#[case::empty(0, 50, 1)]
+#[case::one_full_page(50, 50, 1)]
+#[case::last_with_one_record(51, 50, 2)]
+#[case::after_the_last(51, 50, 9)]
+#[case::first_of_many(100, 10, 1)]
+#[case::middle(100, 10, 5)]
+#[case::last_of_many(100, 10, 10)]
+#[case::dots_on_both_sides(200, 10, 6)]
+#[case::one_page_before_the_last_two(200, 10, 16)]
+#[case::dots_at_the_end(200, 10, 15)]
+fn page_links(#[case] total: i64, #[case] size: i64, #[case] page: i64) {
+    let pages = Pagination::new(total, size, page);
+    let html = pages.render("pagination m-0", |page| {
+        Ok::<_, Infallible>(format!("/list?page={page}&x"))
+    });
+    let actual = json!({
+        "html": html.unwrap(),
+        "first": pages.first_record(),
+        "last": pages.last_record(),
+    });
+    assert_eq!(FORMATS["pages"][format!("{total}/{size}/{page}")], actual);
+}
+
+#[rstest]
+fn locked_period(
+    #[values(
+        "none",
+        "no_end",
+        "month",
+        "grace",
+        "zone",
+        "list",
+        "reversed",
+        "invalid",
+        "invalid_grace"
+    )]
+    name: &str,
+) {
+    let periods = FORMATS["lockdown"].as_array().unwrap();
+    let period = periods.iter().find(|period| period["name"] == name);
+    let period = period.unwrap();
+    let settings = period["settings"].as_object().unwrap().iter();
+    let settings: PhpArray = settings
+        .map(|(name, value)| (name.as_str(), Value::from(value.as_str().unwrap())))
+        .collect();
+    let lockdown = Lockdown::new(&SystemConfiguration::new(&settings).unwrap());
+
+    let recorded = &period["answers"];
+    let answers = recorded.as_array().unwrap().iter().map(|answer| {
+        let [begin, now] = [0, 1].map(|index| date(answer[index].as_str().unwrap(), "Asia/Tokyo"));
+        let [regular, ignores_grace] = [false, true].map(|ignores_grace| {
+            !lockdown.is_active() || lockdown.is_editable(&begin, &now, ignores_grace)
+        });
+        json!([answer[0], answer[1], regular, ignores_grace])
+    });
+    assert_eq!(*recorded, answers.collect::<Json>());
+}

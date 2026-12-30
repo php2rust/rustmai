@@ -19,11 +19,12 @@ use symfony_form::form_event::{self, FormEvent};
 use symfony_form::form_events;
 use symfony_form::form_interface::FormRef;
 use symfony_form::form_type_interface::FormTypeInterface;
+use symfony_options_resolver::OptionsResolver;
 
 use super::date_range::{DATE_RANGE_TYPE, DateRange};
 use super::search::{BILLABLE_SEARCH_TYPE, PAGE_SIZE_TYPE, SEARCH_TERM_TYPE};
 use super::select::{ACTIVITY_TYPE, CUSTOMER_TYPE, PROJECT_TYPE, TAGS_TYPE};
-use super::{FormContext, option, text_option};
+use super::{FormContext, option, set_defaults, text_option};
 use crate::doctrine::RequestDatabase;
 use crate::repository::choices::{self, ActivityScope};
 use crate::repository::query::{Order, State, TimesheetQuery};
@@ -228,6 +229,10 @@ impl FormTypeInterface for TimesheetToolbarForm {
         let context = Arc::clone(&self.0);
         let listener = form_event::listener(move |event| add_entities(&context, event));
         builder.add_event_listener(form_events::PRE_SUBMIT, listener, 0)
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        set_defaults(resolver, [("csrf_protection", Value::Bool(false).into())])
     }
 
     fn as_any(&self) -> &dyn Any {

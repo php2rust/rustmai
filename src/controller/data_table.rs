@@ -1,0 +1,161 @@
+//! `src/Utils/DataTable.php`: a list as the templates show it.
+
+use std::fmt;
+
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
+use symfony_form::form_interface::FormRef;
+use symfony_form::form_view::view_object;
+
+use crate::pagination::Pagination;
+
+/// The methods that the templates call.
+const METHODS: [&str; 12] = [
+    "hasResults",
+    "getPagination",
+    "getTableName",
+    "getQuery",
+    "getSearchForm",
+    "getBatchForm",
+    "getSortedColumnNames",
+    "getColumns",
+    "hasConfiguration",
+    "getPaginationRoute",
+    "getOptions",
+    "getReloadEvents",
+];
+
+/// `orderBy` of a column.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum SortBy {
+    /// The name of the column is that of the field.
+    Name,
+    Field(&'static str),
+    /// The user cannot sort the list by this column.
+    Nothing,
+}
+
+/// `DataTable`.
+pub(super) struct DataTable {
+    pub(super) name: &'static str,
+    /// The object with the query, for the templates.
+    pub(super) query: Value,
+    pub(super) records: Vec<Object>,
+    pub(super) pagination: Pagination,
+    pub(super) pagination_route: &'static str,
+    pub(super) reload_events: &'static str,
+    pub(super) search_form: FormRef,
+    pub(super) batch_form: FormRef,
+    pub(super) columns: Columns,
+}
+
+/// The columns with their settings, in their order.
+#[derive(Debug, Clone)]
+pub(super) struct Columns(PhpArray);
+
+impl Columns {
+    /// The columns of a list whose rows the user can select.
+    pub(super) fn with_selection() -> Self {
+        let select = php_array![
+            "class" => "alwaysVisible multiCheckbox",
+            "orderBy" => false,
+            "title" => false,
+            "batchUpdate" => true,
+        ];
+        Self(php_array!["id" => select])
+    }
+
+    /// `addColumn($name, ['class' => $class, 'orderBy' => $sort])`.
+    pub(super) fn add(&mut self, name: &str, class: &str, sort: SortBy) {
+        let mut column = php_array!["class" => class];
+        match sort {
+            SortBy::Name => {}
+            SortBy::Field(field) => column.insert("orderBy", field.into()),
+            SortBy::Nothing => column.insert("orderBy", false.into()),
+        }
+        self.0.insert(name, column.into());
+    }
+}
+
+impl fmt::Debug for DataTable {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("DataTable")
+            .field("name", &self.name)
+            .field("pagination", &self.pagination)
+            .finish_non_exhaustive()
+    }
+}
+
+impl DataTable {
+    /// `createView()` of the search form. The templates read the query as the
+    /// data of the form.
+    fn search_form(&self) -> Result<Value, Thrown> {
+        let view = self.search_form.create_view(None);
+        let view = view.map_err(|error| error.to_thrown())?;
+        view.set_var("data", self.query.clone());
+        Ok(view_object(&view))
+    }
+
+    fn batch_form(&self) -> Result<Value, Thrown> {
+        let view = self.batch_form.create_view(None);
+        view.map(|view| view_object(&view))
+            .map_err(|error| error.to_thrown())
+    }
+
+    /// `getSortedColumnNames()`: the names with the data of the columns that
+    /// plugins add.
+    fn sorted_column_names(&self) -> PhpArray {
+        let names = self.columns.0.iter().map(|(name, _)| name.clone());
+        names
+            .map(|name| (name, Value::from(PhpArray::new())))
+            .collect()
+    }
+}
+
+impl PhpObject for DataTable {
+    fn class(&self) -> &'static str {
+        "App\\Utils\\DataTable"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        ["Countable", "IteratorAggregate", "Traversable"].contains(&class)
+    }
+
+    fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, Thrown>> {
+        let records = self.records.iter().cloned().map(Value::Object);
+        let rows = (0..).map(Value::Int).zip(records);
+        Some(Ok(rows.collect()))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        METHODS.map(str::to_owned).into()
+    }
+
+    fn call_method(&self, name: &str, _: &[Value]) -> Option<Result<Value, Thrown>> {
+        let known = METHODS
+            .iter()
+            .find(|known| known.eq_ignore_ascii_case(name));
+        Some(Ok(match *known? {
+            "hasResults" => Value::Bool(!self.records.is_empty()),
+            "getPagination" => Value::new_object(self.pagination),
+            "getTableName" => self.name.into(),
+            "getQuery" => self.query.clone(),
+            "getSearchForm" => return Some(self.search_form()),
+            "getBatchForm" => return Some(self.batch_form()),
+            "getSortedColumnNames" => self.sorted_column_names().into(),
+            "getColumns" => self.columns.0.clone().into(),
+            "hasConfiguration" => Value::Bool(true),
+            "getPaginationRoute" => self.pagination_route.into(),
+            "getOptions" => Value::from(php_array![
+                "columnConfig" => false,
+                "sticky" => true,
+                "reload" => self.reload_events,
+            ]),
+            "getReloadEvents" => self.reload_events.into(),
+            _ => return None,
+        }))
+    }
+}

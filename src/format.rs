@@ -3,9 +3,10 @@
 //! `src/Utils/LocaleFormatter.php`.
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
-use php2rs_compatibility_tools::intl_format::IntlDateFormatter;
+use php2rs_compatibility_tools::intl_format::{IntlDateFormatter, Number, NumberFormatter};
 use php2rs_compatibility_tools::regex::preg_quote;
 use php2rs_compatibility_tools::value::Thrown;
+use symfony_intl::currencies::Currencies;
 
 use crate::locales;
 
@@ -193,4 +194,50 @@ pub fn date_short(
     zoned
         .format_datetime(date)
         .map_err(|error| Thrown::new("IntlException", error.to_string(), 0))
+}
+
+/// `money($amount, $currency, $withCurrency)`: an amount in a locale. It is
+/// `None` for a currency that is not valid.
+///
+/// # Errors
+///
+/// The currency has no known number of digits.
+pub fn money(
+    locale: &str,
+    amount: f64,
+    currency: Option<&str>,
+    with_symbol: bool,
+) -> Result<Option<String>, Thrown> {
+    let error = |error: php2rs_compatibility_tools::intl_format::Error| {
+        Thrown::new("IntlException", error.to_string(), 0)
+    };
+    let mut formatter =
+        NumberFormatter::new(Some(locale), NumberFormatter::CURRENCY).map_err(error)?;
+    let half_up = Number::Int(i64::from(NumberFormatter::ROUND_HALFUP));
+    formatter
+        .set_attribute(NumberFormatter::ROUNDING_MODE, half_up)
+        .map_err(error)?;
+    if let Some(currency) = currency.filter(|_| with_symbol) {
+        return formatter.format_currency(amount, currency).map_err(error);
+    }
+
+    for (attribute, text) in [
+        (NumberFormatter::POSITIVE_PREFIX, ""),
+        (NumberFormatter::POSITIVE_SUFFIX, ""),
+        (NumberFormatter::NEGATIVE_PREFIX, "-"),
+        (NumberFormatter::NEGATIVE_SUFFIX, ""),
+    ] {
+        formatter.set_text_attribute(attribute, text);
+    }
+    // Without a currency, the locale gives the number of digits.
+    if let Some(currency) = currency {
+        let digits = Currencies::get_fraction_digits(&currency.to_uppercase())
+            .map_err(|error| Thrown::new("RuntimeException", error.to_string(), 0))?;
+        formatter
+            .set_attribute(NumberFormatter::FRACTION_DIGITS, Number::Int(digits))
+            .map_err(error)?;
+    }
+    formatter
+        .format(Number::Float(amount), NumberFormatter::TYPE_DEFAULT)
+        .map_err(error)
 }

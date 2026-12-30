@@ -3,6 +3,7 @@
 
 mod configuration;
 mod entities;
+mod formats;
 mod locales;
 mod routing;
 mod timesheet_list;

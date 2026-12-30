@@ -50,7 +50,7 @@ fn member(viewer: Viewer) -> Viewer {
 fn own(viewer: Viewer) -> TimesheetQuery {
     TimesheetQuery {
         user: Some(viewer.id),
-        ..TimesheetQuery::new(viewer)
+        ..TimesheetQuery::new(Some(viewer))
     }
 }
 
@@ -207,7 +207,7 @@ fn teams_without_entities(member: Viewer) {
 fn everyone_for_a_member(member: Viewer) {
     assert_query(
         "everyone_member",
-        &TimesheetQuery::new(member),
+        &TimesheetQuery::new(Some(member)),
         &ALL_ENTITIES,
     );
 }
@@ -224,7 +224,7 @@ fn everyone_for_a_teamlead() {
         sees_all_data: false,
         teams: vec![team],
     };
-    let query = TimesheetQuery::new(viewer);
+    let query = TimesheetQuery::new(Some(viewer));
     assert_query("everyone_teamlead", &query, &ALL_ENTITIES);
 }
 
@@ -234,7 +234,7 @@ fn everyone_for_a_super_admin(viewer: Viewer) {
         sees_all_data: true,
         ..viewer
     };
-    let query = TimesheetQuery::new(viewer);
+    let query = TimesheetQuery::new(Some(viewer));
     assert_query("everyone_super_admin", &query, &ALL_ENTITIES);
 }
 
@@ -299,4 +299,26 @@ fn form_choices(
 fn tag_choices() {
     let builder = choices::tags(&manager()).unwrap();
     assert_recorded(&ENTITIES["choices"]["tags"], &builder);
+}
+
+/// The page with the own records shows them also when their project is given
+/// to a team of other users.
+#[rstest]
+fn own_records_have_no_team_limit() {
+    let query = TimesheetQuery {
+        user: Some(2),
+        ..TimesheetQuery::new(None)
+    };
+    assert_query("default", &query, &ALL_ENTITIES);
+}
+
+#[rstest]
+#[case::nothing(TimesheetQuery::new(None), 0)]
+#[case::page(TimesheetQuery { page: 3, ..TimesheetQuery::new(None) }, 0)]
+#[case::size(TimesheetQuery { page_size: 10, ..TimesheetQuery::new(None) }, 1)]
+#[case::order(TimesheetQuery { order: Order::Ascending, order_by: String::from("end"), ..TimesheetQuery::new(None) }, 2)]
+#[case::entities(TimesheetQuery { customers: vec![1], tags: vec![1, 2], ..TimesheetQuery::new(None) }, 2)]
+#[case::state(TimesheetQuery { state: Some(State::Running), ..TimesheetQuery::new(None) }, 1)]
+fn number_of_filters(#[case] query: TimesheetQuery, #[case] expected: i64) {
+    assert_eq!(query.count_filter(), expected);
 }

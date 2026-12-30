@@ -11,11 +11,9 @@ use php2rs_compatibility_tools::date::object::{DateTime, date_of, thrown};
 use php2rs_compatibility_tools::date::{
     DateTimeImmutable, DateTimeZone, date_default_timezone_get,
 };
-use php2rs_compatibility_tools::intl_format::{Number, NumberFormatter};
 use php2rs_compatibility_tools::value::html::htmlspecialchars;
 use php2rs_compatibility_tools::value::ops::to_float;
 use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
-use symfony_intl::currencies::Currencies;
 use twig::Error;
 use twig::runtime::{Call, R};
 
@@ -184,48 +182,6 @@ pub fn form_time_presets(call: &Call<'_>, arguments: Vec<Value>) -> R {
     Ok(Value::Array(PhpArray::list(presets)))
 }
 
-/// The amount with the rules of the user's locale. It is `None` for a
-/// currency that is not valid.
-fn money_text(
-    locale: &str,
-    amount: f64,
-    currency: Option<&str>,
-    with_symbol: bool,
-) -> Result<Option<String>, Thrown> {
-    let error = |error: php2rs_compatibility_tools::intl_format::Error| {
-        Thrown::new("IntlException", error.to_string(), 0)
-    };
-    let mut formatter =
-        NumberFormatter::new(Some(locale), NumberFormatter::CURRENCY).map_err(error)?;
-    let half_up = Number::Int(i64::from(NumberFormatter::ROUND_HALFUP));
-    formatter
-        .set_attribute(NumberFormatter::ROUNDING_MODE, half_up)
-        .map_err(error)?;
-    if let Some(currency) = currency.filter(|_| with_symbol) {
-        return formatter.format_currency(amount, currency).map_err(error);
-    }
-
-    for (attribute, text) in [
-        (NumberFormatter::POSITIVE_PREFIX, ""),
-        (NumberFormatter::POSITIVE_SUFFIX, ""),
-        (NumberFormatter::NEGATIVE_PREFIX, "-"),
-        (NumberFormatter::NEGATIVE_SUFFIX, ""),
-    ] {
-        formatter.set_text_attribute(attribute, text);
-    }
-    // Without a currency, the locale gives the number of digits.
-    if let Some(currency) = currency {
-        let digits = Currencies::get_fraction_digits(&currency.to_uppercase())
-            .map_err(|error| Thrown::new("RuntimeException", error.to_string(), 0))?;
-        formatter
-            .set_attribute(NumberFormatter::FRACTION_DIGITS, Number::Int(digits))
-            .map_err(error)?;
-    }
-    formatter
-        .format(Number::Float(amount), NumberFormatter::TYPE_DEFAULT)
-        .map_err(error)
-}
-
 /// `$amount|money($currency, $withCurrency)`.
 pub fn money(call: &Call<'_>, arguments: Vec<Value>) -> R {
     let amount = arguments.first().map_or(0.0, to_float);
@@ -234,7 +190,7 @@ pub fn money(call: &Call<'_>, arguments: Vec<Value>) -> R {
     let with_symbol = arguments.get(2).is_none_or(Value::is_truthy);
     with_extension(call, |extension| {
         let locale = extension.format_locale();
-        let text = money_text(locale, amount, currency.as_deref(), with_symbol)?;
+        let text = format::money(locale, amount, currency.as_deref(), with_symbol)?;
         Ok(Value::from(text.unwrap_or_default()))
     })
 }

@@ -106,7 +106,9 @@ pub struct TimesheetQuery {
     pub search_term: Option<SearchTerm>,
     /// The only user whose records are in the list.
     pub user: Option<i64>,
-    pub viewer: Viewer,
+    /// The user whose teams limit the list. The list with the own records has
+    /// no such limit.
+    pub viewer: Option<Viewer>,
     pub begin: Option<DateTimeImmutable>,
     pub end: Option<DateTimeImmutable>,
     pub state: Option<State>,
@@ -119,8 +121,8 @@ pub struct TimesheetQuery {
 }
 
 impl TimesheetQuery {
-    /// `new TimesheetQuery()` for this user.
-    pub fn new(viewer: Viewer) -> Self {
+    /// `new TimesheetQuery()`, with `setCurrentUser()` for a viewer.
+    pub fn new(viewer: Option<Viewer>) -> Self {
         Self {
             page: 1,
             page_size: DEFAULT_PAGE_SIZE,
@@ -139,5 +141,24 @@ impl TimesheetQuery {
             activities: Vec::new(),
             tags: Vec::new(),
         }
+    }
+    /// `countFilter()`: how many fields of the search form have another value
+    /// than the default one. The page is no filter.
+    pub fn count_filter(&self) -> i64 {
+        let has_filter = [
+            self.page_size != DEFAULT_PAGE_SIZE,
+            self.order_by != "begin",
+            self.order != Order::Descending,
+            self.search_term.is_some(),
+            self.begin.is_some() || self.end.is_some(),
+            self.is_exported.is_some(),
+            self.state.is_some(),
+            self.is_billable.is_some(),
+            !self.tags.is_empty(),
+            !self.activities.is_empty(),
+            !self.projects.is_empty(),
+            !self.customers.is_empty(),
+        ];
+        has_filter.into_iter().map(i64::from).sum()
     }
 }

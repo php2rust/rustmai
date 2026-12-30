@@ -12,6 +12,11 @@ pub const EXTENSION: &str = "App\\Twig\\Extensions";
 
 /// The functions.
 pub fn functions() -> Vec<TwigCallable> {
+    [page_functions(), list_functions()].concat()
+}
+
+/// The functions of `functions.rs`.
+fn page_functions() -> Vec<TwigCallable> {
     vec![
         TwigCallable::function("config", None).rust(
             "crate::twig::functions::config",
@@ -90,6 +95,12 @@ pub fn functions() -> Vec<TwigCallable> {
             .rust("crate::twig::functions::tabler_locale", vec![]),
         TwigCallable::function("tabler_theme", None)
             .rust("crate::twig::functions::tabler_theme", vec![]),
+    ]
+}
+
+/// The functions of `formats.rs` and `tables.rs`.
+fn list_functions() -> Vec<TwigCallable> {
+    vec![
         TwigCallable::function("locale_format", None).rust(
             "crate::twig::formats::locale_format",
             vec![Parameter::required("name")],

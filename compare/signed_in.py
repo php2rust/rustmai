@@ -36,6 +36,12 @@ PATHS = [
     "/ja/about",
     "/zh_Hant/about",
     "/en/no-such-page",
+    "/en/timesheet/",
+    "/de/timesheet/page/2",
+    "/en/timesheet/?searchTerm=line&size=10&orderBy=duration&order=ASC",
+    "/en/timesheet/?customers%5B%5D=1&projects%5B%5D=1&state=3&billable=1",
+    "/en/timesheet/?daterange=2026-03-01+-+2026-03-31&tags%5B%5D=2",
+    "/en/timesheet/?daterange=nonsense&size=11",
 ]
 
 # What differs on purpose or with the time; everything else must be the same.
@@ -49,6 +55,13 @@ NORMALIZERS = {
     "clock": r"\d\d:\d\d:\d\d GMT",
     "remember": COOKIE + r"=[^;]+; expires=[^;]+; Max-Age=\d+",
     "session": r"KIMAI_SESSION=[0-9a-f]+",
+    "token": r"[0-9a-f]+\.[\w-]{20,}\.[\w-]{20,}",
+    # The time of a running record moves on between two requests.
+    "running": r'(data-since="[^"]*"\s+class="duration ">)-?\d+:\d\d',
+    # The port does not tell the manual where the visitor comes from.
+    "manual": r"\.html(?:\?utm_source=kimai&amp;utm_medium=[\w-]+)?\"",
+    # Symfony 8 connects a field with its error for screen readers.
+    "field-error": r'<(?:input|select)[^>]*is-invalid[^>]*>|<div class="invalid-feedback d-block"[^>]*>',
     "collapse": r"collapse_[0-9a-f]+",
     # The port has an icon of its own.
     "icons": r'(?:\s*<link (?:id="favicon" )?rel="(?:icon|apple-touch-icon(?:-precomposed)?|manifest)"[^>]*>)+',

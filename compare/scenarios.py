@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Compares the timesheet list with Kimai for many settings.
+
+    COMPARE_USERS=name:password,... DATABASE_SHELL='mariadb ... kimai' \
+        CLEAR_CACHE='...' python3 compare/scenarios.py [NAME ...]
+
+Each file in `compare/scenarios` changes the test database. Its first comment
+has the paths to compare. `DATABASE_SHELL` is a command that runs the SQL of
+its input. `CLEAR_CACHE` is a command that deletes `var/cache/prod/pools` of
+Kimai, because Kimai keeps the permissions there. The script needs both servers, and it runs `reset.sql` after each
+scenario. Use only a test database.
+"""
+
+import difflib
+import http.cookiejar
+import os
+import pathlib
+import re
+import shlex
+import subprocess
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from signed_in import COOKIE, NORMALIZERS, remember_me
+
+FILES = pathlib.Path(__file__).resolve().parent / "scenarios"
+SERVERS = {
+    "Kimai": os.environ.get("REFERENCE_URL", "http://127.0.0.1:8001"),
+    "port": os.environ.get("PORT_URL", "http://127.0.0.1:8002"),
+}
+LIST = "/en/timesheet/"
+STORED = "SELECT user_id, type, name, content FROM kimai2_bookmarks;"
+
+
+def sql(text: str) -> str:
+    """Runs SQL in the test database."""
+    command = shlex.split(os.environ["DATABASE_SHELL"])
+    result = subprocess.run(command, input=text, capture_output=True, text=True)
+    if result.returncode:
+        sys.exit(f"The database reports: {result.stderr}")
+    return result.stdout
+
+
+def change(text: str) -> None:
+    """Changes the test database for both servers."""
+    sql(text)
+    subprocess.run(shlex.split(os.environ["CLEAR_CACHE"]), check=True)
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *_):
+        return None
+
+
+class Browser:
+    """A signed-in browser for one server."""
+
+    def __init__(self, address: str, cookie: str):
+        self.address = address
+        jar = http.cookiejar.CookieJar()
+        self.opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}),
+            urllib.request.HTTPCookieProcessor(jar),
+            NoRedirect,
+        )
+        host = urllib.parse.urlsplit(address).hostname or ""
+        jar.set_cookie(
+            http.cookiejar.Cookie(
+                0, COOKIE, cookie, None, False, host, False, False, "/", True,
+                False, None, False, None, None, {},
+            )
+        )
+
+    def get(self, path: str) -> tuple[int, str, str]:
+        """The status, the target of a redirect and the page."""
+        try:
+            answer = self.opener.open(self.address + path)
+        except urllib.error.HTTPError as error:
+            answer = error
+        target = (answer.headers.get("Location") or "").replace(self.address, "")
+        return answer.status, target, answer.read().decode()
+
+
+def plain(page: str) -> list[str]:
+    """The page without the differences that are accepted."""
+    for name, regex in NORMALIZERS.items():
+        page = re.sub(regex, r"\1" if name == "running" else "", page)
+    # One element on a line, so that a difference is easy to read.
+    return [line.strip() for line in re.split(r"\n|(?<=>)", page) if line.strip()]
+
+
+def is_same(name: str, answers: list[tuple[int, str, str]]) -> bool:
+    """Compares two answers and prints the first differences."""
+    (status, target, page), (other_status, other_target, other_page) = answers
+    lines = list(
+        difflib.unified_diff(plain(page), plain(other_page), "Kimai", "port", lineterm="", n=0)
+    )
+    same = (status, target) == (other_status, other_target) and not lines
+    print("same     " if same else "DIFFERENT", name, status, target)
+    if not same:
+        print("  port:", other_status, other_target, *[line[:200] for line in lines[:12]], sep="\n  ")
+    return same
+
+
+def compare_stored_search(cookie: str) -> list[bool]:
+    """Stores, uses and removes a default search in one session."""
+    search = "searchTerm=line&daterange=1/1/2026+-+4/30/2026&customers[]=1&billable=1&size=25"
+    steps = [
+        ("store", f"?{search}&order=ASC&setDefaultQuery=&page=3&_token=TOKEN"),
+        ("use", ""),
+        ("other search", "?searchTerm=over"),
+        ("store with an error", "?size=7&setDefaultQuery=&_token=TOKEN"),
+        ("wrong token", "?removeDefaultQuery=x&_token=wrong"),
+        ("after the wrong token", ""),
+        ("remove", "?removeDefaultQuery=x&_token=TOKEN"),
+        ("after the removal", ""),
+    ]
+    answers = {}
+    for server, address in SERVERS.items():
+        sql("DELETE FROM kimai2_bookmarks;")
+        browser = Browser(address, cookie)
+        token = re.search(r'name="_token" value="([^"]+)"', browser.get(LIST)[2])
+        if token is None:
+            sys.exit(f"the list of {server} has no token")
+        answers[server] = []
+        for name, path in steps:
+            answer = browser.get(LIST + path.replace("TOKEN", token[1]))
+            answers[server].append((name, answer, sql(STORED)))
+    results = []
+    for (name, answer, rows), (_, other, other_rows) in zip(*answers.values()):
+        results.append(is_same(f"stored search: {name}", [answer, other]))
+        if rows != other_rows:
+            print("  the database is different:", rows, other_rows, sep="\n")
+            results.append(False)
+    return results
+
+
+def main() -> int:
+    accounts = [account.split(":", 1) for account in os.environ["COMPARE_USERS"].split(",")]
+    cookies = {user: remember_me(user, password) for user, password in accounts}
+    reset = (FILES / "reset.sql").read_text(encoding="utf-8")
+    names = sys.argv[1:] or sorted(file.stem for file in FILES.glob("*.sql"))
+    results = []
+    for name in names:
+        scenario = (FILES / f"{name}.sql").read_text(encoding="utf-8")
+        paths = re.findall(r"^-- (/.*)$", scenario, re.MULTILINE)
+        change(reset + scenario)
+        try:
+            for user, cookie in cookies.items():
+                browsers = [Browser(address, cookie) for address in SERVERS.values()]
+                for path in paths:
+                    answers = [browser.get(path) for browser in browsers]
+                    results.append(is_same(f"{name}: {user} {path}", answers))
+            if name == "reset":
+                results.extend(compare_stored_search(next(iter(cookies.values()))))
+        finally:
+            change(reset)
+    print(f"{results.count(True)} of {len(results)} answers are the same")
+    return 0 if all(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

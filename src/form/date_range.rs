@@ -149,8 +149,8 @@ impl RangeText {
             return Err(invalid());
         };
         let range = DateRange {
-            begin: Some(start_of_day(self.read_date(begin)?)?),
-            end: Some(end_of_day(self.read_date(end)?)?),
+            begin: Some(start_of_day(&self.read_date(begin)?)?),
+            end: Some(end_of_day(&self.read_date(end)?)?),
         };
         if range.begin > range.end {
             let message = "Begin date must be before end date";

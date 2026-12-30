@@ -46,3 +46,20 @@ The report is
 `compare/out/signed-in/rust/app-cases/replay-report.md`. The recordings
 contain cookies of the test users, so do not commit them. `NORMALIZERS` in the
 script lists each difference that is accepted, with its reason.
+
+## Settings, teams and permissions
+
+`scenarios.py` compares the timesheet list for each file in `scenarios/`. A
+file changes the database, and its first comment names the paths. The script
+also stores, uses and removes a default search. Both servers must run on a
+database with the data of `timesheets.sql`:
+
+```sh
+COMPARE_USERS=name:password,name:password \
+DATABASE_SHELL='mariadb --host=... kimai' \
+CLEAR_CACHE='rm -rf /path/to/kimai/var/cache/prod/pools' \
+python3 compare/scenarios.py
+```
+
+`reset.sql` runs before and after each scenario. It deletes the teams, the
+bookmarks and the permissions, so use only a test database.
