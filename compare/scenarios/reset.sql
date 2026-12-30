@@ -23,7 +23,11 @@ DELETE FROM kimai2_user_preferences WHERE user_id IN (@worker, @lead)
   AND name IN ('locale', 'timezone', 'first_weekday', 'daily_stats', 'calendar_initial_view');
 DELETE FROM kimai2_user_preferences WHERE user_id IN (@worker, @lead)
   AND name IN ('hourly_rate', 'internal_rate');
-DELETE FROM kimai2_user_preferences WHERE name = '_latest_approval';
+DELETE FROM kimai2_user_preferences WHERE name IN ('_latest_approval', '__pw_reset__');
+-- All users have seen the first steps, or each page is only a redirect.
+INSERT INTO kimai2_user_preferences (user_id, name, value)
+SELECT id, '__wizards__', 'intro,profile' FROM kimai2_users WHERE id > 1
+ON DUPLICATE KEY UPDATE value = 'intro,profile';
 DELETE FROM kimai2_working_times;
 DELETE FROM kimai2_customers_comments;
 DELETE FROM kimai2_projects_comments;

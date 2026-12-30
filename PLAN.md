@@ -38,7 +38,11 @@ is corrected in the repository of that port, not here.
    settings, the access tokens with their QR code, the two-factor login and
    the contract; the working times of a year; the system settings; the list of
    the locales; the first steps of a new user.
-6. JSON API. Done: the firewall with the access tokens, and the routes to
+6. The other pages, which answer with status 501 now: the times of all users
+   with their forms and actions, the favourite records, the saved columns of a
+   table, the registration of new users, the reset of a forgotten password,
+   the login links, and the pages for the plugins and the state of the system.
+7. JSON API. Done: the firewall with the access tokens, and the routes to
    list, create, read, change, stop, restart, duplicate, export and delete time
    records, to read the recent ones, to read the buttons of a record, a
    customer, a project or an activity, to pin
@@ -47,8 +51,8 @@ is corrected in the repository of that port, not here.
    change the customers, projects and activities of a team, and to add a box to
    the dashboard and to reset it.
    Next: the lists and the forms of the other entities.
-7. Invoices and exports (PDF, XLSX, CSV).
-8. Console commands and database migrations.
+8. Invoices and exports (PDF, XLSX, CSV).
+9. Console commands and database migrations.
 
 ## Decisions
 
