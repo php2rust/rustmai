@@ -38,10 +38,11 @@ is corrected in the repository of that port, not here.
    settings, the access tokens with their QR code, the two-factor login and
    the contract; the working times of a year; the system settings; the list of
    the locales; the first steps of a new user.
-6. The other pages, which answer with status 501 now: the times of all users
-   with their forms and actions, the favourite records, the saved columns of a
-   table, the registration of new users, the reset of a forgotten password,
-   the login links, and the pages for the plugins and the state of the system.
+6. **The other pages: done.** The times of all users with their forms, actions
+   and export; the favourite records; the saved columns of a table; the
+   registration of new users; the reset of a forgotten password with a login
+   link; the mails about the changes of an account; the page of the plugins;
+   the state of the system.
 7. JSON API. Done: the firewall with the access tokens, and the routes to
    list, create, read, change, stop, restart, duplicate, export and delete time
    records, to read the recent ones, to read the buttons of a record, a
@@ -185,6 +186,34 @@ is corrected in the repository of that port, not here.
   the report with the usual value. Kimai answers with status 500. The pages
   never make these addresses.
 
+## Different in the actions for many users
+
+- Kimai compares the users of the form by their display names, so it removes
+  one of two users with the same name. The port compares their ids.
+
+## Different in the pages of the system
+
+- The page about the state of the system shows the settings and the packages of
+  this program in place of those of PHP. The log goes to the standard output,
+  so the page has no log file, and the address that deletes it answers with
+  status 404. The program does not look for a new version of Kimai.
+- The page of the plugins does not load the list of plugins that one can buy,
+  because they are for PHP. A plugin that is ported to Rust belongs in
+  `src/plugin.rs`.
+
+## Not ported in the mails
+
+- The logo in the mails, which belongs to Kimai.
+- The events before a mail goes out (`EmailSelfRegistrationEvent`,
+  `EmailPasswordResetEvent` and others), which only plugins use.
+- The special value `REMOTE_ADDR` in `TRUSTED_PROXIES`.
+
+## Different in the login links and the limits
+
+- The port counts the uses of a login link, and the requests for a new
+  password, in the memory of the process. A new start sets them to zero. With
+  more than one process, each has its own count.
+
 ## Not ported in the API
 
 - The old tokens (`X-AUTH-USER` and `X-AUTH-TOKEN`), which Kimai removes in a
@@ -203,4 +232,4 @@ Each one has a workaround here, which goes away when the port is corrected.
 
 - The link to the source code (section 13 of the licence) is in the footer
   and on the About page. Put it on the sign-in page too.
-- Phases 1 to 5, and a database installation that does not need Kimai.
+- Phases 1 to 8, and a database installation that does not need Kimai.

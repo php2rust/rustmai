@@ -61,5 +61,5 @@
   {"name": "lead sends a role and a supervisor", "user": "lead", "form": "user_create", "path": "/en/admin/user/create", "fields": {"username": "new-user", "email": "new@example.com", "[plainPassword][first]": "long-password", "[plainPassword][second]": "long-password", "[roles][]": ["ROLE_ADMIN"], "supervisor": "3"}, "signs_in": true},
   {"name": "lead sends an own team", "user": "lead", "form": "user_create", "path": "/en/admin/user/create", "fields": {"username": "new-user", "email": "new@example.com", "[plainPassword][first]": "long-password", "[plainPassword][second]": "long-password", "[teams][]": ["1"]}, "signs_in": true},
   {"name": "lead sends another team", "user": "lead", "form": "user_create", "path": "/en/admin/user/create", "fields": {"username": "new-user", "email": "new@example.com", "[plainPassword][first]": "long-password", "[plainPassword][second]": "long-password", "[teams][]": ["3"]}, "signs_in": true},
-  {"name": "worker", "user": "worker", "form": "user_create", "path": "/en/admin/user/create", "signs_in": true}
+  {"name": "worker", "user": "worker", "form": "user_create", "path": "/en/admin/user/create", "signs_in": true, "denied": true}
 ]

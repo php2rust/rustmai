@@ -7,6 +7,7 @@ use symfony_string::UnicodeString;
 
 use crate::constants;
 use crate::doctrine::entity::{read_text, related};
+use crate::user::display_name_of;
 
 /// `convertToAsciiFilename($filename)`: words of ASCII letters and digits.
 ///
@@ -34,7 +35,8 @@ fn customer_name(customer: &Object) -> Result<String, Thrown> {
     Ok(company)
 }
 
-/// `getFilename()` for a list with only this customer and this project.
+/// `getFilename()` for a list with only this customer, this project and this
+/// user.
 ///
 /// # Errors
 ///
@@ -43,23 +45,27 @@ pub fn filename(
     today: &DateTimeImmutable,
     customer: Option<&Object>,
     project: Option<&Object>,
+    user: Option<&Object>,
 ) -> Result<String, Thrown> {
+    let mut parts = Vec::new();
+    let owner = project.map(|project| related(project, "customer"));
+    let owner = owner.transpose()?.flatten();
+    if let Some(customer) = customer.or(owner.as_ref()) {
+        parts.push(customer_name(customer)?);
+    }
+    if let Some(project) = project {
+        parts.push(read_text(project, "name")?);
+    }
+    if let Some(user) = user {
+        parts.push(display_name_of(user)?);
+    }
+    if parts.is_empty() {
+        parts.push(format!("{}-export", constants::SOFTWARE.to_lowercase()));
+    }
     let mut name = today.format("Ymd");
-    let mut add = |part: &str| -> Result<(), Thrown> {
+    for part in &parts {
         name.push('-');
         name.push_str(&ascii(part)?);
-        Ok(())
-    };
-    match (customer, project) {
-        (None, None) => add(&format!("{}-export", constants::SOFTWARE.to_lowercase()))?,
-        (Some(customer), None) => add(&customer_name(customer)?)?,
-        (customer, Some(project)) => {
-            let owner = related(project, "customer")?;
-            if let Some(customer) = customer.or(owner.as_ref()) {
-                add(&customer_name(customer)?)?;
-            }
-            add(&read_text(project, "name")?)?;
-        }
     }
     Ok(name)
 }

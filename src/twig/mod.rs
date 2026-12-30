@@ -45,6 +45,8 @@ use twig::extension::Extension;
 use twig::loader::{CompiledArrayLoader, CompiledEntry};
 use twig::runtime_loader::{FactoryRuntimeLoader, Runtime};
 use twig::{Environment, EnvironmentOptions, Error, TwigCallable};
+use twig_cssinliner_extra::CssInlinerExtension;
+use twig_inky_extra::InkyExtension;
 use twig_intl_extra::IntlExtension;
 
 use self::encore::Entrypoints;
@@ -56,6 +58,7 @@ use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::RequestDatabase;
 use crate::repository::query::Viewer;
 use crate::routing::Router;
+use crate::security::permissions::RolePermissionManager;
 use crate::theme::Theme;
 use crate::user::User;
 use crate::{constants, widget};
@@ -79,6 +82,7 @@ pub struct AppExtension {
     configuration: SystemConfiguration,
     checker: Arc<AuthorizationChecker>,
     database: Arc<RequestDatabase>,
+    permissions: Arc<RolePermissionManager>,
     entrypoints: Arc<Entrypoints>,
     router: Arc<Router>,
     /// The files that have a tag on the page.
@@ -180,6 +184,7 @@ impl Extension for AppExtension {
 pub struct Renderer {
     pub configuration: SystemConfiguration,
     pub database: Arc<RequestDatabase>,
+    pub permissions: Arc<RolePermissionManager>,
     pub entrypoints: Arc<Entrypoints>,
     /// `app` in the templates.
     pub app: Arc<AppVariable>,
@@ -189,6 +194,17 @@ pub struct Renderer {
     pub checker: Arc<AuthorizationChecker>,
     /// Renders a controller inside a page.
     pub fragments: Arc<FragmentHandler>,
+}
+
+/// The directories of the files that a page names.
+fn packages() -> Packages {
+    let package = |path: &[u8]| -> Arc<dyn PackageInterface> {
+        Arc::new(PathPackage::new(path, Arc::new(EmptyVersionStrategy), None))
+    };
+    Packages::new(
+        Some(package(b"/")),
+        [(b"avatars".to_vec(), package(b"avatars"))],
+    )
 }
 
 impl Renderer {
@@ -202,14 +218,16 @@ impl Renderer {
     }
 
     #[expect(clippy::disallowed_types, reason = "see the import")]
-    fn environment(&self, page: Page) -> Result<Rc<Environment>, Error> {
+    /// `twig` for one page or mail.
+    ///
+    /// # Errors
+    ///
+    /// The extensions do not fit together.
+    pub fn environment(&self, page: Page) -> Result<Rc<Environment>, Error> {
         let urls = self
             .router
             .snapshot()
             .map_err(|message| Error::exception("RuntimeException", message))?;
-        let package = |path: &[u8]| -> Arc<dyn PackageInterface> {
-            Arc::new(PathPackage::new(path, Arc::new(EmptyVersionStrategy), None))
-        };
         let translator: Arc<dyn TranslatorInterface> =
             Arc::new(RequestTranslator::new(page.locale.clone()));
         let locale = LocaleSwitcher::new(&page.locale, Vec::new(), None);
@@ -230,19 +248,19 @@ impl Renderer {
                 configuration: self.configuration.clone(),
                 checker: Arc::clone(&self.checker),
                 database: Arc::clone(&self.database),
+                permissions: Arc::clone(&self.permissions),
                 entrypoints: Arc::clone(&self.entrypoints),
                 router: Arc::clone(&self.router),
                 rendered: RefCell::default(),
                 tables: RefCell::default(),
                 page,
             }),
-            Rc::new(AssetExtension::new(Arc::new(Packages::new(
-                Some(package(b"/")),
-                [(b"avatars".to_vec(), package(b"avatars"))],
-            )))),
+            Rc::new(AssetExtension::new(Arc::new(packages()))),
             Rc::new(CsrfExtension),
             Rc::new(FormExtension::new(Some(Arc::clone(&translator)))),
             Rc::new(HttpKernelExtension),
+            Rc::new(CssInlinerExtension::new()),
+            Rc::new(InkyExtension::new()),
             Rc::new(IntlExtension::new()),
             Rc::new(LogoutUrlExtension::new(Arc::clone(&self.logout_urls))),
             Rc::new(RoutingExtension::new(Box::new(urls))),

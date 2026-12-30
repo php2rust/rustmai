@@ -35,6 +35,7 @@ use symfony_runtime::http_kernel_runner::RunnableKernel;
 
 use crate::error::{message, throwable};
 use crate::services::{Application, Services, session_options};
+use crate::trusted_hosts::trust;
 use crate::{controller, event_subscriber, locales, routing, security};
 
 /// Runs after all other listeners of `kernel.request`.
@@ -80,6 +81,7 @@ impl Kernel {
     ///
     /// The database does not answer, or a listener is not valid.
     pub fn boot(application: &Arc<Application>) -> Result<Arc<dyn RunnableKernel>, Throwable> {
+        trust(application.config()).map_err(throwable)?;
         let services = Arc::new(Services::new(Arc::clone(application))?);
         let dispatcher: Arc<dyn EventDispatcherInterface> = Arc::new(EventDispatcher::new());
         let controllers = controller::registry(&services)?;

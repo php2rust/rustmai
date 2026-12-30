@@ -22,6 +22,7 @@ mod team_list;
 mod timesheet_list;
 mod timesheet_values;
 mod totp;
+mod trusted_hosts;
 mod users;
 mod view;
 mod widgets;

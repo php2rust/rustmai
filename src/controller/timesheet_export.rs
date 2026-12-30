@@ -13,16 +13,15 @@ use symfony_http_foundation::header_utils::DISPOSITION_ATTACHMENT;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
-use symfony_security_core::user::UserRef;
 use symfony_security_core::user::user_interface::user_value;
 use symfony_translation_contracts::TranslatorInterface as _;
 
 use super::search::handle_search;
-use super::timesheet::{ROUTE, SEARCH_NAME, toolbar_form};
+use super::timesheet::{Records, new_query, toolbar_form};
 use super::{deny_access_unless_granted, locale, redirect_to_route, render};
-use crate::doctrine::mapping::{CUSTOMER, PROJECT};
+use crate::doctrine::mapping::{CUSTOMER, PROJECT, USER};
 use crate::error::{message, throwable};
-use crate::export::columns::columns;
+use crate::export::columns::{Column, columns};
 use crate::export::filename::filename;
 use crate::export::{FileFormat, Kind, Table, Template, csv, timesheet_exporter, xlsx};
 use crate::form::toolbar::timesheet as toolbar;
@@ -41,11 +40,12 @@ fn refuse(status: i64, text: &str) -> Throwable {
 
 /// `exportAction($exporter)`.
 pub(super) fn export(
+    kind: &'static Records,
     services: &Arc<Services>,
     request: &RequestHandle,
     arguments: &[Value],
 ) -> Result<Response, Throwable> {
-    deny_access_unless_granted(services, "export_own_timesheet")?;
+    deny_access_unless_granted(services, &kind.permission("export"))?;
     let account = services.user()?;
     let account = account.ok_or_else(|| message("the export needs a user"))?;
     let user = User::of(&account).ok_or_else(|| message("the export needs a user"))?;
@@ -55,31 +55,39 @@ pub(super) fn export(
     let exporter = timesheet_exporter(&services.database, &exporter).map_err(throwable)?;
     let exporter = exporter.ok_or_else(|| refuse(404, "Not Found"))?;
 
-    let mut query = TimesheetQuery::new(None);
+    let mut query = new_query(kind, services, user)?;
     query.base.order = Order::Ascending;
     let factory = services.form_factory(request, user)?;
-    let form = toolbar_form(services, &*factory, &query)?;
+    let form = toolbar_form(kind, services, &*factory, &query, false)?;
     // The search of the page counts, also when it is empty, and not the
     // default search of the user.
     request
         .with_mut(|request| request.query_mut().set("performSearch", Value::Bool(true)))
         .map_err(throwable)?;
-    if handle_search(services, request, user, &form, SEARCH_NAME)?.is_none() {
-        return redirect_to_route(services, request, ROUTE);
+    if handle_search(services, request, user, &form, kind.search)?.is_none() {
+        return redirect_to_route(services, request, kind.route);
     }
     if form.is_submitted() {
         toolbar::apply(&form, &mut query).map_err(throwable)?;
     }
-    query.users = vec![user.id()];
 
     let records = timesheet::find_all(&services.database, &query).map_err(throwable)?;
     match exporter.kind {
         Kind::Pdf => Err(refuse(501, "PDF files are not ported yet.")),
-        Kind::Print => print(services, request, &account, &query, records),
+        Kind::Print => {
+            let user = if kind.is_team() {
+                Value::Null
+            } else {
+                user_value(&account)
+            };
+            print(services, request, user, &query, records)
+        }
         Kind::Spreadsheet(format, template) => {
             let records: Vec<_> = records.into_iter().map(Timesheet::from_object).collect();
             let name = file_name(services, &query).map_err(throwable)?;
-            let content = file(services, request, format, &template, &records)?;
+            let shows_rates = services.is_granted(&kind.permission("view_rate"))?;
+            let columns = columns(&template.columns, shows_rates);
+            let content = file(request, format, &template, columns, &records)?;
             attachment(content, &format!("{name}.{}", format.extension()), format)
         }
     }
@@ -89,7 +97,7 @@ pub(super) fn export(
 fn print(
     services: &Services,
     request: &RequestHandle,
-    account: &UserRef,
+    user: Value,
     query: &TimesheetQuery,
     records: Vec<Object>,
 ) -> Result<Response, Throwable> {
@@ -98,7 +106,7 @@ fn print(
     let query = view_object(
         "App\\Repository\\Query\\TimesheetQuery",
         [
-            ("getUser", user_value(account)),
+            ("getUser", user),
             ("getBegin", date(&query.begin)),
             ("getEnd", date(&query.end)),
         ],
@@ -111,8 +119,8 @@ fn print(
     render(services, request, "timesheet/export.html.twig", parameters)
 }
 
-/// The name of the file. It has the name of the customer or of the project if
-/// the user selected only one.
+/// The name of the file. It has the name of the customer, of the project and of
+/// the user if the search has only one.
 fn file_name(services: &Services, query: &TimesheetQuery) -> Result<String, Thrown> {
     let manager = services.database.manager()?;
     let only = |class, ids: &[i64]| -> Result<Option<Object>, Thrown> {
@@ -124,19 +132,18 @@ fn file_name(services: &Services, query: &TimesheetQuery) -> Result<String, Thro
     let customer = only(CUSTOMER, &query.customers)?;
     let project = only(PROJECT, &query.projects)?;
     let today = DateTimeImmutable::now();
-    filename(&today, customer.as_ref(), project.as_ref())
+    let user = only(USER, &query.users)?;
+    filename(&today, customer.as_ref(), project.as_ref(), user.as_ref())
 }
 
 /// The content of the file.
 fn file(
-    services: &Services,
     request: &RequestHandle,
     format: FileFormat,
     template: &Template,
+    columns: Vec<Column>,
     records: &[Timesheet],
 ) -> Result<Vec<u8>, Throwable> {
-    let shows_rates = services.is_granted("view_rate_own_timesheet")?;
-    let columns = columns(&template.columns, shows_rates);
     let translator = RequestTranslator::new(locale(request));
     let locale = template.locale.as_deref();
     let translate = |title: &str| {

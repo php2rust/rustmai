@@ -9,6 +9,6 @@
   {"name": "wrong token of the form", "user": "worker", "form": "access_token_form", "path": "/en/profile/worker/create-access-token", "fields": {"name": "Phone", "_token": "nope"}, "signs_in": true},
   {"name": "another user", "user": "boss", "form": "access_token_form", "path": "/en/profile/zoe/create-access-token", "fields": {"name": "For Zoe"}, "signs_in": true, "opens": ["/en/profile/zoe/api-token", "/en/profile/zoe/api-token"]},
   {"name": "page of another user", "user": "boss", "form": "access_token_form", "path": "/en/profile/zoe/create-access-token", "fields": {"name": "For Zoe"}, "signs_in": true, "opens": ["/en/profile/boss/api-token", "/en/profile/zoe/api-token"]},
-  {"name": "lead and an admin", "user": "lead", "form": "access_token_form", "path": "/en/profile/zoe/create-access-token", "fields": {"name": "For Zoe"}, "signs_in": true},
-  {"name": "worker and another user", "user": "worker", "form": "access_token_form", "path": "/en/profile/lead/create-access-token", "fields": {"name": "For lead"}, "signs_in": true}
+  {"name": "lead and an admin", "user": "lead", "form": "access_token_form", "path": "/en/profile/zoe/create-access-token", "fields": {"name": "For Zoe"}, "signs_in": true, "denied": true},
+  {"name": "worker and another user", "user": "worker", "form": "access_token_form", "path": "/en/profile/lead/create-access-token", "fields": {"name": "For lead"}, "signs_in": true, "denied": true}
 ]

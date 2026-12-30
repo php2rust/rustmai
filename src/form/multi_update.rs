@@ -21,6 +21,7 @@ use super::fields::{
 };
 use super::select::{ACTIVITY_TYPE, CUSTOMER_TYPE, PROJECT_TYPE, TAGS_TYPE};
 use super::timesheet::{current_projects, submitted_id};
+use super::user::USER_TYPE;
 use super::{FormContext, define, is_on, option, query, set_defaults, text_option};
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::id;
@@ -252,6 +253,9 @@ impl FormTypeInterface for TimesheetMultiUpdate {
             append_or_replace(),
         )?;
         add("description", DESCRIPTION_TYPE, optional.clone())?;
+        if is_on(options, "include_user") {
+            add("user", USER_TYPE, optional.clone())?;
+        }
         if is_on(options, "include_exported") {
             let exported = php_array![
                 "label" => "mark_as_exported",
@@ -282,7 +286,12 @@ impl FormTypeInterface for TimesheetMultiUpdate {
     }
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
-        for name in ["include_rate", "include_exported", "include_billable"] {
+        for name in [
+            "include_rate",
+            "include_exported",
+            "include_billable",
+            "include_user",
+        ] {
             define(resolver, name, &["bool"], false)?;
         }
         let rules = ConstraintObject::list(&[Arc::new(Rules::new())]);
@@ -322,6 +331,7 @@ pub fn timesheet_data(entities: Value) -> Value {
         "project",
         "activity",
         "description",
+        "user",
         "exported",
         "billable",
         "fixedRate",

@@ -10,6 +10,7 @@ mod api_actions;
 mod api_entity;
 mod api_team;
 mod api_timesheet;
+mod bookmark;
 mod calendar;
 mod contract;
 mod customer;
@@ -17,20 +18,25 @@ mod customer_details;
 mod customer_form;
 mod dashboard;
 mod data_table;
+mod doctor;
 mod entity_export;
 mod entity_pages;
 pub mod error;
+mod favorite;
 mod form_page;
 mod help;
 pub mod homepage;
 mod page_setup;
+mod password_reset;
 mod permission;
+mod plugin;
 mod profile;
 mod project;
 mod project_details;
 mod project_form;
 mod quick_entry;
 pub mod redirect;
+mod registration;
 mod reporting;
 mod search;
 pub mod security;
@@ -81,29 +87,36 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         api_team::class(services),
         activity::class(services),
         api_timesheet::class(services),
+        bookmark::class(services),
         calendar::class(services),
         contract::class(services),
         customer::class(services),
+        doctor::class(services),
         error::class(services),
         help::class(services),
         homepage::class(services),
         wizard::class(services),
+        plugin::class(services),
         profile::class(services),
+        password_reset::class(services),
         project::class(services),
         quick_entry::class(services),
         system_configuration::class(services),
         redirect::framework_class(services),
         redirect::routing_class(services),
+        registration::class(services),
         security::class(services),
         security::two_factor_class(services),
         team::class(services),
         timesheet::class(services),
+        timesheet::team_class(services),
         user::class(services),
     ];
     let classes = classes
         .into_iter()
         .chain(api_entity::classes(services))
         .chain(dashboard::classes(services))
+        .chain(favorite::classes(services))
         .chain(permission::classes(services))
         .chain(reporting::classes(services))
         .chain(tag::classes(services));

@@ -344,6 +344,31 @@ impl User {
         })
     }
 
+    /// Nobody: a form and its rules for a page that needs no login. The dates
+    /// and the numbers have the locale of the page.
+    pub fn guest(locale: &str) -> Self {
+        let preference = |name: &str| (name.to_owned(), Some(locale.to_owned()));
+        Self {
+            id: 0,
+            username: String::new(),
+            alias: None,
+            title: None,
+            avatar: None,
+            color: None,
+            email: String::new(),
+            password: String::new(),
+            is_enabled: false,
+            kind: AccountKind::Person,
+            totp_secret: None,
+            roles: Vec::new(),
+            auth: None,
+            last_login: None,
+            signature_date: Value::Null,
+            preferences: vec![preference("language"), preference("locale")],
+            request_timezone: default_timezone(),
+        }
+    }
+
     /// `loadUserByIdentifier($identifier)`: the user with this name or e-mail
     /// address, if there is one.
     ///

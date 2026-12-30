@@ -253,6 +253,16 @@ pub fn find(manager: &EntityManager, query: &UserQuery) -> Result<Page, Thrown> 
     })
 }
 
+/// `countUser(true)`: the number of enabled users.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn count_enabled(manager: &EntityManager) -> Result<i64, Thrown> {
+    let enabled = php_array!["enabled" => true];
+    run_now(manager.get_repository(USER)?.count(&enabled))
+}
+
 /// `countUsersForQuery(new UserQuery())`: how many enabled users this user can
 /// see.
 ///

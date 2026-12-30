@@ -9,12 +9,13 @@ use symfony_password_hasher::hasher::password_hasher_factory_interface::{
 };
 use symfony_validator::validator::recursive_validator::RecursiveValidator;
 
-use super::entity::{WORK_CONTRACT_TYPE, add_preference, preference, set_preference};
+use super::entity::{WORK_CONTRACT_TYPE, add_preference, is_internal, preference, set_preference};
 use super::{default_language, default_preferences, default_timezone, language_of};
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{id_of, read_text, text, write};
 use crate::doctrine::mapping::USER;
+use crate::mail::notification::{Change, SecurityNotificationMailer};
 use crate::security::password_hashers;
 use crate::validator::{SaveError, check_groups};
 use crate::working_time::mode::NONE;
@@ -41,6 +42,7 @@ pub struct UserService {
     database: Arc<RequestDatabase>,
     validator: Arc<RecursiveValidator>,
     configuration: SystemConfiguration,
+    notifications: Arc<SecurityNotificationMailer>,
 }
 
 impl UserService {
@@ -49,11 +51,13 @@ impl UserService {
         database: Arc<RequestDatabase>,
         validator: Arc<RecursiveValidator>,
         configuration: SystemConfiguration,
+        notifications: Arc<SecurityNotificationMailer>,
     ) -> Self {
         Self {
             database,
             validator,
             configuration,
+            notifications,
         }
     }
 
@@ -94,22 +98,28 @@ impl UserService {
             &[]
         };
         check_groups(&self.validator, user, groups)?;
-        Self::hash_password(user)?;
+        let has_new_password = Self::hash_password(user)?;
         write(user, "plainPassword", Value::Null)?;
-        Ok(self.database.store(user)?)
+        self.database.store(user)?;
+        if has_new_password && !is_new && is_internal(user)? {
+            let change = Change::Password(Object::clone(user));
+            self.notifications.notify(&change);
+        }
+        Ok(())
     }
 
-    /// `hashPassword($user)`.
-    fn hash_password(user: &Object) -> Result<(), Thrown> {
+    /// `hashPassword($user)`: tells if the user has a new password.
+    fn hash_password(user: &Object) -> Result<bool, Thrown> {
         let plain = read_text(user, "plainPassword")?;
         if plain.is_empty() {
-            return Ok(());
+            return Ok(false);
         }
         let hash = password_hashers()
             .get_password_hasher(HasherSubject::name(USER))
             .and_then(|hasher| hasher.hash(&plain, None));
         let hash = hash.map_err(|error| Thrown::new("RuntimeException", error.to_string(), 0))?;
-        write(user, "password", Value::from(hash))
+        write(user, "password", Value::from(hash))?;
+        Ok(true)
     }
 
     /// `PrepareUserEvent` and the second `saveUser()` of `createAction()`:

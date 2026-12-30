@@ -36,5 +36,5 @@
   {"name": "wrong currency", "user": "boss", "form": "system_configuration_form_branding", "path": "/en/admin/system-config/edit/branding", "signs_in": true, "fields": {"[configuration][2][value]": "XXX"}},
   {"name": "unknown field", "user": "boss", "form": "system_configuration_form_branding", "path": "/en/admin/system-config/", "signs_in": true, "fields": {"[configuration][9][value]": "x"}},
   {"name": "wrong token", "user": "boss", "form": "system_configuration_form_branding", "path": "/en/admin/system-config/", "signs_in": true, "fields": {"[_token]": "nope"}},
-  {"name": "lead", "user": "lead", "form": "system_configuration_form_branding", "path": "/en/admin/system-config/", "signs_in": true, "fields": {}}
+  {"name": "lead", "user": "lead", "form": "system_configuration_form_branding", "path": "/en/admin/system-config/", "signs_in": true, "fields": {}, "denied": true}
 ]

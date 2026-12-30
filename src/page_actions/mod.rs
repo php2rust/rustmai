@@ -89,34 +89,36 @@ impl Context<'_> {
 ///
 /// What a voter, a route or the database reports, or the name is not known.
 pub fn actions(context: &Context<'_>, name: &str, payload: &PhpArray) -> Result<PhpArray, Error> {
-    let entity = || {
+    let entity = |name: &str| {
         let entity = payload.get(&Key::from(name)).and_then(Value::as_object);
         entity.ok_or_else(|| Error::logic("The buttons need an entity."))
     };
     let actions = match name {
         "activities" => activity::list(context)?,
-        "activity" => activity::entity(context, entity()?)?,
+        "activity" => activity::entity(context, entity(name)?)?,
         "customers" => customer::list(context)?,
-        "customer" => customer::entity(context, entity()?)?,
+        "customer" => customer::entity(context, entity(name)?)?,
         "dashboard" => dashboard::page(context, payload)?,
         "projects" => project::list(context)?,
         "project" => {
             let dates = payload.get(&Key::from("daterange"));
             let dates = dates.filter(|dates| matches!(dates, Value::String(_)));
             let dates = dates.cloned().unwrap_or_else(|| Value::from(""));
-            project::entity(context, entity()?, &dates)?
+            project::entity(context, entity(name)?, &dates)?
         }
         "quick_entry_links" => quick_entry::links(context, payload)?,
         "tags" => tag::list(context)?,
         "users" => user::list(context)?,
-        "user" => user::entity(context, entity()?)?,
+        "user" => user::entity(context, entity(name)?)?,
         "user_forms" => user::form_tabs(context, payload)?,
         "user_permissions" => user::permissions(context)?,
-        "tag" => tag::row(context, entity()?)?,
+        "tag" => tag::row(context, entity(name)?)?,
         "teams" => team::list(context)?,
-        "team" => team::entity(context, entity()?)?,
+        "team" => team::entity(context, entity(name)?)?,
         "timesheets" => timesheet::list(context)?,
-        "timesheet" => timesheet::entity(context, entity()?)?,
+        "timesheets_team" => timesheet::team_list(context)?,
+        "timesheet" => timesheet::entity(context, entity("timesheet")?)?,
+        "timesheet_team" => timesheet::team_entity(context, entity("timesheet")?)?,
         // Only a plugin has buttons for these pages.
         "contract" | "contract_links" | "contract_month" | "help_locales" | "weekly-times" => {
             Actions::default()

@@ -2,8 +2,10 @@
 //! that change a user. The getters are in [`crate::doctrine::getters`].
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
-use php2rs_compatibility_tools::date::object::DateTime;
-use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::date::object::{DateTime, date_of};
+use php2rs_compatibility_tools::hash::{Output, hash, hash_equals};
+use php2rs_compatibility_tools::value::vars::parse_str;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::collection_object;
 use php2rs_doctrine_orm::collection_object::ArrayCollectionObject;
 use php2rs_doctrine_orm::object::{Call, construct, method, register_method, void_method};
@@ -88,9 +90,73 @@ pub fn set_requires_password_reset(user: &Object, is_required: bool) -> Result<(
 }
 
 /// `isInternalUser()`: the password of the user is in the database.
-fn is_internal(user: &Object) -> Result<bool, Thrown> {
+///
+/// # Errors
+///
+/// The entity has no such property.
+pub fn is_internal(user: &Object) -> Result<bool, Thrown> {
     let auth = text(&read(user, "auth")?);
     Ok(auth.is_none_or(|auth| auth == AUTH_INTERNAL))
+}
+
+/// `getLoginLinkHash($loginLink)`: it identifies a login link.
+fn login_link_hash(link: &str) -> Option<String> {
+    let (_, query) = link.split_once('?')?;
+    text(parse_str(query.as_bytes()).get(&Key::from("hash"))?)
+}
+
+/// `hash('sha256', $hash)`. The link itself is not stored, because one could
+/// open it.
+fn stored_link_hash(link_hash: &str) -> Result<String, Thrown> {
+    let hash = hash(b"sha256", link_hash.as_bytes(), Output::Hex)?;
+    Ok(hash.to_string_lossy().into_owned())
+}
+
+/// `markPasswordResetLink($loginLink)`: only this link asks for a new
+/// password.
+///
+/// # Errors
+///
+/// The link has no hash, or what the database reports.
+pub fn mark_password_reset_link(user: &Object, link: &str) -> Result<(), Thrown> {
+    let Some(hash) = login_link_hash(link).filter(|hash| !hash.is_empty()) else {
+        let message = "Could not find hash in login link";
+        return Err(Thrown::new("InvalidArgumentException", message, 0));
+    };
+    let hash = stored_link_hash(&hash)?;
+    set_preference(user, PASSWORD_RESET_LINK, Some(&hash))
+}
+
+/// `isPasswordResetLink($loginLinkHash)`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn is_password_reset_link(user: &Object, hash: &str) -> Result<bool, Thrown> {
+    let stored = preference_of(user, PASSWORD_RESET_LINK)?.unwrap_or_default();
+    let hash = stored_link_hash(hash)?;
+    Ok(!stored.is_empty() && hash_equals(stored.as_bytes(), hash.as_bytes()))
+}
+
+/// `markPasswordRequested()`.
+///
+/// # Errors
+///
+/// The entity has no such property.
+pub fn mark_password_requested(user: &Object) -> Result<(), Thrown> {
+    let now = Value::new_object(DateTimeImmutable::now());
+    write(user, "passwordRequestedAt", now)
+}
+
+/// `isPasswordRequestNonExpired($seconds)`: the last request is not older.
+///
+/// # Errors
+///
+/// The entity has no such property.
+pub fn has_requested_password(user: &Object, seconds: i64) -> Result<bool, Thrown> {
+    let date = date_of(&read(user, "passwordRequestedAt")?);
+    let now = DateTimeImmutable::now().get_timestamp();
+    Ok(date.is_some_and(|date| date.get_timestamp() + seconds > now))
 }
 
 /// `requiresPasswordReset()`.

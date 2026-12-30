@@ -95,6 +95,26 @@ submissions in `NAME.json`:
 SHOW=1 python3 compare/forms.py basic rates
 ```
 
+A submission that must not reach its form has the mark `denied`. The script
+reports each other submission that ends at a closed page or at the sign-in
+page: two equal refusals say nothing about the form.
+
+## Mails
+
+`mails.py` is a mail server for both programs. It compares the mails, the
+pages and the database for each file in `mails/`: the registration, the reset
+of a password, and the changes of an account. Nothing goes out. Its first
+comment tells how to start the two servers. The cases of `no_hosts` need
+servers without `TRUSTED_HOSTS`:
+
+```sh
+MAIL_SERVERS=172.18.0.1:1031,127.0.0.1:1032 python3 compare/mails.py
+```
+
+It accepts these differences: the logo, the name of the product, the id of a
+form error (new in Symfony 8), and the HTML entities that Symfony 6.4 leaves in
+the text of a mail.
+
 ## Exports
 
 `exports.py` compares the files and the pages of the export for each file in

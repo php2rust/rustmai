@@ -26,9 +26,9 @@
   {"name": "wrong team in a dialog", "user": "boss", "form": "team_edit_form", "path": "/en/admin/customer/1/team-create", "fields": {"name": "", "[members][1][user]": "2"}, "headers": {"X-Requested-With": "Kimai-Modal"}, "signs_in": true},
   {"name": "wrong team in German", "user": "boss", "form": "team_edit_form", "path": "/de/admin/customer/1/team-create", "fields": {"name": "", "[members][0][teamlead]": null, "[members][1][user]": "2"}, "signs_in": true},
   {"name": "team for the second customer", "user": "boss", "form": "team_edit_form", "path": "/en/admin/customer/2/team-create", "fields": {"name": "New team"}, "signs_in": true},
-  {"name": "team for an unknown customer", "user": "boss", "form": "team_edit_form", "path": "/en/admin/customer/99/team-create", "signs_in": true},
+  {"name": "team for an unknown customer", "user": "boss", "form": "team_edit_form", "path": "/en/admin/customer/99/team-create", "signs_in": true, "denied": true},
   {"name": "team of the lead", "user": "lead", "form": "team_edit_form", "path": "/en/admin/customer/1/team-create", "fields": {"name": "New team", "[members][1][user]": "2"}, "signs_in": true},
   {"name": "team of the lead with a user of another team", "user": "lead", "form": "team_edit_form", "path": "/en/admin/customer/1/team-create", "fields": {"name": "New team", "[members][1][user]": "4"}, "signs_in": true},
-  {"name": "team of the lead for another customer", "user": "lead", "form": "team_edit_form", "path": "/en/admin/customer/2/team-create", "fields": {"name": "New team"}, "signs_in": true},
-  {"name": "team of the worker", "user": "worker", "form": "team_edit_form", "path": "/en/admin/customer/1/team-create", "signs_in": true}
+  {"name": "team of the lead for another customer", "user": "lead", "form": "team_edit_form", "path": "/en/admin/customer/2/team-create", "fields": {"name": "New team"}, "signs_in": true, "denied": true},
+  {"name": "team of the worker", "user": "worker", "form": "team_edit_form", "path": "/en/admin/customer/1/team-create", "signs_in": true, "denied": true}
 ]

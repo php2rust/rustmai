@@ -1,0 +1,2 @@
+-- Without favorites, the menu has only recent records.
+-- /en/favorite/timesheet/

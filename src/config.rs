@@ -4,10 +4,15 @@ use std::env;
 use std::net::SocketAddr;
 use std::path::PathBuf;
 
+use crate::trusted_hosts;
+
 /// The address when `LISTEN_ADDR` is not set.
 const DEFAULT_LISTEN_ADDR: &str = "127.0.0.1:8002";
 /// The directory when `STATIC_DIR` is not set.
 const DEFAULT_STATIC_DIR: &str = "static";
+
+/// The transport that sends nothing.
+const DEFAULT_MAILER_URL: &str = "null://null";
 
 /// The settings of the process.
 #[derive(Clone)]
@@ -16,6 +21,17 @@ pub struct Config {
     pub database_url: String,
     /// `APP_SECRET`: it signs the remember-me cookies.
     pub secret: String,
+    /// `MAILER_URL`, such as `smtp://user:password@mail.example.com:587`.
+    /// Without it, no mail goes out.
+    pub mailer_url: String,
+    /// `MAILER_FROM`: the address that sends the mails.
+    pub mailer_from: String,
+    /// `TRUSTED_HOSTS`: the names of this server. A mail has links only when
+    /// they are known.
+    pub trusted_hosts: String,
+    /// `TRUSTED_PROXIES`: the addresses of the proxies in front of this
+    /// server, with a comma between two.
+    pub trusted_proxies: Vec<String>,
     /// `LISTEN_ADDR`.
     pub listen_addr: SocketAddr,
     /// `STATIC_DIR`: the directory with the files that need no program.
@@ -23,6 +39,11 @@ pub struct Config {
 }
 
 impl Config {
+    /// A mail server is set.
+    pub fn has_mailer(&self) -> bool {
+        !self.mailer_url.starts_with("null://")
+    }
+
     /// Reads the environment.
     ///
     /// # Errors
@@ -35,10 +56,24 @@ impl Config {
                 .filter(|value| !value.is_empty())
                 .ok_or_else(|| format!("the environment variable {name} is not set"))
         };
+        let optional = |name: &str| env::var(name).unwrap_or_default().trim().to_owned();
+        let mailer_url = optional("MAILER_URL");
         let listen_addr = env::var("LISTEN_ADDR").unwrap_or_else(|_| DEFAULT_LISTEN_ADDR.into());
         Ok(Self {
             database_url: required("DATABASE_URL")?,
             secret: required("APP_SECRET")?,
+            mailer_url: if mailer_url.is_empty() {
+                DEFAULT_MAILER_URL.to_owned()
+            } else {
+                mailer_url
+            },
+            mailer_from: optional("MAILER_FROM"),
+            trusted_hosts: trusted_hosts::pattern(&optional("TRUSTED_HOSTS")),
+            trusted_proxies: optional("TRUSTED_PROXIES")
+                .split(',')
+                .map(|proxy| proxy.trim().to_owned())
+                .filter(|proxy| !proxy.is_empty())
+                .collect(),
             listen_addr: listen_addr
                 .parse()
                 .map_err(|_| format!("LISTEN_ADDR is not an address: {listen_addr}"))?,

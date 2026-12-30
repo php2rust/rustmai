@@ -26,7 +26,7 @@
   {"name": "create in German", "user": "boss", "form": "tag_edit_form", "path": "/de/admin/tags/create", "fields": {"name": ""}},
   {"name": "create in a window", "user": "boss", "form": "tag_edit_form", "path": "/en/admin/tags/create", "fields": {"name": ""}, "headers": {"X-Requested-With": "Kimai-Modal"}},
   {"name": "edit in a window", "user": "boss", "form": "tag_edit_form", "path": "/en/admin/tags/1/edit", "fields": {"name": "Window"}, "headers": {"X-Requested-With": "Kimai-Modal"}},
-  {"name": "edit without the permission", "user": "worker", "form": "tag_edit_form", "path": "/en/admin/tags/1/edit"},
+  {"name": "edit without the permission", "user": "worker", "form": "tag_edit_form", "path": "/en/admin/tags/1/edit", "denied": true},
   {"name": "team lead", "user": "lead", "form": "tag_edit_form", "path": "/en/admin/tags/1/edit", "fields": {"name": "x"}},
   {"name": "delete no tag", "user": "boss", "path": "/en/admin/tags/?visibility=3", "form": "multi_update_table", "action": "/en/admin/tags/multi-delete", "fields": {"entities": ""}, "signs_in": true},
   {"name": "delete one tag", "user": "boss", "path": "/en/admin/tags/?visibility=3", "form": "multi_update_table", "action": "/en/admin/tags/multi-delete", "fields": {"entities": "1"}, "signs_in": true},
@@ -49,5 +49,5 @@
   {"name": "hide texts", "user": "boss", "path": "/en/admin/tags/?visibility=3", "form": "multi_update_table", "action": "/en/admin/tags/multi-invisible", "fields": {"entities": "x,1y"}},
   {"name": "hide with a wrong token", "user": "boss", "path": "/en/admin/tags/?visibility=3", "form": "multi_update_table", "action": "/en/admin/tags/multi-invisible", "fields": {"entities": "1", "_token": "x"}},
   {"name": "hide as the team lead", "user": "lead", "path": "/en/admin/tags/?visibility=3", "form": "multi_update_table", "action": "/en/admin/tags/multi-invisible", "fields": {"entities": "3"}},
-  {"name": "delete with the cookie only", "user": "boss", "path": "/en/admin/tags/", "form": "multi_update_table", "action": "/en/admin/tags/multi-delete", "fields": {"entities": "1"}}
+  {"name": "delete with the cookie only", "user": "boss", "path": "/en/admin/tags/", "form": "multi_update_table", "action": "/en/admin/tags/multi-delete", "fields": {"entities": "1"}, "denied": true}
 ]

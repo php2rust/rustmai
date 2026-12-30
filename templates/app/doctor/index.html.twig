@@ -1,0 +1,69 @@
+{% extends 'base.html.twig' %}
+
+{% block status %}
+    {% from "macros/status.html.twig" import status %}
+    {{ status(constant('App\\Constants::VERSION')) }}
+{% endblock %}
+
+{% block main %}
+
+    {% set settingOpts = {boxtype: 'success', open: true} %}
+    {% if false in settings %}
+        {% set settingOpts = {boxtype: 'warning', open: true} %}
+    {% endif %}
+
+    {% embed '@theme/embeds/collapsible.html.twig' with settingOpts %}
+        {% block title %}Settings{% endblock %}
+        {% block body %}
+            <p>
+                If you see a warning icon <i class="{{ 'warning'|icon(false) }} text-red"></i> in the list below, you should talk to your administrator.
+                The setting is empty or not correct, and some functions do not work as expected.
+            </p>
+            <table class="table">
+                {% for name, value in settings %}
+                    <tr>
+                        <th style="width:15%">{{ name }}</th>
+                        <td>
+                            {% if value is same as (false) %}
+                                <i class="{{ 'warning'|icon(false) }} text-red"></i>
+                            {% else %}
+                                <i class="{{ 'success'|icon(false) }} text-green"></i>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% endblock %}
+    {% endembed %}
+
+    {% embed '@theme/embeds/collapsible.html.twig' with {open: true} %}
+        {% block title %}System{% endblock %}
+        {% block body_class %}p-0{% endblock %}
+        {% block body %}
+            <table class="table table-hover">
+                {% for name, value in info %}
+                    <tr>
+                        <th class="text-nowrap w-min">{{ name }}</th>
+                        <td class="text-break">{{ value }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% endblock %}
+    {% endembed %}
+
+    {% embed '@theme/embeds/collapsible.html.twig' %}
+        {% block title %}Cargo{% endblock %}
+        {% block body_class %}p-0{% endblock %}
+        {% block body %}
+            <table class="table table-hover">
+                {% for name, value in packages %}
+                    <tr>
+                        <th class="text-nowrap w-min">{{ name }}</th>
+                        <td class="text-break">{{ value }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% endblock %}
+    {% endembed %}
+
+{% endblock %}

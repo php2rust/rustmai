@@ -52,6 +52,23 @@ pub(super) fn flash_error(
     flash(request, "error", &text)
 }
 
+/// Shows a rule that the value of a field breaks. The page checks the rule.
+pub(super) fn add_rule(
+    request: &RequestHandle,
+    field: &FormRef,
+    rule: &str,
+) -> Result<(), Throwable> {
+    let translator = RequestTranslator::new(locale(request));
+    let text = translator.trans(
+        Some(rule.as_bytes()),
+        &PhpArray::new(),
+        Some("validators"),
+        None,
+    );
+    let error = FormError::message(text.map_err(throwable)?.to_string_lossy());
+    field.add_error(error).map_err(throwable)
+}
+
 /// Shows the rules that a record breaks in the form.
 pub(super) fn add_violations(
     form: &FormRef,

@@ -53,6 +53,8 @@ PATHS = [
 
 # What differs on purpose or with the time; everything else must be the same.
 NORMALIZERS = {
+    # Kimai asks its shop for a list of PHP plugins, which the port does not do.
+    "shop": r"""<script type="text/javascript">[^<]*plugin\\u0020information[^<]*</script>""",
     # The port has no `browserconfig.xml`, which old Windows versions read.
     "application-name": r'<meta name="application-name"[^>]*>(?:\s*<meta name="msapplication-config"[^>]*>)?',
     "product": r"Kimai|Rustmai",

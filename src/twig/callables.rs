@@ -12,10 +12,31 @@ pub const EXTENSION: &str = "App\\Twig\\Extensions";
 
 /// The functions.
 pub fn functions() -> Vec<TwigCallable> {
-    [page_functions(), list_functions()].concat()
+    [page_functions(), user_functions(), list_functions()].concat()
 }
 
-/// The functions of `functions.rs`.
+/// The functions of `functions.rs` for the user of the page.
+fn user_functions() -> Vec<TwigCallable> {
+    vec![
+        TwigCallable::function("active_timesheets", None).rust(
+            "crate::twig::functions::active_timesheets",
+            vec![Parameter::required("user")],
+        ),
+        TwigCallable::function("favorite_timesheets", None).rust(
+            "crate::twig::functions::favorite_timesheets",
+            vec![
+                Parameter::required("user"),
+                Parameter::with_default("limit", Attr::Int(5)),
+            ],
+        ),
+        TwigCallable::function("user_shortcuts", None).rust(
+            "crate::twig::functions::user_shortcuts",
+            vec![Parameter::required("user")],
+        ),
+    ]
+}
+
+/// The other functions of `functions.rs`.
 fn page_functions() -> Vec<TwigCallable> {
     vec![
         TwigCallable::function("config", None).rust(
@@ -46,14 +67,6 @@ fn page_functions() -> Vec<TwigCallable> {
         TwigCallable::function("tabler_icon", None)
             .rust("crate::twig::functions::tabler_icon", icon_parameters())
             .safe(&["html"]),
-        TwigCallable::function("active_timesheets", None).rust(
-            "crate::twig::functions::active_timesheets",
-            vec![Parameter::required("user")],
-        ),
-        TwigCallable::function("user_shortcuts", None).rust(
-            "crate::twig::functions::user_shortcuts",
-            vec![Parameter::required("user")],
-        ),
         TwigCallable::function("actions", None).rust(
             "crate::twig::functions::actions",
             vec![

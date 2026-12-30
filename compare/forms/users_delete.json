@@ -9,10 +9,10 @@
   {"name": "wrong token", "user": "boss", "form": "form", "path": "/en/admin/user/501/delete", "fields": {"_token": "x"}, "signs_in": true},
   {"name": "window", "user": "boss", "form": "form", "path": "/en/admin/user/501/delete", "headers": {"X-Requested-With": "Kimai-Modal"}, "signs_in": true},
   {"name": "window for a user without records", "user": "boss", "form": "form", "path": "/ja/admin/user/504/delete", "headers": {"X-Requested-With": "Kimai-Modal"}, "signs_in": true},
-  {"name": "own account", "user": "boss", "form": "form", "path": "/en/admin/user/4/delete", "signs_in": true},
-  {"name": "unknown user", "user": "boss", "form": "form", "path": "/en/admin/user/99/delete", "signs_in": true},
-  {"name": "lead deletes a member", "user": "lead", "form": "form", "path": "/en/admin/user/501/delete", "signs_in": true},
+  {"name": "own account", "user": "boss", "form": "form", "path": "/en/admin/user/4/delete", "signs_in": true, "denied": true},
+  {"name": "unknown user", "user": "boss", "form": "form", "path": "/en/admin/user/99/delete", "signs_in": true, "denied": true},
+  {"name": "lead deletes a member", "user": "lead", "form": "form", "path": "/en/admin/user/501/delete", "signs_in": true, "denied": true},
   {"name": "lead and a user of another team", "user": "lead", "form": "form", "path": "/en/admin/user/504/delete", "signs_in": true},
-  {"name": "lead and a user with more rights", "user": "lead", "form": "form", "path": "/en/admin/user/502/delete", "signs_in": true},
-  {"name": "worker", "user": "worker", "form": "form", "path": "/en/admin/user/501/delete", "signs_in": true}
+  {"name": "lead and a user with more rights", "user": "lead", "form": "form", "path": "/en/admin/user/502/delete", "signs_in": true, "denied": true},
+  {"name": "worker", "user": "worker", "form": "form", "path": "/en/admin/user/501/delete", "signs_in": true, "denied": true}
 ]

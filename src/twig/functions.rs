@@ -10,7 +10,7 @@
 use std::sync::LazyLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use php2rs_compatibility_tools::value::ops::to_float;
+use php2rs_compatibility_tools::value::ops::{to_float, to_int};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
 use symfony_security_core::user::UserInterface;
 use symfony_security_core::user::user_interface::user_value;
@@ -25,6 +25,7 @@ use super::translator::RequestTranslator;
 use crate::export::format::{hours, sanitize};
 use crate::json::{self, Document};
 use crate::menu::{self, MainMenu, MenuItem};
+use crate::timesheet::favorite;
 use crate::user::User;
 use crate::widget::WidgetObject;
 use crate::{color, constants, format, locales, page_actions, qr_code, theme, timesheet};
@@ -314,6 +315,30 @@ pub fn active_timesheets(call: &Call<'_>, arguments: Vec<Value>) -> R {
     with_extension(call, |extension| {
         let active = timesheet::newest_active(&extension.database, user.id())?;
         Ok(Value::Array(PhpArray::list(active)))
+    })
+}
+
+/// `favorite_timesheets($user, $limit)`: the records to start again.
+pub fn favorite_timesheets(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    let Some(user) = user_argument(&arguments) else {
+        return Err(Error::logic("favorite_timesheets() needs a user."));
+    };
+    let limit = arguments.get(1).map_or(0, to_int);
+    with_extension(call, |extension| {
+        let viewer = extension.permissions.viewer(user)?;
+        let limit = usize::try_from(limit).unwrap_or_default();
+        let favorites = favorite::favorites(&extension.database, &viewer, limit)?;
+        Ok(Value::Array(PhpArray::list(favorites.into_iter().map(
+            |favorite| {
+                view_object(
+                    "App\\Model\\FavoriteTimesheet",
+                    [
+                        ("getTimesheet", favorite.record.value()),
+                        ("isFavorite", Value::Bool(favorite.is_favorite)),
+                    ],
+                )
+            },
+        ))))
     })
 }
 

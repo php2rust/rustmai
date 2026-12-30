@@ -120,7 +120,11 @@ impl TimesheetService {
     }
 
     /// `validateTimesheet($timesheet)`.
-    fn validate(&self, record: &Timesheet) -> Result<(), Error> {
+    ///
+    /// # Errors
+    ///
+    /// The record breaks a rule.
+    pub fn validate(&self, record: &Timesheet) -> Result<(), Error> {
         let violations = self.validator.validate(&record.value(), None, None);
         let violations = violations.map_err(|error| error.to_thrown())?;
         if violations.is_empty() {

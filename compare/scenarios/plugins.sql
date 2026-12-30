@@ -1,0 +1,4 @@
+-- The page of the plugins, without a plugin. A server without a network has no
+-- list of plugins that one can buy.
+-- /en/admin/plugins/
+-- /de/admin/plugins/

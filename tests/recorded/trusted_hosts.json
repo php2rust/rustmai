@@ -1,0 +1,106 @@
+{
+    "nothing": {
+        "value": "",
+        "pattern": ""
+    },
+    "spaces": {
+        "value": "  ",
+        "pattern": ""
+    },
+    "a name": {
+        "value": "time.example.com",
+        "pattern": "^(?:.+\\.)?(?:time\\.example\\.com)\\.?$"
+    },
+    "spaces around a name": {
+        "value": " time.example.com ",
+        "pattern": "^(?:.+\\.)?(?:time\\.example\\.com)\\.?$"
+    },
+    "names": {
+        "value": "localhost|127.0.0.1|time.example.com",
+        "pattern": "^(?:.+\\.)?(?:localhost|127\\.0\\.0\\.1|time\\.example\\.com)\\.?$"
+    },
+    "an IPv6 address": {
+        "value": "localhost|[::1]",
+        "pattern": "^(?:.+\\.)?(?:localhost|\\[\\:\\:1\\])\\.?$"
+    },
+    "spaces between names": {
+        "value": "localhost | time.example.com",
+        "pattern": "^(?:.+\\.)?(?:localhost|time\\.example\\.com)\\.?$"
+    },
+    "tabs between names": {
+        "value": "^localhost\t|\t^time.example.com$",
+        "pattern": "^(?:localhost|time\\.example\\.com)\\.?$"
+    },
+    "both anchors": {
+        "value": "^time.example.com$",
+        "pattern": "^(?:time\\.example\\.com)\\.?$"
+    },
+    "the start of the text": {
+        "value": "\\Atime.example.com\\z",
+        "pattern": "^(?:time\\.example\\.com)\\.?$"
+    },
+    "the end of the text or line": {
+        "value": "\\Atime.example.com\\Z",
+        "pattern": "^(?:time\\.example\\.com)\\.?$"
+    },
+    "only the start": {
+        "value": "^time-example.com",
+        "pattern": "^(?:time\\-example\\.com)\\.?$"
+    },
+    "only the end": {
+        "value": "time.example.com$",
+        "pattern": "^(?:.+\\.)?(?:time\\.example\\.com)\\.?$"
+    },
+    "the first name has an anchor": {
+        "value": "^localhost|time.example.com$",
+        "pattern": "^(?:localhost|(?:.+\\.)?(?:time\\.example\\.com))\\.?$"
+    },
+    "the second name has an anchor": {
+        "value": "localhost|^time.example.com$",
+        "pattern": "^(?:time\\.example\\.com|(?:.+\\.)?(?:localhost))\\.?$"
+    },
+    "a regular expression": {
+        "value": "^time\\.example\\.com$",
+        "pattern": "^time\\.example\\.com$"
+    },
+    "a group": {
+        "value": "^(time\\.example\\.com|localhost)$",
+        "pattern": "^(time\\.example\\.com|localhost)$"
+    },
+    "one name and one expression": {
+        "value": "^localhost$|^time\\.example\\.com$",
+        "pattern": "^localhost$|^time\\.example\\.com$"
+    },
+    "a small anchor": {
+        "value": "\\atime.example.com",
+        "pattern": "\\atime.example.com"
+    },
+    "an empty name": {
+        "value": "localhost||time.example.com",
+        "pattern": "localhost||time.example.com"
+    },
+    "brackets without an address": {
+        "value": "[]",
+        "pattern": "[]"
+    },
+    "a letter that is not in an address": {
+        "value": "[::g]",
+        "pattern": "[::g]"
+    },
+    "capital letters": {
+        "value": "Time.EXAMPLE.com",
+        "pattern": "^(?:.+\\.)?(?:Time\\.EXAMPLE\\.com)\\.?$"
+    },
+    "an underscore": {
+        "value": "my_time.example.com",
+        "pattern": "^(?:.+\\.)?(?:my_time\\.example\\.com)\\.?$"
+    },
+    "letters of other languages": {
+        "value": "zeit.exämple.com",
+        "pattern": "zeit.exämple.com"
+    },
+    "a line at the end": {
+        "value": "time.example.com\n",
+        "pattern": "^(?:.+\\.)?(?:time\\.example\\.com)\\.?$"
+    }
+}

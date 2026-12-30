@@ -36,6 +36,8 @@ use crate::error::{message, throwable};
 use crate::form::label::Labels;
 use crate::form::{self, FormContext, PERMISSIONS};
 use crate::kernel::LateKernel;
+use crate::mail::KimaiMailer;
+use crate::mail::notification::SecurityNotificationMailer;
 use crate::project::duplication::ProjectDuplicationService;
 use crate::project::service::ProjectService;
 use crate::repository::query::Viewer;
@@ -43,6 +45,7 @@ use crate::routing::{self, RouteMatcher, Router};
 use crate::security::permissions::RolePermissionManager;
 use crate::team::service::TeamService;
 use crate::timesheet::service::TimesheetService;
+use crate::trusted_hosts::trust;
 use crate::twig::Renderer;
 use crate::twig::encore::Entrypoints;
 use crate::twig::translator::RequestTranslator;
@@ -70,6 +73,8 @@ impl Application {
     /// entry points of the assets cannot be read.
     pub fn new(config: Config) -> Result<Self, Box<dyn std::error::Error>> {
         routing::routes()?;
+        // A wrong pattern stops the program here, and not at the first request.
+        trust(&config)?;
         let path = config.static_dir.join(ENTRYPOINTS);
         let content =
             fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
@@ -81,6 +86,11 @@ impl Application {
             )),
             config,
         })
+    }
+
+    /// The settings of the process.
+    pub const fn config(&self) -> &Config {
+        &self.config
     }
 
     /// The database.
@@ -108,7 +118,9 @@ pub struct Services {
     pub csrf_storage: Arc<SessionTokenStorage>,
     pub csrf_tokens: CsrfTokenManagerRef,
     pub configuration: SystemConfiguration,
-    pub renderer: Renderer,
+    pub renderer: Arc<Renderer>,
+    /// The mails to the users.
+    pub notifications: Arc<SecurityNotificationMailer>,
 }
 
 impl Services {
@@ -165,9 +177,10 @@ impl Services {
         let kernel = Arc::new(LateKernel::default());
         let inline = InlineFragmentRenderer::new(Arc::clone(&kernel) as _, None);
         let fragments = FragmentHandler::new(request_stack.clone(), vec![Arc::new(inline)], false);
-        let renderer = Renderer {
+        let renderer = Arc::new(Renderer {
             configuration: configuration.clone(),
             database: Arc::clone(&database),
+            permissions: Arc::clone(&permissions),
             app: Arc::new(app),
             logout_urls: Arc::new(logout_urls),
             entrypoints: Arc::clone(&application.entrypoints),
@@ -175,7 +188,20 @@ impl Services {
             csrf_tokens: Arc::clone(&csrf_tokens),
             checker: Arc::clone(&checker),
             fragments: Arc::new(fragments),
-        };
+        });
+        let config = &application.config;
+        let mailer = KimaiMailer::new(
+            Arc::clone(&renderer),
+            config.mailer_url.clone(),
+            config.mailer_from.clone(),
+        );
+        let has_trusted_host = !config.trusted_hosts.is_empty();
+        let notifications =
+            SecurityNotificationMailer::new(mailer, Arc::clone(&router), has_trusted_host);
+        let notifications = Arc::new(notifications);
+        database
+            .listen_for_accounts(&notifications)
+            .map_err(throwable)?;
         Ok(Self {
             application,
             request_stack,
@@ -192,7 +218,13 @@ impl Services {
             csrf_tokens,
             configuration,
             renderer,
+            notifications,
         })
+    }
+
+    /// The settings of the process.
+    pub fn config(&self) -> &Config {
+        self.application.config()
     }
 
     /// `kernel.secret`.
@@ -406,7 +438,13 @@ impl Services {
     ) -> Result<UserService, Throwable> {
         let validator = Self::validator(request, &self.rules(user)?)?;
         let (database, configuration) = (Arc::clone(&self.database), self.configuration.clone());
-        Ok(UserService::new(database, validator, configuration))
+        let notifications = Arc::clone(&self.notifications);
+        Ok(UserService::new(
+            database,
+            validator,
+            configuration,
+            notifications,
+        ))
     }
 
     /// `isGranted($attribute)`.

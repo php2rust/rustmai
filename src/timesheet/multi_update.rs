@@ -33,6 +33,7 @@ pub struct MultiUpdate {
     tags: Vec<Object>,
     activity: Option<Object>,
     project: Option<Object>,
+    user: Option<Object>,
     is_exported: Option<bool>,
     is_billable: Option<bool>,
     pause: Option<i64>,
@@ -72,6 +73,7 @@ impl MultiUpdate {
             tags: elements(&value("tags"))?,
             activity: entity("activity"),
             project: entity("project"),
+            user: entity("user"),
             is_exported: filled("exported").map(|value| value.is_truthy()),
             is_billable: filled("billable").map(|value| value.is_truthy()),
             pause: filled("break").map(|value| to_int(&value)),
@@ -86,6 +88,7 @@ impl MultiUpdate {
             && self.tags.is_empty()
             && self.activity.is_none()
             && self.project.is_none()
+            && self.user.is_none()
             && self.is_exported.is_none()
             && self.is_billable.is_none()
             && self.pause.is_none()
@@ -121,6 +124,9 @@ impl MultiUpdate {
         }
         if let Some(project) = &self.project {
             record.set_project(project)?;
+        }
+        if let Some(user) = &self.user {
+            record.set_user(user)?;
         }
         if let Some(is_exported) = self.is_exported {
             record.set_exported(is_exported)?;
