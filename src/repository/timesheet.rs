@@ -1,6 +1,6 @@
 //! `src/Repository/TimesheetRepository.php`: the query of a list.
 
-use php2rs_compatibility_tools::value::datetime::DateTime;
+use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::entity_manager::EntityManager;

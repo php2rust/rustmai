@@ -1,9 +1,9 @@
 //! `src/Entity/Timesheet.php`: a time record, as an object with methods.
 
-use php2rs_compatibility_tools::date::object::{date_of, thrown};
+use php2rs_compatibility_tools::date::object::{DateTime, date_of, thrown};
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
-use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, datetime};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::collection_object::{self, ArrayCollectionObject};
 use php2rs_doctrine_orm::object::{Call, clone_object, construct, register_method, void_method};
 use php2rs_doctrine_orm::run_now::run_now;
@@ -51,9 +51,9 @@ fn now_in_utc() -> Result<DateTimeImmutable, Thrown> {
     Ok(DateTimeImmutable::now().set_timezone(&utc))
 }
 
-/// A `\\DateTime` object, as Doctrine reads and writes it.
+/// A `\\DateTime` object.
 fn date_object(date: &DateTimeImmutable) -> Value {
-    datetime::DateTime::object(date.into())
+    DateTime::object(date.clone())
 }
 
 /// `(int) $value` or `null`.
@@ -172,7 +172,7 @@ impl Timesheet {
         let utc = DateTimeZone::new("UTC").map_err(|error| thrown(&error))?;
         let day = DateTimeImmutable::new(&begin.format("Y-m-d 00:00:00"), Some(&utc))
             .map_err(|error| thrown(&error))?;
-        self.set("date", datetime::DateTimeImmutable::from(&day).object())
+        self.set("date", Value::new_object(day))
     }
 
     /// `setEnd($end)`: without an end, the record runs.
@@ -296,8 +296,7 @@ impl Timesheet {
 
     /// `markAsModified()`.
     pub fn mark_as_modified(&self) -> Result<(), Thrown> {
-        let now = datetime::DateTimeImmutable::from(&now_in_utc()?);
-        self.set("modifiedAt", now.object())
+        self.set("modifiedAt", Value::new_object(now_in_utc()?))
     }
 
     /// `clone $timesheet`: a new record that is not exported.

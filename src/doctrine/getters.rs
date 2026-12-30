@@ -70,12 +70,16 @@ fn localize_dates(record: &Object) -> Result<(), Thrown> {
     }
     for property in ["begin", "end"] {
         let date = read(record, property)?;
-        let date = date.as_object().and_then(|date| date.downcast_ref());
-        if let Some(date) = date {
-            let zone = DateTimeZone::new(&read_text(record, "timezone")?);
-            let zone = zone.map_err(|error| thrown(&error))?;
-            // An entity has the date objects of Doctrine.
-            datetime::DateTime::set_timezone(date, zone.into());
+        let Some(date) = date.as_object() else {
+            continue;
+        };
+        let zone = DateTimeZone::new(&read_text(record, "timezone")?);
+        let zone = zone.map_err(|error| thrown(&error))?;
+        // Doctrine and the forms make different objects for a `\\DateTime`.
+        if let Some(date) = date.downcast_ref::<DateTime>() {
+            date.set_timezone(&zone);
+        } else if let Some(date) = date.downcast_ref::<datetime::DateTime>() {
+            date.set_timezone(zone.into());
         }
     }
     write(record, "localized", Value::Bool(true))

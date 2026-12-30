@@ -7,7 +7,8 @@ use kimai_rs::repository::choices::{self, ActivityScope};
 use kimai_rs::repository::query::{Order, State, Team, TimesheetQuery, Viewer};
 use kimai_rs::repository::timesheet::{TeamEntity, query_builder};
 use kimai_rs::search_term::SearchTerm;
-use php2rs_compatibility_tools::value::datetime::{DateTime, DateTimeImmutable, TimeZone};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::datetime::DateTime;
 use php2rs_compatibility_tools::value::{Object, Value};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
@@ -153,8 +154,11 @@ fn conditions(
 
 #[rstest]
 fn dates(viewer: Viewer) {
-    let zone = TimeZone::identifier("Asia/Tokyo").unwrap();
-    let date = |timestamp| DateTimeImmutable::from_timestamp(timestamp, 0, zone.clone());
+    let zone = DateTimeZone::new("Asia/Tokyo").unwrap();
+    let date = |timestamp| {
+        let date = DateTimeImmutable::create_from_timestamp(timestamp).unwrap();
+        date.set_timezone(&zone)
+    };
     let query = TimesheetQuery {
         begin: Some(date(1_772_290_800)),
         end: Some(date(1_774_969_199)),

@@ -7,7 +7,6 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::datetime::DateTimeImmutable;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_form::exception::Error;
@@ -281,8 +280,8 @@ pub fn apply(form: &FormRef, query: &mut TimesheetQuery) -> Result<(), Error> {
     let search = text_option(&values, "searchTerm");
     query.search_term = (!search.is_empty()).then(|| SearchTerm::new(&search));
     let range = DateRange::of(&option(&values, "daterange")).unwrap_or_default();
-    query.begin = range.begin.as_ref().map(DateTimeImmutable::from);
-    query.end = range.end.as_ref().map(DateTimeImmutable::from);
+    query.begin = range.begin;
+    query.end = range.end;
     query.state = match number("state") {
         STATE_RUNNING => Some(State::Running),
         STATE_STOPPED => Some(State::Stopped),

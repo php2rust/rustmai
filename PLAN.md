@@ -64,6 +64,13 @@ is corrected in the repository of that port, not here.
 - The options of `DatePickerType`, `TimePickerType` and `DurationType` that
   only other forms use.
 
+## Open gaps of the ports
+
+Each one has a workaround here, which goes away when the port is corrected.
+
+- The two families of date objects: `localize_dates` and `date_of()` handle
+  both (see `MIGRATING.md`).
+
 ## Before users can use it on a network
 
 - The link to the source code (section 13 of the licence) is in the footer
