@@ -9,7 +9,7 @@ use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use php2rs_doctrine_orm::run_now::run_now;
 
-use super::query::{State, TimesheetQuery};
+use super::query::{State, TimesheetQuery, Viewer};
 use super::search::{self, MetaFields, add_search_term};
 use super::{list, objects};
 use crate::doctrine::RequestDatabase;
@@ -348,6 +348,114 @@ fn load_related(manager: &EntityManager, records: &[Object]) -> Result<(), Throw
         objects(&builder)?;
     }
     Ok(())
+}
+
+/// `getRecentActivityIds($user, null, $limit, $viewer)`: the newest record for
+/// each project and activity that a user worked on, the newest one first. The
+/// viewer must have access to it.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn recent_activity_ids(
+    database: &RequestDatabase,
+    user_id: i64,
+    limit: i64,
+    viewer: &Viewer,
+) -> Result<Vec<i64>, Thrown> {
+    let builder = recent_activities_builder(
+        database.manager()?,
+        user_id,
+        limit,
+        viewer,
+        &team_restrictions(database)?,
+    )?;
+    let Value::Array(rows) = run_now(builder.get_query()?.get_scalar_result())? else {
+        return Ok(Vec::new());
+    };
+    let ids = rows.values().filter_map(|row| match row {
+        Value::Array(row) => row.get(&Key::from("maxid")).map(to_int),
+        _ => None,
+    });
+    Ok(ids.collect())
+}
+
+/// The query of [`recent_activity_ids`].
+///
+/// # Errors
+///
+/// The query is not valid.
+pub fn recent_activities_builder(
+    manager: &EntityManager,
+    user_id: i64,
+    limit: i64,
+    viewer: &Viewer,
+    restricted: &[TeamEntity],
+) -> Result<QueryBuilder, Thrown> {
+    let mut builder = manager.create_query_builder();
+    let expr = builder.expr();
+    builder
+        .select(vec!["MAX(t.id) AS maxid".into()])?
+        .from(TIMESHEET, "t", None)?
+        .and_where(vec![expr.eq("t.user", ":user").into()])?
+        .group_by(&["t.project", "t.activity"])?
+        .order_by("maxid", Some("DESC".into()))?
+        .set_max_results(Some(limit))?
+        .set_parameter("user", user_id, None);
+    let restricted = if viewer.sees_all_data {
+        &[]
+    } else {
+        restricted
+    };
+    add_permission_criteria(&mut builder, &viewer.team_ids(), restricted)?;
+    let has = |entity| restricted.contains(&entity);
+    if has(TeamEntity::Project) || has(TeamEntity::Customer) {
+        builder.join("t.project", "p", None, None, None)?;
+    }
+    if has(TeamEntity::Customer) {
+        builder.join("p.customer", "c", None, None, None)?;
+    }
+    if has(TeamEntity::Activity) {
+        builder.join("t.activity", "a", None, None, None)?;
+    }
+    Ok(builder)
+}
+
+/// `findTimesheetsById($viewer, $ids)`: the records that the viewer has access
+/// to, those that run last, then by their end.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn find_by_ids(
+    database: &RequestDatabase,
+    viewer: &Viewer,
+    ids: &[i64],
+) -> Result<Vec<Object>, Thrown> {
+    if ids.is_empty() {
+        return Ok(Vec::new());
+    }
+    let manager = database.manager()?;
+    let restricted = team_restrictions(database)?;
+    let mut builder = manager.create_query_builder();
+    let is_wanted = builder.expr().r#in("t.id", list(ids))?;
+    builder
+        .select(vec![Value::from("t")])?
+        .from(TIMESHEET, "t", None)?
+        .and_where(vec![is_wanted.into()])?
+        .order_by("t.end", Some("DESC".into()))?
+        .join("t.project", "p", None, None, None)?
+        .join("p.customer", "c", None, None, None)?;
+    if restricted.contains(&TeamEntity::Activity) {
+        builder.left_join("t.activity", "a", None, None, None)?;
+    }
+    let restricted = if viewer.sees_all_data {
+        &[]
+    } else {
+        &*restricted
+    };
+    add_permission_criteria(&mut builder, &viewer.team_ids(), restricted)?;
+    records_of(manager, &builder)
 }
 
 /// `getActiveEntries($user)`: the records of a user that run, the newest one

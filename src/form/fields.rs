@@ -41,6 +41,8 @@ use crate::{format, locales};
 pub const DURATION_TYPE: &str = "App\\Form\\Type\\DurationType";
 /// `DatePickerType::class`.
 pub const DATE_PICKER_TYPE: &str = "App\\Form\\Type\\DatePickerType";
+/// `DayPickerType::class`.
+pub const DAY_PICKER_TYPE: &str = "App\\Form\\Type\\DayPickerType";
 /// `TimePickerType::class`.
 pub const TIME_PICKER_TYPE: &str = "App\\Form\\Type\\TimePickerType";
 /// `TimesheetBillableType::class`.
@@ -98,6 +100,7 @@ pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
             parent: collection_type::CLASS,
             defaults: || php_array!["label" => false],
         }),
+        Arc::new(DayPickerType(Arc::clone(context))),
         Arc::new(TagsInputType(Arc::clone(context))),
     ]
 }
@@ -348,6 +351,43 @@ impl FormTypeInterface for DatePickerType {
             move |value| Ok(with_time(value, &time)?),
         );
         builder.add_model_transformer(Arc::new(transformer), false)
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `DayPickerType`: a day in the format of HTML 5, for a browser or a script.
+struct DayPickerType(Arc<FormContext>);
+
+impl FormTypeInterface for DayPickerType {
+    fn class(&self) -> &'static str {
+        DAY_PICKER_TYPE
+    }
+
+    fn get_parent(&self) -> Option<String> {
+        Some(date_type::CLASS.to_owned())
+    }
+
+    fn get_block_prefix(&self) -> String {
+        "day".to_owned()
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        let timezone = self.0.timezone.as_str();
+        set_defaults(
+            resolver,
+            [
+                ("label", "date".into()),
+                ("widget", "single_text".into()),
+                ("html5", true.into()),
+                ("format", date_type::HTML5_FORMAT.into()),
+                ("model_timezone", timezone.into()),
+                ("view_timezone", timezone.into()),
+                ("datepicker", false.into()),
+            ],
+        )
     }
 
     fn as_any(&self) -> &dyn Any {

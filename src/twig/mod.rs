@@ -241,10 +241,16 @@ impl Renderer {
             ..EnvironmentOptions::default()
         };
         let environment = Rc::new(Environment::with_options(extensions, options)?);
-        environment.core_options_mut().constants.extend(
-            constants::TEMPLATE_CONSTANTS
-                .map(|(name, value)| (name.as_bytes().to_vec(), Value::from(value))),
-        );
+        let texts = constants::TEMPLATE_CONSTANTS.map(|(name, value)| (name, Value::from(value)));
+        let numbers = [(
+            "App\\API\\BaseApiController::MAX_PAGE_SIZE",
+            constants::MAX_PAGE_SIZE.into(),
+        )];
+        let known = texts.into_iter().chain(numbers);
+        environment
+            .core_options_mut()
+            .constants
+            .extend(known.map(|(name, value)| (name.as_bytes().to_vec(), value)));
         environment.set_loader(Rc::new(CompiledArrayLoader {
             templates: &TEMPLATES,
         }));

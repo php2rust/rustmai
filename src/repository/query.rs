@@ -54,6 +54,11 @@ pub struct Viewer {
 }
 
 impl Viewer {
+    /// The ids of the teams (`getTeams()`).
+    pub fn team_ids(&self) -> Vec<i64> {
+        self.teams.iter().map(|team| team.id).collect()
+    }
+
     /// Reads the teams of a user.
     ///
     /// # Errors

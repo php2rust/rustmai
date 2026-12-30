@@ -67,6 +67,8 @@ NORMALIZERS = {
     "customer-time": r"[^<>]* \([A-Z]\w+/[\w/]+\)</td>",
     # The time of a running record moves on between two requests.
     "running": r'(data-since="[^"]*"(?:\s+class="duration ")?>)-?\d+:\d\d',
+    # The calendar gives the time now to its script.
+    "now": r"(now: '\d{4}-\d\d-\d\dT)\d\d:\d\d:\d\d",
     # The port does not tell the manual where the visitor comes from.
     "manual": r"\.html(?:\?utm_source=kimai&amp;utm_medium=[\w-]+)?\"",
     # Symfony 8 connects a field with its error for screen readers.

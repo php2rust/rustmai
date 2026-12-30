@@ -8,6 +8,7 @@ mod activity_form;
 mod api_entity;
 mod api_team;
 mod api_timesheet;
+mod calendar;
 mod customer;
 mod customer_details;
 mod customer_form;
@@ -66,6 +67,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         api_team::class(services),
         activity::class(services),
         api_timesheet::class(services),
+        calendar::class(services),
         customer::class(services),
         error::class(services),
         homepage::class(services),

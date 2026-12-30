@@ -14,11 +14,11 @@ SET @worker = (SELECT id FROM kimai2_users WHERE username = 'worker');
 SET @lead = (SELECT id FROM kimai2_users WHERE username = 'lead');
 DELETE FROM kimai2_bookmarks;
 DELETE FROM kimai2_configuration WHERE name LIKE 'timesheet.%' OR name LIKE '%.choice_pattern'
-  OR name LIKE 'defaults.customer.%' OR name LIKE 'customer.%' OR name LIKE 'project.%' OR name LIKE 'activity.%' OR name = 'theme.color_choices';
+  OR name LIKE 'defaults.customer.%' OR name LIKE 'customer.%' OR name LIKE 'project.%' OR name LIKE 'activity.%' OR name LIKE 'calendar.%' OR name = 'theme.color_choices';
 DELETE FROM kimai2_roles_permissions;
 DELETE FROM kimai2_teams;
 DELETE FROM kimai2_user_preferences WHERE user_id IN (@worker, @lead)
-  AND name IN ('locale', 'timezone', 'first_weekday', 'daily_stats');
+  AND name IN ('locale', 'timezone', 'first_weekday', 'daily_stats', 'calendar_initial_view');
 DELETE FROM kimai2_user_preferences WHERE user_id IN (@worker, @lead)
   AND name IN ('hourly_rate', 'internal_rate');
 DELETE FROM kimai2_customers_comments;

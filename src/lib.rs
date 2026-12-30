@@ -4,6 +4,7 @@ pub mod activity;
 mod api;
 pub mod bookmark;
 pub mod budget;
+pub mod calendar;
 pub mod color;
 pub mod config;
 pub mod configuration;
