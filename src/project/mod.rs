@@ -4,11 +4,12 @@
 pub mod duplication;
 pub mod service;
 
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::date::object::{date_of, thrown};
 use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 use php2rs_doctrine_orm::object::{register_method, void_method};
 
-use crate::doctrine::entity::{change, write};
+use crate::doctrine::entity::{change, read, related, write};
 use crate::doctrine::mapping::{PROJECT, TEAM};
 use crate::doctrine::methods::{budget_setters, entity, setter, start};
 
@@ -47,6 +48,22 @@ fn set_locked_until(project: &Object, value: &Value) -> Result<(), Thrown> {
         None => Value::Null,
     };
     write(project, "lockedUntil", day)
+}
+
+/// `isVisibleAtDate($date)`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn is_visible_at(project: &Object, date: &DateTimeImmutable) -> Result<bool, Thrown> {
+    let is_visible = |entity: &Object| Ok::<_, Thrown>(read(entity, "visible")?.is_truthy());
+    let customer = related(project, "customer")?;
+    if !is_visible(project)? || !customer.as_ref().map_or(Ok(true), is_visible)? {
+        return Ok(false);
+    }
+    let start = date_of(&read(project, "start")?);
+    let end = date_of(&read(project, "end")?);
+    Ok(start.is_none_or(|start| *date >= start) && end.is_none_or(|end| *date <= end))
 }
 
 /// The setters that only give a property its value.

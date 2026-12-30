@@ -149,6 +149,10 @@ impl SystemConfiguration {
             "themeAllowAvatarUrls" => Value::Bool(self.is_on("theme.avatar_url")),
             "selfRegistrationActive" => Value::Bool(self.is_self_registration_active()),
             "theme.calendar.background_color" => color::DEFAULT.into(),
+            "theme.chart.background_color" => "#3c8dbc".into(),
+            "theme.chart.border_color" => "#3b8bba".into(),
+            "theme.chart.grid_color" => "rgba(0,0,0,.05)".into(),
+            "theme.chart.height" => "300".into(),
             "customerDefaultCurrency" => Value::from(self.default_currency()),
             _ => self.find(name),
         }

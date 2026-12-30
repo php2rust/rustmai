@@ -13,6 +13,7 @@ mod calendar;
 mod customer;
 mod customer_details;
 mod customer_form;
+mod dashboard;
 mod data_table;
 mod entity_export;
 mod entity_pages;
@@ -85,6 +86,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
     let classes = classes
         .into_iter()
         .chain(api_entity::classes(services))
+        .chain(dashboard::classes(services))
         .chain(tag::classes(services));
     for class in classes {
         registry.declare_class(class).map_err(throwable)?;

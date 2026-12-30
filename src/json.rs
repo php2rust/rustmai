@@ -3,8 +3,11 @@
 
 use std::sync::LazyLock;
 
-use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, json};
 use serde_json::{Map, Value as Json};
+
+/// The levels that `json_encode()` goes down.
+const DEPTH: usize = 512;
 
 /// A JSON object that is read when it is first used.
 pub type Document = LazyLock<Result<Map<String, Json>, String>>;
@@ -26,6 +29,12 @@ pub fn object(text: &str) -> Result<Map<String, Json>, String> {
 pub fn value(text: &str) -> Result<Value, String> {
     let json = serde_json::from_str(text).map_err(|error| error.to_string())?;
     Ok(php_value(&json))
+}
+
+/// `json_encode($value)`. A value that JSON does not have gives an empty text.
+pub fn encode(value: &Value) -> String {
+    let encoded = json::encode(value, 0, DEPTH).ok();
+    encoded.and_then(|text| text.json).unwrap_or_default()
 }
 
 /// A list of numbers as JSON.

@@ -1,6 +1,6 @@
 //! `src/Repository/TeamRepository.php`.
 
-use php2rs_compatibility_tools::value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
 
@@ -56,4 +56,24 @@ pub fn find(manager: &EntityManager, query: &TeamQuery) -> Result<Page, Thrown> 
         load_members(manager, &teams)?;
         Ok(teams)
     })
+}
+
+/// The teams with these ids and their members (`TeamLoader`).
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn with_ids(manager: &EntityManager, ids: &[i64]) -> Result<Vec<Object>, Thrown> {
+    if ids.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut builder = manager.create_query_builder();
+    let is_wanted = builder.expr().r#in("t.id", list(ids))?;
+    builder
+        .select(vec![Value::from("t")])?
+        .from(TEAM, "t", None)?
+        .and_where(vec![is_wanted.into()])?;
+    let teams = objects(&builder)?;
+    load_members(manager, &teams)?;
+    Ok(teams)
 }

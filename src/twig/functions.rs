@@ -11,7 +11,7 @@ use std::sync::LazyLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use php2rs_compatibility_tools::value::ops::to_float;
-use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
 use symfony_security_core::user::UserInterface;
 use symfony_security_core::user::user_interface::user_value;
 use symfony_translation_contracts::TranslatorInterface as _;
@@ -25,6 +25,7 @@ use super::translator::RequestTranslator;
 use crate::json::{self, Document};
 use crate::menu::{self, MainMenu, MenuItem};
 use crate::user::User;
+use crate::widget::WidgetObject;
 use crate::{color, constants, locales, page_actions, theme, timesheet};
 
 /// `tabler.icons` of `config/packages/tabler.yaml`; `-` is `_` in a name.
@@ -199,16 +200,54 @@ pub fn tabler_container(_: &Call<'_>, arguments: Vec<Value>) -> R {
     Ok(Value::from(class.trim()))
 }
 
-/// `tabler_unique_id($prefix)`: `uniqid()`, the time in hexadecimal digits.
-pub fn tabler_unique_id(_: &Call<'_>, arguments: Vec<Value>) -> R {
+/// `uniqid($prefix)`: the time in hexadecimal digits.
+pub fn unique_id(prefix: &str) -> String {
     let now = SystemTime::now().duration_since(UNIX_EPOCH);
     let now = now.unwrap_or_default();
-    Ok(Value::from(format!(
-        "{}{:08x}{:05x}",
-        text(&arguments, 0),
-        now.as_secs(),
-        now.subsec_micros()
-    )))
+    format!("{prefix}{:08x}{:05x}", now.as_secs(), now.subsec_micros())
+}
+
+/// `tabler_unique_id($prefix)`.
+pub fn tabler_unique_id(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    Ok(Value::from(unique_id(&text(&arguments, 0))))
+}
+
+/// `render_widget($widget, $options)`: a box of the dashboard, or the box with
+/// a name.
+pub fn render_widget(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    let mut widget = arguments.first().cloned().unwrap_or_default();
+    if WidgetObject::of(&widget).is_none() {
+        let name = text(&arguments, 0);
+        let named = WidgetObject::named(&name).ok_or_else(|| {
+            let message = format!("Unknown widget \"{name}\" requested");
+            Thrown::new("InvalidArgumentException", message, 0)
+        })?;
+        widget = named.into();
+    }
+    let Some(object) = WidgetObject::of(&widget) else {
+        return Ok(Value::Null);
+    };
+    let options = match arguments.get(1) {
+        Some(Value::Array(options)) => options.clone(),
+        _ => PhpArray::new(),
+    };
+    let mut variables = with_extension(call, |extension| {
+        let context = extension.widget_context()?;
+        Ok(object.variables(&context, &options)?)
+    })?;
+    let template = object.widget().template();
+    variables.insert("widget", widget.clone());
+    let html = call.env.render(template.as_bytes(), variables)?;
+    Ok(Value::from(PhpString::from(html)))
+}
+
+/// `$entity|color`.
+pub fn color_of(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    let entity = arguments.first().and_then(Value::as_object);
+    let color = entity.map_or(Ok(None), color::of_entity)?;
+    let uses_default = arguments.get(1).is_some_and(Value::is_truthy);
+    let color = color.or_else(|| uses_default.then(|| color::DEFAULT.to_owned()));
+    Ok(color.map_or(Value::Null, Value::from))
 }
 
 /// `tabler_menu()`: the items of the main menu.

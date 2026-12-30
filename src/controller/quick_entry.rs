@@ -24,11 +24,12 @@ use super::page_setup::PageSetup;
 use super::timesheet_form::{FormPage, find};
 use super::{action, deny_access_unless_granted, flash, redirect_to, render, url};
 use crate::date_time_factory::{DateTimeFactory, modify};
-use crate::doctrine::entity::{id_of, read, related, text};
+use crate::doctrine::entity::{id_of, text};
 use crate::doctrine::mapping::USER;
 use crate::error::throwable;
 use crate::form::date_range::DateRange;
 use crate::form::quick_entry::{QUICK_ENTRY_FORM, WEEK_BY_USER_FORM};
+use crate::project::is_visible_at;
 use crate::quick_entry::{self, Row};
 use crate::repository::query::TimesheetQuery;
 use crate::repository::timesheet::find_all;
@@ -147,18 +148,6 @@ fn stored_rows(week: &Week, records: Vec<Object>) -> Result<Vec<(String, Work)>,
         }
     }
     Ok(rows.into_iter().collect())
-}
-
-/// `isVisibleAtDate($date)`.
-fn is_visible_at(project: &Object, date: &DateTimeImmutable) -> Result<bool, Thrown> {
-    let is_visible = |entity: &Object| Ok::<_, Thrown>(read(entity, "visible")?.is_truthy());
-    let customer = related(project, "customer")?;
-    if !is_visible(project)? || !customer.as_ref().map_or(Ok(true), is_visible)? {
-        return Ok(false);
-    }
-    let start = date_of(&read(project, "start")?);
-    let end = date_of(&read(project, "end")?);
-    Ok(start.is_none_or(|start| *date >= start) && end.is_none_or(|end| *date <= end))
 }
 
 /// The page for a user and a week.

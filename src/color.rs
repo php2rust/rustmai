@@ -1,5 +1,10 @@
 //! `src/Utils/Color.php`.
 
+use php2rs_compatibility_tools::value::{Object, Thrown};
+
+use crate::doctrine::entity::{read, related, text};
+use crate::doctrine::mapping::{ACTIVITY, PROJECT};
+
 /// `Constants::DEFAULT_COLOR`.
 pub const DEFAULT: &str = "#d2d6de";
 
@@ -12,6 +17,44 @@ const PALETTE: [&str; 41] = [
     "#FF4136", "#cc317c", "#F012BE", "#d82d80", "#B10DC9", "#e135f4", "#2d3748", "#4a5568",
     "#718096",
 ];
+
+/// `getColor($entity)`: the color of an activity, a project or a customer. An
+/// entity without one has the color of the entity above it.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn of_entity(entity: &Object) -> Result<Option<String>, Thrown> {
+    let mut entity = Some(entity.clone());
+    while let Some(current) = entity {
+        let color = text(&read(&current, "color")?);
+        if let Some(color) = color.filter(|color| color != DEFAULT) {
+            return Ok(Some(color));
+        }
+        entity = match current.class() {
+            ACTIVITY => related(&current, "project")?,
+            PROJECT => related(&current, "customer")?,
+            _ => None,
+        };
+    }
+    Ok(None)
+}
+
+/// `getTimesheetColor($timesheet)`: the color of the activity, or that of the
+/// project, or that of the customer.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn of_record(record: &Object) -> Result<String, Thrown> {
+    for property in ["activity", "project"] {
+        let entity = related(record, property)?;
+        if let Some(color) = entity.as_ref().map_or(Ok(None), of_entity)? {
+            return Ok(color);
+        }
+    }
+    Ok(DEFAULT.to_owned())
+}
 
 /// `getRandom($input)`: always the same color for a text. A byte that is no
 /// ASCII character counts 0, because `mb_ord()` of it is `false`.

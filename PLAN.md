@@ -26,15 +26,17 @@ is corrected in the repository of that port, not here.
    its access to customers and projects.
 4. Dashboard, calendar, quick entry and reports. Done: the calendar with its
    settings, the calendar of another user, and the records to drag; the quick
-   entry of the times of a week. Next: the dashboard and the reports.
+   entry of the times of a week; the dashboard with its boxes. Next: the
+   reports.
 5. Users, profiles, permissions and system settings.
 6. JSON API. Done: the firewall with the access tokens, and the routes to
    list, create, read, change, stop, restart, duplicate, export and delete time
    records, to read the recent ones, to read the buttons of a record, a
    customer, a project or an activity, to pin
    and delete a comment of a customer or a project, to delete a rate of
-   these or of an activity, to copy a project, to delete a tag or a team, and
-   to change the customers, projects and activities of a team.
+   these or of an activity, to copy a project, to delete a tag or a team, to
+   change the customers, projects and activities of a team, and to add a box to
+   the dashboard and to reset it.
    Next: the lists and the forms of the other entities.
 7. Invoices and exports (PDF, XLSX, CSV).
 8. Console commands and database migrations.
@@ -147,6 +149,12 @@ is corrected in the repository of that port, not here.
 - An address with an empty `date` and an empty `user` (`?date=&user=`) shows
   the current week. Kimai answers with status 500. The page never makes this
   address.
+
+## Not ported in the dashboard
+
+- The boxes, the usual boxes and the amounts that plugins add. `widgets()` in
+  `src/widget/mod.rs`, `selected()` in `src/widget/dashboard.rs` and
+  `Measure::value` in `src/widget/counter.rs` are the places for them.
 
 ## Not ported in the API
 

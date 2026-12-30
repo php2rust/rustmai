@@ -132,6 +132,15 @@ pub fn query_builder(
     Ok(builder)
 }
 
+/// `countActivitiesForQuery($query)`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn count_for_query(manager: &EntityManager, query: &ActivityQuery) -> Result<i64, Thrown> {
+    details::count_distinct("a.id", query_builder(manager, query)?)
+}
+
 /// `getPagerfantaForQuery($query)`. A page after the last one becomes the
 /// last one.
 ///

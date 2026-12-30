@@ -14,6 +14,8 @@ pub enum Kind {
     Search,
     /// `Bookmark::COLUMN_VISIBILITY`: the columns of a table.
     Columns,
+    /// The boxes of the dashboard.
+    Dashboard,
     /// The time records that the user starts again and again.
     Favorite,
 }
@@ -23,6 +25,7 @@ impl Kind {
         match self {
             Self::Search => "search-default",
             Self::Columns => "columns",
+            Self::Dashboard => "dashboard",
             Self::Favorite => "favorite",
         }
     }
@@ -116,6 +119,22 @@ pub fn save(
 pub fn delete(database: &RequestDatabase, bookmark: &Bookmark) -> Result<(), Thrown> {
     let sql = "DELETE FROM kimai2_bookmarks WHERE id = ?";
     database.execute(sql, &php_array![bookmark.id]).map(drop)
+}
+
+/// The content of a bookmark. Without a bookmark there is none.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn content(
+    database: &RequestDatabase,
+    user: i64,
+    kind: Kind,
+    name: &str,
+) -> Result<Option<Value>, Thrown> {
+    let rows = rows(database, user, kind, name)?;
+    let content = rows.first().map(|row| column(row, "content"));
+    Ok(content.map(|content| json::value(&content).unwrap_or_default()))
 }
 
 /// The ids in a bookmark, which has a JSON list. Without a bookmark there are

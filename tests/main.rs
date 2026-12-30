@@ -19,6 +19,7 @@ mod team_list;
 mod timesheet_list;
 mod timesheet_values;
 mod view;
+mod widgets;
 
 use std::sync::LazyLock;
 

@@ -26,6 +26,7 @@ use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use symfony_doctrine_bridge::form::doctrine_orm_extension::doctrine_orm_extension;
 use symfony_doctrine_bridge::form::values::QueryBuilderObject;
 use symfony_form::exception::Error;
+use symfony_form::extension::core::core_extension::{CoreExtension, CoreLoader};
 use symfony_form::extension::csrf::csrf_extension::csrf_extension;
 use symfony_form::extension::http_foundation::http_foundation_extension::http_foundation_extension;
 use symfony_form::extension::validator::validator_extension::validator_extension;
@@ -79,8 +80,11 @@ pub struct FormContext {
 pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
     let translator: Arc<dyn TranslatorInterface> = Arc::new(context.translator.clone());
     let registry = Arc::new(Registry::new(&context.database)?);
+    // It translates the messages about choices that do not exist.
+    let core = CoreExtension::new(CoreLoader::new(None, None, Some(Arc::clone(&translator))));
     let mut factory = forms::create_form_factory_builder();
     factory
+        .add_extension(Arc::new(core))
         .add_extension(Arc::new(doctrine_orm_extension(registry)))
         .add_extension(Arc::new(validator_extension(
             Arc::clone(&context.validator) as _,

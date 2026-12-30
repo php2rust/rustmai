@@ -1,0 +1,352 @@
+{
+    "AmountMonth": {
+        "title": "stats.amountMonth",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_all_data"
+        ],
+        "template": "widget/widget-counter-money.html.twig"
+    },
+    "AmountToday": {
+        "title": "stats.amountToday",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_all_data"
+        ],
+        "template": "widget/widget-counter-money.html.twig"
+    },
+    "AmountWeek": {
+        "title": "stats.amountWeek",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_all_data"
+        ],
+        "template": "widget/widget-counter-money.html.twig"
+    },
+    "AmountYear": {
+        "title": "stats.amountYear",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_all_data"
+        ],
+        "template": "widget/widget-counter-money.html.twig"
+    },
+    "DailyWorkingTimeChart": {
+        "title": "stats.yourWorkingHours",
+        "width": 4,
+        "height": 5,
+        "internal": true,
+        "permissions": [
+            "view_own_timesheet"
+        ],
+        "template": "widget/widget-dailyworkingtimechart.html.twig"
+    },
+    "DurationMonth": {
+        "title": "stats.durationMonth",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_other_timesheet"
+        ],
+        "template": "widget/widget-counter-duration.html.twig"
+    },
+    "DurationToday": {
+        "title": "stats.durationToday",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_other_timesheet"
+        ],
+        "template": "widget/widget-counter-duration.html.twig"
+    },
+    "DurationWeek": {
+        "title": "stats.durationWeek",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_other_timesheet"
+        ],
+        "template": "widget/widget-counter-duration.html.twig"
+    },
+    "DurationYear": {
+        "title": "stats.durationYear",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_other_timesheet"
+        ],
+        "template": "widget/widget-counter-duration.html.twig"
+    },
+    "PaginatedWorkingTimeChart": {
+        "title": "stats.yourWorkingHours",
+        "width": 4,
+        "height": 6,
+        "internal": false,
+        "permissions": [
+            "view_own_timesheet"
+        ],
+        "template": "widget/widget-paginatedworkingtimechart.html.twig"
+    },
+    "TotalsActivity": {
+        "title": "stats.activityTotal",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_activity",
+            "view_teamlead_activity",
+            "view_team_activity"
+        ],
+        "template": "widget/widget-more.html.twig"
+    },
+    "TotalsCustomer": {
+        "title": "stats.customerTotal",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_customer",
+            "view_teamlead_customer",
+            "view_team_customer"
+        ],
+        "template": "widget/widget-more.html.twig"
+    },
+    "TotalsProject": {
+        "title": "stats.projectTotal",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_project",
+            "view_teamlead_project",
+            "view_team_project"
+        ],
+        "template": "widget/widget-more.html.twig"
+    },
+    "TotalsUser": {
+        "title": "stats.userTotal",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_user"
+        ],
+        "template": "widget/widget-more.html.twig"
+    },
+    "UserAmountMonth": {
+        "title": "stats.userAmountMonth",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_rate_own_timesheet"
+        ],
+        "template": "widget/widget-counter-money.html.twig"
+    },
+    "UserAmountToday": {
+        "title": "stats.userAmountToday",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_rate_own_timesheet"
+        ],
+        "template": "widget/widget-counter-money.html.twig"
+    },
+    "UserAmountTotal": {
+        "title": "stats.userAmountTotal",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_rate_own_timesheet"
+        ],
+        "template": "widget/widget-counter-money.html.twig"
+    },
+    "UserAmountWeek": {
+        "title": "stats.userAmountWeek",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_rate_own_timesheet"
+        ],
+        "template": "widget/widget-counter-money.html.twig"
+    },
+    "UserAmountYear": {
+        "title": "stats.userAmountYear",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_rate_own_timesheet"
+        ],
+        "template": "widget/widget-counter-money.html.twig"
+    },
+    "UserTeamProjects": {
+        "title": "my_team_projects",
+        "width": 2,
+        "height": 5,
+        "internal": false,
+        "permissions": [
+            "budget_team_project",
+            "budget_teamlead_project",
+            "budget_project",
+            "time_team_project",
+            "time_teamlead_project",
+            "time_project"
+        ],
+        "template": "widget/widget-userteamprojects.html.twig"
+    },
+    "UserTeams": {
+        "title": "my_teams",
+        "width": 2,
+        "height": 5,
+        "internal": false,
+        "permissions": [
+            "view_team_member",
+            "view_team"
+        ],
+        "template": "widget/widget-userteams.html.twig"
+    },
+    "activeRecordings": {
+        "title": "stats.activeRecordings",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_all_data"
+        ],
+        "template": "widget/widget-counter.html.twig"
+    },
+    "activeUsersMonth": {
+        "title": "stats.activeUsersMonth",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "ROLE_TEAMLEAD"
+        ],
+        "template": "widget/widget-counter.html.twig"
+    },
+    "activeUsersToday": {
+        "title": "stats.activeUsersToday",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "ROLE_TEAMLEAD"
+        ],
+        "template": "widget/widget-counter.html.twig"
+    },
+    "activeUsersTotal": {
+        "title": "stats.activeUsersTotal",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "ROLE_TEAMLEAD"
+        ],
+        "template": "widget/widget-counter.html.twig"
+    },
+    "activeUsersWeek": {
+        "title": "stats.activeUsersWeek",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "ROLE_TEAMLEAD"
+        ],
+        "template": "widget/widget-counter.html.twig"
+    },
+    "activeUsersYear": {
+        "title": "stats.activeUsersYear",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "ROLE_TEAMLEAD"
+        ],
+        "template": "widget/widget-counter.html.twig"
+    },
+    "amountTotal": {
+        "title": "stats.amountTotal",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_all_data"
+        ],
+        "template": "widget/widget-counter-money.html.twig"
+    },
+    "durationTotal": {
+        "title": "stats.durationTotal",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_other_timesheet"
+        ],
+        "template": "widget/widget-counter-duration.html.twig"
+    },
+    "userDurationMonth": {
+        "title": "stats.userDurationMonth",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_own_timesheet"
+        ],
+        "template": "widget/widget-counter-duration.html.twig"
+    },
+    "userDurationToday": {
+        "title": "stats.userDurationToday",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_own_timesheet"
+        ],
+        "template": "widget/widget-counter-duration.html.twig"
+    },
+    "userDurationTotal": {
+        "title": "stats.userDurationTotal",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_own_timesheet"
+        ],
+        "template": "widget/widget-counter-duration.html.twig"
+    },
+    "userDurationWeek": {
+        "title": "stats.userDurationWeek",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [
+            "view_own_timesheet"
+        ],
+        "template": "widget/widget-counter-duration.html.twig"
+    },
+    "userDurationYear": {
+        "title": "stats.userDurationYear",
+        "width": 2,
+        "height": 1,
+        "internal": false,
+        "permissions": [],
+        "template": "widget/widget-counter-duration.html.twig"
+    }
+}

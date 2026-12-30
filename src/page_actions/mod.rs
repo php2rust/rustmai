@@ -3,6 +3,7 @@
 
 mod activity;
 mod customer;
+mod dashboard;
 mod project;
 mod quick_entry;
 mod tag;
@@ -94,6 +95,7 @@ pub fn actions(context: &Context<'_>, name: &str, payload: &PhpArray) -> Result<
         "activity" => activity::entity(context, entity()?)?,
         "customers" => customer::list(context)?,
         "customer" => customer::entity(context, entity()?)?,
+        "dashboard" => dashboard::page(context, payload)?,
         "projects" => project::list(context)?,
         "project" => {
             let dates = payload.get(&Key::from("daterange"));

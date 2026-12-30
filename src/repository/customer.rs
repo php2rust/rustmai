@@ -79,6 +79,15 @@ fn load(manager: &EntityManager, builder: &QueryBuilder) -> Result<Vec<Object>, 
     Ok(customers)
 }
 
+/// `countCustomersForQuery($query)`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn count_for_query(manager: &EntityManager, query: &CustomerQuery) -> Result<i64, Thrown> {
+    details::count_distinct("c.id", query_builder(manager, query)?)
+}
+
 /// `getPagerfantaForQuery($query)`. A page after the last one becomes the
 /// last one.
 ///
