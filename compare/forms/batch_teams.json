@@ -4,5 +4,5 @@
   {"name": "activity of another team", "path": "/en/timesheet/", "form": "multi_update_table", "action": "/en/timesheet/multi-update", "fields": {"entities": "1,3"}, "then": {"form": "timesheet_multi_update", "fields": {"project": "1", "activity": "2"}}},
   {"name": "activity of the team", "path": "/en/timesheet/", "form": "multi_update_table", "action": "/en/timesheet/multi-update", "fields": {"entities": "1,3"}, "then": {"form": "timesheet_multi_update", "fields": {"activity": "1"}}},
   {"name": "rows of the team", "user": "lead", "path": "/en/timesheet/", "form": "multi_update_table", "action": "/en/timesheet/multi-update", "fields": {"entities": "1,5"}, "then": {"form": "timesheet_multi_update", "fields": {"description": "x"}}},
-  {"name": "all data", "user": "boss", "path": "/en/timesheet/", "form": "multi_update_table", "action": "/en/timesheet/multi-update", "fields": {"entities": "1,3"}, "then": {"form": "timesheet_multi_update", "fields": {"project": "2", "activity": "3"}}}
+  {"name": "all data", "user": "boss", "path": "/en/team/timesheet/", "form": "multi_update_table", "action": "/en/team/timesheet/multi-update", "fields": {"entities": "1,3"}, "then": {"form": "timesheet_multi_update", "fields": {"project": "2", "activity": "3"}}}
 ]
