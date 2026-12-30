@@ -85,6 +85,7 @@ impl SystemConfiguration {
         match name {
             "loginFormActive" => Value::Bool(self.is_login_form_active()),
             "passwordResetActive" => Value::Bool(self.is_password_reset_active()),
+            "themeAllowAvatarUrls" => Value::Bool(self.is_on("theme.avatar_url")),
             "selfRegistrationActive" => Value::Bool(self.is_self_registration_active()),
             _ => self.find(name),
         }

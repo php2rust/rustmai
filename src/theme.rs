@@ -55,6 +55,10 @@ impl Theme {
             [
                 ("isRightToLeft", Value::Bool(self.is_right_to_left)),
                 ("isThemeAuto", Value::Bool(self.is_auto)),
+                ("isBoxedLayout", Value::Bool(false)),
+                ("isCondensedNavbar", Value::Bool(false)),
+                ("isCondensedUserMenu", Value::Bool(false)),
+                ("isNavbarDark", Value::Bool(true)),
                 ("getThemeBase", Value::from("neutral")),
                 ("getThemeRadius", Value::Float(0.5)),
                 ("getThemePrimary", Value::from("blue")),

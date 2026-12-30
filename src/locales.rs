@@ -55,6 +55,23 @@ pub fn is_right_to_left(locale: &str) -> bool {
     setting(locale).is_some_and(|settings| flag(settings, "rtl"))
 }
 
+fn format(locale: &str, name: &str) -> &'static str {
+    setting(locale)
+        .and_then(|settings| settings.get(name))
+        .and_then(Json::as_str)
+        .unwrap_or_default()
+}
+
+/// `getDateFormat($locale)`, a pattern of ICU.
+pub fn date_format(locale: &str) -> &'static str {
+    format(locale, "date")
+}
+
+/// `is24Hour($locale)`.
+pub fn is_24_hour(locale: &str) -> bool {
+    !format(locale, "time").to_ascii_lowercase().contains('a')
+}
+
 /// The part of a locale before its first `_`.
 pub fn base(locale: &str) -> &str {
     locale.split_once('_').map_or(locale, |(base, _)| base)

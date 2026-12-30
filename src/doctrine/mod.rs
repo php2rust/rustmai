@@ -128,6 +128,19 @@ impl RequestDatabase {
             .map_err(exception)
     }
 
+    /// `Connection::fetchAllAssociative($sql, $parameters)`.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn rows(&self, sql: &str, parameters: &PhpArray) -> Result<Vec<PhpArray>, Thrown> {
+        let types = ParameterTypes::default();
+        let connection = self.manager()?.get_connection();
+        poll_now(connection.fetch_all_associative(sql, parameters, &types))
+            .ok_or_else(|| exception("the connection is not synchronous"))?
+            .map_err(exception)
+    }
+
     /// `Connection::fetchAllKeyValue($sql)`.
     ///
     /// # Errors

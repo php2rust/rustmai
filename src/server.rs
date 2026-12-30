@@ -34,8 +34,5 @@ pub fn router(application: Arc<Application>, address: SocketAddr, static_dir: &P
             &format!("/{ASSETS}"),
             ServeDir::new(static_dir.join(ASSETS)),
         )
-        .route_service(
-            &format!("/{LOGO}"),
-            ServeFile::new(static_dir.join(LOGO)),
-        )
+        .route_service(&format!("/{LOGO}"), ServeFile::new(static_dir.join(LOGO)))
 }

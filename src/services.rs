@@ -20,12 +20,14 @@ use symfony_security_csrf::CsrfTokenManagerRef;
 use symfony_security_csrf::csrf_token_manager::{CsrfTokenManager, Namespace};
 use symfony_security_csrf::token_storage::session_token_storage::SessionTokenStorage;
 use symfony_security_http::http_utils::HttpUtils;
+use symfony_twig_bridge::app_variable::AppVariable;
 
 use crate::config::Config;
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::{Database, RequestDatabase};
 use crate::error::{message, throwable};
 use crate::routing::{self, RouteMatcher, Router};
+use crate::security::permissions::RolePermissionManager;
 use crate::twig::Renderer;
 use crate::twig::encore::Entrypoints;
 use crate::user::User;
@@ -112,7 +114,11 @@ impl Services {
             Arc::clone(&untracked_token_storage) as _,
             request_stack.clone(),
         ));
-        let access_decision_manager = Arc::new(security::access_decision_manager());
+        let permissions = Arc::new(RolePermissionManager::new(Arc::clone(&database)));
+        let access_decision_manager = Arc::new(security::access_decision_manager(
+            &permissions,
+            &configuration,
+        ));
         let checker = Arc::new(AuthorizationChecker::new(
             Arc::clone(&token_storage) as _,
             Arc::clone(&access_decision_manager) as _,
@@ -123,8 +129,19 @@ impl Services {
             Some(Arc::clone(&csrf_storage) as _),
             Namespace::RequestStack(request_stack.clone()),
         ));
+        let app = AppVariable::new();
+        app.set_token_storage(Arc::clone(&token_storage) as _);
+        app.set_request_stack(request_stack.clone());
+        let logout_urls = security::logout_urls(
+            request_stack.clone(),
+            Arc::clone(&router),
+            Arc::clone(&token_storage) as _,
+        );
         let renderer = Renderer {
             configuration: configuration.clone(),
+            database: Arc::clone(&database),
+            app: Arc::new(app),
+            logout_urls: Arc::new(logout_urls),
             entrypoints: Arc::clone(&application.entrypoints),
             router: Arc::clone(&router),
             csrf_tokens: Arc::clone(&csrf_tokens),

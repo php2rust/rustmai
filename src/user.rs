@@ -2,6 +2,7 @@
 //! the queries of `src/Repository/UserRepository.php`.
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_EMAIL, filter_var};
 use php2rs_compatibility_tools::value::{
     Key, Object, PhpArray, PhpObject, Thrown, Value, php_array,
 };
@@ -13,20 +14,69 @@ use symfony_security_core::user::user_interface::{
     PasswordAuthenticatedUserInterface, USER_INTERFACE, UserInterface, UserRef,
 };
 
+use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::mapping::USER;
 use crate::locales;
 
 /// `User::DEFAULT_ROLE`.
 pub const ROLE_USER: &str = "ROLE_USER";
+/// `User::ROLE_TEAMLEAD`.
+const ROLE_TEAMLEAD: &str = "ROLE_TEAMLEAD";
+/// `User::ROLE_ADMIN`.
+const ROLE_ADMIN: &str = "ROLE_ADMIN";
+/// `User::ROLE_SUPER_ADMIN`.
+pub const ROLE_SUPER_ADMIN: &str = "ROLE_SUPER_ADMIN";
+/// `date_default_timezone_get()` of the container image of Kimai.
+const DEFAULT_TIMEZONE: &str = "UTC";
 /// The time in seconds before a new login changes `last_login` again.
 const LAST_LOGIN_INTERVAL: i64 = 15 * 60;
+
+/// `User::DEFAULT_FIRST_WEEKDAY`.
+const DEFAULT_FIRST_WEEKDAY: &str = "monday";
+/// The default preferences that have no setting.
+const DEFAULT_PREFERENCES: [(&str, &str); 6] = [
+    ("update_browser_title", "1"),
+    ("calendar_initial_view", "month"),
+    ("login_initial_view", "timesheet"),
+    ("favorite_routes", ""),
+    ("daily_stats", ""),
+    ("export_decimal", ""),
+];
+
+/// `getInitials()` of a user with this display name: two characters.
+///
+/// # Errors
+///
+/// `filter_var()` does not take the name.
+pub fn initials(name: &str) -> Result<String, Thrown> {
+    let is_email = filter_var(&Value::from(name), FILTER_VALIDATE_EMAIL, &Value::Null)
+        .map_err(|error| Thrown::new("Error", format!("{error:?}"), 0))?;
+    // "my.email@example.com" is "my email".
+    let name = match name.split_once('@') {
+        Some((account, _)) if is_email.is_truthy() => account.replace('.', " "),
+        _ => name.to_owned(),
+    };
+    let initials: String = if name.contains(' ') {
+        name.split(' ')
+            .filter_map(|word| word.chars().next())
+            .take(2)
+            .collect()
+    } else {
+        name.chars().take(2).collect()
+    };
+    Ok(initials.to_uppercase())
+}
 
 /// A user, as it was when it was read.
 #[derive(Debug, Clone)]
 pub struct User {
     id: i64,
     username: String,
+    alias: Option<String>,
+    title: Option<String>,
+    avatar: Option<String>,
+    color: Option<String>,
     email: String,
     password: String,
     is_enabled: bool,
@@ -45,6 +95,11 @@ fn text(value: &Value) -> Option<String> {
     }
     let text = value.to_php_string()?;
     Some(text.to_string_lossy().into_owned())
+}
+
+/// The text, or `null`.
+fn optional(text: Option<&str>) -> Value {
+    text.map_or(Value::Null, Value::from)
 }
 
 /// The value of a property of an entity.
@@ -87,6 +142,10 @@ impl User {
                 _ => return Err(Thrown::new("LogicException", "The user has no id.", 0)),
             },
             username: string("username")?.unwrap_or_default(),
+            alias: string("alias")?,
+            title: string("title")?,
+            avatar: string("avatar")?,
+            color: string("color")?,
             email: string("email")?.unwrap_or_default(),
             password: string("password")?.unwrap_or_default(),
             is_enabled: read(entity, "enabled")?.is_truthy(),
@@ -137,6 +196,10 @@ impl User {
         Ok(Self {
             id,
             username: text(&field("username")).unwrap_or_default(),
+            alias: None,
+            title: None,
+            avatar: None,
+            color: None,
             email: text(&field("email")).unwrap_or_default(),
             password: text(&field("password")).unwrap_or_default(),
             is_enabled: field("enabled").is_truthy(),
@@ -152,6 +215,97 @@ impl User {
     pub fn of(user: &UserRef) -> Option<&Self> {
         let object: &dyn PhpObject = &**user;
         object.downcast_ref::<Self>()
+    }
+
+    /// `UserPreferenceSubscriber`: the values of the preferences that are not
+    /// stored.
+    #[must_use]
+    pub fn with_default_preferences(mut self, configuration: &SystemConfiguration) -> Self {
+        let configured = |name| text(&configuration.find(name));
+        let timezone = configured("defaults.user.timezone");
+        self.add_preference("timezone", timezone.as_deref().unwrap_or(DEFAULT_TIMEZONE));
+        let language = configured("defaults.user.language");
+        self.add_preference("language", language.as_deref().unwrap_or(locales::DEFAULT));
+        let language = self.language().to_owned();
+        self.add_preference("locale", &language);
+        self.add_preference("first_weekday", DEFAULT_FIRST_WEEKDAY);
+        let skin = configured("defaults.user.theme");
+        self.add_preference("skin", skin.as_deref().unwrap_or("auto"));
+        for (name, value) in DEFAULT_PREFERENCES {
+            self.add_preference(name, value);
+        }
+        self
+    }
+
+    fn add_preference(&mut self, name: &str, value: &str) {
+        if !self.preferences.iter().any(|(known, _)| known == name) {
+            self.preferences
+                .push((name.to_owned(), Some(value.to_owned())));
+        }
+    }
+
+    /// `getId()`.
+    pub const fn id(&self) -> i64 {
+        self.id
+    }
+
+    /// `getUserIdentifier()`.
+    pub fn username(&self) -> &str {
+        &self.username
+    }
+
+    /// `getDisplayName()`: the alias, or else the user name.
+    pub fn display_name(&self) -> &str {
+        let alias = self.alias.as_deref();
+        alias
+            .filter(|alias| !["", "0"].contains(alias))
+            .unwrap_or(&self.username)
+    }
+
+    fn has_role(&self, role: &str) -> bool {
+        role == ROLE_USER || self.roles.iter().any(|known| known == role)
+    }
+
+    /// `isAdmin()`: only the role itself, not a higher one.
+    pub fn is_admin(&self) -> bool {
+        self.has_role(ROLE_ADMIN)
+    }
+
+    /// `isSuperAdmin()`.
+    pub fn is_super_admin(&self) -> bool {
+        self.has_role(ROLE_SUPER_ADMIN)
+    }
+
+    /// `canAssignRole($role)`: a role that this user can give to a user.
+    pub fn can_assign_role(&self, role: &str) -> bool {
+        let is_admin = self.is_admin() || self.is_super_admin();
+        match role.to_uppercase().as_str() {
+            ROLE_SUPER_ADMIN => self.is_super_admin(),
+            ROLE_ADMIN => is_admin,
+            ROLE_TEAMLEAD => is_admin || self.has_role(ROLE_TEAMLEAD),
+            _ => true,
+        }
+    }
+
+    /// `isInternalUser()`: the password is in the database.
+    pub fn is_internal(&self) -> bool {
+        self.auth.as_deref().is_none_or(|auth| auth == "kimai")
+    }
+
+    /// `getLocale()`: the locale of numbers and dates.
+    pub fn locale(&self) -> &str {
+        self.preference("locale").unwrap_or_else(|| self.language())
+    }
+
+    /// `getTimezone()`.
+    pub fn timezone(&self) -> &str {
+        self.preference("timezone").unwrap_or(DEFAULT_TIMEZONE)
+    }
+
+    /// `getFirstDayOfWeek()`.
+    pub fn first_day_of_week(&self) -> &str {
+        self.preference("first_weekday")
+            .unwrap_or(DEFAULT_FIRST_WEEKDAY)
     }
 
     /// `isEnabled()`.
@@ -183,9 +337,7 @@ impl User {
 
     /// `requiresPasswordReset()`.
     pub fn requires_password_reset(&self) -> bool {
-        self.is_enabled
-            && self.auth.as_deref().is_none_or(|auth| auth == "kimai")
-            && self.preference("__pw_reset__") == Some("1")
+        self.is_enabled && self.is_internal() && self.preference("__pw_reset__") == Some("1")
     }
 
     /// `getSignatureDate()`.
@@ -301,6 +453,18 @@ impl PhpObject for User {
             "getLanguage",
             "getSkin",
             "isEnabled",
+            "getAlias",
+            "getAvatar",
+            "getColor",
+            "getDisplayName",
+            "getFirstDayOfWeek",
+            "getInitials",
+            "getLocale",
+            "getName",
+            "getTimezone",
+            "getTitle",
+            "isAdmin",
+            "isSuperAdmin",
         ]
         .map(str::to_owned)
         .into()
@@ -319,6 +483,17 @@ impl PhpObject for User {
             "getlanguage" => Value::from(self.language()),
             "getskin" => Value::from(self.skin()),
             "isenabled" => Value::Bool(self.is_enabled),
+            "getalias" => optional(self.alias.as_deref()),
+            "getavatar" => optional(self.avatar.as_deref()),
+            "getcolor" => optional(self.color.as_deref()),
+            "getdisplayname" | "getname" => Value::from(self.display_name()),
+            "getfirstdayofweek" => Value::from(self.first_day_of_week()),
+            "getinitials" => return Some(initials(self.display_name()).map(Value::from)),
+            "getlocale" => Value::from(self.locale()),
+            "gettimezone" => Value::from(self.timezone()),
+            "gettitle" => optional(self.title.as_deref()),
+            "isadmin" => Value::Bool(self.is_admin()),
+            "issuperadmin" => Value::Bool(self.is_super_admin()),
             _ => return None,
         };
         Some(Ok(value))

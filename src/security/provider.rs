@@ -9,6 +9,7 @@ use symfony_security_core::user::UserRef;
 use symfony_security_core::user::user_checker_interface::UserCheckerInterface;
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 
+use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::mapping::USER;
 use crate::user::User;
@@ -16,12 +17,16 @@ use crate::user::User;
 /// Reads the users from the database.
 pub struct UserProvider {
     database: Arc<RequestDatabase>,
+    configuration: SystemConfiguration,
 }
 
 impl UserProvider {
-    /// The provider for the database of a request.
-    pub const fn new(database: Arc<RequestDatabase>) -> Self {
-        Self { database }
+    /// The provider for the database and the settings of a request.
+    pub const fn new(database: Arc<RequestDatabase>, configuration: SystemConfiguration) -> Self {
+        Self {
+            database,
+            configuration,
+        }
     }
 }
 
@@ -42,7 +47,7 @@ impl UserProviderInterface for UserProvider {
 
     fn load_user_by_identifier(&self, identifier: &str) -> Result<UserRef, Error> {
         match User::find(&self.database, identifier).map_err(Error::thrown)? {
-            Some(user) => Ok(Arc::new(user)),
+            Some(user) => Ok(Arc::new(user.with_default_preferences(&self.configuration))),
             None => Err(Error::new(
                 Class::UserNotFound(Some(identifier.to_owned())),
                 format!("User \"{identifier}\" not found."),
