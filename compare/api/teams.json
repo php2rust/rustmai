@@ -1,0 +1,206 @@
+[
+ {
+  "name": "give access to customers",
+  "method": "POST",
+  "path": "/api/teams/2/customers/2",
+  "user": "boss"
+ },
+ {
+  "name": "access is known, customers",
+  "method": "POST",
+  "path": "/api/teams/1/customers/1",
+  "user": "boss"
+ },
+ {
+  "name": "remove access to customers",
+  "method": "DELETE",
+  "path": "/api/teams/1/customers/1",
+  "user": "boss"
+ },
+ {
+  "name": "no access to customers",
+  "method": "DELETE",
+  "path": "/api/teams/2/customers/2",
+  "user": "boss"
+ },
+ {
+  "name": "unknown one of customers",
+  "method": "POST",
+  "path": "/api/teams/1/customers/99",
+  "user": "boss"
+ },
+ {
+  "name": "unknown team, customers",
+  "method": "POST",
+  "path": "/api/teams/99/customers/1",
+  "user": "boss"
+ },
+ {
+  "name": "team lead, customers",
+  "method": "DELETE",
+  "path": "/api/teams/1/customers/1",
+  "user": "lead"
+ },
+ {
+  "name": "team lead of another team, customers",
+  "method": "DELETE",
+  "path": "/api/teams/3/customers/1",
+  "user": "lead"
+ },
+ {
+  "name": "worker, customers",
+  "method": "POST",
+  "path": "/api/teams/1/customers/2",
+  "user": "worker"
+ },
+ {
+  "name": "give access to projects",
+  "method": "POST",
+  "path": "/api/teams/2/projects/2",
+  "user": "boss"
+ },
+ {
+  "name": "access is known, projects",
+  "method": "POST",
+  "path": "/api/teams/1/projects/1",
+  "user": "boss"
+ },
+ {
+  "name": "remove access to projects",
+  "method": "DELETE",
+  "path": "/api/teams/1/projects/1",
+  "user": "boss"
+ },
+ {
+  "name": "no access to projects",
+  "method": "DELETE",
+  "path": "/api/teams/2/projects/2",
+  "user": "boss"
+ },
+ {
+  "name": "unknown one of projects",
+  "method": "POST",
+  "path": "/api/teams/1/projects/99",
+  "user": "boss"
+ },
+ {
+  "name": "unknown team, projects",
+  "method": "POST",
+  "path": "/api/teams/99/projects/1",
+  "user": "boss"
+ },
+ {
+  "name": "team lead, projects",
+  "method": "DELETE",
+  "path": "/api/teams/1/projects/1",
+  "user": "lead"
+ },
+ {
+  "name": "team lead of another team, projects",
+  "method": "DELETE",
+  "path": "/api/teams/3/projects/1",
+  "user": "lead"
+ },
+ {
+  "name": "worker, projects",
+  "method": "POST",
+  "path": "/api/teams/1/projects/2",
+  "user": "worker"
+ },
+ {
+  "name": "give access to activities",
+  "method": "POST",
+  "path": "/api/teams/2/activities/4",
+  "user": "boss"
+ },
+ {
+  "name": "access is known, activities",
+  "method": "POST",
+  "path": "/api/teams/1/activities/2",
+  "user": "boss"
+ },
+ {
+  "name": "remove access to activities",
+  "method": "DELETE",
+  "path": "/api/teams/1/activities/2",
+  "user": "boss"
+ },
+ {
+  "name": "no access to activities",
+  "method": "DELETE",
+  "path": "/api/teams/2/activities/4",
+  "user": "boss"
+ },
+ {
+  "name": "unknown one of activities",
+  "method": "POST",
+  "path": "/api/teams/1/activities/99",
+  "user": "boss"
+ },
+ {
+  "name": "unknown team, activities",
+  "method": "POST",
+  "path": "/api/teams/99/activities/1",
+  "user": "boss"
+ },
+ {
+  "name": "team lead, activities",
+  "method": "DELETE",
+  "path": "/api/teams/1/activities/2",
+  "user": "lead"
+ },
+ {
+  "name": "team lead of another team, activities",
+  "method": "DELETE",
+  "path": "/api/teams/3/activities/2",
+  "user": "lead"
+ },
+ {
+  "name": "worker, activities",
+  "method": "POST",
+  "path": "/api/teams/1/activities/4",
+  "user": "worker"
+ },
+ {
+  "name": "hidden customer",
+  "method": "POST",
+  "path": "/api/teams/3/customers/3",
+  "user": "boss"
+ },
+ {
+  "name": "all kinds of members",
+  "method": "POST",
+  "path": "/api/teams/3/activities/5",
+  "user": "boss"
+ },
+ {
+  "name": "delete a team",
+  "method": "DELETE",
+  "path": "/api/teams/1",
+  "user": "boss"
+ },
+ {
+  "name": "delete a team as its lead",
+  "method": "DELETE",
+  "path": "/api/teams/1",
+  "user": "lead"
+ },
+ {
+  "name": "delete another team as a lead",
+  "method": "DELETE",
+  "path": "/api/teams/3",
+  "user": "lead"
+ },
+ {
+  "name": "delete as a worker",
+  "method": "DELETE",
+  "path": "/api/teams/1",
+  "user": "worker"
+ },
+ {
+  "name": "delete an unknown team",
+  "method": "DELETE",
+  "path": "/api/teams/99",
+  "user": "boss"
+ }
+]

@@ -27,7 +27,7 @@ DELETE FROM kimai2_customers_rates;
 DELETE FROM kimai2_projects_rates;
 DELETE FROM kimai2_activities_rates;
 DELETE FROM kimai2_export_templates;
-UPDATE kimai2_users SET alias = NULL, account = NULL;
+UPDATE kimai2_users SET alias = NULL, account = NULL, color = NULL;
 DELETE FROM kimai2_customers WHERE id > 3;
 DELETE FROM kimai2_customers_meta;
 DELETE FROM kimai2_projects_meta;

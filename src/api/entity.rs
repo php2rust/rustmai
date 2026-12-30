@@ -161,6 +161,76 @@ pub fn one_project(entity: &Object, budget: &[&str]) -> Result<Value, Thrown> {
     Ok(Value::Array(fields))
 }
 
+/// `Team`, for the groups `GROUPS_ENTITY` of the controller for teams.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn one_team(entity: &Object) -> Result<Value, Thrown> {
+    let mut fields = PhpArray::new();
+    let color = safe_color(entity, &read_text(entity, "name")?)?;
+    fields.insert("color-safe", color);
+    add(&mut fields, entity, &["id", "name"])?;
+    let parts: [(&str, fn(&Object) -> Result<PhpArray, Thrown>); 4] = [
+        ("members", member),
+        ("customers", customer),
+        ("projects", project_of_team),
+        ("activities", activity_of_team),
+    ];
+    for (name, write) in parts {
+        let entities = items(entity, name)?;
+        let entities = entities
+            .iter()
+            .map(|entity| write(entity).map(Value::Array));
+        let entities: Vec<_> = entities.collect::<Result<_, _>>()?;
+        fields.insert(name, Value::Array(PhpArray::list(entities)));
+    }
+    add(&mut fields, entity, &["color"])?;
+    Ok(Value::Array(fields))
+}
+
+/// `TeamMember` as a part of a team.
+fn member(entity: &Object) -> Result<PhpArray, Thrown> {
+    let mut fields = PhpArray::new();
+    fields.insert("user", expanded(related(entity, "user")?, user)?);
+    add(&mut fields, entity, &["teamlead"])?;
+    Ok(fields)
+}
+
+/// `Project` as a part of a team, with the id of the customer.
+fn project_of_team(entity: &Object) -> Result<PhpArray, Thrown> {
+    let mut fields = PhpArray::new();
+    let owner = related(entity, "customer")?;
+    fields.insert("customer", reference(owner.as_ref())?);
+    let color = safe_color(entity, &read_text(entity, "name")?)?;
+    fields.insert("color-safe", color);
+    add(&mut fields, entity, &["id"])?;
+    add_project(&mut fields, entity)?;
+    let names = ["globalActivities", "number", "color"];
+    add(&mut fields, entity, &names)?;
+    Ok(fields)
+}
+
+/// `Activity` as a part of a team, with the id of the project.
+fn activity_of_team(entity: &Object) -> Result<PhpArray, Thrown> {
+    let mut fields = PhpArray::new();
+    let owner = related(entity, "project")?;
+    fields.insert("project", reference(owner.as_ref())?);
+    let color = safe_color(entity, &read_text(entity, "name")?)?;
+    fields.insert("color-safe", color);
+    add(&mut fields, entity, &["id"])?;
+    add_activity(&mut fields, entity)?;
+    Ok(fields)
+}
+
+/// The properties of an activity from the name to the color.
+fn add_activity(fields: &mut PhpArray, entity: &Object) -> Result<(), Thrown> {
+    let names = ["name", "comment", "visible", "billable"];
+    add(fields, entity, &names)?;
+    fields.insert("metaFields", meta_fields(entity)?);
+    add(fields, entity, &["number", "color"])
+}
+
 /// `Activity`.
 fn activity(entity: &Object) -> Result<PhpArray, Thrown> {
     let mut fields = PhpArray::new();
@@ -169,10 +239,7 @@ fn activity(entity: &Object) -> Result<PhpArray, Thrown> {
     add(&mut fields, entity, &["id"])?;
     let owner = expanded(related(entity, "project")?, project)?;
     fields.insert("project", owner);
-    let names = ["name", "comment", "visible", "billable"];
-    add(&mut fields, entity, &names)?;
-    fields.insert("metaFields", meta_fields(entity)?);
-    add(&mut fields, entity, &["number", "color"])?;
+    add_activity(&mut fields, entity)?;
     Ok(fields)
 }
 

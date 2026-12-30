@@ -5,6 +5,7 @@ mod activity;
 mod customer;
 mod project;
 mod tag;
+mod team;
 mod timesheet;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
@@ -95,6 +96,8 @@ pub fn actions(context: &Context<'_>, name: &str, payload: &PhpArray) -> Result<
         }
         "tags" => tag::list(context)?,
         "tag" => tag::row(context, entity()?)?,
+        "teams" => team::list(context)?,
+        "team" => team::entity(context, entity()?)?,
         "timesheets" => timesheet::list(context)?,
         "timesheet" => timesheet::entity(context, entity()?)?,
         _ => {

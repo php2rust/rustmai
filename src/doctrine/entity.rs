@@ -101,6 +101,20 @@ pub fn items(entity: &Object, property: &str) -> Result<Vec<Object>, Thrown> {
     Ok(items.collect())
 }
 
+/// `contains()` of a collection. It does not load a collection that is
+/// `EXTRA_LAZY`.
+///
+/// # Errors
+///
+/// See [`read`].
+pub fn has(entity: &Object, property: &str, other: &Object) -> Result<bool, Thrown> {
+    let other = Value::Object(other.clone());
+    run_now(collection_object::contains(
+        &read(entity, property)?,
+        &other,
+    ))
+}
+
 /// Adds an entity to the collection of another one, or removes it. The
 /// result tells if the collection changed.
 ///
@@ -108,10 +122,10 @@ pub fn items(entity: &Object, property: &str) -> Result<Vec<Object>, Thrown> {
 ///
 /// See [`read`].
 pub fn change(entity: &Object, property: &str, other: &Object, adds: bool) -> Result<bool, Thrown> {
-    let (collection, other) = (read(entity, property)?, Value::Object(other.clone()));
-    if run_now(collection_object::contains(&collection, &other))? == adds {
+    if has(entity, property, other)? == adds {
         return Ok(false);
     }
+    let (collection, other) = (read(entity, property)?, Value::Object(other.clone()));
     if adds {
         collection_object::add(&collection, other)?;
     } else {

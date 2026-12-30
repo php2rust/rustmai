@@ -129,6 +129,9 @@ const PLAIN: [(&str, &[(&str, &str)]); 9] = [
             ("getId", "id"),
             ("getName", "name"),
             ("getMembers", "members"),
+            ("getCustomers", "customers"),
+            ("getProjects", "projects"),
+            ("getActivities", "activities"),
         ],
     ),
     (

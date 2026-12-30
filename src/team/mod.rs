@@ -13,6 +13,17 @@ use php2rs_doctrine_orm::object::{construct, method, register_method, void_metho
 use crate::doctrine::entity::{change, items, read, related, write};
 use crate::doctrine::mapping::{TEAM, TEAM_MEMBER, USER};
 use crate::doctrine::methods::{entity, getter, setter};
+use crate::{activity, customer, project};
+
+/// Gives a team access to an entity, or removes it.
+pub type Link = fn(&Object, &Object, bool) -> Result<(), Thrown>;
+
+/// The collections of a team with the entities that its members can see.
+const LINKS: [(&str, Link); 3] = [
+    ("customers", customer::link),
+    ("projects", project::link),
+    ("activities", activity::link),
+];
 
 /// `Team::__construct($name)`.
 fn construct_team(team: &Object, name: Value) -> Result<(), Thrown> {
@@ -128,6 +139,31 @@ pub fn add_teamlead(team: &Object, user: &Object) -> Result<(), Thrown> {
     write(&member, "user", Value::Object(user.clone()))?;
     write(&member, "teamlead", Value::Bool(true))?;
     add_member(team, &member, &TEAM_SIDE)
+}
+
+/// `clone $team` with another name. It has the same members, customers,
+/// projects and activities. The copy is not stored.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn duplicate(team: &Object, name: &str) -> Result<Object, Thrown> {
+    let copy = construct(TEAM, &[Value::from(name)])?;
+    write(&copy, "color", read(team, "color")?)?;
+    for member in items(team, "members")? {
+        let new = construct(TEAM_MEMBER, &[])?;
+        write(&new, "team", Value::Object(copy.clone()))?;
+        for property in ["user", "teamlead"] {
+            write(&new, property, read(&member, property)?)?;
+        }
+        add_member(&copy, &new, &TEAM_SIDE)?;
+    }
+    for (property, link) in LINKS {
+        for entity in items(team, property)? {
+            link(&entity, &copy, true)?;
+        }
+    }
+    Ok(copy)
 }
 
 /// `getUsers()`: the members, with those who lead the team.

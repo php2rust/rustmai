@@ -22,7 +22,8 @@ use symfony_form::form_view::FormViewRef;
 use symfony_options_resolver::{DefaultValue, OptionsResolver};
 
 use super::fields::TAGS_INPUT_TYPE;
-use super::{FormContext, is_on, merge_attributes, set_defaults};
+use super::timesheet::current_projects;
+use super::{FormContext, is_on, merge_attributes, query, set_defaults};
 use crate::color;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{id, read, read_text, related, text};
@@ -145,9 +146,13 @@ impl FormTypeInterface for CustomerType {
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
         let context = Arc::clone(&self.0);
+        let customers = query(&self.0, |context| {
+            choices::customers(context.database.manager()?, &context.viewer, &[], None)
+        });
         set_defaults(
             resolver,
             [
+                ("query_builder", customers.into()),
                 ("label", "customer".into()),
                 ("class", CUSTOMER.into()),
                 (
@@ -215,9 +220,11 @@ impl FormTypeInterface for ProjectType {
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
         let (context, groups) = (Arc::clone(&self.0), Arc::clone(&self.0));
+        let projects = current_projects(&self.0, Vec::new(), Vec::new());
         set_defaults(
             resolver,
             [
+                ("query_builder", projects.into()),
                 ("label", "project".into()),
                 ("class", PROJECT.into()),
                 (

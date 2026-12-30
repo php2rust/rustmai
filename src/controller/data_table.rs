@@ -77,6 +77,11 @@ impl Columns {
         self.insert(name, column, SortBy::Name);
     }
 
+    /// `addColumn($name, $column)`.
+    pub(super) fn add_column(&mut self, name: &str, column: PhpArray) {
+        self.0.insert(name, column.into());
+    }
+
     fn insert(&mut self, name: &str, mut column: PhpArray, sort: SortBy) {
         match sort {
             SortBy::Name => {}
