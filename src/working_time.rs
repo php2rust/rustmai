@@ -4,11 +4,16 @@
 use php2rs_compatibility_tools::date::object::thrown;
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
+use php2rs_doctrine_orm::run_now::run_now;
 
+use crate::configuration::SystemConfiguration;
 use crate::date_time_factory::start_of_day;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::text;
+use crate::doctrine::mapping::USER;
 use crate::user::User;
+use crate::user::entity::set_preference;
+use crate::user::service::add_default_preferences;
 
 /// `WorkingTimeService::LATEST_APPROVAL_PREF`: the setting of a user that
 /// keeps the day, so that a page does not need to calculate it.
@@ -25,6 +30,7 @@ fn first(rows: &[PhpArray], name: &str) -> Option<Value> {
 fn latest_approval(
     database: &RequestDatabase,
     user: &User,
+    configuration: Option<&SystemConfiguration>,
 ) -> Result<Option<DateTimeImmutable>, Thrown> {
     let stored = database.rows(
         "SELECT value FROM kimai2_user_preferences WHERE user_id = ? AND name = ? LIMIT 1",
@@ -40,11 +46,13 @@ fn latest_approval(
         )?;
         let day = first(&days, "day").as_ref().and_then(text);
         let date = day.map(|day| format!("{day} 00:00:00"));
-        let value = date.as_deref().map_or(Value::Null, Value::from);
-        database.execute(
-            "INSERT INTO kimai2_user_preferences (user_id, name, value) VALUES (?, ?, ?)",
-            &php_array![user.id(), LATEST_APPROVAL, value],
-        )?;
+        if let Some(entity) = run_now(database.manager()?.find(USER, user.id().into()))? {
+            if let Some(configuration) = configuration {
+                add_default_preferences(configuration, &entity)?;
+            }
+            set_preference(&entity, LATEST_APPROVAL, date.as_deref())?;
+            database.store(&entity)?;
+        }
         date
     };
     let Some(date) = date else {
@@ -57,15 +65,19 @@ fn latest_approval(
 
 /// `isApproved($user, $date)`: nobody can change the records of this day.
 ///
+/// The signed-in user has the default preferences of the `configuration`,
+/// which the database gets with the day.
+///
 /// # Errors
 ///
 /// What the database reports.
 pub fn is_approved(
     database: &RequestDatabase,
     user: &User,
+    configuration: Option<&SystemConfiguration>,
     date: &DateTimeImmutable,
 ) -> Result<bool, Thrown> {
-    let Some(latest) = latest_approval(database, user)? else {
+    let Some(latest) = latest_approval(database, user, configuration)? else {
         return Ok(false);
     };
     Ok(start_of_day(date)? <= latest)

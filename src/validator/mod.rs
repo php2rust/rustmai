@@ -6,6 +6,7 @@ mod budget;
 mod customer;
 mod details;
 mod hex_color;
+pub mod password;
 mod project;
 pub mod quick_entry;
 pub mod role;
@@ -20,9 +21,11 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use symfony_doctrine_bridge::validator::constraints::unique_entity::UniqueEntity;
 use symfony_doctrine_bridge::validator::constraints::unique_entity_validator::UniqueEntityValidator;
+use symfony_security_core::authentication::token::storage::TokenStorageInterface;
 use symfony_security_core::authorization::{
     AuthorizationChecker, AuthorizationCheckerInterface as _,
 };
+use symfony_security_core::validator::constraints::{UserPassword, UserPasswordValidator};
 use symfony_translation_contracts::TranslatorInterface;
 use symfony_validator::constraint::{ConstraintBase, Target, Targets};
 use symfony_validator::constraint_validator_factory::ConstraintValidatorFactory;
@@ -53,6 +56,7 @@ use crate::doctrine::mapping::{
 };
 use crate::doctrine::registry::Registry;
 use crate::repository::query::Viewer;
+use crate::security::password_hashers;
 use crate::user::User;
 
 /// The translation domain of the messages.
@@ -63,6 +67,8 @@ pub struct RuleContext {
     pub configuration: SystemConfiguration,
     pub database: Arc<RequestDatabase>,
     pub checker: Arc<AuthorizationChecker>,
+    /// `security.token_storage`.
+    pub tokens: Arc<dyn TokenStorageInterface>,
     /// The user who is signed in.
     pub user: User,
     /// The same user with the teams.
@@ -286,6 +292,21 @@ pub fn validator(
         (
             format!("{}Validator", role::RoleName::CLASS),
             Arc::new(role::RoleNameValidator(Arc::clone(&context.database))) as _,
+        ),
+        (
+            format!("{}Validator", role::KnownRoles::CLASS),
+            Arc::new(role::KnownRolesValidator(Arc::clone(&context.database))) as _,
+        ),
+        (
+            format!("{}Validator", password::NotCurrentPassword::CLASS),
+            Arc::new(password::NotCurrentPasswordValidator) as _,
+        ),
+        (
+            UserPassword::SERVICE.to_owned(),
+            Arc::new(UserPasswordValidator::new(
+                Arc::clone(&context.tokens),
+                Arc::new(password_hashers()),
+            )) as _,
         ),
         (
             format!("{}Validator", user::UserRules::CLASS),

@@ -6,6 +6,7 @@ pub mod getters;
 pub mod mapping;
 pub(crate) mod methods;
 pub mod registry;
+mod security_signature;
 
 use std::fmt::Display;
 use std::sync::{Arc, OnceLock};
@@ -26,6 +27,7 @@ use php2rs_doctrine_orm::mapping::UnderscoreNamingStrategy;
 use php2rs_doctrine_orm::mapping::driver::AttributeDriver;
 use php2rs_doctrine_orm::run_now::run_now;
 
+use self::security_signature::UserSecuritySignatureSubscriber;
 use crate::configuration::SystemConfiguration;
 use crate::timesheet::calculators::TimesheetSubscriber;
 use crate::timesheet::record;
@@ -117,7 +119,14 @@ impl Database {
         let connection =
             DriverManager::get_connection(self.parameters.clone(), Some(configuration))
                 .map_err(exception)?;
-        EntityManager::create(Arc::new(connection), self.configuration.clone(), None)
+        let configuration = self.configuration.clone();
+        let manager = EntityManager::create(Arc::new(connection), configuration, None)?;
+        let events = manager.get_event_manager();
+        events.add_event_listener(
+            &[events::ON_FLUSH],
+            Arc::new(UserSecuritySignatureSubscriber),
+        );
+        Ok(manager)
     }
 
     /// A new entity manager with a new connection.

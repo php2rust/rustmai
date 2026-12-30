@@ -13,7 +13,8 @@ rows of the database, and it brings the rows back after each submission. The
 key `action` is an address in place of that of the form, `then` has the fields
 of the form on the next page, and `signs_in` is true for an action that a
 remember-me cookie does not permit. In place of a form, `json` has the values
-that a script sends to `action` with the token of the page. See
+that a script sends to `action` with the token of the page. The text
+`{password:worker}` in a field stands for the password of this account. See
 `scenarios.py` for the variables; `SHOW=1` also prints the errors and the new
 rows of Kimai. Use only a test database.
 """
@@ -34,6 +35,7 @@ from scenarios import SERVERS, Browser, change, is_same, sign_in, sql
 from signed_in import remember_me
 
 FILES = pathlib.Path(__file__).resolve().parent / "forms"
+PASSWORD = re.compile(r"\{password:(\w+)\}")
 # The tables that a submission changes, with their parents first.
 TABLES = ["kimai2_users", "kimai2_roles", "kimai2_roles_permissions", "kimai2_tags", "kimai2_teams", "kimai2_users_teams",
           "kimai2_customers", "kimai2_customers_meta", "kimai2_customers_teams",
@@ -51,7 +53,8 @@ ROWS = r"""
 SELECT id, name FROM kimai2_roles ORDER BY id;
 SELECT id, role_id, permission, allowed FROM kimai2_roles_permissions ORDER BY id;
 SELECT id, username, email, LEFT(password, 7) AS password, alias, enabled, title, avatar, roles, auth, color, account,
-  system_account, supervisor_id, password_requested_at, signature_date, totp_enabled,
+  system_account, supervisor_id, password_requested_at, totp_enabled,
+  IF(TIMESTAMPDIFF(MINUTE, signature_date, UTC_TIMESTAMP()) IN (0, 1), 'now', signature_date) AS signature_date,
   IF(TIMESTAMPDIFF(MINUTE, registration_date, UTC_TIMESTAMP()) IN (0, 1), 'now', registration_date) AS registration_date
 FROM kimai2_users ORDER BY id;
 SELECT id, user_id FROM kimai2_invoices ORDER BY id;
@@ -199,6 +202,11 @@ def request(browser: Browser, path: str, fields, headers) -> tuple[int, str, str
     return answer.status, target, NOW.sub(r"\1", answer.read().decode())
 
 
+def password(match: re.Match) -> str:
+    """The password of an account."""
+    return dict(account.split(":", 1) for account in os.environ["COMPARE_USERS"].split(","))[match[1]]
+
+
 def submit(browser: Browser, submission: dict) -> list[tuple[int, str, str]]:
     """Opens the form, sends it and follows a redirect."""
     page = request(browser, submission["path"], None, submission.get("headers", {}))
@@ -224,7 +232,7 @@ def send(browser: Browser, submission: dict, page) -> list[tuple[int, str, str]]
     fields = [field for field in form.fields if field[0] not in changes]
     for name, value in changes.items():
         values = value if isinstance(value, list) else [value]
-        fields.extend((name, text) for text in values if text is not None)
+        fields.extend((name, PASSWORD.sub(password, text)) for text in values if text is not None)
     # A form without an address goes to that of its page.
     action = submission.get("action", form.action) or submission["path"]
     answers = [request(browser, action, fields, headers)]

@@ -17,7 +17,10 @@ pub mod voter;
 
 use std::sync::{Arc, LazyLock};
 
-use php2rs_compatibility_tools::value::{Object, PhpArray, php_array};
+use php2rs_compatibility_tools::date::object::thrown;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::value::new_object;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
 use symfony_event_dispatcher::{EventDispatcherInterface, Listener, Object as ListenerObject};
 use symfony_http_foundation::request_matcher::path_request_matcher::PathRequestMatcher;
 use symfony_http_foundation::request_stack::RequestStack;
@@ -289,6 +292,19 @@ fn subscribe(
     Ok(())
 }
 
+/// The date of the signature of a user, as the session has it.
+fn stored_date(properties: &PhpArray) -> Result<Object, Thrown> {
+    let field = |name: &str| {
+        let value = properties
+            .get(&Key::from(name))
+            .and_then(Value::to_php_string);
+        value.map_or_else(String::new, |text| text.to_string_lossy().into_owned())
+    };
+    let date = DateTimeZone::new(&field("timezone"))
+        .and_then(|zone| DateTimeImmutable::new(&field("date"), Some(&zone)));
+    date.map(new_object).map_err(|error| thrown(&error))
+}
+
 /// The firewall's listener that keeps the token in the session.
 fn context_listener(
     services: &Services,
@@ -312,6 +328,7 @@ fn context_listener(
                 User::from_session(&data).map(|user| Arc::new(user) as Object)
             }),
         );
+        classes.allow_with_try("DateTimeImmutable", Arc::new(|data| stored_date(&data)));
     });
     let response_listener = Arc::clone(&listener);
     dispatcher

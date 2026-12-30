@@ -95,6 +95,68 @@ impl ConstraintValidatorInterface for RoleNameValidator {
     }
 }
 
+/// `Role::ROLE_ERROR`.
+const ROLE_ERROR: &str = "xd5hffg-dsfef3-426a-83d7-1f2d33hs5d84";
+
+/// `Constraints\Role`: the roles of a user exist.
+#[derive(Debug, Clone, PartialEq)]
+pub(super) struct KnownRoles {
+    base: ConstraintBase,
+}
+
+impl KnownRoles {
+    pub(super) const CLASS: &str = "App\\Validator\\Constraints\\Role";
+
+    /// `new Role(groups: [$group])`.
+    pub(super) fn new(group: &str) -> Self {
+        Self {
+            base: ConstraintBase::new(Some(vec![group.to_owned()]), Value::Null),
+        }
+    }
+
+    fn php_properties(&self) -> PhpArray {
+        let mut properties = PhpArray::new();
+        self.base.properties(&mut properties);
+        properties
+    }
+}
+
+symfony_validator::constraint!(KnownRoles {
+    fn get_targets(&self) -> Targets {
+        Targets::One(Target::Property)
+    }
+});
+
+/// `RoleValidator`.
+pub(super) struct KnownRolesValidator(pub Arc<RequestDatabase>);
+
+impl ConstraintValidatorInterface for KnownRolesValidator {
+    fn validate(
+        &self,
+        value: &Value,
+        _: &dyn Constraint,
+        context: &mut ExecutionContext,
+    ) -> Result<(), Error> {
+        let manager = self.0.manager()?;
+        let known = available_names(manager)?;
+        let roles = match value {
+            Value::Array(roles) => roles.clone(),
+            role => PhpArray::list([role.clone()]),
+        };
+        for role in roles.values() {
+            if text(role).is_some_and(|role| known.contains(&role)) {
+                continue;
+            }
+            context
+                .build_violation("This value is not a valid role.")?
+                .set_parameter("{{ value }}", format_value(role, Format::NONE))
+                .set_code(ROLE_ERROR)
+                .add_violation()?;
+        }
+        Ok(())
+    }
+}
+
 /// Adds the constraints of a role.
 pub(super) fn add_constraints(metadata: &mut ClassMetadata) -> Result<(), Error> {
     metadata.add_constraint(Arc::new(UniqueEntity::new("name")))?;

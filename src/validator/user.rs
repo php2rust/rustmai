@@ -23,6 +23,7 @@ use symfony_validator::exception::Error;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
 
 use super::hex_color::HexColor;
+use super::role::KnownRoles;
 use super::tag::NoSpecialCharacters;
 use super::{url, violate};
 use crate::configuration::SystemConfiguration;
@@ -228,7 +229,7 @@ pub(super) fn add_constraints(metadata: &mut ClassMetadata) -> Result<(), Error>
         ..EmailOptions::default()
     })?;
     let any = Common::default;
-    let constraints: [(&str, Arc<dyn Constraint>); 21] = [
+    let constraints: [(&str, Arc<dyn Constraint>); 22] = [
         ("alias", length(None, 60, any())?),
         ("alias", Arc::new(NoSpecialCharacters::new())),
         ("title", length(None, 50, any())?),
@@ -250,6 +251,7 @@ pub(super) fn add_constraints(metadata: &mut ClassMetadata) -> Result<(), Error>
         ("plainPassword", length(Some(8), 60, common(&PASSWORD))?),
         ("plainPassword", Arc::new(PasswordPolicy::new())),
         ("color", Arc::new(HexColor::new())),
+        ("roles", Arc::new(KnownRoles::new("RolesUpdate"))),
     ];
     for (property, constraint) in constraints {
         metadata.add_property_constraint(property, constraint)?;

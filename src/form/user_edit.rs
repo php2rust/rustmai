@@ -1,10 +1,13 @@
-//! `src/Form/UserCreateType.php` with the fields of its parent
-//! `UserEditType.php`: the form for a new user.
+//! `src/Form/UserEditType.php` and `UserCreateType.php`: the forms for the
+//! account of a user and for a new user.
+//!
+//! The option `include_auth` is not ported, because it needs a login with LDAP
+//! or SAML.
 
 use std::any::Any;
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value, php_array};
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::{password_type, repeated_type, text_type};
 use symfony_form::form_builder_interface::FormBuilderInterface;
@@ -17,14 +20,21 @@ use super::entity::{
 use super::fields::YES_NO_TYPE;
 use super::user::{USER_ROLE_TYPE, USER_TYPE};
 use super::{FormContext, is_on, set_defaults};
+use crate::doctrine::entity::id_of;
 use crate::doctrine::mapping::USER;
 
 /// `UserCreateType::class`.
 pub const USER_CREATE_TYPE: &str = "App\\Form\\UserCreateType";
 
+/// `UserEditType::class`.
+pub const USER_EDIT_TYPE: &str = "App\\Form\\UserEditType";
+
 /// The types of this file.
 pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
-    vec![Arc::new(UserCreateType(Arc::clone(context)))]
+    vec![
+        Arc::new(UserCreateType(Arc::clone(context))),
+        Arc::new(UserEditType(Arc::clone(context))),
+    ]
 }
 
 /// Adds the fields that can be empty, for the person who has the account.
@@ -47,8 +57,30 @@ fn add_person(builder: &dyn FormBuilderInterface, has_avatar: bool) -> Result<()
     Ok(())
 }
 
+/// Adds the field for the user to whom this user reports.
+fn add_supervisor(builder: &dyn FormBuilderInterface, options: &PhpArray) -> Result<(), Error> {
+    let edited = options.get(&Key::from("data")).and_then(Value::as_object);
+    let ignored = match edited {
+        Some(user) if id_of(user)?.is_some() => vec![Value::Object(Object::clone(user))],
+        _ => Vec::new(),
+    };
+    let supervisor = php_array![
+        "required" => false,
+        "label" => "supervisor",
+        "ignore_users" => PhpArray::list(ignored),
+    ];
+    builder.add("supervisor".into(), Some(USER_TYPE), supervisor)?;
+    Ok(())
+}
+
 /// Adds the fields of `UserEditType` that the options ask for.
-fn add_account(builder: &dyn FormBuilderInterface, options: &PhpArray) -> Result<(), Error> {
+fn add_account(
+    context: &FormContext,
+    builder: &dyn FormBuilderInterface,
+    options: &PhpArray,
+) -> Result<(), Error> {
+    let has_avatar = context.configuration.find("theme.avatar_url").is_truthy();
+    add_person(builder, has_avatar)?;
     builder.add("email".into(), Some(MAIL_TYPE), PhpArray::new())?;
     for (name, class) in [
         ("language", USER_LANGUAGE_TYPE),
@@ -57,21 +89,82 @@ fn add_account(builder: &dyn FormBuilderInterface, options: &PhpArray) -> Result
     ] {
         builder.add(name.into(), Some(class), php_array!["required" => true])?;
     }
-    let enabled = php_array!["label" => "active", "help" => "active.help"];
-    builder.add("enabled".into(), Some(YES_NO_TYPE), enabled)?;
-    if is_on(options, "include_supervisor") {
-        let supervisor = php_array!["required" => false, "label" => "supervisor"];
-        builder.add("supervisor".into(), Some(USER_TYPE), supervisor)?;
+    if is_on(options, "include_active_flag") {
+        let enabled = php_array!["label" => "active", "help" => "active.help"];
+        builder.add("enabled".into(), Some(YES_NO_TYPE), enabled)?;
     }
-    let system_account = php_array!["label" => "system_account", "help" => "system_account.help"];
-    builder.add("systemAccount".into(), Some(YES_NO_TYPE), system_account)?;
-    let reset = php_array![
-        "label" => "force_password_change",
-        "help" => "force_password_change_help",
-        "required" => false,
-    ];
-    builder.add("requiresPasswordReset".into(), Some(YES_NO_TYPE), reset)?;
+    if is_on(options, "include_supervisor") {
+        add_supervisor(builder, options)?;
+    }
+    if is_on(options, "include_password_reset") {
+        let system_account =
+            php_array!["label" => "system_account", "help" => "system_account.help"];
+        builder.add("systemAccount".into(), Some(YES_NO_TYPE), system_account)?;
+        let reset = php_array![
+            "label" => "force_password_change",
+            "help" => "force_password_change_help",
+            "required" => false,
+        ];
+        builder.add("requiresPasswordReset".into(), Some(YES_NO_TYPE), reset)?;
+    }
     Ok(())
+}
+
+/// The options that both forms have.
+fn set_common_defaults(resolver: &OptionsResolver, groups: &[&str]) -> Result<(), Error> {
+    let groups = groups.iter().copied().map(Value::from);
+    set_defaults(
+        resolver,
+        [
+            ("validation_groups", PhpArray::list(groups).into()),
+            ("data_class", USER.into()),
+            ("csrf_protection", true.into()),
+            ("csrf_field_name", "_token".into()),
+            ("csrf_token_id", "edit_user_profile".into()),
+            ("include_active_flag", true.into()),
+            ("include_supervisor", true.into()),
+        ],
+    )
+}
+
+/// `UserEditType`.
+struct UserEditType(Arc<FormContext>);
+
+impl FormTypeInterface for UserEditType {
+    fn class(&self) -> &'static str {
+        USER_EDIT_TYPE
+    }
+
+    fn build_form(
+        &self,
+        builder: &dyn FormBuilderInterface,
+        options: &PhpArray,
+    ) -> Result<(), Error> {
+        if is_on(options, "include_username") {
+            let username = php_array![
+                "label" => "user_identifier",
+                "help" => "user_identifier.help",
+                "required" => true,
+            ];
+            builder.add("username".into(), Some(text_type::CLASS), username)?;
+        }
+        add_account(&self.0, builder, options)
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        set_common_defaults(resolver, &["Profile", "Default"])?;
+        set_defaults(
+            resolver,
+            [
+                ("include_username", false.into()),
+                ("include_password_reset", false.into()),
+            ],
+        )
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
 }
 
 /// `UserCreateType`.
@@ -113,9 +206,7 @@ impl FormTypeInterface for UserCreateType {
         options: &PhpArray,
     ) -> Result<(), Error> {
         add_credentials(builder)?;
-        let has_avatar = self.0.configuration.find("theme.avatar_url").is_truthy();
-        add_person(builder, has_avatar)?;
-        add_account(builder, options)?;
+        add_account(&self.0, builder, options)?;
         let several = || {
             php_array![
                 "multiple" => true,
@@ -135,16 +226,11 @@ impl FormTypeInterface for UserCreateType {
     }
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
-        let groups = ["UserCreate", "Registration", "Default"].map(Value::from);
+        set_common_defaults(resolver, &["UserCreate", "Registration", "Default"])?;
         set_defaults(
             resolver,
             [
-                ("validation_groups", PhpArray::list(groups).into()),
-                ("data_class", USER.into()),
-                ("csrf_protection", true.into()),
-                ("csrf_field_name", "_token".into()),
-                ("csrf_token_id", "edit_user_profile".into()),
-                ("include_supervisor", true.into()),
+                ("include_password_reset", true.into()),
                 ("include_roles", false.into()),
                 ("include_teams", false.into()),
             ],

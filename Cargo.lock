@@ -3765,6 +3765,7 @@ dependencies = [
  "php2rs-rustfony-http-foundation",
  "php2rs-rustfony-password-hasher",
  "php2rs-rustfony-property-access",
+ "php2rs-rustfony-validator",
  "sha2 0.11.3",
  "subtle",
 ]

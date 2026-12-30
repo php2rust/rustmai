@@ -1,0 +1,10 @@
+-- The pages of a user with the permissions of a new installation.
+-- /en/profile/
+-- /en/profile/worker
+-- /en/profile/lead
+-- /en/profile/worker/edit
+-- /en/profile/lead/edit
+-- /en/profile/boss/edit
+-- /en/profile/worker/password
+-- /en/profile/worker/roles
+-- /en/profile/worker/teams

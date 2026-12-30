@@ -1,15 +1,17 @@
 //! `src/Entity/User.php` and `src/Entity/UserPreference.php`: the methods
 //! that change a user. The getters are in [`crate::doctrine::getters`].
 
-use php2rs_compatibility_tools::date::DateTimeImmutable;
-use php2rs_compatibility_tools::date::object::DateTime;
-use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::date::object::{DateTime, thrown};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_array};
 use php2rs_doctrine_orm::collection_object;
 use php2rs_doctrine_orm::collection_object::ArrayCollectionObject;
-use php2rs_doctrine_orm::object::{construct, method, register_method, void_method};
+use php2rs_doctrine_orm::object::{Call, construct, method, register_method, void_method};
 use php2rs_doctrine_orm::run_now::run_now;
 
-use super::{ROLE_USER, language_of, preference_of, remove_role, stored_roles};
+use super::{
+    PASSWORD_RESET, ROLE_USER, language_of, preference_of, remove_role, stored_roles, timezone_of,
+};
 use crate::doctrine::entity::{read, read_text, text, write};
 use crate::doctrine::mapping::{USER, USER_PREFERENCE};
 use crate::doctrine::methods::{entity, getter, setter};
@@ -17,8 +19,6 @@ use crate::team::{add_team, remove_team};
 
 /// `User::AUTH_INTERNAL`.
 pub const AUTH_INTERNAL: &str = "kimai";
-/// `User::PREFERENCE_PASSWORD_RESET`.
-const PASSWORD_RESET: &str = "__pw_reset__";
 /// `User::PREFERENCE_PASSWORD_RESET_LINK`.
 const PASSWORD_RESET_LINK: &str = "__pw_reset_link__";
 
@@ -93,7 +93,11 @@ fn requires_password_reset(user: &Object) -> Result<bool, Thrown> {
 }
 
 /// `addRole($role)`. The role of all users is not stored.
-fn add_role(user: &Object, role: &str) -> Result<(), Thrown> {
+///
+/// # Errors
+///
+/// The entity has no roles.
+pub fn add_role(user: &Object, role: &str) -> Result<(), Thrown> {
     let role = role.to_ascii_uppercase();
     let mut roles = stored_roles(user)?;
     if role == ROLE_USER || roles.contains(&role) {
@@ -151,6 +155,20 @@ fn text_argument(argument: &Value) -> String {
     text(argument).unwrap_or_default()
 }
 
+/// `getWorkStartingDay()`: midnight of the day in the time zone of the user.
+///
+/// # Errors
+///
+/// The time zone of the user does not exist.
+pub fn work_starting_day(user: &Object) -> Result<Option<DateTimeImmutable>, Thrown> {
+    let Some(day) = preference_of(user, "work_start_day")? else {
+        return Ok(None);
+    };
+    let zone = DateTimeZone::new(&timezone_of(user)?).map_err(|error| thrown(&error))?;
+    let text = format!("{day} 00:00:00");
+    Ok(DateTimeImmutable::create_from_format("Y-m-d h:i:s", &text, Some(&zone)).ok())
+}
+
 /// Declares the methods for the roles, the teams and the password.
 fn register_access() {
     let add = void_method(|this, call| add_role(this, &text_argument(&call.argument(0))));
@@ -170,6 +188,20 @@ fn register_access() {
     register_method(USER, "setRequiresPasswordReset", set);
 }
 
+/// `setUsername(string $username)`. The error has the place of the call, so
+/// that a form can tell it from an error in the method.
+fn set_username(user: &Object, call: Call<'_>) -> Result<(), Thrown> {
+    let name = call.argument(0);
+    if name.is_null() {
+        let message = "App\\Entity\\User::setUsername(): Argument #1 ($username) must be of type string, null given";
+        let frame = php_array!["function" => "setUsername", "class" => USER, "type" => "->"];
+        let trace = PhpArray::list([Value::Array(frame)]);
+        let error = Thrown::new("TypeError", message, 0);
+        return Err(error.with_property("trace", Value::Array(trace)));
+    }
+    write(user, "username", name)
+}
+
 /// Declares the methods, one time for the process.
 pub fn register() {
     register_method(
@@ -178,7 +210,6 @@ pub fn register() {
         void_method(|this, _| construct_user(this)),
     );
     for (name, property) in [
-        ("setUsername", "username"),
         ("setEmail", "email"),
         ("setAvatar", "avatar"),
         ("setColor", "color"),
@@ -196,6 +227,7 @@ pub fn register() {
     ] {
         getter(USER, name, property);
     }
+    register_method(USER, "setUsername", void_method(set_username));
     cutting_setter("setAlias", "alias", 60);
     cutting_setter("setTitle", "title", 50);
     cutting_setter("setAccountNumber", "accountNumber", 30);
@@ -211,6 +243,11 @@ pub fn register() {
             .map(Value::from)
     });
     register_method(USER, "getLocale", locale);
+    let value = method(|this, call| {
+        let value = preference(this, &text_argument(&call.argument(0)))?;
+        value.map_or(Ok(call.argument(1)), |value| read(&value, "value"))
+    });
+    register_method(USER, "getPreferenceValue", value);
     register_access();
 
     let construct_preference = void_method(|this, call| {

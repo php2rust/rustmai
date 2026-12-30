@@ -22,6 +22,7 @@ mod form_page;
 pub mod homepage;
 mod page_setup;
 mod permission;
+mod profile;
 mod project;
 mod project_details;
 mod project_form;
@@ -78,6 +79,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         customer::class(services),
         error::class(services),
         homepage::class(services),
+        profile::class(services),
         project::class(services),
         quick_entry::class(services),
         redirect::framework_class(services),

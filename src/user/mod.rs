@@ -22,6 +22,7 @@ use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{items, read, read_text, related, text, write};
 use crate::doctrine::mapping::USER;
 use crate::locales;
+use crate::repository::user::find_by_identifier;
 use crate::twig::object::view_object;
 
 /// `User::DEFAULT_ROLE`.
@@ -32,6 +33,8 @@ pub const ROLE_TEAMLEAD: &str = "ROLE_TEAMLEAD";
 pub const ROLE_ADMIN: &str = "ROLE_ADMIN";
 /// `User::ROLE_SUPER_ADMIN`.
 pub const ROLE_SUPER_ADMIN: &str = "ROLE_SUPER_ADMIN";
+/// `User::PREFERENCE_PASSWORD_RESET`.
+pub const PASSWORD_RESET: &str = "__pw_reset__";
 /// `date_default_timezone_get()` of the container image of Kimai.
 const DEFAULT_TIMEZONE: &str = "UTC";
 /// The time in seconds before a new login changes `last_login` again.
@@ -325,18 +328,8 @@ impl User {
     ///
     /// What the database reports.
     pub fn find(database: &RequestDatabase, identifier: &str) -> Result<Option<Self>, Thrown> {
-        let mut query = database
-            .manager()?
-            .get_repository(USER)?
-            .create_query_builder("u", None)?;
-        query
-            .r#where(vec![Value::from("u.username = :username")])?
-            .or_where(vec![Value::from("u.email = :username")])?
-            .set_parameter("username", Value::from(identifier), None);
-        match run_now(query.get_query()?.get_one_or_null_result(None))? {
-            Value::Object(entity) => Self::from_entity(&entity).map(Some),
-            _ => Ok(None),
-        }
+        let user = find_by_identifier(database.manager()?, identifier)?;
+        user.as_ref().map(Self::from_entity).transpose()
     }
 
     /// `__unserialize($data)`: the user as the session has it. The
@@ -526,15 +519,12 @@ impl User {
 
     /// `requiresPasswordReset()`.
     pub fn requires_password_reset(&self) -> bool {
-        self.is_enabled && self.is_internal() && self.preference("__pw_reset__") == Some("1")
+        self.is_enabled && self.is_internal() && self.preference(PASSWORD_RESET) == Some("1")
     }
 
     /// `getSignatureDate()`.
     pub fn signature_date(&self) -> String {
-        self.signature_date
-            .as_object()
-            .and_then(|date| date.downcast_ref::<DateTimeImmutable>())
-            .map_or_default(|date| date.format("Y-m-d\\TH:i:sP"))
+        date_of(&self.signature_date).map_or_default(|date| date.format("Y-m-d\\TH:i:sP"))
     }
 
     /// `LastLoginSubscriber`: saves the time of a login, but not more than

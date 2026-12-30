@@ -31,7 +31,12 @@ is corrected in the repository of that port, not here.
    year; the reports about the budgets, the months and the details of the
    projects, about projects without new work, and about the projects of the
    customers in a month; the Excel files of the reports.
-5. Users, profiles, permissions and system settings.
+5. Users, profiles, permissions and system settings. Done: the page of the
+   permissions with its roles; the list of the users with its Excel file, new
+   users and the deletion of a user; the page of a user with the statistics,
+   and the forms for the account, the password, the roles and the teams.
+   Next: the settings, the access tokens, the two-factor login and the contract
+   of a user, and the system settings.
 6. JSON API. Done: the firewall with the access tokens, and the routes to
    list, create, read, change, stop, restart, duplicate, export and delete time
    records, to read the recent ones, to read the buttons of a record, a

@@ -110,6 +110,7 @@ pub fn actions(context: &Context<'_>, name: &str, payload: &PhpArray) -> Result<
         "tags" => tag::list(context)?,
         "users" => user::list(context)?,
         "user" => user::entity(context, entity()?)?,
+        "user_forms" => user::form_tabs(context, payload)?,
         "user_permissions" => user::permissions(context)?,
         "tag" => tag::row(context, entity()?)?,
         "teams" => team::list(context)?,

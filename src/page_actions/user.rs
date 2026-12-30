@@ -1,7 +1,7 @@
 //! `src/EventSubscriber/Actions/PermissionsSubscriber.php`,
 //! `UsersSubscriber.php`, `UserSubscriber.php` and `UserFormsSubscriber.php`.
 
-use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value, php_array};
 use twig::Error;
 
 use super::{Actions, Context, submenu};
@@ -99,6 +99,13 @@ fn forms(context: &Context<'_>, user: &Object) -> Result<PhpArray, Error> {
         }
     }
     Ok(forms)
+}
+
+/// The tabs on the page of a form.
+pub(super) fn form_tabs(context: &Context<'_>, payload: &PhpArray) -> Result<Actions, Error> {
+    let user = payload.get(&Key::from("user")).and_then(Value::as_object);
+    let items = user.map_or_else(|| Ok(PhpArray::new()), |user| forms(context, user))?;
+    Ok(Actions { items, dividers: 0 })
 }
 
 /// The lists that show only the data of one user.

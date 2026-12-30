@@ -74,3 +74,10 @@ fn changes(user: Object, #[case] name: &str) {
     });
     assert_eq!(*recorded, actual);
 }
+
+#[rstest]
+fn a_user_always_has_a_name(user: Object) {
+    let error = user.call_method("setUsername", &[Value::Null]).unwrap();
+    let message = "App\\Entity\\User::setUsername(): Argument #1 ($username) must be of type string, null given";
+    assert_eq!(message, error.unwrap_err().message.to_string_lossy());
+}

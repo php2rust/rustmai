@@ -4,9 +4,10 @@
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::date::object::{DateTime, thrown};
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value, php_array};
 
 use crate::date_time_factory::{modify, start_of_day};
+use crate::doctrine::entity::text;
 
 /// What one date stands for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -90,19 +91,18 @@ impl Statistic {
         end: &DateTimeImmutable,
         user: Value,
     ) -> Result<Self, Thrown> {
-        let (mut date, step) = match unit {
-            Unit::Day => (start_of_day(begin)?, "+1 day"),
-            Unit::Month => {
-                let part = |format| begin.format(format).parse().unwrap_or_default();
-                let first = begin.set_date(part("Y"), part("n"), 1);
-                (
-                    start_of_day(&first.map_err(|error| thrown(&error))?)?,
-                    "+1 month",
-                )
-            }
+        let first_of_month = |date: &DateTimeImmutable| {
+            let part = |format| date.format(format).parse().unwrap_or_default();
+            let first = date.set_date(part("Y"), part("n"), 1);
+            start_of_day(&first.map_err(|error| thrown(&error))?)
+        };
+        // The two dates of a period can have different time zones.
+        let (mut date, end, step) = match unit {
+            Unit::Day => (start_of_day(begin)?, end.clone(), "+1 day"),
+            Unit::Month => (first_of_month(begin)?, first_of_month(end)?, "+1 month"),
         };
         let mut dates = Vec::new();
-        while date < *end {
+        while date < end || (unit == Unit::Month && date == end) {
             let next = modify(&date, step)?;
             dates.push(StatisticDate {
                 date,
@@ -129,6 +129,33 @@ impl Statistic {
         }
     }
 
+    /// `getYears()`.
+    fn years(&self) -> Vec<String> {
+        let mut years: Vec<_> = self
+            .dates
+            .iter()
+            .map(|entry| entry.date.format("Y"))
+            .collect();
+        years.dedup();
+        years
+    }
+
+    /// `getYear($year)`: its months by their numbers, or `null`.
+    fn year(&self, year: &str) -> Value {
+        let dates = self.dates.iter();
+        let months = dates.filter(|entry| entry.date.format("Y") == year);
+        let months = months.map(|entry| {
+            let number = entry.date.format("n").parse().unwrap_or_default();
+            (Key::Int(number), entry.value())
+        });
+        let months: PhpArray = months.collect();
+        if months.is_empty() {
+            Value::Null
+        } else {
+            months.into()
+        }
+    }
+
     /// The sum of all dates.
     pub fn sum(&self) -> Amounts {
         let mut sum = Amounts::default();
@@ -146,7 +173,7 @@ impl From<Statistic> for Value {
 }
 
 /// The methods that the templates call.
-const METHODS: [&str; 3] = ["getUser", "getData", "getDateTimes"];
+const METHODS: [&str; 5] = ["getUser", "getData", "getDateTimes", "getYears", "getYear"];
 
 impl PhpObject for Statistic {
     fn class(&self) -> &'static str {
@@ -164,13 +191,18 @@ impl PhpObject for Statistic {
         METHODS.map(ToOwned::to_owned).into()
     }
 
-    fn call_method(&self, name: &str, _: &[Value]) -> Option<Result<Value, Thrown>> {
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         let dates = self.dates.iter();
         Some(Ok(match name {
             "getUser" => self.user.clone(),
             "getData" => PhpArray::list(dates.map(StatisticDate::value)).into(),
             "getDateTimes" => {
                 PhpArray::list(dates.map(|entry| DateTime::object(entry.date.clone()))).into()
+            }
+            "getYears" => PhpArray::list(self.years().into_iter().map(Value::from)).into(),
+            "getYear" => {
+                let year = arguments.first().and_then(text).unwrap_or_default();
+                self.year(&year)
             }
             _ => return None,
         }))

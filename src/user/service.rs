@@ -118,12 +118,27 @@ impl UserService {
     ///
     /// What the database reports.
     pub fn store_default_preferences(&self, user: &Object) -> Result<(), Thrown> {
-        let language = language_of(user)?;
-        for (name, value) in default_preferences(&self.configuration, &language) {
-            if preference(user, name)?.is_none() {
-                add_preference(user, name, value.as_deref())?;
-            }
-        }
+        add_default_preferences(&self.configuration, user)?;
         self.database.store(user)
     }
+}
+
+/// `loadUserPreferences()` of `UserPreferenceSubscriber`: adds the default
+/// values of the preferences that the user does not have. The database gets
+/// them with the next change of the user.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn add_default_preferences(
+    configuration: &SystemConfiguration,
+    user: &Object,
+) -> Result<(), Thrown> {
+    let language = language_of(user)?;
+    for (name, value) in default_preferences(configuration, &language) {
+        if preference(user, name)?.is_none() {
+            add_preference(user, name, value.as_deref())?;
+        }
+    }
+    Ok(())
 }

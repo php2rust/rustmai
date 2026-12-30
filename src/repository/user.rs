@@ -3,6 +3,7 @@
 use php2rs_compatibility_tools::value::{Object, Thrown, Value, php_array};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
+use php2rs_doctrine_orm::run_now::run_now;
 
 use super::choices::BOOLEAN;
 use super::query::{UserQuery, Viewer};
@@ -211,6 +212,29 @@ pub fn find_all(manager: &EntityManager, query: &UserQuery) -> Result<Vec<Object
     let users = objects(&query_builder(manager, query)?)?;
     load_details(manager, &users)?;
     Ok(users)
+}
+
+/// `loadUserByIdentifier($identifier)`: the user with this name or address.
+/// `findOneBy(['username' => $name])` calls it too.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn find_by_identifier(
+    manager: &EntityManager,
+    identifier: &str,
+) -> Result<Option<Object>, Thrown> {
+    let mut query = manager
+        .get_repository(USER)?
+        .create_query_builder("u", None)?;
+    query
+        .r#where(vec![Value::from("u.username = :username")])?
+        .or_where(vec![Value::from("u.email = :username")])?
+        .set_parameter("username", Value::from(identifier), None);
+    match run_now(query.get_query()?.get_one_or_null_result(None))? {
+        Value::Object(user) => Ok(Some(user)),
+        _ => Ok(None),
+    }
 }
 
 /// `getPagerfantaForQuery($query)`. A page after the last one becomes the

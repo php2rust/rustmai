@@ -143,3 +143,30 @@ Kimai: use them for other applications built on Symfony too.
 - **Fields that a form type extension removes.** An extension can remove a
   field when the system has no data for it, for example the teams. Compare each
   form also with an empty system.
+- **Listeners of the entity manager.** Look for all classes that listen to
+  `onFlush` before you port the page that stores an entity. In Kimai, a new
+  password ends the other sessions of the user only because a listener changes
+  a date (`src/doctrine/security_signature.rs`). The page itself looks correct
+  without it.
+- **Dates in the session.** `unserialize()` in the ports makes only the classes
+  that are on a list. A user with a date in the session needs
+  `DateTimeImmutable` on that list (`stored_date` in `src/security/mod.rs`), or
+  the user must sign in again.
+- **Pages that store data.** A page that only shows data can also change the
+  database. The weekly times of Kimai store all default settings of the user.
+  Compare the rows of all tables that a request can touch, not only those of
+  the entity.
+- **Order of the form guessers.** The first guess of the validator and of
+  Doctrine wins when both are equally sure, so add the extensions of the form
+  factory in the order of the original. A field has the wrong `maxlength` when
+  the order is different.
+- **Repositories that change `findOneBy()`.** An entity in the arguments of a
+  controller comes from the repository of the application. In Kimai an unknown
+  user name throws an authentication error, so the answer is the login page and
+  not status 404, and the address of a user works as the name.
+- **Types of setters.** `setUsername(string $name)` refuses `null` with a
+  `TypeError`. The bodies of the entity methods have no types, so write this
+  check where a form can send an empty text.
+- **Periods with two time zones.** The begin and the end of a period can have
+  different time zones. Compare statistics with a user in the east and a viewer
+  in the west (`tests/statistic.rs`).

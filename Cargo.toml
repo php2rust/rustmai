@@ -148,7 +148,7 @@ symfony-runtime = { package = "php2rs-rustfony-runtime", git = "https://github.c
 symfony-password-hasher = { package = "php2rs-rustfony-password-hasher", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-property-access = { package = "php2rs-rustfony-property-access", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-routing = { package = "php2rs-rustfony-routing", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
-symfony-security-core = { package = "php2rs-rustfony-security-core", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-security-core = { package = "php2rs-rustfony-security-core", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main", features = ["validator"] }
 symfony-security-csrf = { package = "php2rs-rustfony-security-csrf", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-security-http = { package = "php2rs-rustfony-security-http", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-string = { package = "php2rs-rustfony-string", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
