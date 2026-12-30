@@ -270,6 +270,16 @@ def is_closed(answer: tuple[int, str, str]) -> bool:
     return status in (403, 404, 405) or target == NO_FORM or target.endswith("/login")
 
 
+def was_refused(answers: list[tuple[int, str, str]]) -> bool:
+    """Tells if one of the answers is a refusal.
+
+    An accepted form can lead to a page that the user must not see: that page
+    does not count, but the page for the sign-in does.
+    """
+    accepted = len(answers) > 1 and answers[-2][1] not in ("", NO_FORM) and not is_closed(answers[-2])
+    return any(map(is_closed, answers[:-1] if accepted else answers))
+
+
 def compare(name: str, submission: dict, accounts: dict[str, str], cookies: dict[str, str]) -> bool:
     """Compares one submission."""
     results, rows = [], []
@@ -293,7 +303,7 @@ def compare(name: str, submission: dict, accounts: dict[str, str], cookies: dict
             print(f"skipped   {title}, next page: not ported")
             continue
         same &= is_same(title if step == 0 else f"{title}, next page", list(answers))
-    if any(map(is_closed, results[0])) != submission.get("denied", False):
+    if was_refused(results[0]) != submission.get("denied", False):
         print(f"UNEXPECTED {title}: Kimai", "opens" if submission.get("denied") else "does not open", "the form or the action")
         same = False
     if rows[0] != rows[1]:

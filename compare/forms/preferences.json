@@ -19,7 +19,7 @@
   {"name": "own preferences with an error", "user": "boss", "form": "user_preferences_form", "path": "/en/profile/boss/prefs", "fields": {"[preferences][language][value]": "de", "[preferences][hourly_rate][value]": "-5"}},
   {"name": "worker", "user": "worker", "form": "user_preferences_form", "path": "/en/profile/worker/prefs", "fields": {"[preferences][language][value]": "ja", "[preferences][locale][value]": "ja_JP", "[preferences][first_weekday][value]": "sunday", "[preferences][daily_stats][value]": "1"}},
   {"name": "worker sends a rate", "user": "worker", "form": "user_preferences_form", "path": "/en/profile/worker/prefs", "fields": {"[preferences][hourly_rate][value]": "100"}},
-  {"name": "worker and another user", "user": "worker", "form": "user_preferences_form", "path": "/en/profile/zoe/prefs", "fields": {}},
+  {"name": "worker and another user", "user": "worker", "form": "user_preferences_form", "path": "/en/profile/zoe/prefs", "fields": {}, "denied": true},
   {"name": "lead and a member", "user": "lead", "form": "user_preferences_form", "path": "/en/profile/worker/prefs", "fields": {"[preferences][hourly_rate][value]": "100", "[preferences][skin][value]": "default"}},
   {"name": "lead and an admin", "user": "lead", "form": "user_preferences_form", "path": "/en/profile/zoe/prefs", "fields": {"[preferences][skin][value]": "default"}},
   {"name": "lead", "user": "lead", "form": "user_preferences_form", "path": "/en/profile/lead/prefs", "fields": {"[preferences][export_decimal][value]": "1"}},
