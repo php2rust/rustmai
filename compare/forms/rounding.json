@@ -1,0 +1,7 @@
+[
+  {"name": "round to the closest", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:08 AM", "end_time": "9:34 AM", "project": "1", "activity": "1"}},
+  {"name": "round down", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:07 AM", "end_time": "9:04 AM", "project": "1", "activity": "1"}},
+  {"name": "round a duration", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:07 AM", "end_time": "", "project": "1", "activity": "1", "duration": "0:50"}},
+  {"name": "round a record", "path": "/en/timesheet/1/edit", "fields": {}},
+  {"name": "running", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:08 AM", "end_time": "", "project": "1", "activity": "1"}}
+]

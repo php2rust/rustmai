@@ -1,0 +1,7 @@
+[
+  {"name": "create", "path": "/en/timesheet/create", "fields": {"project": "1", "activity": "1", "description": "x"}},
+  {"name": "edit", "path": "/en/timesheet/1/edit", "fields": {"description": "y"}},
+  {"name": "edit a time that is not in the form", "path": "/en/timesheet/1/edit", "fields": {"begin_time": "1:00 AM"}},
+  {"name": "boss edits", "user": "boss", "path": "/en/timesheet/1/edit", "fields": {"description": "boss"}},
+  {"name": "duplicate", "path": "/en/timesheet/1/duplicate", "fields": {}}
+]

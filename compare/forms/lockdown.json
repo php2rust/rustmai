@@ -1,0 +1,8 @@
+[
+  {"name": "create in the period", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "1"}},
+  {"name": "create after the period", "path": "/en/timesheet/create", "fields": {"begin_date": "4/2/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "1"}},
+  {"name": "move into the period", "path": "/en/timesheet/210/edit", "fields": {"begin_date": "3/4/2026"}},
+  {"name": "edit in the period", "path": "/en/timesheet/1/edit", "fields": {"description": "z"}},
+  {"name": "boss edits in the period", "user": "boss", "path": "/en/timesheet/1/edit", "fields": {"description": "z"}},
+  {"name": "lead creates in the period", "user": "lead", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "1"}}
+]

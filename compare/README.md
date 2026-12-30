@@ -63,3 +63,16 @@ python3 compare/scenarios.py
 
 `reset.sql` runs before and after each scenario. It deletes the teams, the
 bookmarks and the permissions, so use only a test database.
+
+## Forms
+
+`forms.py` sends the timesheet forms to both servers for each file in `forms/`
+and compares the answers, the next page and the rows of the database. It needs
+the same database and the same variables as `scenarios.py`, and three users
+with the names `worker` (role user), `lead` (role team lead) and `boss` (role
+super administrator). A file `NAME.sql` changes the settings for the
+submissions in `NAME.json`:
+
+```sh
+SHOW=1 python3 compare/forms.py basic rates
+```

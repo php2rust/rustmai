@@ -1,0 +1,9 @@
+[
+  {"name": "record with tags", "path": "/en/timesheet/1/edit"},
+  {"name": "tags as a text", "path": "/en/timesheet/1/edit", "fields": {"tags": " tag 7, brand new,, urgent ,tag 7"}},
+  {"name": "no tags", "path": "/en/timesheet/1/edit", "fields": {"tags": ""}},
+  {"name": "error with tags", "path": "/en/timesheet/1/edit", "fields": {"tags": "tag 8,other", "project": ""}},
+  {"name": "tags in the link", "path": "/en/timesheet/create?project=1&activity=1&tags=urgent,tag+9&begin=2026-03-01&end=2026-03-01"},
+  {"name": "a number", "path": "/en/timesheet/1/edit", "fields": {"tags": "1,1007"}},
+  {"name": "special characters", "path": "/en/timesheet/1/edit", "fields": {"tags": "a<b>"}}
+]

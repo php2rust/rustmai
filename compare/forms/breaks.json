@@ -1,0 +1,9 @@
+[
+  {"name": "a break", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "1", "break": "0:20"}},
+  {"name": "a break and a duration", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "", "project": "1", "activity": "1", "duration": "1:00", "break": "0:15"}},
+  {"name": "a break longer than the record", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "1", "break": "2:00"}},
+  {"name": "a negative break", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "1", "break": "-0:10"}},
+  {"name": "a break in a running record", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "", "project": "1", "activity": "1", "break": "0:10"}},
+  {"name": "change the break", "path": "/en/timesheet/3/edit", "fields": {"break": "0:05"}},
+  {"name": "change the duration", "path": "/en/timesheet/3/edit", "fields": {"duration": "0:20"}}
+]

@@ -42,6 +42,13 @@ PATHS = [
     "/en/timesheet/?customers%5B%5D=1&projects%5B%5D=1&state=3&billable=1",
     "/en/timesheet/?daterange=2026-03-01+-+2026-03-31&tags%5B%5D=2",
     "/en/timesheet/?daterange=nonsense&size=11",
+    "/en/timesheet/create?from=2026-03-01T08:07:00&to=2026-03-01T09:11:00",
+    "/de/timesheet/create?customer=1&project=2&begin=2026-03-01&end=2026-03-01",
+    "/en/timesheet/1/edit",
+    "/en/timesheet/2/edit",
+    "/en/timesheet/2/duplicate",
+    "/en/timesheet/5/edit",
+    "/en/timesheet/99999/edit",
 ]
 
 # What differs on purpose or with the time; everything else must be the same.
@@ -57,12 +64,14 @@ NORMALIZERS = {
     "session": r"KIMAI_SESSION=[0-9a-f]+",
     "token": r"[0-9a-f]+\.[\w-]{20,}\.[\w-]{20,}",
     # The time of a running record moves on between two requests.
-    "running": r'(data-since="[^"]*"\s+class="duration ">)-?\d+:\d\d',
+    "running": r'(data-since="[^"]*"(?:\s+class="duration ")?>)-?\d+:\d\d',
     # The port does not tell the manual where the visitor comes from.
     "manual": r"\.html(?:\?utm_source=kimai&amp;utm_medium=[\w-]+)?\"",
     # Symfony 8 connects a field with its error for screen readers.
-    "field-error": r'<(?:input|select)[^>]*is-invalid[^>]*>|<div class="invalid-feedback d-block"[^>]*>',
-    "collapse": r"collapse_[0-9a-f]+",
+    "field-error": r'<(?:input|select|textarea)[^>]*is-invalid[^>]*>|<div class="invalid-feedback d-block"[^>]*>',
+    # Symfony 8 hides the empty option of a required select box.
+    "placeholder": r'<option value=""(?: hidden="hidden")?',
+    "collapse": r"(?:collapse|accordion)_[0-9a-f]+",
     # The port has an icon of its own.
     "icons": r'(?:\s*<link (?:id="favicon" )?rel="(?:icon|apple-touch-icon(?:-precomposed)?|manifest)"[^>]*>)+',
     "logo": r"/touch-icon-192x192\.png|/logo\.svg",
