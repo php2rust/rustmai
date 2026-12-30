@@ -21,6 +21,7 @@ pub mod error;
 mod form_page;
 pub mod homepage;
 mod page_setup;
+mod permission;
 mod project;
 mod project_details;
 mod project_form;
@@ -88,6 +89,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         .into_iter()
         .chain(api_entity::classes(services))
         .chain(dashboard::classes(services))
+        .chain(permission::classes(services))
         .chain(reporting::classes(services))
         .chain(tag::classes(services));
     for class in classes {

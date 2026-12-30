@@ -8,7 +8,7 @@ use php2rs_compatibility_tools::value::ops::to_float;
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, datetime};
 use php2rs_doctrine_orm::object::{method, register_method};
 
-use super::entity::{read, read_text, write};
+use super::entity::{read, read_text, text, write};
 use super::mapping::{
     ACTIVITY, CUSTOMER, INVOICE_TEMPLATE, PROJECT, TAG, TEAM, TEAM_MEMBER, TIMESHEET, USER,
 };
@@ -261,6 +261,11 @@ fn register_user() {
         user::initials(&name).map(Value::from)
     });
     register_method(USER, "getInitials", initials);
+    let has_role = method(|this, call| {
+        let role = text(&call.argument(0)).unwrap_or_default();
+        user::has_role(this, &role.to_ascii_uppercase()).map(Value::Bool)
+    });
+    register_method(USER, "hasRole", has_role);
 }
 
 /// Declares the getters, one time for the process.

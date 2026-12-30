@@ -8,6 +8,7 @@ mod details;
 mod hex_color;
 mod project;
 pub mod quick_entry;
+pub mod role;
 mod tag;
 mod team;
 pub mod timesheet;
@@ -45,7 +46,7 @@ use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::id_of;
 use crate::doctrine::mapping::{
     ACTIVITY, ACTIVITY_RATE, CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE, PROJECT, PROJECT_COMMENT,
-    PROJECT_RATE, TAG, TEAM, TEAM_MEMBER, TIMESHEET,
+    PROJECT_RATE, ROLE, TAG, TEAM, TEAM_MEMBER, TIMESHEET,
 };
 use crate::doctrine::registry::Registry;
 use crate::repository::query::Viewer;
@@ -172,6 +173,7 @@ impl LoaderInterface for Attributes {
         match metadata.get_class_name() {
             TIMESHEET => {}
             TAG => return tag::add_constraints(metadata).map(|()| true),
+            ROLE => return role::add_constraints(metadata).map(|()| true),
             CUSTOMER => return customer::add_constraints(metadata).map(|()| true),
             TEAM => return team::add_constraints(metadata).map(|()| true),
             TEAM_MEMBER => return team::add_member_constraints(metadata).map(|()| true),
@@ -260,6 +262,10 @@ pub fn validator(
         (
             format!("{}Validator", team::TeamConstraint::CLASS),
             Arc::new(team::TeamValidator) as _,
+        ),
+        (
+            format!("{}Validator", role::RoleName::CLASS),
+            Arc::new(role::RoleNameValidator(Arc::clone(&context.database))) as _,
         ),
         (
             format!("{}Validator", quick_entry::RowRules::CLASS),

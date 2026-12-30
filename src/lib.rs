@@ -30,6 +30,7 @@ pub mod project;
 pub mod quick_entry;
 pub mod reporting;
 pub mod repository;
+pub mod role;
 pub mod routing;
 pub mod search_term;
 pub mod security;

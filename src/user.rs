@@ -15,7 +15,7 @@ use symfony_security_core::user::user_interface::{
 
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
-use crate::doctrine::entity::{read, read_text, text};
+use crate::doctrine::entity::{read, read_text, text, write};
 use crate::doctrine::mapping::USER;
 use crate::locales;
 use crate::twig::object::view_object;
@@ -23,9 +23,9 @@ use crate::twig::object::view_object;
 /// `User::DEFAULT_ROLE`.
 pub const ROLE_USER: &str = "ROLE_USER";
 /// `User::ROLE_TEAMLEAD`.
-const ROLE_TEAMLEAD: &str = "ROLE_TEAMLEAD";
+pub const ROLE_TEAMLEAD: &str = "ROLE_TEAMLEAD";
 /// `User::ROLE_ADMIN`.
-const ROLE_ADMIN: &str = "ROLE_ADMIN";
+pub const ROLE_ADMIN: &str = "ROLE_ADMIN";
 /// `User::ROLE_SUPER_ADMIN`.
 pub const ROLE_SUPER_ADMIN: &str = "ROLE_SUPER_ADMIN";
 /// `date_default_timezone_get()` of the container image of Kimai.
@@ -144,6 +144,44 @@ fn display_name<'a>(alias: Option<&'a str>, username: &'a str) -> &'a str {
     alias
         .filter(|alias| !["", "0"].contains(alias))
         .unwrap_or(username)
+}
+
+/// The names in the property `roles` of a `User` entity.
+///
+/// # Errors
+///
+/// The entity has no such property.
+pub fn stored_roles(entity: &Object) -> Result<Vec<String>, Thrown> {
+    Ok(match read(entity, "roles")? {
+        Value::Array(roles) => roles.values().filter_map(text).collect(),
+        _ => Vec::new(),
+    })
+}
+
+/// `hasRole($role)` of a `User` entity.
+///
+/// # Errors
+///
+/// The entity has no roles.
+pub fn has_role(entity: &Object, role: &str) -> Result<bool, Thrown> {
+    let roles = stored_roles(entity)?;
+    Ok(role == ROLE_USER || roles.iter().any(|known| known == role))
+}
+
+/// `removeRole($role)` of a `User` entity.
+///
+/// # Errors
+///
+/// The entity has no roles.
+pub fn remove_role(entity: &Object, role: &str) -> Result<(), Thrown> {
+    let role = role.to_ascii_uppercase();
+    let mut roles = stored_roles(entity)?;
+    if let Some(position) = roles.iter().position(|known| *known == role) {
+        roles.remove(position);
+        let roles = roles.into_iter().map(Value::from);
+        write(entity, "roles", Value::Array(PhpArray::list(roles)))?;
+    }
+    Ok(())
 }
 
 /// `getDisplayName()` of a `User` entity.

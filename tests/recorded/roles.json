@@ -1,0 +1,60 @@
+{
+    "names": [
+        [
+            "",
+            ""
+        ],
+        [
+            "ROLE_WRITER",
+            "ROLE_WRITER"
+        ],
+        [
+            "writer",
+            "WRITER"
+        ],
+        [
+            " role - for writers 2 ",
+            "ROLE_FOR_WRITERS"
+        ],
+        [
+            "__a__b__",
+            "A_B"
+        ],
+        [
+            "123",
+            ""
+        ],
+        [
+            "_",
+            ""
+        ],
+        [
+            "für alle",
+            "F_R_ALLE"
+        ],
+        [
+            "a\nb",
+            "A_B"
+        ],
+        [
+            "Ünused",
+            "NUSED"
+        ],
+        [
+            "東京 office",
+            "OFFICE"
+        ],
+        [
+            "A-B_C",
+            "A_B_C"
+        ],
+        [
+            "ß",
+            ""
+        ],
+        [
+            "aſb",
+            "A_B"
+        ]
+    ]
+}

@@ -9,6 +9,7 @@ mod quick_entry;
 mod tag;
 mod team;
 mod timesheet;
+mod user;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
 use symfony_routing::url_generator::ReferenceType;
@@ -105,6 +106,7 @@ pub fn actions(context: &Context<'_>, name: &str, payload: &PhpArray) -> Result<
         }
         "quick_entry_links" => quick_entry::links(context, payload)?,
         "tags" => tag::list(context)?,
+        "user_permissions" => user::permissions(context)?,
         "tag" => tag::row(context, entity()?)?,
         "teams" => team::list(context)?,
         "team" => team::entity(context, entity()?)?,

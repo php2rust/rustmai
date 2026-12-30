@@ -12,6 +12,7 @@ mod locales;
 mod project_list;
 mod queries;
 mod quick_entry;
+mod roles;
 mod routing;
 mod tag_list;
 mod team;

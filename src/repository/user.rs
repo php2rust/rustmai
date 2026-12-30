@@ -6,7 +6,7 @@ use php2rs_doctrine_orm::query_builder::QueryBuilder;
 
 use super::choices::BOOLEAN;
 use super::query::Viewer;
-use super::{details, list, objects};
+use super::{details, list, load, objects};
 use crate::doctrine::mapping::USER;
 
 /// `addPermissionCriteria($qb, $user)`: all users, or the members of the
@@ -62,6 +62,50 @@ pub fn find_for_report(
     builder
         .and_where(vec![expr.eq("u.systemAccount", ":system").into()])?
         .set_parameter("system", false, Some(BOOLEAN.into()));
+    objects(&builder)
+}
+
+/// `getUsersForQuery(new UserQuery())` without a current user: all enabled
+/// users.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn find_enabled(manager: &EntityManager) -> Result<Vec<Object>, Thrown> {
+    let mut builder = manager.create_query_builder();
+    let is_enabled = builder.expr().eq("u.enabled", ":enabled");
+    builder
+        .select(vec![Value::from("u")])?
+        .from(USER, "u", None)?
+        .add_order_by("u.username", Some("ASC".into()))?
+        .and_where(vec![is_enabled.into()])?
+        .set_parameter("enabled", true, Some(BOOLEAN.into()));
+    let users = objects(&builder)?;
+    load(
+        manager,
+        USER,
+        &users,
+        &[("entity.preferences", "preferences")],
+    )?;
+    Ok(users)
+}
+
+/// `findUsersWithRole($role)`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn find_with_role(manager: &EntityManager, role: &str) -> Result<Vec<Object>, Thrown> {
+    let mut builder = manager.create_query_builder();
+    // The roles are a JSON list. With the quotes, a part of a name is not
+    // found.
+    let has_role = builder.expr().like("u.roles", ":role");
+    builder
+        .select(vec![Value::from("u")])?
+        .from(USER, "u", None)?
+        .add_order_by("u.username", Some("ASC".into()))?
+        .and_where(vec![has_role.into()])?
+        .set_parameter("role", format!("%\"{role}\"%"), None);
     objects(&builder)
 }
 

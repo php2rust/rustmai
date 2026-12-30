@@ -14,6 +14,7 @@ pub mod project_reporting;
 pub mod quick_entry;
 mod rate;
 pub mod reporting;
+pub mod role;
 pub mod search;
 pub mod select;
 pub mod tag;
@@ -124,6 +125,7 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(user::types(context))
         .add_types(team::types())
         .add_type(Arc::new(tag::TagEditForm))
+        .add_type(Arc::new(role::RoleType))
         .add_type(Arc::new(toolbar::calendar::CalendarToolbarForm::new(
             context,
         )))
