@@ -18,6 +18,8 @@ Kimai: use them for other applications built on Symfony too.
 6. Accept a difference only with a reason in the comparison script.
 7. Load the page in rounds and look at the memory of the server. PHP frees
    everything after a request, and a cycle of `Rc` or `Arc` here is a leak.
+   Do it for a guest and for a signed-in user, because they use different
+   parts. `valgrind` names the code that made the lost objects.
 
 ## What needs attention
 
