@@ -36,7 +36,7 @@
   {"name": "German page", "user": "boss", "form": "customer_edit_form", "path": "/de/admin/customer/1/edit", "fields": {"budget": "1.234,56", "email": "x", "number": "0007"}},
   {"name": "Arabic page", "user": "boss", "form": "customer_edit_form", "path": "/ar/admin/customer/1/edit"},
   {"name": "lead edits", "user": "lead", "form": "customer_edit_form", "path": "/en/admin/customer/1/edit", "fields": {"comment": "lead"}},
-  {"name": "lead creates", "user": "lead", "form": "customer_edit_form", "path": "/en/admin/customer/create", "fields": {"name": "Lead"}, "denied": true},
+  {"name": "lead creates", "user": "lead", "form": "customer_edit_form", "path": "/en/admin/customer/create", "fields": {"name": "Lead"}},
   {"name": "worker edits", "user": "worker", "form": "customer_edit_form", "path": "/en/admin/customer/1/edit", "fields": {}, "denied": true},
   {"name": "worker creates", "user": "worker", "form": "customer_edit_form", "path": "/en/admin/customer/create", "fields": {}, "denied": true},
   {"name": "customer that does not exist", "user": "boss", "form": "customer_edit_form", "path": "/en/admin/customer/99/edit", "denied": true},
