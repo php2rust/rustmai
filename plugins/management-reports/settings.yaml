@@ -1,0 +1,7 @@
+# The rights that the plugin adds.
+kimai:
+    permissions:
+        roles:
+            ROLE_TEAMLEAD: ['management_reports']
+            ROLE_ADMIN: ['management_reports', 'management_reports_admin']
+            ROLE_SUPER_ADMIN: ['management_reports', 'management_reports_admin']
