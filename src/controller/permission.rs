@@ -122,6 +122,19 @@ impl PhpObject for Permissions {
 /// The permissions by the titles of their sections. The last section has those
 /// that are in no other one.
 fn sorted_permissions() -> PhpArray {
+    let mut rows = permission_rows();
+    for plugin in plugins() {
+        plugin.change_permissions(&mut rows);
+    }
+    let rows = rows.iter().map(|(title, names)| {
+        let names = names.iter().map(|name| Value::from(*name));
+        (title.as_str(), Value::from(PhpArray::list(names)))
+    });
+    PhpArray::from_iter(rows)
+}
+
+/// The rows of the page before the plugins change them.
+fn permission_rows() -> Vec<(String, Vec<&'static str>)> {
     let mut sections: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
     let mut other = Vec::new();
     let plugins = plugins().iter();
@@ -137,9 +150,10 @@ fn sorted_permissions() -> PhpArray {
             None => other.push(permission),
         }
     }
-    let list = |names: Vec<&str>| Value::Array(PhpArray::list(names.into_iter().map(Value::from)));
     let sections = sections.into_iter().chain([("Other", other)]);
-    PhpArray::from_iter(sections.map(|(title, names)| (title, list(names))))
+    sections
+        .map(|(title, names)| (title.to_owned(), names))
+        .collect()
 }
 
 /// All roles, from the most powerful to the least powerful one, with the

@@ -10,6 +10,8 @@ mod controller;
 mod event_log;
 mod field;
 mod invoice;
+mod mail;
+mod record;
 mod statistic;
 mod widget;
 mod working_time;
@@ -28,6 +30,7 @@ use kimai_rs::invoice::document::Document;
 use kimai_rs::invoice::item::Item;
 use kimai_rs::invoice::model::Model;
 use kimai_rs::invoice::number::NumberGenerator;
+use kimai_rs::mail::Mail;
 use kimai_rs::menu::{Checker, MainMenu, MenuItem};
 use kimai_rs::migrations::{Migration, Migrations};
 use kimai_rs::own_field::{Location, OwnField, Owner};
@@ -36,9 +39,14 @@ use kimai_rs::plugin::{DetailsPage, Event, Metadata, PageView, Place, Plugin};
 use kimai_rs::reporting::Report;
 use kimai_rs::services::Services;
 use kimai_rs::system_setting::{Section, Setting};
+use kimai_rs::timesheet::PluginMode;
+use kimai_rs::timesheet::calculators::RecordCalculator;
+use kimai_rs::timesheet::record::Timesheet;
+use kimai_rs::timesheet::rounding::RoundingMode;
 use kimai_rs::twig::translator::{Messages, RequestTranslator};
 use kimai_rs::user::User;
 use kimai_rs::user::preference::Field;
+use kimai_rs::validator::RuleContext;
 use kimai_rs::widget::Widget;
 use kimai_rs::widget::dashboard::Usual;
 use kimai_rs::working_time::mode::WorkingTimeMode;
@@ -52,10 +60,12 @@ use symfony_console::ConsoleError;
 use symfony_console::application::SharedCommand;
 use symfony_form::extension::core::types::{integer_type, text_type};
 use symfony_http_kernel::controller_resolver::Class;
+use symfony_mime::Email;
 use symfony_translation_contracts::TranslatorInterface as _;
 use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
 use symfony_validator::constraints::comparisons::GreaterThan;
 use symfony_validator::constraints::length::{Length, LengthOptions};
+use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::exception::Error as ValidatorError;
 use twig::Error;
 use twig::loader::CompiledEntry;
@@ -329,6 +339,48 @@ impl Plugin for Example {
         until: &DateTimeImmutable,
     ) -> Result<Vec<YearSummary>, Thrown> {
         Ok(working_time::summaries(user, year, until))
+    }
+
+    fn record_calculators(&self) -> &'static [&'static dyn RecordCalculator] {
+        &[&record::Extra, &record::Pause]
+    }
+
+    fn rounding_modes(&self) -> &'static [&'static dyn RoundingMode] {
+        &[&record::Short]
+    }
+
+    fn tracking_modes(&self) -> &'static [&'static dyn PluginMode] {
+        &[&record::Morning]
+    }
+
+    fn check_record(
+        &self,
+        _: &RuleContext,
+        record: &Timesheet,
+        context: &mut ExecutionContext,
+    ) -> Result<(), ValidatorError> {
+        record::check(record, context)
+    }
+
+    fn check_project(
+        &self,
+        _: &RuleContext,
+        project: &Object,
+        context: &mut ExecutionContext,
+    ) -> Result<(), ValidatorError> {
+        record::check_project(project, context)
+    }
+
+    fn before_mail(&self, mail: Mail<'_>, message: &mut Email) -> Result<(), Thrown> {
+        mail::change(mail, message)
+    }
+
+    fn change_permissions(&self, sections: &mut Vec<(String, Vec<&'static str>)>) {
+        sections.retain(|(title, _)| title != "Tags");
+        if let Some((_, export)) = sections.iter_mut().find(|(title, _)| title == "Export") {
+            export.retain(|name| *name != "create_export");
+        }
+        sections.push(("More".to_owned(), vec!["view_tag", "manage_tag"]));
     }
 
     fn script_texts(&self) -> &'static [(&'static str, &'static str, &'static str)] {

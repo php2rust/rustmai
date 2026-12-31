@@ -18,6 +18,7 @@ use super::tag::NoSpecialCharacters;
 use super::{RuleContext, violate};
 use crate::doctrine::getters::project_date;
 use crate::doctrine::mapping::PROJECT;
+use crate::plugin::plugins;
 use crate::repository::project;
 
 /// `Constraints\Project`: a project ends after it starts, and another one
@@ -70,7 +71,9 @@ impl ConstraintValidatorInterface for ProjectValidator {
             violate(context, "end", message, PhpArray::new())?;
         }
         let setting = "project.allow_duplicate_number";
-        check_number(&self.0, context, project, setting, project::ids_with_number)
+        check_number(&self.0, context, project, setting, project::ids_with_number)?;
+        let mut plugins = plugins().iter();
+        plugins.try_for_each(|plugin| plugin.check_project(&self.0, project, context))
     }
 }
 

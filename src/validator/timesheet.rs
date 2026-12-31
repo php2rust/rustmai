@@ -16,6 +16,7 @@ use super::{RuleContext, TimesheetConstraint, budget, violate};
 use crate::doctrine::entity::{id_of, read, related};
 use crate::format;
 use crate::lockdown::Lockdown;
+use crate::plugin::plugins;
 use crate::security::teams;
 use crate::security::timesheet::is_project_locked;
 use crate::timesheet::record::Timesheet;
@@ -69,9 +70,13 @@ impl ConstraintValidatorInterface for TimesheetValidator {
             return Err(Thrown::new("LogicException", message, 0).into());
         };
         match constraint.scope {
-            Scope::All => RULES
-                .iter()
-                .try_for_each(|rule| rule(&self.0, &record, context)),
+            Scope::All => {
+                for rule in RULES {
+                    rule(&self.0, &record, context)?;
+                }
+                let mut plugins = plugins().iter();
+                plugins.try_for_each(|plugin| plugin.check_record(&self.0, &record, context))
+            }
             Scope::Deactivated => check_visibility(&self.0, &record, context),
         }
     }

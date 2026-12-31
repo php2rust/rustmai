@@ -14,21 +14,72 @@ mod tracking;
 
 use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
-use php2rs_compatibility_tools::value::{Key, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
 
+use self::record::Timesheet;
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
+use crate::plugin::plugins;
 use crate::twig::object::view_object;
+use crate::user::User;
 
 /// `App\Entity\Timesheet`.
 const TIMESHEET: &str = "App\\Entity\\Timesheet";
 
+/// `TrackingModeInterface`: how a user records the time, in a plugin.
+pub trait PluginMode: Sync {
+    /// `getId()`: the value of the setting `timesheet.mode`. The settings show
+    /// the text `timesheet.mode_` with the id.
+    fn id(&self) -> &'static str;
+
+    /// `create($timesheet, $request)`: gives a new record of the user its
+    /// times. The parameters are those of the address.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn create(
+        &self,
+        configuration: &SystemConfiguration,
+        record: &Timesheet,
+        user: &User,
+        parameters: &PhpArray,
+    ) -> Result<(), Thrown>;
+
+    /// `canEditBegin()`.
+    fn can_edit_begin(&self) -> bool;
+
+    /// `canEditEnd()`.
+    fn can_edit_end(&self) -> bool;
+
+    /// `canEditDuration()`.
+    fn can_edit_duration(&self) -> bool;
+
+    /// `canUpdateTimesWithAPI()`. A user who can change the records of others
+    /// can always do it.
+    fn can_update_times_with_api(&self) -> bool {
+        false
+    }
+
+    /// `canSeeBeginAndEndTimes()`.
+    fn shows_begin_and_end(&self) -> bool;
+
+    /// `getEditTemplate()`.
+    fn template(&self) -> &'static str {
+        EDIT_TEMPLATE
+    }
+}
+
+/// The page with the form for a record.
+const EDIT_TEMPLATE: &str = "timesheet/edit-default.html.twig";
+
 /// How a user records the time.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy)]
 pub enum TrackingMode {
     Default,
     DurationFixedBegin,
     Punch,
+    Plugin(&'static dyn PluginMode),
 }
 
 impl TrackingMode {
@@ -40,39 +91,71 @@ impl TrackingMode {
     pub fn active(configuration: &SystemConfiguration) -> Result<Self, Thrown> {
         let mode = configuration.find("timesheet.mode").to_php_string();
         let mode = mode.unwrap_or_default();
-        match mode.as_bytes() {
-            b"default" => Ok(Self::Default),
-            b"duration_fixed_begin" => Ok(Self::DurationFixedBegin),
-            b"punch" => Ok(Self::Punch),
-            _ => Err(Thrown::new(
-                "Symfony\\Component\\DependencyInjection\\Exception\\ServiceNotFoundException",
-                format!(
-                    "You have requested a non-existent service \"{}\".",
-                    mode.to_string_lossy()
-                ),
-                0,
-            )),
+        let mode = mode.to_string_lossy();
+        match &*mode {
+            "default" => return Ok(Self::Default),
+            "duration_fixed_begin" => return Ok(Self::DurationFixedBegin),
+            "punch" => return Ok(Self::Punch),
+            _ => {}
         }
+        let mut added = plugins().iter().flat_map(|plugin| plugin.tracking_modes());
+        let found = added.find(|added| added.id() == mode);
+        found.map(|found| Self::Plugin(*found)).ok_or_else(|| {
+            Thrown::new(
+                "Symfony\\Component\\DependencyInjection\\Exception\\ServiceNotFoundException",
+                format!("You have requested a non-existent service \"{mode}\"."),
+                0,
+            )
+        })
     }
 
     /// `canEditDuration()`.
-    pub const fn can_edit_duration(self) -> bool {
-        matches!(self, Self::Default | Self::DurationFixedBegin)
+    pub fn can_edit_duration(self) -> bool {
+        match self {
+            Self::Plugin(mode) => mode.can_edit_duration(),
+            _ => !matches!(self, Self::Punch),
+        }
     }
 
     /// `canSeeBeginAndEndTimes()`.
-    pub const fn shows_begin_and_end(self) -> bool {
-        !matches!(self, Self::DurationFixedBegin)
+    pub fn shows_begin_and_end(self) -> bool {
+        match self {
+            Self::Plugin(mode) => mode.shows_begin_and_end(),
+            _ => !matches!(self, Self::DurationFixedBegin),
+        }
     }
 
     /// `canEditEnd()`.
-    pub const fn can_edit_end(self) -> bool {
-        matches!(self, Self::Default)
+    pub fn can_edit_end(self) -> bool {
+        match self {
+            Self::Plugin(mode) => mode.can_edit_end(),
+            _ => matches!(self, Self::Default),
+        }
     }
 
     /// `canEditBegin()`.
-    pub const fn can_edit_begin(self) -> bool {
-        matches!(self, Self::Default)
+    pub fn can_edit_begin(self) -> bool {
+        match self {
+            Self::Plugin(mode) => mode.can_edit_begin(),
+            _ => matches!(self, Self::Default),
+        }
+    }
+
+    /// `canUpdateTimesWithAPI()`, for a user without the permission
+    /// `edit_other_timesheet`.
+    pub fn can_update_times_with_api(self) -> bool {
+        match self {
+            Self::Plugin(mode) => mode.can_update_times_with_api(),
+            _ => matches!(self, Self::Default),
+        }
+    }
+
+    /// `getEditTemplate()`.
+    pub fn template(self) -> &'static str {
+        match self {
+            Self::Plugin(mode) => mode.template(),
+            _ => EDIT_TEMPLATE,
+        }
     }
 }
 

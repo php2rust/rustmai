@@ -18,6 +18,10 @@
         <source>example.note</source>
         <target>Show the note</target>
       </trans-unit>
+      <trans-unit id="timesheet.mode_morning" resname="timesheet.mode_morning">
+        <source>timesheet.mode_morning</source>
+        <target>Begin in the morning</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

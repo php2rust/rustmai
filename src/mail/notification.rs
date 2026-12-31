@@ -9,8 +9,9 @@ use symfony_routing::url_generator::ReferenceType;
 use symfony_translation_contracts::TranslatorInterface as _;
 use symfony_twig_bridge::mime::templated_email::{TemplatedEmail, TemplatedEmailExt as _};
 
-use super::{KimaiMailer, address_to};
+use super::{KimaiMailer, Mail, address_to};
 use crate::doctrine::entity::{read, read_text, related};
+use crate::plugin::plugins;
 use crate::routing::Router;
 use crate::twig::translator::RequestTranslator;
 use crate::user::{display_name_of, language_of};
@@ -250,7 +251,12 @@ impl SecurityNotificationMailer {
         let parameters = php_array!["%username%" => username.as_str()];
         let subject = translate("reset.subject", &parameters, &language)?;
         let variables = php_array!["username" => username, "confirmationUrl" => link];
-        let message = templated(user, &subject, "emails/password-reset.html.twig", variables)?;
+        let template = "emails/password-reset.html.twig";
+        let mut message = templated(user, &subject, template, variables)?;
+        address_to(&mut message, &read_text(user, "email")?)?;
+        for plugin in plugins() {
+            plugin.before_mail(Mail::PasswordReset(user), &mut message)?;
+        }
         self.mailer.send_to_user(user, message, &language)
     }
 
@@ -268,6 +274,9 @@ impl SecurityNotificationMailer {
         let variables = php_array!["username" => username, "confirmationUrl" => url];
         let mut message = templated(user, &subject, "emails/confirmation.html.twig", variables)?;
         address_to(&mut message, &read_text(user, "email")?)?;
+        for plugin in plugins() {
+            plugin.before_mail(Mail::Registration(user), &mut message)?;
+        }
         self.mailer.send(message, locale)
     }
 

@@ -16,6 +16,8 @@ use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use symfony_console::ConsoleError;
 use symfony_console::application::SharedCommand;
 use symfony_http_kernel::controller_resolver::Class;
+use symfony_mime::Email;
+use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::exception::Error as ValidatorError;
 use twig::Error;
 use twig::loader::CompiledEntry;
@@ -30,6 +32,7 @@ use crate::invoice::document::Document;
 use crate::invoice::item::Item;
 use crate::invoice::model::Model;
 use crate::invoice::number::NumberGenerator;
+use crate::mail::Mail;
 use crate::menu::{Checker, MainMenu};
 use crate::migrations::Migrations;
 use crate::own_field::{self, OwnField, Owner};
@@ -37,10 +40,15 @@ use crate::page_actions::{Actions, Buttons};
 use crate::reporting::Report;
 use crate::services::Services;
 use crate::system_setting::Section;
+use crate::timesheet::PluginMode;
+use crate::timesheet::calculators::RecordCalculator;
+use crate::timesheet::record::Timesheet;
+use crate::timesheet::rounding::RoundingMode;
 use crate::twig::object::view_object;
 use crate::twig::translator::Messages;
 use crate::user::User;
 use crate::user::preference::Field;
+use crate::validator::RuleContext;
 use crate::widget::Widget;
 use crate::widget::dashboard::Usual;
 use crate::wizard::Step;
@@ -469,6 +477,66 @@ pub trait Plugin: Send + Sync {
     ) -> Result<Vec<YearSummary>, Thrown> {
         Ok(Vec::new())
     }
+
+    /// `CalculatorInterface` of the records.
+    fn record_calculators(&self) -> &'static [&'static dyn RecordCalculator] {
+        &[]
+    }
+
+    /// `RoundingInterface`: more modes for the roundings in the settings.
+    fn rounding_modes(&self) -> &'static [&'static dyn RoundingMode] {
+        &[]
+    }
+
+    /// `TrackingModeInterface`: more ways to record the time.
+    fn tracking_modes(&self) -> &'static [&'static dyn PluginMode] {
+        &[]
+    }
+
+    /// `TimesheetConstraint`: a rule for a record. [`violate`] refuses it.
+    ///
+    /// [`violate`]: crate::validator::violate
+    ///
+    /// # Errors
+    ///
+    /// The rule cannot be checked.
+    fn check_record(
+        &self,
+        _: &RuleContext,
+        _: &Timesheet,
+        _: &mut ExecutionContext,
+    ) -> Result<(), ValidatorError> {
+        Ok(())
+    }
+
+    /// `ProjectConstraint`: a rule for a project.
+    ///
+    /// # Errors
+    ///
+    /// The rule cannot be checked.
+    fn check_project(
+        &self,
+        _: &RuleContext,
+        _: &Object,
+        _: &mut ExecutionContext,
+    ) -> Result<(), ValidatorError> {
+        Ok(())
+    }
+
+    /// `EmailEvent`, `UserEmailEvent`, `EmailSelfRegistrationEvent` and
+    /// `EmailPasswordResetEvent`: changes a mail before the program sends it.
+    /// An error stops it.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn before_mail(&self, _: Mail<'_>, _: &mut Email) -> Result<(), Thrown> {
+        Ok(())
+    }
+
+    /// `PermissionsEvent`: changes the rows of the page with the permissions.
+    /// Each section has a title and the names of its permissions.
+    fn change_permissions(&self, _: &mut Vec<(String, Vec<&'static str>)>) {}
 
     /// `ThemeJavascriptTranslationsEvent`: texts for the scripts, each with its
     /// name in the scripts, its key and its translation domain.

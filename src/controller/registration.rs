@@ -26,6 +26,7 @@ use crate::doctrine::entity::{read_text, text, write};
 use crate::doctrine::mapping::USER;
 use crate::error::throwable;
 use crate::form::registration::SELF_REGISTRATION_FORM;
+use crate::plugin::{Kind, Moment, Subject};
 use crate::security::login_manager;
 use crate::services::Services;
 use crate::user::User;
@@ -168,9 +169,13 @@ fn confirm(
     write(&user, "enabled", Value::Bool(true)).map_err(throwable)?;
     let saved = user_service(services, request)?.save(&user);
     saved.map_err(|error| throwable(error.into_thrown()))?;
-    let user = User::from_entity(&user).map_err(throwable)?;
+    let entity = user;
+    let user = User::from_entity(&entity).map_err(throwable)?;
     let user = user.with_default_preferences(&services.configuration);
     login_manager::log_in(services, request, user)?;
+    Subject::new(&services.database, Kind::User, &entity)
+        .notify(Moment::InteractiveLogin)
+        .map_err(throwable)?;
     redirect_to_route(services, request, "registration_confirmed")
 }
 

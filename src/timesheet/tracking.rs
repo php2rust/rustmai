@@ -86,7 +86,10 @@ impl TrackingMode {
         user: &User,
         parameters: &PhpArray,
     ) -> Result<(), Thrown> {
-        if self == Self::Default {
+        if let Self::Plugin(mode) = self {
+            return mode.create(configuration, record, user, parameters);
+        }
+        if matches!(self, Self::Default) {
             set_days(record, user, parameters)?;
             set_times(record, user, parameters)?;
         }
@@ -97,7 +100,7 @@ impl TrackingMode {
         match self {
             Self::Default => round(configuration, record),
             Self::DurationFixedBegin => set_default_begin(configuration, record),
-            Self::Punch => Ok(()),
+            Self::Punch | Self::Plugin(_) => Ok(()),
         }
     }
 }

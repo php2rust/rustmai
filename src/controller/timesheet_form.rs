@@ -162,10 +162,11 @@ impl<'a> FormPage<'a> {
         has_frame: bool,
     ) -> Result<Response, Throwable> {
         let view = form.create_view(None).map_err(throwable)?;
+        let mode = TrackingMode::active(&self.services.configuration);
         let mut parameters = php_array![
             "timesheet" => record.value(),
             "form" => view_object(&view),
-            "template" => "timesheet/edit-default.html.twig",
+            "template" => mode.map_err(throwable)?.template(),
         ];
         if has_frame {
             parameters.insert("page_setup", self.records.page_setup().value());

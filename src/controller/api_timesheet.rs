@@ -395,7 +395,7 @@ fn stop(
 /// `canUpdateTimesWithAPI()` of the active tracking mode.
 fn can_set_times(services: &Services) -> Result<bool, Throwable> {
     let mode = TrackingMode::active(&services.configuration).map_err(throwable)?;
-    Ok(mode == TrackingMode::Default || services.is_granted("edit_other_timesheet")?)
+    Ok(mode.can_update_times_with_api() || services.is_granted("edit_other_timesheet")?)
 }
 
 /// `restartAction($timesheet, $paramFetcher)`: a new record of the user with

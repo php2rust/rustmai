@@ -140,6 +140,7 @@ fn show(
     } else {
         "create_own_timesheet"
     };
+    let is_punch_mode = !mode.can_edit_duration() && !mode.can_edit_begin() && !mode.can_edit_end();
     let drag_and_drop = if mode.can_edit_begin() && services.is_granted(permission)? {
         calendar::drag_and_drop(
             &services.database,
@@ -166,7 +167,7 @@ fn show(
         "sources" => calendar::sources(&profile.user),
         "now" => DateTime::object(now),
         "defaultStartTime" => default_start,
-        "is_punch_mode" => mode == TrackingMode::Punch,
+        "is_punch_mode" => is_punch_mode,
         "can_edit_begin" => mode.can_edit_begin(),
         // The original also uses the rule for the begin here.
         "can_edit_end" => mode.can_edit_begin(),

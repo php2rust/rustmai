@@ -45,6 +45,9 @@ pub enum Moment {
     DuplicatePost,
     /// A user has a new password.
     PasswordChanged,
+    /// The program signs a new user in, after the user opened the link in the
+    /// mail. This is not for the page with the form.
+    InteractiveLogin,
     /// An invoice has another state.
     StatusChanged,
 }
@@ -204,6 +207,7 @@ mod tests {
     )]
     #[case::invoice(Kind::Invoice, Moment::Create, "InvoiceCreatedEvent")]
     #[case::status(Kind::Invoice, Moment::StatusChanged, "InvoiceStatusChangedEvent")]
+    #[case::login(Kind::User, Moment::InteractiveLogin, "UserInteractiveLoginEvent")]
     #[case::password(Kind::User, Moment::PasswordChanged, "UserPasswordChangedEvent")]
     fn names(#[case] kind: Kind, #[case] moment: Moment, #[case] expected: &str) {
         assert_eq!(Event::class_name(kind, moment), expected);

@@ -368,7 +368,11 @@ fn url() -> Url {
 }
 
 /// Adds a violation to a field of the form.
-fn violate(
+///
+/// # Errors
+///
+/// The text cannot be translated.
+pub fn violate(
     context: &mut ExecutionContext,
     path: &str,
     message: &str,
