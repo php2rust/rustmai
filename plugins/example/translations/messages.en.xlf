@@ -38,6 +38,66 @@
         <source>stats.exampleEvents</source>
         <target>Events</target>
       </trans-unit>
+      <trans-unit id="example.place" resname="example.place">
+        <source>example.place</source>
+        <target>Place</target>
+      </trans-unit>
+      <trans-unit id="example.urgent" resname="example.urgent">
+        <source>example.urgent</source>
+        <target>Urgent</target>
+      </trans-unit>
+      <trans-unit id="example.visitors" resname="example.visitors">
+        <source>example.visitors</source>
+        <target>Visitors</target>
+      </trans-unit>
+      <trans-unit id="example.way" resname="example.way">
+        <source>example.way</source>
+        <target>Time on the road</target>
+      </trans-unit>
+      <trans-unit id="example.level" resname="example.level">
+        <source>example.level</source>
+        <target>Level</target>
+      </trans-unit>
+      <trans-unit id="example.kind" resname="example.kind">
+        <source>example.kind</source>
+        <target>Kind</target>
+      </trans-unit>
+      <trans-unit id="example.small" resname="example.small">
+        <source>example.small</source>
+        <target>Small</target>
+      </trans-unit>
+      <trans-unit id="example.large" resname="example.large">
+        <source>example.large</source>
+        <target>Large</target>
+      </trans-unit>
+      <trans-unit id="example.since" resname="example.since">
+        <source>example.since</source>
+        <target>Customer since</target>
+      </trans-unit>
+      <trans-unit id="example.origin" resname="example.origin">
+        <source>example.origin</source>
+        <target>Origin</target>
+      </trans-unit>
+      <trans-unit id="example.secret" resname="example.secret">
+        <source>example.secret</source>
+        <target>Secret</target>
+      </trans-unit>
+      <trans-unit id="example.code" resname="example.code">
+        <source>example.code</source>
+        <target>Code</target>
+      </trans-unit>
+      <trans-unit id="example.costs" resname="example.costs">
+        <source>example.costs</source>
+        <target>Costs</target>
+      </trans-unit>
+      <trans-unit id="example.paper" resname="example.paper">
+        <source>example.paper</source>
+        <target>On paper</target>
+      </trans-unit>
+      <trans-unit id="example.greeting" resname="example.greeting">
+        <source>example.greeting</source>
+        <target>Greeting</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

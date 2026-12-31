@@ -7,6 +7,7 @@
 mod command;
 mod controller;
 mod event_log;
+mod field;
 mod widget;
 
 use std::sync::Arc;
@@ -16,6 +17,7 @@ use kimai_rs::doctrine::entity::id_of;
 use kimai_rs::form::fields::YES_NO_TYPE;
 use kimai_rs::menu::{Checker, MainMenu, MenuItem};
 use kimai_rs::migrations::{Migration, Migrations};
+use kimai_rs::own_field::{Location, OwnField, Owner};
 use kimai_rs::page_actions::{Actions, Buttons};
 use kimai_rs::plugin::{Event, Metadata, PageView, Place, Plugin};
 use kimai_rs::services::Services;
@@ -25,7 +27,7 @@ use kimai_rs::user::preference::Field;
 use kimai_rs::widget::Widget;
 use kimai_rs::widget::dashboard::Usual;
 use php2rs_compatibility_tools::value::html::htmlspecialchars;
-use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
 use symfony_console::ConsoleError;
 use symfony_console::application::SharedCommand;
 use symfony_form::extension::core::types::{integer_type, text_type};
@@ -162,6 +164,18 @@ impl Plugin for Example {
             options: php_array!["label" => "example.mood"],
             constraints: vec![Arc::new(short)],
         }])
+    }
+
+    fn preference_columns(&self, _: Location) -> Result<Vec<Field>, ValidatorError> {
+        self.preferences()
+    }
+
+    fn own_fields(&self, owner: Owner, _: &Object) -> Result<Vec<OwnField>, Thrown> {
+        field::all(owner)
+    }
+
+    fn own_columns(&self, owner: Owner, location: Location) -> Result<Vec<OwnField>, Thrown> {
+        field::shown(owner, location)
     }
 
     fn script_texts(&self) -> &'static [(&'static str, &'static str, &'static str)] {

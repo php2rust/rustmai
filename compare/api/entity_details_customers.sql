@@ -27,9 +27,9 @@ UPDATE kimai2_projects SET budget = 50, time_budget = 1800, order_number = 'O-7'
 INSERT INTO kimai2_projects_meta (project_id, name, value, visible) VALUES (1, 'color', 'blue', 1), (1, 'secret', 'x', 0);
 INSERT INTO kimai2_activities_meta (activity_id, name, value, visible) VALUES (1, 'color', 'blue', 1), (1, 'secret', 'x', 0);
 INSERT INTO kimai2_customers_comments (id, customer_id, created_by_id, message, created_at, pinned) VALUES
-  (1, 1, 4, 'First <b>comment</b>', '2026-03-28 23:30:00', 0), (2, 1, 3, 'Second', '2026-03-29 03:30:00', 1);
+  (1, 1, (SELECT id FROM kimai2_users WHERE username = 'boss'), 'First <b>comment</b>', '2026-03-28 23:30:00', 0), (2, 1, (SELECT id FROM kimai2_users WHERE username = 'lead'), 'Second', '2026-03-29 03:30:00', 1);
 INSERT INTO kimai2_projects_comments (id, project_id, created_by_id, message, created_at, pinned) VALUES
-  (1, 1, 4, 'First <b>comment</b>', '2026-03-28 23:30:00', 0), (2, 1, 3, 'Second', '2026-03-29 03:30:00', 1);
+  (1, 1, (SELECT id FROM kimai2_users WHERE username = 'boss'), 'First <b>comment</b>', '2026-03-28 23:30:00', 0), (2, 1, (SELECT id FROM kimai2_users WHERE username = 'lead'), 'Second', '2026-03-29 03:30:00', 1);
 INSERT INTO kimai2_customers_rates (id, user_id, customer_id, rate, fixed, internal_rate) VALUES (1, NULL, 1, 80.5, 0, 40.255), (2, 3, 1, 100, 1, NULL);
 INSERT INTO kimai2_projects_rates (id, user_id, project_id, rate, fixed, internal_rate) VALUES (1, NULL, 1, 80.5, 0, 40.255), (2, 3, 1, 100, 1, NULL);
 INSERT INTO kimai2_activities_rates (id, user_id, activity_id, rate, fixed, internal_rate) VALUES (1, NULL, 1, 80.5, 0, 40.255), (2, 3, 1, 100, 1, NULL);
