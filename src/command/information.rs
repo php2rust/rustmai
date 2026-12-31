@@ -21,7 +21,11 @@ impl ConsoleCommand for Version {
 
     fn configure(&self, command: &mut Command) -> Result<()> {
         flag(command, "short", "Display the version only")?;
-        flag(command, "number", "Display the version identifier only only")?;
+        flag(
+            command,
+            "number",
+            "Display the version identifier only only",
+        )?;
         Ok(())
     }
 
