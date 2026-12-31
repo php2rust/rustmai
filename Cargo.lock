@@ -6931,6 +6931,7 @@ dependencies = [
  "rustmai-slovak",
  "rustmai-small-business-rule",
  "rustmai-statistics",
+ "rustmai-swiss-qr",
  "rustmai-switch-user",
  "rustmai-timer-notes",
  "rustmai-timer-seconds",
@@ -7109,6 +7110,23 @@ dependencies = [
  "php2rs-doctrine-orm",
  "php2rs-rustfony-http-foundation",
  "php2rs-rustfony-http-kernel",
+]
+
+[[package]]
+name = "rustmai-swiss-qr"
+version = "2.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-intl-extra",
+ "php2rs-twigphp-string-extra",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+ "quick-xml 0.43.0",
+ "rstest",
 ]
 
 [[package]]

@@ -67,6 +67,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "slovak" => Box::new(slovak::Slovakia),
         "small-business-rule" => Box::new(small_business_rule::SmallBusinessRule),
         "statistics" => Box::new(statistics::Statistics),
+        "swiss-qr" => Box::new(swiss_qr::SwissQr),
         "switch-user" => Box::new(switch_user::SwitchUser),
         "timer-notes" => Box::new(timer_notes::TimerNotes),
         "timer-seconds" => Box::new(timer_seconds::TimerSeconds),

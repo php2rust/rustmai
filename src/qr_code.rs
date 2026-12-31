@@ -66,6 +66,8 @@ pub struct Picture {
     pub left: usize,
     /// The pixels of one side of a block.
     pub block: usize,
+    /// A picture in the center, of which `true` is a dark pixel.
+    logo: Vec<Vec<bool>>,
 }
 
 /// The parts of a QR code with this text.
@@ -189,7 +191,35 @@ impl Picture {
             width,
             left,
             block,
+            logo: Vec::new(),
         })
+    }
+
+    /// The picture of a text without a margin, which has this size or is a
+    /// little larger: `RoundBlockSizeModeEnlarge`.
+    ///
+    /// # Errors
+    ///
+    /// The text is too long for a QR code.
+    pub fn enlarged(text: &str, correction: Correction, size: usize) -> Result<Self, Error> {
+        let rows = encode(text, correction)?;
+        let block = size.div_ceil(rows.len().max(1));
+        let width = block * rows.len();
+        Ok(Self {
+            rows,
+            width,
+            left: 0,
+            block,
+            logo: Vec::new(),
+        })
+    }
+
+    /// `addLogo()`: puts a square picture on the center of the code. `true` is
+    /// a dark pixel.
+    #[must_use]
+    pub fn with_logo(mut self, logo: Vec<Vec<bool>>) -> Self {
+        self.logo = logo;
+        self
     }
 
     /// The blocks of the code, of which `true` is a dark one.
@@ -199,6 +229,13 @@ impl Picture {
 
     /// Whether a pixel of the picture is dark.
     fn is_dark(&self, x: usize, y: usize) -> bool {
+        let start = self.width.saturating_sub(self.logo.len()) / 2;
+        let in_logo = |pixel: usize| pixel.checked_sub(start);
+        let row = in_logo(y).and_then(|row| self.logo.get(row));
+        let pixel = row.zip(in_logo(x)).and_then(|(row, x)| row.get(x));
+        if let Some(is_dark) = pixel {
+            return *is_dark;
+        }
         let place = |pixel: usize| Some(pixel.checked_sub(self.left)? / self.block);
         let row = place(y).and_then(|row| self.rows.get(row));
         let block = row.zip(place(x)).and_then(|(row, column)| row.get(column));

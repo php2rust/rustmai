@@ -67,6 +67,7 @@ rustmai-simple-accounting = { path = "../simple-accounting" }
 rustmai-slovak = { path = "../slovak" }
 rustmai-small-business-rule = { path = "../small-business-rule" }
 rustmai-statistics = { path = "../statistics" }
+rustmai-swiss-qr = { path = "../swiss-qr" }
 rustmai-switch-user = { path = "../switch-user" }
 rustmai-timer-notes = { path = "../timer-notes" }
 rustmai-timer-seconds = { path = "../timer-seconds" }

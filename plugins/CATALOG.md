@@ -91,7 +91,7 @@ State: empty (not started), "in progress", "ported" or "not ported" with the rea
 | [ManagementReportsBundle](https://github.com/moui/ManagementReportsBundle) | moui | MIT | 1751 | Management reports for Kimai: an hours summary with KPIs, charts and concentration rankings, a work contracts  | ported: [`management-reports`](management-reports) |
 | [AakSamlBundle](https://github.com/itk-kimai/AakSamlBundle) | itk-kimai | AGPL-3.0 | 1793 | Bundle to handle mapping between City of Aarhus SAML claims and Kimai team structure | |
 | [kimai-automatic-breaks](https://github.com/pegelf/kimai-automatic-breaks) | pegelf | AGPL-3.0 | 1833 | Configurable automatic break deductions for Kimai with team exclusions and editable corrections | ported: [`automatic-breaks`](automatic-breaks) |
-| [kimai-swiss-qr](https://github.com/eudo1111/kimai-swiss-qr) | eudo1111 | MIT | 1841 | Swiss QR Code generation for Kimai invoices | |
+| [kimai-swiss-qr](https://github.com/eudo1111/kimai-swiss-qr) | eudo1111 | MIT | 1841 | Swiss QR Code generation for Kimai invoices | ported: [`swiss-qr`](swiss-qr) |
 | [SupportHoursBundle](https://github.com/moui/SupportHoursBundle) | moui | MIT | 1910 | Kimai plugin that reports support hours per customer, exports them to an Excel workbook and emails it monthly | |
 | [ClockInBundle](https://github.com/lduer/ClockInBundle) | lduer | MIT | 1926 | This Kimai 2 plugin provides additional features for a simpler ClockIn usage on mobile screens | not ported: it works only with Kimai 1 |
 | [KimaiExpensesCommunityBundle](https://github.com/schrauger/KimaiExpensesCommunityBundle) | schrauger | MIT (only in `composer.json`) | 1989 | Free self-hosted expense tracking plugin for Kimai | |

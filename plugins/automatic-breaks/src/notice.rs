@@ -264,12 +264,8 @@ mod tests {
     #[case::seconds("en", 61, "1 minute and 1 second")]
     #[case::nothing("en", 0, "0 seconds")]
     #[case::german("de", 5400, "1 Stunde und 30 Minuten")]
-    fn durations(
-        #[from(plugin)] _plugin: (),
-        #[case] locale: &str,
-        #[case] seconds: i64,
-        #[case] expected: &str,
-    ) {
+    fn durations(plugin: (), #[case] locale: &str, #[case] seconds: i64, #[case] expected: &str) {
+        let () = plugin;
         let texts = Texts(RequestTranslator::new(locale.to_owned()), locale);
         assert_eq!(texts.duration(seconds), Ok(expected.to_owned()));
     }

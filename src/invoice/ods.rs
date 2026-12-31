@@ -1,7 +1,7 @@
-//! `src/Invoice/Renderer/OdsRenderer.php`: an OpenDocument workbook with the
+//! `src/Invoice/Renderer/OdsRenderer.php`: an `OpenDocument` workbook with the
 //! values of an invoice in the place of names such as `${invoice.number}`.
 //!
-//! The original reads the file with PhpSpreadsheet and writes a new one. Here,
+//! The original reads the file with `PhpSpreadsheet` and writes a new one. Here,
 //! only the changed cells are new, so the file keeps everything else.
 
 use std::iter;
@@ -45,7 +45,7 @@ const VALUES: [&str; 2] = ["office:", "calcext:value-type"];
 ///
 /// # Errors
 ///
-/// The file is no OpenDocument workbook, or it has no row for the lines.
+/// The file is no `OpenDocument` workbook, or it has no row for the lines.
 pub fn render(
     document: &[u8],
     title: &str,
@@ -396,7 +396,7 @@ impl Sheet {
         let active = tables
             .iter()
             .find(|place| name_of(place).as_deref() == name);
-        let place = active.or(tables.first()).cloned();
+        let place = active.or_else(|| tables.first()).cloned();
         let place = place.ok_or_else(|| exception("There is no sheet."))?;
         let name = name_of(&place).unwrap_or_default();
         Ok(Self {

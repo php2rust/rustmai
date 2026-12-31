@@ -228,7 +228,7 @@ pub(super) mod word {
     }
 }
 
-/// `afterSave()` of a plugin with a picture: the pictures of an OpenDocument
+/// `afterSave()` of a plugin with a picture: the pictures of an `OpenDocument`
 /// workbook.
 pub(super) mod open_document {
     use quick_xml::events::BytesText;

@@ -172,7 +172,7 @@ fn names_of_documents(#[case] name: &str, #[case] stored: Option<&str>) {
 
 /// The part of a Word document with the text.
 const WORD_PART: &str = "word/document.xml";
-/// The part of an OpenDocument workbook with its sheets.
+/// The part of an `OpenDocument` workbook with its sheets.
 const OPEN_PART: &str = "content.xml";
 
 /// The text part of a Word document after its names have their values.
@@ -237,7 +237,7 @@ fn table_document(#[case] description: &str, #[case] expected: &str) {
     assert_eq!([text(expected), text("Two"), text("sum")], cells);
 }
 
-/// The sheet of an OpenDocument workbook after its names have their values.
+/// The sheet of an `OpenDocument` workbook after its names have their values.
 fn open_sheet(rows: &str, lines: &[&str]) -> String {
     let mut document = ZipWriter::new(Cursor::new(Vec::new()));
     document

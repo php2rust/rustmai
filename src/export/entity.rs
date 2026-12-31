@@ -22,7 +22,7 @@ use crate::own_field::{self, Location, Owner};
 use crate::user::entity::preference as stored_preference;
 use crate::user::{display_name_of, language_of, preference, roles_of, timezone_of};
 
-/// The name that PhpSpreadsheet gives to a sheet.
+/// The name that `PhpSpreadsheet` gives to a sheet.
 pub(super) const SHEET_NAME: &str = "Worksheet";
 const SECONDS_PER_DAY: i64 = 86_400;
 /// The days from the first day of a workbook to the year 1970.
