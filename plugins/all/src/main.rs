@@ -24,6 +24,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "asyntai-chatbot" => Box::new(asyntai_chatbot::AsyntaiChatbot),
         "auto-profile" => Box::new(auto_profile::AutoProfile),
         "auto-refresh" => Box::new(auto_refresh::AutoRefresh),
+        "automatic-breaks" => Box::new(automatic_breaks::AutomaticBreaks),
         "caldav-sync" => Box::new(caldav_sync::CalDavSync),
         "compact-week-report" => Box::new(compact_week_report::CompactWeek),
         "custom-css" => Box::new(custom_css::CustomCSS),

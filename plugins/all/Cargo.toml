@@ -24,6 +24,7 @@ rustmai-archive-timesheets-command = { path = "../archive-timesheets-command" }
 rustmai-asyntai-chatbot = { path = "../asyntai-chatbot" }
 rustmai-auto-profile = { path = "../auto-profile" }
 rustmai-auto-refresh = { path = "../auto-refresh" }
+rustmai-automatic-breaks = { path = "../automatic-breaks" }
 rustmai-caldav-sync = { path = "../caldav-sync" }
 rustmai-compact-week-report = { path = "../compact-week-report" }
 rustmai-custom-css = { path = "../custom-css" }

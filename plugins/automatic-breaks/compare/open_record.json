@@ -1,0 +1,5 @@
+[
+  {"name": "a day", "path": "/en/timesheet/create", "opens": ["/en/timesheet/", "/en/timesheet/"], "fields": {"project": "1", "activity": "1", "customer": "1", "begin_date": "7/9/2026", "begin_time": "8:00 AM", "end_time": "4:30 PM"}},
+  {"name": "longer than before", "path": "/en/timesheet/903/edit", "fields": {"end_time": "7:00 PM"}},
+  {"name": "other text", "path": "/en/timesheet/903/edit", "fields": {"description": "new"}}
+]

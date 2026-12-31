@@ -7,6 +7,7 @@ use std::any::Any;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown};
 use php2rs_doctrine_dbal::Connection;
 use php2rs_doctrine_event_manager::{EventArgs, EventListener, ListenerError};
+use php2rs_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rs_doctrine_orm::event::ManagerEventArgs;
 
 use super::money::RateCalculator;
@@ -71,6 +72,8 @@ fn reset_rates(record: &Timesheet, changes: &PhpArray) -> Result<(), Thrown> {
 #[derive(Clone, Copy)]
 pub struct Calculation<'a> {
     pub connection: &'a Connection,
+    /// The entity manager, which is about to store the record.
+    pub manager: &'a dyn EntityManagerInterface,
     pub configuration: &'a SystemConfiguration,
 }
 
@@ -126,7 +129,7 @@ impl TimesheetSubscriber {
     /// `calculateFields($entity, $changes)`.
     fn calculate(
         &self,
-        connection: &Connection,
+        manager: &dyn EntityManagerInterface,
         record: &Timesheet,
         changes: &PhpArray,
     ) -> Result<(), Thrown> {
@@ -137,8 +140,10 @@ impl TimesheetSubscriber {
         let mut added: Vec<_> = added.collect();
         added.sort_by_key(|calculator| calculator.priority());
         let mut added = added.into_iter().peekable();
+        let connection = manager.get_connection();
         let context = Calculation {
             connection,
+            manager,
             configuration: &self.configuration,
         };
         for step in [Step::ResetRates, Step::Billable, Step::Duration, Step::Rate] {
@@ -199,7 +204,7 @@ impl EventListener for TimesheetSubscriber {
                 continue;
             }
             let record = Timesheet::from_object(entity);
-            self.calculate(manager.get_connection(), &record, &changes)?;
+            self.calculate(manager.as_ref(), &record, &changes)?;
             let metadata = manager.get_class_metadata(TIMESHEET)?;
             unit_of_work.recompute_single_entity_change_set(&metadata, record.object())?;
         }

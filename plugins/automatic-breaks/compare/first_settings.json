@@ -1,0 +1,7 @@
+[
+  {"name": "no change", "form": "settings", "user": "boss", "signs_in": true, "settings": true, "path": "/en/admin/automatic-breaks", "fields": {}},
+  {"name": "other limits", "form": "settings", "user": "boss", "signs_in": true, "settings": true, "path": "/en/admin/automatic-breaks", "fields": {"maximumWork": "600", "resetGap": "0", "workdayGap": "480"}},
+  {"name": "one rule", "form": "settings", "user": "boss", "signs_in": true, "settings": true, "path": "/en/admin/automatic-breaks", "fields": {"[rules][0][threshold]": "240", "[rules][0][break]": "20", "[rules][0][mode]": "fixed", "[rules][1][threshold]": null, "[rules][1][break]": null, "[rules][1][mode]": null}},
+  {"name": "three rules without an order", "form": "settings", "user": "boss", "signs_in": true, "settings": true, "path": "/en/admin/automatic-breaks", "fields": {"[rules][0][threshold]": "540", "[rules][0][break]": "45", "[rules][0][mode]": "fixed", "[rules][1][threshold]": "360", "[rules][1][break]": "30", "[rules][1][mode]": "capped", "[rules][2][threshold]": "120", "[rules][2][break]": "5", "[rules][2][mode]": "capped"}},
+  {"name": "a team", "form": "settings", "user": "boss", "signs_in": true, "settings": true, "path": "/en/admin/automatic-breaks", "fields": {"[excludedTeams][]": ["1"]}}
+]

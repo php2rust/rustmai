@@ -1,0 +1,40 @@
+[package]
+name = "rustmai-automatic-breaks"
+version = "1.5.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "Configurable automatic break deductions for Kimai with team exclusions and editable corrections"
+homepage = "https://github.com/pegelf/kimai-automatic-breaks"
+
+[lib]
+doctest = false
+name = "automatic_breaks"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+php2rs-doctrine-dbal.workspace = true
+php2rs-doctrine-orm.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+symfony-doctrine-bridge.workspace = true
+symfony-event-dispatcher.workspace = true
+symfony-form.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-options-resolver.workspace = true
+symfony-translation-contracts.workspace = true
+symfony-validator.workspace = true
+tracing.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true
