@@ -1,0 +1,20 @@
+{
+  "invoice_emailer_confirm": {
+    "path": "/{_locale}/invoice/emailer/confirm/{id}",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\InvoiceEmailerBundle\\Controller\\InvoiceEmailerController::confirm",
+      "_locale": "en"
+    },
+    "requirements": { "id": "\\d+", "_locale": "%app_locales%" }
+  },
+  "invoice_emailer_send": {
+    "path": "/{_locale}/invoice/emailer/send/{id}",
+    "methods": ["POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\InvoiceEmailerBundle\\Controller\\InvoiceEmailerController::send",
+      "_locale": "en"
+    },
+    "requirements": { "id": "\\d+", "_locale": "%app_locales%" }
+  }
+}

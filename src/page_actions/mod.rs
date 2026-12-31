@@ -258,6 +258,12 @@ impl Actions {
         self.add("download", export);
     }
 
+    /// `countActions()` is zero.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.items.is_empty()
+    }
+
     /// `addDivider()`.
     pub fn add_divider(&mut self) {
         let name = format!("divider{}", self.dividers);
