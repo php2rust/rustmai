@@ -178,6 +178,31 @@ pub fn preference_of(entity: &Object, name: &str) -> Result<Option<String>, Thro
     Ok(found.and_then(|(_, value)| value))
 }
 
+/// The preferences that `getVisiblePreferences()` does not give.
+const HIDDEN_PREFERENCES: [&str; 9] = [
+    "timezone",
+    "locale",
+    "language",
+    "skin",
+    "calendar_initial_view",
+    "login_initial_view",
+    "update_browser_title",
+    "daily_stats",
+    "export_decimal",
+];
+
+/// `getVisiblePreferences()` of a `User` entity: the names and the values.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn visible_preferences_of(entity: &Object) -> Result<Vec<(String, Option<String>)>, Thrown> {
+    let mut preferences = preferences_of(entity)?;
+    preferences
+        .retain(|(name, _)| !name.starts_with('_') && !HIDDEN_PREFERENCES.contains(&name.as_str()));
+    Ok(preferences)
+}
+
 /// `getPreferenceDate()`: midnight of a day; `None` for a text that is not a
 /// day.
 ///

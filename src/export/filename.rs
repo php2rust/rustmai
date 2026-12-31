@@ -26,7 +26,11 @@ pub fn ascii(name: &str) -> Result<String, Thrown> {
 }
 
 /// `getCustomerName($customer)`: the company, or else the name.
-fn customer_name(customer: &Object) -> Result<String, Thrown> {
+///
+/// # Errors
+///
+/// The object is no customer.
+pub fn customer_name(customer: &Object) -> Result<String, Thrown> {
     let company = read_text(customer, "company")?;
     // `empty()` is also true for "0".
     if ["", "0"].contains(&company.as_str()) {

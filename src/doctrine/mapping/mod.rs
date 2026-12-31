@@ -59,8 +59,14 @@ pub const TEAM: &str = "App\\Entity\\Team";
 /// `App\Entity\TeamMember`.
 pub const TEAM_MEMBER: &str = "App\\Entity\\TeamMember";
 
+/// `App\Entity\Invoice`.
+pub const INVOICE: &str = "App\\Entity\\Invoice";
+/// `App\Entity\InvoiceMeta`.
+pub const INVOICE_META: &str = "App\\Entity\\InvoiceMeta";
 /// `App\Entity\InvoiceTemplate`.
 pub const INVOICE_TEMPLATE: &str = "App\\Entity\\InvoiceTemplate";
+/// `App\Entity\InvoiceTemplateMeta`.
+pub const INVOICE_TEMPLATE_META: &str = "App\\Entity\\InvoiceTemplateMeta";
 
 /// `App\Entity\Role`.
 pub const ROLE: &str = "App\\Entity\\Role";
@@ -76,7 +82,7 @@ pub const CONFIGURATION: &str = "App\\Entity\\Configuration";
 pub const EXPORT_TEMPLATE: &str = "App\\Entity\\ExportTemplate";
 
 /// The mapped classes.
-const CLASSES: [&str; 24] = [
+const CLASSES: [&str; 27] = [
     USER,
     USER_PREFERENCE,
     TIMESHEET,
@@ -95,7 +101,10 @@ const CLASSES: [&str; 24] = [
     ACTIVITY_RATE,
     TEAM,
     TEAM_MEMBER,
+    INVOICE,
+    INVOICE_META,
     INVOICE_TEMPLATE,
+    INVOICE_TEMPLATE_META,
     ROLE,
     ROLE_PERMISSION,
     ACCESS_TOKEN,

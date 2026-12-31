@@ -4,11 +4,11 @@
 
 use std::collections::BTreeMap;
 
-use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 
-use crate::date_time_factory::{end_of_month, start_of_month};
+use crate::date_time_factory::{end_of_month, in_utc, start_of_month};
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{id, read};
 use crate::doctrine::getters::is_monthly_budget;
@@ -56,13 +56,6 @@ pub struct Statistic {
     /// Of the billable records, those that are exported.
     pub duration_exported: i64,
     pub rate_exported: f64,
-}
-
-/// A date as the database has it.
-fn in_utc(date: &DateTimeImmutable) -> Result<Value, Thrown> {
-    let utc = DateTimeZone::new("UTC");
-    let utc = utc.map_err(|error| php2rs_compatibility_tools::date::object::thrown(&error))?;
-    Ok(Value::from(date.set_timezone(&utc).format("Y-m-d H:i:s")))
 }
 
 impl Statistic {

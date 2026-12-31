@@ -7,6 +7,7 @@ use php2rs_compatibility_tools::intl_format::{IntlDateFormatter, Number, NumberF
 use php2rs_compatibility_tools::regex::preg_quote;
 use php2rs_compatibility_tools::value::Thrown;
 use php2rs_compatibility_tools::value::html::htmlspecialchars;
+use php2rs_compatibility_tools::value::numeric::round;
 use php2rs_compatibility_tools::value::string::trim;
 use symfony_intl::currencies::Currencies;
 
@@ -245,6 +246,40 @@ pub fn decimal(locale: &str, number: f64) -> Result<Option<String>, Thrown> {
     formatter
         .format(Number::Float(number), NumberFormatter::TYPE_DEFAULT)
         .map_err(error)
+}
+
+/// `durationDecimal($seconds)`: the hours with two decimals.
+///
+/// # Errors
+///
+/// The locale is not known.
+pub fn duration_decimal(locale: &str, seconds: i64) -> Result<String, Thrown> {
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "PHP divides two integers in the same way"
+    )]
+    let hours = round(seconds as f64 / 3600.0, 2);
+    Ok(decimal(locale, hours)?.unwrap_or_default())
+}
+
+/// `amount($amount)`: a number with the digits that it needs.
+///
+/// # Errors
+///
+/// The locale is not known.
+pub fn amount(locale: &str, number: f64) -> Result<String, Thrown> {
+    let formatted = NumberFormatter::new(Some(locale), NumberFormatter::DECIMAL)
+        .and_then(|formatter| {
+            formatter.format(Number::Float(number), NumberFormatter::TYPE_DEFAULT)
+        })
+        .map_err(|error| Thrown::new("IntlException", error.to_string(), 0))?;
+    Ok(formatted.unwrap_or_default())
+}
+
+/// `currency($currency)`: the symbol of a currency, or else its code.
+pub fn currency_symbol(locale: &str, currency: &str) -> String {
+    let symbol = Currencies::get_symbol(&currency.to_uppercase(), Some(locale));
+    symbol.unwrap_or_else(|_| currency.to_owned())
 }
 
 /// `money($amount, $currency, $withCurrency)`: an amount in a locale. It is

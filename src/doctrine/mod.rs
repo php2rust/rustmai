@@ -77,6 +77,7 @@ impl Database {
         role::register();
         access_token::register();
         crate::export::template::register();
+        crate::invoice::register();
         team::register();
         methods::register();
         mapping::declare_for_symfony();

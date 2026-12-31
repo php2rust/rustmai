@@ -19,6 +19,7 @@ pub mod event_subscriber;
 pub mod export;
 pub mod form;
 pub mod format;
+pub mod invoice;
 pub mod json;
 pub mod kernel;
 pub mod locales;

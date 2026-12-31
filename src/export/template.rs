@@ -6,7 +6,7 @@ use php2rs_doctrine_orm::object::{method, register_method, void_method};
 
 use crate::doctrine::entity::{read, text, write};
 use crate::doctrine::mapping::EXPORT_TEMPLATE;
-use crate::doctrine::methods::{argument_error, getter, setter};
+use crate::doctrine::methods::{getter, required_text, setter, text_setter};
 
 /// The options that are a text or `null`: the getter, the setter and the
 /// name in the column `options`.
@@ -51,15 +51,9 @@ fn set_option(template: &Object, name: &str, value: Value) -> Result<(), Thrown>
     write(template, "options", Value::Array(options))
 }
 
-/// The text of an argument that cannot be `null`.
-fn required_text(value: &Value, method: &str, parameter: &str) -> Result<String, Thrown> {
-    let refused = || argument_error(EXPORT_TEMPLATE, method, parameter, "string", "null");
-    text(value).ok_or_else(refused)
-}
-
 /// `setSeparator($separator)`.
 fn set_separator(template: &Object, value: &Value) -> Result<(), Thrown> {
-    let separator = required_text(value, "setSeparator", "separator")?;
+    let separator = required_text(value, EXPORT_TEMPLATE, "setSeparator", "separator")?;
     if !matches!(separator.as_str(), "," | ";") {
         let message = "Invalid separator, comma and semicolon are allowed.";
         return Err(Thrown::new("InvalidArgumentException", message, 0));
@@ -119,11 +113,7 @@ fn register_columns() {
     register_method(EXPORT_TEMPLATE, "isNew", is_new);
     setter(EXPORT_TEMPLATE, "setTitle", "title");
     setter(EXPORT_TEMPLATE, "setLanguage", "language");
-    let set_renderer = void_method(|this, call| {
-        let renderer = required_text(&call.argument(0), "setRenderer", "renderer")?;
-        write(this, "renderer", renderer.into())
-    });
-    register_method(EXPORT_TEMPLATE, "setRenderer", set_renderer);
+    text_setter(EXPORT_TEMPLATE, "setRenderer", "renderer");
     for (name, property) in [("setColumns", "columns"), ("setOptions", "options")] {
         let body = void_method(move |this, call| {
             let value = call.argument(0);

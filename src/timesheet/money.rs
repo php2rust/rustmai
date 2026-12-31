@@ -49,6 +49,15 @@ fn fraction_digits(currency: Option<&str>) -> Result<i64, Thrown> {
         .map_err(|error| Thrown::new("RuntimeException", error.to_string(), 0))
 }
 
+/// `MoneyRounding::round($amount, $currency)`.
+///
+/// # Errors
+///
+/// The currency is not known.
+pub fn round_money(amount: f64, currency: Option<&str>) -> Result<f64, Thrown> {
+    Ok(round_to_decimals(amount, fraction_digits(currency)?))
+}
+
 impl RateCalculator {
     /// `RateCalculatorFactory`: the calculator of the settings.
     pub fn new(configuration: &SystemConfiguration) -> Self {
@@ -80,5 +89,18 @@ impl RateCalculator {
                 round_to_decimals(hourly_rate * round(hours, 2), fraction_digits(currency)?)
             }
         })
+    }
+
+    /// `roundDuration($seconds)`.
+    pub fn round_duration(self, seconds: i64) -> i64 {
+        #[expect(
+            clippy::cast_precision_loss,
+            clippy::cast_possible_truncation,
+            reason = "PHP converts the numbers in the same way"
+        )]
+        match self {
+            Self::Classic => seconds,
+            Self::Decimal => round(round(seconds as f64 / 3600.0, 2) * 3600.0, 0) as i64,
+        }
     }
 }
