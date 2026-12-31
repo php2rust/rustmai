@@ -1,0 +1,1 @@
+ALTER TABLE kimai2_tags ADD color VARCHAR(7) DEFAULT NULL;

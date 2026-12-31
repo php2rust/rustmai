@@ -36,7 +36,7 @@ use crate::timesheet::calculators::TimesheetSubscriber;
 use crate::timesheet::record;
 use crate::{access_token, activity, customer, project, role, tag, team, user};
 
-fn exception(error: impl Display) -> Thrown {
+pub(crate) fn exception(error: impl Display) -> Thrown {
     Thrown::new("Doctrine\\DBAL\\Exception", error.to_string(), 0)
 }
 
@@ -112,6 +112,37 @@ impl Database {
     fn parameter(&self, name: &str) -> Option<String> {
         let value = self.parameters.get(&Key::from(name))?.to_php_string()?;
         Some(value.to_string_lossy().into_owned())
+    }
+
+    /// `kimai:install`: makes the database if the server does not have it,
+    /// and gives its name then.
+    ///
+    /// # Errors
+    ///
+    /// The server refuses the connection, or the user cannot make a database.
+    pub fn create(&self) -> Result<Option<String>, Thrown> {
+        let manager = self.entity_manager()?;
+        if rows(manager.get_connection(), "SELECT 1", &PhpArray::new()).is_ok() {
+            return Ok(None);
+        }
+        let name = self
+            .parameter("dbname")
+            .filter(|name| !name.is_empty())
+            .ok_or_else(|| exception("DATABASE_URL has no name of a database"))?;
+        let mut parameters = self.parameters.clone();
+        parameters.remove(&Key::from("dbname"));
+        let server = DriverManager::get_connection(parameters, None).map_err(exception)?;
+        let identifier = poll_now(server.quote_single_identifier(&name))
+            .ok_or_else(|| exception("the connection is not synchronous"))?
+            .map_err(exception)?;
+        let sql = format!(
+            "CREATE DATABASE {identifier} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+        );
+        let types = ParameterTypes::default();
+        poll_now(server.execute_statement(&sql, &PhpArray::new(), &types))
+            .ok_or_else(|| exception("the connection is not synchronous"))?
+            .map_err(exception)?;
+        Ok(Some(name))
     }
 
     /// A new entity manager. It is not connected.

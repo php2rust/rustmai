@@ -1,0 +1,1 @@
+ALTER TABLE kimai2_tags ADD visible TINYINT(1) DEFAULT 1;

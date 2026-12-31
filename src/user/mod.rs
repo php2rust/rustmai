@@ -294,8 +294,9 @@ pub fn roles_of(entity: &Object) -> Result<Vec<String>, Thrown> {
 ///
 /// The entity has no roles.
 pub fn has_role(entity: &Object, role: &str) -> Result<bool, Thrown> {
+    let role = role.to_ascii_uppercase();
     let roles = stored_roles(entity)?;
-    Ok(role == ROLE_USER || roles.iter().any(|known| known == role))
+    Ok(role == ROLE_USER || roles.contains(&role))
 }
 
 /// `removeRole($role)` of a `User` entity.

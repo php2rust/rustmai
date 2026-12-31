@@ -1,0 +1,2 @@
+ALTER TABLE kimai2_activities ADD number VARCHAR(10) DEFAULT NULL;
+ALTER TABLE kimai2_projects ADD number VARCHAR(10) DEFAULT NULL;

@@ -1,0 +1,1 @@
+ALTER TABLE kimai2_users ADD auth VARCHAR(20) DEFAULT NULL;

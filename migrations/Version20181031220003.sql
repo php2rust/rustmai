@@ -1,0 +1,12 @@
+ALTER TABLE kimai2_projects DROP FOREIGN KEY FK_407F12069395C3F3;
+ALTER TABLE kimai2_projects CHANGE customer_id customer_id INT NOT NULL;
+ALTER TABLE kimai2_projects ADD CONSTRAINT FK_407F12069395C3F3 FOREIGN KEY (customer_id) REFERENCES kimai2_customers (id) ON DELETE CASCADE;
+ALTER TABLE kimai2_timesheet ADD project_id INT DEFAULT NULL AFTER activity_id;
+CREATE INDEX IDX_4F60C6B1166D1F9C ON kimai2_timesheet (project_id);
+UPDATE kimai2_timesheet SET project_id = (SELECT project_id FROM kimai2_activities WHERE id = activity_id);
+ALTER TABLE kimai2_timesheet DROP FOREIGN KEY FK_4F60C6B18D93D649;
+ALTER TABLE kimai2_timesheet DROP FOREIGN KEY FK_4F60C6B181C06096;
+ALTER TABLE kimai2_timesheet CHANGE project_id project_id INT NOT NULL, CHANGE user user INT NOT NULL, CHANGE activity_id activity_id INT NOT NULL;
+ALTER TABLE kimai2_timesheet ADD CONSTRAINT FK_4F60C6B1166D1F9C FOREIGN KEY (project_id) REFERENCES kimai2_projects (id) ON DELETE CASCADE;
+ALTER TABLE kimai2_timesheet ADD CONSTRAINT FK_4F60C6B18D93D649 FOREIGN KEY (user) REFERENCES kimai2_users (id) ON DELETE CASCADE;
+ALTER TABLE kimai2_timesheet ADD CONSTRAINT FK_4F60C6B181C06096 FOREIGN KEY (activity_id) REFERENCES kimai2_activities (id) ON DELETE CASCADE;

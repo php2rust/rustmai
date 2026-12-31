@@ -1,0 +1,10 @@
+CREATE INDEX IDX_8811FE1C7AB0E859166D1F9C ON kimai2_activities (visible, project_id);
+CREATE INDEX IDX_8811FE1C7AB0E859166D1F9C5E237E06 ON kimai2_activities (visible, project_id, name);
+CREATE INDEX IDX_8811FE1C7AB0E8595E237E06 ON kimai2_activities (visible, name);
+CREATE INDEX IDX_407F12069395C3F37AB0E8595E237E06 ON kimai2_projects (customer_id, visible, name);
+CREATE INDEX IDX_407F12069395C3F37AB0E859BF396750 ON kimai2_projects (customer_id, visible, id);
+CREATE INDEX IDX_4F60C6B18D93D649502DF587 ON kimai2_timesheet (user, start_time);
+CREATE INDEX IDX_4F60C6B1502DF587 ON kimai2_timesheet (start_time);
+CREATE INDEX IDX_4F60C6B1502DF58741561401 ON kimai2_timesheet (start_time, end_time);
+CREATE INDEX IDX_4F60C6B1502DF587415614018D93D649 ON kimai2_timesheet (start_time, end_time, user);
+CREATE INDEX IDX_5A9760447AB0E859 ON kimai2_customers (visible);

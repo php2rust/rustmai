@@ -1,0 +1,1 @@
+ALTER TABLE kimai2_users ADD api_token VARCHAR(255) DEFAULT NULL;

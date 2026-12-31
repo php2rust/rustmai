@@ -1,0 +1,15 @@
+DROP INDEX UNIQ_B9AC5BCE5E237E06 ON kimai2_users;
+DROP INDEX UNIQ_B9AC5BCE5126AC48 ON kimai2_users;
+ALTER TABLE kimai2_users CHANGE name username VARCHAR(180) NOT NULL, ADD username_canonical VARCHAR(180) NOT NULL, CHANGE mail email VARCHAR(180) NOT NULL, ADD email_canonical VARCHAR(180) NOT NULL, ADD salt VARCHAR(255) DEFAULT NULL, ADD last_login DATETIME DEFAULT NULL, ADD confirmation_token VARCHAR(180) DEFAULT NULL, ADD password_requested_at DATETIME DEFAULT NULL, CHANGE password password VARCHAR(255) NOT NULL, CHANGE alias alias VARCHAR(60) DEFAULT NULL, CHANGE registration_date registration_date DATETIME DEFAULT NULL, CHANGE title title VARCHAR(50) DEFAULT NULL, CHANGE avatar avatar VARCHAR(255) DEFAULT NULL, CHANGE roles roles LONGTEXT NOT NULL COMMENT '(DC2Type:array)', CHANGE active enabled TINYINT(1) NOT NULL;
+UPDATE kimai2_users set username_canonical = username;
+UPDATE kimai2_users set email_canonical = email;
+UPDATE kimai2_users SET roles = 'a:1:{i:0;s:16:"ROLE_SUPER_ADMIN";}' WHERE roles LIKE '%ROLE_SUPER_ADMIN%';
+UPDATE kimai2_users SET roles = 'a:1:{i:0;s:10:"ROLE_ADMIN";}' WHERE roles LIKE '%ROLE_ADMIN%';
+UPDATE kimai2_users SET roles = 'a:1:{i:0;s:13:"ROLE_TEAMLEAD";}' WHERE roles LIKE '%ROLE_TEAMLEAD%';
+UPDATE kimai2_users SET roles = 'a:0:{}' WHERE roles LIKE '%ROLE_USER%';
+UPDATE kimai2_users SET roles = 'a:1:{i:0;s:13:"ROLE_CUSTOMER";}' WHERE roles LIKE '%ROLE_CUSTOMER%';
+CREATE UNIQUE INDEX UNIQ_B9AC5BCE92FC23A8 ON kimai2_users (username_canonical);
+CREATE UNIQUE INDEX UNIQ_B9AC5BCEA0D96FBF ON kimai2_users (email_canonical);
+CREATE UNIQUE INDEX UNIQ_B9AC5BCEC05FB297 ON kimai2_users (confirmation_token);
+CREATE UNIQUE INDEX UNIQ_B9AC5BCEF85E0677 ON kimai2_users (username);
+CREATE UNIQUE INDEX UNIQ_B9AC5BCEE7927C74 ON kimai2_users (email);

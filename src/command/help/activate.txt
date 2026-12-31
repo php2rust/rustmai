@@ -1,0 +1,3 @@
+The <info>kimai:user:activate</info> command activates a user (so they will be able to log in):
+
+  <info>%command.full_name% susan_super</info>
