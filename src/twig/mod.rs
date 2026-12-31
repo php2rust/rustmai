@@ -48,6 +48,7 @@ use twig::{Environment, EnvironmentOptions, Error, TwigCallable};
 use twig_cssinliner_extra::CssInlinerExtension;
 use twig_inky_extra::InkyExtension;
 use twig_intl_extra::IntlExtension;
+use twig_string_extra::StringExtension;
 
 use self::encore::Entrypoints;
 use self::object::view_object;
@@ -291,6 +292,7 @@ impl Renderer {
             Rc::new(CssInlinerExtension::new()),
             Rc::new(InkyExtension::new()),
             Rc::new(IntlExtension::new()),
+            Rc::new(StringExtension::new()),
             Rc::new(LogoutUrlExtension::new(Arc::clone(&self.logout_urls))),
             Rc::new(RoutingExtension::new(Box::new(urls))),
             Rc::new(SecurityExtension::new(

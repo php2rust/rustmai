@@ -36,6 +36,7 @@ use twig::{Environment, EnvironmentOptions, TwigCallable, compiler};
 use twig_cssinliner_extra::CssInlinerExtension;
 use twig_inky_extra::InkyExtension;
 use twig_intl_extra::IntlExtension;
+use twig_string_extra::StringExtension;
 
 type BuildResult<T> = Result<T, Box<dyn Error>>;
 
@@ -93,6 +94,7 @@ fn environment() -> BuildResult<Environment> {
         Rc::new(CssInlinerExtension::new()),
         Rc::new(InkyExtension::new()),
         Rc::new(IntlExtension::new()),
+        Rc::new(StringExtension::new()),
         Rc::new(LogoutUrlExtension::new(Arc::new(LogoutUrlGenerator::new(
             None, None, None,
         )))),

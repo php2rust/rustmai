@@ -1,12 +1,15 @@
 //! `src/Invoice/*.php`: invoices for time records.
 
 pub mod calculator;
+pub mod document;
+pub mod docx;
 pub mod entity;
 pub mod hydrator;
 pub mod item;
 pub mod model;
 pub mod number;
 pub mod template;
+pub mod xlsx;
 
 use php2rs_compatibility_tools::value::{Object, Thrown};
 

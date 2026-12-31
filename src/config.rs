@@ -10,6 +10,10 @@ use crate::trusted_hosts;
 const DEFAULT_LISTEN_ADDR: &str = "127.0.0.1:8002";
 /// The directory when `STATIC_DIR` is not set.
 const DEFAULT_STATIC_DIR: &str = "static";
+/// The directory when `DATA_DIR` is not set.
+const DEFAULT_DATA_DIR: &str = "var/data";
+/// The directory when `INVOICE_DOCUMENT_DIR` is not set.
+const DEFAULT_INVOICE_DOCUMENT_DIR: &str = "var/invoices";
 
 /// The transport that sends nothing.
 const DEFAULT_MAILER_URL: &str = "null://null";
@@ -34,6 +38,12 @@ pub struct Config {
     pub trusted_proxies: Vec<String>,
     /// `LISTEN_ADDR`.
     pub listen_addr: SocketAddr,
+    /// `DATA_DIR`: the directory for the files that this program makes, such
+    /// as the invoices.
+    pub data_dir: PathBuf,
+    /// `INVOICE_DOCUMENT_DIR`: the directory with the uploaded documents, from
+    /// which the invoices are made.
+    pub invoice_document_dir: PathBuf,
     /// `STATIC_DIR`: the directory with the files that need no program.
     pub static_dir: PathBuf,
 }
@@ -57,6 +67,9 @@ impl Config {
                 .ok_or_else(|| format!("the environment variable {name} is not set"))
         };
         let optional = |name: &str| env::var(name).unwrap_or_default().trim().to_owned();
+        let directory = |name: &str, default: &str| {
+            env::var_os(name).map_or_else(|| default.into(), PathBuf::from)
+        };
         let mailer_url = optional("MAILER_URL");
         let listen_addr = env::var("LISTEN_ADDR").unwrap_or_else(|_| DEFAULT_LISTEN_ADDR.into());
         Ok(Self {
@@ -77,8 +90,9 @@ impl Config {
             listen_addr: listen_addr
                 .parse()
                 .map_err(|_| format!("LISTEN_ADDR is not an address: {listen_addr}"))?,
-            static_dir: env::var_os("STATIC_DIR")
-                .map_or_else(|| DEFAULT_STATIC_DIR.into(), PathBuf::from),
+            data_dir: directory("DATA_DIR", DEFAULT_DATA_DIR),
+            invoice_document_dir: directory("INVOICE_DOCUMENT_DIR", DEFAULT_INVOICE_DOCUMENT_DIR),
+            static_dir: directory("STATIC_DIR", DEFAULT_STATIC_DIR),
         })
     }
 }

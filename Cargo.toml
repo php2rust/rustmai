@@ -171,6 +171,7 @@ twig = { package = "php2rs-twigphp-twig", git = "https://github.com/php2rust/twi
 twig_cssinliner_extra = { package = "php2rs-twigphp-cssinliner-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
 twig_inky_extra = { package = "php2rs-twigphp-inky-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
 twig_intl_extra = { package = "php2rs-twigphp-intl-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
+twig_string_extra = { package = "php2rs-twigphp-string-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
 axum = "0.8.9"
 base64 = "0.22.1"
 png = "0.18.1"
@@ -186,6 +187,10 @@ tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 unicode-width = "0.2.3"
 fulgur = "0.46.0"
 lopdf = "0.45.0"
+comrak = { version = "1.5.0", default-features = false }
+quick-xml = "0.43.0"
+umya-spreadsheet = "3.1.1"
+zip = { version = "9.10.1", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
 rstest = "0.26"
@@ -201,6 +206,7 @@ twig = { package = "php2rs-twigphp-twig", git = "https://github.com/php2rust/twi
 twig_cssinliner_extra = { package = "php2rs-twigphp-cssinliner-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
 twig_inky_extra = { package = "php2rs-twigphp-inky-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
 twig_intl_extra = { package = "php2rs-twigphp-intl-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
+twig_string_extra = { package = "php2rs-twigphp-string-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
 
 # Password checks run at cost 13; without optimization one takes seconds.
 [profile.dev.package.bcrypt]

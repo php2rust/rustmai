@@ -25,6 +25,7 @@ pub mod kernel;
 pub mod locales;
 pub mod lockdown;
 pub mod mail;
+pub mod markdown;
 pub mod menu;
 pub mod number_generator;
 pub mod page_actions;
