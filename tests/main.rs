@@ -10,6 +10,7 @@ mod entities;
 mod exports;
 mod formats;
 mod invoices;
+mod ldap;
 mod locales;
 mod migrations;
 mod pdf;

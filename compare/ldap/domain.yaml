@@ -1,0 +1,15 @@
+# A sign-in with the name of a domain, without groups.
+kimai:
+    ldap:
+        activate: true
+        connection:
+            host: ldap://LDAP_HOST:389
+            username: cn=admin,dc=example,dc=org
+            password: admin
+            accountDomainName: example.org
+            accountDomainNameShort: EXAMPLE
+            accountFilterFormat: (&(objectClass=inetOrgPerson)(uid=%%s))
+        user:
+            baseDn: ou=people,dc=example,dc=org
+            attributes:
+                - { ldap_attr: mail, user_method: setEmail }

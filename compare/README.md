@@ -65,6 +65,20 @@ python3 compare/two_factor.py
 The port keeps the count of the wrong codes for five minutes. Start it again
 before you run the script a second time.
 
+## The sign-in with LDAP
+
+`ldap.py` starts both servers with each settings file in `ldap/`. It signs in
+with users of the directory and of the database, and compares the answers and
+the accounts. It needs an OpenLDAP server with `ldap/directory.ldif`, and it
+clears the cache of Kimai, so use only a test installation. `external.py` names
+the variables:
+
+```sh
+docker run -d --name ldap --network kimai osixia/openldap:1.5.0
+docker exec -i ldap ldapadd -x -D cn=admin,dc=example,dc=org -w admin < compare/ldap/directory.ldif
+LDAP_HOST=172.18.0.4 python3 compare/ldap.py
+```
+
 ## Settings, teams and permissions
 
 `scenarios.py` compares the lists for each file in `scenarios/`. A

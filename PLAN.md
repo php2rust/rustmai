@@ -73,9 +73,8 @@ is corrected in the repository of that port, not here.
 
 ## Not ported in phase 1
 
-- SAML and LDAP.
+- SAML.
 - The limit for unknown session ids (250 each hour) and trusted proxies.
-- The new hash of an old password at the sign-in.
 
 ## Not ported in the timesheet list
 

@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{Object, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::object::construct;
 use symfony_password_hasher::hasher::password_hasher_factory_interface::{
     HasherSubject, PasswordHasherFactoryInterface as _,
@@ -69,20 +69,36 @@ impl UserService {
     /// The entity cannot be made.
     pub fn create(&self) -> Result<Object, Thrown> {
         let user = construct(USER, &[])?;
-        write(&user, "enabled", Value::Bool(true))?;
+        self.prepare(&user)?;
+        Ok(user)
+    }
+
+    /// `prepareNewUser($user)`: the default settings.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn prepare(&self, user: &Object) -> Result<(), Thrown> {
+        write(user, "enabled", Value::Bool(true))?;
+        write(user, "roles", Value::Array(PhpArray::new()))?;
         let configured = |name: &str| text(&self.configuration.find(name));
         let language = configured("defaults.user.language").unwrap_or_else(default_language);
         let locale = configured("defaults.user.locale").unwrap_or_else(|| language.clone());
         let timezone = configured("defaults.user.timezone").unwrap_or_else(default_timezone);
         let skin = configured("defaults.user.theme");
-        set_preference(&user, "timezone", Some(&timezone))?;
-        set_preference(&user, "language", Some(&language))?;
-        set_preference(&user, "locale", Some(&locale))?;
-        set_preference(&user, "skin", Some(skin.as_deref().unwrap_or("auto")))?;
+        set_preference(user, "timezone", Some(&timezone))?;
+        set_preference(user, "language", Some(&language))?;
+        set_preference(user, "locale", Some(&locale))?;
+        set_preference(user, "skin", Some(skin.as_deref().unwrap_or("auto")))?;
         for (name, value) in WORK_CONTRACT {
-            add_preference(&user, name, value)?;
+            add_preference(user, name, value)?;
         }
-        Ok(user)
+        Ok(())
+    }
+
+    /// The validator of the request.
+    pub fn validator(&self) -> &RecursiveValidator {
+        &self.validator
     }
 
     /// `saveUser($user)`.

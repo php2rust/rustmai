@@ -23,6 +23,7 @@ pub mod format;
 pub mod invoice;
 pub mod json;
 pub mod kernel;
+pub mod ldap;
 pub mod locales;
 pub mod lockdown;
 pub mod mail;

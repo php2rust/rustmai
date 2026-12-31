@@ -1,0 +1,100 @@
+# The directory for ldap.py, below dc=example,dc=org. Each password is
+# "secret-" and the uid.
+dn: ou=people,dc=example,dc=org
+objectClass: organizationalUnit
+ou: people
+
+dn: ou=groups,dc=example,dc=org
+objectClass: organizationalUnit
+ou: groups
+
+dn: uid=anna,ou=people,dc=example,dc=org
+objectClass: inetOrgPerson
+uid: anna
+cn: Anna Smith
+sn: Smith
+mail: anna@example.org
+mail: second@example.org
+title: Engineer
+employeeNumber: A-17
+labeledURI: https://example.org/anna.png
+userPassword: secret-anna
+
+dn: uid=bernd,ou=people,dc=example,dc=org
+objectClass: inetOrgPerson
+uid: bernd
+cn: Bernd Müller
+sn: Müller
+mail: bernd@example.org
+title: A title that is longer than the fifty characters that a user can have
+labeledURI: not an address
+userPassword: secret-bernd
+
+# No mail address, so the name takes its place, which is not valid.
+dn: uid=carla,ou=people,dc=example,dc=org
+objectClass: inetOrgPerson
+uid: carla
+cn: Carla (test) *
+sn: Test
+userPassword: secret-carla
+
+# The address of a user of the database.
+dn: uid=double,ou=people,dc=example,dc=org
+objectClass: inetOrgPerson
+uid: double
+cn: Double
+sn: Double
+mail: worker@example.com
+userPassword: secret-double
+
+# A user of the database.
+dn: uid=worker,ou=people,dc=example,dc=org
+objectClass: inetOrgPerson
+uid: worker
+cn: Worker
+sn: Worker
+mail: worker@example.org
+userPassword: secret-worker
+
+# The name of two persons.
+dn: uid=twin,ou=people,dc=example,dc=org
+objectClass: inetOrgPerson
+uid: twin
+cn: Twin one
+sn: Twin
+mail: twin@example.org
+userPassword: secret-twin
+
+dn: cn=Twin two,ou=people,dc=example,dc=org
+objectClass: inetOrgPerson
+uid: twin
+cn: Twin two
+sn: Twin
+mail: twin@example.org
+userPassword: secret-twin
+
+# Not a user of the program, because of the filter.
+dn: uid=robot,ou=people,dc=example,dc=org
+objectClass: inetOrgPerson
+uid: robot
+cn: Robot
+sn: Robot
+employeeType: machine
+mail: robot@example.org
+userPassword: secret-robot
+
+dn: cn=managers,ou=groups,dc=example,dc=org
+objectClass: groupOfNames
+cn: managers
+member: uid=anna,ou=people,dc=example,dc=org
+member: uid=worker,ou=people,dc=example,dc=org
+
+dn: cn=super-admin,ou=groups,dc=example,dc=org
+objectClass: groupOfNames
+cn: super-admin
+member: uid=bernd,ou=people,dc=example,dc=org
+
+dn: cn=not a role,ou=groups,dc=example,dc=org
+objectClass: groupOfNames
+cn: not a role
+member: uid=anna,ou=people,dc=example,dc=org

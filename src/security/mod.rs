@@ -1,11 +1,10 @@
 //! `config/packages/security.yaml`: the firewall `secured_area`. The firewall
 //! for clients with an access token is in [`api`].
-//!
-//! Not ported: SAML and LDAP.
 
 mod activity;
 pub mod api;
 mod customer;
+mod external_user;
 mod invoice;
 pub mod login_link;
 pub mod login_manager;
@@ -31,6 +30,7 @@ use symfony_http_foundation::session::storage::mock_file_session_storage::regist
 use symfony_http_kernel::event::ResponseEvent;
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
+use symfony_ldap::security::ldap_authenticator::LdapAuthenticator;
 use symfony_password_hasher::hasher::password_hasher_factory::{
     HasherConfig, PasswordHasherFactory,
 };
@@ -63,6 +63,7 @@ use symfony_security_http::event_listener::csrf_protection_listener::CsrfProtect
 use symfony_security_http::event_listener::csrf_token_clearing_logout_listener::CsrfTokenClearingLogoutListener;
 use symfony_security_http::event_listener::default_logout_listener::DefaultLogoutListener;
 use symfony_security_http::event_listener::login_throttling_listener::LoginThrottlingListener;
+use symfony_security_http::event_listener::password_migrating_listener::PasswordMigratingListener;
 use symfony_security_http::event_listener::remember_me_listener::RememberMeListener;
 use symfony_security_http::event_listener::session_logout_listener::SessionLogoutListener;
 use symfony_security_http::event_listener::session_strategy_listener::SessionStrategyListener;
@@ -86,7 +87,7 @@ use symfony_security_http::remember_me::signature_remember_me_handler::Signature
 use symfony_security_http::session::SessionAuthenticationStrategy;
 
 use self::permissions::RolePermissionManager;
-use self::provider::{UserChecker, UserProvider};
+use self::provider::UserChecker;
 use self::two_factor::{
     TOKEN_CLASS, TrustResolver, TwoFactor, TwoFactorInProgressVoter, authenticated_voter,
     token_from_session,
@@ -94,6 +95,7 @@ use self::two_factor::{
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::mapping::USER;
 use crate::error::throwable;
+use crate::ldap::{self, LdapManager};
 use crate::routing::Router;
 use crate::services::Services;
 use crate::user::User;
@@ -277,8 +279,9 @@ fn subscribe(
         SessionAuthenticationStrategy::MIGRATE,
         Some(Arc::clone(&csrf_storage) as _),
     );
-    let subscribers: [Arc<dyn symfony_event_dispatcher::EventSubscriber>; 11] = [
-        Arc::new(CheckCredentialsListener::new(hashers)),
+    let subscribers: [Arc<dyn symfony_event_dispatcher::EventSubscriber>; 12] = [
+        Arc::new(CheckCredentialsListener::new(Arc::clone(&hashers) as _)),
+        Arc::new(PasswordMigratingListener::new(hashers)),
         Arc::new(UserCheckerListener::new(Arc::new(UserChecker), None, false)),
         Arc::new(CsrfProtectionListener::new(Arc::clone(
             &services.csrf_tokens,
@@ -410,10 +413,16 @@ pub fn register(
     register_classes(|classes| {
         allow_classes(classes);
     });
-    let provider: Arc<dyn UserProviderInterface> = Arc::new(UserProvider::new(
-        Arc::clone(&services.database),
-        services.configuration.clone(),
-    ));
+    let directory = services.configuration.is_ldap_active().then(|| {
+        let database = Arc::clone(&services.database);
+        Arc::new(LdapManager::new(services.configuration.clone(), database))
+    });
+    if let Some(directory) = &directory {
+        // Before the listener that knows only the passwords of the database.
+        ldap::register(services, directory, &**dispatcher)?;
+    }
+    external_user::register(&**dispatcher)?;
+    let provider = provider::chain(services, directory.clone());
     let remember_me = remember_me_handler(services, &provider)?;
     subscribe(services, &**dispatcher, &provider, &remember_me)?;
 
@@ -431,13 +440,16 @@ pub fn register(
     );
     let failure = Arc::new(failure);
     let login_links = login_link::authenticator(services, Arc::clone(&failure) as _)?;
-    let form_login: Arc<dyn AuthenticatorInterface> = Arc::new(FormLoginAuthenticator::new(
+    let mut form_login: Arc<dyn AuthenticatorInterface> = Arc::new(FormLoginAuthenticator::new(
         Arc::clone(http_utils),
         Arc::clone(&provider),
         Arc::new(success),
         failure,
         &options,
     ));
+    if directory.is_some() {
+        form_login = Arc::new(LdapAuthenticator::new(form_login, "ldap"));
+    }
     let remembered: Arc<dyn AuthenticatorInterface> = Arc::new(RememberMeAuthenticator::new(
         remember_me,
         Arc::clone(token_storage) as _,

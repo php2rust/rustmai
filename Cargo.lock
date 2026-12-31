@@ -2766,6 +2766,7 @@ dependencies = [
  "php2rs-rustfony-http-foundation",
  "php2rs-rustfony-http-kernel",
  "php2rs-rustfony-intl",
+ "php2rs-rustfony-ldap",
  "php2rs-rustfony-mailer",
  "php2rs-rustfony-mime",
  "php2rs-rustfony-options-resolver",
@@ -4818,6 +4819,22 @@ dependencies = [
  "php2rs-rustfony-type-info",
  "php2rs-rustfony-uid",
  "twox-hash",
+]
+
+[[package]]
+name = "php2rs-rustfony-ldap"
+version = "0.1.0+8.2.1"
+source = "git+https://github.com/php2rust/symfony--symfony-rs?branch=main#faf738491682f19dbfc24e9a8ab269dad641cc75"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-event-dispatcher",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-password-hasher",
+ "php2rs-rustfony-security-core",
+ "php2rs-rustfony-security-http",
+ "rustls",
 ]
 
 [[package]]

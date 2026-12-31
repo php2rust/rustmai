@@ -2,8 +2,11 @@
 //! the queries of `src/Repository/UserRepository.php`.
 
 pub mod entity;
+pub mod external;
 pub mod preference;
 pub mod service;
+
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php2rs_compatibility_tools::date::object::{date_of, thrown};
 use php2rs_compatibility_tools::date::{
@@ -132,7 +135,8 @@ pub struct User {
     avatar: Option<String>,
     color: Option<String>,
     email: String,
-    password: String,
+    /// The hash. A sign-in can change it in all copies of this user.
+    password: Arc<Mutex<String>>,
     is_enabled: bool,
     kind: AccountKind,
     /// The secret of the authenticator app, if the user has one.
@@ -150,6 +154,11 @@ pub struct User {
 /// The text, or `null`.
 fn optional(text: Option<&str>) -> Value {
     text.map_or(Value::Null, Value::from)
+}
+
+/// The hash of a password, for all copies of a user.
+fn shared(password: Option<String>) -> Arc<Mutex<String>> {
+    Arc::new(Mutex::new(password.unwrap_or_default()))
 }
 
 /// The names and the values of the stored preferences of a `User` entity.
@@ -351,7 +360,7 @@ impl User {
             avatar: string("avatar")?,
             color: string("color")?,
             email: string("email")?.unwrap_or_default(),
-            password: string("password")?.unwrap_or_default(),
+            password: shared(string("password")?),
             is_enabled: read(entity, "enabled")?.is_truthy(),
             kind: if read(entity, "systemAccount")?.is_truthy() {
                 AccountKind::System
@@ -384,7 +393,7 @@ impl User {
             avatar: None,
             color: None,
             email: String::new(),
-            password: String::new(),
+            password: shared(None),
             is_enabled: false,
             kind: AccountKind::Person,
             totp_secret: None,
@@ -431,7 +440,7 @@ impl User {
             avatar: None,
             color: None,
             email: text(&field("email")).unwrap_or_default(),
-            password: text(&field("password")).unwrap_or_default(),
+            password: shared(text(&field("password"))),
             is_enabled: field("enabled").is_truthy(),
             kind: AccountKind::Person,
             totp_secret: None,
@@ -531,6 +540,23 @@ impl User {
             ROLE_TEAMLEAD => is_admin || self.has_role(ROLE_TEAMLEAD),
             _ => true,
         }
+    }
+
+    /// `getPassword()`.
+    pub fn password(&self) -> String {
+        let password = self.password.lock();
+        password.unwrap_or_else(PoisonError::into_inner).clone()
+    }
+
+    /// `setPassword($password)`, for the hash. The session gets it too.
+    pub fn set_password(&self, password: &str) {
+        let mut stored = self.password.lock().unwrap_or_else(PoisonError::into_inner);
+        password.clone_into(&mut stored);
+    }
+
+    /// `getAuth()`.
+    pub fn auth(&self) -> Option<&str> {
+        self.auth.as_deref()
     }
 
     /// `isInternalUser()`: the password is in the database.
@@ -683,7 +709,7 @@ impl UserInterface for User {
 
 impl PasswordAuthenticatedUserInterface for User {
     fn get_password(&self) -> Option<String> {
-        Some(self.password.clone())
+        Some(self.password())
     }
 }
 
@@ -692,7 +718,7 @@ impl EquatableInterface for User {
         let object: &dyn PhpObject = user;
         object.downcast_ref::<Self>().is_some_and(|user| {
             self.id == user.id
-                && self.password == user.password
+                && self.password() == user.password()
                 && self.username == user.username
                 && self.is_enabled == user.is_enabled
                 && self.signature_date() == user.signature_date()
@@ -716,7 +742,7 @@ impl PhpObject for User {
             "username" => self.username.as_str(),
             "enabled" => self.is_enabled,
             "email" => self.email.as_str(),
-            "password" => self.password.as_str(),
+            "password" => self.password(),
             "signatureDate" => self.signature_date.clone(),
         ])
     }
@@ -766,7 +792,7 @@ impl PhpObject for User {
             "getid" => Value::Int(self.id),
             "getusername" | "getuseridentifier" => Value::from(self.username.as_str()),
             "getemail" => Value::from(self.email.as_str()),
-            "getpassword" => Value::from(self.password.as_str()),
+            "getpassword" => Value::from(self.password()),
             "getroles" => Value::Array(PhpArray::list(
                 self.get_roles().into_iter().map(Value::from),
             )),

@@ -96,13 +96,24 @@ impl SystemConfiguration {
 
     /// `isExternalLoginActive()`.
     pub fn is_external_login_active(&self) -> bool {
-        self.is_on("ldap.activate") || self.is_saml_active()
+        self.is_ldap_active() || self.is_saml_active()
+    }
+
+    /// `isLdapActive()`.
+    pub fn is_ldap_active(&self) -> bool {
+        self.is_on("ldap.activate")
+    }
+
+    /// `isUserAuthChangeAllowed()`: a super administrator can give an account
+    /// of LDAP or SAML a password of this program.
+    pub fn is_auth_change_allowed(&self) -> bool {
+        self.is_external_login_active() && self.is_on("user.auth_change")
     }
 
     /// `isLoginFormActive()`: the form can be off only if SAML is active and
     /// LDAP is not.
     pub fn is_login_form_active(&self) -> bool {
-        self.is_on("ldap.activate") || !self.is_saml_active() || self.is_on("user.login")
+        self.is_ldap_active() || !self.is_saml_active() || self.is_on("user.login")
     }
 
     /// `isPasswordResetActive()`.
