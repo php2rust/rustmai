@@ -247,7 +247,7 @@ const GETTERS: [&str; 5] = [
 ];
 
 impl PhpObject for Report {
-    fn class(&self) -> &str {
+    fn class(&self) -> &'static str {
         "KimaiPlugin\\ManagementReportsBundle\\Model\\SummaryReport"
     }
 

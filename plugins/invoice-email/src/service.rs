@@ -101,10 +101,10 @@ impl EmailService<'_> {
         if matches!(name.as_str(), "" | "0") {
             name = read_text(&customer, "name")?;
         }
-        name = name.trim().to_owned();
-        if name.is_empty() {
-            name = self.translate("invoice.emailer.unknown_customer", &PhpArray::new())?;
-        }
+        let name = match name.trim() {
+            "" => self.translate("invoice.emailer.unknown_customer", &PhpArray::new())?,
+            name => name.to_owned(),
+        };
         let parameters = php_array!["%number%" => number.as_str()];
         Ok(Preview {
             subject: self.translate("invoice.emailer.subject", &parameters)?,

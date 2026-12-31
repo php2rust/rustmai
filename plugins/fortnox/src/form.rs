@@ -40,9 +40,9 @@ impl Filter {
     }
 
     /// The filter with other values.
-    pub(crate) fn with(&self, values: PhpArray) -> Self {
+    pub(crate) fn with(&self, values: &PhpArray) -> Self {
         let mut all = self.values();
-        for (name, value) in &values {
+        for (name, value) in values {
             all.insert(name.clone(), value.clone());
         }
         Self(StdClass::object(all))
@@ -50,7 +50,7 @@ impl Filter {
 
     fn values(&self) -> PhpArray {
         let filter = self.0.as_object();
-        filter.map(|filter| filter.properties()).unwrap_or_default()
+        filter.map_or_default(|filter| filter.properties())
     }
 
     pub(crate) fn get(&self, name: &str) -> Value {

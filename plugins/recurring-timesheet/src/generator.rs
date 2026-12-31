@@ -50,7 +50,7 @@ fn templates(database: &RequestDatabase) -> Result<Vec<Timesheet>, Thrown> {
     query.set_parameter("yes", "1", None);
     let found = run_now(query.get_result(HYDRATE_OBJECT))?;
     let found = found.as_array().into_iter().flat_map(PhpArray::values);
-    Ok(found.filter_map(|record| Timesheet::of(&record)).collect())
+    Ok(found.filter_map(Timesheet::of).collect())
 }
 
 /// The text of a refusal, with the errors of the fields.

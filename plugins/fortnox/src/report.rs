@@ -57,11 +57,26 @@ impl Days {
     }
 }
 
+/// A limit for the records of a report.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Only {
+    Billable,
+    NotExported,
+}
+
 /// Which records a report has.
 #[derive(Debug, Clone, Copy)]
-pub(crate) struct Choice {
-    pub(crate) billable: bool,
-    pub(crate) not_exported: bool,
+pub(crate) struct Choice([Option<Only>; 2]);
+
+impl Choice {
+    /// The limits, and if the report has each of them.
+    pub(crate) fn new(limits: [(Only, bool); 2]) -> Self {
+        Self(limits.map(|(only, is_on)| is_on.then_some(only)))
+    }
+
+    pub(crate) fn has(self, only: Only) -> bool {
+        self.0.contains(&Some(only))
+    }
 }
 
 /// `summarizePeriod(…)` and `groupByCustomer($rows)`: the customers with their
@@ -92,10 +107,10 @@ pub(crate) fn summary(
         .group_by(&["c.id", "c.name", "p.id", "p.name"])?
         .order_by("c.name", Some("ASC".into()))?
         .add_order_by("p.name", Some("ASC".into()))?;
-    if choice.billable {
+    if choice.has(Only::Billable) {
         builder.and_where(vec!["t.billable = true".into()])?;
     }
-    if choice.not_exported {
+    if choice.has(Only::NotExported) {
         builder.and_where(vec!["t.exported = false".into()])?;
     }
     let rows = run_now(builder.get_query()?.get_array_result())?;
@@ -169,8 +184,8 @@ pub(crate) fn find(
     query.state = Some(State::Stopped);
     query.base.order_by = "begin".into();
     query.base.order = Order::Ascending;
-    query.is_billable = choice.billable.then_some(true);
-    query.is_exported = choice.not_exported.then_some(false);
+    query.is_billable = choice.has(Only::Billable).then_some(true);
+    query.is_exported = choice.has(Only::NotExported).then_some(false);
     find_all(database, &query)
 }
 

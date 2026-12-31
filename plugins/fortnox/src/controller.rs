@@ -32,7 +32,7 @@ use symfony_translation_contracts::TranslatorInterface as _;
 use crate::PERMISSION;
 use crate::archive::{archive, generate, name};
 use crate::form::{Filter, REPORT_FORM};
-use crate::report::{Choice, DAY, Days, ORDER, find, summary, total};
+use crate::report::{Choice, DAY, Days, ORDER, Only, find, summary, total};
 
 const CLASS: &str = "KimaiPlugin\\FortnoxBundle\\Controller\\FortnoxController";
 pub(crate) const OVERVIEW: &str = "fortnox_overview";
@@ -145,7 +145,7 @@ impl<'a> Page<'a> {
         for name in ["billableOnly", "notExportedOnly"] {
             values.insert(name, (!self.has(name) || self.is_on(name)).into());
         }
-        Ok(filter.with(values))
+        Ok(filter.with(&values))
     }
 }
 
@@ -157,10 +157,10 @@ fn overview(
 ) -> Result<Response, Throwable> {
     let page = Page::new(services, request)?;
     let is_sent = page.has_period();
-    let choice = Choice {
-        billable: !is_sent || page.is_on("billableOnly"),
-        not_exported: !is_sent || page.is_on("notExportedOnly"),
-    };
+    let choice = Choice::new([
+        (Only::Billable, !is_sent || page.is_on("billableOnly")),
+        (Only::NotExported, !is_sent || page.is_on("notExportedOnly")),
+    ]);
     let (days, is_custom) = if let Some(period) = page.period()? {
         period
     } else {
@@ -184,8 +184,8 @@ fn overview(
             "nextMonth" => date(modify(&days.begin, "+1 month")?),
             "begin" => date(days.begin.clone()),
             "end" => date(days.end.clone()),
-            "billableOnly" => choice.billable,
-            "notExportedOnly" => choice.not_exported,
+            "billableOnly" => choice.has(Only::Billable),
+            "notExportedOnly" => choice.has(Only::NotExported),
             "customers" => PhpArray::list(customers.into_iter().map(Value::from)),
         ])
     };
@@ -201,10 +201,10 @@ fn export_month(
     _: &[Value],
 ) -> Result<Response, Throwable> {
     let page = Page::new(services, request)?;
-    let choice = Choice {
-        billable: page.is_on("billableOnly"),
-        not_exported: page.is_on("notExportedOnly"),
-    };
+    let choice = Choice::new([
+        (Only::Billable, page.is_on("billableOnly")),
+        (Only::NotExported, page.is_on("notExportedOnly")),
+    ]);
     let mut message = "fortnox.overview.export_nothing";
     // Without a period, the user selected nothing.
     if page.has_period() {
@@ -223,8 +223,11 @@ fn export_month(
         let value = page.field(name)?;
         parameters.insert(name, value.map_or(Value::Null, Value::from));
     }
-    parameters.insert("billableOnly", i64::from(choice.billable).into());
-    parameters.insert("notExportedOnly", i64::from(choice.not_exported).into());
+    parameters.insert("billableOnly", i64::from(choice.has(Only::Billable)).into());
+    parameters.insert(
+        "notExportedOnly",
+        i64::from(choice.has(Only::NotExported)).into(),
+    );
     let target = url(services, OVERVIEW, parameters)?;
     redirect_to(target.to_php_string().unwrap_or_default(), 302)
 }
@@ -259,10 +262,10 @@ fn select(page: &Page<'_>, filter: &Filter) -> Result<Result<Selection, &'static
     let Some(days) = Days::new(&begin, &end)? else {
         return Ok(Err(ORDER));
     };
-    let choice = Choice {
-        billable: filter.get("billableOnly").is_truthy(),
-        not_exported: filter.get("notExportedOnly").is_truthy(),
-    };
+    let choice = Choice::new([
+        (Only::Billable, filter.get("billableOnly").is_truthy()),
+        (Only::NotExported, filter.get("notExportedOnly").is_truthy()),
+    ]);
     let database = &page.services.database;
     let entries = find(database, page.viewer.clone(), ids, &days, choice)?;
     Ok(Ok(Selection {
@@ -315,12 +318,13 @@ fn report(
     let factory = services.form_factory(request, &page.user)?;
     let form = factory.create(REPORT_FORM, filter.0.clone(), options);
     let form = form.map_err(throwable)?;
-    let mut is_valid = is_sent(request, &form)?;
-    if is_linked && !filter.get("project").is_null() {
+    let is_valid = if is_linked && !filter.get("project").is_null() {
         let data = form_data(&filter).map_err(throwable)?;
         form.submit(data.into(), true).map_err(throwable)?;
-        is_valid = form.is_valid().map_err(throwable)?;
-    }
+        form.is_valid().map_err(throwable)?
+    } else {
+        is_sent(request, &form)?
+    };
 
     let mut entries = Vec::new();
     let mut error = None;
