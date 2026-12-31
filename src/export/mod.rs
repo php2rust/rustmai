@@ -14,12 +14,20 @@ pub mod summary;
 pub mod template;
 pub mod xlsx;
 
+use std::fmt;
+
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use serde_json::{Map, Value as Json};
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::response::Response;
+use symfony_http_kernel::exception::Throwable;
 
 pub use self::cell::Cell;
 use self::columns::Column;
 use crate::doctrine::RequestDatabase;
+use crate::plugin::{Plugin, plugins};
+use crate::repository::query::TimesheetQuery;
+use crate::services::Services;
 use crate::timesheet::record::Timesheet;
 use crate::user::User;
 use crate::{json, locales};
@@ -87,7 +95,59 @@ pub enum Kind {
     /// A PDF file with the columns of a stored template.
     PdfTable(Template, Options),
     Spreadsheet(FileFormat, Template),
+    /// A format of a plugin.
+    Own(OwnKind),
 }
+
+/// The records that a format of a plugin gets.
+pub struct OwnExport<'a> {
+    pub services: &'a Services,
+    pub request: &'a RequestHandle,
+    pub user: &'a User,
+    /// What the user searches for.
+    pub query: &'a TimesheetQuery,
+    /// The search for a template.
+    pub view: &'a Value,
+    pub records: &'a [Timesheet],
+}
+
+/// `TimesheetExportInterface` and `ExportRendererInterface`: a format that a
+/// plugin makes.
+pub trait OwnExporter: Sync {
+    /// `getId()`.
+    fn id(&self) -> &'static str;
+
+    /// `getTitle()`.
+    fn title(&self) -> &'static str;
+
+    /// `getType()`: the group of the buttons, such as `html` or `pdf`.
+    fn group(&self) -> &'static str;
+
+    /// `render($exportItems, $query)`.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn render(&self, _: &OwnExport<'_>) -> Result<Response, Throwable>;
+}
+
+/// The format of a plugin in [`Kind`].
+#[derive(Clone, Copy)]
+pub struct OwnKind(pub &'static dyn OwnExporter);
+
+impl fmt::Debug for OwnKind {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_tuple("OwnKind").field(&self.0.id()).finish()
+    }
+}
+
+impl PartialEq for OwnKind {
+    fn eq(&self, other: &Self) -> bool {
+        self.0.id() == other.0.id()
+    }
+}
+
+impl Eq for OwnKind {}
 
 /// A format in which a user can get a list.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -129,11 +189,12 @@ impl Exporter {
     }
 
     /// `getType()`: the group of the buttons.
-    pub const fn group(&self) -> &'static str {
+    pub fn group(&self) -> &'static str {
         match &self.kind {
             Kind::Print => "html",
             Kind::Pdf(_) | Kind::PdfTable(..) => "pdf",
             Kind::Spreadsheet(format, _) => format.extension(),
+            Kind::Own(own) => own.0.group(),
         }
     }
 
@@ -190,18 +251,30 @@ fn spreadsheet(format: FileFormat) -> Result<Exporter, Thrown> {
     Ok(Exporter::built_in(format.extension(), kind))
 }
 
+/// The formats of the plugins.
+fn own(
+    formats: impl Fn(&dyn Plugin) -> &'static [&'static dyn OwnExporter],
+) -> impl Iterator<Item = Exporter> {
+    let formats = plugins().iter().flat_map(move |plugin| formats(&**plugin));
+    formats.map(|format| Exporter {
+        title: format.title().to_owned(),
+        ..Exporter::built_in(format.id(), Kind::Own(OwnKind(*format)))
+    })
+}
+
 /// `getTimesheetExporter()`: the formats for a list of time records.
 ///
 /// # Errors
 ///
 /// What the database reports.
 pub fn timesheet_exporters(database: &RequestDatabase) -> Result<Vec<Exporter>, Thrown> {
-    let mut exporters = vec![
+    let mut exporters = Vec::from_iter(own(|plugin| plugin.timesheet_exporters()));
+    exporters.extend([
         Exporter::built_in("pdf", Kind::Pdf(TIMESHEET_PDF)),
         spreadsheet(FileFormat::Xlsx)?,
         spreadsheet(FileFormat::Csv)?,
         Exporter::built_in("print", Kind::Print),
-    ];
+    ]);
     exporters.extend(stored(database, false)?);
     Ok(exporters)
 }
@@ -212,12 +285,13 @@ pub fn timesheet_exporters(database: &RequestDatabase) -> Result<Vec<Exporter>, 
 ///
 /// What the database reports.
 pub fn renderers(database: &RequestDatabase) -> Result<Vec<Exporter>, Thrown> {
-    let mut exporters = vec![
+    let mut exporters = Vec::from_iter(own(|plugin| plugin.exporters()));
+    exporters.extend([
         spreadsheet(FileFormat::Csv)?,
         spreadsheet(FileFormat::Xlsx)?,
         Exporter::built_in("pdf", Kind::Pdf("export/pdf-layout.html.twig")),
         Exporter::built_in("print", Kind::Print),
-    ];
+    ]);
     exporters.extend(stored(database, true)?);
     // A document from the directory `templates/export/renderer`.
     exporters.push(Exporter {

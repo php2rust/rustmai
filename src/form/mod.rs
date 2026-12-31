@@ -6,6 +6,7 @@ pub mod api;
 pub mod contract;
 pub mod customer;
 pub mod date_range;
+pub mod date_time;
 pub mod entity;
 pub mod export_template;
 pub mod extensions;
@@ -133,6 +134,7 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(select::types(context)?)
         .add_types(search::types(context))
         .add_types(fields::types(context))
+        .add_types(date_time::types(context))
         .add_types(entity::types(context))
         .add_types(timesheet::types(context))
         .add_types(quick_entry::types(context))
@@ -192,7 +194,7 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
 }
 
 /// The option `query_builder`.
-fn query(
+pub fn query(
     context: &Arc<FormContext>,
     build: impl Fn(&FormContext) -> Result<QueryBuilder, Thrown> + Send + Sync + 'static,
 ) -> Value {

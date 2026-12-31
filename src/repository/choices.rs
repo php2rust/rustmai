@@ -148,14 +148,29 @@ pub(super) fn add_lead(builder: &mut QueryBuilder, viewer: &Viewer) -> Result<()
 ///
 /// The query is not valid.
 pub fn users(manager: &EntityManager, viewer: &Viewer) -> Result<QueryBuilder, Thrown> {
+    let mut builder = all_users(manager, viewer)?;
+    let is_enabled = builder.expr().eq("u.enabled", ":enabled");
+    builder.and_where(vec![is_enabled.into()])?.set_parameter(
+        "enabled",
+        true,
+        Some(BOOLEAN.into()),
+    );
+    Ok(builder)
+}
+
+/// The same with the users who cannot sign in (`setVisibility()` with
+/// `SHOW_BOTH`).
+///
+/// # Errors
+///
+/// The query is not valid.
+pub fn all_users(manager: &EntityManager, viewer: &Viewer) -> Result<QueryBuilder, Thrown> {
     let mut builder = manager.create_query_builder();
     let expr = builder.expr();
     let name = "COALESCE(NULLIF(u.alias, ''), u.username) as HIDDEN userOrder";
     builder
         .select(vec![Value::from("u")])?
         .from(USER, "u", None)?
-        .and_where(vec![expr.eq("u.enabled", ":enabled").into()])?
-        .set_parameter("enabled", true, Some(BOOLEAN.into()))
         .and_where(vec![expr.eq("u.systemAccount", ":system").into()])?
         .set_parameter("system", false, Some(BOOLEAN.into()))
         .add_select(vec![Value::from(name)])?

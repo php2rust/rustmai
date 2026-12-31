@@ -1,0 +1,9 @@
+[
+  {"name": "no customer", "user": "worker", "signs_in": true, "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "customer": "", "project": "1", "activity": "2"}},
+  {"name": "a customer", "user": "worker", "signs_in": true, "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "customer": "1", "project": "1", "activity": "2"}},
+  {"name": "no customer and no project", "user": "worker", "signs_in": true, "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "customer": "", "project": "", "activity": ""}},
+  {"name": "an unknown customer", "user": "worker", "signs_in": true, "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "customer": "99999", "project": "1", "activity": "2"}},
+  {"name": "no customer in the form", "user": "worker", "signs_in": true, "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "customer": null, "project": "1", "activity": "2"}},
+  {"name": "a record of the team", "user": "boss", "signs_in": true, "path": "/en/team/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "user": "2", "customer": "", "project": "1", "activity": "2"}, "form": "timesheet_admin_edit_form"},
+  {"name": "records of many users", "user": "boss", "signs_in": true, "path": "/en/team/timesheet/create_mu", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "customer": "", "project": "1", "activity": "2", "users": ["2"]}, "form": "timesheet_multi_user_edit_form"}
+]

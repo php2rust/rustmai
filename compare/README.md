@@ -253,6 +253,10 @@ python3 compare/forms.py ../../plugins/NAME/compare/forms
 MORE_SETTINGS=plugins/invoice-format-fixation/compare/language.sql python3 compare/invoices.py preview
 ```
 
+A plugin that sends messages to other servers, or that needs a session, has a
+script of its own there, such as `../plugins/switch-user/compare/switch.py`. Its
+first lines tell how to run it.
+
 Some plugins do not run in Kimai 2.78 as they are.
 `../plugins/CATALOG.md` tells what was changed for the comparison.
 

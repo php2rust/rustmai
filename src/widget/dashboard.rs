@@ -163,6 +163,15 @@ pub fn selected(database: &RequestDatabase, user: i64) -> Result<Vec<Selected>, 
     })
 }
 
+/// `getBookmark($user) !== null`: the user selected boxes.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn has_own(database: &RequestDatabase, user: i64) -> Result<bool, Thrown> {
+    Ok(bookmark::find(database, user, Kind::Dashboard, NAME)?.is_some())
+}
+
 /// `saveUserWidgets($user, $widgets)`. A box that was there keeps its options.
 ///
 /// # Errors

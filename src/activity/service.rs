@@ -41,7 +41,7 @@ impl ActivityService {
         if let Some(project) = project {
             write(&activity, "project", Value::Object(project.clone()))?;
         }
-        own_field::load(&activity)?;
+        own_field::load(&self.rules.configuration, &activity)?;
         Subject::new(&self.rules.database, Kind::Activity, &activity).notify(Moment::Create)?;
         Ok(activity)
     }

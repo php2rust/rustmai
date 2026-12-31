@@ -614,6 +614,27 @@ fn read_time(format: &str, zone: &DateTimeZone, value: &Value) -> Result<Value, 
         .map_err(|_| Error::transformation_failed("Invalid time format"))
 }
 
+/// The time of the two parts of a `DateTimePickerType`.
+fn time_of_parts(parts: &PhpArray, zone: &DateTimeZone) -> Option<DateTimeImmutable> {
+    let part = |name: &str| {
+        let part = parts.get(&Key::from(name));
+        let part = part.filter(|part| !part.is_null() && !part.identical(&"".into()))?;
+        let is_number = part.to_php_string();
+        let is_number = is_number.is_some_and(|text| is_numeric(text.as_bytes()));
+        Some(if is_number { to_int(part) } else { 0 })
+    };
+    let (hour, minute) = (part("hour")?, part("minute")?);
+    let now = DateTimeImmutable::now().set_timezone(zone);
+    now.set_time(hour, minute, 0, 0).ok()
+}
+
+/// The two parts of a time.
+fn parts_of_time(time: &Value) -> Value {
+    date_of(time).map_or(Value::Null, |time| {
+        php_array!["hour" => time.format("H"), "minute" => time.format("i")].into()
+    })
+}
+
 impl FormTypeInterface for TimePickerType {
     fn class(&self) -> &'static str {
         TIME_PICKER_TYPE
@@ -631,6 +652,7 @@ impl FormTypeInterface for TimePickerType {
                 ("model_timezone", timezone.into()),
                 ("view_timezone", timezone.into()),
                 ("block_prefix", "time".into()),
+                ("input", "string".into()),
             ],
         )
     }
@@ -644,12 +666,25 @@ impl FormTypeInterface for TimePickerType {
         let zone = DateTimeZone::new(&text_option(options, "model_timezone"));
         let zone = zone.map_err(|error| thrown(&error))?;
         let write_format = format.clone();
+        let write_zone = zone.clone();
+        let has_parts = text_option(options, "input") == "array";
         let transformer = CallbackTransformer::new(
             move |value| {
-                let time = date_of(value).map(|date| date.format(&write_format));
+                let time = match value {
+                    Value::Array(parts) if has_parts => time_of_parts(parts, &write_zone),
+                    value => date_of(value),
+                };
+                let time = time.map(|date| date.format(&write_format));
                 Ok(time.map_or(Value::Null, Value::from))
             },
-            move |value| read_time(&format, &zone, value),
+            move |value| {
+                let time = read_time(&format, &zone, value)?;
+                Ok(if has_parts {
+                    parts_of_time(&time)
+                } else {
+                    time
+                })
+            },
         );
         builder.add_model_transformer(Arc::new(transformer), false)
     }

@@ -1,0 +1,15 @@
+[
+  {"name": "wrong account", "user": "boss", "signs_in": true, "form": null, "path": "/en/admin/asyntai", "action": "/en/admin/asyntai/connect", "plain_fields": {"site_id": "a b", "script_url": "", "account_email": ""}},
+  {"name": "account that is too long", "user": "boss", "signs_in": true, "form": null, "path": "/en/admin/asyntai", "action": "/en/admin/asyntai/connect", "plain_fields": {"site_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "script_url": "", "account_email": ""}},
+  {"name": "no fields", "user": "boss", "signs_in": true, "form": null, "path": "/en/admin/asyntai", "action": "/en/admin/asyntai/connect", "plain_fields": {}},
+  {"name": "connect", "user": "boss", "signs_in": true, "form": null, "path": "/en/admin/asyntai", "action": "/en/admin/asyntai/connect", "plain_fields": {"site_id": " abc_-1 ", "script_url": "https://cdn.asyntai.com/a.js", "account_email": " a@example.test "}},
+  {"name": "connect with a wrong address", "user": "boss", "signs_in": true, "form": null, "path": "/en/admin/asyntai", "action": "/en/admin/asyntai/connect", "plain_fields": {"site_id": "abc", "script_url": "https://example.com/a.js", "account_email": "x"}},
+  {"name": "connect with capital letters", "user": "boss", "signs_in": true, "form": null, "path": "/en/admin/asyntai", "action": "/en/admin/asyntai/connect", "plain_fields": {"site_id": "abc", "script_url": "HTTPS://A.B.Asyntai.COM/a?b=1", "account_email": ""}},
+  {"name": "connect with a space in the address", "user": "boss", "signs_in": true, "form": null, "path": "/en/admin/asyntai", "action": "/en/admin/asyntai/connect", "plain_fields": {"site_id": "abc", "script_url": "https://asyntai.com/a b", "account_email": ""}},
+  {"name": "only for users", "user": "boss", "signs_in": true, "form": null, "path": "/en/admin/asyntai", "action": "/en/admin/asyntai/display", "plain_fields": {"show_users": "1", "show_login": null}},
+  {"name": "only for the sign-in", "user": "boss", "signs_in": true, "form": null, "path": "/en/admin/asyntai", "action": "/en/admin/asyntai/display", "plain_fields": {"show_users": null, "show_login": "0"}},
+  {"name": "nowhere", "user": "boss", "signs_in": true, "form": null, "path": "/en/admin/asyntai", "action": "/en/admin/asyntai/display", "plain_fields": {"show_users": null, "show_login": null}},
+  {"name": "reset", "user": "boss", "signs_in": true, "form": null, "path": "/en/admin/asyntai", "action": "/en/admin/asyntai/reset", "plain_fields": {}},
+  {"name": "wrong token", "user": "boss", "signs_in": true, "form": null, "path": "/en/admin/asyntai", "action": "/en/admin/asyntai/reset", "plain_fields": {"_token": "x"}},
+  {"name": "another user", "user": "worker", "signs_in": true, "form": null, "path": "/en/admin/asyntai", "denied": true}
+]

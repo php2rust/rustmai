@@ -1,0 +1,56 @@
+.ts-dropdown.kcg-single .optgroup-header { display: none; }
+.ts-dropdown.kcg-projects .ts-dropdown-content { padding-top: 0; }
+.ts-dropdown.kcg-projects .optgroup::before { display: none; }
+.ts-dropdown.kcg-projects .optgroup-header.kcg-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem .75rem;
+    background: var(--tblr-bg-surface);
+    color: var(--tblr-body-color);
+    font-size: .875rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+}
+.ts-dropdown.kcg-projects * + .optgroup > .kcg-header { border-top: 1px solid var(--tblr-border-color-translucent); }
+.ts-dropdown.kcg-projects .optgroup-header.kcg-header:hover { background: var(--tblr-bg-surface-secondary, #f6f8fb); }
+.ts-dropdown.kcg-projects .kcg-header::before {
+    content: "";
+    flex: none;
+    width: .4rem;
+    height: .4rem;
+    margin: 0 .2rem .2rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform .15s;
+}
+.ts-dropdown.kcg-projects .kcg-closed > .kcg-header::before { margin-bottom: 0; transform: rotate(-45deg); }
+.ts-dropdown.kcg-projects .kcg-header::after {
+    content: attr(data-count);
+    margin-left: auto;
+    color: var(--tblr-secondary);
+    font-size: .75rem;
+    font-weight: 400;
+}
+.ts-dropdown.kcg-projects .kcg-closed > .option { display: none; }
+.ts-dropdown.kcg-projects .optgroup > .option {
+    padding-left: 2.25rem;
+    background-image: linear-gradient(var(--tblr-border-color), var(--tblr-border-color));
+    background-position: 1.15rem 0;
+    background-repeat: no-repeat;
+    background-size: 1px 100%;
+}
+@media (max-width: 575.98px) {
+    .modal { padding-left: 0 !important; padding-right: 0 !important; }
+    .modal-dialog { margin: 0; max-width: none; }
+    .modal-content { border-left: 0; border-right: 0; border-radius: 0; }
+}
+/* the popup scrolls itself, and Tabler's ::-webkit-scrollbar is 1rem wide and takes room: none on touch screens */
+@media (pointer: coarse) {
+    .modal::-webkit-scrollbar { width: 0; height: 0; }
+}

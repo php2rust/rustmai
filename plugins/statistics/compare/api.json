@@ -1,0 +1,13 @@
+[
+  {"name": "boss", "method": "GET", "path": "/api/statistics?begin=2026-01-01T00:00:00&end=2026-12-31T23:59:59", "user": "boss"},
+  {"name": "lead", "method": "GET", "path": "/api/statistics?begin=2026-01-01T00:00:00&end=2026-12-31T23:59:59", "user": "lead"},
+  {"name": "worker", "method": "GET", "path": "/api/statistics?begin=2026-01-01T00:00:00&end=2026-12-31T23:59:59", "user": "worker"},
+  {"name": "this year", "method": "GET", "path": "/api/statistics", "user": "boss"},
+  {"name": "two days", "method": "GET", "path": "/api/statistics?begin=2026-03-03T00:00:00&end=2026-03-04T23:59:59", "user": "boss"},
+  {"name": "only a begin", "method": "GET", "path": "/api/statistics?begin=2026-03-04T00:00:00", "user": "worker"},
+  {"name": "end before begin", "method": "GET", "path": "/api/statistics?begin=2026-03-04T00:00:00&end=2026-03-01T00:00:00", "user": "worker"},
+  {"name": "empty begin", "method": "GET", "path": "/api/statistics?begin=", "user": "worker"},
+  {"name": "wrong begin", "method": "GET", "path": "/api/statistics?begin=2026-03-04", "user": "worker"},
+  {"name": "no session", "method": "GET", "path": "/api/statistics", "user": "worker", "session": "none"},
+  {"name": "wrong method", "method": "POST", "path": "/api/statistics", "user": "worker"}
+]

@@ -1,0 +1,29 @@
+{
+  "simple_accounting_index": {
+    "path": "/{_locale}/simple-accounting/",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\SimpleAccountingBundle\\Controller\\SimpleAccountingController::index",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  },
+  "simple_accounting_project_details": {
+    "path": "/{_locale}/simple-accounting/project/{id}",
+    "methods": ["GET", "POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\SimpleAccountingBundle\\Controller\\SimpleAccountingController::projectDetails",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  },
+  "simple_accounting_entry_delete": {
+    "path": "/{_locale}/simple-accounting/entry/{id}/delete",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\SimpleAccountingBundle\\Controller\\SimpleAccountingController::deleteEntry",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  }
+}

@@ -1,0 +1,148 @@
+[
+ {
+  "name": "OPTIONS a question with each header",
+  "method": "OPTIONS",
+  "path": "/api/timesheets",
+  "session": "none",
+  "headers": {
+   "Origin": "https://app.example",
+   "Access-Control-Request-Method": "PATCH",
+   "Access-Control-Request-Headers": "content-type, Authorization,X-AUTH-USER, x-auth-token"
+  }
+ },
+ {
+  "name": "OPTIONS a question without headers",
+  "method": "OPTIONS",
+  "path": "/api/timesheets",
+  "session": "none",
+  "headers": {
+   "Origin": "https://app.example",
+   "Access-Control-Request-Method": "GET"
+  }
+ },
+ {
+  "name": "OPTIONS a question with a simple header",
+  "method": "OPTIONS",
+  "path": "/api/timesheets",
+  "session": "none",
+  "headers": {
+   "Origin": "https://app.example",
+   "Access-Control-Request-Method": "GET",
+   "Access-Control-Request-Headers": "accept, content-language"
+  }
+ },
+ {
+  "name": "OPTIONS a question with another header",
+  "method": "OPTIONS",
+  "path": "/api/timesheets",
+  "session": "none",
+  "headers": {
+   "Origin": "https://app.example",
+   "Access-Control-Request-Method": "GET",
+   "Access-Control-Request-Headers": "content-type, x-<b>"
+  }
+ },
+ {
+  "name": "OPTIONS a question with another method",
+  "method": "OPTIONS",
+  "path": "/api/timesheets",
+  "session": "none",
+  "headers": {
+   "Origin": "https://app.example",
+   "Access-Control-Request-Method": "TRACE"
+  }
+ },
+ {
+  "name": "OPTIONS a question with a method in small letters",
+  "method": "OPTIONS",
+  "path": "/api/timesheets",
+  "session": "none",
+  "headers": {
+   "Origin": "https://app.example",
+   "Access-Control-Request-Method": "patch"
+  }
+ },
+ {
+  "name": "OPTIONS a question for the private network",
+  "method": "OPTIONS",
+  "path": "/api/timesheets",
+  "session": "none",
+  "headers": {
+   "Origin": "https://app.example",
+   "Access-Control-Request-Method": "GET",
+   "Access-Control-Request-Private-Network": "true"
+  }
+ },
+ {
+  "name": "OPTIONS no question",
+  "method": "OPTIONS",
+  "path": "/api/timesheets",
+  "session": "none",
+  "headers": {
+   "Origin": "https://app.example"
+  }
+ },
+ {
+  "name": "OPTIONS no origin",
+  "method": "OPTIONS",
+  "path": "/api/timesheets",
+  "session": "none",
+  "headers": {
+   "Access-Control-Request-Method": "GET"
+  }
+ },
+ {
+  "name": "GET with an origin",
+  "method": "GET",
+  "path": "/api/ping",
+  "headers": {
+   "Origin": "https://app.example"
+  }
+ },
+ {
+  "name": "GET with an unknown origin",
+  "method": "GET",
+  "path": "/api/ping",
+  "headers": {
+   "Origin": "null"
+  }
+ },
+ {
+  "name": "GET without a sign-in",
+  "method": "GET",
+  "path": "/api/ping",
+  "session": "none",
+  "headers": {
+   "Origin": "https://app.example"
+  }
+ },
+ {
+  "name": "GET of a wrong address",
+  "method": "GET",
+  "path": "/api/nope",
+  "headers": {
+   "Origin": "https://app.example"
+  }
+ },
+ {
+  "name": "POST with an origin",
+  "method": "POST",
+  "path": "/api/tags",
+  "json": {
+   "name": "cors"
+  },
+  "headers": {
+   "Origin": "https://app.example"
+  }
+ },
+ {
+  "name": "OPTIONS of a page",
+  "method": "OPTIONS",
+  "path": "/en/login",
+  "session": "none",
+  "headers": {
+   "Origin": "https://app.example",
+   "Access-Control-Request-Method": "GET"
+  }
+ }
+]

@@ -3,6 +3,9 @@
 
 use std::sync::LazyLock;
 
+use php2rs_compatibility_tools::value::json::{
+    JSON_HEX_AMP, JSON_HEX_APOS, JSON_HEX_QUOT, JSON_HEX_TAG,
+};
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value, json};
 use serde_json::{Map, Value as Json};
 
@@ -35,6 +38,13 @@ pub fn value(text: &str) -> Result<Value, String> {
 pub fn encode(value: &Value) -> String {
     let encoded = json::encode(value, 0, DEPTH).ok();
     encoded.and_then(|text| text.json).unwrap_or_default()
+}
+
+/// `json_encode($value)` for a script in a page: without the characters that
+/// end the script.
+pub fn script_value(value: &Value) -> Option<String> {
+    let flags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
+    json::encode(value, flags, DEPTH).ok()?.json
 }
 
 /// A list of numbers as JSON.

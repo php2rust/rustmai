@@ -1,0 +1,30 @@
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var tzField = document.getElementById('user_edit_timezone');
+    var followField = document.getElementById('user_edit_follow_host_timezone');
+    if (tzField && followField) {
+        var tzRow = tzField.closest('.mb-3, .form-group');
+        var followRow = followField.closest('.mb-3, .form-group');
+        if (tzRow && followRow && tzRow !== followRow) {
+            tzRow.after(followRow);
+        }
+    }
+});
+(function() {
+    try {
+        if (!{$enabledJson}) return;
+        var browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (!browserTz) return;
+        var cookieName = {$cookieName};
+        var currentTz = {$currentTz};
+        var match = document.cookie.match(new RegExp('(^|; )' + cookieName + '=([^;]+)'));
+        var cookieTz = match ? decodeURIComponent(match[2]) : null;
+        if (cookieTz !== browserTz) {
+            document.cookie = cookieName + '=' + encodeURIComponent(browserTz) + '; path=/; max-age=31536000; SameSite=Lax';
+            if (currentTz !== browserTz) {
+                window.location.reload();
+            }
+        }
+    } catch (e) {}
+})();
+</script>

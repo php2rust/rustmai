@@ -4,13 +4,16 @@ use php2rs_compatibility_tools::date::object::{DateTime, date_of, thrown};
 use php2rs_compatibility_tools::date::{
     DateTimeImmutable, DateTimeZone, date_default_timezone_get,
 };
-use php2rs_compatibility_tools::value::ops::to_float;
-use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, datetime};
+use php2rs_compatibility_tools::value::ops::{to_float, to_int};
+use php2rs_compatibility_tools::value::{
+    Object, PhpArray, PhpObject as _, Thrown, Value, datetime,
+};
 use php2rs_doctrine_orm::object::{method, register_method};
 
 use super::entity::{read, read_text, text, write};
 use super::mapping::{ACTIVITY, CUSTOMER, PROJECT, TAG, TEAM, TEAM_MEMBER, TIMESHEET, USER};
 use crate::timesheet::record::{Timesheet, elements};
+use crate::user::User;
 use crate::{color, user};
 
 /// The getters that only give the value of a property.
@@ -267,8 +270,40 @@ pub fn last_login(entity: &Object, _: &str) -> Result<Value, Thrown> {
     Ok(date)
 }
 
+/// `getWorkHoursMonday()` and so on: the names and the preferences.
+const WORK_HOURS: [(&str, &str); 7] = [
+    ("getWorkHoursMonday", "work_monday"),
+    ("getWorkHoursTuesday", "work_tuesday"),
+    ("getWorkHoursWednesday", "work_wednesday"),
+    ("getWorkHoursThursday", "work_thursday"),
+    ("getWorkHoursFriday", "work_friday"),
+    ("getWorkHoursSaturday", "work_saturday"),
+    ("getWorkHoursSunday", "work_sunday"),
+];
+
+/// The methods that only need the preferences and the roles of a user, so the
+/// signed-in user has the same ones.
+const SHARED: [&str; 8] = [
+    "getFirstDayOfWeek",
+    "getLocale",
+    "getPreferenceValue",
+    "getSkin",
+    "isAdmin",
+    "isExportDecimal",
+    "isFirstDayOfWeekSunday",
+    "isSuperAdmin",
+];
+
 /// Declares the getters of a user that are more than a property.
 fn register_user() {
+    for name in SHARED {
+        let shared = method(move |this, call| {
+            let user = User::from_entity(this)?;
+            let result = user.call_method(name, call.arguments);
+            result.unwrap_or(Ok(Value::Null))
+        });
+        register_method(USER, name, shared);
+    }
     let display_name = method(|this, _| user::display_name_of(this).map(Value::from));
     register_method(USER, "getDisplayName", display_name);
     let initials = method(|this, _| {
@@ -292,6 +327,13 @@ fn register_user() {
     register_method(USER, "getTimezone", timezone);
     let language = method(|this, _| user::language_of(this).map(Value::from));
     register_method(USER, "getLanguage", language);
+    for (name, preference) in WORK_HOURS {
+        let seconds = method(move |this, _| {
+            let seconds = user::preference_of(this, preference)?.map(Value::from);
+            Ok(Value::Int(seconds.as_ref().map_or(0, to_int)))
+        });
+        register_method(USER, name, seconds);
+    }
     let teams = method(|this, _| {
         let teams = user::teams_of(this)?.into_iter().map(Value::Object);
         Ok(Value::Array(PhpArray::list(teams)))

@@ -90,7 +90,7 @@ impl Setting {
 
     /// `setValue($value)`.
     #[must_use]
-    pub fn default(self, value: &str) -> Self {
+    pub fn default(self, value: impl Into<Value>) -> Self {
         Self {
             default: value.into(),
             ..self

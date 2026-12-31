@@ -1,7 +1,7 @@
 //! `src/Timesheet/DateTimeFactory.php`: the dates of a user.
 
 use php2rs_compatibility_tools::date::object::thrown;
-use php2rs_compatibility_tools::date::{DateError, DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::date::{DateError, DateTimeImmutable, DateTimeZone, date_parse};
 use php2rs_compatibility_tools::value::{Thrown, Value};
 
 use crate::user::User;
@@ -64,6 +64,11 @@ impl DateTimeFactory {
         // `modify()` refuses an empty text, which is now.
         if text.is_empty() {
             return Ok(self.now.clone());
+        }
+        // `modify()` keeps the time and the zone, also when the text has a date.
+        let parts = date_parse(text);
+        if parts.year.is_some() && parts.month.is_some() && parts.day.is_some() {
+            return DateTimeImmutable::new(text, Some(&self.now.get_timezone())).map_err(exception);
         }
         self.now.modify(text).map_err(exception)
     }

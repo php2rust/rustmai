@@ -97,7 +97,7 @@ pub(super) fn edit(
     arguments: &[Value],
 ) -> Result<Response, Throwable> {
     let project = PAGES.granted(services, arguments, "edit")?;
-    own_field::load(&project).map_err(throwable)?;
+    own_field::load(&services.configuration, &project).map_err(throwable)?;
     let form = edit_form(services, request, &project)?;
     if is_sent(request, &form)? {
         let service = services.project_service(request, &signed_in(services)?)?;

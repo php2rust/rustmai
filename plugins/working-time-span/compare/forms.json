@@ -1,0 +1,5 @@
+[
+  {"name": "defaults", "user": "boss", "form": "system_configuration_form_working_time_calc", "signs_in": true, "path": "/en/admin/system-config/edit/working_time_calc"},
+  {"name": "other limits", "user": "boss", "form": "system_configuration_form_working_time_calc", "signs_in": true, "path": "/de/admin/system-config/edit/working_time_calc", "fields": {"[configuration][0][value]": null, "[configuration][1][value]": "0", "[configuration][2][value]": "24"}},
+  {"name": "wrong limits", "user": "boss", "form": "system_configuration_form_working_time_calc", "signs_in": true, "path": "/en/admin/system-config/edit/working_time_calc", "fields": {"[configuration][1][value]": "61", "[configuration][2][value]": "0"}}
+]

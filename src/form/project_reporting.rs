@@ -140,11 +140,23 @@ fn date_range(
     Ok(())
 }
 
-/// `ProjectDetailsForm`. A selected project can be hidden.
+/// `ProjectDetailsForm`.
 fn details(
     context: &Arc<FormContext>,
     builder: &dyn FormBuilderInterface,
     _: &PhpArray,
+) -> Result<(), Error> {
+    add_project(context, builder)
+}
+
+/// Adds the project of a report. A selected project can be hidden.
+///
+/// # Errors
+///
+/// The field cannot be added.
+pub fn add_project(
+    context: &Arc<FormContext>,
+    builder: &dyn FormBuilderInterface,
 ) -> Result<(), Error> {
     let options = php_array!["ignore_date" => true, "required" => false, "width" => false];
     let projects = |context: &Arc<FormContext>, selected: Vec<i64>| {

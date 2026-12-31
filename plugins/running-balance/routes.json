@@ -1,0 +1,11 @@
+{
+  "runningbalance_report": {
+    "path": "/{_locale}/admin/runningbalance/report",
+    "methods": ["GET", "POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\RunningBalanceBundle\\Controller\\RunningBalanceController::report",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  }
+}

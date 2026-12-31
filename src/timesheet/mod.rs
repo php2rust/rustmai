@@ -204,7 +204,10 @@ pub fn seconds_of(duration: &Value) -> Result<i64, Thrown> {
     match duration {
         Value::Null => Ok(0),
         Value::Int(seconds) => Ok(*seconds),
-        Value::String(_) => Ok(php2rs_compatibility_tools::value::ops::to_int(duration)),
+        // PHP makes a text or a whole number of a value with another type.
+        Value::String(_) | Value::Float(_) | Value::Bool(_) => {
+            Ok(php2rs_compatibility_tools::value::ops::to_int(duration))
+        }
         Value::Object(record) => {
             let call = |object: &php2rs_compatibility_tools::value::Object, name| {
                 object.call_method(name, &[]).unwrap_or(Ok(Value::Null))

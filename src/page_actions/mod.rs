@@ -14,11 +14,13 @@ mod user;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
 use symfony_routing::url_generator::ReferenceType;
+use symfony_translation_contracts::TranslatorInterface as _;
 use twig::Error;
 
 use crate::doctrine::RequestDatabase;
 use crate::plugin::plugins;
 use crate::routing::Router;
+use crate::twig::translator::RequestTranslator;
 
 /// What the buttons depend on.
 pub struct Context<'a> {
@@ -33,9 +35,25 @@ pub struct Context<'a> {
     /// The language of the pages to which the buttons go, if it is not that of
     /// the request (`setLocale()`).
     pub locale: Option<&'a str>,
+    /// The language of the texts.
+    pub texts: &'a str,
+    /// The query of the main request.
+    pub query: &'a PhpArray,
 }
 
 impl Context<'_> {
+    /// A title in the language of the texts, for a domain that the templates
+    /// do not read.
+    ///
+    /// # Errors
+    ///
+    /// The text is not valid.
+    pub fn translate(&self, id: &str, domain: &str) -> Result<Value, Error> {
+        let translator = RequestTranslator::new(self.texts.to_owned());
+        let text = translator.trans(Some(id.as_bytes()), &PhpArray::new(), Some(domain), None)?;
+        Ok(Value::String(text))
+    }
+
     /// `path($route, $parameters)`.
     ///
     /// # Errors

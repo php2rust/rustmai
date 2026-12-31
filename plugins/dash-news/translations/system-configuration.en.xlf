@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="en" datatype="plaintext" original="system-configuration.en.xlf">
+    <body>
+      <trans-unit id="dash_news" resname="dash_news">
+        <source>dash_news</source>
+        <target>Dashboard News</target>
+      </trans-unit>
+      <trans-unit id="dash_news.news" resname="dash_news.news">
+        <source>dash_news.news</source>
+        <target>News (one in each line, such as "2022-10-21: Text")</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

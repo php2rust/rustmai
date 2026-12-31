@@ -78,7 +78,7 @@ fn edit_form(
     request: &RequestHandle,
     invoice: &Object,
 ) -> Result<FormRef, Throwable> {
-    own_field::load(invoice).map_err(throwable)?;
+    own_field::load(&services.configuration, invoice).map_err(throwable)?;
     let id = id(invoice).map_err(throwable)?;
     let options = php_array![
         "action" => url(services, "admin_invoice_edit", php_array!["id" => id])?,

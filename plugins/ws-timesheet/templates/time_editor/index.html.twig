@@ -1,0 +1,119 @@
+{% extends 'base.html.twig' %}
+{% trans_default_domain 'ws_timesheet' %}
+
+{% block main %}
+    {% set params = {user: selected.id, view: period.view, date: period.date|date('Y-m-d', false)} %}
+    {% set locale = app.request.locale %}
+
+    <div class="card mb-3">
+        <div class="card-body d-flex flex-wrap gap-2 align-items-end" id="wte-toolbar">
+            <form method="get" action="{{ path('ws_time_editor') }}" id="wte-filter" class="d-flex flex-wrap gap-2 align-items-end">
+                <input type="hidden" name="view" value="{{ period.view }}">
+                <div>
+                    <label class="form-label" for="wte-user">{{ 'time_editor.person'|trans }}</label>
+                    <select class="form-select" id="wte-user" name="user">
+                        {% for enabled in [true, false] %}
+                            {% set group = people|filter(p => p.enabled == enabled) %}
+                            {% if group is not empty %}
+                                <optgroup label="{{ (enabled ? 'time_editor.active' : 'time_editor.former')|trans }}">
+                                    {% for person in group %}
+                                        <option value="{{ person.id }}"{% if person.id == selected.id %} selected{% endif %}>{{ person.displayName }}</option>
+                                    {% endfor %}
+                                </optgroup>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="wte-date">{{ 'time_editor.date'|trans }}</label>
+                    <input type="date" class="form-control" id="wte-date" name="date" value="{{ params.date }}" required>
+                </div>
+            </form>
+            <div class="btn-group" role="group">
+                {% for view in ['day', 'week', 'month'] %}
+                    <a class="btn{% if view == period.view %} btn-primary{% endif %}"{% if view == period.view %} aria-current="page"{% endif %} href="{{ path('ws_time_editor', params|merge({view: view})) }}">{{ ('time_editor.view.' ~ view)|trans }}</a>
+                {% endfor %}
+            </div>
+            <div class="btn-group" role="group">
+                <a class="btn" href="{{ path('ws_time_editor', params|merge({date: period.previous})) }}" aria-label="{{ 'time_editor.previous'|trans }}" title="{{ 'time_editor.previous'|trans }}">&lsaquo;</a>
+                <a class="btn" href="{{ path('ws_time_editor', params|merge({date: today})) }}">{{ 'time_editor.today'|trans }}</a>
+                <a class="btn" href="{{ path('ws_time_editor', params|merge({date: period.next})) }}" aria-label="{{ 'time_editor.next'|trans }}" title="{{ 'time_editor.next'|trans }}">&rsaquo;</a>
+            </div>
+            <a class="btn btn-ghost-secondary" href="{{ path('quick_entry', {user: selected.id, date: params.date}) }}">{{ 'time_editor.grid'|trans }}</a>
+            <div class="ms-auto text-end">
+                <div class="text-secondary">
+                    {%- if period.view == 'month' -%}
+                        {{ period.begin|format_date(pattern: 'LLLL y', locale: locale, timezone: false) }}
+                    {%- elseif period.view == 'week' -%}
+                        {{ period.begin|date('d.m', false) }} - {{ period.end|date('d.m.Y', false) }}
+                    {%- else -%}
+                        {{ period.date|format_date(pattern: 'EEEE, d MMMM y', locale: locale, timezone: false) }}
+                    {%- endif -%}
+                </div>
+                <div class="h2 mb-0">{{ 'time_editor.total'|trans }}: <span id="wte-total"></span></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="wte-message" role="status" aria-live="polite"></div>
+
+    {% if period.view == 'month' %}
+        <div class="card mb-3"><div class="card-body p-2"><div id="wte-calendar" class="wte-calendar"></div></div></div>
+    {% endif %}
+
+    <div class="card mb-6">
+        <div class="table-responsive position-relative">
+            <table class="table card-table table-vcenter table-sm" id="wte-table">
+                <thead>
+                <tr>
+                    <th>{{ 'time_editor.begin'|trans }}</th>
+                    <th>{{ 'time_editor.end'|trans }}</th>
+                    <th>{{ 'time_editor.duration'|trans }}</th>
+                    <th>{{ 'time_editor.project'|trans }}</th>
+                    <th>{{ 'time_editor.activity'|trans }}</th>
+                    <th>{{ 'time_editor.description'|trans }}</th>
+                    <th>{{ 'time_editor.billable'|trans }}</th>
+                    <th><span class="visually-hidden">{{ 'time_editor.actions'|trans }}</span></th>
+                </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+
+    <div class="wte-savebar card" id="wte-savebar" hidden>
+        <div class="card-body py-2 d-flex flex-wrap gap-2 align-items-center">
+            <span>{{ 'time_editor.unsaved'|trans }} <strong id="wte-count"></strong></span>
+            <button type="button" class="btn btn-primary ms-auto" id="wte-save">{{ 'time_editor.save'|trans }}</button>
+            <button type="button" class="btn" id="wte-discard">{{ 'time_editor.discard'|trans }}</button>
+        </div>
+    </div>
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        #wte-table input[type=time] { width: 6.5rem; }
+        #wte-table .wte-duration { width: 5rem; }
+        #wte-table .wte-project { min-width: 13rem; }
+        #wte-table .wte-project .btn { width: 100%; justify-content: flex-start; text-align: left; white-space: normal; }
+        #wte-table td:has(textarea) { width: 60%; }
+        #wte-table .wte-activity { min-width: 11.5rem; }
+        #wte-table textarea { min-width: 18rem; field-sizing: content; min-height: 2.25rem; resize: vertical; }
+        #wte-table .wte-day th { background: var(--tblr-bg-surface-secondary); text-transform: none; font-size: .875rem; scroll-margin-top: 4rem; }
+        #wte-table tr.wte-dirty > td:first-child { box-shadow: inset 3px 0 0 var(--tblr-primary); }
+        #wte-table tr.wte-deleted > td:first-child { box-shadow: inset 3px 0 0 var(--tblr-danger); }
+        #wte-table tr.wte-deleted input, #wte-table tr.wte-deleted textarea, #wte-table tr.wte-deleted .wte-project { text-decoration: line-through; opacity: .6; }
+        .wte-calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+        .wte-calendar .wte-weekday { text-align: center; font-size: .75rem; color: var(--tblr-secondary); }
+        .wte-calendar button { border: 1px solid var(--tblr-border-color); border-radius: 4px; background: none; color: inherit; padding: .25rem .5rem; min-height: 3.25rem; text-align: left; }
+        .wte-calendar button.wte-weekend { background: var(--tblr-bg-surface-secondary); }
+        .wte-calendar button.wte-today { border-color: var(--tblr-primary); }
+        .wte-calendar button strong { display: block; }
+        .wte-savebar { position: sticky; bottom: .5rem; z-index: 1020; box-shadow: 0 0 1rem rgba(0, 0, 0, .2); }
+    </style>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {{ include('@WsTimesheet/time_editor/_script.html.twig') }}
+{% endblock %}

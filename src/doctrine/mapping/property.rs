@@ -51,6 +51,7 @@ impl Property {
     }
 
     /// The property with another value than `null` in a new object.
+    #[must_use]
     pub fn starts_with(self, value: Value) -> Self {
         Self {
             info: self.info.default_value(value),
@@ -284,7 +285,8 @@ pub(super) fn declare_as(
     declare_info(class, info, attributes, properties);
 }
 
-fn declare_info(
+/// Declares a class whose methods or interfaces count for Doctrine.
+pub fn declare_info(
     class: &'static str,
     mut info: ClassInfo,
     mut attributes: ClassAttributes,

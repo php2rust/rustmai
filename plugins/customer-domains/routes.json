@@ -1,0 +1,20 @@
+{
+  "customer_domains": {
+    "path": "/{_locale}/customer-domains",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\CustomerDomainsBundle\\Controller\\CustomerDomainsController::indexAction",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  },
+  "customer_domains_check": {
+    "path": "/{_locale}/customer-domains/check",
+    "methods": ["POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\CustomerDomainsBundle\\Controller\\CustomerDomainsController::checkAction",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  }
+}

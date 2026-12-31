@@ -25,6 +25,9 @@ const ROOT: &str = "kimai";
 /// The settings of this process.
 static CURRENT: OnceLock<Settings> = OnceLock::new();
 
+/// The parts of a file for plugins.
+type Parts = HashMap<&'static str, Value>;
+
 /// The permissions of each role.
 pub type RolePermissions = HashMap<String, HashSet<String>>;
 
@@ -52,6 +55,9 @@ pub struct Settings {
     /// `%kimai.invoice.documents%`: more directories with documents, which the
     /// program only reads.
     pub invoice_documents: Vec<PathBuf>,
+    /// The parts of the file that belong to a plugin, by their names. See
+    /// [`Plugin::own_part`].
+    pub parts: Parts,
 }
 
 /// The settings of this process. Without a call of [`load`], they are those of
@@ -90,17 +96,38 @@ pub fn load(file: Option<&Path>) -> Result<(), String> {
 
 /// The settings of this program in a YAML text.
 fn parse(yaml: &str) -> Result<Value, String> {
+    Ok(parse_with(&[], yaml)?.0)
+}
+
+/// The settings of this program in a YAML text, and the parts for plugins.
+fn parse_with(plugins: &[Box<dyn Plugin>], yaml: &str) -> Result<(Value, Parts), String> {
     let flags = Flags::PARSE_CONSTANT | Flags::PARSE_CUSTOM_TAGS;
     let document =
         symfony_yaml::parse(yaml.as_bytes(), flags).map_err(|error| error.to_string())?;
     let Value::Array(document) = document else {
-        return Ok(Value::Null);
+        return Ok((Value::Null, Parts::new()));
     };
-    for name in document.keys().filter(|name| **name != Key::from(ROOT)) {
-        let name = String::from_utf8_lossy(&name.bytes()).into_owned();
+    let part = |name: &str| resolve(document.get(&Key::from(name)).unwrap_or(&Value::Null));
+    let mut parts = Parts::new();
+    for own in plugins.iter().filter_map(|plugin| plugin.own_part()) {
+        let value = unescape(&part(own.name)?)?;
+        (own.check)(&value).map_err(|error| format!("{}: {error}", own.name))?;
+        parts.insert(own.name, value);
+    }
+    let is_known = |name: &&Key| {
+        let name = name_of(name);
+        name == ROOT || parts.contains_key(&*name)
+    };
+    for name in document.keys().filter(|name| !is_known(name)) {
+        let name = name_of(name);
         tracing::warn!("the settings file has a part that is not for this program: {name}");
     }
-    resolve(document.get(&Key::from(ROOT)).unwrap_or(&Value::Null))
+    Ok((part(ROOT)?, parts))
+}
+
+/// "%%" in a file is one percent sign.
+fn unescape(value: &Value) -> Result<Value, String> {
+    change_texts(value, &|text| Ok(Value::from(text.replace("%%", "%"))))
 }
 
 /// Changes each text in a value.
@@ -276,8 +303,11 @@ impl Settings {
             files.push(parse(plugin.settings())?);
         }
         files.push(parse(DEFAULTS)?);
+        let mut parts = Parts::new();
         if let Some(local) = local {
-            files.push(parse(local)?);
+            let settings;
+            (settings, parts) = parse_with(plugins, local)?;
+            files.push(settings);
         }
         let files = files.into_iter().map(|settings| match settings {
             Value::Null => Value::Array(PhpArray::new()),
@@ -286,11 +316,7 @@ impl Settings {
         let settings = Processor::new()
             .process_configuration(&tree::Configuration, &PhpArray::list(files))
             .map_err(|error| String::from_utf8_lossy(error.get_message()).into_owned())?;
-        // "%%" in a file is one percent sign.
-        let settings = change_texts(&Value::Array(settings), &|text| {
-            Ok(Value::from(text.replace("%%", "%")))
-        })?;
-        let Value::Array(mut settings) = settings else {
+        let Value::Array(mut settings) = unescape(&Value::Array(settings))? else {
             return Err("the settings are not a map".to_owned());
         };
 
@@ -325,6 +351,7 @@ impl Settings {
             rates,
             rounding,
             invoice_documents,
+            parts,
         })
     }
 

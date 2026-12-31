@@ -1,0 +1,38 @@
+{
+  "report_customer_monthly_activity": {
+    "path": "/{_locale}/reporting/customer/monthly_activities/view",
+    "methods": ["GET", "POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\UserActivityReportBundle\\Controller\\CustomerMonthlyActivityController::report",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  },
+  "report_customer_monthly_activity_export": {
+    "path": "/{_locale}/reporting/customer/monthly_activities/export",
+    "methods": ["GET", "POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\UserActivityReportBundle\\Controller\\CustomerMonthlyActivityController::export",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  },
+  "report_customer_monthly_activity_grouped": {
+    "path": "/{_locale}/reporting/customer/monthly_activities/reporting/customer/monthly_activities_grouped/view",
+    "methods": ["GET", "POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\UserActivityReportBundle\\Controller\\CustomerMonthlyActivityController::reportGrouped",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  },
+  "report_customer_monthly_activity_grouped_export": {
+    "path": "/{_locale}/reporting/customer/monthly_activities/reporting/customer/monthly_activities_grouped/export",
+    "methods": ["GET", "POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\UserActivityReportBundle\\Controller\\CustomerMonthlyActivityController::exportGrouped",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  }
+}

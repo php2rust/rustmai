@@ -157,6 +157,7 @@ impl AuthenticatorInterface for TwoFactorAuthenticator {
         exception: &Error,
     ) -> Result<Option<ResponseHandle>, Throwable> {
         tracing::info!("Two-factor authentication request failed.");
+        self.0.report_failure(request)?;
         let session = request.with_mut(Request::get_session).map_err(throwable)?;
         let error = ExceptionObject::value(exception.clone());
         session

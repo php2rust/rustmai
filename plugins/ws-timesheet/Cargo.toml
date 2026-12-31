@@ -1,0 +1,32 @@
+[package]
+name = "rustmai-ws-timesheet"
+version = "1.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Team tweaks for the Kimai timesheet page: description column on by default, one merged project picker, a day, week and month time editor."
+homepage = "https://github.com/websystemspl/kimai-ws-timesheet"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "ws_timesheet"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+serde_json.workspace = true
+symfony-event-dispatcher.workspace = true
+symfony-form.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+twig_intl_extra.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

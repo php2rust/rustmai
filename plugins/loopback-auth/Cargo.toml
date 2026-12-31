@@ -1,0 +1,25 @@
+[package]
+name = "rustmai-loopback-auth"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Passwordless auto-login for same-machine (loopback) requests via the REMOTE_USER FastCGI param. No core files modified."
+homepage = "https://github.com/moonexpr/kimai-loopback-auth-plugin"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "loopback_auth"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-security-core.workspace = true
+symfony-security-http.workspace = true

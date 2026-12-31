@@ -1,0 +1,6 @@
+[
+  {"name": "a past record", "method": "POST", "path": "/api/timesheets", "user": "worker", "json": {"begin": "2026-03-02T08:00:00", "project": 1, "activity": 1, "end": "2026-03-02T09:00:00", "description": "a"}},
+  {"name": "a future record", "method": "POST", "path": "/api/timesheets", "user": "worker", "json": {"begin": "2036-03-02T08:00:00", "project": 1, "activity": 1, "end": "2036-03-02T09:00:00", "description": "a"}},
+  {"name": "a future end", "method": "POST", "path": "/api/timesheets", "user": "worker", "json": {"begin": "2026-03-02T08:00:00", "project": 1, "activity": 1, "end": "2036-03-02T09:00:00", "description": "a"}},
+  {"name": "a future start", "method": "POST", "path": "/api/timesheets", "user": "worker", "json": {"begin": "2036-03-02T08:00:00", "project": 1, "activity": 1}}
+]

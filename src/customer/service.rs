@@ -59,7 +59,7 @@ impl CustomerService {
         write(&customer, "currency", currency)?;
         let number = self.next_number()?.map_or(Value::Null, Value::from);
         write(&customer, "number", number)?;
-        own_field::load(&customer)?;
+        own_field::load(&self.rules.configuration, &customer)?;
         Subject::new(&self.rules.database, Kind::Customer, &customer).notify(Moment::Create)?;
         Ok(customer)
     }

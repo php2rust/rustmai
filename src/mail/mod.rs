@@ -65,6 +65,7 @@ impl TwigEnvironment for MailTwig {
             client: Client::Browser,
             format_locale: None,
             is_embedded: false,
+            query: PhpArray::new(),
         })
     }
 }
@@ -104,6 +105,11 @@ impl KimaiMailer {
             dsn,
             from,
         }
+    }
+
+    /// `getFromAddress()`: empty when it is not set.
+    pub fn sender(&self) -> &str {
+        &self.from
     }
 
     /// `send($message)`. The template has the texts in `locale`.

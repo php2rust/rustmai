@@ -45,7 +45,7 @@ pub(super) fn details(
     arguments: &[Value],
 ) -> Result<Response, Throwable> {
     let project = PAGES.granted(services, arguments, "view")?;
-    own_field::load(&project).map_err(throwable)?;
+    own_field::load(&services.configuration, &project).map_err(throwable)?;
     let value = Value::Object(project.clone());
     let user = signed_in(services)?;
     let manager = services.database.manager().map_err(throwable)?;

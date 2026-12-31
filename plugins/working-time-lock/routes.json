@@ -1,0 +1,41 @@
+{
+  "working_time_lock": {
+    "path": "/{_locale}/working-time-lock",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\WorkingTimeLockBundle\\Controller\\WorkingTimeLockController::index",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "working_time_lock_apply": {
+    "path": "/{_locale}/working-time-lock/lock",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\WorkingTimeLockBundle\\Controller\\WorkingTimeLockController::lock",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "working_time_lock_release": {
+    "path": "/{_locale}/working-time-lock/unlock",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\WorkingTimeLockBundle\\Controller\\WorkingTimeLockController::unlock",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}

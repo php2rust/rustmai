@@ -1,0 +1,7 @@
+[
+  {"name": "on", "form": "user_preferences_form", "path": "/en/profile/worker/prefs", "fields": {"[preferences][follow_host_timezone][value]": "1"}},
+  {"name": "off", "form": "user_preferences_form", "path": "/en/profile/worker/prefs", "fields": {"[preferences][follow_host_timezone][value]": null}},
+  {"name": "edit, on", "form": "user_edit", "signs_in": true, "path": "/en/profile/worker/edit", "fields": {"follow_host_timezone": "1"}},
+  {"name": "edit, off", "form": "user_edit", "signs_in": true, "path": "/en/profile/worker/edit", "fields": {"follow_host_timezone": null}},
+  {"name": "edit by the boss", "user": "boss", "form": "user_edit", "signs_in": true, "path": "/en/profile/lead/edit", "fields": {"follow_host_timezone": "1", "timezone": "Europe/Berlin"}}
+]

@@ -1,0 +1,94 @@
+<script>
+document.addEventListener('kimai.initialized', function (event) {
+    const config = __AUTO_REFRESH_CONFIG__;
+    let api, events;
+    try {
+        api = event.detail.kimai.getPlugin('api');
+        events = event.detail.kimai.getPlugin('event');
+    } catch (error) {
+        console.warn('AutoRefreshBundle disabled:', error);
+        return;
+    }
+    const query = {size: 10, orderBy: 'begin', order: 'DESC'};
+    let shown = null;
+    let busy = false;
+    let ownEvent = false;
+    let quietUntil = 0;
+    let source = null;
+
+    // what the page shows of the recent entries: the fields a change elsewhere can touch
+    function fingerprint(entries) {
+        return JSON.stringify(entries.map((t) => [t.id, t.begin, t.end, t.project, t.activity, t.description, t.tags]));
+    }
+
+    // refresh: whether a difference triggers Kimai's update event, or only becomes the new state
+    function check(refresh) {
+        if (busy || document.visibilityState !== 'visible') {
+            return;
+        }
+        busy = true;
+        api.get(config.url, query, function (entries) {
+            busy = false;
+            const current = fingerprint(entries);
+            const changed = shown !== null && current !== shown;
+            shown = current;
+            if (changed && refresh) {
+                ownEvent = true;
+                try {
+                    events.trigger('kimai.timesheetUpdate');
+                } finally {
+                    ownEvent = false;
+                }
+            }
+        }, function () {
+            // offline, server down, session expired: no alert, the next check tries again
+            busy = false;
+        });
+    }
+
+    // a change made on this page: Kimai refreshes by itself, the result is the new state
+    for (const name of ['kimai.timesheetUpdate', 'kimai.timesheetDelete']) {
+        document.addEventListener(name, function () {
+            if (!ownEvent) {
+                quietUntil = Date.now() + 3000;
+                setTimeout(function () { check(false); }, 500);
+            }
+        });
+    }
+
+    function connect() {
+        if (source !== null || typeof EventSource === 'undefined') {
+            return;
+        }
+        source = new EventSource(config.stream);
+        source.addEventListener('change', function () {
+            check(Date.now() > quietUntil);
+        });
+    }
+
+    function disconnect() {
+        if (source !== null) {
+            source.close();
+            source = null;
+        }
+    }
+
+    function onVisibility() {
+        if (document.visibilityState === 'visible') {
+            connect();
+            check(true);
+        } else {
+            disconnect();
+        }
+    }
+
+    check(false);
+    if (document.visibilityState === 'visible') {
+        connect();
+    }
+    setInterval(function () { check(true); }, config.interval * 1000);
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('focus', function () { check(true); });
+    window.addEventListener('pagehide', disconnect);
+});
+</script>

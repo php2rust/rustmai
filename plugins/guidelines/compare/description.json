@@ -1,0 +1,8 @@
+[
+  {"name": "no text", "method": "POST", "path": "/api/timesheets", "user": "worker", "json": {"begin": "2026-03-02T08:00:00", "project": 1, "activity": 1, "end": "2026-03-02T09:00:00"}},
+  {"name": "a short text", "method": "POST", "path": "/api/timesheets", "user": "worker", "json": {"begin": "2026-03-02T08:00:00", "project": 1, "activity": 1, "end": "2026-03-02T09:00:00", "description": "  abcd \n"}},
+  {"name": "a text", "method": "POST", "path": "/api/timesheets", "user": "worker", "json": {"begin": "2026-03-02T08:00:00", "project": 1, "activity": 1, "end": "2026-03-02T09:00:00", "description": "äöüß€"}},
+  {"name": "a running record", "method": "POST", "path": "/api/timesheets", "user": "worker", "json": {"begin": "2026-03-02T08:00:00", "project": 1, "activity": 1}},
+  {"name": "before the day", "method": "POST", "path": "/api/timesheets", "user": "worker", "json": {"begin": "2026-02-28T08:00:00", "project": 1, "activity": 1, "end": "2026-02-28T09:00:00"}},
+  {"name": "on the day", "method": "POST", "path": "/api/timesheets", "user": "worker", "json": {"begin": "2026-03-01T00:00:00", "project": 1, "activity": 1, "end": "2026-03-01T09:00:00"}}
+]

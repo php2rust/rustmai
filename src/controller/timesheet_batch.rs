@@ -60,7 +60,7 @@ fn update_form(page: &FormPage<'_>, selected: Value) -> Result<FormRef, Throwabl
     ];
     // A new record has only the own fields that a plugin defines now.
     let new = construct(TIMESHEET, &[]).map_err(throwable)?;
-    own_field::load(&new).map_err(throwable)?;
+    own_field::load(&services.configuration, &new).map_err(throwable)?;
     let fields = items(&new, "meta").map_err(throwable)?;
     let data = multi_update::timesheet_data(selected, &fields).map_err(throwable)?;
     let form = page.factory.create(TIMESHEET_MULTI_UPDATE, data, options);

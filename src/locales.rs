@@ -5,13 +5,22 @@ use std::sync::LazyLock;
 use serde_json::Value as Json;
 
 use crate::json::{self, Document};
+use crate::plugin::plugins;
 
 /// `Constants::DEFAULT_LOCALE` and `framework.default_locale`.
 pub const DEFAULT: &str = "en";
 
 /// Every known locale with its formats, from the `APP_LOCALES` table that
 /// Kimai's kernel creates.
-static LOCALES: Document = LazyLock::new(|| json::object(include_str!("../config/locales.json")));
+static LOCALES: Document = LazyLock::new(|| {
+    let mut locales = json::object(include_str!("../config/locales.json"))?;
+    for settings in locales.values_mut().filter_map(Json::as_object_mut) {
+        for plugin in plugins() {
+            plugin.change_locale(settings);
+        }
+    }
+    Ok(locales)
+});
 
 /// The locales with a translation, in the order of the table.
 static TRANSLATED: LazyLock<Vec<&'static str>> = LazyLock::new(|| {

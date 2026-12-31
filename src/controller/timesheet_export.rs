@@ -27,7 +27,7 @@ use crate::error::{message, throwable};
 use crate::export::columns::{Column, Source, columns};
 use crate::export::filename::filename;
 use crate::export::{
-    Exporter, FileFormat, Kind, Table, Template, csv, find, timesheet_exporters, xlsx,
+    Exporter, FileFormat, Kind, OwnExport, Table, Template, csv, find, timesheet_exporters, xlsx,
 };
 use crate::form::toolbar::timesheet as toolbar;
 use crate::own_field::Location;
@@ -166,6 +166,17 @@ impl Export<'_> {
             return print(services, request, self.view, records).map(Document::Page);
         }
         let records: Vec<_> = records.into_iter().map(Timesheet::from_object).collect();
+        if let Kind::Own(own) = &exporter.kind {
+            let export = OwnExport {
+                services,
+                request,
+                user,
+                query: self.query,
+                view: &self.view,
+                records: &records,
+            };
+            return own.0.render(&export).map(Document::Page);
+        }
         let name = file_name(services, self.query).map_err(throwable)?;
         if let Kind::Spreadsheet(format, template) = &exporter.kind {
             let columns = columns(&template.columns, self.shows_rates).map_err(throwable)?;

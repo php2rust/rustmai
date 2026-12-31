@@ -1,0 +1,5 @@
+[
+  {"name": "customer", "user": "boss", "form": "customer_edit_form", "path": "/en/admin/customer/1/edit", "fields": {"[metaFields][0][value]": "123", "[metaFields][1][value]": "456 <b>", "[metaFields][2][value]": "Text"}},
+  {"name": "customer without a value", "user": "boss", "form": "customer_edit_form", "path": "/en/admin/customer/1/edit", "fields": {"[metaFields][0][value]": "", "[metaFields][1][value]": "1"}},
+  {"name": "new customer", "user": "boss", "form": "customer_edit_form", "path": "/en/admin/customer/create", "fields": {"name": "New"}}
+]

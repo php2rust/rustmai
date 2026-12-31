@@ -134,6 +134,8 @@ pub struct Page {
     pub client: Client,
     /// The page is a part of another page, which a template asks for.
     pub is_embedded: bool,
+    /// The query of the main request.
+    pub query: PhpArray,
 }
 
 /// The constants that a template reads with `constant()`.

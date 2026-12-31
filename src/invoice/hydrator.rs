@@ -333,8 +333,7 @@ impl Model<'_> {
             ("language", read(&self.template, "language")?),
             ("currency_symbol", symbol.into()),
             ("vat", rates.fold(0.0, |sum, rate| sum + rate).into()),
-            // Only a plugin of the original can hide a tax of zero.
-            ("tax_hide", false.into()),
+            ("tax_hide", self.hides_zero_tax.into()),
             ("total_time", duration::format(sums.time_worked).into()),
             ("duration_decimal", formatter.hours(sums.time_worked)?),
             ("tax_rows", self.tax_rows(&currency)),

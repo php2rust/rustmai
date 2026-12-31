@@ -38,7 +38,7 @@ pub(super) fn edit(
     arguments: &[Value],
 ) -> Result<Response, Throwable> {
     let customer = PAGES.granted(services, arguments, "edit")?;
-    own_field::load(&customer).map_err(throwable)?;
+    own_field::load(&services.configuration, &customer).map_err(throwable)?;
     save(services, request, &customer)
 }
 

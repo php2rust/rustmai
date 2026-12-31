@@ -1,0 +1,26 @@
+[package]
+name = "rustmai-personal-calendar-pref"
+version = "2.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "A Kimai 2 plugin, which allows users to set a customized start and end time for the calendar display in their personal preferences."
+homepage = "https://github.com/digipolisgent/kimai_plugin_personal-calendar-pref"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "personal_calendar_pref"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+symfony-http-kernel.workspace = true
+symfony-validator.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

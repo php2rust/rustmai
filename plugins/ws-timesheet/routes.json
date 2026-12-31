@@ -1,0 +1,20 @@
+{
+  "ws_time_editor": {
+    "path": "/{_locale}/time-editor/",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\WsTimesheetBundle\\Controller\\TimeEditorController::index",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  },
+  "ws_time_editor_entries": {
+    "path": "/{_locale}/time-editor/entries",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\WsTimesheetBundle\\Controller\\TimeEditorController::reload",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  }
+}

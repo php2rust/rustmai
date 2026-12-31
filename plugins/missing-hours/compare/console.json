@@ -1,0 +1,136 @@
+[
+ {
+  "name": "help of notify",
+  "command": [
+   "kimai:missing-hours:notify",
+   "--help"
+  ]
+ },
+ {
+  "name": "help of add-widget",
+  "command": [
+   "kimai:missing-hours:add-widget",
+   "--help"
+  ]
+ },
+ {
+  "name": "nobody",
+  "command": [
+   "kimai:missing-hours:notify"
+  ],
+  "exit": 2
+ },
+ {
+  "name": "a blank address",
+  "command": [
+   "kimai:missing-hours:notify",
+   "--supervisor= "
+  ],
+  "exit": 2
+ },
+ {
+  "name": "a wrong period",
+  "command": [
+   "kimai:missing-hours:notify",
+   "--period=x",
+   "--notify-users"
+  ],
+  "exit": 2
+ },
+ {
+  "name": "only one day",
+  "command": [
+   "kimai:missing-hours:notify",
+   "--from=2026-01-01",
+   "--notify-users"
+  ],
+  "exit": 2
+ },
+ {
+  "name": "a wrong order of days",
+  "command": [
+   "kimai:missing-hours:notify",
+   "--from=2026-02-01",
+   "--to=2026-01-01",
+   "--notify-users"
+  ],
+  "exit": 2
+ },
+ {
+  "name": "the last week",
+  "command": [
+   "kimai:missing-hours:notify",
+   "--supervisor=boss@example.com"
+  ]
+ },
+ {
+  "name": "the last month",
+  "command": [
+   "kimai:missing-hours:notify",
+   "--period=last-month",
+   "--notify-users"
+  ]
+ },
+ {
+  "name": "no missing hours",
+  "command": [
+   "kimai:missing-hours:notify",
+   "--from=2026-01-07",
+   "--to=2026-01-07",
+   "--notify-users"
+  ]
+ },
+ {
+  "name": "a dry run for all",
+  "command": [
+   "kimai:missing-hours:notify",
+   "--from=2026-01-05",
+   "--to=2026-03-01",
+   "--notify-users",
+   "--supervisor=small@example.com",
+   "--supervisor=x@example.com",
+   "--supervisor= lead@example.com"
+  ]
+ },
+ {
+  "name": "send",
+  "command": [
+   "kimai:missing-hours:notify",
+   "--from=2026-01-05",
+   "--to=2026-03-01",
+   "--notify-users",
+   "--supervisor=small@example.com",
+   "--supervisor=x@example.com",
+   "--send"
+  ],
+  "lines": {
+   "mails": 20
+  }
+ },
+ {
+  "name": "send only to users",
+  "command": [
+   "kimai:missing-hours:notify",
+   "--from=2026-01-05",
+   "--to=2026-03-01",
+   "--notify-users",
+   "--send"
+  ],
+  "lines": {
+   "mails": 10
+  }
+ },
+ {
+  "name": "count dashboards",
+  "command": [
+   "kimai:missing-hours:add-widget"
+  ]
+ },
+ {
+  "name": "add the box",
+  "command": [
+   "kimai:missing-hours:add-widget",
+   "--apply"
+  ]
+ }
+]

@@ -1,0 +1,7 @@
+# The rights that the plugin adds.
+kimai:
+    permissions:
+        roles:
+            ROLE_TEAMLEAD: ['missing_hours_report']
+            ROLE_ADMIN: ['missing_hours_report']
+            ROLE_SUPER_ADMIN: ['missing_hours_report']

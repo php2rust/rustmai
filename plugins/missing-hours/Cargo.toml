@@ -1,0 +1,34 @@
+[package]
+name = "rustmai-missing-hours"
+version = "0.2.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Kimai plugin that shows users how many working hours they are missing, gives team leads a missing-hours report with CSV export, and emails reminders to users and supervisors."
+homepage = "https://github.com/moui/MissingHoursBundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "missing_hours"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+php2rs-doctrine-orm.workspace = true
+symfony-console.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-mime.workspace = true
+symfony-routing.workspace = true
+symfony-translation.workspace = true
+symfony-translation-contracts.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

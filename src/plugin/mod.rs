@@ -39,16 +39,24 @@ use std::sync::{Arc, OnceLock};
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
+use serde_json::{Map, Value as Json};
 use symfony_console::ConsoleError;
 use symfony_console::application::SharedCommand;
 use symfony_event_dispatcher::EventDispatcherInterface;
+use symfony_form::form_type_extension_interface::FormTypeExtensionRef;
 use symfony_form::form_type_interface::FormTypeInterface;
+use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 use symfony_http_kernel::controller_resolver::Class;
 use symfony_http_kernel::exception::Throwable;
 use symfony_mime::Email;
+use symfony_routing::url_generator::ReferenceType;
+use symfony_security_core::user::user_provider_interface::UserProviderInterface;
+use symfony_security_http::authentication::authenticator_manager::AuthenticatorInterface;
 use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::exception::Error as ValidatorError;
+use symfony_validator::mapping::class_metadata::ClassMetadata;
 use twig::Error;
+use twig::environment::Environment;
 use twig::loader::CompiledEntry;
 
 pub use self::event::{Event, Kind, Moment, Subject, dispatch};
@@ -56,18 +64,21 @@ use crate::budget::{self, Statistic};
 use crate::calendar::{CalendarSource, DragSource};
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
+use crate::export::OwnExporter;
 use crate::form::FormContext;
 use crate::invoice::calculator::Calculator;
 use crate::invoice::document::Document;
 use crate::invoice::item::Item;
 use crate::invoice::model::Model;
 use crate::invoice::number::NumberGenerator;
+use crate::json;
 use crate::mail::Mail;
-use crate::menu::{Checker, MainMenu};
+use crate::menu::{Checker, MainMenu, MenuItem};
 use crate::migrations::Migrations;
 use crate::own_field::{self, OwnField, Owner};
 use crate::page_actions::{Actions, Buttons};
 use crate::reporting::Report;
+use crate::routing::Router;
 use crate::services::Services;
 use crate::system_setting::Section;
 use crate::timesheet::PluginMode;
@@ -173,6 +184,9 @@ impl Place {
 
 /// A page for which a plugin gives HTML.
 pub struct PageView<'a> {
+    pub router: &'a Router,
+    /// Answers if the user has a right.
+    pub is_granted: Checker<'a, Error>,
     /// The user who is signed in.
     pub user: Option<&'a User>,
     pub locale: &'a str,
@@ -181,6 +195,76 @@ pub struct PageView<'a> {
     pub data: &'a Path,
     /// The name of the route.
     pub route: Option<&'a str>,
+    /// `twig` of the page.
+    pub twig: &'a Environment,
+}
+
+impl PageView<'_> {
+    /// `renderView($template)`: the HTML of a template, which has the same
+    /// global values as the page.
+    ///
+    /// # Errors
+    ///
+    /// What the template throws.
+    pub fn render(&self, template: &str, parameters: PhpArray) -> Result<String, Error> {
+        let html = self.twig.render(template.as_bytes(), parameters)?;
+        Ok(String::from_utf8_lossy(&html).into_owned())
+    }
+
+    /// The path of a route, in the language of the page.
+    ///
+    /// # Errors
+    ///
+    /// The route does not exist, or a parameter is missing.
+    pub fn path(&self, route: &str, parameters: PhpArray) -> Result<String, Error> {
+        let reference = ReferenceType::AbsolutePath;
+        let path = self
+            .router
+            .generate(route.as_bytes(), parameters, reference);
+        let path = path.map_err(|error| Error::runtime(error.to_string(), -1, None))?;
+        Ok(path.to_string_lossy().into_owned())
+    }
+
+    /// A value for a script in the page: JSON without the characters that end
+    /// the script.
+    ///
+    /// # Errors
+    ///
+    /// JSON does not have the value.
+    pub fn script_value(value: &Value) -> Result<String, Error> {
+        json::script_value(value)
+            .ok_or_else(|| Error::runtime("The value is not valid JSON.", -1, None))
+    }
+}
+
+/// A way to sign in for the API that belongs to a plugin.
+pub struct ApiFirewall {
+    /// `request_matcher`.
+    pub matcher: Arc<dyn RequestMatcherInterface>,
+    /// `custom_authenticators`.
+    pub authenticator: Arc<dyn AuthenticatorInterface>,
+}
+
+/// A class of `Entity/`, with a table of the plugin.
+pub struct EntityClass {
+    /// The name of the class in PHP.
+    pub class: &'static str,
+    /// The `#[ORM\...]` attributes, with [`crate::doctrine::mapping::property`].
+    pub mapping: fn(),
+    /// The methods for the forms and the templates, with
+    /// [`crate::doctrine::methods`].
+    pub methods: fn(),
+    /// The `#[Assert\...]` attributes.
+    pub rules: fn(&mut ClassMetadata) -> Result<(), ValidatorError>,
+}
+
+/// The part of the settings file that belongs to a plugin.
+pub struct OwnPart {
+    /// The key in the file, such as `demo`.
+    pub name: &'static str,
+    /// Refuses values that are not valid. A part that is not in the file is
+    /// `null`.
+    pub check: fn(&Value) -> Result<(), String>,
 }
 
 /// A plugin. Each method has an answer for a plugin that does not need it.
@@ -199,6 +283,12 @@ pub trait Plugin: Send + Sync {
     /// values. A name starts with that of the plugin, as in `demo.color`.
     fn configuration(&self) -> Vec<(&'static str, Value)> {
         Vec::new()
+    }
+
+    /// `configure()`: the part of `SETTINGS_FILE` that belongs to the plugin,
+    /// next to `kimai`. [`crate::settings::current`] has its values.
+    fn own_part(&self) -> Option<OwnPart> {
+        None
     }
 
     /// The routes, in the form of `config/routes.json`.
@@ -225,6 +315,11 @@ pub trait Plugin: Send + Sync {
     /// of the program.
     fn migrations(&self) -> Option<Migrations> {
         None
+    }
+
+    /// The classes of `Entity/`.
+    fn entities(&self) -> &'static [EntityClass] {
+        &[]
     }
 
     /// The console commands.
@@ -261,8 +356,8 @@ pub trait Plugin: Send + Sync {
 
     /// `UserPreferenceEvent`: the names of more preferences of a user, with
     /// their first values.
-    fn preference_values(&self) -> &'static [(&'static str, Option<&'static str>)] {
-        &[]
+    fn preference_values(&self, _: &SystemConfiguration) -> Vec<(&'static str, Option<String>)> {
+        Vec::new()
     }
 
     /// The fields of the preferences of a user, for the user who is signed in.
@@ -291,7 +386,12 @@ pub trait Plugin: Send + Sync {
     /// # Errors
     ///
     /// What the plugin reports.
-    fn own_fields(&self, _: Owner, _: &Object) -> Result<Vec<OwnField>, Thrown> {
+    fn own_fields(
+        &self,
+        _: &SystemConfiguration,
+        _: Owner,
+        _: &Object,
+    ) -> Result<Vec<OwnField>, Thrown> {
         Ok(Vec::new())
     }
 
@@ -344,6 +444,15 @@ pub trait Plugin: Send + Sync {
         Ok(PhpArray::new())
     }
 
+    /// Changes the lines and the sums of a new invoice.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn change_invoice_sums(&self, _: &mut Model<'_>) -> Result<(), Thrown> {
+        Ok(())
+    }
+
     /// `InvoicePreRenderEvent`: before the program makes the file of an
     /// invoice. An error stops it.
     ///
@@ -370,7 +479,7 @@ pub trait Plugin: Send + Sync {
 
     /// `CalendarConfigurationEvent`: changes the values for the script of the
     /// calendar.
-    fn change_calendar_configuration(&self, _: &mut PhpArray) {}
+    fn change_calendar_configuration(&self, _: &User, _: &mut PhpArray) {}
 
     /// `CalendarGoogleSourceEvent`: more calendars of Google. The page shows
     /// them only when the settings have a key for Google.
@@ -520,6 +629,16 @@ pub trait Plugin: Send + Sync {
         &[]
     }
 
+    /// The minutes to which the duration of this record is rounded, in place of
+    /// the number in the settings. With 0, the duration is not rounded.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn duration_step(&self, _: &Timesheet) -> Result<Option<i64>, Thrown> {
+        Ok(None)
+    }
+
     /// `TrackingModeInterface`: more ways to record the time.
     fn tracking_modes(&self) -> &'static [&'static dyn PluginMode] {
         &[]
@@ -590,6 +709,20 @@ pub trait Plugin: Send + Sync {
         Ok(())
     }
 
+    /// `UserDetailsEvent`: changes the links in the menu of the account.
+    ///
+    /// # Errors
+    ///
+    /// What a voter reports.
+    fn change_user_links(
+        &self,
+        _: &Services,
+        _: &mut Vec<MenuItem>,
+        _: Checker<'_, Error>,
+    ) -> Result<(), Error> {
+        Ok(())
+    }
+
     /// `PageActionsEvent`: changes the buttons of a page or a record.
     ///
     /// # Errors
@@ -611,6 +744,56 @@ pub trait Plugin: Send + Sync {
     /// `Form/`: the types of the forms of the plugin.
     fn form_types(&self, _: &Arc<FormContext>) -> Vec<Arc<dyn FormTypeInterface>> {
         Vec::new()
+    }
+
+    /// The extensions of forms (`AbstractTypeExtension`).
+    fn form_extensions(&self, _: &Arc<FormContext>) -> Vec<FormTypeExtensionRef> {
+        Vec::new()
+    }
+
+    /// Changes the formats of a language (`kimai.languages`), such as `time`.
+    fn change_locale(&self, _: &mut Map<String, Json>) {}
+
+    /// The text of a duration in the pages, in place of the hours and minutes:
+    /// a Twig filter with the name `duration`.
+    fn duration(&self, _seconds: i64) -> Option<String> {
+        None
+    }
+
+    /// `TimesheetExportInterface`: more file formats for a list of time
+    /// records. A format with the id of another one takes its place.
+    fn timesheet_exporters(&self) -> &'static [&'static dyn OwnExporter] {
+        &[]
+    }
+
+    /// `ExportRendererInterface`: more file formats for the export page. A
+    /// format with the id of another one takes its place.
+    fn exporters(&self) -> &'static [&'static dyn OwnExporter] {
+        &[]
+    }
+
+    /// Ways to sign in, for the pages. The program tries them after its own.
+    /// `internal` has only the users of the database.
+    ///
+    /// # Errors
+    ///
+    /// A setting is not valid.
+    fn authenticators(
+        &self,
+        _: &Arc<Services>,
+        _internal: &Arc<dyn UserProviderInterface>,
+    ) -> Result<Vec<Arc<dyn AuthenticatorInterface>>, Throwable> {
+        Ok(Vec::new())
+    }
+
+    /// Ways to sign in for one request of a client of the API. The first one
+    /// that matches the request takes the place of the access tokens.
+    ///
+    /// # Errors
+    ///
+    /// A setting is not valid.
+    fn api_firewalls(&self, _: &Arc<Services>) -> Result<Vec<ApiFirewall>, Throwable> {
+        Ok(Vec::new())
     }
 
     /// `serializer.pre_serialize`: the API writes an entity. The plugin can
@@ -679,6 +862,11 @@ pub fn install(plugins: Vec<Box<dyn Plugin>>) -> Result<(), String> {
     PLUGINS
         .set(plugins)
         .map_err(|_| "the plugins are installed already".to_owned())
+}
+
+/// The entities of all plugins.
+pub(crate) fn plugin_entities() -> impl Iterator<Item = &'static EntityClass> {
+    plugins().iter().flat_map(|plugin| plugin.entities())
 }
 
 /// `PluginManager::getPlugins()`.

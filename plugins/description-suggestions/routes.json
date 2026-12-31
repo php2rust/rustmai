@@ -1,0 +1,9 @@
+{
+  "description_suggestions": {
+    "path": "/plugins/description-suggestions",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DescriptionSuggestionsBundle\\Controller\\SuggestionsController::suggestions"
+    }
+  }
+}

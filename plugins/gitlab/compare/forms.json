@@ -1,0 +1,7 @@
+[
+  {"name": "settings", "user": "boss", "form": "system_configuration_form_gitlab", "signs_in": true, "path": "/en/admin/system-config/", "fields": {"[configuration][0][value]": "new", "[configuration][1][value]": "https://gitlab.example.com"}},
+  {"name": "wrong address", "user": "boss", "form": "system_configuration_form_gitlab", "signs_in": true, "path": "/de/admin/system-config/edit/gitlab", "fields": {"[configuration][1][value]": "gitlab"}},
+  {"name": "project", "user": "boss", "form": "project_edit_form", "path": "/en/admin/project/1/edit", "fields": {"[metaFields][0][value]": "17"}},
+  {"name": "project with a text", "user": "boss", "form": "project_edit_form", "path": "/en/admin/project/1/edit", "fields": {"[metaFields][0][value]": "x"}},
+  {"name": "record", "path": "/en/timesheet/1/edit", "fields": {"[metaFields][0][value]": "4"}}
+]

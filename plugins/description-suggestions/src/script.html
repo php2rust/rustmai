@@ -1,0 +1,118 @@
+<script type="text/javascript">
+(function () {
+    'use strict';
+    const CONFIG = {$config};
+    const controllers = new WeakMap();
+
+    function fieldOf(form, suffix) {
+        for (const el of form.querySelectorAll('select, textarea')) {
+            if (el.id && el.id.endsWith(suffix)) {
+                return el;
+            }
+        }
+        return null;
+    }
+
+    function render(form, desc, items) {
+        let box = form.querySelector('.description-suggestions');
+        if (box === null) {
+            box = document.createElement('div');
+            box.className = 'description-suggestions mt-1';
+            desc.parentNode.appendChild(box);
+        }
+        box.innerHTML = '';
+        if (items.length === 0) {
+            return;
+        }
+        const label = document.createElement('div');
+        label.className = 'form-hint';
+        label.textContent = CONFIG.label;
+        box.appendChild(label);
+        for (const text of items) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-sm btn-outline-secondary me-1 mb-1';
+            const span = document.createElement('span');
+            span.className = 'suggestion-text';
+            span.textContent = text.length > 150 ? text.slice(0, 147) + '…' : text;
+            btn.appendChild(span);
+            btn.title = text;
+            btn.addEventListener('click', function () {
+                desc.value = text;
+                desc.dispatchEvent(new Event('change', {bubbles: true}));
+                desc.focus();
+            });
+            box.appendChild(btn);
+        }
+    }
+
+    function update(form) {
+        const project = fieldOf(form, '_project');
+        const activity = fieldOf(form, '_activity');
+        const desc = fieldOf(form, '_description');
+        if (desc === null || project === null) {
+            return;
+        }
+        if (project.value === '') {
+            render(form, desc, []);
+            return;
+        }
+        const params = new URLSearchParams({project: project.value});
+        if (activity !== null && activity.value !== '') {
+            params.set('activity', activity.value);
+        }
+        const previous = controllers.get(form);
+        if (previous !== undefined) {
+            previous.abort();
+        }
+        const controller = new AbortController();
+        controllers.set(form, controller);
+        fetch(CONFIG.url + '?' + params.toString(), {
+            signal: controller.signal,
+            headers: {'X-Requested-With': 'XMLHttpRequest'}
+        })
+        .then(function (response) { return response.ok ? response.json() : {suggestions: []}; })
+        .then(function (data) { render(form, desc, Array.isArray(data.suggestions) ? data.suggestions : []); })
+        .catch(function () { /* aborted or network error, ignore */ });
+    }
+
+    function scan(root) {
+        if (typeof root.querySelectorAll !== 'function') {
+            return;
+        }
+        for (const form of root.querySelectorAll('form[name^="timesheet"]')) {
+            update(form);
+        }
+    }
+
+    document.addEventListener('change', function (event) {
+        const target = event.target;
+        if (!(target instanceof HTMLSelectElement) || !target.id) {
+            return;
+        }
+        if (!target.id.endsWith('_project') && !target.id.endsWith('_activity')) {
+            return;
+        }
+        const form = target.closest('form[name^="timesheet"]');
+        if (form !== null) {
+            update(form);
+        }
+    });
+
+    new MutationObserver(function (mutations) {
+        for (const mutation of mutations) {
+            for (const node of mutation.addedNodes) {
+                if (node.nodeType === Node.ELEMENT_NODE) {
+                    scan(node);
+                }
+            }
+        }
+    }).observe(document.documentElement, {childList: true, subtree: true});
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { scan(document); });
+    } else {
+        scan(document);
+    }
+})();
+</script>

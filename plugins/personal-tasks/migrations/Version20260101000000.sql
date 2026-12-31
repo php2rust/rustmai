@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS `kimai2_personal_tasks` (
+    `id` INT AUTO_INCREMENT NOT NULL,
+    `user_id` INT NOT NULL,
+    `project_id` INT DEFAULT NULL,
+    `activity_id` INT DEFAULT NULL,
+    `title` VARCHAR(180) NOT NULL,
+    `description` LONGTEXT DEFAULT NULL,
+    `status` VARCHAR(24) NOT NULL,
+    `priority` VARCHAR(16) NOT NULL,
+    `due_date` DATE DEFAULT NULL COMMENT '(DC2Type:date_immutable)',
+    `estimated_minutes` INT DEFAULT NULL,
+    `created_at` DATETIME NOT NULL COMMENT '(DC2Type:datetime_immutable)',
+    `updated_at` DATETIME NOT NULL COMMENT '(DC2Type:datetime_immutable)',
+    INDEX `IDX_PERSONAL_TASKS_USER` (`user_id`),
+    INDEX `IDX_PERSONAL_TASKS_PROJECT` (`project_id`),
+    INDEX `IDX_PERSONAL_TASKS_ACTIVITY` (`activity_id`),
+    INDEX `idx_personal_tasks_user_status` (`user_id`, `status`),
+    PRIMARY KEY (`id`),
+    CONSTRAINT `FK_PERSONAL_TASKS_USER` FOREIGN KEY (`user_id`) REFERENCES `kimai2_users` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `FK_PERSONAL_TASKS_PROJECT` FOREIGN KEY (`project_id`) REFERENCES `kimai2_projects` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `FK_PERSONAL_TASKS_ACTIVITY` FOREIGN KEY (`activity_id`) REFERENCES `kimai2_activities` (`id`) ON DELETE SET NULL
+) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB;

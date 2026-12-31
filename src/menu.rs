@@ -2,6 +2,8 @@
 //! `src/EventSubscriber/MenuSubscriber.php`, `MenuBuilderSubscriber.php` and
 //! `UserDetailsSubscriber.php`.
 
+use std::borrow::Cow;
+
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use twig::Error;
 
@@ -16,7 +18,7 @@ const TIMES: &str = "times";
 #[derive(Debug, Clone, Default)]
 pub struct MenuItem {
     identifier: &'static str,
-    label: &'static str,
+    label: Cow<'static, str>,
     route: Option<&'static str>,
     route_arguments: PhpArray,
     icon: Option<&'static str>,
@@ -32,13 +34,13 @@ impl MenuItem {
     /// An item with a page.
     pub fn page(
         identifier: &'static str,
-        label: &'static str,
+        label: impl Into<Cow<'static, str>>,
         route: &'static str,
         icon: &'static str,
     ) -> Self {
         Self {
             identifier,
-            label,
+            label: label.into(),
             route: Some(route),
             icon: Some(icon),
             ..Self::default()
@@ -49,10 +51,17 @@ impl MenuItem {
     pub fn group(identifier: &'static str, label: &'static str, icon: &'static str) -> Self {
         Self {
             identifier,
-            label,
+            label: label.into(),
             icon: Some(icon),
             ..Self::default()
         }
+    }
+
+    /// The arguments of the route.
+    #[must_use]
+    pub fn with_route_arguments(mut self, arguments: PhpArray) -> Self {
+        self.route_arguments = arguments;
+        self
     }
 
     /// `setTranslationDomain($domain)`.
@@ -119,7 +128,7 @@ impl MenuItem {
             "App\\Utils\\MenuItemModel",
             [
                 ("getIdentifier", Value::from(self.identifier)),
-                ("getLabel", Value::from(self.label)),
+                ("getLabel", Value::from(&*self.label)),
                 ("getRoute", self.route.map_or(Value::Null, Value::from)),
                 ("getRouteArgs", Value::Array(self.route_arguments.clone())),
                 ("getIcon", self.icon.map_or(Value::Null, Value::from)),
@@ -248,13 +257,18 @@ impl MainMenu {
                 std::slice::from_ref(item)
             };
             for page in pages {
-                let is_known = choices.contains_key(&page.label.into());
+                let is_known = choices.contains_key(&(&*page.label).into());
                 if page.route.is_some() && page.route_arguments.is_empty() && !is_known {
-                    choices.insert(page.label, page.identifier.into());
+                    choices.insert(&*page.label, page.identifier.into());
                 }
             }
         }
         choices
+    }
+
+    /// `getMenu()->getChild('times')`.
+    pub fn times(&mut self) -> Option<&mut MenuItem> {
+        self.main.iter_mut().find(|item| item.identifier == TIMES)
     }
 
     /// `MenuBuilderSubscriber`: the items to show, with the active one for
@@ -516,7 +530,7 @@ pub fn user_links<E>(
         if is_granted(attribute, subject)? {
             links.push(MenuItem {
                 identifier: route,
-                label,
+                label: label.into(),
                 route: Some(route),
                 route_arguments: php_array!["username" => user.username()],
                 ..MenuItem::default()

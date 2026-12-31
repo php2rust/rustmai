@@ -1,0 +1,19 @@
+[
+  {"name": "the project switches it off", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:07 AM", "end_time": "", "project": "1", "activity": "1", "duration": "0:50"}},
+  {"name": "the customer", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:07 AM", "end_time": "", "project": "2", "activity": "1", "duration": "0:50"}},
+  {"name": "the activity", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:07 AM", "end_time": "", "project": "2", "activity": "3", "duration": "0:50"}},
+  {"name": "a record", "path": "/en/timesheet/1/edit", "fields": {}},
+  {"name": "customer", "user": "boss", "form": "customer_edit_form", "path": "/en/admin/customer/1/edit", "fields": {"[metaFields][0][value]": "12"}},
+  {"name": "customer without a number", "user": "boss", "form": "customer_edit_form", "path": "/en/admin/customer/1/edit", "fields": {"[metaFields][0][value]": ""}},
+  {"name": "customer with a wrong number", "user": "boss", "form": "customer_edit_form", "path": "/de/admin/customer/1/edit", "fields": {"[metaFields][0][value]": "-1"}},
+  {"name": "customer with a text", "user": "boss", "form": "customer_edit_form", "path": "/en/admin/customer/1/edit", "fields": {"[metaFields][0][value]": "x"}},
+  {"name": "project", "user": "boss", "form": "project_edit_form", "path": "/en/admin/project/1/edit", "fields": {"[metaFields][0][value]": "12"}},
+  {"name": "project without a number", "user": "boss", "form": "project_edit_form", "path": "/en/admin/project/1/edit", "fields": {"[metaFields][0][value]": ""}},
+  {"name": "project with a wrong number", "user": "boss", "form": "project_edit_form", "path": "/de/admin/project/1/edit", "fields": {"[metaFields][0][value]": "-1"}},
+  {"name": "project with a text", "user": "boss", "form": "project_edit_form", "path": "/en/admin/project/1/edit", "fields": {"[metaFields][0][value]": "x"}},
+  {"name": "activity", "user": "boss", "form": "activity_edit_form", "path": "/en/admin/activity/1/edit", "fields": {"[metaFields][0][value]": "12"}},
+  {"name": "activity without a number", "user": "boss", "form": "activity_edit_form", "path": "/en/admin/activity/1/edit", "fields": {"[metaFields][0][value]": ""}},
+  {"name": "activity with a wrong number", "user": "boss", "form": "activity_edit_form", "path": "/de/admin/activity/1/edit", "fields": {"[metaFields][0][value]": "-1"}},
+  {"name": "activity with a text", "user": "boss", "form": "activity_edit_form", "path": "/en/admin/activity/1/edit", "fields": {"[metaFields][0][value]": "x"}},
+  {"name": "part of a minute", "user": "boss", "form": "activity_edit_form", "path": "/en/admin/activity/2/edit", "fields": {"[metaFields][0][value]": "7.5"}}
+]

@@ -25,6 +25,7 @@ pub mod event_subscriber;
 pub mod export;
 pub mod form;
 pub mod format;
+pub mod http_client;
 pub mod invoice;
 pub mod json;
 pub mod kernel;

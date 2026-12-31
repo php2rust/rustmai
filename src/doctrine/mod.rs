@@ -4,7 +4,7 @@ pub mod entity;
 mod functions;
 pub mod getters;
 pub mod mapping;
-pub(crate) mod methods;
+pub mod methods;
 pub mod registry;
 mod security_notification;
 mod security_signature;
@@ -24,6 +24,7 @@ use php2rs_doctrine_orm::configuration::Configuration;
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::entity_manager_interface::EntityManagerInterface as _;
 use php2rs_doctrine_orm::events;
+use php2rs_doctrine_orm::exception::from_dbal;
 use php2rs_doctrine_orm::mapping::UnderscoreNamingStrategy;
 use php2rs_doctrine_orm::mapping::driver::AttributeDriver;
 use php2rs_doctrine_orm::run_now::run_now;
@@ -32,6 +33,7 @@ use self::security_notification::SecurityNotificationSubscriber;
 use self::security_signature::UserSecuritySignatureSubscriber;
 use crate::configuration::SystemConfiguration;
 use crate::mail::notification::SecurityNotificationMailer;
+use crate::plugin::plugin_entities;
 use crate::services::Services;
 use crate::timesheet::calculators::TimesheetSubscriber;
 use crate::timesheet::record;
@@ -82,6 +84,9 @@ impl Database {
         team::register();
         methods::register();
         crate::own_field::register();
+        for entity in plugin_entities() {
+            (entity.methods)();
+        }
         mapping::declare_for_symfony();
         let configuration = Configuration::new();
         let driver = AttributeDriver::new(mapping::paths(), true)?;
@@ -133,17 +138,18 @@ impl Database {
             .ok_or_else(|| exception("DATABASE_URL has no name of a database"))?;
         let mut parameters = self.parameters.clone();
         parameters.remove(&Key::from("dbname"));
-        let server = DriverManager::get_connection(parameters, None).map_err(exception)?;
+        let server =
+            DriverManager::get_connection(parameters, None).map_err(|error| from_dbal(&error))?;
         let identifier = poll_now(server.quote_single_identifier(&name))
             .ok_or_else(|| exception("the connection is not synchronous"))?
-            .map_err(exception)?;
+            .map_err(|error| from_dbal(&error))?;
         let sql = format!(
             "CREATE DATABASE {identifier} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
         );
         let types = ParameterTypes::default();
         poll_now(server.execute_statement(&sql, &PhpArray::new(), &types))
             .ok_or_else(|| exception("the connection is not synchronous"))?
-            .map_err(exception)?;
+            .map_err(|error| from_dbal(&error))?;
         Ok(Some(name))
     }
 
@@ -157,7 +163,7 @@ impl Database {
         configuration.set_type_provider(Arc::clone(&self.types));
         let connection =
             DriverManager::get_connection(self.parameters.clone(), Some(configuration))
-                .map_err(exception)?;
+                .map_err(|error| from_dbal(&error))?;
         let configuration = self.configuration.clone();
         let manager = EntityManager::create(Arc::new(connection), configuration, None)?;
         let events = manager.get_event_manager();
@@ -200,7 +206,7 @@ pub fn rows(
     let types = ParameterTypes::default();
     poll_now(connection.fetch_all_associative(sql, parameters, &types))
         .ok_or_else(|| exception("the connection is not synchronous"))?
-        .map_err(exception)
+        .map_err(|error| from_dbal(&error))
 }
 
 /// The entity manager of one request. It connects when it is first used.
@@ -279,7 +285,7 @@ impl RequestDatabase {
         let connection = self.manager()?.get_connection();
         poll_now(connection.execute_statement(sql, parameters, &types))
             .ok_or_else(|| exception("the connection is not synchronous"))?
-            .map_err(exception)
+            .map_err(|error| from_dbal(&error))
     }
 
     /// Stores an entity.
@@ -323,6 +329,6 @@ impl RequestDatabase {
         let connection = self.manager()?.get_connection();
         poll_now(connection.fetch_all_key_value(sql, &parameters, &types))
             .ok_or_else(|| exception("the connection is not synchronous"))?
-            .map_err(exception)
+            .map_err(|error| from_dbal(&error))
     }
 }

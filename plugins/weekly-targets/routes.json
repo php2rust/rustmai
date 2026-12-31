@@ -1,0 +1,11 @@
+{
+  "weekly_targets_report": {
+    "path": "/{_locale}/reporting/weekly_targets",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\WeeklyTargetsBundle\\Controller\\WeeklyTargetsController::report",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  }
+}

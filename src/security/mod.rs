@@ -77,6 +77,7 @@ use symfony_security_http::firewall::exception_listener::{
     ExceptionListener, ExceptionListenerOptions,
 };
 use symfony_security_http::firewall::logout_listener::{LogoutListener, LogoutOptions};
+use symfony_security_http::firewall::switch_user_listener::SwitchUserListener;
 use symfony_security_http::firewall_map::{FirewallListeners, FirewallMap};
 use symfony_security_http::logout::LogoutUrlGenerator;
 use symfony_security_http::php::allow_classes;
@@ -97,6 +98,7 @@ use crate::configuration::SystemConfiguration;
 use crate::doctrine::mapping::USER;
 use crate::error::throwable;
 use crate::ldap::{self, LdapManager};
+use crate::plugin::plugins;
 use crate::routing::Router;
 use crate::saml::{self, SamlAuthenticator};
 use crate::services::Services;
@@ -398,6 +400,26 @@ fn logout_listener(
     )
 }
 
+/// `security.authentication.switchuser_listener`, for a plugin that lets a user
+/// with this role see the program as another user.
+///
+/// # Errors
+///
+/// The name of the firewall is not valid.
+pub fn switch_user_listener(
+    services: &Services,
+    role: &str,
+) -> Result<SwitchUserListener, Throwable> {
+    let listener = SwitchUserListener::new(
+        Arc::clone(&services.token_storage) as _,
+        provider::chain(services, None),
+        Arc::new(UserChecker),
+        FIREWALL,
+        Arc::clone(&services.access_decision_manager) as _,
+    )?;
+    Ok(listener.with_role(role))
+}
+
 /// The program tries the authenticators in this order.
 fn authenticator_manager(
     services: &Services,
@@ -416,6 +438,25 @@ fn authenticator_manager(
         ExposeSecurityLevel::None,
         Vec::new(),
     )
+}
+
+/// The firewalls for the API: those of the plugins come first.
+fn api_firewalls(
+    services: &Arc<Services>,
+    provider: &Arc<dyn UserProviderInterface>,
+) -> Result<FirewallMap, Throwable> {
+    let mut map = FirewallMap::new();
+    for plugin in plugins() {
+        for firewall in plugin.api_firewalls(services)? {
+            let listeners = api::listeners(services, provider, &firewall.authenticator)?;
+            map.add(Some(firewall.matcher), listeners);
+        }
+    }
+    map.add(
+        Some(Arc::new(api::ApiRequestMatcher)),
+        api::firewall(services, provider)?,
+    );
+    Ok(map)
 }
 
 /// Adds the firewall to the dispatcher of a request.
@@ -480,15 +521,23 @@ pub fn register(
         None,
     ));
     let access_map = Arc::new(access_map());
-    let two_factor = Arc::new(TwoFactor::new(services, Arc::clone(&access_map) as _));
+    let two_factor = Arc::new(TwoFactor::new(
+        services,
+        dispatcher,
+        Arc::clone(&access_map) as _,
+    ));
     two_factor.register(&**dispatcher)?;
-    let authenticators = [
+    let mut authenticators = vec![
         saml,
         login_links as _,
         Arc::clone(&form_login),
         two_factor.authenticator() as _,
         remembered,
     ];
+    let internal = provider::chain(services, None);
+    for plugin in plugins() {
+        authenticators.extend(plugin.authenticators(services, &internal)?);
+    }
     let manager = authenticator_manager(services, dispatcher, &authenticators);
 
     let access = AccessListener::new(
@@ -507,11 +556,7 @@ pub fn register(
             ..ExceptionListenerOptions::default()
         },
     );
-    let mut map = FirewallMap::new();
-    map.add(
-        Some(Arc::new(api::ApiRequestMatcher)),
-        api::firewall(services, &provider)?,
-    );
+    let mut map = api_firewalls(services, &provider)?;
     map.add(
         None,
         FirewallListeners {

@@ -1,0 +1,30 @@
+[package]
+name = "rustmai-grades-reviews"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Send a Grades.com review request by email when a Kimai invoice is created or marked as paid."
+homepage = "https://github.com/smart-sites/GradesReviewsBundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "grades_reviews"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+serde_json.workspace = true
+symfony-console.workspace = true
+symfony-form.workspace = true
+symfony-http-client.workspace = true
+symfony-validator.workspace = true
+tracing.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

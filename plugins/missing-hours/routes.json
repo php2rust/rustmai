@@ -1,0 +1,28 @@
+{
+  "missing_hours_report": {
+    "path": "/{_locale}/reporting/missing-hours",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\MissingHoursBundle\\Controller\\MissingHoursReportController::report",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "missing_hours_report_export": {
+    "path": "/{_locale}/reporting/missing-hours/export",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\MissingHoursBundle\\Controller\\MissingHoursReportController::export",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}

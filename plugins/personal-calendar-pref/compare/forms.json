@@ -1,0 +1,6 @@
+[
+  {"name": "hours", "form": "user_preferences_form", "path": "/en/profile/worker/prefs", "fields": {"[preferences][calendar_visibleHours_begin][value]": "07:15", "[preferences][calendar_visibleHours_end][value]": "18:45"}},
+  {"name": "no hour", "form": "user_preferences_form", "path": "/en/profile/worker/prefs", "fields": {"[preferences][calendar_visibleHours_begin][value]": "abc"}},
+  {"name": "after midnight", "form": "user_preferences_form", "path": "/en/profile/worker/prefs", "fields": {"[preferences][calendar_visibleHours_end][value]": "25:00"}},
+  {"name": "nothing", "form": "user_preferences_form", "path": "/de/profile/worker/prefs", "fields": {"[preferences][calendar_visibleHours_begin][value]": ""}}
+]

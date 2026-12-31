@@ -1,0 +1,42 @@
+[package]
+name = "rustmai-customer-domains"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Shows when the domains and SSL certificates of your customers expire, and writes an email before they do."
+homepage = "https://arabyhost.com/en/"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "customer_domains"
+
+[lints]
+workspace = true
+
+[dependencies]
+indexmap = { version = "2.15.0", features = ["serde"] }
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+php2rs-doctrine-orm.workspace = true
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12"] }
+serde.workspace = true
+serde_json.workspace = true
+symfony-console.workspace = true
+symfony-form.workspace = true
+symfony-http-client.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-mime.workspace = true
+symfony-security-core.workspace = true
+symfony-translation-contracts.workspace = true
+symfony-validator.workspace = true
+tracing.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+x509-parser = "0.18.1"
+
+[build-dependencies]
+plugin-build.workspace = true

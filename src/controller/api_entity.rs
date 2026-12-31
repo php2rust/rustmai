@@ -315,7 +315,7 @@ impl EntityApi {
         arguments: &[Value],
     ) -> Result<Response, Throwable> {
         let entity = self.granted(services, arguments, &["edit"])?;
-        own_field::load(&entity).map_err(throwable)?;
+        own_field::load(&services.configuration, &entity).map_err(throwable)?;
         self.submit(services, request, &entity, DATE_TIME_FORMAT)
     }
 

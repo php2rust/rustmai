@@ -1,0 +1,5 @@
+kimai:
+    permissions:
+        roles:
+            ROLE_ADMIN: ['working_time_lock']
+            ROLE_SUPER_ADMIN: ['working_time_lock']

@@ -1,0 +1,11 @@
+{
+  "report_project_context": {
+    "path": "/{_locale}/reporting/project/context/view",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ProjectContextReportBundle\\Controller\\ProjectContextController::report",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  }
+}

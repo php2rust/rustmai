@@ -1,0 +1,26 @@
+[package]
+name = "rustmai-timer-notes"
+version = "1.2.1"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Notes, edit and stop-and-start-next for the running timer, from Kimai's toolbar"
+homepage = "https://github.com/6801318d8d/TimerNotesBundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "timer_notes"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+symfony-translation-contracts.workspace = true
+twig.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

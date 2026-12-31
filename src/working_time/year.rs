@@ -91,6 +91,11 @@ impl Day {
         self.time.approval.is_some()
     }
 
+    /// `hasAddons()`: a plugin added something, such as a holiday.
+    pub const fn has_addons(&self) -> bool {
+        !self.addons.is_empty()
+    }
+
     /// `addAddon($addon)`. The time of an approved day stays.
     pub fn add_addon(&mut self, addon: DayAddon) {
         if !self.is_locked() {
@@ -108,7 +113,7 @@ impl From<&Day> for Value {
                 ("getDay", DateTime::object(day.date.clone())),
                 ("getWorkingTime", (&day.time).into()),
                 ("isLocked", day.is_locked().into()),
-                ("hasAddons", (!day.addons.is_empty()).into()),
+                ("hasAddons", day.has_addons().into()),
                 (
                     "getAddons",
                     PhpArray::list(day.addons.iter().map(Self::from)).into(),
@@ -129,6 +134,11 @@ impl Month {
     pub fn expected_time(&self, until: &DateTimeImmutable) -> i64 {
         let days = self.days.iter().take_while(|day| day.date <= *until);
         days.map(|day| day.time.expected).sum()
+    }
+
+    /// `isLocked()`: all days are approved.
+    pub fn is_locked(&self) -> bool {
+        self.days.iter().all(Day::is_locked)
     }
 
     /// `getActualTime()`.
@@ -152,7 +162,7 @@ impl Month {
                 ),
                 ("getExpectedTime", self.expected_time(until).into()),
                 ("getActualTime", self.actual_time().into()),
-                ("isLocked", self.days.iter().all(Day::is_locked).into()),
+                ("isLocked", self.is_locked().into()),
                 (
                     "getLockDate",
                     approval.map_or(Value::Null, |approval| {

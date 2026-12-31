@@ -325,6 +325,17 @@ class Case:
             clients = new_clients()
             self.check(f"state {name}, again", clients, [acs(client, messages[name]) for client in clients])
 
+    def two_factor(self):
+        """A user with an authenticator app needs the code too."""
+        message = self.messages({"two factors": ({"user": "worker"}, [SIGN])})["two factors"]
+        self.accounts.reset()
+        sql("UPDATE kimai2_users SET totp_enabled = 1, totp_secret = 'JBSWY3DPEHPK3PXP' WHERE username = 'worker';")
+        clients = new_clients()
+        self.check("two factors, sign-in", clients, [acs(client, message) for client in clients])
+        for path in ["/en/homepage", "/en/auth/2fa", "/en/timesheet/"]:
+            self.check(f"two factors, {path}", clients, [client.request("GET", path) for client in clients])
+        sql("UPDATE kimai2_users SET totp_enabled = 0, totp_secret = NULL WHERE username = 'worker';")
+
     def signed_query(self, parameter, xml, key=None, state=None, algorithm=f"{RSA}sha256"):
         compressed = zlib.compressobj(9, zlib.DEFLATED, -15)
         value = base64.b64encode(compressed.compress(xml.encode()) + compressed.flush()).decode()
@@ -389,6 +400,7 @@ def main():
                 case.sign_ins()
                 if setting == "plain":
                     case.states()
+                    case.two_factor()
                     case.logouts(({"user": "worker"}, [SIGN]))
                 elif setting == "strict":
                     case.logouts(({"user": "worker"}, [ENCRYPT_NAME, SIGN, ENCRYPT, SIGN_RESPONSE]))

@@ -1,6 +1,7 @@
 //! The event subscribers of `src/EventSubscriber`.
 
 pub mod api;
+mod cors;
 pub mod environment;
 pub mod locale;
 pub mod login;
@@ -25,6 +26,7 @@ pub fn register(
     services: &Arc<Services>,
     dispatcher: &dyn EventDispatcherInterface,
 ) -> Result<(), Throwable> {
+    cors::register(services, dispatcher)?;
     api::register(services, dispatcher)?;
     environment::register(services, dispatcher)?;
     locale::register(services, dispatcher)?;

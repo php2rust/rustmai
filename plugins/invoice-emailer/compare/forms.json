@@ -1,0 +1,14 @@
+[
+  {"user": "boss", "form": "invoice_edit_form", "path": "/en/invoice/edit/941", "signs_in": true, "name": "no change"},
+  {"user": "boss", "form": "invoice_edit_form", "path": "/en/invoice/edit/941", "signs_in": true, "name": "a new date", "fields": {"[metaFields][email_sent_date][value][date]": "5/6/2026", "[metaFields][email_sent_date][value][time]": "3:04 PM"}},
+  {"user": "boss", "form": "invoice_edit_form", "path": "/en/invoice/edit/941", "signs_in": true, "name": "a date without a time", "fields": {"[metaFields][email_sent_date][value][date]": "5/6/2026"}},
+  {"user": "boss", "form": "invoice_edit_form", "path": "/en/invoice/edit/941", "signs_in": true, "name": "a time without a date", "fields": {"[metaFields][email_sent_date][value][time]": "3:04 PM"}},
+  {"user": "boss", "form": "invoice_edit_form", "path": "/en/invoice/edit/941", "signs_in": true, "name": "a wrong date", "fields": {"[metaFields][email_sent_date][value][date]": "x", "[metaFields][email_sent_date][value][time]": "3:04 PM"}},
+  {"user": "boss", "form": "invoice_edit_form", "path": "/en/invoice/edit/941", "signs_in": true, "name": "a wrong time", "fields": {"[metaFields][email_sent_date][value][date]": "5/6/2026", "[metaFields][email_sent_date][value][time]": "x"}},
+  {"user": "boss", "form": "invoice_edit_form", "path": "/en/invoice/edit/943", "signs_in": true, "name": "a stored date"},
+  {"user": "boss", "form": "invoice_edit_form", "path": "/de/invoice/edit/943", "signs_in": true, "name": "a stored date in German"},
+  {"user": "boss", "form": "invoice_edit_form", "path": "/en/invoice/edit/943", "signs_in": true, "name": "no date", "fields": {"[metaFields][email_sent_date][value][date]": "", "[metaFields][email_sent_date][value][time]": ""}},
+  {"user": "boss", "form": "system_configuration_form_invoice", "path": "/en/admin/system-config/", "signs_in": true, "name": "both settings", "fields": {"[configuration][2][value]": "new", "[configuration][3][value]": "paid"}},
+  {"user": "boss", "form": "system_configuration_form_invoice", "path": "/de/admin/system-config/edit/invoice", "signs_in": true, "name": "no settings in German", "fields": {"[configuration][2][value]": "", "[configuration][3][value]": ""}},
+  {"user": "boss", "form": "system_configuration_form_invoice", "path": "/en/admin/system-config/", "signs_in": true, "name": "a wrong status", "fields": {"[configuration][2][value]": "paid", "[configuration][3][value]": "pending"}}
+]

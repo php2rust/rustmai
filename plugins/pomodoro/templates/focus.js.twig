@@ -1,0 +1,367 @@
+document.addEventListener('DOMContentLoaded', () => {
+    const focusForm = document.getElementById('focus-form');
+    const breakForm = document.getElementById('break-form');
+    const start = document.getElementById('focus-start');
+    const startBreak = document.getElementById('break-start');
+    const handoffAction = document.getElementById('pomodoro-handoff');
+    const handoffError = document.getElementById('pomodoro-handoff-error');
+    const focusActionHome = document.getElementById('focus-action-home');
+    const breakActionHome = document.getElementById('break-action-home');
+    const existing = document.getElementById('focus-existing');
+    const error = document.getElementById('focus-error');
+    const timer = document.getElementById('focus-timer');
+    const stateTitle = document.getElementById('focus-state');
+    const stateHint = document.getElementById('focus-hint');
+    const clock = document.getElementById('focus-clock');
+    const clockLabel = document.getElementById('focus-clock-label');
+    const preview = document.getElementById('focus-preview');
+    const focusMinutes = focusForm?.querySelector('[data-default-url]');
+    const notice = document.getElementById('focus-notice');
+    const alerts = document.getElementById('focus-alerts');
+    const alertStatus = document.getElementById('focus-alert-status');
+    const toolbar = document.querySelectorAll('[data-pomodoro-toolbar]');
+    const storageKey = 'pomodoro.timer.{{ app.user.id }}';
+    const activeUrl = '{{ path("pomodoro_active")|escape("js") }}';
+    const durationToken = '{{ csrf_token("pomodoro_duration_" ~ app.user.id)|escape("js") }}';
+    const trackingUnsupported = document.querySelector('.pomodoro-page')?.dataset.trackingUnsupported === 'yes';
+    for (const field of document.querySelectorAll('#focus-form [data-default-url], #break-form [data-default-url]')) {
+        const durationStatus = field.form.querySelector('[data-duration-status]');
+        let submitted = field.value;
+        let saveQueue = Promise.resolve();
+        function saveDefault() {
+            const minutes = field.value;
+            if (minutes === submitted || !field.validity.valid || /^0+$/.test(minutes)) {
+                return;
+            }
+
+            submitted = minutes;
+            saveQueue = saveQueue.then(async () => {
+                try {
+                    const response = await fetch(field.dataset.defaultUrl, {
+                        method: 'POST',
+                        body: new URLSearchParams({minutes, _token: durationToken}),
+                        keepalive: true,
+                    });
+                    if (response.status !== 204) {
+                        throw new Error('Duration save failed');
+                    }
+                    durationStatus.textContent = 'Duration default saved for your account.';
+                } catch {
+                    if (submitted === minutes) {
+                        submitted = null;
+                        durationStatus.textContent = 'Could not save the duration default. Change the value to retry.';
+                    }
+                }
+            });
+        }
+
+        field.addEventListener('change', saveDefault);
+        window.addEventListener('pagehide', saveDefault);
+    }
+
+    function readSession() {
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(storageKey));
+            if (saved && Number.isInteger(saved.id) && Number.isFinite(saved.deadline)
+                && (saved.kind === 'Focus' || saved.kind === 'Break')) {
+                return saved;
+            }
+        } catch {
+            // A browser that blocks storage can still run a timer on the Pomodoro page.
+        }
+        return null;
+    }
+
+    function saveSession() {
+        try {
+            if (session === null) {
+                sessionStorage.removeItem(storageKey);
+            } else {
+                sessionStorage.setItem(storageKey, JSON.stringify(session));
+            }
+        } catch {
+            // Keep using the in-memory timer if storage is unavailable.
+        }
+    }
+
+    let session = readSession();
+    let ready = false;
+    let expiryCheck = null;
+    let starting = false;
+    let checking = false;
+    let alreadyRunning = existing?.dataset.running === 'yes';
+    let breakId = start?.dataset.breakId || null;
+    let focusId = startBreak?.dataset.focusId || null;
+
+    function breakHandoffId() {
+        return session === null || (session.kind === 'Focus' && session.expired) ? focusId : null;
+    }
+
+    function completionPrompt(kind) {
+        return kind === 'Focus' ? 'Ready for a break?' : 'Ready to focus?';
+    }
+
+    function placeAction(button, slot) {
+        if (button.parentElement !== slot) {
+            const focused = document.activeElement === button;
+            slot.append(button);
+            if (focused) {
+                button.focus({preventScroll: true});
+            }
+        }
+    }
+
+    function updateControls() {
+        if (!start) {
+            return;
+        }
+        start.disabled = trackingUnsupported || starting || (alreadyRunning && breakId === null);
+        start.textContent = breakId === null ? 'Start focus' : 'End break and start focus';
+        const breakReady = startBreak !== null && breakHandoffId() !== null;
+        const focusReady = breakId !== null && (session === null || session.expired);
+        placeAction(start, focusReady ? handoffAction : focusActionHome);
+        if (startBreak !== null) {
+            startBreak.disabled = trackingUnsupported || starting || (alreadyRunning && !breakReady);
+            startBreak.classList.toggle('btn-primary', breakReady);
+            startBreak.classList.toggle('btn-outline-secondary', !breakReady);
+            startBreak.classList.toggle('text-body', !breakReady);
+            placeAction(startBreak, breakReady ? handoffAction : breakActionHome);
+        }
+        existing.hidden = !alreadyRunning || session !== null || breakId !== null || (startBreak && breakHandoffId() !== null);
+    }
+
+    function updateTimer() {
+        const current = ready ? session : null;
+        const seconds = current === null ? 0 : Math.max(0, Math.ceil((current.deadline - Date.now()) / 1000));
+        const remaining = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+        const completion = current?.expired ? current.kind + ' complete. ' + completionPrompt(current.kind) : '';
+        if (timer) {
+            const breakReady = startBreak && breakHandoffId() !== null;
+            const title = current
+                ? current.kind + (current.expired ? ' timer' : ' in progress')
+                : (breakId !== null ? 'Break is running' : (breakReady ? 'Focus complete' : (alreadyRunning ? 'Kimai is tracking time' : 'Ready to focus')));
+            const hint = current?.kind === 'Break' || breakId !== null
+                ? 'Start focus when you’re ready to end this break.'
+                : (current ? 'Use Kimai’s stop control when you’re done.' : (breakReady ? 'Ready for a break?' : 'Choose a project and activity to start a focus session.'));
+            if (stateTitle.textContent !== title) {
+                stateTitle.textContent = title;
+            }
+            stateHint.hidden = !!completion || (current === null && alreadyRunning && breakId === null && !breakReady);
+            if (stateHint.textContent !== hint) {
+                stateHint.textContent = hint;
+            }
+            clock.hidden = current === null && alreadyRunning;
+            const label = current ? 'Time remaining' : 'Planned focus';
+            if (clockLabel.textContent !== label) {
+                clockLabel.textContent = label;
+            }
+            preview.hidden = current !== null;
+            if (!current) {
+                const minutes = focusMinutes.value;
+                const planned = /^[0-9]+$/.test(minutes) && Number(minutes) > 0 ? Number(minutes) + ':00' : '—:—';
+                if (preview.textContent !== planned) {
+                    preview.textContent = planned;
+                }
+            }
+            timer.hidden = current === null;
+            timer.textContent = current ? remaining : '';
+            if (current) {
+                timer.setAttribute('aria-label', current.kind + ' time remaining');
+            }
+            notice.hidden = !completion;
+            if (notice.textContent !== completion) {
+                notice.textContent = completion;
+            }
+        }
+        for (const item of toolbar) {
+            const link = item.querySelector('a');
+            const time = item.querySelector('[data-pomodoro-time]');
+            const status = item.querySelector('[role="status"]');
+            item.hidden = current === null;
+            const text = current ? (current.expired ? current.kind + ' complete' : remaining) : '';
+            if (time.textContent !== text) {
+                time.textContent = text;
+                const label = 'Open Pomodoro' + (completion ? '. ' + completion : (current ? '. ' + current.kind + ' timer, ' + remaining + ' remaining' : ''));
+                link.setAttribute('aria-label', label);
+            }
+            if (status && status.textContent !== completion) {
+                status.textContent = completion;
+            }
+        }
+    }
+
+    function notifyCompletion(finished) {
+        if (window.Notification?.permission !== 'granted') {
+            return;
+        }
+        const notify = () => {
+            try {
+                const key = storageKey + '.notified';
+                const marker = finished.id + ':' + finished.deadline;
+                if (localStorage.getItem(key) === marker) {
+                    return;
+                }
+                localStorage.setItem(key, marker);
+            } catch {
+                // The saved tab state still prevents repeats when shared storage is unavailable.
+            }
+            try {
+                new Notification(finished.kind + ' complete', {
+                    body: completionPrompt(finished.kind),
+                    tag: storageKey + ':' + finished.id,
+                });
+            } catch {
+                if (alertStatus) {
+                    alertStatus.textContent = 'This browser could not show the desktop alert.';
+                }
+            }
+        };
+        if (navigator.locks) {
+            void navigator.locks.request(storageKey, notify);
+        } else {
+            notify();
+        }
+    }
+
+    function updateAlerts() {
+        if (!alerts) {
+            return;
+        }
+        const permission = window.Notification?.permission;
+        alerts.hidden = permission !== 'default';
+        alertStatus.textContent = {
+            denied: 'Desktop alerts are blocked in this browser.',
+            granted: 'Desktop alerts are enabled.',
+            default: 'Desktop alerts are off.',
+        }[permission] ?? 'Desktop alerts are unavailable in this browser.';
+    }
+
+    alerts?.addEventListener('click', async () => {
+        try {
+            await Notification.requestPermission();
+            updateAlerts();
+        } catch {
+            alertStatus.textContent = 'Desktop alerts are unavailable in this browser.';
+        }
+    });
+
+    async function reconcile() {
+        if (checking || starting || (!focusForm && session === null)) {
+            return;
+        }
+
+        checking = true;
+        const observedSession = session;
+        try {
+            const response = await fetch(activeUrl, {cache: 'no-store'});
+            if (!response.ok) {
+                return;
+            }
+
+            const {activeIds, breakId: linkedBreak, focusId: completedFocus} = await response.json();
+            if (!Array.isArray(activeIds) || starting || session !== observedSession) {
+                return;
+            }
+
+            ready = true;
+            alreadyRunning = activeIds.length > 0;
+            breakId = linkedBreak;
+            focusId = completedFocus;
+            if (session !== null && !activeIds.includes(session.id)) {
+                session = null;
+                saveSession();
+            }
+            if (session !== null && !session.expired && Date.now() >= session.deadline) {
+                session.expired = true;
+                saveSession();
+                notifyCompletion(session);
+            }
+
+            updateControls();
+            updateTimer();
+        } catch {
+            // Retry reconciliation on the next poll after a failed status request.
+        } finally {
+            checking = false;
+        }
+    }
+
+    async function startTimer(event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const isBreak = form === breakForm;
+        const previousId = isBreak ? breakHandoffId() : breakId;
+        if (starting || (alreadyRunning && previousId === null)) {
+            return;
+        }
+
+        starting = true;
+        updateControls();
+        const action = isBreak ? startBreak : start;
+        const errorSlot = action.parentElement === handoffAction ? handoffError : form.querySelector('[data-pomodoro-error]');
+        errorSlot.append(error);
+        error.textContent = '';
+        try {
+            const data = new FormData(form);
+            if (previousId !== null) {
+                data.set(isBreak ? 'focusId' : 'breakId', previousId);
+            }
+            const response = await fetch(form.action, {method: 'POST', body: data});
+            const result = await response.json();
+            if (response.status !== 201) {
+                error.textContent = result.error ?? 'Kimai could not start the timer.';
+                return;
+            }
+
+            session = {id: result.id, deadline: Date.now() + result.durationMs, expired: false, kind: isBreak ? 'Break' : 'Focus'};
+            breakId = isBreak ? result.id : null;
+            focusId = null;
+            alreadyRunning = true;
+            ready = true;
+            saveSession();
+            updateTimer();
+            document.dispatchEvent(new Event('kimai.timesheetUpdate'));
+        } catch {
+            error.textContent = 'Kimai could not confirm the start. Check your running timesheets.';
+        } finally {
+            starting = false;
+            updateControls();
+            void reconcile();
+        }
+    }
+
+    focusForm?.addEventListener('submit', startTimer);
+    focusMinutes?.addEventListener('input', updateTimer);
+    breakForm?.addEventListener('submit', startTimer);
+
+    function tick() {
+        updateTimer();
+        if (session !== null && session !== expiryCheck && !session.expired && Date.now() >= session.deadline) {
+            expiryCheck = session;
+            void reconcile();
+        }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            updateAlerts();
+            void reconcile();
+        }
+    });
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) {
+            session = readSession();
+            ready = false;
+            updateTimer();
+            void reconcile();
+        }
+    });
+    document.addEventListener('kimai.timesheetUpdate', reconcile);
+    document.addEventListener('kimai.timesheetDelete', reconcile);
+    if (focusForm || session !== null) {
+        setInterval(tick, 250);
+        setInterval(reconcile, 3000);
+        void reconcile();
+    }
+    updateAlerts();
+});

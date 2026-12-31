@@ -1,0 +1,31 @@
+[package]
+name = "rustmai-guidelines"
+version = "0.3.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Kimai plugin that shows admin-edited guidelines (Markdown) on the dashboard, can require a timesheet description and can allow future times only within today or a few minutes ahead."
+homepage = "https://github.com/moui/GuidelinesBundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "guidelines"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+symfony-console.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-security-csrf.workspace = true
+symfony-validator.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

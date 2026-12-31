@@ -70,8 +70,12 @@ fn export(
     template_file(services, request, template, parameters, &name)
 }
 
-/// The users of the report: those of the selected team, or all.
-fn users(services: &Services, team: &Value) -> Result<Vec<(i64, Value)>, Throwable> {
+/// The users of the report with their ids: those of the selected team, or all.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn users(services: &Services, team: &Value) -> Result<Vec<(i64, Value)>, Throwable> {
     let viewer = services.viewer(&signed_in(services)?)?;
     let members = team.as_object().map(|team| {
         let mut members = Vec::new();

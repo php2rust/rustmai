@@ -1,6 +1,7 @@
 //! `src/WorkingTime/WorkingTimeService.php`: until which day the working
 //! times of a user are approved.
 
+pub mod approval;
 pub mod mode;
 pub mod summary;
 pub mod year;
@@ -29,9 +30,24 @@ fn first(rows: &[PhpArray], name: &str) -> Option<Value> {
     Some(row.get(&Key::from(name)).cloned().unwrap_or_default())
 }
 
+/// `getLatestApprovalDate($user)` of the repository.
+fn last_approved_day(database: &RequestDatabase, user: i64) -> Result<Option<String>, Thrown> {
+    let days = database.rows(
+        "SELECT MAX(DATE(date)) AS day FROM kimai2_working_times \
+         WHERE user_id = ? AND approved_at IS NOT NULL",
+        &php_array![user],
+    )?;
+    let day = first(&days, "day").as_ref().and_then(text);
+    Ok(day.map(|day| format!("{day} 00:00:00")))
+}
+
 /// `getLatestApprovalDate($user)`. The first call for a user stores the
 /// result, also when no day is approved.
-fn latest_approval(
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn latest_approval(
     database: &RequestDatabase,
     user: &User,
     configuration: Option<&SystemConfiguration>,
@@ -43,13 +59,7 @@ fn latest_approval(
     let date = if let Some(value) = first(&stored, "value") {
         text(&value)
     } else {
-        let days = database.rows(
-            "SELECT MAX(DATE(date)) AS day FROM kimai2_working_times \
-             WHERE user_id = ? AND approved_at IS NOT NULL",
-            &php_array![user.id()],
-        )?;
-        let day = first(&days, "day").as_ref().and_then(text);
-        let date = day.map(|day| format!("{day} 00:00:00"));
+        let date = last_approved_day(database, user.id())?;
         if let Some(entity) = run_now(database.manager()?.find(USER, user.id().into()))? {
             if let Some(configuration) = configuration {
                 add_default_preferences(configuration, &entity)?;

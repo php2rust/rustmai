@@ -332,6 +332,8 @@ pub struct UserQuery {
     pub role: Option<String>,
     /// The ids of the teams, of which each user is a member of one.
     pub teams: Vec<i64>,
+    /// `getSystemAccount()`: only the accounts of programs, or only the others.
+    pub is_system_account: Option<bool>,
 }
 
 impl UserQuery {
@@ -347,6 +349,7 @@ impl UserQuery {
             visibility: Visibility::default(),
             role: None,
             teams: Vec::new(),
+            is_system_account: None,
         }
     }
 

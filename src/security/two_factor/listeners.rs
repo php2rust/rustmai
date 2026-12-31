@@ -20,6 +20,7 @@ use symfony_security_core::exception::{Class, Error};
 use symfony_security_http::authenticator::passport::badge::{
     BadgeInterface as _, RememberMeBadge, remember_me_badge,
 };
+use symfony_security_http::authenticator::token::post_authentication_token::CLASS as POST_AUTHENTICATION_TOKEN;
 use symfony_security_http::event::{
     AuthenticationTokenCreatedEvent, CheckPassportEvent, LoginSuccessEvent,
 };
@@ -35,6 +36,10 @@ use super::{COMPLETE, INITIATED_AT, TwoFactor, USE_REMEMBER_ME, access_denied, n
 use crate::error::throwable;
 use crate::event_subscriber::listen;
 
+/// `security_tokens`: the logins that can need a code. These are the form, and
+/// a login link, SAML or a plugin, which all make the second token. A
+/// remember-me cookie needs no code.
+const SECURITY_TOKENS: [&str; 2] = [USERNAME_PASSWORD_TOKEN, POST_AUTHENTICATION_TOKEN];
 /// The page that the user asked for before the time limit, in the attributes
 /// of the request.
 const EXPIRED_TARGET: &str = "_scheb_two_factor_expired_target_path.secured_area";
@@ -106,8 +111,7 @@ impl TwoFactor {
 /// `AuthenticationTokenListener`: the login needs a code too.
 fn begin(login: &TwoFactor, event: &mut AuthenticationTokenCreatedEvent) -> Result<(), Throwable> {
     let token = Arc::clone(event.get_authenticated_token());
-    // `security_tokens`. A remember-me cookie needs no code.
-    if token.class() != USERNAME_PASSWORD_TOKEN || token.has_attribute(COMPLETE) {
+    if !SECURITY_TOKENS.contains(&token.class()) || token.has_attribute(COMPLETE) {
         return Ok(());
     }
     let (Some(user), Some(request)) = (token.get_user(), login.request_stack.get_main_request())

@@ -1,0 +1,155 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Pomodoro · {{ parent() }}{% endblock %}
+{% block page_title %}Pomodoro{% endblock %}
+{% block page_header %}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .pomodoro-page {
+            max-width: 68rem;
+            margin-inline: auto;
+        }
+        .pomodoro-stage {
+            border-color: rgba(var(--tblr-primary-rgb), .24);
+            background-image: linear-gradient(110deg, transparent 32%, rgba(var(--tblr-primary-rgb), .12));
+        }
+        .pomodoro-symbol {
+            display: inline-grid;
+            place-items: center;
+            flex: 0 0 auto;
+            width: 2.75rem;
+            height: 2.75rem;
+            border-radius: .65rem;
+            color: var(--tblr-primary);
+            background: rgba(var(--tblr-primary-rgb), .12);
+        }
+        .pomodoro-digits {
+            font-size: clamp(2.75rem, 6vw, 4rem);
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -.045em;
+            line-height: 1;
+            overflow-wrap: anywhere;
+        }
+        .pomodoro-page .pomodoro-feedback:not(:empty) {
+            margin-top: .75rem;
+        }
+        .pomodoro-page [data-pomodoro-action-slot]:empty {
+            display: none;
+        }
+        #pomodoro-handoff > button {
+            white-space: normal;
+        }
+        #break-action-home > button {
+            width: 100%;
+        }
+        #focus-clock {
+            flex: 0 0 auto;
+            max-width: 45%;
+        }
+        @media (max-width: 575.98px) {
+            .pomodoro-symbol {
+                display: none;
+            }
+        }
+        @media (min-width: 576px) {
+            .pomodoro-duration {
+                width: 12rem;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block main %}
+    {% set alreadyRunning = state.activeIds is not empty %}
+    {% set canSwitch = state.breakId is not null %}
+    {% set breakReady = breakForm is not null and state.focusId is not null %}
+    <div class="pomodoro-page" data-tracking-unsupported="{{ trackingUnsupported ? 'yes' : 'no' }}">
+        {% if trackingUnsupported %}
+            <div class="alert alert-warning" role="alert">Pomodoro requires Kimai’s default or punch-in/out time-tracking mode. The configured duration-fixed mode cannot start a timed session.</div>
+        {% endif %}
+        <section class="card pomodoro-stage mb-3" aria-labelledby="focus-state">
+            <div class="card-body p-3 p-md-4">
+                <div class="d-flex justify-content-between align-items-center gap-3">
+                    <div class="d-flex align-items-start gap-3">
+                        <span class="pomodoro-symbol" aria-hidden="true"><i class="fas fa-hourglass-half"></i></span>
+                        <div>
+                            <h2 class="h1 mb-1" id="focus-state">{{ canSwitch ? 'Break is running' : (breakReady ? 'Focus complete' : (alreadyRunning ? 'Kimai is tracking time' : 'Ready to focus')) }}</h2>
+                            <p id="focus-hint" class="text-body-secondary mb-0" {% if alreadyRunning and not canSwitch and not breakReady %}hidden{% endif %}>
+                                {{ canSwitch ? 'Start focus when you’re ready to end this break.' : (breakReady ? 'Ready for a break?' : 'Choose a project and activity to start a focus session.') }}
+                            </p>
+                            <p id="focus-existing" class="text-body-secondary mb-0" role="status" data-running="{{ alreadyRunning ? 'yes' : 'no' }}" {% if not alreadyRunning or canSwitch or breakReady %}hidden{% endif %}>
+                                Use Kimai’s stop control before starting another timer.
+                            </p>
+                            <p id="focus-notice" class="text-success fw-semibold mt-2 mb-0" role="status" hidden></p>
+                            <div id="pomodoro-handoff" class="mt-3" data-pomodoro-action-slot></div>
+                            <div id="pomodoro-handoff-error"></div>
+                        </div>
+                    </div>
+                    <div id="focus-clock" class="text-end" {% if alreadyRunning %}hidden{% endif %}>
+                        <div id="focus-clock-label" class="text-body-secondary small mb-1">Planned focus</div>
+                        <p id="focus-preview" class="pomodoro-digits mb-0" aria-hidden="true">{{ form.minutes.vars.value }}:00</p>
+                        <p id="focus-timer" class="pomodoro-digits mb-0" role="timer" aria-label="Focus time remaining" hidden></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="row g-3">
+            <div class="col-lg-8">
+                <section class="card" aria-labelledby="focus-entry">
+                    <div class="card-body p-3 p-md-4">
+                        <h2 id="focus-entry" class="h2 mb-3">Focus entry</h2>
+                        {{ form_start(form) }}
+                        <div class="row gx-3">
+                            <div class="col-sm-6">{{ form_row(form.project) }}</div>
+                            <div class="col-sm-6">{{ form_row(form.activity) }}</div>
+                        </div>
+                        {{ form_row(form.description, {attr: {rows: 3}}) }}
+                        {{ form_row(form.tags) }}
+                        {{ form_row(form.metaFields) }}
+                        <div class="border-top pt-3">
+                            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3">
+                                <div class="pomodoro-duration">{{ form_row(form.minutes, {row_attr: {class: 'mb-0'}}) }}</div>
+                                <div id="focus-action-home" class="d-grid" data-pomodoro-action-slot><button id="focus-start" type="submit" form="focus-form" class="btn btn-primary" data-break-id="{{ state.breakId }}" {% if trackingUnsupported or (alreadyRunning and not canSwitch) %}disabled{% endif %}>{{ canSwitch ? 'End break and start focus' : 'Start focus' }}</button></div>
+                            </div>
+                            <p class="pomodoro-feedback text-body-secondary small mb-0" data-duration-status role="status"></p>
+                            <div data-pomodoro-error><p id="focus-error" class="pomodoro-feedback text-danger mb-0" role="alert"></p></div>
+                        </div>
+                        {{ form_end(form) }}
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-lg-4">
+                <section class="card mb-3" aria-labelledby="break-entry">
+                    <div class="card-body p-3 p-md-4">
+                        <h2 id="break-entry" class="h2 mb-2"><i class="fas fa-mug-hot me-2 text-body-secondary" aria-hidden="true"></i>Take a break</h2>
+                        {% if breakForm is not null %}
+                            <p class="text-body-secondary">Break time is recorded as non-billable.</p>
+                            {{ form_start(breakForm) }}
+                            {{ form_row(breakForm.minutes) }}
+                            {{ form_row(breakForm.metaFields) }}
+                            <div id="break-action-home" data-pomodoro-action-slot><button id="break-start" type="submit" form="break-form" class="btn btn-outline-secondary text-body" data-focus-id="{{ state.focusId }}" {% if trackingUnsupported or (alreadyRunning and not breakReady) %}disabled{% endif %}>Start break</button></div>
+                            <p class="pomodoro-feedback text-body-secondary small mb-0" data-duration-status role="status"></p>
+                            <div data-pomodoro-error></div>
+                            {{ form_end(breakForm) }}
+                        {% else %}
+                            <p class="text-body-secondary mb-0">Break tracking needs an available Kimai project and activity. Ask your Kimai administrator to check the break destination.</p>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <section class="card" aria-labelledby="desktop-alerts">
+                    <div class="card-body p-3 p-md-4">
+                        <h2 id="desktop-alerts" class="h3 mb-2"><i class="fas fa-bell me-2 text-body-secondary" aria-hidden="true"></i>Desktop alerts</h2>
+                        <p id="focus-alert-status" class="text-body-secondary mb-0" role="status"></p>
+                        <button id="focus-alerts" type="button" class="btn btn-outline-secondary text-body mt-3">Enable desktop alerts</button>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+{% endblock %}

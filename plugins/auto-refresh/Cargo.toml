@@ -1,0 +1,26 @@
+[package]
+name = "rustmai-auto-refresh"
+version = "1.0.1"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Keep open Kimai pages up to date, within a second, with timesheets changed in the mobile app, another device or the API"
+homepage = "https://github.com/6801318d8d/AutoRefreshBundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "auto_refresh"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+symfony-event-dispatcher.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+tracing.workspace = true
+twig.workspace = true

@@ -15,12 +15,12 @@ use super::mapping::{
 };
 
 /// Declares a method that gives the value of a property.
-pub(crate) fn getter(class: &str, name: &str, property: &'static str) {
+pub fn getter(class: &str, name: &str, property: &'static str) {
     register_method(class, name, method(move |this, _| read(this, property)));
 }
 
 /// Declares a method that changes a property.
-pub(crate) fn setter(class: &str, name: &str, property: &'static str) {
+pub fn setter(class: &str, name: &str, property: &'static str) {
     let body = void_method(move |this, call| write(this, property, call.argument(0)));
     register_method(class, name, body);
 }
@@ -56,7 +56,7 @@ pub(crate) fn required_text(
 
 /// Declares a method that changes a text, which cannot be `null`. The
 /// parameter has the name of the property.
-pub(crate) fn text_setter(class: &'static str, name: &'static str, property: &'static str) {
+pub fn text_setter(class: &'static str, name: &'static str, property: &'static str) {
     let body = void_method(move |this, call| {
         let value = required_text(&call.argument(0), class, name, property)?;
         write(this, property, value.into())

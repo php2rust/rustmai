@@ -1,0 +1,11 @@
+{
+  "invoice_emailer_send": {
+    "path": "/{_locale}/invoice/emailer/send/{id}",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\InvoiceEmailerBundle\\Controller\\InvoiceEmailerController::emailInvoice",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  }
+}

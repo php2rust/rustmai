@@ -378,7 +378,7 @@ fn change(
     arguments: &[Value],
 ) -> Result<Response, Throwable> {
     let record = record(services, arguments, "edit")?;
-    own_field::load(record.object()).map_err(throwable)?;
+    own_field::load(&services.configuration, record.object()).map_err(throwable)?;
     let includes_user = services.is_granted("edit_other_timesheet")?;
     let form = submitted_form(services, request, &record, includes_user)?;
     if !form.is_valid().map_err(throwable)? {

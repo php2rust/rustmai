@@ -10,7 +10,7 @@ fn main() -> BuildResult<()> {
     println!("cargo::rerun-if-changed=templates");
     println!("cargo::rerun-if-changed=translations");
 
-    plugin_build::write_templates(Path::new("templates"), template_names)?;
+    plugin_build::write_templates(Path::new("templates"), template_names, Vec::new())?;
     plugin_build::write("translations.rs", &translations()?)
 }
 

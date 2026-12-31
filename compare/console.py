@@ -16,7 +16,8 @@ and `lines` has the least number of lines that Kimai must give for a part of
 the result, so that a case does not compare two empty results. The script compares the output, the exit
 code, each file that the output names, the mails and the rows of the database,
 and it brings the rows back after each case. `NAME` is a part of the name of a
-case. `MAIL_SERVERS` is the same as for `mails.py`: give the address to each
+case. A `NAME` with a slash is the path of another list without `.json`, for a
+plugin; the file `.sql` next to it changes the database first. `MAIL_SERVERS` is the same as for `mails.py`: give the address to each
 console as `MAILER_URL`, and a large number as `COLUMNS`. See `forms.py` for the other variables; `SHOW=1`
 prints the output of Kimai. Use only a test database.
 """
@@ -159,14 +160,19 @@ def main() -> int:
         Console(os.environ["PORT_CONSOLE"], "sh -c", servers[1]),
     ]
     reset = (SCENARIOS / "reset.sql").read_text(encoding="utf-8")
-    change(reset + "".join(file.read_text(encoding="utf-8") for file in SETTINGS))
+    own = [pathlib.Path(name) for name in sys.argv[1:] if "/" in name]
+    names = [name for name in sys.argv[1:] if "/" not in name]
+    more = [file.with_suffix(".sql") for file in own]
+    settings = [*SETTINGS, *(file for file in more if file.exists())]
+    change(reset + "".join(file.read_text(encoding="utf-8") for file in settings))
     snapshot()
     restore()
     results = []
     try:
-        for case in json.loads(CASES.read_text(encoding="utf-8")):
-            if not sys.argv[1:] or any(name in case["name"] for name in sys.argv[1:]):
-                results.append(compare(case, consoles))
+        for file in [file.with_suffix(".json") for file in own] or [CASES]:
+            for case in json.loads(file.read_text(encoding="utf-8")):
+                if not names or any(name in case["name"] for name in names):
+                    results.append(compare(case, consoles))
     finally:
         restore()
         forget()

@@ -17,6 +17,7 @@ use symfony_form::php::declare_class;
 use symfony_validator::constraint::Constraint;
 use symfony_validator::validator::ConstraintObject;
 
+use crate::configuration::SystemConfiguration;
 use crate::doctrine::entity::{items, read, read_text, text, write};
 use crate::doctrine::mapping::meta::META_FIELD;
 use crate::doctrine::mapping::{
@@ -223,17 +224,26 @@ pub fn set_field(entity: &Object, new: &Object) -> Result<(), Thrown> {
     collection_object::add(&read(entity, "meta")?, Value::Object(new.clone()))
 }
 
+/// Gives an entity one field, as [`load`] does with the fields of all plugins.
+///
+/// # Errors
+///
+/// See [`field`].
+pub fn add(entity: &Object, field: &OwnField) -> Result<(), Thrown> {
+    Owner::of(entity).map_or(Ok(()), |owner| set_field(entity, &field.object(owner)?))
+}
+
 /// `loadMetaFields($entity)`: the plugins define their fields for an entity.
 ///
 /// # Errors
 ///
 /// What a plugin or the database reports.
-pub fn load(entity: &Object) -> Result<(), Thrown> {
+pub fn load(configuration: &SystemConfiguration, entity: &Object) -> Result<(), Thrown> {
     let Some(owner) = Owner::of(entity) else {
         return Ok(());
     };
     for plugin in plugins() {
-        for field in plugin.own_fields(owner, entity)? {
+        for field in plugin.own_fields(configuration, owner, entity)? {
             set_field(entity, &field.object(owner)?)?;
         }
     }

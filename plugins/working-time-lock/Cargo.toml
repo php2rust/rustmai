@@ -1,0 +1,32 @@
+[package]
+name = "rustmai-working-time-lock"
+version = "0.3.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Kimai plugin to snapshot and lock completed working-time months per user, so a later contract change cannot recalculate historical balances. Admin UI plus console commands."
+homepage = "https://github.com/moui/WorkingTimeLockBundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "working_time_lock"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+php2rs-doctrine-orm.workspace = true
+symfony-console.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-security-csrf.workspace = true
+symfony-translation-contracts.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

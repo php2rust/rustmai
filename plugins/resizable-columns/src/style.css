@@ -1,0 +1,16 @@
+/* :where() keeps Kimai's own position rules (the sticky first column) stronger than this one */
+:where(table.dataTable > thead > tr > th[data-field]) { position: relative; }
+.kimai-rc-handle {
+    position: absolute; top: 0; bottom: 0; inset-inline-end: 0; width: 9px; z-index: 3;
+    cursor: col-resize; touch-action: none; user-select: none;
+}
+.kimai-rc-handle::after {
+    content: ''; position: absolute; top: 22%; bottom: 22%; inset-inline-end: 3px; width: 2px; border-radius: 1px;
+}
+table.dataTable > thead > tr > th:hover > .kimai-rc-handle::after { background: var(--tblr-border-color-dark, var(--tblr-border-color)); }
+table.dataTable > thead > tr > th > .kimai-rc-handle:hover::after,
+table.dataTable > thead > tr > th > .kimai-rc-handle.kimai-rc-active::after { background: var(--tblr-primary); }
+table.dataTable > thead > tr > th:last-child > .kimai-rc-handle { display: none; }
+table.kimai-rc-fixed { table-layout: fixed; }
+table.kimai-rc-fixed > * > tr > :not(.actions) { overflow: hidden; text-overflow: ellipsis; }
+body.kimai-rc-dragging, body.kimai-rc-dragging * { cursor: col-resize !important; user-select: none; }

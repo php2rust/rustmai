@@ -104,11 +104,13 @@ class Browser:
         except urllib.error.HTTPError as error:
             answer = error
         target = (answer.headers.get("Location") or "").replace(self.address, "")
-        return answer.status, target, answer.read().decode()
+        return answer.status, target, answer.read().decode(errors="replace")
 
 
 def plain(page: str) -> list[str]:
     """The page without the differences that are accepted."""
+    # The patterns are slow for a page with many empty lines.
+    page = "\n".join(line.strip() for line in page.split("\n") if line.strip())
     for name, regex in NORMALIZERS.items():
         page = re.sub(regex, r"\1" if name == "running" else "", page)
     # One element on a line, so that a difference is easy to read.
