@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="{{ invoice['invoice.language'] }}">
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}{{ invoice['invoice.number'] }}-{{ invoice['customer.company']|default(invoice['customer.name'])|u.snake }}{% endblock %}</title>
+    <style>
+        {{ encore_entry_css_source('invoice-pdf')|raw }}
+    </style>
+</head>
+<body>
+    <!--mpdf
+    <htmlpageheader name="header">
+        <table class="header">
+            <tr>
+                <td class="title">
+                    {{ invoice['template.title'] }}
+                </td>
+                <td class="date text-right">
+                    {{ 'date'|trans }}: {{ invoice['invoice.date'] }}
+                </td>
+            </tr>
+        </table>
+    </htmlpageheader>
+    <sethtmlpageheader name="header" page="ALL" value="on" show-this-page="1" />
+    <htmlpagefooter name="footer">
+        <table class="footer">
+            <tr>
+                <td>
+                    <strong>{{ 'contact'|trans }}</strong>:
+                    {{ invoice['template.contact']|nl2str(' &#x2043; ') }}
+                    <br>
+                    <strong>{{ 'invoice_bank_account'|trans }}</strong>:
+                    {{ invoice['template.payment_details']|nl2str(' &#x2043; ') }}
+                </td>
+                <td align="right">
+                    {{ 'export.page_of'|trans({'%page%': '{PAGENO}', '%pages%': '{nb}'}) }}
+                </td>
+            </tr>
+        </table>
+    </htmlpagefooter>
+    <sethtmlpagefooter page="ALL" value="on" name="footer" show-this-page="1" />
+    mpdf-->
+    <table class="addresses">
+        <tr>
+            <td style="width: 60%">
+                {{ 'invoice.to'|trans }}
+                <br>
+                <strong>{{ invoice['customer.company']|default(invoice['customer.name']) }}</strong>
+                {% if invoice['customer.meta.s_registration'] is not empty %}
+                    <br>
+                    <span style="font-size: 0.8em">{{ invoice['customer.meta.s_registration'] }}</span>
+                {% endif %}
+                <br>
+                {{ invoice['customer.address']|nl2br }}
+                {% if invoice['customer.meta.s_ico'] is not empty %}
+                    <br>
+                    IČO: {{ invoice['customer.meta.s_ico'] }}
+                {% endif %}
+                {% if invoice['customer.meta.s_dic'] is not empty %}
+                    <br>
+                    DIČ: {{ invoice['customer.meta.s_dic'] }}
+                {% endif %}
+                {% if invoice['customer.vat_id'] is not empty %}
+                    <br>
+                    {{ 'vat_id'|trans }}: {{ invoice['customer.vat_id'] }}
+                {% endif %}
+            </td>
+            <td>
+                {{ 'invoice.from'|trans }}
+                <br>
+                <strong>{{ invoice['issuer.company']|default(invoice['issuer.name']) }}</strong>
+                {% if invoice['issuer.meta.s_registration'] is not empty %}
+                    <br>
+                    <span style="font-size: 0.8em">{{ invoice['issuer.meta.s_registration'] }}</span>
+                {% endif %}
+                <br>
+                {{ invoice['issuer.address']|nl2br }}
+                {% if invoice['issuer.meta.s_ico'] is not empty %}
+                    <br>
+                    IČO: {{ invoice['issuer.meta.s_ico'] }}
+                {% endif %}
+                {% if invoice['issuer.meta.s_dic'] is not empty %}
+                    <br>
+                    DIČ: {{ invoice['issuer.meta.s_dic'] }}
+                {% endif %}
+                {% if invoice['issuer.vat_id'] is not empty %}
+                    <br>
+                    {{ 'vat_id'|trans }}: {{ invoice['issuer.vat_id'] }}
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+
+    <p>
+        {{ 'invoice.number'|trans }}:
+        {{ invoice['invoice.number'] }}
+
+        <br>
+        {{ 'invoice.due_days'|trans }}:
+        {{ invoice['invoice.due_date'] }}
+
+        {% if invoice['customer.number'] is not empty %}
+            <br>
+            {{ 'number'|trans }}:
+            {{ invoice['customer.number'] }}
+        {% endif %}
+
+        {% if invoice['query.project.order_number'] is defined and invoice['query.project.order_number'] is not empty %}
+            <br>
+            {{ 'orderNumber'|trans }}:
+            {{ invoice['query.project.order_number'] }}
+        {% endif %}
+    </p>
+
+    {% if invoice['customer.invoice_text'] is not empty%}
+        <p>{{ invoice['customer.invoice_text']|md2html }}</p>
+    {% endif %}
+
+    <table class="items">
+        <thead>
+            <tr>
+                <th class="first"><strong>{{ 'date'|trans }}</strong></th>
+                <th><strong>{{ 'description'|trans }}</strong></th>
+                <th class="text-right"><strong>{{ 'unit_price'|trans }}</strong></th>
+                <th class="text-right"><strong>{{ 'amount'|trans }}</strong></th>
+                <th class="last text-right"><strong>{{ 'total_rate'|trans }}</strong></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for invoiceLineItem in entries %}
+            <!-- CONTENT_PART -->
+            <tr>
+                <td nowrap class="first text-nowrap">{{ invoiceLineItem['entry.begin'] }}</td>
+                <td>
+                    {% if invoiceLineItem['entry.description'] is not empty %}
+                        {{ invoiceLineItem['entry.description']|nl2br }}
+                    {% else %}
+                        {% if invoiceLineItem['entry.activity'] is defined %}
+                            {{ invoiceLineItem['entry.activity'] }} /
+                        {% endif %}
+                        {{ invoiceLineItem['entry.project'] }}
+                    {% endif %}
+                </td>
+                <td nowrap class="text-nowrap text-right">{{ invoiceLineItem['entry.rate'] }}</td>
+                <td nowrap class="text-nowrap text-right">{{ invoiceLineItem['entry.amount'] }}</td>
+                <td nowrap class="last text-nowrap text-right">{{ invoiceLineItem['entry.total'] }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+        <tfoot>
+            {% if invoice['invoice.vat'] > 0 %}
+            <tr>
+                <td colspan="4" class="text-right">
+                    {{ 'invoice.subtotal'|trans }}
+                </td>
+                <td class="last text-right">{{ invoice['invoice.subtotal'] }}</td>
+            </tr>
+            <tr>
+                <td colspan="4" class="text-right">
+                    {{ 'invoice.tax'|trans }} ({{ invoice['invoice.vat'] }}%)
+                </td>
+                <td class="last text-right">{{ invoice['invoice.tax'] }}</td>
+            </tr>
+            {% endif %}
+            <tr>
+                <td colspan="4" class="text-right text-nowrap">
+                    <strong>{{ 'invoice.total'|trans }}</strong>
+                </td>
+                <td class="last text-right">
+                    <strong>{{ invoice['invoice.total'] }}</strong>
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+
+    {% if invoice['template.payment_terms'] is not empty %}
+        <div class="paymentTerms">
+            {{ invoice['template.payment_terms']|md2html }}
+        </div>
+    {% endif %}
+</body>
+</html>

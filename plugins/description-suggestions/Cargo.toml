@@ -1,0 +1,28 @@
+[package]
+name = "rustmai-description-suggestions"
+version = "0.1.2"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Kimai plugin that suggests your recent description texts below the description field in timesheet forms, based on the selected project and activity"
+homepage = "https://cloudchristoph.com"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "description_suggestions"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-translation-contracts.workspace = true
+twig.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

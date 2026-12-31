@@ -1,0 +1,28 @@
+[package]
+name = "rustmai-slovak"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "A plugin for kimai providing Slovak Republic specific fields for invoices"
+homepage = "https://github.com/Enginecrafter77/kimai-slovak-plugin"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "slovak"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+symfony-form.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+twig_string_extra.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

@@ -1,0 +1,24 @@
+[package]
+name = "rustmai-timer-seconds"
+version = "2.1.2"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Show the running Kimai timer as HH:MM:SS, refreshed every second, and times and durations with seconds"
+homepage = "https://github.com/6801318d8d/TimerSecondsBundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "timer_seconds"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+serde_json.workspace = true
+symfony-form.workspace = true
+twig.workspace = true

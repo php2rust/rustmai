@@ -1,0 +1,11 @@
+{
+  "auto_refresh_events": {
+    "path": "/{_locale}/auto-refresh/events",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AutoRefreshBundle\\Controller\\StreamController::__invoke",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  }
+}

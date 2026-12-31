@@ -1,0 +1,6 @@
+# The names of the claims for a user, as the plugin gives them to SAML.
+kimai:
+    saml:
+        mapping:
+            - { saml: $Email, kimai: email }
+            - { saml: $FirstName $LastName, kimai: alias }

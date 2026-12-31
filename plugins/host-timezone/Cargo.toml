@@ -1,0 +1,28 @@
+[package]
+name = "rustmai-host-timezone"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Allows individual Kimai users to automatically sync their profile timezone with their browser's detected timezone."
+homepage = "https://github.com/bucket1616/HostTimezoneBundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "host_timezone"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+php2rs-doctrine-orm.workspace = true
+symfony-event-dispatcher.workspace = true
+symfony-form.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-security-core.workspace = true
+twig.workspace = true

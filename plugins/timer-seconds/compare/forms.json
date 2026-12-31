@@ -1,0 +1,8 @@
+[
+  {"name": "edit without a change", "path": "/en/timesheet/1/edit"},
+  {"name": "edit with seconds", "path": "/en/timesheet/1/edit", "fields": {"begin_time": "9:07:05 AM", "end_time": "11:22:10 AM"}},
+  {"name": "edit without seconds", "path": "/en/timesheet/1/edit", "fields": {"begin_time": "9:07 AM", "end_time": "11:22 AM"}},
+  {"name": "edit in German", "path": "/de/timesheet/1/edit", "fields": {"begin_time": "08:00:59", "end_time": "09:01:01"}},
+  {"name": "duration with seconds", "path": "/en/timesheet/1/edit", "fields": {"end_time": "", "duration": "01:30:15"}},
+  {"name": "create with a time", "path": "/en/timesheet/create", "fields": {"customer": "1", "project": "1", "activity": "1", "begin_date": "3/9/2026", "begin_time": "9:00:30 AM", "end_time": "10:00:00 AM"}}
+]
