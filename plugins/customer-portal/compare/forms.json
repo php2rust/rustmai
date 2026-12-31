@@ -1,0 +1,194 @@
+[
+ {
+  "name": "customer",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/customer-portal/create?type=customer",
+  "fields": {
+   "customer": "1",
+   "recordMergeMode": "MERGE"
+  },
+  "form": "shared_customer_form"
+ },
+ {
+  "name": "customer with switches",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/customer-portal/create?type=customer",
+  "fields": {
+   "customer": "2",
+   "[tableOptions][entryUserVisible]": "1",
+   "[chartOptions][annualChartVisible]": "1",
+   "[statisticsOptions][timeBudgetStatsVisible]": "1"
+  },
+  "form": "shared_customer_form"
+ },
+ {
+  "name": "no customer",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/customer-portal/create?type=customer",
+  "fields": {
+   "customer": ""
+  },
+  "form": "shared_customer_form"
+ },
+ {
+  "name": "hidden customer",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/customer-portal/create?type=customer",
+  "fields": {
+   "customer": "3"
+  },
+  "form": "shared_customer_form"
+ },
+ {
+  "name": "wrong mode",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/customer-portal/create?type=customer",
+  "fields": {
+   "customer": "1",
+   "recordMergeMode": "X"
+  },
+  "form": "shared_customer_form"
+ },
+ {
+  "name": "wrong token",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/customer-portal/create?type=customer",
+  "fields": {
+   "customer": "1",
+   "_token": "x"
+  },
+  "form": "shared_customer_form"
+ },
+ {
+  "name": "project",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/customer-portal/create?type=project",
+  "fields": {
+   "project": "1",
+   "recordMergeMode": "MERGE_USE_LAST_OF_DAY",
+   "[tableOptions][entryUserVisible]": "1",
+   "[chartOptions][annualChartVisible]": "1",
+   "[statisticsOptions][timeBudgetStatsVisible]": "1"
+  },
+  "form": "shared_project_form"
+ },
+ {
+  "name": "no project",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/customer-portal/create?type=project",
+  "fields": {
+   "project": ""
+  },
+  "form": "shared_project_form"
+ },
+ {
+  "name": "unknown project",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/customer-portal/create?type=project",
+  "fields": {
+   "project": "999"
+  },
+  "form": "shared_project_form"
+ },
+ {
+  "name": "with a password",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/customer-portal/create?type=project",
+  "fields": {
+   "project": "1",
+   "password": "secret"
+  },
+  "form": "shared_project_form"
+ },
+ {
+  "name": "change nothing",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/customer-portal/901/xcustomerAll",
+  "fields": {},
+  "form": "shared_customer_form"
+ },
+ {
+  "name": "change the switches",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/customer-portal/902/xcustomerPlain",
+  "fields": {
+   "[tableOptions][entryUserVisible]": "1",
+   "[chartOptions][annualChartVisible]": "1",
+   "[statisticsOptions][timeBudgetStatsVisible]": "1"
+  },
+  "form": "shared_customer_form"
+ },
+ {
+  "name": "another customer",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/customer-portal/901/xcustomerAll",
+  "fields": {
+   "customer": "2"
+  },
+  "form": "shared_customer_form"
+ },
+ {
+  "name": "keep the password",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/customer-portal/906/xsecretCustomer",
+  "fields": {
+   "password": "__DO_NOT_CHANGE__"
+  },
+  "form": "shared_customer_form"
+ },
+ {
+  "name": "remove the password",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/customer-portal/906/xsecretCustomer",
+  "fields": {
+   "password": ""
+  },
+  "form": "shared_customer_form"
+ },
+ {
+  "name": "new password",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/customer-portal/906/xsecretCustomer",
+  "fields": {
+   "password": "new"
+  },
+  "form": "shared_customer_form"
+ },
+ {
+  "name": "keep without a password",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/customer-portal/903/xprojectAll",
+  "fields": {
+   "password": "__DO_NOT_CHANGE__"
+  },
+  "form": "shared_project_form"
+ },
+ {
+  "name": "wrong project",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/customer-portal/903/xprojectAll",
+  "fields": {
+   "project": "",
+   "password": "x"
+  },
+  "form": "shared_project_form"
+ }
+]

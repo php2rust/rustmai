@@ -19,9 +19,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "api-jwt" => Box::new(api_jwt::ApiJwt),
         "api-user-permissions" => Box::new(api_user_permissions::ApiUserPermissions),
         "app-push" => Box::new(app_push::AppPush),
-        "archive-timesheets-command" => {
-            Box::new(archive_timesheets_command::ArchiveTimesheetsCommand)
-        }
+        "archive-timesheets-command" => Box::new(archive_timesheets_command::ArchiveTimesheetsCommand),
         "asyntai-chatbot" => Box::new(asyntai_chatbot::AsyntaiChatbot),
         "auto-profile" => Box::new(auto_profile::AutoProfile),
         "auto-refresh" => Box::new(auto_refresh::AutoRefresh),
@@ -33,6 +31,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "custom-fields" => Box::new(custom_fields::CustomFields),
         "customer-domains" => Box::new(customer_domains::CustomerDomains),
         "customer-groups" => Box::new(customer_groups::CustomerGroups),
+        "customer-portal" => Box::new(customer_portal::CustomerPortal),
         "dash-news" => Box::new(dash_news::DashNews),
         "deduction-time" => Box::new(deduction_time::DeductionTime),
         "description-suggestions" => Box::new(description_suggestions::DescriptionSuggestions),

@@ -1,0 +1,127 @@
+{
+  "manage_shared_project_timesheets": {
+    "path": "/{_locale}/customer-portal",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\CustomerPortalBundle\\Controller\\ManageController::index",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "create_shared_project_timesheets": {
+    "path": "/{_locale}/customer-portal/create",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\CustomerPortalBundle\\Controller\\ManageController::create",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "update_shared_project_timesheets": {
+    "path": "/{_locale}/customer-portal/{sharedProject}/{shareKey}",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\CustomerPortalBundle\\Controller\\ManageController::update",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "remove_shared_project_timesheets": {
+    "path": "/{_locale}/customer-portal/{sharedProject}/{shareKey}/remove",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\CustomerPortalBundle\\Controller\\ManageController::remove",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kimaiplugin_customerportal_view_index": {
+    "path": "/{_locale}/auth/shared-project-timesheets/{project}/{shareKey}",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\CustomerPortalBundle\\Controller\\ViewController::indexAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "customer_portal_view": {
+    "path": "/{_locale}/auth/customer-portal/{shareKey}",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\CustomerPortalBundle\\Controller\\ViewController::indexAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kimaiplugin_customerportal_view_viewcustomerproject": {
+    "path": "/{_locale}/auth/shared-project-timesheets/customer/{customer}/{shareKey}/project/{project}",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\CustomerPortalBundle\\Controller\\ViewController::viewCustomerProjectAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "customer_portal_project": {
+    "path": "/{_locale}/auth/customer-portal/{shareKey}/p/{project}",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\CustomerPortalBundle\\Controller\\ViewController::viewCustomerProjectAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kimaiplugin_customerportal_view_viewcustomer": {
+    "path": "/{_locale}/auth/shared-project-timesheets/customer/{customer}/{shareKey}",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\CustomerPortalBundle\\Controller\\ViewController::viewCustomerAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}

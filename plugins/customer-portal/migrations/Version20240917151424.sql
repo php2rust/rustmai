@@ -1,0 +1,1 @@
+INSERT INTO kimai2_customer_portals (share_key, project_id, customer_id, password, entry_user_visible, entry_rate_visible, record_merge_mode, annual_chart_visible, monthly_chart_visible) SELECT share_key, project_id, NULL, password, entry_user_visible, entry_rate_visible, record_merge_mode, annual_chart_visible, monthly_chart_visible FROM kimai2_shared_project_timesheets

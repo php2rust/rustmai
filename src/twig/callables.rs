@@ -166,6 +166,18 @@ fn list_functions() -> Vec<TwigCallable> {
             "::kimai_rs::twig::formats::month_names",
             vec![Parameter::optional_null("year")],
         ),
+        TwigCallable::function("report_date", None).rust(
+            "::kimai_rs::twig::formats::build_report_date",
+            vec![
+                Parameter::required("year"),
+                Parameter::with_default("month", Attr::Int(1)),
+                Parameter::with_default("day", Attr::Int(1)),
+            ],
+        ),
+        TwigCallable::function("random_color", None).rust(
+            "::kimai_rs::twig::functions::random_color",
+            vec![Parameter::optional_null("input")],
+        ),
         TwigCallable::function("qr_code_data_uri", None).rust(
             "::kimai_rs::twig::functions::qr_code_data_uri",
             vec![Parameter::required("data")],

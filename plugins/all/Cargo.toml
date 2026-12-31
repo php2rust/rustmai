@@ -33,6 +33,7 @@ rustmai-custom-css = { path = "../custom-css" }
 rustmai-custom-fields = { path = "../custom-fields" }
 rustmai-customer-domains = { path = "../customer-domains" }
 rustmai-customer-groups = { path = "../customer-groups" }
+rustmai-customer-portal = { path = "../customer-portal" }
 rustmai-dash-news = { path = "../dash-news" }
 rustmai-deduction-time = { path = "../deduction-time" }
 rustmai-description-suggestions = { path = "../description-suggestions" }

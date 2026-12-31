@@ -11,6 +11,8 @@ use std::sync::LazyLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
+use php2rs_compatibility_tools::value::random::random_bytes;
+use php2rs_compatibility_tools::value::url::bin2hex;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
 use symfony_security_core::user::UserInterface;
 use symfony_security_core::user::user_interface::user_value;
@@ -30,6 +32,9 @@ use crate::timesheet::favorite;
 use crate::user::User;
 use crate::widget::WidgetObject;
 use crate::{color, constants, format, locales, page_actions, qr_code, theme, timesheet};
+
+/// The bytes for red, green and blue.
+const COLOR_BYTES: i64 = 3;
 
 /// `tabler.icons` of `config/packages/tabler.yaml`; `-` is `_` in a name.
 static ICONS: Document = LazyLock::new(|| json::object(include_str!("../../config/icons.json")));
@@ -477,6 +482,16 @@ pub fn javascript_configurations(call: &Call<'_>, arguments: Vec<Value>) -> R {
 
 /// `ThemeJavascriptTranslationsEvent`: the name in the scripts, the message
 /// and its domain.
+/// `random_color($input)`: always the same color for a text.
+pub fn random_color(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    if arguments.first().is_some_and(|input| !input.is_null()) {
+        return Ok(color::for_text(&text(&arguments, 0)).into());
+    }
+    let mut color = b"#".to_vec();
+    color.extend(bin2hex(&random_bytes(COLOR_BYTES)?));
+    Ok(PhpString::from(color).into())
+}
+
 const JAVASCRIPT_TRANSLATIONS: [(&str, &str, &str); 17] = [
     ("confirm", "confirm", "messages"),
     ("cancel", "cancel", "messages"),

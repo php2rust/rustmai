@@ -101,7 +101,7 @@ State: empty (not started), "in progress", "ported" or "not ported" with the rea
 | [kimai-plugin-mcp-server](https://github.com/mcbyte-it/kimai-plugin-mcp-server) | mcbyte-it | AGPL-3.0 | 2485 | Model Context Protocol server plugin for Kimai | ported: [`mcp-server`](mcp-server) |
 | [kimai-mobile-gps-info-bundle](https://github.com/cloudrizon/kimai-mobile-gps-info-bundle) | cloudrizon | MIT | 2548 | GPS location tracking for Kimai timesheet entries from mobile clients | ported: [`mobile-gps`](mobile-gps) |
 | [kimai-contracts](https://github.com/mranner/kimai-contracts) | mranner | BSD-2-Clause | 2579 | Kimai plugin: recurring customer contracts (hosting, domains, licenses) with purchase prices per license, read | ported: [`contracts`](contracts) |
-| [CustomerPortalBundle](https://github.com/Keleo/CustomerPortalBundle) | Keleo | MIT | 2669 | Share timesheets and statistics via URLs | |
+| [CustomerPortalBundle](https://github.com/Keleo/CustomerPortalBundle) | Keleo | MIT | 2669 | Share timesheets and statistics via URLs | ported: [`customer-portal`](customer-portal) |
 | [AbsencesBundle](https://github.com/moui/AbsencesBundle) | moui | MIT | 2747 | Company holiday calendar and per-person absences (full or partial days) for Kimai, fed into Kimai's working ti | |
 | [kimai-inline-timesheet-edit-bundle](https://github.com/FaliseDotCom/kimai-inline-timesheet-edit-bundle) | FaliseDotCom | MIT | 3434 | Edit your own Kimai records directly in the record list: click a record, Tab between its fields and press Ente | |
 | [RemoteWorkBundle](https://github.com/kevinpapst/RemoteWorkBundle) | kevinpapst | MIT | 3489 | Remote Work plugin for Kimai - track homeoffice and business trips | |
