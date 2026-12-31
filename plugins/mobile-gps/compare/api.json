@@ -1,0 +1,12 @@
+[
+  {"name": "worker", "method": "GET", "path": "/api/gps/config", "user": "worker"},
+  {"name": "lead", "method": "GET", "path": "/api/gps/config", "user": "lead"},
+  {"name": "boss", "method": "GET", "path": "/api/gps/config", "user": "boss"},
+  {"name": "cookie only", "method": "GET", "path": "/api/gps/config", "user": "worker", "session": "remembered"},
+  {"name": "no session", "method": "GET", "path": "/api/gps/config", "user": "worker", "session": "none"},
+  {"name": "wrong method", "method": "POST", "path": "/api/gps/config", "user": "worker"},
+  {"name": "record with places", "method": "GET", "path": "/api/timesheets/190", "user": "worker"},
+  {"name": "change a place", "method": "PATCH", "path": "/api/timesheets/190/meta", "user": "boss", "body": "{\"name\": \"gps_start_location\", \"value\": \"1.5, -2\"}"},
+  {"name": "change a place without the right", "method": "PATCH", "path": "/api/timesheets/190/meta", "user": "worker", "body": "{\"name\": \"gps_stop_location\", \"value\": \"1.5, -2\"}"},
+  {"name": "preferences of a user", "method": "GET", "path": "/api/users/2", "user": "boss"}
+]

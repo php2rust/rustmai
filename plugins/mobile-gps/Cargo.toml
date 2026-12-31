@@ -1,0 +1,30 @@
+[package]
+name = "rustmai-mobile-gps"
+version = "1.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "GPS location tracking for Kimai timesheet entries from mobile clients"
+homepage = "https://github.com/cloudrizon/kimai-mobile-gps-info-bundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "mobile_gps"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+symfony-form.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-translation-contracts.workspace = true
+symfony-validator.workspace = true
+twig.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

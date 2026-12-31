@@ -1,0 +1,5 @@
+[
+  {"name": "worker", "method": "GET", "path": "/api/gps/config", "user": "worker"},
+  {"name": "lead", "method": "GET", "path": "/api/gps/config", "user": "lead"},
+  {"name": "boss", "method": "GET", "path": "/api/gps/config", "user": "boss"}
+]

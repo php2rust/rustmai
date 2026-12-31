@@ -6528,6 +6528,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-contracts"
+version = "1.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-doctrine-bridge",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+]
+
+[[package]]
 name = "rustmai-custom-css"
 version = "2.2.0"
 dependencies = [
@@ -6928,6 +6947,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-mcp-server"
+version = "1.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-event-dispatcher",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-validator",
+ "tracing",
+]
+
+[[package]]
 name = "rustmai-missing-hours"
 version = "0.2.0"
 dependencies = [
@@ -6942,6 +6975,21 @@ dependencies = [
  "php2rs-rustfony-translation",
  "php2rs-rustfony-translation-contracts",
  "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+]
+
+[[package]]
+name = "rustmai-mobile-gps"
+version = "1.1.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-validator",
  "php2rs-twigphp-twig",
  "plugin-build",
 ]
@@ -7057,6 +7105,7 @@ dependencies = [
  "rustmai-automatic-breaks",
  "rustmai-caldav-sync",
  "rustmai-compact-week-report",
+ "rustmai-contracts",
  "rustmai-custom-css",
  "rustmai-custom-fields",
  "rustmai-customer-domains",
@@ -7083,7 +7132,9 @@ dependencies = [
  "rustmai-login-alerts",
  "rustmai-loopback-auth",
  "rustmai-management-reports",
+ "rustmai-mcp-server",
  "rustmai-missing-hours",
+ "rustmai-mobile-gps",
  "rustmai-odt-templates",
  "rustmai-oidc",
  "rustmai-period-insert",

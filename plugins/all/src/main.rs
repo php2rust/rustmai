@@ -19,13 +19,16 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "api-jwt" => Box::new(api_jwt::ApiJwt),
         "api-user-permissions" => Box::new(api_user_permissions::ApiUserPermissions),
         "app-push" => Box::new(app_push::AppPush),
-        "archive-timesheets-command" => Box::new(archive_timesheets_command::ArchiveTimesheetsCommand),
+        "archive-timesheets-command" => {
+            Box::new(archive_timesheets_command::ArchiveTimesheetsCommand)
+        }
         "asyntai-chatbot" => Box::new(asyntai_chatbot::AsyntaiChatbot),
         "auto-profile" => Box::new(auto_profile::AutoProfile),
         "auto-refresh" => Box::new(auto_refresh::AutoRefresh),
         "automatic-breaks" => Box::new(automatic_breaks::AutomaticBreaks),
         "caldav-sync" => Box::new(caldav_sync::CalDavSync),
         "compact-week-report" => Box::new(compact_week_report::CompactWeek),
+        "contracts" => Box::new(contracts::Contracts),
         "custom-css" => Box::new(custom_css::CustomCSS),
         "custom-fields" => Box::new(custom_fields::CustomFields),
         "customer-domains" => Box::new(customer_domains::CustomerDomains),
@@ -52,7 +55,9 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "login-alerts" => Box::new(login_alerts::LoginAlerts),
         "loopback-auth" => Box::new(loopback_auth::LoopbackAuth),
         "management-reports" => Box::new(management_reports::ManagementReports),
+        "mcp-server" => Box::new(mcp_server::Mcp),
         "missing-hours" => Box::new(missing_hours::MissingHours),
+        "mobile-gps" => Box::new(mobile_gps::KimaiMobileGPSInfo),
         "odt-templates" => Box::new(odt_templates::OdtTemplates),
         "oidc" => Box::new(oidc::Oidc),
         "period-insert" => Box::new(period_insert::PeriodInsert),

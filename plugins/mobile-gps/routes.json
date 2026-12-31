@@ -1,0 +1,9 @@
+{
+  "gps_config": {
+    "path": "/api/gps/config",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KimaiMobileGPSInfoBundle\\Controller\\GpsConfigController::getConfig"
+    }
+  }
+}

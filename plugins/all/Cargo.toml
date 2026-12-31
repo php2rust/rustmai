@@ -28,6 +28,7 @@ rustmai-auto-refresh = { path = "../auto-refresh" }
 rustmai-automatic-breaks = { path = "../automatic-breaks" }
 rustmai-caldav-sync = { path = "../caldav-sync" }
 rustmai-compact-week-report = { path = "../compact-week-report" }
+rustmai-contracts = { path = "../contracts" }
 rustmai-custom-css = { path = "../custom-css" }
 rustmai-custom-fields = { path = "../custom-fields" }
 rustmai-customer-domains = { path = "../customer-domains" }
@@ -54,7 +55,9 @@ rustmai-lockdown-per-user = { path = "../lockdown-per-user" }
 rustmai-login-alerts = { path = "../login-alerts" }
 rustmai-loopback-auth = { path = "../loopback-auth" }
 rustmai-management-reports = { path = "../management-reports" }
+rustmai-mcp-server = { path = "../mcp-server" }
 rustmai-missing-hours = { path = "../missing-hours" }
+rustmai-mobile-gps = { path = "../mobile-gps" }
 rustmai-odt-templates = { path = "../odt-templates" }
 rustmai-oidc = { path = "../oidc" }
 rustmai-period-insert = { path = "../period-insert" }

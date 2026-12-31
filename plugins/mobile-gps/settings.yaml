@@ -1,0 +1,7 @@
+kimai:
+    permissions:
+        roles:
+            ROLE_SUPER_ADMIN: ['gps_edit_user_preference', 'gps_view_data', 'gps_edit_data']
+            ROLE_ADMIN: ['gps_edit_user_preference', 'gps_view_data', 'gps_edit_data']
+            ROLE_TEAMLEAD: ['gps_view_data']
+            ROLE_USER: ['gps_view_data']
