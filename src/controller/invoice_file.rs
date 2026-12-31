@@ -23,9 +23,11 @@ use crate::error::{message, throwable};
 use crate::export::FileFormat;
 use crate::invoice::archive::Archive;
 use crate::invoice::document::{self, Document, Renderer};
+use crate::invoice::entity::save as save_invoice;
 use crate::invoice::model::{Model, Query};
 use crate::invoice::{docx, number, xlsx};
 use crate::pdf::{Margins, Options, Space};
+use crate::plugin::{Kind, Moment, Subject};
 use crate::repository::timesheet;
 use crate::services::Services;
 use crate::timesheet::record::Timesheet;
@@ -225,7 +227,7 @@ pub(crate) fn create(
         let template = Value::Object(model.template.clone());
         write(customer, "invoiceTemplate", template).map_err(throwable)?;
     }
-    if let Err(error) = database.store(&invoice) {
+    if let Err(error) = save_invoice(database, &invoice, None) {
         // Without the invoice, nobody can delete the file.
         archive.remove(&name).map_err(throwable)?;
         return Err(throwable(error));
@@ -233,6 +235,8 @@ pub(crate) fn create(
     let ids = model.records.iter().map(|record| id(record.object()));
     let ids = ids.collect::<Result<Vec<_>, _>>().map_err(throwable)?;
     timesheet::set_exported(database, &ids).map_err(throwable)?;
+    let subject = Subject::new(database, Kind::Invoice, &invoice);
+    subject.notify(Moment::Create).map_err(throwable)?;
     Ok(invoice)
 }
 
@@ -326,5 +330,7 @@ pub(super) fn send_file(path: &std::path::Path, name: &str) -> Result<Response, 
 pub(super) fn delete(services: &Services, invoice: &Object) -> Result<(), Throwable> {
     let name = read_text(invoice, "invoiceFilename").map_err(throwable)?;
     archive(services).remove(&name).map_err(throwable)?;
+    let subject = Subject::new(&services.database, Kind::Invoice, invoice);
+    subject.notify(Moment::Delete).map_err(throwable)?;
     services.database.remove(invoice).map_err(throwable)
 }

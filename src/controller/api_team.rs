@@ -24,7 +24,7 @@ use crate::form::api::TEAM_API_EDIT_FORM;
 use crate::repository::query::TeamQuery;
 use crate::repository::team as repository;
 use crate::services::Services;
-use crate::team::service::TeamService;
+use crate::team::service::{TeamService, delete as delete_team};
 use crate::team::{Link, add_team, members, membership, remove_team};
 use crate::user::User;
 use crate::{activity, customer, project};
@@ -167,7 +167,7 @@ fn create(
     deny_access_unless_granted(services, "API")?;
     deny_access_unless_granted(services, "IS_AUTHENTICATED_FULLY")?;
     deny_access_unless_granted(services, "create_team")?;
-    let team = TeamService::create("").map_err(throwable)?;
+    let team = TeamService::create(&services.database, "").map_err(throwable)?;
     let options = PhpArray::new();
     let form = submitted(
         services,
@@ -227,7 +227,7 @@ fn delete(
 ) -> Result<Response, Throwable> {
     let team = granted(services, arguments, "delete")?;
     deny_access_unless_granted(services, "IS_AUTHENTICATED_FULLY")?;
-    services.database.remove(&team).map_err(throwable)?;
+    delete_team(&services.database, &team).map_err(throwable)?;
     no_content()
 }
 

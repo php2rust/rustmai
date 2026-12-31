@@ -28,13 +28,13 @@ use super::{
     Body, action, deny_access_unless_granted_on, flash, invoice_file, redirect_to_route, render,
     url,
 };
-use crate::doctrine::entity::{id, read, write};
+use crate::doctrine::entity::{id, read, read_text, write};
 use crate::doctrine::mapping::INVOICE;
 use crate::error::throwable;
 use crate::export::entity::INVOICE_COLUMNS;
 use crate::form::invoice::INVOICE_EDIT_FORM;
 use crate::form::toolbar::invoice::{self as toolbar, INVOICE_ARCHIVE_TOOLBAR_FORM};
-use crate::invoice::entity::{PAID, change_status};
+use crate::invoice::entity::{PAID, change_status, save as save_invoice};
 use crate::repository::invoice::{self, InvoiceArchiveQuery};
 use crate::services::Services;
 
@@ -140,7 +140,9 @@ fn set_status(
     }
     let status = arguments.get(2).and_then(Value::to_php_string);
     let status = status.unwrap_or_default().to_string_lossy().into_owned();
-    let stored = change_status(&invoice, &status).and_then(|()| services.database.store(&invoice));
+    let previous = read_text(&invoice, "status").map_err(throwable)?;
+    let stored = change_status(&invoice, &status)
+        .and_then(|()| save_invoice(&services.database, &invoice, Some(&previous)));
     match stored {
         Ok(()) => flash(request, "success", UPDATE_SUCCESS)?,
         Err(error) => flash_thrown(request, &error, UPDATE_ERROR)?,
@@ -155,9 +157,10 @@ fn edit(
     arguments: &[Value],
 ) -> Result<Response, Throwable> {
     let invoice = granted(services, arguments, "edit_invoice")?;
+    let previous = read_text(&invoice, "status").map_err(throwable)?;
     let form = edit_form(services, request, &invoice)?;
     if is_sent(request, &form)? {
-        match services.database.store(&invoice) {
+        match save_invoice(&services.database, &invoice, Some(&previous)) {
             Ok(()) => {
                 flash(request, "success", UPDATE_SUCCESS)?;
                 return redirect_to_route(services, request, ROUTE);

@@ -24,7 +24,7 @@ use super::{
     Body, action, activity_details, activity_form, deny_access_unless_granted_on,
     redirect_to_route, render, url,
 };
-use crate::activity::link;
+use crate::activity::{link, service};
 use crate::budget::Owner;
 use crate::doctrine::mapping::{ACTIVITY, ACTIVITY_RATE};
 use crate::error::throwable;
@@ -69,7 +69,7 @@ pub(super) const PAGES: EntityPages = EntityPages {
         replacements: |manager, viewer, deleted, _| {
             activity::replacements(manager, viewer, deleted)
         },
-        delete: activity::delete,
+        delete: service::delete,
     },
 };
 

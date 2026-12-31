@@ -9,9 +9,11 @@ use php2rs_doctrine_orm::object::construct;
 use symfony_validator::validator::recursive_validator::RecursiveValidator;
 
 use crate::date_time_factory::DateTimeFactory;
+use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::write;
 use crate::doctrine::mapping::CUSTOMER;
 use crate::number_generator;
+use crate::plugin::{Kind, Moment, Subject};
 use crate::repository::customer as repository;
 use crate::validator::{RuleContext, SaveError, check};
 
@@ -57,6 +59,7 @@ impl CustomerService {
         write(&customer, "currency", currency)?;
         let number = self.next_number()?.map_or(Value::Null, Value::from);
         write(&customer, "number", number)?;
+        Subject::new(&self.rules.database, Kind::Customer, &customer).notify(Moment::Create)?;
         Ok(customer)
     }
 
@@ -81,6 +84,21 @@ impl CustomerService {
     /// The customer breaks a rule, or the database does not take it.
     pub fn save(&self, customer: &Object) -> Result<(), SaveError> {
         check(&self.validator, customer)?;
-        Ok(self.rules.database.store(customer)?)
+        Ok(Subject::new(&self.rules.database, Kind::Customer, customer).store()?)
     }
+}
+
+/// `deleteCustomer($customer, $replace)`.
+///
+/// # Errors
+///
+/// What a plugin or the database reports.
+pub fn delete(
+    database: &RequestDatabase,
+    customer: &Object,
+    replacement: Option<&Object>,
+) -> Result<(), Thrown> {
+    let subject = Subject::new(database, Kind::Customer, customer);
+    subject.with_other(replacement).notify(Moment::Delete)?;
+    repository::delete(database.manager()?, customer, replacement)
 }

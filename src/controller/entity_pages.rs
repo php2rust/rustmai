@@ -30,11 +30,13 @@ use super::{
 };
 use crate::budget::{Owner, Statistic};
 use crate::date_time_factory::DateTimeFactory;
+use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{id, read_text, related, write};
 use crate::doctrine::getters::is_monthly_budget;
 use crate::doctrine::mapping::USER;
 use crate::error::{message, throwable};
 use crate::form::team::TEAM_EDIT_FORM;
+use crate::plugin::{Kind, Subject};
 use crate::repository::query::Viewer;
 use crate::services::Services;
 use crate::team::add_teamlead;
@@ -72,7 +74,7 @@ pub(super) struct Deletion {
     pub(super) replacements:
         fn(&EntityManager, &Viewer, &Object, &DateTimeImmutable) -> Result<QueryBuilder, Thrown>,
     /// Deletes the entity, and gives what belongs to it to the replacement.
-    pub(super) delete: fn(&EntityManager, &Object, Option<&Object>) -> Result<(), Thrown>,
+    pub(super) delete: fn(&RequestDatabase, &Object, Option<&Object>) -> Result<(), Thrown>,
 }
 
 /// The pages for the entities of one class.
@@ -213,7 +215,15 @@ impl EntityPages {
             .create(self.permission_form, value.clone(), options)
             .map_err(throwable)?;
         if is_sent(request, &form)? {
-            match services.database.store(&entity) {
+            let stored = match self.owner {
+                // Kimai stores a customer without its service here.
+                Owner::Customer => services.database.store(&entity),
+                Owner::Project => Subject::new(&services.database, Kind::Project, &entity).store(),
+                Owner::Activity => {
+                    Subject::new(&services.database, Kind::Activity, &entity).store()
+                }
+            };
+            match stored {
                 Ok(()) => {
                     flash(request, "success", UPDATE_SUCCESS)?;
                     if services.is_granted_on("view", &value)? {
@@ -243,7 +253,7 @@ impl EntityPages {
         let user = signed_in(services)?;
         let service = services.team_service(request, &user)?;
         let name = read_text(&entity, "name").map_err(throwable)?;
-        let team = TeamService::create(&name).map_err(throwable)?;
+        let team = TeamService::create(&services.database, &name).map_err(throwable)?;
         add_teamlead(&team, &find(services, USER, user.id())?).map_err(throwable)?;
         (self.link)(&entity, &team, true).map_err(throwable)?;
 
@@ -322,8 +332,7 @@ impl EntityPages {
         if is_sent(request, &form)? {
             let field = form.get(self.name).map_err(throwable)?;
             let replacement = field.get_data().map_err(throwable)?;
-            let manager = services.database.manager().map_err(throwable)?;
-            match (self.deletion.delete)(manager, &entity, replacement.as_object()) {
+            match (self.deletion.delete)(&services.database, &entity, replacement.as_object()) {
                 Ok(()) => flash(request, "success", "action.delete.success")?,
                 Err(error) => flash_thrown(request, &error, "action.delete.error")?,
             }

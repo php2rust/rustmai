@@ -28,7 +28,7 @@ use crate::doctrine::mapping::{CUSTOMER, INVOICE, INVOICE_TEMPLATE};
 use crate::error::throwable;
 use crate::form::api::INVOICE_API_EDIT_FORM;
 use crate::invoice::document;
-use crate::invoice::entity::STATES;
+use crate::invoice::entity::{STATES, save as save_invoice};
 use crate::repository::find_by_ids;
 use crate::repository::invoice::{self as repository, InvoiceArchiveQuery};
 use crate::services::Services;
@@ -172,7 +172,7 @@ fn change_fields(
         write(field, "value", value).map_err(throwable)?;
     }
     if !changes.is_empty() {
-        services.database.store(&invoice).map_err(throwable)?;
+        save_invoice(&services.database, &invoice, None).map_err(throwable)?;
     }
     answer(&invoice)
 }
@@ -184,6 +184,7 @@ fn edit(
     arguments: &[Value],
 ) -> Result<Response, Throwable> {
     let invoice = granted(services, arguments, "edit_invoice")?;
+    let previous = read_text(&invoice, "status").map_err(throwable)?;
     let form = submitted(
         services,
         request,
@@ -195,7 +196,7 @@ fn edit(
     if let Some(refusal) = refusal(&form, request)? {
         return Ok(refusal);
     }
-    services.database.store(&invoice).map_err(throwable)?;
+    save_invoice(&services.database, &invoice, Some(&previous)).map_err(throwable)?;
     answer(&invoice)
 }
 

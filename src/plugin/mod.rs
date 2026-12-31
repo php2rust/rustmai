@@ -17,7 +17,7 @@ use symfony_validator::exception::Error as ValidatorError;
 use twig::Error;
 use twig::loader::CompiledEntry;
 
-pub use self::event::{Event, Kind, Moment, around_save, dispatch, notify};
+pub use self::event::{Event, Kind, Moment, Subject, dispatch};
 use crate::menu::{Checker, MainMenu};
 use crate::migrations::Migrations;
 use crate::page_actions::{Actions, Buttons};

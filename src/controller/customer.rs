@@ -25,7 +25,7 @@ use super::{
     redirect_to_route, render, url,
 };
 use crate::budget::Owner;
-use crate::customer::link;
+use crate::customer::{link, service};
 use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::entity::id;
 use crate::doctrine::mapping::{CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE};
@@ -80,7 +80,7 @@ pub(super) const PAGES: EntityPages = EntityPages {
         replacements: |manager, viewer, deleted, _| {
             choices::customers(manager, viewer, &[], Some(id(deleted)?))
         },
-        delete: customer::delete,
+        delete: service::delete,
     },
 };
 

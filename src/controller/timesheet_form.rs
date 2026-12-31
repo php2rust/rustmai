@@ -205,7 +205,8 @@ pub(super) fn create(
         .map_err(throwable)?;
 
     let action = url(services, &records.route_of("create"), PhpArray::new())?;
-    save_new(&page, &record, action, true)
+    let save = |record: &_| page.service.save(record);
+    save_new(&page, &record, action, true, save)
 }
 
 /// `duplicateAction($entry)`.
@@ -221,19 +222,21 @@ pub(super) fn duplicate(
     let copy = original.duplicate().map_err(throwable)?;
     copy.reset_rates().map_err(throwable)?;
     let action = action_url(&page, "duplicate", &original)?;
-    save_new(&page, &copy, action, false)
+    let save = |copy: &_| page.service.save_copy(copy, &original);
+    save_new(&page, &copy, action, false, save)
 }
 
-/// Shows the form for a new record, or saves it.
+/// Shows the form for a new record, or gives it to `save`.
 fn save_new(
     page: &FormPage<'_>,
     record: &Timesheet,
     action: Value,
     has_frame: bool,
+    save: impl Fn(&Timesheet) -> Result<(), Error>,
 ) -> Result<Response, Throwable> {
     let form = page.form(record, action)?;
     if page.is_sent(&form)? {
-        match page.service.save(record) {
+        match save(record) {
             Ok(()) => return page.leave(),
             Err(error) => page.show_error(&error, &form)?,
         }

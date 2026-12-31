@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::ops::to_int;
-use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::run_now::run_now;
 use symfony_validator::constraint_violation_list::ConstraintViolationList;
@@ -13,6 +13,7 @@ use symfony_validator::validator::recursive_validator::RecursiveValidator;
 
 use super::TrackingMode;
 use super::record::{BillableMode, Timesheet};
+use crate::plugin::{Kind, Moment, Subject};
 use crate::repository::timesheet::active_entries;
 use crate::user::User;
 use crate::validator::RuleContext;
@@ -140,13 +141,44 @@ impl TimesheetService {
         if record.timezone()? != owner.timezone() {
             record.set_timezone(owner.timezone())?;
         }
-        self.flush(record)
+        self.subject(record.object()).store()
     }
 
-    fn flush(&self, record: &Timesheet) -> Result<(), Thrown> {
-        let manager = self.manager()?;
-        manager.persist(record.object())?;
-        run_now(manager.flush())
+    /// The record of an event.
+    fn subject<'a>(&'a self, record: &'a Object) -> Subject<'a> {
+        Subject::new(&self.rules.database, Kind::Timesheet, record)
+    }
+
+    /// `restartTimesheet($timesheet, $copyFrom)`: saves a new record with the
+    /// work of an old one.
+    ///
+    /// # Errors
+    ///
+    /// See [`Self::save`].
+    pub fn restart(&self, record: &Timesheet, original: &Timesheet) -> Result<(), Error> {
+        let subject = self.subject(record.object());
+        let subject = subject.with_other(Some(original.object()));
+        let moments = [Moment::RestartPre, Moment::RestartPost];
+        subject.around(moments, || self.save(record))
+    }
+
+    /// Saves a copy of a record.
+    ///
+    /// # Errors
+    ///
+    /// See [`Self::save`].
+    pub fn save_copy(&self, record: &Timesheet, original: &Timesheet) -> Result<(), Error> {
+        let subject = self.subject(record.object());
+        let subject = subject.with_other(Some(original.object()));
+        let moments = [Moment::DuplicatePre, Moment::DuplicatePost];
+        subject.around(moments, || self.save(record))
+    }
+
+    /// Stores a record that has ended.
+    fn store_stopped(&self, record: &Timesheet) -> Result<(), Thrown> {
+        let moments = [Moment::StopPre, Moment::StopPost];
+        self.subject(record.object())
+            .around(moments, || self.rules.database.store(record.object()))
     }
 
     /// `stopTimesheet($timesheet)`. A record that has ended does not change:
@@ -160,7 +192,7 @@ impl TimesheetService {
             return Ok(());
         }
         self.validate(record)?;
-        Ok(self.flush(record)?)
+        Ok(self.store_stopped(record)?)
     }
 
     /// `stopAll()`: ends the records of all users, and gives their number. No
@@ -174,7 +206,7 @@ impl TimesheetService {
         for record in &records {
             let record = Timesheet::from_object(record.clone());
             if end_now(&record)? {
-                self.flush(&record)?;
+                self.store_stopped(&record)?;
             }
         }
         Ok(records.len())
@@ -186,9 +218,8 @@ impl TimesheetService {
     ///
     /// What the database reports.
     pub fn delete(&self, record: &Timesheet) -> Result<(), Thrown> {
-        let manager = self.manager()?;
-        run_now(manager.remove(record.object()))?;
-        run_now(manager.flush())
+        self.subject(record.object()).notify(Moment::Delete)?;
+        self.rules.database.remove(record.object())
     }
 
     /// `validateTimesheet()` for each record, and [`Self::store_all`].
@@ -209,9 +240,13 @@ impl TimesheetService {
     ///
     /// What the database reports.
     pub fn store_all(&self, records: &[Timesheet]) -> Result<(), Thrown> {
-        self.in_transaction(|manager| {
-            let mut records = records.iter();
-            records.try_for_each(|record| manager.persist(record.object()))
+        let objects = objects(records);
+        let moments = [Moment::UpdateMultiplePre, Moment::UpdateMultiplePost];
+        self.subjects(&objects).around(moments, || {
+            self.in_transaction(|manager| {
+                let mut objects = objects.iter();
+                objects.try_for_each(|object| manager.persist(object))
+            })
         })
     }
 
@@ -221,10 +256,22 @@ impl TimesheetService {
     ///
     /// What the database reports.
     pub fn delete_all(&self, records: &[Timesheet]) -> Result<(), Thrown> {
+        let objects = objects(records);
+        self.subjects(&objects).notify(Moment::DeleteMultiple)?;
         self.in_transaction(|manager| {
-            let mut records = records.iter();
-            records.try_for_each(|record| run_now(manager.remove(record.object())))
+            let mut objects = objects.iter();
+            objects.try_for_each(|object| run_now(manager.remove(object)))
         })
+    }
+
+    /// The records of an event.
+    fn subjects<'a>(&'a self, records: &'a [Object]) -> Subject<'a> {
+        Subject {
+            database: &self.rules.database,
+            kind: Kind::Timesheet,
+            records,
+            other: None,
+        }
     }
 
     /// Changes the records and writes them in one transaction.
@@ -265,6 +312,12 @@ impl TimesheetService {
     pub const fn rules(&self) -> &Arc<RuleContext> {
         &self.rules
     }
+}
+
+/// The entities of the records.
+fn objects(records: &[Timesheet]) -> Vec<Object> {
+    let objects = records.iter().map(Timesheet::object);
+    objects.cloned().collect()
 }
 
 /// Ends a record that runs. Gives `false` if it has already ended.

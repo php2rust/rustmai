@@ -418,7 +418,7 @@ fn restart(
     service
         .prepare(&copy, &PhpArray::new())
         .map_err(throwable)?;
-    service.save(&copy).map_err(exception)?;
+    service.restart(&copy, &original).map_err(exception)?;
     render(services, &copy)
 }
 
@@ -430,7 +430,8 @@ fn duplicate(
 ) -> Result<Response, Throwable> {
     let original = record(services, arguments, "duplicate")?;
     let copy = original.duplicate().map_err(throwable)?;
-    service(services, request)?.save(&copy).map_err(exception)?;
+    let service = service(services, request)?;
+    service.save_copy(&copy, &original).map_err(exception)?;
     render(services, &copy)
 }
 

@@ -4,6 +4,7 @@ use php2rs_compatibility_tools::value::{Object, Thrown};
 
 use super::plugins;
 use crate::doctrine::RequestDatabase;
+use crate::doctrine::entity::id_of;
 
 /// What a record is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -57,6 +58,8 @@ pub struct Event<'a> {
     pub records: &'a [Object],
     /// The original of a copy, or the record that replaces a deleted one.
     pub other: Option<&'a Object>,
+    /// The state that an invoice had ([`Moment::StatusChanged`]).
+    pub previous_status: Option<&'a str>,
     pub database: &'a RequestDatabase,
 }
 
@@ -84,44 +87,95 @@ pub fn dispatch(event: &Event<'_>) -> Result<(), Thrown> {
         .try_for_each(|plugin| plugin.on_event(event))
 }
 
-/// Tells all plugins what happens to one record.
-///
-/// # Errors
-///
-/// See [`dispatch`].
-pub fn notify(
-    database: &RequestDatabase,
-    kind: Kind,
-    moment: Moment,
-    record: &Object,
-) -> Result<(), Thrown> {
-    dispatch(&Event {
-        kind,
-        moment,
-        records: std::slice::from_ref(record),
-        other: None,
-        database,
-    })
+/// The records of an event.
+#[derive(Clone, Copy)]
+pub struct Subject<'a> {
+    pub database: &'a RequestDatabase,
+    pub kind: Kind,
+    pub records: &'a [Object],
+    /// See [`Event::other`].
+    pub other: Option<&'a Object>,
 }
 
-/// Stores a record between the two events for a new or a changed one.
-///
-/// # Errors
-///
-/// What a plugin or `store` reports.
-pub fn around_save(
-    database: &RequestDatabase,
-    kind: Kind,
-    is_new: bool,
-    record: &Object,
-    store: impl FnOnce() -> Result<(), Thrown>,
-) -> Result<(), Thrown> {
-    let (before, after) = if is_new {
-        (Moment::CreatePre, Moment::CreatePost)
-    } else {
-        (Moment::UpdatePre, Moment::UpdatePost)
-    };
-    notify(database, kind, before, record)?;
-    store()?;
-    notify(database, kind, after, record)
+impl<'a> Subject<'a> {
+    /// One record.
+    pub const fn new(database: &'a RequestDatabase, kind: Kind, record: &'a Object) -> Self {
+        Self {
+            database,
+            kind,
+            records: std::slice::from_ref(record),
+            other: None,
+        }
+    }
+
+    /// The same with the other record.
+    #[must_use]
+    pub const fn with_other(self, other: Option<&'a Object>) -> Self {
+        Self { other, ..self }
+    }
+
+    const fn event(self, moment: Moment) -> Event<'a> {
+        Event {
+            kind: self.kind,
+            moment,
+            records: self.records,
+            other: self.other,
+            previous_status: None,
+            database: self.database,
+        }
+    }
+
+    /// Tells all plugins what happens.
+    ///
+    /// # Errors
+    ///
+    /// See [`dispatch`].
+    pub fn notify(self, moment: Moment) -> Result<(), Thrown> {
+        dispatch(&self.event(moment))
+    }
+
+    /// Tells the plugins that an invoice has another state now.
+    ///
+    /// # Errors
+    ///
+    /// See [`dispatch`].
+    pub fn notify_status(self, previous: &str) -> Result<(), Thrown> {
+        dispatch(&Event {
+            previous_status: Some(previous),
+            ..self.event(Moment::StatusChanged)
+        })
+    }
+
+    /// Changes the database between two events.
+    ///
+    /// # Errors
+    ///
+    /// What a plugin or `change` reports.
+    pub fn around<E: From<Thrown>>(
+        self,
+        [before, after]: [Moment; 2],
+        change: impl FnOnce() -> Result<(), E>,
+    ) -> Result<(), E> {
+        self.notify(before)?;
+        change()?;
+        Ok(self.notify(after)?)
+    }
+
+    /// Stores a new or a changed record between the two events for it.
+    ///
+    /// # Errors
+    ///
+    /// What a plugin or the database reports.
+    pub fn store(self) -> Result<(), Thrown> {
+        let mut moments = [Moment::UpdatePre, Moment::UpdatePost];
+        for record in self.records {
+            if id_of(record)?.is_none() {
+                moments = [Moment::CreatePre, Moment::CreatePost];
+            }
+        }
+        self.around(moments, || {
+            let mut records = self.records.iter();
+            records.try_for_each(|record| self.database.store(record))
+        })
+    }
 }

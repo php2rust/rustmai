@@ -37,6 +37,7 @@ use crate::repository;
 use crate::repository::query::UserQuery;
 use crate::repository::timesheet_statistic;
 use crate::services::Services;
+use crate::user::service::delete as delete_user;
 
 const CLASS: &str = "App\\Controller\\UserController";
 /// The name of the class of the query, which is also that of its default
@@ -263,7 +264,7 @@ fn delete(
     if is_sent(request, &form)? {
         let replacement = form.get("user").and_then(|field| field.get_data());
         let replacement = replacement.map_err(throwable)?;
-        match repository::user::delete(&services.database, &deleted, replacement.as_object()) {
+        match delete_user(&services.database, &deleted, replacement.as_object()) {
             Ok(()) => flash(request, "success", "action.delete.success")?,
             Err(error) => flash_thrown(request, &error, "action.delete.error")?,
         }

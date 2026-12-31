@@ -31,7 +31,7 @@ use crate::export::entity::PROJECT_COLUMNS;
 use crate::form::project::{PROJECT_COMMENT_FORM, PROJECT_RATE_FORM, PROJECT_TEAM_PERMISSION_FORM};
 use crate::form::select::PROJECT_TYPE;
 use crate::form::toolbar::project::{self as toolbar, PROJECT_TOOLBAR_FORM};
-use crate::project::link;
+use crate::project::{link, service};
 use crate::repository::query::ProjectQuery;
 use crate::repository::{choices, project};
 use crate::services::Services;
@@ -86,7 +86,7 @@ pub(super) const PAGES: EntityPages = EntityPages {
                 Some(id(deleted)?),
             )
         },
-        delete: project::delete,
+        delete: service::delete,
     },
 };
 
