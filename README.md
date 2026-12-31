@@ -18,8 +18,9 @@ has a name and a logo of its own, and it contains no code of paid plugins.
 **The port is not complete. Do not use it for real data.** The sign-in, the
 timesheets with their export, the quick entry of a week, the calendar, the
 dashboard, the reports, the customers, the projects, the activities, the tags,
-the teams, the users, the system settings, the registration and the reset of a
-password work. Each page that is not ported yet answers with status 501. See [PLAN.md](PLAN.md).
+the teams, the users, the system settings, the registration, the reset of a
+password, the export, the invoices and the JSON API work. Each page that is not
+ported yet answers with status 501. See [PLAN.md](PLAN.md).
 
 ## Run it
 
@@ -40,6 +41,8 @@ cargo run
 | `APP_SECRET` | the secret that signs cookies; use the value of Kimai to keep its remember-me cookies | necessary |
 | `LISTEN_ADDR` | the address of the server | `127.0.0.1:8002` |
 | `STATIC_DIR` | the directory of the logo and the built assets | `static` |
+| `DATA_DIR` | the directory for the files that the program makes, such as the invoices (`var/data` in Kimai) | `var/data` |
+| `INVOICE_DOCUMENT_DIR` | the directory for the uploaded Word and Excel documents (`var/invoices` in Kimai) | `var/invoices` |
 | `MAILER_URL` | the mail server, such as `smtp://user:password@mail.example.com:587` | no mail goes out |
 | `MAILER_FROM` | the address that sends the mails | empty; set it with `MAILER_URL` |
 | `TRUSTED_HOSTS` | the names of this server, with `\|` between two; without it, nobody can ask for a new password, and the mails about an account have no links | empty |

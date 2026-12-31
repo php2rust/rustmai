@@ -183,6 +183,14 @@ class Session:
         lines = get(self, f"/en/invoice/preview/{customer}/{self.token('preview')}?{query}")
         return lines if len(lines) > 9 else lines + self.alerts()
 
+    def number(self, pattern: str) -> list[str]:
+        """The number of an invoice for the pattern of the settings."""
+        change("DELETE FROM kimai2_configuration WHERE name = 'invoice.number_format';"
+               f"INSERT INTO kimai2_configuration (name, value) VALUES ('invoice.number_format', '{pattern}');")
+        # Kimai cannot send a file with a letter such as `Å` in its name.
+        lines = self.preview(2 if "cname" in pattern else 1, template=967)
+        return [lines[0], *(line for line in lines if line.startswith(("invoice.number=", "ALERT", "Content-Disp")))]
+
     def store(self, customer: int, **search) -> tuple[int, str]:
         """Sends the form of a customer: the status and the next page."""
         fields = {**SEARCH, "customers[]": customer, "_token": self.token("create"), **search}
@@ -244,6 +252,10 @@ def steps() -> dict:
     result |= {f"export {path}": lambda s, path=path: get(s, path) for path in [
         "/en/invoice/export", "/de/invoice/export", "/en/invoice/export?status[]=paid&status[]=canceled",
         "/ja/invoice/export?orderBy=total_rate&order=ASC", "/en/invoice/export?searchTerm=nothing-has-this"]}
+    result |= {f"number {pattern!r}": lambda s, pattern=pattern: s.number(pattern) for pattern in [
+        "{Y}/{y}-{M}{m}.{D}{d}", "{YY}{yy}{MM}{DD}", "{date}-{cc}-{ccy}-{ccm}-{ccd}", "{cu,2}{cuy,3}{cum,4}{cud,1}",
+        "{ustaff}+{uid}", "{c}/{cy}/{cm}/{cd}", "{cname}", "{cnumber}", "{c+1,4}", "{cy-1}", "{c+10,2}", "{unknown}", "{Y,6}",
+        "text", "", "{c", "2026/001"]}
     paths = [f"/api/invoices/documents/{name}" for name in ("other", "values", "invoice", "unknown", "other")]
     result |= {
         "delete a document": lambda s: upload(s, "other.docx", word) + [f"{path} {s.api('DELETE', path)}" for path in paths],

@@ -39,7 +39,12 @@ fn select(
         "ActivityRate",
         "Tag",
         "Team",
-        "TeamMember"
+        "TeamMember",
+        "Invoice",
+        "InvoiceMeta",
+        "InvoiceTemplate",
+        "InvoiceTemplateMeta",
+        "ExportTemplate"
     )]
     entity: &str,
 ) {
@@ -71,7 +76,12 @@ fn fields(
         "ActivityRate",
         "Tag",
         "Team",
-        "TeamMember"
+        "TeamMember",
+        "Invoice",
+        "InvoiceMeta",
+        "InvoiceTemplate",
+        "InvoiceTemplateMeta",
+        "ExportTemplate"
     )]
     entity: &str,
 ) {

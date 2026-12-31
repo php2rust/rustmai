@@ -125,6 +125,19 @@ as `scenarios.py`, and `pip install openpyxl` to read the workbooks:
 python3 compare/exports.py default templates
 ```
 
+## Invoices
+
+`invoices.py` uploads documents that it makes itself, opens the preview of an
+invoice for each template in `invoices.sql`, and stores, downloads and deletes
+invoices. The documents have the names of all values. It needs the same
+variables as `forms.py` and the programs that `exports.py` needs. It deletes
+the uploaded documents of both servers. If it stops before its end, delete the
+files of the last invoice in the directories of both servers:
+
+```sh
+python3 compare/invoices.py preview "create 961"
+```
+
 ## API
 
 `api.py` sends the requests of each file in `api/` to both servers, with a

@@ -8,6 +8,7 @@ mod customer_list;
 mod entities;
 mod exports;
 mod formats;
+mod invoices;
 mod locales;
 mod pdf;
 mod project_list;
