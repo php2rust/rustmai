@@ -27,8 +27,8 @@ use symfony_security_http::http_utils::{UrlGenerator, UrlMatcher};
 use symfony_security_http::login_link::login_link_handler::LoginLinkUrlGenerator;
 
 use crate::error::throwable;
-use crate::json;
 use crate::plugin::plugins;
+use crate::{json, locales};
 
 /// The route of the login form.
 const LOGIN_CHECK: &str = "security_check";
@@ -64,12 +64,16 @@ pub fn routes() -> Result<&'static Routes, String> {
     ROUTES.as_ref().map_err(Clone::clone)
 }
 
+/// The requirement of a plugin for a locale in a path.
+const LOCALES: &str = "%app_locales%";
+
 /// The routes of `config/routes.json` and of the plugins, in the order in which
 /// they match.
 fn load() -> Result<RouteCollection, Box<dyn std::error::Error>> {
     let mut routes = RouteCollection::new();
-    let files = plugins().iter().map(|plugin| plugin.routes());
-    for file in std::iter::once(include_str!("../config/routes.json")).chain(files) {
+    let plugins = plugins().iter().map(|plugin| plugin.routes());
+    // The last route with a name replaces the others.
+    for file in plugins.chain([include_str!("../config/routes.json")]) {
         for (name, definition) in &json::object(file)? {
             routes.add(name.as_str(), route(definition)?, 0);
         }
@@ -90,7 +94,13 @@ fn route(definition: &Json) -> Result<Route, Box<dyn std::error::Error>> {
         route.set_defaults(&json::php_array(defaults))?;
     }
     if let Some(requirements) = object(definition, "requirements") {
-        route.set_requirements(&json::php_array(requirements))?;
+        let mut requirements = requirements.clone();
+        for requirement in requirements.values_mut() {
+            if requirement == LOCALES {
+                *requirement = locales::translated().join("|").into();
+            }
+        }
+        route.set_requirements(&json::php_array(&requirements))?;
     }
     // `ConditionalMatcher` has the only `condition`.
     Ok(route)

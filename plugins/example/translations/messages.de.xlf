@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="de" datatype="plaintext" original="messages.en.xlf">
+    <body>
+      <trans-unit id="example.title" resname="example.title">
+        <source>example.title</source>
+        <target>Beispiel</target>
+      </trans-unit>
+      <trans-unit id="example.events" resname="example.events">
+        <source>example.events</source>
+        <target>Was geschah</target>
+      </trans-unit>
+      <trans-unit id="example.event" resname="example.event">
+        <source>example.event</source>
+        <target>Ereignis</target>
+      </trans-unit>
+      <trans-unit id="example.records" resname="example.records">
+        <source>example.records</source>
+        <target>Einträge</target>
+      </trans-unit>
+      <trans-unit id="example.other" resname="example.other">
+        <source>example.other</source>
+        <target>Anderer</target>
+      </trans-unit>
+      <trans-unit id="example.mood" resname="example.mood">
+        <source>example.mood</source>
+        <target>Laune</target>
+      </trans-unit>
+      <trans-unit id="example.hello" resname="example.hello">
+        <source>example.hello</source>
+        <target>Hallo vom Plugin</target>
+      </trans-unit>
+      <trans-unit id="example.note" resname="example.note">
+        <source>example.note</source>
+        <target>%name% sieht eine Notiz des Plugins</target>
+      </trans-unit>
+      <trans-unit id="stats.exampleEvents" resname="stats.exampleEvents">
+        <source>stats.exampleEvents</source>
+        <target>Ereignisse</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

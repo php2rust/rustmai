@@ -117,6 +117,10 @@ SELECT id, name, value FROM kimai2_configuration ORDER BY id;
 SELECT id, title, renderer, language, columns, options FROM kimai2_export_templates ORDER BY id;
 SELECT user_id, type, name, content FROM kimai2_bookmarks WHERE type IN ('favorite', 'dashboard', 'columns') ORDER BY 1, 2, 3;
 """
+if os.environ.get("EXAMPLE_PLUGIN"):
+    # Both servers have the example plugin, which writes the name of each event.
+    TABLES.append("kimai2_ext_example")
+    ROWS += "SELECT id, name, records, other FROM kimai2_ext_example ORDER BY id;"
 FORM = "timesheet_edit_form"
 # The status that the port has for a page of a later phase.
 NOT_PORTED = 501

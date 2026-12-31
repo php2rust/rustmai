@@ -1,0 +1,5 @@
+migrations_paths:
+    'ExampleMigrations': '.'
+table_storage:
+    table_name: 'migration_example'
+transactional: false

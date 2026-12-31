@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="en" datatype="plaintext" original="system-configuration.en.xlf">
+    <body>
+      <trans-unit id="example" resname="example">
+        <source>example</source>
+        <target>Example</target>
+      </trans-unit>
+      <trans-unit id="example.greeting" resname="example.greeting">
+        <source>example.greeting</source>
+        <target>Greeting</target>
+      </trans-unit>
+      <trans-unit id="example.limit" resname="example.limit">
+        <source>example.limit</source>
+        <target>Events on the page</target>
+      </trans-unit>
+      <trans-unit id="example.note" resname="example.note">
+        <source>example.note</source>
+        <target>Show the note</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

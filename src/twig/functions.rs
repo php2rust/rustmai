@@ -77,6 +77,7 @@ fn plugin_content(call: &Call<'_>, name: &str) -> Result<Value, Error> {
         let page = PageView {
             user: extension.page.user.as_ref().and_then(User::of),
             locale: &extension.page.locale,
+            configuration: &extension.configuration,
             route: extension.page.route.as_deref(),
         };
         let mut content = String::new();

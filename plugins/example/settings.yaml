@@ -1,0 +1,5 @@
+kimai:
+    permissions:
+        roles:
+            ROLE_SUPER_ADMIN: ['view_example', 'clear_example']
+            ROLE_TEAMLEAD: ['view_example']

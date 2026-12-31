@@ -1,0 +1,9 @@
+[
+  {"name": "delete the list", "user": "boss", "form": "example_clear", "path": "/en/admin/example"},
+  {"name": "delete the list with a wrong token", "user": "boss", "form": "example_clear", "path": "/en/admin/example", "plain_fields": {"_token": "x"}},
+  {"name": "delete the list without the permission", "user": "lead", "form": "example_clear", "path": "/en/admin/example", "denied": true},
+  {"name": "preferences unchanged", "user": "worker", "form": "user_preferences_form", "signs_in": true, "path": "/en/profile/worker/prefs"},
+  {"name": "settings unchanged", "user": "boss", "form": "system_configuration_form_example", "signs_in": true, "path": "/en/admin/system-config/"},
+  {"name": "settings", "user": "boss", "form": "system_configuration_form_example", "signs_in": true, "path": "/en/admin/system-config/edit/example", "fields": {"[configuration][0][value]": "Hi <b>", "[configuration][1][value]": "3", "[configuration][2][value]": null}},
+  {"name": "wrong settings", "user": "boss", "form": "system_configuration_form_example", "signs_in": true, "path": "/en/admin/system-config/edit/example", "fields": {"[configuration][0][value]": "", "[configuration][1][value]": "0"}}
+]

@@ -84,6 +84,8 @@ use symfony_http_kernel::http_kernel::response_handle;
 use symfony_routing::url_generator::ReferenceType;
 use symfony_security_core::exception::Error as SecurityError;
 
+pub use self::entity_pages::signed_in;
+pub use self::invoice::has_token;
 use crate::error::{message, throwable};
 use crate::plugin::plugins;
 use crate::services::Services;
@@ -157,7 +159,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
 }
 
 /// A function that is the code of a controller.
-type Body = fn(&Arc<Services>, &RequestHandle, &[Value]) -> Result<Response, Throwable>;
+pub type Body = fn(&Arc<Services>, &RequestHandle, &[Value]) -> Result<Response, Throwable>;
 
 /// A method of a controller: it gets the services, the request and all
 /// arguments, of which the request is the first.

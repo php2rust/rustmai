@@ -1,0 +1,260 @@
+//! An example of a plugin. It writes a list of what happens to records, and
+//! adds something to each part of the application that a plugin can change.
+//!
+//! `compare/plugin/ExampleBundle` of the repository is the same plugin for
+//! Kimai.
+
+mod command;
+mod controller;
+mod event_log;
+mod widget;
+
+use std::sync::Arc;
+
+use kimai_rs::command::command;
+use kimai_rs::doctrine::entity::id_of;
+use kimai_rs::form::fields::YES_NO_TYPE;
+use kimai_rs::menu::{Checker, MainMenu, MenuItem};
+use kimai_rs::migrations::{Migration, Migrations};
+use kimai_rs::page_actions::{Actions, Buttons};
+use kimai_rs::plugin::{Event, Metadata, PageView, Place, Plugin};
+use kimai_rs::services::Services;
+use kimai_rs::system_setting::{Section, Setting};
+use kimai_rs::twig::translator::{Messages, RequestTranslator};
+use kimai_rs::user::preference::Field;
+use kimai_rs::widget::Widget;
+use kimai_rs::widget::dashboard::Usual;
+use php2rs_compatibility_tools::value::html::htmlspecialchars;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
+use symfony_console::ConsoleError;
+use symfony_console::application::SharedCommand;
+use symfony_form::extension::core::types::{integer_type, text_type};
+use symfony_http_kernel::controller_resolver::Class;
+use symfony_translation_contracts::TranslatorInterface as _;
+use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
+use symfony_validator::constraints::comparisons::GreaterThan;
+use symfony_validator::constraints::length::{Length, LengthOptions};
+use symfony_validator::exception::Error as ValidatorError;
+use twig::Error;
+use twig::loader::CompiledEntry;
+
+use crate::controller::ROUTE;
+
+const HOMEPAGE: &str = env!("CARGO_PKG_HOMEPAGE");
+
+/// What `build.rs` made of `templates/`.
+#[expect(
+    clippy::all,
+    clippy::pedantic,
+    clippy::nursery,
+    reason = "generated code"
+)]
+mod templates {
+    include!(concat!(env!("OUT_DIR"), "/templates.rs"));
+}
+
+/// The files of `translations/`.
+static TRANSLATIONS: &[Messages] = include!(concat!(env!("OUT_DIR"), "/translations.rs"));
+
+static MIGRATIONS: [Migration; 2] = [
+    Migration::new(
+        "20261231090000",
+        include_str!("../migrations/Version20261231090000.sql"),
+    ),
+    Migration::new(
+        "20261231100000",
+        include_str!("../migrations/Version20261231100000.sql"),
+    ),
+];
+
+/// The plugin.
+pub struct Example;
+
+impl Plugin for Example {
+    fn metadata(&self) -> Metadata {
+        Metadata {
+            id: "ExampleBundle",
+            name: "Example",
+            description: env!("CARGO_PKG_DESCRIPTION"),
+            version: env!("CARGO_PKG_VERSION"),
+            homepage: HOMEPAGE,
+        }
+    }
+
+    fn settings(&self) -> &'static str {
+        include_str!("../settings.yaml")
+    }
+
+    fn configuration(&self) -> Vec<(&'static str, Value)> {
+        vec![
+            ("example.greeting", "Good morning".into()),
+            ("example.limit", 200.into()),
+            ("example.note", true.into()),
+        ]
+    }
+
+    fn routes(&self) -> &'static str {
+        include_str!("../routes.json")
+    }
+
+    fn controllers(&self, services: &Arc<Services>) -> Vec<Class> {
+        vec![controller::class(services)]
+    }
+
+    fn templates(&self) -> &'static [CompiledEntry] {
+        templates::TEMPLATES
+    }
+
+    fn translations(&self) -> &'static [Messages] {
+        TRANSLATIONS
+    }
+
+    fn migrations(&self) -> Option<Migrations> {
+        Some(Migrations {
+            table: "migration_example",
+            namespace: "ExampleMigrations",
+            all: &MIGRATIONS,
+        })
+    }
+
+    fn commands(&self) -> Result<Vec<SharedCommand>, ConsoleError> {
+        Ok(vec![command(command::Count)?])
+    }
+
+    fn widgets(&self) -> Vec<Arc<dyn Widget>> {
+        vec![Arc::new(widget::ExampleEvents)]
+    }
+
+    fn change_dashboard(&self, _: i64, boxes: &mut Usual) {
+        boxes.add("ExampleEvents", Some(10));
+        boxes.add("TotalsCustomer", None);
+    }
+
+    fn permission_sections(&self) -> &'static [(&'static str, &'static str)] {
+        &[("Example", "_example")]
+    }
+
+    fn change_system_settings(&self, sections: &mut Vec<Section>) -> Result<(), ValidatorError> {
+        let positive = GreaterThan::new(ComparisonOptions {
+            value: 0.into(),
+            ..ComparisonOptions::default()
+        })?;
+        sections.push(Section::new(
+            "example",
+            vec![
+                Setting::new("example.greeting", text_type::CLASS),
+                Setting::new("example.limit", integer_type::CLASS).rule(positive),
+                Setting::new("example.note", YES_NO_TYPE),
+            ],
+        ));
+        Ok(())
+    }
+
+    fn preference_values(&self) -> &'static [(&'static str, Option<&'static str>)] {
+        &[("example_mood", Some("happy"))]
+    }
+
+    fn preferences(&self) -> Result<Vec<Field>, ValidatorError> {
+        let short = Length::new(LengthOptions {
+            max: Some(10),
+            ..LengthOptions::default()
+        })?;
+        Ok(vec![Field {
+            name: "example_mood",
+            section: "example",
+            order: 1000,
+            class: text_type::CLASS,
+            options: php_array!["label" => "example.mood"],
+            constraints: vec![Arc::new(short)],
+        }])
+    }
+
+    fn script_texts(&self) -> &'static [(&'static str, &'static str, &'static str)] {
+        &[("example.hello", "example.hello", "messages")]
+    }
+
+    fn change_menu(
+        &self,
+        menu: &mut MainMenu,
+        is_granted: Checker<'_, Error>,
+    ) -> Result<(), Error> {
+        if is_granted("view_example", &Value::Null)? {
+            let page = MenuItem::page("example", "example.title", ROUTE, "fas fa-flask");
+            menu.apps.add(page.with_child_routes(&["example_clear"]));
+        }
+        if let Some(reporting) = menu.item("reporting") {
+            let page = MenuItem::page("example_report", "example", ROUTE, "reporting");
+            reporting.add(page);
+        }
+        Ok(())
+    }
+
+    fn change_actions(&self, buttons: &Buttons<'_>, actions: &mut Actions) -> Result<(), Error> {
+        let context = buttons.context;
+        match buttons.name {
+            "example" => {
+                if (context.is_granted)("system_configuration", &Value::Null)? {
+                    let section = php_array!["section" => "example"];
+                    let url = context.path("system_configuration_section", section)?;
+                    actions.add("settings", php_array!["url" => url, "title" => "settings"]);
+                }
+                actions.add_divider();
+                actions.add("help", php_array!["url" => HOMEPAGE, "target" => "_blank"]);
+            }
+            "customer" => {
+                let customer = buttons.payload.get(&Key::from("customer"));
+                let Some(customer) = customer.and_then(Value::as_object) else {
+                    return Ok(());
+                };
+                let id = id_of(customer)?.map_or(Value::Null, Value::Int);
+                let url = context.path(ROUTE, php_array!["customer" => id])?;
+                actions.add(
+                    "example",
+                    php_array!["title" => "example.title", "url" => url],
+                );
+                let url = context.path(ROUTE, PhpArray::new())?;
+                let list = php_array!["title" => "example.events", "url" => url];
+                actions.add_to_submenu("filter", "example", list);
+            }
+            "tags" => actions.remove("create"),
+            _ => {}
+        }
+        Ok(())
+    }
+
+    fn content(&self, place: Place, page: &PageView<'_>) -> Result<String, Error> {
+        match (place, page.user) {
+            (Place::Stylesheet, _) => {
+                Ok("<style>#example-note { border-style: dashed }</style>".to_owned())
+            }
+            (Place::ContentBefore, Some(user))
+                if page.configuration.find("example.note").is_truthy() =>
+            {
+                let text = RequestTranslator::new(page.locale.to_owned()).trans(
+                    Some(b"example.note"),
+                    &php_array!["%name%" => user.display_name()],
+                    None,
+                    None,
+                )?;
+                let text = htmlspecialchars(&text);
+                let text = String::from_utf8_lossy(&text);
+                Ok(format!(
+                    "<div class=\"alert\" id=\"example-note\">{text}</div>"
+                ))
+            }
+            _ => Ok(String::new()),
+        }
+    }
+
+    fn on_event(&self, event: &Event<'_>) -> Result<(), Thrown> {
+        let id =
+            |record| Ok::<_, Thrown>(id_of(record)?.map_or_else(String::new, |id| id.to_string()));
+        let records: Vec<_> = event.records.iter().map(id).collect::<Result<_, _>>()?;
+        let other = match (event.previous_status, event.other) {
+            (Some(status), _) => status.to_owned(),
+            (None, Some(other)) => id(other)?,
+            (None, None) => String::new(),
+        };
+        event_log::add(event.database, &event.name(), &records.join(","), &other)
+    }
+}

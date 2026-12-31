@@ -75,7 +75,7 @@ pub(super) fn page_setup(title: &'static str) -> PageSetup {
 }
 
 /// `getRequestToken($request)`, and if it is that for the action `name`.
-pub(super) fn has_token(
+pub fn has_token(
     services: &Services,
     request: &RequestHandle,
     name: &str,

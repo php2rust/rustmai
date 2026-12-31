@@ -99,7 +99,7 @@ pub(super) fn list(entities: Vec<Object>) -> Value {
 }
 
 /// `getUser()` of a page for users.
-pub(super) fn signed_in(services: &Services) -> Result<User, Throwable> {
+pub fn signed_in(services: &Services) -> Result<User, Throwable> {
     let user = services.current_user()?;
     user.ok_or_else(|| message("the page needs a user"))
 }

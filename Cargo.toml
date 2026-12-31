@@ -13,7 +13,7 @@ name = "integration"
 path = "tests/main.rs"
 
 [workspace]
-members = ["plugin-build", "plugins/demo"]
+members = ["plugin-build", "plugins/example"]
 default-members = ["."]
 
 # The Google Rust style guide, as lints: https://google.github.io/styleguide/rustguide.html

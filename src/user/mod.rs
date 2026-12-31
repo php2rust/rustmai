@@ -783,6 +783,10 @@ impl PhpObject for User {
             "getLocale",
             "getName",
             "getPreferences",
+            "getPreferenceValue",
+            "hasRole",
+            "isExportDecimal",
+            "isFirstDayOfWeekSunday",
             "getTimezone",
             "getTitle",
             "isAdmin",
@@ -792,8 +796,20 @@ impl PhpObject for User {
         .into()
     }
 
-    fn call_method(&self, name: &str, _: &[Value]) -> Option<Result<Value, Thrown>> {
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let argument = || arguments.first().and_then(text).unwrap_or_default();
         let value = match name.to_ascii_lowercase().as_str() {
+            "getpreferencevalue" => {
+                let name = argument();
+                if self.has_preference(&name) {
+                    optional(self.preference(&name))
+                } else {
+                    arguments.get(1).cloned().unwrap_or_default()
+                }
+            }
+            "hasrole" => Value::Bool(self.has_role(&argument().to_uppercase())),
+            "isexportdecimal" => optional(self.preference("export_decimal")).is_truthy().into(),
+            "isfirstdayofweeksunday" => Value::Bool(self.first_day_of_week() == "sunday"),
             "getid" => Value::Int(self.id),
             "getusername" | "getuseridentifier" => Value::from(self.username.as_str()),
             "getemail" => Value::from(self.email.as_str()),

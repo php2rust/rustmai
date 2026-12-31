@@ -3,7 +3,7 @@
 //! A plugin of Kimai is a PHP bundle, which cannot run here. A plugin for this
 //! program is a crate with a type that implements [`Plugin`]. A small program
 //! gives it to [`crate::program::run`], and then it is a part of that program.
-//! `plugins/demo` is an example that uses each part.
+//! `plugins/example` is an example that uses each part.
 
 mod event;
 
@@ -18,6 +18,7 @@ use twig::Error;
 use twig::loader::CompiledEntry;
 
 pub use self::event::{Event, Kind, Moment, Subject, dispatch};
+use crate::configuration::SystemConfiguration;
 use crate::menu::{Checker, MainMenu};
 use crate::migrations::Migrations;
 use crate::page_actions::{Actions, Buttons};
@@ -101,11 +102,11 @@ impl Place {
 }
 
 /// A page for which a plugin gives HTML.
-#[derive(Debug)]
 pub struct PageView<'a> {
     /// The user who is signed in.
     pub user: Option<&'a User>,
     pub locale: &'a str,
+    pub configuration: &'a SystemConfiguration,
     /// The name of the route.
     pub route: Option<&'a str>,
 }
