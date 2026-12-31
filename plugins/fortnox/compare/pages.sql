@@ -1,0 +1,26 @@
+-- The overview and the page of a report.
+-- signs in
+-- /en/admin/fortnox
+-- /sv/admin/fortnox
+-- /en/admin/fortnox?month=2026-04
+-- /sv/admin/fortnox?month=2026-03&billableOnly=1&notExportedOnly=1
+-- /en/admin/fortnox?month=2026-03&billableOnly=1
+-- /en/admin/fortnox?month=2026-03&notExportedOnly=x
+-- /en/admin/fortnox?month=x
+-- /en/admin/fortnox?month=2020-02
+-- /en/admin/fortnox?begin=2026-03-01&end=2026-06-30
+-- /en/admin/fortnox?begin=2026-03-01&end=2026-03-31&billableOnly=0&notExportedOnly=0
+-- /en/admin/fortnox?begin=2026-03-31&end=2026-03-01
+-- /en/admin/fortnox?begin=2026-02-31&end=2026-03-31
+-- /en/admin/fortnox?begin=2026-03-01
+-- /en/admin/fortnox/export
+-- /en/admin/fortnox/export?month=2020-02
+-- /en/admin/fortnox/export?begin=2026-03-31&end=2026-03-01&billableOnly=1
+-- /en/admin/fortnox/report
+-- /sv/admin/fortnox/report
+-- /en/admin/fortnox/report?project=1&begin=2026-03-01&end=2026-06-30
+-- /en/admin/fortnox/report?project=1&begin=2026-03-01&end=2026-06-30&billableOnly=0&notExportedOnly=0
+-- /en/admin/fortnox/report?project=2&begin=x&billableOnly=x
+-- /en/admin/fortnox/report?project=9999
+-- /en/admin/fortnox/report?project=x
+UPDATE kimai2_timesheet SET billable = 0 WHERE id % 5 = 0;

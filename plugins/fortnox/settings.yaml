@@ -1,0 +1,5 @@
+# The right that the plugin adds.
+kimai:
+    permissions:
+        roles:
+            ROLE_SUPER_ADMIN: ['fortnox_export']

@@ -88,6 +88,7 @@ use symfony_security_core::exception::Error as SecurityError;
 
 pub use self::entity_pages::signed_in;
 pub use self::invoice::has_token;
+pub use self::timesheet_export::attachment;
 use crate::error::{message, throwable};
 use crate::plugin::plugins;
 use crate::services::Services;

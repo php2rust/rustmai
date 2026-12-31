@@ -13,8 +13,9 @@ server, and the script also compares which records are exported. The script
 compares the status, the headers and the body. For an XLSX file, it compares
 the cells, the formulas, the formats and the sizes of the table, because
 two programs write different XML for the same workbook. For a PDF file, it
-compares the size of the paper and the words. It needs `pip install openpyxl`,
-and `pdfinfo` and `pdftotext` of poppler. Use only a test database.
+compares the size of the paper and the words, also for those in a ZIP file. It
+needs `pip install openpyxl`, and `pdfinfo` and `pdftotext` of poppler. Use only
+a test database.
 """
 
 import collections
@@ -30,6 +31,7 @@ import time
 import unicodedata
 import urllib.error
 import urllib.parse
+import zipfile
 
 import openpyxl
 
@@ -138,6 +140,9 @@ def fetch(browser: Browser, path: str, fields: bytes | None = None) -> list[str]
         content = workbook(body)
     elif "pdf" in kind:
         content = document(body)
+    elif "zip" in kind:
+        files = zipfile.ZipFile(io.BytesIO(body))
+        content = [f"{name}: {line}" for name in files.namelist() for line in document(files.read(name))]
     elif "csv" in kind:
         content = [repr(line) for line in body.decode().split("\n")]
     elif answer.status == 200:

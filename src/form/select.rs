@@ -91,10 +91,15 @@ fn currency(customer: Option<&Object>) -> Result<Value, Thrown> {
     customer.map_or(Ok(Value::Null), |customer| read(customer, "currency"))
 }
 
-/// The name of a parameter that a script fills: `%name%`.
-fn placeholder(name: &Value) -> String {
-    let name = text(name).unwrap_or_default();
-    format!("%{name}%")
+/// The parameter that a script fills, and its value `%name%`. The option has
+/// the name, or it is only true.
+fn parameter(option: &Value, usual: &str) -> (String, Value) {
+    let name = match option {
+        Value::String(name) => name.to_string_lossy().into_owned(),
+        _ => usual.to_owned(),
+    };
+    let value = format!("%{name}%");
+    (name, value.into())
 }
 
 /// `CustomerType`.
@@ -121,8 +126,8 @@ fn projects_of_customer(
         }
     }
     let mut parameters = PhpArray::new();
-    let key = text(&name).unwrap_or_default();
-    parameters.insert(key.as_str(), Value::from(placeholder(&name)));
+    let (key, value) = parameter(&name, "customer");
+    parameters.insert(key.as_str(), value);
     for (key, value) in &empty {
         parameters.insert(key.clone(), value.clone());
     }
@@ -198,8 +203,8 @@ fn activities_of_project(
         return Ok(Value::Array(PhpArray::new()));
     }
     let mut parameters = PhpArray::new();
-    let key = text(&name).unwrap_or_default();
-    parameters.insert(key.as_str(), Value::from(placeholder(&name)));
+    let (key, value) = parameter(&name, "project");
+    parameters.insert(key.as_str(), value);
     parameters.insert("visible", Value::Int(SHOW_VISIBLE));
     Ok(Value::Array(php_array![
         "select" => options.offset_get("activity_select")?,

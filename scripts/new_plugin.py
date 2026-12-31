@@ -8,8 +8,9 @@ in `plugins/`, such as `custom-css`. The script copies the licence, the
 templates and the translations, and writes the files that all plugins have.
 The code in `src/lib.rs` is only the start of the port. Read the licence before
 you begin: `plugins/CATALOG.md` has those of the known plugins. Some plugins
-have no licence file, but their `composer.json` says MIT. They get the text of
-this licence with the names of the authors.
+have no licence file, but their `composer.json` names the licence. They get the
+text of MIT with the names of the authors, or that of the AGPL. Then name the
+authors in `src/lib.rs`.
 """
 
 import json
@@ -86,6 +87,8 @@ def main() -> int:
     for file in source.iterdir():
         if re.match(r"(?i)licen[sc]e|copying", file.name):
             shutil.copy(file, target / "LICENSE")
+    if not (target / "LICENSE").exists() and composer.get("license") == "AGPL-3.0-or-later":
+        shutil.copy(ROOT / "LICENSE", target / "LICENSE")
     if not (target / "LICENSE").exists():
         if composer.get("license") != "MIT":
             sys.exit("the plugin has no licence file")
