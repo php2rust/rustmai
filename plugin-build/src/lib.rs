@@ -71,6 +71,7 @@ impl Extension for AppCallables {
 /// # Errors
 ///
 /// A template or the name of a translation file is not valid.
+#[expect(clippy::print_stdout, reason = "Cargo reads this output of `build.rs`")]
 pub fn plugin(namespace: &str) -> BuildResult<()> {
     println!("cargo::rerun-if-changed=templates");
     println!("cargo::rerun-if-changed=translations");

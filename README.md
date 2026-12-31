@@ -16,8 +16,9 @@ the Kimai project.** "Kimai" is a registered trademark of its owner. This port
 has a name and a logo of its own, and it contains no code of paid plugins.
 
 The pages of Kimai, its JSON API, its console commands and the installation of
-its database are ported. [PLAN.md](PLAN.md) lists what is left out on purpose,
-such as the plugins in PHP. **Nobody uses this port for real
+its database are ported. [PLAN.md](PLAN.md) lists what is left out. A plugin in
+PHP cannot run here, but [PLUGINS.md](PLUGINS.md) tells how to write one in
+Rust. **Nobody uses this port for real
 data yet. Make a copy of your database before you try it.**
 
 ## Run it

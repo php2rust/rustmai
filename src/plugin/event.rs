@@ -66,13 +66,17 @@ pub struct Event<'a> {
 impl Event<'_> {
     /// The name of the class in Kimai, without its namespace.
     pub fn name(&self) -> String {
-        let moment = match (self.moment, self.kind) {
+        Self::class_name(self.kind, self.moment)
+    }
+
+    fn class_name(kind: Kind, moment: Moment) -> String {
+        let moment = match (moment, kind) {
             (Moment::Delete, Kind::Timesheet | Kind::User) => "DeletePre".to_owned(),
             (Moment::DeleteMultiple, _) => "DeleteMultiplePre".to_owned(),
             (Moment::Create, Kind::Invoice) => "Created".to_owned(),
             (moment, _) => format!("{moment:?}"),
         };
-        format!("{:?}{moment}Event", self.kind)
+        format!("{kind:?}{moment}Event")
     }
 }
 
@@ -177,5 +181,31 @@ impl<'a> Subject<'a> {
             let mut records = self.records.iter();
             records.try_for_each(|record| self.database.store(record))
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use rstest::rstest;
+
+    use super::{Event, Kind, Moment};
+
+    /// The names of the classes in `src/Event/` of Kimai.
+    #[rstest]
+    #[case::new_record(Kind::Project, Moment::Create, "ProjectCreateEvent")]
+    #[case::stored(Kind::Team, Moment::CreatePost, "TeamCreatePostEvent")]
+    #[case::deletion(Kind::Customer, Moment::Delete, "CustomerDeleteEvent")]
+    #[case::deletion_of_a_timesheet(Kind::Timesheet, Moment::Delete, "TimesheetDeletePreEvent")]
+    #[case::deletion_of_a_user(Kind::User, Moment::Delete, "UserDeletePreEvent")]
+    #[case::many(
+        Kind::Timesheet,
+        Moment::DeleteMultiple,
+        "TimesheetDeleteMultiplePreEvent"
+    )]
+    #[case::invoice(Kind::Invoice, Moment::Create, "InvoiceCreatedEvent")]
+    #[case::status(Kind::Invoice, Moment::StatusChanged, "InvoiceStatusChangedEvent")]
+    #[case::password(Kind::User, Moment::PasswordChanged, "UserPasswordChangedEvent")]
+    fn names(#[case] kind: Kind, #[case] moment: Moment, #[case] expected: &str) {
+        assert_eq!(Event::class_name(kind, moment), expected);
     }
 }

@@ -212,3 +212,23 @@ databases:
 ```sh
 python3 compare/upgrade.py early late
 ```
+
+## The example plugin
+
+`plugin/ExampleBundle` and `../plugins/example` are the same plugin for the two
+servers. It writes a row for each event, and it changes the menu, the buttons,
+the settings and more, so that each script also compares what a plugin gets.
+
+1. Copy `plugin/ExampleBundle` to `var/plugins/` of Kimai, clear its cache and
+   run `bin/console kimai:bundle:example:install`.
+2. Build the port with `cargo build -p example-plugin`, and start it with
+   `PROGRAM=rustmai-with-example`.
+3. Run the scripts with `EXAMPLE_PLUGIN=1`. The pages and the forms of the
+   plugin itself are in `plugin/`:
+
+   ```sh
+   EXAMPLE_PLUGIN=1 python3 compare/scenarios.py ../plugin/pages ../plugin/settings
+   EXAMPLE_PLUGIN=1 python3 compare/forms.py ../plugin/forms
+   ```
+
+Delete the bundle and its two tables before you compare without the plugin.

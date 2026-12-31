@@ -808,7 +808,9 @@ impl PhpObject for User {
                 }
             }
             "hasrole" => Value::Bool(self.has_role(&argument().to_uppercase())),
-            "isexportdecimal" => optional(self.preference("export_decimal")).is_truthy().into(),
+            "isexportdecimal" => optional(self.preference("export_decimal"))
+                .is_truthy()
+                .into(),
             "isfirstdayofweeksunday" => Value::Bool(self.first_day_of_week() == "sunday"),
             "getid" => Value::Int(self.id),
             "getusername" | "getuseridentifier" => Value::from(self.username.as_str()),

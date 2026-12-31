@@ -1387,6 +1387,7 @@ dependencies = [
  "php2rs-rustfony-validator",
  "php2rs-twigphp-twig",
  "plugin-build",
+ "rstest",
 ]
 
 [[package]]

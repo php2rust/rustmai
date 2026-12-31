@@ -1,0 +1,80 @@
+# Plugins
+
+Rustmai is one of the [php2rust](https://php2rust.io) ports.
+
+A plugin of Kimai is a PHP bundle, so it cannot run in this program. A plugin
+of Rustmai is a Rust crate that implements the trait
+[`Plugin`](src/plugin/mod.rs), and a small program that starts Rustmai with it.
+All plugins are compiled into one program. There is no installation into a
+program that runs.
+
+[`plugins/example`](plugins/example) is a plugin that uses almost every part
+of the interface, and
+[`compare/plugin/ExampleBundle`](compare/plugin/ExampleBundle) is the same
+plugin for Kimai. Read the two side by side to port a plugin.
+
+The licence of Kimai also covers a plugin that is compiled into this program:
+if you give the program to others, or let them use it through a network, they
+must get its source (AGPL, version 3 or later). Do not port a paid plugin
+without the permission of its author.
+
+## Make one
+
+1. Copy `plugins/example` and change the names in `Cargo.toml`. In another
+   repository, name the crates `kimai-rs` and `plugin-build` with
+   `git = "https://github.com/php2rust/rustmai", branch = "main"`.
+2. Implement `Plugin`. Only `metadata()` is necessary.
+3. Start the program:
+
+   ```rust
+   fn main() -> Result<(), Box<dyn std::error::Error>> {
+       kimai_rs::program::run(vec![Box::new(Example)])
+   }
+   ```
+
+4. Install the tables with the command `kimai:install`. The migrations of a
+   plugin run after those of the application, and they have their own table.
+
+## What takes the place of what
+
+| In a PHP plugin | Method of `Plugin` |
+| --- | --- |
+| `composer.json` | `metadata` |
+| `prepend()` of the extension: permissions and settings | `settings` |
+| the settings that `registerBundleConfiguration()` adds | `configuration` |
+| `Resources/config/routes.yaml` | `routes`, as JSON |
+| `Controller/` | `controllers` |
+| `Resources/views/` | `templates`; `build.rs` compiles the directory `templates` |
+| `Resources/translations/` | `translations`; `build.rs` lists the directory `translations` |
+| `Migrations/` | `migrations`, as SQL files |
+| `Command/` | `commands` |
+| `Widget/` | `widgets` |
+| `DashboardEvent` | `change_dashboard` |
+| `PermissionSectionsEvent` | `permission_sections` |
+| `SystemConfigurationEvent` | `change_system_settings` |
+| `PrepareUserEvent`, `UserPreferenceEvent` | `preference_values`, `preferences` |
+| `ThemeJavascriptTranslationsEvent` | `script_texts` |
+| `WizardEvent` | `wizard_steps` |
+| `ConfigureMainMenuEvent` | `change_menu` |
+| `PageActionsEvent` | `change_actions` |
+| `ThemeEvent` | `content` |
+| the events of customers, projects, activities, teams, users, time records and invoices (`…CreatePreEvent`, `…UpdatePostEvent` and others) | `on_event`; `Event::name()` is the name of the class in Kimai |
+
+The routes of a plugin come before those of the application, as in Kimai. If
+two routes have the same name, the one of the application stays.
+
+An error in `on_event` stops the change. A change of a record in an event with
+`Pre` is stored with the record.
+
+## What is not in the interface yet
+
+- The own fields of a plugin (`…MetaDefinitionEvent`, `…MetaDisplayEvent`).
+- The calculators, number generators and documents of invoices, the reports,
+  the sources of the calendar, the events of the statistics and of the working
+  times, and the events before a mail.
+- `PermissionsEvent`, which changes the rows of the page of the permissions.
+
+## Compare it with Kimai
+
+`compare/README.md` tells how to run the comparison scripts with the example
+plugin on both servers.

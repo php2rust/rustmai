@@ -43,12 +43,7 @@ use crate::controller::ROUTE;
 const HOMEPAGE: &str = env!("CARGO_PKG_HOMEPAGE");
 
 /// What `build.rs` made of `templates/`.
-#[expect(
-    clippy::all,
-    clippy::pedantic,
-    clippy::nursery,
-    reason = "generated code"
-)]
+#[expect(clippy::all, reason = "generated code")]
 mod templates {
     include!(concat!(env!("OUT_DIR"), "/templates.rs"));
 }

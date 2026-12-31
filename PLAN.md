@@ -66,10 +66,15 @@ is corrected in the repository of that port, not here.
 - A route that is not ported answers with status 501, never with a page that
   only looks correct.
 - The queries of the lists and the voters have the rules of the teams.
-- PHP plugins of Kimai cannot run here. The templates keep each event that
-  Kimai sends (`ThemeEvent` and others), so that a plugin has a place to be
-  ported to.
+- PHP plugins of Kimai cannot run here. A plugin is a Rust crate with the trait
+  `Plugin` (see `PLUGINS.md`), which has a method for each event of Kimai that
+  is ported.
 - One application state for the process, one service container for a request.
+
+## Not ported for plugins
+
+- `PermissionsEvent`, which changes the rows of the page of the permissions.
+- The parts in the lists below. `PLUGINS.md` has all that a plugin can do.
 
 ## Not ported in the timesheet list
 
@@ -77,8 +82,6 @@ is corrected in the repository of that port, not here.
 - The queries of `TimesheetLoader` that load the teams of all projects before
   the list needs them. The answers are the same, with more queries for a user
   who does not see all data.
-- The routes behind the dialog with the columns (`bookmark_*`). The page uses
-  stored columns.
 
 ## Not ported in the timesheet forms
 
@@ -203,9 +206,9 @@ makes to Parsedown: an image is only a link, and HTML stays text.
 
 ## Not ported in the dashboard
 
-- The boxes, the usual boxes and the amounts that plugins add. `widgets()` in
-  `src/widget/mod.rs`, `selected()` in `src/widget/dashboard.rs` and
-  `Measure::value` in `src/widget/counter.rs` are the places for them.
+- The amounts that plugins add to the boxes about the revenue
+  (`RevenueStatisticEvent`). `Measure::value` in `src/widget/counter.rs` is the
+  place for them.
 
 ## Not ported in the reports
 
@@ -235,8 +238,7 @@ makes to Parsedown: an image is only a link, and HTML stays text.
   so the page has no log file, and the address that deletes it answers with
   status 404. The program does not look for a new version of Kimai.
 - The page of the plugins does not load the list of plugins that one can buy,
-  because they are for PHP. A plugin that is ported to Rust belongs in
-  `src/plugin.rs`.
+  because they are for PHP.
 
 ## Not ported in the mails
 
