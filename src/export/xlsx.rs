@@ -93,6 +93,10 @@ fn write_totals(
     last: RowNum,
     style: &Format,
 ) -> Result<(), XlsxError> {
+    // A row without a value is not written.
+    if !table.columns.iter().any(|column| column.has_total()) {
+        return Ok(());
+    }
     let style = style.clone().set_bold().set_border_top(FormatBorder::Thin);
     for (index, column) in (0..).zip(&table.columns) {
         let cells = || {

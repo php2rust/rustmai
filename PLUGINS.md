@@ -53,6 +53,9 @@ without the permission of its author.
 | `PermissionSectionsEvent` | `permission_sections` |
 | `SystemConfigurationEvent` | `change_system_settings` |
 | `PrepareUserEvent`, `UserPreferenceEvent` | `preference_values`, `preferences` |
+| `…MetaDefinitionEvent` of customers, projects, activities, time records, invoices and their templates | `own_fields` |
+| `…MetaDisplayEvent` | `own_columns` |
+| `UserPreferenceDisplayEvent` | `preference_columns` |
 | `ThemeJavascriptTranslationsEvent` | `script_texts` |
 | `WizardEvent` | `wizard_steps` |
 | `ConfigureMainMenuEvent` | `change_menu` |
@@ -63,12 +66,17 @@ without the permission of its author.
 The routes of a plugin come before those of the application, as in Kimai. If
 two routes have the same name, the one of the application stays.
 
+An own field is a value that the plugin adds to a record. `own_fields` gives
+the fields for the forms and for the API, with their types, rules and default
+values. `own_columns` gives the ones that a list or an exported file shows.
+Kimai and Rustmai store them in the same tables (`kimai2_customers_meta` and
+others), so the values stay when a project moves from one to the other.
+
 An error in `on_event` stops the change. A change of a record in an event with
 `Pre` is stored with the record.
 
 ## What is not in the interface yet
 
-- The own fields of a plugin (`…MetaDefinitionEvent`, `…MetaDisplayEvent`).
 - The calculators, number generators and documents of invoices, the reports,
   the sources of the calendar, the events of the statistics and of the working
   times, and the events before a mail.

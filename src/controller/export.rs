@@ -33,6 +33,7 @@ use crate::form::toolbar::export::{
     self as toolbar, EXPORT_TOOLBAR_FORM, ExportQuery, INCLUDE_EXPORT,
 };
 use crate::form::toolbar::timesheet::INCLUDE_USER;
+use crate::own_field::Location;
 use crate::repository::query::{Order, State, TimesheetQuery};
 use crate::repository::timesheet::{self, CustomerStatistic};
 use crate::services::Services;
@@ -244,6 +245,7 @@ fn export(
     let exporter = exporter.for_user(&user);
 
     complete_days(&mut query.records)?;
+    services.prepare_preferences(&user, Location::Export)?;
     let records = timesheet::find_all(&services.database, &query.records).map_err(throwable)?;
     let ids = records.iter().map(id).collect::<Result<Vec<_>, _>>();
     let ids = ids.map_err(throwable)?;

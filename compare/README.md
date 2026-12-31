@@ -227,8 +227,10 @@ the settings and more, so that each script also compares what a plugin gets.
    plugin itself are in `plugin/`:
 
    ```sh
-   EXAMPLE_PLUGIN=1 python3 compare/scenarios.py ../plugin/pages ../plugin/settings
-   EXAMPLE_PLUGIN=1 python3 compare/forms.py ../plugin/forms
+   EXAMPLE_PLUGIN=1 python3 compare/scenarios.py ../plugin/pages ../plugin/settings ../plugin/fields
+   EXAMPLE_PLUGIN=1 python3 compare/forms.py ../plugin/forms ../plugin/fields
+   EXAMPLE_PLUGIN=1 python3 compare/api.py ../plugin/fields_api
+   EXAMPLE_PLUGIN=1 python3 compare/exports.py ../plugin/fields_exports ../plugin/fields_print
    ```
 
 Delete the bundle and its two tables before you compare without the plugin.

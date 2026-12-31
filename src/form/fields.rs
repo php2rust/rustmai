@@ -431,11 +431,14 @@ impl FormTypeInterface for DurationType {
 
     fn build_view(&self, view: &FormViewRef, _: &FormRef, options: &PhpArray) -> Result<(), Error> {
         let mut class = "duration-input".to_owned();
-        if let Value::Array(attributes) = view.var("attr") {
+        // An empty class of the field also adds its space.
+        if let Value::Array(attributes) = view.var("attr")
+            && attributes
+                .get(&"class".into())
+                .is_some_and(|own| !own.is_null())
+        {
             let own = text_option(&attributes, "class");
-            if !own.is_empty() {
-                class = format!("{class} {own}");
-            }
+            class = format!("{class} {own}");
         }
         let pattern = duration_constraint()?.get_html_pattern();
         merge_attributes(

@@ -129,6 +129,7 @@ fn index(
     }
 
     let manager = services.database.manager().map_err(throwable)?;
+    services.prepare_preferences(&user, Location::List)?;
     let result = repository::user::find(manager, &query).map_err(throwable)?;
     let preferences = preference::columns(Location::List).map_err(throwable)?;
     let table = DataTable {
@@ -172,6 +173,7 @@ fn export(
     toolbar::apply(&form, &mut query).map_err(throwable)?;
 
     let manager = services.database.manager().map_err(throwable)?;
+    services.prepare_preferences(&user, Location::Export)?;
     let users = repository::user::find_all(manager, &query).map_err(throwable)?;
     entity_file(
         services,

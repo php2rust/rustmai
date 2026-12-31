@@ -78,21 +78,19 @@ is corrected in the repository of that port, not here.
 
 ## Not ported in the timesheet list
 
-- The own fields of plugins (meta fields) as columns.
 - The queries of `TimesheetLoader` that load the teams of all projects before
   the list needs them. The answers are the same, with more queries for a user
   who does not see all data.
 
 ## Not ported in the timesheet forms
 
-- The own fields of plugins (`metaFields`, and `updateMeta` of the form for
-  many records). The form keeps the place for them.
 - The options of `DatePickerType`, `TimePickerType` and `DurationType` that
   only other forms use.
 
-## Not ported in the export
+## Different in the export
 
-- The columns with the own fields of plugins.
+- An own field with money has its currency in the printed page. Kimai shows only
+  the number for a customer or a project that Doctrine loads later.
 - The records of an export are all in the memory, as in Kimai.
 - An XLSX file has the same cells, formulas, formats and widths, but not the
   same bytes. The cells with sums also have their result, for programs that do
@@ -154,19 +152,13 @@ makes to Parsedown: an image is only a link, and HTML stays text.
   customers. Kimai answers with status 500, because `setVisibility()` refuses
   `null`. The search form never sends this value.
 
-## Not ported in the export of the customers
+## Different in the export of the customers
 
-- The columns with the own fields of plugins. `export::entity::Table` takes
-  its columns as an argument, so they have a place.
 - A text such as `#N/A` is a text. Kimai writes it as the error of a formula.
-
-## Not ported in the forms of a customer
-
-- The own fields of plugins (`metaFields`). The forms keep the place for them.
 
 ## Not ported in the pages of a project or an activity
 
-- The own fields of plugins, and the boxes and attachments that plugins add.
+- The boxes and attachments that plugins add.
 
 ## Different in the form of a project
 
@@ -193,16 +185,13 @@ makes to Parsedown: an image is only a link, and HTML stays text.
 - The calendars of Google (`calendar.google` in the configuration file) and
   the events that plugins add. `src/calendar.rs` has the place for both.
 
-## Not ported in the quick entry
-
-- The own fields of plugins (`metaFields` of the rows). The rows keep the
-  place for them.
-
 ## Different in the quick entry
 
 - An address with an empty `date` and an empty `user` (`?date=&user=`) shows
   the current week. Kimai answers with status 500. The page never makes this
   address.
+- Each new row has its own copy of the own fields of plugins. In Kimai, all
+  new rows share them, so a value in one row is also in the others.
 
 ## Not ported in the dashboard
 
@@ -291,8 +280,6 @@ makes to Parsedown: an image is only a link, and HTML stays text.
 
 - The old tokens (`X-AUTH-USER` and `X-AUTH-TOKEN`), which Kimai removes in a
   later version. Such a request gets the answer for a wrong token.
-- The own fields that a plugin defines. `PATCH /api/customers/{id}/meta` and
-  the same for the other entities change the fields that are in the database.
 - The API documentation (`/api/doc`).
 
 ## Different in the API

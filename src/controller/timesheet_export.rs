@@ -30,6 +30,7 @@ use crate::export::{
     Exporter, FileFormat, Kind, Table, Template, csv, find, timesheet_exporters, xlsx,
 };
 use crate::form::toolbar::timesheet as toolbar;
+use crate::own_field::Location;
 use crate::repository::query::{Order, TimesheetQuery};
 use crate::repository::timesheet;
 use crate::services::Services;
@@ -83,6 +84,7 @@ pub(super) fn export(
         toolbar::apply(&form, &mut query).map_err(throwable)?;
     }
 
+    services.prepare_preferences(user, Location::Export)?;
     let records = timesheet::find_all(&services.database, &query).map_err(throwable)?;
     let export = Export {
         view: query_view((!kind.is_team()).then_some(&account), &query),

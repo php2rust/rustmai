@@ -3,6 +3,7 @@
 
 use example_plugin::Example;
 use kimai_rs::configuration::SystemConfiguration;
+use kimai_rs::own_field::{self, Location, Owner};
 use kimai_rs::plugin::{self, Metadata, Plugin};
 use kimai_rs::routing::routes;
 use kimai_rs::settings::{Settings, current};
@@ -154,4 +155,19 @@ fn preferences() {
     let names: Vec<_> = Example.preferences().unwrap();
     let names: Vec<_> = names.iter().map(|field: &Field| field.name).collect();
     assert_eq!(names, ["example_mood"]);
+}
+
+/// The lists and files show the visible fields in the order of the plugin.
+#[rstest]
+#[case::customer(Owner::Customer, &["example_kind", "example_since", "example_origin", "example_secret"])]
+#[case::project(Owner::Project, &["example_code", "example_costs"])]
+#[case::activity(Owner::Activity, &["example_level"])]
+#[case::record(Owner::Timesheet, &["example_place", "example_urgent", "example_visitors", "example_way"])]
+fn columns_of_own_fields(#[from(plugins)] (): (), #[case] owner: Owner, #[case] expected: &[&str]) {
+    let columns = own_field::columns(owner, Location::Export).unwrap();
+    let names: Vec<_> = columns
+        .iter()
+        .map(|field| own_field::name(field).unwrap())
+        .collect();
+    assert_eq!(names, expected);
 }
