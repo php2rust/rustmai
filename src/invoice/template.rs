@@ -10,7 +10,7 @@ use super::Getter;
 use crate::customer::formatted_address;
 use crate::doctrine::entity::{read, read_text, related, text, write};
 use crate::doctrine::getters::visible_meta_fields;
-use crate::doctrine::mapping::{INVOICE_TEMPLATE, INVOICE_TEMPLATE_META};
+use crate::doctrine::mapping::INVOICE_TEMPLATE;
 use crate::doctrine::methods::{getter, setter, text_setter};
 use crate::timesheet::record::elements;
 
@@ -130,8 +130,6 @@ pub fn register() {
         "__clone",
         void_method(|this, _| separate(this)),
     );
-    let new_field = void_method(|this, _| write(this, "id", Value::Null));
-    register_method(INVOICE_TEMPLATE_META, "__clone", new_field);
     for (name, property) in [
         ("getId", "id"),
         ("getName", "name"),

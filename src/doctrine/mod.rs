@@ -80,6 +80,7 @@ impl Database {
         crate::invoice::register();
         team::register();
         methods::register();
+        crate::own_field::register();
         mapping::declare_for_symfony();
         let configuration = Configuration::new();
         let driver = AttributeDriver::new(mapping::paths(), true)?;

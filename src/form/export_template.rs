@@ -4,7 +4,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{Key, PhpArray, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::{choice_type, text_type};
 use symfony_form::form_builder_interface::FormBuilderInterface;
@@ -20,6 +20,7 @@ use super::preferences::choices;
 use super::setting::{CHOICE_ORDERED_TYPE, translated};
 use super::{FormContext, set_defaults};
 use crate::doctrine::mapping::EXPORT_TEMPLATE;
+use crate::export::columns::own_columns;
 use crate::validator::export_template::RENDERERS;
 
 /// `ExportTemplateSpreadsheetForm::class`.
@@ -149,8 +150,7 @@ fn example(context: &FormContext, text: &str, example: &str) -> Result<Key, Erro
     Ok(Key::from(format!("{text} ({example})").as_str()))
 }
 
-/// `ExportColumnsType`: the columns of a file, in the order of the user. A
-/// plugin of the original can add columns.
+/// `ExportColumnsType`: the columns of a file, in the order of the user.
 struct ExportColumnsType(Arc<FormContext>);
 
 impl ExportColumnsType {
@@ -193,6 +193,12 @@ impl FormTypeInterface for ExportColumnsType {
         let mut groups = php_array!["timesheet" => self.record_columns()?];
         for (group, columns) in GROUPS {
             groups.insert(group, choices(columns).into());
+        }
+        for column in own_columns()? {
+            let group = Key::from(column.source.group());
+            if let Some(Value::Array(columns)) = groups.get_mut(&group) {
+                columns.insert(column.label.as_str(), column.id.into());
+            }
         }
         set_defaults(
             resolver,

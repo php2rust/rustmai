@@ -8,7 +8,7 @@ mod customer;
 mod details;
 mod export_template;
 mod invoice;
-mod meta;
+pub mod meta;
 mod property;
 mod role;
 mod team;
