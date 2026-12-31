@@ -47,6 +47,9 @@ URI = "https://time.example.com/kimai"
 OWN_LINES = re.compile(r"^(\[\d{4}-|\x1b?\[?\d*m?\d{4}-\d\d-\d\dT|\d\d:\d\d:\d\d CRITICAL|ERROR: Bad DOCTYPE)"
                        r"|^\s+(--silent|-q, --quiet|-e, --env|--no-debug|--profile)"
                        r"|^\s+kimai:(reload|reset:|translations)")
+# An error in the log: of Kimai, with the values behind it, and of the port.
+ERROR = re.compile(r'^\d\d:\d\d:\d\d ERROR\s+\[\w+\] (.*?)(?: \["\w+" => .*)?$|^\d{4}-\d\d-\d\dT\S+\s+ERROR\s+[\w:]+: (.*)$')
+COLOUR = re.compile(r"\x1b\[\d*m")
 PATH = re.compile(r"/\S+/\S+[\w)]")
 # The parts of an output that are different on purpose.
 OUTPUT = [
@@ -99,7 +102,9 @@ class Console:
         command = [part.replace("{uri}", case.get("uri", URI)) for part in self.command]
         command += [*arguments, "--no-ansi"]
         result = subprocess.run(command, input=case.get("input", ""), capture_output=True, text=True, check=False)
-        lines = [line for line in (result.stdout + result.stderr).splitlines() if not OWN_LINES.match(line)]
+        lines = [COLOUR.sub("", line) for line in (result.stdout + result.stderr).splitlines()]
+        errors = [found[1] or found[2] for line in lines if (found := ERROR.match(line))]
+        lines = [line for line in lines if not ERROR.match(line) and not OWN_LINES.match(line)]
         if os.environ.get("SHOW"):
             print(*lines, sep="\n")
         parts = {}
@@ -110,6 +115,7 @@ class Console:
             lines = [pattern.sub(replacement, line) for line in lines]
         lines = [line.strip() for line in lines if line.strip()]
         parts["output"] = [f"exit code {result.returncode}", *lines]
+        parts["errors"] = errors
         parts["mails"] = [OUTPUT[1][0].sub("kimai", line) for mail in self.mails.mails for line in plain(text_of(mail, URI))]
         rows = sql(ROWS + ACCOUNTS)
         for pattern in RANDOM_ROWS:

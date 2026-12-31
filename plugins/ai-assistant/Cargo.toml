@@ -1,0 +1,30 @@
+[package]
+name = "rustmai-ai-assistant"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "AI-powered time log parsing and chat assistant for Kimai"
+homepage = "https://github.com/jcroucher/kimai_ai_plugin"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "ai_assistant"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+php2rs-doctrine-orm.workspace = true
+symfony-http-client.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

@@ -1,0 +1,42 @@
+{
+  "fortnox_overview": {
+    "path": "/{_locale}/admin/fortnox",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\FortnoxBundle\\Controller\\FortnoxController::overview",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "fortnox_export_month": {
+    "path": "/{_locale}/admin/fortnox/export",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\FortnoxBundle\\Controller\\FortnoxController::exportMonth",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "fortnox_report": {
+    "path": "/{_locale}/admin/fortnox/report",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\FortnoxBundle\\Controller\\FortnoxController::report",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}

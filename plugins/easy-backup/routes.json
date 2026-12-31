@@ -1,0 +1,81 @@
+{
+  "easy_backup": {
+    "path": "/{_locale}/admin/easy-backup/",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\EasyBackupBundle\\Controller\\EasyBackupController::indexAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "easy_backup_create": {
+    "path": "/{_locale}/admin/easy-backup/create_backup",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\EasyBackupBundle\\Controller\\EasyBackupController::createBackupAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "easy_backup_download": {
+    "path": "/{_locale}/admin/easy-backup/download",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\EasyBackupBundle\\Controller\\EasyBackupController::downloadAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "easy_backup_restore": {
+    "path": "/{_locale}/admin/easy-backup/restore",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\EasyBackupBundle\\Controller\\EasyBackupController::restoreAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "easy_backup_preview": {
+    "path": "/{_locale}/admin/easy-backup/prepareRecovery",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\EasyBackupBundle\\Controller\\EasyBackupController::prepareRecoveryAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "easy_backup_delete": {
+    "path": "/{_locale}/admin/easy-backup/delete",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\EasyBackupBundle\\Controller\\EasyBackupController::deleteAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}

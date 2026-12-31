@@ -1,0 +1,80 @@
+{
+  "management_reports_contracts": {
+    "path": "/{_locale}/reporting/management/contracts",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ManagementReportsBundle\\Controller\\AdminReportsController::contracts",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "management_reports_contracts_export": {
+    "path": "/{_locale}/reporting/management/contracts/export",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ManagementReportsBundle\\Controller\\AdminReportsController::contractsExport",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "management_reports_inactive_customers": {
+    "path": "/{_locale}/reporting/management/inactive-customers",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ManagementReportsBundle\\Controller\\AdminReportsController::inactiveCustomers",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "management_reports_inactive_customers_export": {
+    "path": "/{_locale}/reporting/management/inactive-customers/export",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ManagementReportsBundle\\Controller\\AdminReportsController::inactiveCustomersExport",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "management_reports_summary": {
+    "path": "/{_locale}/reporting/management/summary",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ManagementReportsBundle\\Controller\\SummaryController::report",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "management_reports_summary_export": {
+    "path": "/{_locale}/reporting/management/summary/export",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ManagementReportsBundle\\Controller\\SummaryController::export",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}

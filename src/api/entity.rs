@@ -330,10 +330,8 @@ fn add_times(fields: &mut PhpArray, record: &Timesheet) -> Result<(), Thrown> {
         let date = date.map(|date| date.format(TIME));
         fields.insert(name, date.map_or(Value::Null, Value::from));
     }
-    let duration = record.duration()?;
-    fields.insert("duration", duration.map_or(Value::Null, Value::Int));
-    // An old record can have no value.
-    add(fields, record.object(), &["break"])
+    // An old record can have no values.
+    add(fields, record.object(), &["duration", "break"])
 }
 
 /// The part of a record that comes after its description.

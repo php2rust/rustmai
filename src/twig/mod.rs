@@ -77,6 +77,13 @@ mod templates {
 /// `twig.form_themes`: the theme of a form that names no other one.
 const FORM_THEME: &str = "form/vertical.html.twig";
 
+/// The themes of all forms. The last one is the first to be read.
+fn default_themes() -> Vec<Value> {
+    let themes = plugins().iter().flat_map(|plugin| plugin.form_themes());
+    let themes = themes.copied().chain([FORM_THEME]);
+    themes.map(Value::from).collect()
+}
+
 /// The templates of the application and of the plugins, and the form themes of
 /// Symfony.
 static TEMPLATES: LazyLock<Vec<CompiledEntry>> = LazyLock::new(|| {
@@ -356,7 +363,7 @@ impl Renderer {
                 let environment = weak
                     .upgrade()
                     .ok_or_else(|| Error::logic("The environment does not exist any more."))?;
-                let engine = TwigRendererEngine::new(vec![Value::from(FORM_THEME)], &environment);
+                let engine = TwigRendererEngine::new(default_themes(), &environment);
                 let tokens = Some(form_tokens.clone());
                 let runtime: Runtime =
                     Rc::new(FormRendererRuntime::with_csrf_token_manager(engine, tokens));

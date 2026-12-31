@@ -37,7 +37,7 @@ import urllib.parse
 import urllib.request
 
 from scenarios import FILES as SCENARIOS
-from scenarios import SERVERS, Browser, change, is_same, sign_in, sql
+from scenarios import RANDOM_ID, SERVERS, Browser, change, is_same, sign_in, sql
 from signed_in import remember_me
 
 FILES = pathlib.Path(__file__).resolve().parent / "forms"
@@ -318,7 +318,7 @@ def compare(name: str, submission: dict, accounts: dict[str, str], cookies: dict
             browser.opener = sign_in(address, user, accounts[user])
         try:
             results.append(submit(browser, submission))
-            rows.append(STORED_TODAY.sub("NOW", sql(ROWS)))
+            rows.append(RANDOM_ID.sub("UUID", STORED_TODAY.sub("NOW", sql(ROWS))))
         finally:
             restore()
             if SETTINGS in submission["path"] or submission.get("settings"):

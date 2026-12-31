@@ -302,6 +302,17 @@ fn format_filters() -> Vec<TwigCallable> {
         format("pattern"),
         format("date_short"),
         format("date_time"),
+        // The old name.
+        TwigCallable::filter("date_full", None).rust(
+            "::kimai_rs::twig::formats::date_time",
+            vec![Parameter::required("value")],
+        ),
+        format("duration_decimal"),
+        format("amount"),
+        TwigCallable::filter("multiline_indent", None).rust(
+            "::kimai_rs::twig::formats::multiline_indent",
+            vec![Parameter::required("string"), Parameter::required("indent")],
+        ),
         format("time"),
         format("report_date"),
         format("desc2html").safe(&["html"]),

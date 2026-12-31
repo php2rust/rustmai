@@ -1,0 +1,12 @@
+[
+  {"name": "all records", "user": "boss", "path": "/en/admin/fortnox/report", "form": "time_report", "fields": {"customer": "1", "project": "1", "begin": "2026-03-01", "end": "2026-06-30", "billableOnly": null, "notExportedOnly": null}},
+  {"name": "billable records", "user": "boss", "path": "/sv/admin/fortnox/report", "form": "time_report", "fields": {"customer": "1", "project": "1", "begin": "2026-03-01", "end": "2026-03-31", "notExportedOnly": null}},
+  {"name": "not exported records", "user": "boss", "path": "/en/admin/fortnox/report", "form": "time_report", "fields": {"customer": "1", "project": "1", "begin": "2026-03-01", "end": "2026-03-31", "billableOnly": null}},
+  {"name": "no records", "user": "boss", "path": "/en/admin/fortnox/report", "form": "time_report", "fields": {"customer": "1", "project": "1", "begin": "2020-03-01", "end": "2020-03-31"}},
+  {"name": "wrong order", "user": "boss", "path": "/en/admin/fortnox/report", "form": "time_report", "fields": {"customer": "1", "project": "1", "begin": "2026-03-31", "end": "2026-03-01"}},
+  {"name": "project of another customer", "user": "boss", "path": "/en/admin/fortnox/report", "form": "time_report", "fields": {"customer": "2", "project": "1", "begin": "2026-03-01", "end": "2026-03-31"}},
+  {"name": "nothing", "user": "boss", "path": "/en/admin/fortnox/report", "form": "time_report", "fields": {"customer": "", "project": "", "begin": "", "end": ""}},
+  {"name": "wrong days", "user": "boss", "path": "/en/admin/fortnox/report", "form": "time_report", "fields": {"customer": "1", "project": "1", "begin": "2026-02-31", "end": "x"}},
+  {"name": "unknown customer", "user": "boss", "path": "/en/admin/fortnox/report", "form": "time_report", "fields": {"customer": "99", "project": "99", "begin": "2026-03-01", "end": "2026-03-31"}},
+  {"name": "wrong token", "user": "boss", "path": "/en/admin/fortnox/report", "form": "time_report", "fields": {"_token": "x", "customer": "1", "project": "1"}}
+]

@@ -2919,6 +2919,7 @@ dependencies = [
  "fulgur",
  "getrandom 0.4.4",
  "lopdf",
+ "mime_guess",
  "php2rs-compatibility-tools",
  "php2rs-doctrine-dbal",
  "php2rs-doctrine-event-manager",
@@ -6287,6 +6288,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-ai-assistant"
+version = "1.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-http-client",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+]
+
+[[package]]
 name = "rustmai-api-jwt"
 version = "1.0.0"
 dependencies = [
@@ -6509,6 +6525,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-dompdf-renderer"
+version = "0.1.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-intl-extra",
+ "php2rs-twigphp-string-extra",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+]
+
+[[package]]
 name = "rustmai-duration-rounding"
 version = "2.0.0"
 dependencies = [
@@ -6516,6 +6544,30 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-form",
  "php2rs-rustfony-validator",
+]
+
+[[package]]
+name = "rustmai-easy-backup"
+version = "2.0.5"
+dependencies = [
+ "kimai-rs",
+ "percent-encoding",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-security-core",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+ "rstest",
+ "serde_json",
+ "shlex",
+ "tempfile",
+ "url",
+ "zip 9.10.1",
 ]
 
 [[package]]
@@ -6540,6 +6592,25 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-http-foundation",
  "php2rs-rustfony-http-kernel",
+]
+
+[[package]]
+name = "rustmai-fortnox"
+version = "1.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+ "zip 9.10.1",
 ]
 
 [[package]]
@@ -6599,6 +6670,24 @@ dependencies = [
  "php2rs-rustfony-http-kernel",
  "php2rs-rustfony-security-core",
  "php2rs-twigphp-twig",
+]
+
+[[package]]
+name = "rustmai-invoice-email"
+version = "0.3.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-mime",
+ "php2rs-rustfony-security-csrf",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+ "tracing",
 ]
 
 [[package]]
@@ -6669,6 +6758,22 @@ dependencies = [
  "php2rs-rustfony-http-kernel",
  "php2rs-rustfony-security-core",
  "php2rs-rustfony-security-http",
+]
+
+[[package]]
+name = "rustmai-management-reports"
+version = "0.2.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-translation",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
+ "plugin-build",
 ]
 
 [[package]]
@@ -6750,6 +6855,7 @@ dependencies = [
  "kimai-rs",
  "rstest",
  "rustmai-activity-icon",
+ "rustmai-ai-assistant",
  "rustmai-api-jwt",
  "rustmai-api-user-permissions",
  "rustmai-app-push",
@@ -6766,18 +6872,23 @@ dependencies = [
  "rustmai-dash-news",
  "rustmai-deduction-time",
  "rustmai-description-suggestions",
+ "rustmai-dompdf-renderer",
  "rustmai-duration-rounding",
+ "rustmai-easy-backup",
  "rustmai-fail2ban",
  "rustmai-favourite-timesheet-api",
+ "rustmai-fortnox",
  "rustmai-gitlab",
  "rustmai-grades-reviews",
  "rustmai-guidelines",
  "rustmai-host-timezone",
+ "rustmai-invoice-email",
  "rustmai-invoice-emailer",
  "rustmai-invoice-format-fixation",
  "rustmai-lockdown-per-user",
  "rustmai-login-alerts",
  "rustmai-loopback-auth",
+ "rustmai-management-reports",
  "rustmai-missing-hours",
  "rustmai-oidc",
  "rustmai-personal-calendar-pref",
@@ -6786,6 +6897,7 @@ dependencies = [
  "rustmai-project-context-report",
  "rustmai-quick-restart",
  "rustmai-recalculate-rates",
+ "rustmai-recurring-timesheet",
  "rustmai-resizable-columns",
  "rustmai-running-balance",
  "rustmai-security-headers",
@@ -6867,6 +6979,25 @@ dependencies = [
  "php2rs-rustfony-options-resolver",
  "php2rs-rustfony-validator",
  "plugin-build",
+]
+
+[[package]]
+name = "rustmai-recurring-timesheet"
+version = "1.1.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-security-core",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+ "tracing",
 ]
 
 [[package]]

@@ -16,6 +16,7 @@ workspace = true
 [dependencies]
 kimai-rs.workspace = true
 rustmai-activity-icon = { path = "../activity-icon" }
+rustmai-ai-assistant = { path = "../ai-assistant" }
 rustmai-api-jwt = { path = "../api-jwt" }
 rustmai-api-user-permissions = { path = "../api-user-permissions" }
 rustmai-app-push = { path = "../app-push" }
@@ -32,18 +33,23 @@ rustmai-customer-groups = { path = "../customer-groups" }
 rustmai-dash-news = { path = "../dash-news" }
 rustmai-deduction-time = { path = "../deduction-time" }
 rustmai-description-suggestions = { path = "../description-suggestions" }
+rustmai-dompdf-renderer = { path = "../dompdf-renderer" }
 rustmai-duration-rounding = { path = "../duration-rounding" }
+rustmai-easy-backup = { path = "../easy-backup" }
 rustmai-fail2ban = { path = "../fail2ban" }
 rustmai-favourite-timesheet-api = { path = "../favourite-timesheet-api" }
+rustmai-fortnox = { path = "../fortnox" }
 rustmai-gitlab = { path = "../gitlab" }
 rustmai-grades-reviews = { path = "../grades-reviews" }
 rustmai-guidelines = { path = "../guidelines" }
 rustmai-host-timezone = { path = "../host-timezone" }
+rustmai-invoice-email = { path = "../invoice-email" }
 rustmai-invoice-emailer = { path = "../invoice-emailer" }
 rustmai-invoice-format-fixation = { path = "../invoice-format-fixation" }
 rustmai-lockdown-per-user = { path = "../lockdown-per-user" }
 rustmai-login-alerts = { path = "../login-alerts" }
 rustmai-loopback-auth = { path = "../loopback-auth" }
+rustmai-management-reports = { path = "../management-reports" }
 rustmai-missing-hours = { path = "../missing-hours" }
 rustmai-oidc = { path = "../oidc" }
 rustmai-personal-calendar-pref = { path = "../personal-calendar-pref" }
@@ -52,6 +58,7 @@ rustmai-pomodoro = { path = "../pomodoro" }
 rustmai-project-context-report = { path = "../project-context-report" }
 rustmai-quick-restart = { path = "../quick-restart" }
 rustmai-recalculate-rates = { path = "../recalculate-rates" }
+rustmai-recurring-timesheet = { path = "../recurring-timesheet" }
 rustmai-resizable-columns = { path = "../resizable-columns" }
 rustmai-running-balance = { path = "../running-balance" }
 rustmai-security-headers = { path = "../security-headers" }

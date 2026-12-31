@@ -18,6 +18,17 @@ macro_rules! plugin_translations {
     };
 }
 
+/// The files for the browser that `build.rs` of a plugin listed with
+/// `plugin_build::plugin`: the static `FILES`.
+#[macro_export]
+macro_rules! plugin_files {
+    () => {
+        /// The files of `public/`.
+        static FILES: &[$crate::plugin::PublicFile] =
+            include!(concat!(env!("OUT_DIR"), "/files.rs"));
+    };
+}
+
 /// The templates that `build.rs` of a plugin compiled with
 /// `plugin_build::plugin`: the module `templates`. The package needs the
 /// dependency `twig`.
@@ -124,7 +135,18 @@ pub struct Metadata {
     pub homepage: &'static str,
 }
 
+/// A file for the browser: its name below `public/`, and its content.
+pub type PublicFile = (&'static str, &'static [u8]);
+
 impl Metadata {
+    /// The address of a file, as `assets:install` of Symfony makes it:
+    /// `/bundles/example/js/list.js` for the plugin `ExampleBundle`.
+    pub fn public_path(&self, file: &str) -> String {
+        let name = self.id.to_lowercase();
+        let name = name.strip_suffix("bundle").unwrap_or(&name);
+        format!("/bundles/{name}/{file}")
+    }
+
     /// The object for a template.
     pub fn view(&self) -> Value {
         let metadata = view_object(
@@ -308,6 +330,12 @@ pub trait Plugin: Send + Sync {
 
     /// The files of `translations/` that the crate `plugin-build` found.
     fn translations(&self) -> &'static [Messages] {
+        &[]
+    }
+
+    /// The files for the browser, from [`plugin_files!`](crate::plugin_files).
+    /// See [`Metadata::public_path`] for their address.
+    fn files(&self) -> &'static [PublicFile] {
         &[]
     }
 
@@ -744,6 +772,11 @@ pub trait Plugin: Send + Sync {
     /// `Form/`: the types of the forms of the plugin.
     fn form_types(&self, _: &Arc<FormContext>) -> Vec<Arc<dyn FormTypeInterface>> {
         Vec::new()
+    }
+
+    /// `twig.form_themes`: the templates with the blocks of those types.
+    fn form_themes(&self) -> &'static [&'static str] {
+        &[]
     }
 
     /// The extensions of forms (`AbstractTypeExtension`).

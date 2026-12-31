@@ -159,6 +159,9 @@ pub fn register() {
     }
     let fields = method(|this, _| visible_meta_fields(this));
     register_method(INVOICE_TEMPLATE, "getVisibleMetaFields", fields);
+    // Older templates ask for it. An invoice always has decimal hours.
+    let is_decimal = method(|_, _| Ok(true.into()));
+    register_method(INVOICE_TEMPLATE, "isDecimalDuration", is_decimal);
     for (name, property) in [
         ("setCustomer", "customer"),
         ("setTitle", "title"),

@@ -57,6 +57,7 @@ tempfile = "3"
 tracing = "0.1.44"
 twig = { package = "php2rs-twigphp-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
 twig_string_extra = { package = "php2rs-twigphp-string-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
+zip = { version = "9.10.1", default-features = false, features = ["deflate"] }
 
 # The Google Rust style guide, as lints: https://google.github.io/styleguide/rustguide.html
 # From php2rust/symfony--symfony-rs (MIT); the notes on hits are of that repository.
@@ -227,6 +228,7 @@ twig_intl_extra.workspace = true
 twig_string_extra = { package = "php2rs-twigphp-string-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
 axum = "0.8.9"
 base64.workspace = true
+mime_guess = "2.0.5"
 png = "0.18.1"
 qrcodegen = "1.8.0"
 rust_xlsxwriter = "0.107.0"
@@ -253,7 +255,7 @@ samael-crypto = "0.1.0"
 sha1 = { version = "0.11.0", features = ["oid"] }
 tempfile = "3"
 uppsala = "0.12.4"
-zip = { version = "9.10.1", default-features = false, features = ["deflate"] }
+zip.workspace = true
 
 [dev-dependencies]
 rstest = "0.26"

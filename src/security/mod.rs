@@ -105,7 +105,7 @@ use crate::services::Services;
 use crate::user::User;
 
 /// The name of the firewall and of its context in the session.
-pub(crate) const FIREWALL: &str = "secured_area";
+pub const FIREWALL: &str = "secured_area";
 /// The route of the logout.
 const LOGOUT_ROUTE: &str = "logout";
 /// The name of the remember-me cookie.

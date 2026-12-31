@@ -268,11 +268,11 @@ fn file(
 
 /// `getFileResponse($file, $filename, $contentType)`: a file that the browser
 /// stores.
-pub(super) fn attachment(
-    content: Vec<u8>,
-    name: &str,
-    content_type: &str,
-) -> Result<Response, Throwable> {
+///
+/// # Errors
+///
+/// The file cannot be written.
+pub fn attachment(content: Vec<u8>, name: &str, content_type: &str) -> Result<Response, Throwable> {
     let file = FileArgument::Temp(TempFile::new(content));
     let headers = [("Content-Type", content_type)];
     let mut response = binary_file_response::new(file, 200, headers, false, None, false, false)

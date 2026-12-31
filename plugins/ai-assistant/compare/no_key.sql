@@ -1,0 +1,3 @@
+-- The settings of the assistant without a key.
+-- signs in
+-- /admin/ai_settings

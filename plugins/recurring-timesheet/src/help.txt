@@ -1,0 +1,6 @@
+Finds the latest entry of every recurring series and creates the follow-up entries that are due today or earlier.
+Every created entry is a copy of the latest entry of its series, shifted by the configured interval.
+
+Register it as a daily cron job, e.g.:
+
+    5 0 * * * /usr/bin/php /var/www/kimai/bin/console kimai:recurring-timesheet:run --no-interaction

@@ -20,6 +20,7 @@ use twig::runtime::{Call, R};
 use super::functions::{text, with_extension};
 use crate::export::format::two_decimals;
 use crate::form::date_range;
+use crate::timesheet::seconds_of;
 use crate::user::User;
 use crate::{format, locales, markdown};
 
@@ -242,6 +243,43 @@ pub fn money(call: &Call<'_>, arguments: Vec<Value>) -> R {
         let text = format::money(locale, amount, currency.as_deref(), with_symbol)?;
         Ok(Value::from(text.unwrap_or_default()))
     })
+}
+
+/// `$amount|amount`: a number of the user's language.
+pub fn amount(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    let amount = arguments.first().filter(|amount| !amount.is_null());
+    let Some(amount) = amount.filter(|_| !text(&arguments, 0).is_empty()) else {
+        return Ok(Value::from("0"));
+    };
+    with_extension(call, |extension| {
+        let text = format::amount(extension.format_locale(), to_float(amount))?;
+        Ok(Value::from(text))
+    })
+}
+
+/// `$duration|duration_decimal`: the hours with two decimals.
+pub fn duration_decimal(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    let seconds = seconds_of(arguments.first().unwrap_or(&Value::Null))?;
+    with_extension(call, |extension| {
+        let text = format::duration_decimal(extension.format_locale(), seconds)?;
+        Ok(Value::from(text))
+    })
+}
+
+/// `multilineIndent($string, $indent)`: `$indent` before each line.
+pub fn indented(string: &str, indent: &str) -> String {
+    if string.is_empty() {
+        return String::new();
+    }
+    let string = string.replace("\r\n", "\n");
+    let lines = string.split('\n').map(|line| format!("{indent}{line}"));
+    lines.collect::<Vec<_>>().join("\n")
+}
+
+/// `$string|multiline_indent($indent)`.
+pub fn multiline_indent(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    let (string, indent) = (text(&arguments, 0), text(&arguments, 1));
+    Ok(Value::from(indented(&string, &indent)))
 }
 
 /// `isMarkdownEnabled()`: the descriptions and the comments are Markdown.

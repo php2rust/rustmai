@@ -12,7 +12,7 @@ use symfony_validator::constraint_validator::ConstraintValidatorInterface;
 use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::exception::Error;
 
-use super::{RuleContext, TimesheetConstraint, budget, violate};
+use super::{DOMAIN, RuleContext, TimesheetConstraint, budget, violate};
 use crate::doctrine::entity::{id_of, read, related};
 use crate::format;
 use crate::lockdown::Lockdown;
@@ -24,6 +24,11 @@ use crate::timesheet::{TrackingMode, duration};
 
 /// `TimesheetLongRunningValidator`: no record can be longer than a year.
 const LONGEST_DURATION: i64 = 31_536_000;
+
+/// `TimesheetFutureTimes::BEGIN_IN_FUTURE_ERROR`.
+pub const BEGIN_IN_FUTURE: &str = "kimai-timesheet-future-times-01";
+/// `TimesheetFutureTimes::END_IN_FUTURE_ERROR`.
+pub const END_IN_FUTURE: &str = "kimai-timesheet-future-times-02";
 
 /// The rules that a constraint has.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -85,6 +90,21 @@ impl ConstraintValidatorInterface for TimesheetValidator {
 /// A violation without parameters.
 fn refuse(context: &mut ExecutionContext, path: &str, message: &str) -> Result<(), Error> {
     violate(context, path, message, PhpArray::new())
+}
+
+/// The same with a code, for the callers that permit it.
+fn refuse_with(
+    context: &mut ExecutionContext,
+    path: &str,
+    message: &str,
+    code: &str,
+) -> Result<(), Error> {
+    context
+        .build_violation(message)?
+        .at_path(path)
+        .set_translation_domain(DOMAIN)
+        .set_code(code)
+        .add_violation()
 }
 
 fn is_on(rules: &RuleContext, name: &str) -> bool {
@@ -220,10 +240,11 @@ fn check_future(
     };
     if is_later(record.begin()?, latest("begin")) {
         let message = "The begin date cannot be in the future.";
-        refuse(context, "begin_date", message)?;
+        refuse_with(context, "begin_date", message, BEGIN_IN_FUTURE)?;
     }
     if is_later(record.end()?, latest("end")) {
-        refuse(context, "end_time", "The end date cannot be in the future.")?;
+        let message = "The end date cannot be in the future.";
+        refuse_with(context, "end_time", message, END_IN_FUTURE)?;
     }
     Ok(())
 }

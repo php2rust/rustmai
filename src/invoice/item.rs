@@ -2,7 +2,7 @@
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::date::object::DateTime;
-use php2rs_compatibility_tools::value::{Object, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 
 use crate::doctrine::entity::{read, read_text};
 use crate::timesheet::record::{Timesheet, elements};
@@ -118,7 +118,11 @@ impl Item {
             |date: &Option<DateTimeImmutable>| date.clone().map_or(Value::Null, DateTime::object);
         let entity = |entity: &Option<Object>| entity.clone().map_or(Value::Null, Value::Object);
         let rate = |rate: Option<f64>| rate.map_or(Value::Null, Value::Float);
-        let text = |text: &Option<String>| text.as_deref().map_or(Value::Null, Value::from);
+        let text = |text: Option<&str>| text.map_or(Value::Null, Value::from);
+        let applied = self.fixed_rate.or(self.hourly_rate).unwrap_or_default();
+        let tags = self.tags.iter().map(|tag| Value::from(tag.as_str()));
+        let fields = self.fields.iter();
+        let fields = fields.map(|(name, value)| (name.as_str(), value.clone()));
         view_object(
             "App\\Invoice\\InvoiceItem",
             [
@@ -132,7 +136,14 @@ impl Item {
                 ("getUser", entity(&self.user)),
                 ("getActivity", entity(&self.activity)),
                 ("getProject", entity(&self.project)),
-                ("getDescription", text(&self.description)),
+                ("getDescription", text(self.description.as_deref())),
+                ("getAppliedRate", applied.into()),
+                ("isFixedRate", self.fixed_rate.is_some().into()),
+                ("getInternalRate", self.internal_rate.into()),
+                ("getType", text(self.kind)),
+                ("getCategory", text(self.category.as_deref())),
+                ("getTags", PhpArray::list(tags).into()),
+                ("getAdditionalFields", PhpArray::from_iter(fields).into()),
             ],
         )
     }

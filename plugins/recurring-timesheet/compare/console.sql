@@ -1,0 +1,72 @@
+-- One series for each unit, and series that cannot continue.
+INSERT INTO kimai2_users (id, username, email, password, alias, enabled, registration_date, roles, auth, system_account) VALUES
+  (503, 'gone', 'gone@example.com', 'x', 'Gone', 0, NULL, '[]', 'kimai', 0),
+  (504, 'small', 'small@example.com', 'x', 'Small', 1, NULL, '[]', 'kimai', 0);
+INSERT INTO kimai2_user_preferences (user_id, name, value) VALUES (504, 'timezone', 'America/New_York'), (504, 'language', 'de'), (504, 'locale', 'de');
+UPDATE kimai2_timesheet SET end_time = start_time + INTERVAL 1 HOUR WHERE end_time IS NULL;
+DELETE FROM kimai2_timesheet_meta;
+INSERT INTO kimai2_projects (id, customer_id, name, visible, budget, time_budget, billable, global_activities, end)
+  VALUES (60, 1, 'Ended', 1, 0, 0, 1, 1, '2026-04-02');
+INSERT INTO kimai2_timesheet (id, user, activity_id, project_id, start_time, end_time, duration, rate, billable, timezone, date_tz, description) VALUES
+  (300, 2, 1, 1, '2026-01-31 08:00:00', '2026-01-31 10:30:00', TIMESTAMPDIFF(SECOND, '2026-01-31 08:00:00', '2026-01-31 10:30:00'), 5, 1, 'UTC', DATE('2026-01-31 08:00:00'), 'Text of 300'),
+  (301, 2, 1, 1, '2026-03-20 23:30:00', '2026-03-21 07:00:00', TIMESTAMPDIFF(SECOND, '2026-03-20 23:30:00', '2026-03-21 07:00:00'), 5, 1, 'UTC', DATE('2026-03-20 23:30:00'), 'Text of 301'),
+  (302, 3, 1, 1, '2026-03-27 08:00:00', '2026-03-27 09:00:00', TIMESTAMPDIFF(SECOND, '2026-03-27 08:00:00', '2026-03-27 09:00:00'), 5, 1, 'UTC', DATE('2026-03-27 08:00:00'), 'Text of 302'),
+  (303, 2, 1, 1, '2024-02-29 08:00:00', '2024-02-29 09:00:00', TIMESTAMPDIFF(SECOND, '2024-02-29 08:00:00', '2024-02-29 09:00:00'), 5, 1, 'UTC', DATE('2024-02-29 08:00:00'), 'Text of 303'),
+  (304, 2, 1, 1, '2026-04-01 08:00:00', '2026-04-01 09:00:00', TIMESTAMPDIFF(SECOND, '2026-04-01 08:00:00', '2026-04-01 09:00:00'), 5, 1, 'UTC', DATE('2026-04-01 08:00:00'), 'Text of 304'),
+  (305, 2, 1, 1, '2026-04-01 08:00:00', '2026-04-01 09:00:00', TIMESTAMPDIFF(SECOND, '2026-04-01 08:00:00', '2026-04-01 09:00:00'), 5, 1, 'UTC', DATE('2026-04-01 08:00:00'), 'Text of 305'),
+  (306, 2, 1, 1, '2026-04-01 08:00:00', NULL, 0, 5, 1, 'UTC', DATE('2026-04-01 08:00:00'), 'Text of 306'),
+  (307, 2, 1, 1, '2026-03-01 08:00:00', '2026-03-01 09:00:00', TIMESTAMPDIFF(SECOND, '2026-03-01 08:00:00', '2026-03-01 09:00:00'), 5, 1, 'UTC', DATE('2026-03-01 08:00:00'), 'Text of 307'),
+  (308, 2, 1, 1, '2026-03-02 08:00:00', '2026-03-02 09:00:00', TIMESTAMPDIFF(SECOND, '2026-03-02 08:00:00', '2026-03-02 09:00:00'), 5, 1, 'UTC', DATE('2026-03-02 08:00:00'), 'Text of 308'),
+  (309, 503, 1, 1, '2026-04-01 08:00:00', '2026-04-01 09:00:00', TIMESTAMPDIFF(SECOND, '2026-04-01 08:00:00', '2026-04-01 09:00:00'), 5, 1, 'UTC', DATE('2026-04-01 08:00:00'), 'Text of 309'),
+  (310, 2, 1, 1, '2025-10-01 08:00:00', '2025-10-01 08:10:00', TIMESTAMPDIFF(SECOND, '2025-10-01 08:00:00', '2025-10-01 08:10:00'), 5, 1, 'UTC', DATE('2025-10-01 08:00:00'), 'Text of 310'),
+  (311, 504, 1, 1, '2026-03-26 22:30:00', '2026-03-27 02:00:00', TIMESTAMPDIFF(SECOND, '2026-03-26 22:30:00', '2026-03-27 02:00:00'), 5, 1, 'America/New_York', DATE('2026-03-26 22:30:00'), 'Text of 311'),
+  (312, 2, 1, 60, '2026-04-02 08:00:00', '2026-04-02 09:00:00', TIMESTAMPDIFF(SECOND, '2026-04-02 08:00:00', '2026-04-02 09:00:00'), 5, 1, 'UTC', DATE('2026-04-02 08:00:00'), 'Text of 312'),
+  (313, 2, 1, 1, '2024-01-01 08:00:00', '2024-01-01 08:05:00', TIMESTAMPDIFF(SECOND, '2024-01-01 08:00:00', '2024-01-01 08:05:00'), 5, 1, 'UTC', DATE('2024-01-01 08:00:00'), 'Text of 313');
+INSERT INTO kimai2_timesheet_meta (timesheet_id, name, value, visible) VALUES
+  (300, 'recurring', '1', 1),
+  (300, 'recurring_interval', '1 month', 0),
+  (300, 'recurring_series', '00000000-0000-1000-8000-000000000010', 0),
+  (300, 'recurring_description', '{start} | {end} | {start_date} | {end_date} | {month} | {year}', 0),
+  (301, 'recurring', '1', 1),
+  (301, 'recurring_interval', '3 day', 0),
+  (301, 'recurring_series', '00000000-0000-1000-8000-000000000011', 0),
+  (302, 'recurring', '1', 1),
+  (302, 'recurring_interval', '1 week', 0),
+  (302, 'recurring_series', '00000000-0000-1000-8000-000000000012', 0),
+  (302, 'recurring_description', '{start_date}', 0),
+  (303, 'recurring', '1', 1),
+  (303, 'recurring_interval', '1 year', 0),
+  (303, 'recurring_series', '00000000-0000-1000-8000-000000000013', 0),
+  (303, 'recurring_description', '{end_date} {x}', 0),
+  (304, 'recurring', '1', 1),
+  (304, 'recurring_interval', '31 day', 0),
+  (304, 'recurring_series', '00000000-0000-1000-8000-000000000014', 0),
+  (305, 'recurring', '1', 1),
+  (305, 'recurring_interval', '1 hour', 0),
+  (305, 'recurring_series', '00000000-0000-1000-8000-000000000015', 0),
+  (306, 'recurring', '1', 1),
+  (306, 'recurring_interval', '1 day', 0),
+  (306, 'recurring_series', '00000000-0000-1000-8000-000000000016', 0),
+  (307, 'recurring', '1', 1),
+  (307, 'recurring_interval', '1 day', 0),
+  (307, 'recurring_series', '00000000-0000-1000-8000-000000000017', 0),
+  (308, 'recurring', '0', 1),
+  (308, 'recurring_interval', '1 day', 0),
+  (308, 'recurring_series', '00000000-0000-1000-8000-000000000017', 0),
+  (309, 'recurring', '1', 1),
+  (309, 'recurring_interval', '1 day', 0),
+  (309, 'recurring_series', '00000000-0000-1000-8000-000000000018', 0),
+  (310, 'recurring', 'yes', 1),
+  (310, 'recurring_interval', '1 DAY', 0),
+  (310, 'recurring_series', '00000000-0000-1000-8000-000000000019', 0),
+  (311, 'recurring', '1', 1),
+  (311, 'recurring_interval', ' 1  day ', 0),
+  (311, 'recurring_series', '00000000-0000-1000-8000-000000000020', 0),
+  (311, 'recurring_description', '{start_date} {month}', 0),
+  (312, 'recurring', '1', 1),
+  (312, 'recurring_interval', '1 day', 0),
+  (312, 'recurring_series', '00000000-0000-1000-8000-000000000021', 0),
+  (313, 'recurring', '1', 1),
+  (313, 'recurring_interval', '1 day', 0),
+  (313, 'recurring_series', '00000000-0000-1000-8000-000000000022', 0);
+INSERT INTO kimai2_timesheet_tags (timesheet_id, tag_id) VALUES (300, 1), (300, 2);
