@@ -76,7 +76,8 @@ def wait(address):
 @contextlib.contextmanager
 def servers(settings):
     """Kimai and the port with this text of a settings file."""
-    clear = "cd /opt/kimai && php bin/console cache:clear -q && chown -R www-data var/cache\n"
+    # The restart drops the compiled files that the web server has in memory.
+    clear = "cd /opt/kimai && php bin/console cache:clear -q && chown -R www-data var/cache && apachectl graceful 2>/dev/null\n"
     shell("KIMAI_SHELL", f"cat > {CONFIGURATION} <<'SETTINGS'\n{settings}\nSETTINGS\n{clear}")
     port = None
     try:

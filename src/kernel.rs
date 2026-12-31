@@ -34,6 +34,7 @@ use symfony_http_kernel::validate_request_listener::ValidateRequestListener;
 use symfony_runtime::http_kernel_runner::RunnableKernel;
 
 use crate::error::{message, throwable};
+use crate::routing::ConditionalMatcher;
 use crate::services::{Application, Services, session_options};
 use crate::trusted_hosts::trust;
 use crate::{controller, event_subscriber, locales, routing, security};
@@ -103,8 +104,12 @@ impl Kernel {
 
     fn listeners(&self, services: &Arc<Services>) -> Result<(), Throwable> {
         let stack = &services.request_stack;
+        let matcher = ConditionalMatcher {
+            matcher: Arc::clone(&routing::routes().map_err(message)?.matcher),
+            has_login_form: services.configuration.is_login_form_active(),
+        };
         let router = RouterListener::new(
-            Matcher::Request(Arc::clone(&routing::routes().map_err(message)?.matcher) as _),
+            Matcher::Request(Arc::new(matcher)),
             stack.clone(),
             RouterOptions {
                 context: Some(services.router.context()),

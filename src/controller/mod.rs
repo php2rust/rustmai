@@ -53,6 +53,7 @@ mod quick_entry;
 pub mod redirect;
 mod registration;
 mod reporting;
+mod saml;
 mod search;
 pub mod security;
 mod system_configuration;
@@ -127,6 +128,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         redirect::framework_class(services),
         redirect::routing_class(services),
         registration::class(services),
+        saml::class(services),
         security::class(services),
         security::two_factor_class(services),
         tag::class(services),

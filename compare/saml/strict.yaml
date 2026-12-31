@@ -1,0 +1,60 @@
+# Each side signs and encrypts all that it can, and the login form is off.
+kimai:
+    user:
+        login: false
+    saml:
+        activate: true
+        title: Company
+        provider: microsoft
+        usernameAttribute: Login
+        mapping:
+            - { saml: $Email, kimai: email }
+            - { saml: $Password, kimai: password }
+            - { saml: $Avatar, kimai: avatar }
+        roles:
+            resetOnLogin: false
+            attribute: Roles
+            mapping:
+                - { saml: Admins, kimai: ROLE_ADMIN }
+        connection:
+            cleanupLongRelayState: true
+            idp:
+                entityId: https://idp.example.com/entity?id=1
+                singleSignOnService:
+                    url: https://idp.example.com/sso
+                singleLogoutService:
+                    url: https://idp.example.com/slo?a=b
+                x509certMulti:
+                    signing: [OTHER_CERTIFICATE, IDP_CERTIFICATE]
+                    encryption: [IDP_CERTIFICATE]
+            sp:
+                entityId: https://time.example.com/auth/saml/metadata
+                assertionConsumerService:
+                    url: https://time.example.com/auth/saml/acs
+                attributeConsumingService:
+                    serviceName: Time <tracking>
+                    serviceDescription: A & B
+                    requestedAttributes:
+                        - { name: Email, isRequired: true, nameFormat: 'urn:oasis:names:tc:SAML:2.0:attrname-format:basic', friendlyName: mail }
+                        - { name: Roles }
+                singleLogoutService:
+                    url: https://time.example.com/auth/saml/logout
+                NameIDFormat: urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress
+                x509cert: SP_CERTIFICATE
+                privateKey: SP_KEY
+            baseurl: https://time.example.com/auth/saml/
+            strict: true
+            security:
+                nameIdEncrypted: true
+                authnRequestsSigned: true
+                logoutRequestSigned: true
+                logoutResponseSigned: true
+                wantMessagesSigned: true
+                wantAssertionsSigned: true
+                wantAssertionsEncrypted: true
+                wantNameIdEncrypted: true
+                requestedAuthnContext: ['urn:oasis:names:tc:SAML:2.0:ac:classes:Password', 'urn:oasis:names:tc:SAML:2.0:ac:classes:X509']
+                signMetadata: true
+                lowercaseUrlencoding: true
+                signatureAlgorithm: http://www.w3.org/2001/04/xmldsig-more#rsa-sha512
+                digestAlgorithm: http://www.w3.org/2001/04/xmlenc#sha512

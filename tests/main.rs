@@ -20,6 +20,7 @@ mod queries;
 mod quick_entry;
 mod roles;
 mod routing;
+mod saml;
 mod settings;
 mod statistic;
 mod tag_list;

@@ -1,0 +1,21 @@
+# As `fingerprint.yaml`, with a mapping that fits.
+kimai:
+    saml:
+        activate: true
+        mapping:
+            - { saml: $Email, kimai: email }
+        connection:
+            idp:
+                entityId: https://idp.example.com/entity?id=1
+                singleSignOnService:
+                    url: https://idp.example.com/sso
+                certFingerprint: IDP_FINGERPRINT
+                certFingerprintAlgorithm: sha256
+            sp:
+                entityId: https://time.example.com/auth/saml/metadata
+                assertionConsumerService:
+                    url: https://time.example.com/auth/saml/acs
+                x509cert: SP_CERTIFICATE
+                privateKey: SP_KEY
+            baseurl: https://time.example.com/auth/saml/
+            strict: false

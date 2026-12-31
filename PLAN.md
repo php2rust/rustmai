@@ -73,7 +73,6 @@ is corrected in the repository of that port, not here.
 
 ## Not ported in phase 1
 
-- SAML.
 - The limit for unknown session ids (250 each hour) and trusted proxies.
 
 ## Not ported in the timesheet list
@@ -249,6 +248,24 @@ makes to Parsedown: an image is only a link, and HTML stays text.
 - The events before a mail goes out (`EmailSelfRegistrationEvent`,
   `EmailPasswordResetEvent` and others), which only plugins use.
 - The special value `REMOTE_ADDR` in `TRUSTED_PROXIES`.
+
+## Different in the sign-in with SAML
+
+- The program reads the user only from the text that a signature protects.
+  php-saml checks the signature and then reads the message again.
+- It checks the signature of a message before it decrypts a part of it, also
+  without the setting `strict`.
+- The log has one text for each wrong signature. php-saml tells which part is
+  wrong. The setting `debug` has no effect.
+- The name of the user can be missing in a message (`wantNameId: false`), but
+  with `wantXMLValidation` such a message does not obey the schema. This is a
+  defect of the crate `uppsala` for a `choice` whose parts start with the same
+  element.
+- php-saml refuses a signed assertion after its encryption when it has an
+  encrypted name with spaces between the elements. The port accepts it.
+- The ids of the messages that were used are files in `DATA_DIR/saml`.
+- The `X-Forwarded-*` headers count only if they come from an address in
+  `TRUSTED_PROXIES`.
 
 ## Different in the login links and the limits
 

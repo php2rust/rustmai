@@ -97,11 +97,12 @@ use crate::doctrine::mapping::USER;
 use crate::error::throwable;
 use crate::ldap::{self, LdapManager};
 use crate::routing::Router;
+use crate::saml::{self, SamlAuthenticator};
 use crate::services::Services;
 use crate::user::User;
 
 /// The name of the firewall and of its context in the session.
-const FIREWALL: &str = "secured_area";
+pub(crate) const FIREWALL: &str = "secured_area";
 /// The route of the logout.
 const LOGOUT_ROUTE: &str = "logout";
 /// The name of the remember-me cookie.
@@ -398,6 +399,26 @@ fn logout_listener(
     )
 }
 
+/// The program tries the authenticators in this order.
+fn authenticator_manager(
+    services: &Services,
+    dispatcher: &Arc<dyn EventDispatcherInterface>,
+    authenticators: &[Arc<dyn AuthenticatorInterface>],
+) -> AuthenticatorManager {
+    AuthenticatorManager::new(
+        authenticators
+            .iter()
+            .map(AuthenticatorObject::value)
+            .collect(),
+        Arc::clone(&services.token_storage) as _,
+        Arc::clone(dispatcher),
+        FIREWALL,
+        None,
+        ExposeSecurityLevel::None,
+        Vec::new(),
+    )
+}
+
 /// Adds the firewall to the dispatcher of a request.
 ///
 /// # Errors
@@ -421,6 +442,7 @@ pub fn register(
         // Before the listener that knows only the passwords of the database.
         ldap::register(services, directory, &**dispatcher)?;
     }
+    saml::register(services, &**dispatcher)?;
     external_user::register(&**dispatcher)?;
     let provider = provider::chain(services, directory.clone());
     let remember_me = remember_me_handler(services, &provider)?;
@@ -431,6 +453,8 @@ pub fn register(
     let options = login_options();
     let success = DefaultAuthenticationSuccessHandler::new(Arc::clone(http_utils), &options, None);
     success.set_firewall_name(FIREWALL);
+    let saml: Arc<dyn AuthenticatorInterface> =
+        Arc::new(SamlAuthenticator::new(services, Arc::clone(&kernel)));
     let failure = DefaultAuthenticationFailureHandler::new(
         kernel,
         Arc::clone(http_utils),
@@ -459,20 +483,14 @@ pub fn register(
     let access_map = Arc::new(access_map());
     let two_factor = Arc::new(TwoFactor::new(services, Arc::clone(&access_map) as _));
     two_factor.register(&**dispatcher)?;
-    let manager = AuthenticatorManager::new(
-        vec![
-            AuthenticatorObject::value(&login_links),
-            AuthenticatorObject::value(&form_login),
-            AuthenticatorObject::value(&two_factor.authenticator()),
-            AuthenticatorObject::value(&remembered),
-        ],
-        Arc::clone(token_storage) as _,
-        Arc::clone(dispatcher),
-        FIREWALL,
-        None,
-        ExposeSecurityLevel::None,
-        Vec::new(),
-    );
+    let authenticators = [
+        saml,
+        login_links as _,
+        Arc::clone(&form_login),
+        two_factor.authenticator() as _,
+        remembered,
+    ];
+    let manager = authenticator_manager(services, dispatcher, &authenticators);
 
     let access = AccessListener::new(
         Arc::clone(token_storage) as _,

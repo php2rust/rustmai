@@ -79,6 +79,21 @@ docker exec -i ldap ldapadd -x -D cn=admin,dc=example,dc=org -w admin < compare/
 LDAP_HOST=172.18.0.4 python3 compare/ldap.py
 ```
 
+## The sign-in with SAML
+
+`saml.py` is the identity provider. For each settings file in `saml/` it makes
+new keys, signs and encrypts the messages with the library of Kimai, and sends
+them to both servers. It compares the pages, the metadata, the accounts and the
+sign-out. It needs the variables of `external.py`, and as `ldap.py` it clears
+the cache of Kimai:
+
+```sh
+SHOW=1 python3 compare/saml.py plain strict fingerprint loose
+```
+
+With `SHOW` it prints where Kimai sends the user, so that you see which cases
+reach a sign-in. `plain` takes about two minutes.
+
 ## Settings, teams and permissions
 
 `scenarios.py` compares the lists for each file in `scenarios/`. A
@@ -108,6 +123,8 @@ submissions in `NAME.json`:
 ```sh
 SHOW=1 python3 compare/forms.py basic rates
 ```
+
+`{super_admin}` in an address is the number of this role in the database.
 
 A submission that must not reach its form has the mark `denied`. The script
 reports each other submission that ends at a closed page or at the sign-in

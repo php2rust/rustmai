@@ -193,6 +193,16 @@ lopdf = "0.45.0"
 comrak = { version = "1.5.0", default-features = false }
 quick-xml = "0.43.0"
 umya-spreadsheet = "3.1.1"
+aes = "0.9.4"
+cbc = { version = "0.2.1", features = ["alloc"] }
+flate2 = "1"
+getrandom = { version = "0.4.4", features = ["sys_rng"] }
+rsa = { version = "0.10.0", features = ["pkcs1v15"] }
+sha2 = { version = "0.11.0", features = ["oid"] }
+samael-crypto = "0.1.0"
+sha1 = { version = "0.11.0", features = ["oid"] }
+tempfile = "3"
+uppsala = "0.12.4"
 zip = { version = "9.10.1", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]

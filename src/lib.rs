@@ -42,6 +42,7 @@ pub mod reporting;
 pub mod repository;
 pub mod role;
 pub mod routing;
+pub mod saml;
 pub mod search_term;
 pub mod security;
 pub mod server;

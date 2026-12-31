@@ -4,13 +4,17 @@
 use std::fmt;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{
+    Handle, Key, PhpArray, PhpObject, PhpString, Thrown, Value,
+};
 use serde_json::{Map, Value as Json};
 use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::router_listener::RequestMatcherInterface;
 use symfony_routing::compiled_url_generator::{CompiledRoutes, CompiledUrlGenerator};
 use symfony_routing::compiled_url_generator_dumper::CompiledUrlGeneratorDumper;
-use symfony_routing::exception::Error;
+use symfony_routing::exception::{Class, Error};
 use symfony_routing::redirectable_compiled_url_matcher::Redirector;
 use symfony_routing::redirectable_url_matcher::RedirectableUrlMatcher;
 use symfony_routing::request_context::{RequestContext, RequestContextAwareInterface};
@@ -22,7 +26,11 @@ use symfony_routing::url_generator::{
 use symfony_security_http::http_utils::{UrlGenerator, UrlMatcher};
 use symfony_security_http::login_link::login_link_handler::LoginLinkUrlGenerator;
 
+use crate::error::throwable;
 use crate::json;
+
+/// The route of the login form.
+const LOGIN_CHECK: &str = "security_check";
 
 /// The matcher that all requests share. A path with a wrong final slash gets
 /// a redirect.
@@ -79,8 +87,7 @@ fn route(definition: &Json) -> Result<Route, Box<dyn std::error::Error>> {
     if let Some(requirements) = object(definition, "requirements") {
         route.set_requirements(&json::php_array(requirements))?;
     }
-    // `condition` is not read: the only one, of `security_check`, is false
-    // when the login form is off. That needs SAML, which is not ported.
+    // `ConditionalMatcher` has the only `condition`.
     Ok(route)
 }
 
@@ -225,6 +232,32 @@ impl UrlMatcher for RouteMatcher {
     fn match_path(&self, path: &[u8]) -> Result<PhpArray, Throwable> {
         let found = self.0.match_path(path);
         found.map_err(|error| Arc::new(error) as Throwable)
+    }
+}
+
+/// The matcher of a request. The route `security_check` has the condition
+/// `service('system_configuration').isLoginFormActive()`.
+pub struct ConditionalMatcher {
+    pub matcher: Arc<Matcher>,
+    pub has_login_form: bool,
+}
+
+impl RequestMatcherInterface for ConditionalMatcher {
+    fn match_request(&self, request: &RequestHandle) -> Result<PhpArray, Throwable> {
+        let found = RequestMatcherInterface::match_request(&*self.matcher, request)?;
+        let route = found
+            .get(&Key::from("_route"))
+            .and_then(Value::to_php_string);
+        let is_login = route.is_some_and(|route| route.as_bytes() == LOGIN_CHECK.as_bytes());
+        if is_login && !self.has_login_form {
+            let path = request
+                .with_mut(Request::get_path_info)
+                .map_err(throwable)?;
+            let path = path.to_string_lossy();
+            let message = format!("No routes found for \"{path}\".");
+            return Err(Arc::new(Error::new(Class::ResourceNotFound, message)));
+        }
+        Ok(found)
     }
 }
 

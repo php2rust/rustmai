@@ -17,7 +17,7 @@ has a name and a logo of its own, and it contains no code of paid plugins.
 
 The pages of Kimai, its JSON API, its console commands and the installation of
 its database are ported. [PLAN.md](PLAN.md) lists what is left out on purpose,
-such as SAML and the plugins in PHP. **Nobody uses this port for real
+such as the plugins in PHP. **Nobody uses this port for real
 data yet. Make a copy of your database before you try it.**
 
 ## Run it
@@ -49,7 +49,7 @@ of an older version of Kimai to the tables of version 2.78.0.
 | `MAILER_FROM` | the address that sends the mails | empty; set it with `MAILER_URL` |
 | `TRUSTED_HOSTS` | the names of this server, with `\|` between two; without it, nobody can ask for a new password, and the mails about an account have no links | empty |
 | `TRUSTED_PROXIES` | the addresses of the proxies in front of this server, with a comma between two | empty |
-| `SETTINGS_FILE` | a YAML file with the settings of the installation (`config/packages/local.yaml` in Kimai): LDAP, permissions, rules for rates and rounding | none |
+| `SETTINGS_FILE` | a YAML file with the settings of the installation (`config/packages/local.yaml` in Kimai): LDAP, SAML, permissions, rules for rates and rounding | none |
 | `DEFAULT_URI` | the address of the server, for the links that a console command makes | `http://localhost` |
 
 ## Settings file
@@ -77,6 +77,12 @@ kimai:
             attributes:
                 - { ldap_attr: mail, user_method: setEmail }
 ```
+
+The settings for the sign-in with [SAML](https://www.kimai.org/documentation/saml.html)
+are also those of Kimai, below `kimai: saml:`. The identity provider gets the
+metadata from `/auth/saml/metadata`. Each message is valid one time, and
+`DATA_DIR/saml` has the ids of the messages that were used. If you start more
+than one process, they must share this directory.
 
 ## Console commands
 

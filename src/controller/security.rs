@@ -63,7 +63,11 @@ fn login(
     let is_saml_active = services.configuration.is_saml_active();
     let saml = view_object(
         "App\\Configuration\\SamlConfiguration",
-        [("isActivated", Value::Bool(is_saml_active))],
+        [
+            ("isActivated", Value::Bool(is_saml_active)),
+            ("getTitle", services.configuration.find("saml.title")),
+            ("getProvider", services.configuration.find("saml.provider")),
+        ],
     );
     let parameters = php_array![
         "last_username" => last_username,

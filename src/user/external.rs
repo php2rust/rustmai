@@ -73,6 +73,12 @@ const OTHER_SETTERS: [&str; 14] = [
     "setworkcontractmode",
 ];
 
+/// `method_exists($user, $setter)`.
+pub fn has_setter(setter: &str) -> bool {
+    let name = setter.to_ascii_lowercase();
+    find_method(USER, setter).is_some() || OTHER_SETTERS.contains(&name.as_str())
+}
+
 /// Gives a value of another system to a setter of a user.
 ///
 /// # Errors
@@ -80,7 +86,7 @@ const OTHER_SETTERS: [&str; 14] = [
 /// There is no such setter, or it does not take the value.
 pub fn map_attribute(user: &Object, setter: &str, value: &Value) -> Result<(), Thrown> {
     let name = setter.to_ascii_lowercase();
-    if find_method(USER, setter).is_none() && !OTHER_SETTERS.contains(&name.as_str()) {
+    if !has_setter(setter) {
         let message = format!("Unknown mapping method: {setter}");
         return Err(Thrown::new("Exception", message, 0));
     }
@@ -175,6 +181,26 @@ pub fn sanitize(validator: &RecursiveValidator, user: &Object) -> Result<(), Thr
         return Ok(());
     }
     write(user, "avatar", Value::Null)
+}
+
+/// `sanitizeEmail($user, $previousEmail)`: an address that this program would
+/// refuse does not take the place of the one before.
+///
+/// # Errors
+///
+/// A rule cannot be checked.
+pub fn sanitize_email(
+    validator: &RecursiveValidator,
+    user: &Object,
+    previous: &str,
+) -> Result<(), Thrown> {
+    let email = text(&read(user, "email")?);
+    if email.is_none_or(|email| email == previous)
+        || is_valid(validator, user, "email", &["Default", "Profile"])?
+    {
+        return Ok(());
+    }
+    write(user, "email", Value::from(previous))
 }
 
 /// The stored entity of a user; none for a user that is not stored.
