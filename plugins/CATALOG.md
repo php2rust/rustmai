@@ -1,0 +1,138 @@
+# Catalog of the plugins
+
+These are the public plugins of Kimai whose licence permits a port. Each one
+becomes a crate in this directory, with the name of the original, its licence
+and its copyright notice. A port of a plugin with the licence AGPL or GPL keeps
+that licence. The list is of 31 December 2026 (search on GitHub and Packagist,
+and the store of Kimai).
+
+Lines: the lines of PHP, Twig and JavaScript without the tests.
+State: empty (not started), "in progress" or "ported".
+
+| Plugin | Author | Licence | Lines | What it does | State |
+|---|---|---|---|---|---|
+| [kimai_plugin_security](https://github.com/district09/kimai_plugin_security) | district09 | MIT | 91 | A Kimai 2 plugin, which adds some security related functionality  | |
+| [FavouriteTimesheetApiBundle](https://github.com/Benimautner/FavouriteTimesheetApiBundle) | Benimautner | AGPL-3.0 | 92 | A simple plugin adding an api endpoint for Kimai | |
+| [kimai-apiuserpermissionsbundle](https://github.com/backoffice-plus/kimai-apiuserpermissionsbundle) | backoffice-plus | MIT (only in `composer.json`) | 102 | add api route for user permissions | |
+| [kimai-user-preference-bundle](https://github.com/backoffice-plus/kimai-user-preference-bundle) | backoffice-plus | MIT (only in `composer.json`) | 109 | enables workhours and holidays in user preferences | |
+| [kimai-customfieldsbundle](https://github.com/backoffice-plus/kimai-customfieldsbundle) | backoffice-plus | MIT (only in `composer.json`) | 112 | add custom fields | |
+| [kimai-auto-profile-bundle](https://github.com/TheFehr/kimai-auto-profile-bundle) | TheFehr | MIT | 116 | Automatically switches the datatable profile (desktop/mobile) based on the browser viewport width | |
+| [CustomFieldsBundle](https://github.com/LibreCodeCoop/CustomFieldsBundle) | LibreCodeCoop | AGPL-3.0 | 128 | add custom fields | |
+| [kimai-timesheet-category-bundle](https://github.com/backoffice-plus/kimai-timesheet-category-bundle) | backoffice-plus | MIT (only in `composer.json`) | 134 | add category to timesheet | |
+| [WeekendTrackingBundle](https://github.com/Wolfimschafspelz/WeekendTrackingBundle) | Wolfimschafspelz | MIT | 137 | A Kimai 2 plugin to track weekend times | |
+| [LoginAlertsBundle](https://github.com/6801318d8d/LoginAlertsBundle) | 6801318d8d | MIT | 171 | Push failed Kimai logins and wrong two-factor codes to ntfy, as they happen | |
+| [kimai_plugin_archive-timesheets-command](https://github.com/district09/kimai_plugin_archive-timesheets-command) | district09 | MIT | 173 | A Kimai 2 plugin, which allows you to archive timesheets older than a specified timeframe, using a command | |
+| [DashNewsBundle](https://github.com/synsi23b/DashNewsBundle) | synsi23b | MIT | 189 | Display news in the Dashboard of users | |
+| [kimai-statistics-bundle](https://github.com/backoffice-plus/kimai-statistics-bundle) | backoffice-plus | MIT (only in `composer.json`) | 192 | add api route for statistics | |
+| [kimai_plugin_personal-calendar-pref](https://github.com/district09/kimai_plugin_personal-calendar-pref) | district09 | MIT | 210 | A Kimai 2 plugin, which allows users to set a customized start and end time for the calendar display in their  | |
+| [ResizableColumnsBundle](https://github.com/6801318d8d/ResizableColumnsBundle) | 6801318d8d | MIT | 217 | Resizable columns in Kimai's lists: drag the edge of a column header, double-click it to reset; widths are rem | |
+| [SwitchUserBundle](https://github.com/ralf1070/SwitchUserBundle) | ralf1070 | MIT (only in `composer.json`) | 220 | User impersonation plugin for Kimai - switch to another user's perspective | |
+| [QuickRestartBundle](https://github.com/ChillCode/QuickRestartBundle) | ChillCode | GPL-3.0 | 226 | Reiniciar ultima tarea con un clic | |
+| [kimai-loopback-auth-plugin](https://github.com/moonexpr/kimai-loopback-auth-plugin) | moonexpr | MIT | 231 | Passwordless auto-login for same-machine (loopback) requests via the REMOTE_USER FastCGI param. No core files  | |
+| [HostTimezoneBundle](https://github.com/Bucket1616/HostTimezoneBundle) | Bucket1616 | MIT | 257 | Allows individual Kimai users to automatically sync their profile timezone with their browser's detected timez | |
+| [kimai-apijwtbundle](https://github.com/backoffice-plus/kimai-apijwtbundle) | backoffice-plus | MIT (only in `composer.json`) | 262 | add jwt authorization | |
+| [Fail2BanBundle](https://github.com/Keleo/Fail2BanBundle) | Keleo | MIT | 278 | A Kimai plugin which logs all failed login attempts to a dedicated logfile, which can be consumed by Fail2Ban | |
+| [kimai-timesheet-renderer](https://github.com/tinboyko/kimai-timesheet-renderer) | tinboyko | MIT (only in `composer.json`) | 285 | Codality mods | |
+| [DeductionTimeBundle](https://github.com/Keleo/DeductionTimeBundle) | Keleo | MIT | 303 | Configure certain activities as deduction time, resulting in negative durations for timesheets | |
+| [InvoiceFormatFixationBundle](https://github.com/Keleo/InvoiceFormatFixationBundle) | Keleo | MIT | 307 | Kimai extension to configure a language, which will be used to format money, date and time values in invoices | |
+| [TimerSecondsBundle](https://github.com/6801318d8d/TimerSecondsBundle) | 6801318d8d | MIT | 318 | Show the running Kimai timer as HH:MM:SS, refreshed every second, and times and durations with seconds | |
+| [GitLabBundle](https://github.com/LibreCodeCoop/GitLabBundle) | LibreCodeCoop | MIT | 333 | Integrate GitLab estimate and spend to Kimai | |
+| [kimai-plugin-description-suggestions](https://github.com/cloudchristoph/kimai-plugin-description-suggestions) | cloudchristoph | MIT | 349 | Kimai plugin that suggests your recent description texts below the description field in timesheet forms, based | |
+| [kimai2-http-remote-auth](https://github.com/cHolzberger/kimai2-http-remote-auth) | cHolzberger | MIT | 352 | trust remote-user header | |
+| [kimai-slovak-plugin](https://github.com/Enginecrafter77/kimai-slovak-plugin) | Enginecrafter77 | MIT (only in `composer.json`) | 357 | A plugin for kimai providing Slovak Republic specific fields for invoices | |
+| [kimai-mobile-setup-bundle](https://github.com/cloudrizon/kimai-mobile-setup-bundle) | cloudrizon | MIT | 359 | Kimai Mobile Setup Plugin streamlines workspace setup in the Kimai Mobile app by creating QR codes for the gen | |
+| [AutoRefreshBundle](https://github.com/6801318d8d/AutoRefreshBundle) | 6801318d8d | MIT | 360 | Keep open Kimai pages up to date, within a second, with timesheets changed in the mobile app, another device o | |
+| [kimai2-custom-export](https://github.com/arno1979/kimai2-custom-export) | arno1979 | MIT (only in `composer.json`) | 408 | A Kimai 2 plugin | |
+| [RunningBalanceBundle](https://github.com/Benimautner/RunningBalanceBundle) | Benimautner | AGPL-3.0 | 421 | A simple demo plugin for Kimai | |
+| [RecalculateRatesBundle](https://github.com/Keleo/RecalculateRatesBundle) | Keleo | MIT | 423 | A Kimai plugin, which forces recalculation of hourly/fixed rates on timesheet update | |
+| [kimai2-SmallBusinessRuleBundle](https://github.com/LiaraAlis/kimai2-SmallBusinessRuleBundle) | LiaraAlis | MIT | 429 | Kimai2 bundle which adds a function for small business regulation as it is possible in Germany and Austria | |
+| [kimai-plugin-compact-week-report](https://github.com/cloudchristoph/kimai-plugin-compact-week-report) | cloudchristoph | MIT | 438 | Kimai plugin with a compact weekly report: one row per customer/project without activity breakdown, with round | |
+| [kimai-sevdesk-plugin](https://github.com/vanlueckn/kimai-sevdesk-plugin) | vanlueckn | MIT (only in `composer.json`) | 438 | A plugin for kimai for creating invoices in sevdesk | |
+| [kimai-export-extras-bundle](https://github.com/FaliseDotCom/kimai-export-extras-bundle) | FaliseDotCom | MIT | 441 | Improvements to Kimai's exports: export templates keep their column order, and columns can be dragged into a n | |
+| [github-api-bundle](https://github.com/Bjoern3003/github-api-bundle) | Bjoern3003 | MIT | 450 | A Kimai 2 plugin, which allows to use github-api to connec to to githu | |
+| [TimerNotesBundle](https://github.com/6801318d8d/TimerNotesBundle) | 6801318d8d | MIT | 454 | Notes, edit and stop-and-start-next for the running timer, from Kimai's toolbar | |
+| [kimai-duration-plugin](https://github.com/glorpen/kimai-duration-plugin) | glorpen | GPL-3.0 | 455 | Enables setting duration rounding option (same as global one) to override rounding for any Customer, Project o | |
+| [ReadOnlyAccessBundle](https://github.com/fungus75/ReadOnlyAccessBundle) | fungus75 | MIT | 483 | A Kimai 2 plugin, that creates a readonly user who can show recorded times for a special company | |
+| [LockdownPerUserBundle](https://github.com/Keleo/LockdownPerUserBundle) | Keleo | MIT | 491 | Allows to set the lockdown period per user | |
+| [kimai2-SmallBusinessExtraTaxBundle](https://github.com/nestorPons/kimai2-SmallBusinessExtraTaxBundle) | nestorPons | MIT (only in `composer.json`) | 511 | Kimai2 bundle which adds a function for small business regulation as it is possible in Germany and Austria | |
+| [AppPushBundle](https://github.com/6801318d8d/AppPushBundle) | 6801318d8d | MIT | 523 | Tell phone apps at once when your Kimai timesheets change, through UnifiedPush or a direct event stream | |
+| [kimai-ai-chatbot](https://github.com/asyntai/kimai-ai-chatbot) | asyntai | MIT | 525 | Adds the Asyntai AI chat assistant to Kimai. It answers your users around the clock, in their language | |
+| [kimai-plugin-misc](https://github.com/pietrobaricco/kimai-plugin-misc) | pietrobaricco | MIT (only in `composer.json`) | 570 | Adds some useful stuff | |
+| [Kimai-CustromReportBundle](https://github.com/theapu/Kimai-CustromReportBundle) | theapu | MIT | 574 | A Kimai 2 plugin, which allows to view weekly report for all users | |
+| [WeeklyOverviewBundle](https://github.com/Fave42/WeeklyOverviewBundle) | Fave42 | MIT | 597 | A Plugin for Kimai versions >2.0.0, which allows you to have a weekly overview with overtime calculations | |
+| [ZipProjectRendererBundle](https://github.com/jens-2305/ZipProjectRendererBundle) | jens-2305 | MIT | 625 | A Kimai 2 plugin that allows to create a separate PDF file per project | |
+| [WorkingTimeSpanBundle](https://github.com/ralf1070/WorkingTimeSpanBundle) | ralf1070 | MIT | 652 | Alternative working time calculation based on first start to last end time | |
+| [GradesReviewsBundle](https://github.com/smart-sites/GradesReviewsBundle) | smart-sites | MIT | 680 | Send a Grades.com review request by email when a Kimai invoice is created or marked as paid | |
+| [CustomerGroupsBundle](https://github.com/6801318d8d/CustomerGroupsBundle) | 6801318d8d | MIT | 708 | Collapsible customer groups in Kimai's project lists, select lists as tall as the window, no keyboard on touch | |
+| [kimai-user-activity-report](https://github.com/eudo1111/kimai-user-activity-report) | eudo1111 | MIT | 719 | User activity report for Kimai | |
+| [SimpleAccountingBundle](https://github.com/kimai/SimpleAccountingBundle) | kimai | MIT | 720 | A Kimai plugin for simple accounting | |
+| [CustomCSSBundle](https://github.com/Keleo/CustomCSSBundle) | Keleo | MIT | 733 | Edit custom CSS rules through an administration screen | |
+| [CalDavSyncBundle](https://github.com/6801318d8d/CalDavSyncBundle) | 6801318d8d | MIT | 800 | Copy finished Kimai timesheets into any CalDAV calendar (one way), as they are saved | |
+| [kimai-invoice-emailer-plugin](https://github.com/adkinteractive/kimai-invoice-emailer-plugin) | adkinteractive | MIT | 803 | Send invoices and payment reminders to customers via email | |
+| [WhatsappRemindersBundle](https://github.com/arabybot/WhatsappRemindersBundle) | arabybot | MIT | 865 | Reminds people on WhatsApp of a timer they left running and of a working day without recorded time | |
+| [Kimai-OIDC-plugin](https://github.com/pokertour/Kimai-OIDC-plugin) | pokertour | AGPL-3.0 | 871 | OpenID Connect SSO plugin for Kimai 2.x with PKCE, verified email matc | |
+| [Personal-Task-Bundle---ToDo-Kimai2-](https://github.com/bytequest-cl/Personal-Task-Bundle---ToDo-Kimai2-) | bytequest-cl | MIT (only in `composer.json`) | 896 | Personal tasks and backlog planning add-on for Kimai 2 (no Timesheet coupling) | |
+| [kimai-project-context-report](https://github.com/eudo1111/kimai-project-context-report) | eudo1111 | MIT | 907 | project context report for Kimai | |
+| [CustomTimesheetFormBundle](https://github.com/lduer/CustomTimesheetFormBundle) | lduer | MIT | 937 | A Kimai 2 plugin, modifies the timesheet form | |
+| [WeeklyTargetsBundle](https://github.com/6801318d8d/WeeklyTargetsBundle) | 6801318d8d | MIT | 959 | Weekly time targets (at least / at most) on Kimai projects and customers, a report of target vs. tracked time  | |
+| [KimaiCvsImportBundle](https://github.com/neontribe/KimaiCvsImportBundle) | neontribe | MIT | 992 | A Kimai-2 plugin, which allows timesheets/customers/projects/activites to be read from a CSV file | |
+| [kimai-pomodoro](https://github.com/CameronCandau/kimai-pomodoro) | CameronCandau | MIT | 1029 |  | |
+| [DompdfRendererBundle](https://github.com/alexleach/DompdfRendererBundle) | alexleach | MIT | 1163 | A Kimai 2 plugin which renders PDFs using Dompdf | |
+| [kimai-ws-timesheet](https://github.com/websystemspl/kimai-ws-timesheet) | websystemspl | MIT | 1195 | Team tweaks for the Kimai timesheet page: description column on by default, one merged project picker, a day,  | |
+| [FortnoxBundle](https://github.com/happiness/FortnoxBundle) | happiness | AGPL-3.0 (only in `composer.json`) | 1209 | Kimai plugin for generating Fortnox customer invoice time-report attachments | |
+| [GuidelinesBundle](https://github.com/moui/GuidelinesBundle) | moui | MIT | 1209 | Kimai plugin that shows admin-edited guidelines (Markdown) on the dashboard, can require a timesheet descripti | |
+| [kimai_ai_plugin](https://github.com/jcroucher/kimai_ai_plugin) | jcroucher | MIT | 1276 | An AI plugin for Kimai | |
+| [CustomerDomainsBundle](https://github.com/arabyhost/CustomerDomainsBundle) | arabyhost | MIT | 1304 | Shows when the domains and SSL certificates of your customers expire, and writes an email before they do | |
+| [kimai-email-plugin](https://github.com/wesley-dean/kimai-email-plugin) | wesley-dean | MIT | 1317 | Send Kimai invoices through secured manual or opt-in creation-time email workflows | |
+| [WorkingTimeLockBundle](https://github.com/moui/WorkingTimeLockBundle) | moui | MIT | 1392 | Kimai plugin to snapshot and lock completed working-time months per user, so a later contract change cannot re | |
+| [MissingHoursBundle](https://github.com/moui/MissingHoursBundle) | moui | MIT | 1541 | Kimai plugin that shows users how many working hours they are missing, gives team leads a missing-hours report | |
+| [RecurringTimesheetBundle](https://github.com/svenkrefeld/RecurringTimesheetBundle) | svenkrefeld | AGPL-3.0 | 1590 | Recurring timesheets for Kimai: mark a timesheet as recurring and let a daily cron job create the follow-up en | |
+| [EasyBackupBundle](https://github.com/mxgross/EasyBackupBundle) | mxgross | MIT | 1660 | A Plugin for Kimai versions >2.0.0, which allows you to backup your environment with a single click | |
+| [ManagementReportsBundle](https://github.com/moui/ManagementReportsBundle) | moui | MIT | 1751 | Management reports for Kimai: an hours summary with KPIs, charts and concentration rankings, a work contracts  | |
+| [AakSamlBundle](https://github.com/itk-kimai/AakSamlBundle) | itk-kimai | AGPL-3.0 | 1793 | Bundle to handle mapping between City of Aarhus SAML claims and Kimai team structure | |
+| [kimai-automatic-breaks](https://github.com/pegelf/kimai-automatic-breaks) | pegelf | AGPL-3.0 | 1833 | Configurable automatic break deductions for Kimai with team exclusions and editable corrections | |
+| [kimai-swiss-qr](https://github.com/eudo1111/kimai-swiss-qr) | eudo1111 | MIT | 1841 | Swiss QR Code generation for Kimai invoices | |
+| [SupportHoursBundle](https://github.com/moui/SupportHoursBundle) | moui | MIT | 1910 | Kimai plugin that reports support hours per customer, exports them to an Excel workbook and emails it monthly | |
+| [ClockInBundle](https://github.com/lduer/ClockInBundle) | lduer | MIT | 1926 | This Kimai 2 plugin provides additional features for a simpler ClockIn usage on mobile screens | |
+| [KimaiExpensesCommunityBundle](https://github.com/schrauger/KimaiExpensesCommunityBundle) | schrauger | MIT (only in `composer.json`) | 1989 | Free self-hosted expense tracking plugin for Kimai | |
+| [kimai-odt-templates-bundle](https://github.com/FaliseDotCom/kimai-odt-templates-bundle) | FaliseDotCom | MIT | 2042 | Exports and invoices from OpenDocument text templates (.odt), made in LibreOffice Writer | |
+| [PeriodInsertBundle](https://github.com/lnNgyn1/PeriodInsertBundle) | lnNgyn1 | MIT | 2260 | A plugin for Kimai which generates entries for a given time-period | |
+| [kimai-google-calendar-plugin](https://github.com/vonbraunlabs/kimai-google-calendar-plugin) | vonbraunlabs | MIT | 2430 | Imports Google Calendar events and completed Google Tasks as timesheet records in Kimai | |
+| [kimai-plugin-mcp-server](https://github.com/mcbyte-it/kimai-plugin-mcp-server) | mcbyte-it | AGPL-3.0 | 2485 | Model Context Protocol server plugin for Kimai | |
+| [kimai-mobile-gps-info-bundle](https://github.com/cloudrizon/kimai-mobile-gps-info-bundle) | cloudrizon | MIT | 2548 | GPS location tracking for Kimai timesheet entries from mobile clients | |
+| [kimai-contracts](https://github.com/mranner/kimai-contracts) | mranner | BSD-2-Clause | 2579 | Kimai plugin: recurring customer contracts (hosting, domains, licenses) with purchase prices per license, read | |
+| [CustomerPortalBundle](https://github.com/Keleo/CustomerPortalBundle) | Keleo | MIT | 2669 | Share timesheets and statistics via URLs | |
+| [AbsencesBundle](https://github.com/moui/AbsencesBundle) | moui | MIT | 2747 | Company holiday calendar and per-person absences (full or partial days) for Kimai, fed into Kimai's working ti | |
+| [kimai-inline-timesheet-edit-bundle](https://github.com/FaliseDotCom/kimai-inline-timesheet-edit-bundle) | FaliseDotCom | MIT | 3434 | Edit your own Kimai records directly in the record list: click a record, Tab between its fields and press Ente | |
+| [RemoteWorkBundle](https://github.com/kevinpapst/RemoteWorkBundle) | kevinpapst | MIT | 3489 | Remote Work plugin for Kimai - track homeoffice and business trips | |
+| [kimai-kanban-bundle](https://github.com/mattheusrocha2/kimai-kanban-bundle) | mattheusrocha2 | MIT | 3641 | Kanban board and task lists (Trello-style, with checklists and native Kimai time tracking) for Kimai | |
+| [HappinessBundle](https://github.com/happiness/HappinessBundle) | happiness | MIT (only in `composer.json`) | 3668 | Customizes various aspects of Kimai | |
+| [WeeklyPlanningBundle](https://github.com/moui/WeeklyPlanningBundle) | moui | MIT | 3934 | Weekly capacity planning for Kimai: per-person project allocations, assignment rollups with budget forecasts,  | |
+| [RevenueBundle](https://github.com/BeckeBauer/RevenueBundle) | BeckeBauer | MIT | 4301 | Record partial payments, write-offs and corrections for invoices and evaluate your revenue by date of payment | |
+| [kimai-quick-timer-bar-bundle](https://github.com/FaliseDotCom/kimai-quick-timer-bar-bundle) | FaliseDotCom | MIT | 4418 | Quick start bar for Kimai: type what you are working on, pick a project and press start | |
+| [kimai-client-report](https://github.com/websystemspl/kimai-client-report) | websystemspl | MIT | 4569 | Share a time report with a client under a public link (web page or PDF), plus an internal work report for the  | |
+| [kimai-stripe-connector](https://github.com/wesley-dean/kimai-stripe-connector) | wesley-dean | CC0-1.0 | 5120 | Kimai plugin for Stripe Payment Links and conservative payment reconciliation | |
+| [kimai-abrechnung-bundle](https://github.com/shrippen/kimai-abrechnung-bundle) | shrippen | GPL-3.0 | 5550 | Kimai plugin: Billing overview for billable, unfinished-export timesheets grouped by customer | |
+| [forecastapp-to-kimai-planner](https://github.com/Angrycreative/forecastapp-to-kimai-planner) | Angrycreative | AGPL-3.0 | 5570 | Import people's planning, time off and tentative work from Harvest Forecast into the Kimai Weekly Planner (Pla | |
+| [kimai-reporting-graphs-bundle](https://github.com/FaliseDotCom/kimai-reporting-graphs-bundle) | FaliseDotCom | MIT | 6094 | Reporting extras for Kimai: quarterly reports, a summary report with charts, and charts and detail links on th | |
+| [ApprovalBundle](https://github.com/KatjaGlassConsulting/ApprovalBundle) | KatjaGlassConsulting | MIT | 7350 | A Kimai plugin to manage approvals and supporting related API | |
+| [kimai-farbfaecher-bundle](https://github.com/shrippen/kimai-farbfaecher-bundle) | shrippen | GPL-3.0 | 8167 | Kimai plugin: finds color clashes between customers, projects and activities and suggests distinct, related co | |
+| [PlannerBundle](https://github.com/happiness/PlannerBundle) | happiness | AGPL-3.0 (only in `composer.json`) | 9522 | a lightweight weekly team capacity planner plugin for Kimai, inspired by tools like Forecastapp. It allows tea | |
+| [ChromeExtBundle](https://github.com/neontribe/ChromeExtBundle) | neontribe | MIT | 9630 |  | |
+| [KimaiMcpBundle](https://github.com/simone-gasparini/KimaiMcpBundle) | simone-gasparini | AGPL-3.0 (only in `composer.json`) | 9861 | MCP + OAuth2 plugin for Kimai | |
+| [kimai-holiday-bundle](https://github.com/shrippen/kimai-holiday-bundle) | shrippen | GPL-3.0 | 10922 | Open-source Kimai plugin: working hours, overtime, vacations, sickness, PTO, public holidays (WorkContractBund | |
+| [kimai-drehzettel-bundle](https://github.com/shrippen/kimai-drehzettel-bundle) | shrippen | GPL-3.0 | 17453 | Kimai plugin: Drehzettel, film crew timesheets with TV FFS rules, weekly and monthly PDF | |
+
+## Not possible or not useful
+
+| Plugin | Reason |
+|---|---|
+| [kimai-plugins-for-ai-automation](https://github.com/OneDuckyBoy/kimai-plugins-for-ai-automation) | It has no licence. |
+| [SharedProjectTimesheetsBundle](https://github.com/dexterity42/SharedProjectTimesheetsBundle) | CustomerPortalBundle replaced it. |
+| [ImportBundle](https://github.com/kevinpapst/ImportBundle) | Its licence is proprietary. |
+| [DemoBundle](https://github.com/kimai/DemoBundle) | A sample for developers; `plugins/example` has this function. |
+| [LduerThemeBundle](https://github.com/lduer/LduerThemeBundle) | It does not work with Kimai 2. |
+| [kimai-plugin-ui](https://github.com/shrippen/kimai-plugin-ui) | A library: it comes with the plugins that use it. |
+| [kimai-plugins](https://github.com/srsgores/kimai-plugins) | It has no licence. |
+| [Ticket Title Linker](https://www.kimai.org/en/store/pcsg-ticket-title-linker-bundle.html), [Trainee Report](https://www.kimai.org/en/store/pcsg-trainee-report-bundle.html) | They are free of charge, but their page shows no source repository and no licence. |
+| The 21 paid plugins of the store | Their terms do not permit a copy. |
