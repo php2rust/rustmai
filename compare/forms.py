@@ -15,7 +15,8 @@ key `action` is an address in place of that of the form, `then` has the fields
 of the form on the next page, `opens` has the pages that the browser opens
 at the end, and `signs_in` is true for an action that a
 remember-me cookie does not permit. `denied` is true for a submission that must
-not reach its form or its action. The script reports each other submission that
+not reach its form or its action, and `settings` for one that changes the
+settings, which Kimai also keeps in its cache. The script reports each other submission that
 ends at a closed page, because two equal refusals say nothing about the form.
 In place of a form, `json` has the values
 that a script sends to `action` with the token of the page. The text
@@ -41,6 +42,8 @@ from signed_in import remember_me
 
 FILES = pathlib.Path(__file__).resolve().parent / "forms"
 PASSWORD = re.compile(r"\{password:(\w+)\}")
+# A setting with the time of the submission.
+STORED_TODAY = re.compile(datetime.datetime.now(datetime.UTC).strftime(r"%Y-%m-%d") + r"T\d\d:\d\d:\d\d\+00:00")
 # The tables that a submission changes, with their parents first.
 TABLES = ["kimai2_users", "kimai2_roles", "kimai2_roles_permissions", "kimai2_tags", "kimai2_teams", "kimai2_users_teams",
           "kimai2_customers", "kimai2_customers_meta", "kimai2_customers_teams",
@@ -158,7 +161,8 @@ class Fields(html.parser.HTMLParser):
     def handle_starttag(self, tag, attrs):
         values = {name: value or "" for name, value in attrs}
         if tag == "form":
-            self.is_inside = values.get("name") == self.name
+            # A form without a name has its address in the case.
+            self.is_inside = self.name in (values.get("name"), values.get("action"))
             if self.is_inside:
                 self.action = values.get("action", "")
         if not self.is_inside:
@@ -314,10 +318,10 @@ def compare(name: str, submission: dict, accounts: dict[str, str], cookies: dict
             browser.opener = sign_in(address, user, accounts[user])
         try:
             results.append(submit(browser, submission))
-            rows.append(sql(ROWS))
+            rows.append(STORED_TODAY.sub("NOW", sql(ROWS)))
         finally:
             restore()
-            if SETTINGS in submission["path"]:
+            if SETTINGS in submission["path"] or submission.get("settings"):
                 # Kimai keeps the settings also in its cache.
                 change("SELECT 1;")
     title = f"{name}: {submission['name']}"

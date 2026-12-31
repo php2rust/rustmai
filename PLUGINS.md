@@ -61,9 +61,11 @@ the comparison in `plugins/NAME/compare/`.
 | `composer.json` | `metadata` |
 | `prepend()` of the extension: permissions and settings | `settings` |
 | the settings that `registerBundleConfiguration()` adds | `configuration` |
+| the own part of `local.yaml` next to `kimai` (`Configuration` of the extension) | `own_part`; the settings file has it under the same name |
 | `Resources/config/routes.yaml` | `routes`, as JSON |
 | `Controller/` | `controllers` |
 | `Resources/views/` | `templates`; `build.rs` compiles the directory `templates` |
+| `getFunctions()` of a Twig extension | `plugin_build::plugin_with_functions` in `build.rs`, in place of `plugin` |
 | `Resources/translations/` | `translations`; `build.rs` lists the directory `translations` |
 | `Migrations/` | `migrations`, as SQL files |
 | `Entity/` | `entities` |

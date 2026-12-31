@@ -27,6 +27,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "compact-week-report" => Box::new(compact_week_report::CompactWeek),
         "custom-css" => Box::new(custom_css::CustomCSS),
         "custom-fields" => Box::new(custom_fields::CustomFields),
+        "customer-domains" => Box::new(customer_domains::CustomerDomains),
         "customer-groups" => Box::new(customer_groups::CustomerGroups),
         "dash-news" => Box::new(dash_news::DashNews),
         "deduction-time" => Box::new(deduction_time::DeductionTime),
@@ -43,6 +44,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "lockdown-per-user" => Box::new(lockdown_per_user::LockdownPerUser),
         "login-alerts" => Box::new(login_alerts::LoginAlerts),
         "loopback-auth" => Box::new(loopback_auth::LoopbackAuth),
+        "missing-hours" => Box::new(missing_hours::MissingHours),
         "oidc" => Box::new(oidc::Oidc),
         "personal-calendar-pref" => Box::new(personal_calendar_pref::PersonalCalendarPref),
         "personal-tasks" => Box::new(personal_tasks::PersonalTasks),
@@ -68,7 +70,9 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "weekly-overview" => Box::new(weekly_overview::WeeklyOverview),
         "weekly-targets" => Box::new(weekly_targets::WeeklyTargets),
         "whatsapp-reminders" => Box::new(whatsapp_reminders::WhatsappReminders),
+        "working-time-lock" => Box::new(working_time_lock::WorkingTimeLock),
         "working-time-span" => Box::new(working_time_span::WorkingTimeSpan),
+        "ws-timesheet" => Box::new(ws_timesheet::WsTimesheet),
         _ => return None,
     })
 }

@@ -67,6 +67,8 @@ NORMALIZERS = {
     "remember": COOKIE + r"=[^;]+; expires=[^;]+; Max-Age=\d+",
     "session": r"KIMAI_SESSION=[0-9a-f]+",
     "token": r"[0-9a-f]+\.[\w-]{20,}\.[\w-]{20,}",
+    # The same in a script, where a hyphen is a code.
+    "script-token": r"(?<=Token = ')[^']*",
     # The time now where a customer is.
     "customer-time": r"[^<>]{0,99} \([A-Z]\w+/[\w/]+\)</td>",
     # The port has newer data than Kimai for the examples of these locales

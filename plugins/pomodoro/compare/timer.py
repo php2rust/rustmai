@@ -27,11 +27,13 @@ ACTIVE = "/en/focus/active"
 DURATION = "/en/focus/default-duration/"
 FIELD = re.compile(r'name="((form|break)\[_token\])"[^>]*value="([^"]*)"')
 SCRIPT = re.compile(r"(durationToken = ')([^']*)")
+# Symfony 8 hides the empty choice of a field that must have a value.
+HIDDEN = re.compile(r'(<option value="") hidden="hidden"')
 # The clock of a record that runs.
 CLOCK = re.compile(r"\b\d+:\d\d(:\d\d)?( [AP]M)?\b|\b20\d\d-\d\d-\d\dT[\d:+-]+|(?<=data-since=\")[^\"]*")
 ROWS = """
 SELECT id, user, project_id, activity_id, end_time IS NULL AS runs, description, billable, category,
-  ABS(TIMESTAMPDIFF(SECOND, start_time, UTC_TIMESTAMP())) < 120 AS begins_now, SECOND(start_time) AS second,
+  ABS(TIMESTAMPDIFF(SECOND, start_time, UTC_TIMESTAMP())) < 120 AS begins_now, SECOND(start_time) = 0 AS is_full_minute,
   ABS(TIMESTAMPDIFF(SECOND, end_time, UTC_TIMESTAMP())) < 120 AS ends_now
 FROM kimai2_timesheet WHERE id >= 1000 ORDER BY id;
 SELECT * FROM kimai2_timesheet_tags WHERE timesheet_id >= 1000 ORDER BY 1, 2;
@@ -41,6 +43,8 @@ RESET = """
 UPDATE kimai2_timesheet SET end_time = start_time, duration = 0 WHERE end_time IS NULL;
 DELETE FROM kimai2_timesheet WHERE id >= 1000;
 ALTER TABLE kimai2_timesheet AUTO_INCREMENT = 1000;
+DELETE FROM kimai2_tags WHERE id > 2;
+ALTER TABLE kimai2_tags AUTO_INCREMENT = 3;
 DELETE FROM kimai2_user_preferences WHERE name LIKE 'pomodoro%';
 DELETE FROM kimai2_activities WHERE id >= 50; DELETE FROM kimai2_projects WHERE id >= 50;
 DELETE FROM kimai2_customers WHERE id >= 50;
@@ -124,7 +128,7 @@ class TimerComparison(TwoFactorComparison):
     def view(self, client, answer):
         text = CLOCK.sub("CLOCK", super().view(client, answer[:3]))
         text = SCRIPT.sub(r"\1TOKEN", FIELD.sub(r'name="\1" value="TOKEN"', text))
-        return text + "\n" + answer[3]
+        return HIDDEN.sub(r"\1", text) + "\n" + answer[3]
 
 
 def run(client, step, tokens):

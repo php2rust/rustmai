@@ -27,6 +27,7 @@ rustmai-caldav-sync = { path = "../caldav-sync" }
 rustmai-compact-week-report = { path = "../compact-week-report" }
 rustmai-custom-css = { path = "../custom-css" }
 rustmai-custom-fields = { path = "../custom-fields" }
+rustmai-customer-domains = { path = "../customer-domains" }
 rustmai-customer-groups = { path = "../customer-groups" }
 rustmai-dash-news = { path = "../dash-news" }
 rustmai-deduction-time = { path = "../deduction-time" }
@@ -43,6 +44,7 @@ rustmai-invoice-format-fixation = { path = "../invoice-format-fixation" }
 rustmai-lockdown-per-user = { path = "../lockdown-per-user" }
 rustmai-login-alerts = { path = "../login-alerts" }
 rustmai-loopback-auth = { path = "../loopback-auth" }
+rustmai-missing-hours = { path = "../missing-hours" }
 rustmai-oidc = { path = "../oidc" }
 rustmai-personal-calendar-pref = { path = "../personal-calendar-pref" }
 rustmai-personal-tasks = { path = "../personal-tasks" }
@@ -68,7 +70,9 @@ rustmai-weekend-tracking = { path = "../weekend-tracking" }
 rustmai-weekly-overview = { path = "../weekly-overview" }
 rustmai-weekly-targets = { path = "../weekly-targets" }
 rustmai-whatsapp-reminders = { path = "../whatsapp-reminders" }
+rustmai-working-time-lock = { path = "../working-time-lock" }
 rustmai-working-time-span = { path = "../working-time-span" }
+rustmai-ws-timesheet = { path = "../ws-timesheet" }
 
 [dev-dependencies]
 rstest.workspace = true
