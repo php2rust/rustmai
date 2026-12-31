@@ -1,10 +1,12 @@
 //! `src/Controller/ProfileController.php`: the page of a user, and the forms
 //! for the account, the password, the roles and the teams.
 
+use std::cmp::Ordering;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::date::object::{DateTime, thrown};
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::intl::zend_sort;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_array};
 use symfony_form::form_factory_interface::FormFactoryInterface as _;
@@ -33,6 +35,7 @@ use crate::form::preferences::USER_PREFERENCES_FORM;
 use crate::form::user_access::{USER_PASSWORD_TYPE, USER_ROLES_TYPE, USER_TEAMS_TYPE};
 use crate::form::user_edit::USER_EDIT_TYPE;
 use crate::menu::MainMenu;
+use crate::plugin::plugins;
 use crate::reporting::statistic::Unit;
 use crate::repository::statistic::{StatisticQuery, by_user};
 use crate::repository::timesheet_statistic::{first_date, visible_duration};
@@ -433,7 +436,14 @@ fn sections(user: &Object) -> Result<PhpArray, Thrown> {
             found.push((order, read_text(&preference, "section")?));
         }
     }
-    found.sort();
+    // Kimai never calls two orders equal, so PHP decides on their positions.
+    zend_sort(&mut found, |(left, _), (right, _)| {
+        if left < right {
+            Ordering::Less
+        } else {
+            Ordering::Greater
+        }
+    });
     let mut sections = PhpArray::new();
     for (_, section) in found {
         sections.insert(section.as_str(), section.as_str().into());
@@ -453,7 +463,18 @@ pub(super) fn prepare_preferences(services: &Services, user: &Object) -> Result<
     let is_granted = |attribute: &str, subject: &Value| services.is_granted_on(attribute, subject);
     let rates = is_granted("hourly-rate", &Value::Object(user.clone()))?.into();
     let configuration = &services.configuration;
-    prepare(configuration, user, rates, |filter| menu.choices(filter)).map_err(throwable)
+    let mut added = Vec::new();
+    for plugin in plugins() {
+        added.extend(plugin.preferences(services, user)?);
+    }
+    prepare(
+        configuration,
+        user,
+        rates,
+        |filter| menu.choices(filter),
+        added,
+    )
+    .map_err(throwable)
 }
 
 /// `preferencesAction($profile)`.

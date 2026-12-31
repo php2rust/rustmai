@@ -123,8 +123,8 @@ fn fill(
         Renderer::Html | Renderer::Pdf => {
             let language = read_text(&model.template, "language").map_err(throwable)?;
             let locales = Locales {
-                texts: language.clone(),
-                formats: Some(language),
+                texts: language,
+                formats: Some(model.format_language.clone()),
             };
             let parameters = php_array![
                 "invoice" => values,

@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
 use symfony_form::form_factory_interface::FormFactoryInterface;
 use symfony_form::form_interface::FormRef;
 use symfony_form::form_view::view_object as form_object;
@@ -142,6 +142,13 @@ fn buttons(exporters: &[Exporter]) -> PhpArray {
     groups
 }
 
+/// `getMaximumResults($query)`: the most records of an export, if a plugin sets
+/// a limit.
+fn maximum() -> Option<i64> {
+    let mut plugins = plugins().iter().rev();
+    plugins.find_map(|plugin| plugin.maximum_export_items())
+}
+
 /// `indexAction()`: the search form, the first records and the buttons.
 fn index(
     services: &Arc<Services>,
@@ -157,10 +164,7 @@ fn index(
         return redirect_to_route(services, request, ROUTE);
     };
 
-    let mut limits = plugins()
-        .iter()
-        .filter_map(|plugin| plugin.maximum_export_items());
-    let limit = limits.next_back().unwrap_or(i64::MAX);
+    let limit = maximum().unwrap_or(i64::MAX);
     let performs = request.with(|request| request.query().has("performSearch"));
     let mut preview = Value::Null;
     let mut query = default.clone();
@@ -251,6 +255,18 @@ fn export(
     complete_days(&mut query.records)?;
     services.prepare_preferences(&user, Location::Export)?;
     let records = timesheet::find_all(&services.database, &query.records).map_err(throwable)?;
+    if let Some(limit) = maximum()
+        && usize::try_from(limit).is_ok_and(|limit| records.len() > limit)
+    {
+        let text = format!(
+            "Limit reached! Found more than the allowed maximum of {limit} items for export."
+        );
+        return Err(throwable(Thrown::new(
+            "TooManyItemsExportException",
+            text,
+            0,
+        )));
+    }
     let ids = records.iter().map(id).collect::<Result<Vec<_>, _>>();
     let ids = ids.map_err(throwable)?;
     let export = Export {

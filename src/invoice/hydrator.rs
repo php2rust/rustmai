@@ -34,11 +34,11 @@ struct Formatter {
 }
 
 impl Formatter {
-    fn new(model: &Model<'_>) -> Result<Self, Thrown> {
-        Ok(Self {
-            locale: read_text(&model.template, "language")?,
+    fn new(model: &Model<'_>) -> Self {
+        Self {
+            locale: model.format_language.clone(),
             timezone: date_default_timezone_get().get_name(),
-        })
+        }
     }
 
     fn date(&self, date: &DateTimeImmutable) -> Result<Value, Thrown> {
@@ -134,7 +134,7 @@ impl Model<'_> {
     ///
     /// What the database reports.
     pub fn values(&self) -> Result<PhpArray, Thrown> {
-        let formatter = Formatter::new(self)?;
+        let formatter = Formatter::new(self);
         let mut values = Values::new();
         self.add_owners(&mut values, &formatter, "activity", Owner::Activity)?;
         self.add_customer(&mut values, "customer.", &self.customer)?;
@@ -330,7 +330,7 @@ impl Model<'_> {
         for (name, value) in [
             ("number", self.number()?.into()),
             ("currency", currency.as_str().into()),
-            ("language", formatter.locale.as_str().into()),
+            ("language", read(&self.template, "language")?),
             ("currency_symbol", symbol.into()),
             ("vat", rates.fold(0.0, |sum, rate| sum + rate).into()),
             // Only a plugin of the original can hide a tax of zero.
@@ -467,7 +467,7 @@ impl Model<'_> {
     ///
     /// What the database reports.
     pub fn item_values(&self, item: &Item) -> Result<PhpArray, Thrown> {
-        let formatter = Formatter::new(self)?;
+        let formatter = Formatter::new(self);
         let mut values = Values::new();
         add_item(&mut values, &formatter, item)?;
         for (name, date) in [("begin", &item.begin), ("end", &item.end)] {

@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::sync::Arc;
 use std::time::UNIX_EPOCH;
-use std::{fs, io};
+use std::{env, fs, io};
 
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value, php_array};
@@ -265,8 +265,12 @@ fn rows(services: &Services, documents: &[Document]) -> Result<PhpArray, Throwab
     }
     let rows = documents.iter().map(|document| {
         let template = used.get(&Key::from(document.id())).cloned();
-        let time = document.path().map(last_change);
-        let time = time.and_then(Result::ok).unwrap_or_default();
+        // The document of a plugin is a part of the program.
+        let time = match document.path() {
+            Some(path) => last_change(path),
+            None => env::current_exe().and_then(|program| last_change(&program)),
+        };
+        let time = time.unwrap_or_default();
         let view = view_object(
             "App\\Model\\InvoiceDocument",
             [
