@@ -1,0 +1,8 @@
+[
+  {"name": "columns of a new user", "user": "worker", "signs_in": true, "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "2"}, "opens": ["/en/timesheet/"]},
+  {"name": "a project of another customer", "user": "worker", "signs_in": true, "path": "/en/timesheet/101/edit", "fields": {"project": "2", "activity": "3"}},
+  {"name": "a hidden project", "user": "worker", "signs_in": true, "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "3", "activity": "1"}},
+  {"name": "no project", "user": "worker", "signs_in": true, "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "", "activity": "1"}},
+  {"name": "a customer that has no field", "user": "worker", "signs_in": true, "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "customer": "1", "project": "2", "activity": "3"}},
+  {"name": "a record of the team", "user": "boss", "signs_in": true, "path": "/en/team/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "user": "2", "customer": "1", "project": "1", "activity": "2"}, "form": "timesheet_admin_edit_form"}
+]

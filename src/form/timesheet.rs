@@ -136,7 +136,7 @@ impl Selection {
 }
 
 /// The projects that began and did not end yet.
-pub(super) fn current_projects(
+pub fn current_projects(
     context: &Arc<FormContext>,
     selected: Vec<i64>,
     customers: Vec<i64>,

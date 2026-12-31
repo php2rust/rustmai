@@ -6,7 +6,8 @@ use std::sync::Arc;
 use kimai_rs::controller::form_page::flash_error;
 use kimai_rs::controller::page_setup::PageSetup;
 use kimai_rs::controller::{
-    action, deny_access_unless_granted, flash, redirect_to_route, render, signed_in,
+    action, deny_access_unless_granted, flash, is_on, number_of, redirect_to_route, render,
+    signed_in,
 };
 use kimai_rs::error::throwable;
 use kimai_rs::repository::configuration::save as save_settings;
@@ -67,11 +68,10 @@ impl Fields {
         let future_mode = field(request, "future_mode", MODE_KIMAI)?;
         request.with(|request| {
             let bag = request.request();
-            let number = |name| bag.get_int(name, 0).map_err(throwable);
-            let is_required = bag.get_boolean("description_required", false);
+            let number = |name| number_of(bag, name);
             Ok(Self {
                 content: content.trim_matches(BLANKS).to_owned(),
-                is_required: is_required.map_err(throwable)?,
+                is_required: is_on(bag, "description_required"),
                 min_length: number("description_min_length")?,
                 since: since.trim_matches(BLANKS).to_owned(),
                 future_mode,

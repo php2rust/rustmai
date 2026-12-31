@@ -14,7 +14,7 @@ use symfony_translation_contracts::TranslatorInterface as _;
 use twig::Error;
 
 use super::timesheet_form::find;
-use super::{action, deny_access_unless_granted, deny_access_unless_granted_on};
+use super::{action, deny_access_unless_granted, deny_access_unless_granted_on, main_query};
 use crate::api::response;
 use crate::doctrine::entity::text;
 use crate::doctrine::mapping::{ACTIVITY, CUSTOMER, PROJECT, TIMESHEET};
@@ -69,6 +69,7 @@ fn buttons(
         let is_granted = services.is_granted_on(attribute, subject);
         is_granted.map_err(|error| Error::logic(error.to_string()))
     };
+    let query = main_query(services);
     let context = Context {
         is_granted: &is_granted,
         router: &services.router,
@@ -76,6 +77,8 @@ fn buttons(
         user_id: services.current_user()?.map(|user| user.id()),
         view,
         locale: Some(locale),
+        texts: locale,
+        query: &query,
     };
     let actions = page_actions::actions(&context, name, &php_array![name => subject]);
     let actions = actions.map_err(|error| message(error.to_string()))?;

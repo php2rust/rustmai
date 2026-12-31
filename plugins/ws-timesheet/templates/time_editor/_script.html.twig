@@ -1,0 +1,518 @@
+{% trans_default_domain 'ws_timesheet' %}
+{% set labels = {} %}
+{% for key in ['add', 'delete', 'restore', 'choose', 'running', 'saved', 'failed', 'begin', 'end', 'duration', 'project', 'activity', 'description', 'billable', 'error.times', 'error.project', 'error.request', 'error.network', 'error.reload'] %}
+    {% set labels = labels|merge({(key): ('time_editor.' ~ key)|trans}) %}
+{% endfor %}
+{# json_encode escapes < and >, so entry descriptions cannot break out of the script #}
+{% set config = {
+    user: selected.id,
+    days: period.days,
+    today: today,
+    month: period.view == 'month',
+    canCreate: can_create,
+    canBill: can_bill,
+    entries: entries,
+    projects: projects,
+    activities: activities,
+    labels: labels,
+    locale: app.request.locale|replace({'_': '-'}),
+    api: path('post_timesheet'),
+    reload: path('ws_time_editor_entries', {user: selected.id, view: period.view, date: period.date|date('Y-m-d', false)}),
+} %}
+<script>
+document.addEventListener('kimai.initialized', (event) => {
+    const CONFIG = {{ config|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP') b-or constant('JSON_THROW_ON_ERROR'))|raw }};
+    const L = CONFIG.labels;
+    const DATES = event.detail.kimai.getPlugin('date');
+    const FORM_SELECT = event.detail.kimai.getPlugin('form-select');
+
+    const table = document.getElementById('wte-table');
+    const calendar = document.getElementById('wte-calendar');
+    const savebar = document.getElementById('wte-savebar');
+    const message = document.getElementById('wte-message');
+    const projects = new Map(CONFIG.projects.map((p) => [p.id, p]));
+    const FIELDS = ['begin', 'end', 'project', 'activity', 'description', 'billable'];
+
+    let rows = [];
+    let saving = false;
+
+    // ---------- time arithmetic on wall clock values, independent of the browser timezone ----------
+    const toMs = (value) => Date.parse(value + ':00Z');
+    const fromMs = (ms) => new Date(ms).toISOString().slice(0, 16);
+    const hm = (seconds) => {
+        const minutes = Math.round(seconds / 60);
+        return Math.floor(minutes / 60) + ':' + String(minutes % 60).padStart(2, '0');
+    };
+    const dayLabel = (day, options) => new Intl.DateTimeFormat(CONFIG.locale, {...options, timeZone: 'UTC'}).format(new Date(day + 'T00:00:00Z'));
+    const isWeekend = (day) => [0, 6].includes(new Date(day + 'T00:00:00Z').getUTCDay());
+
+    // ---------- state ----------
+    const newRow = (entry) => ({entry: entry, data: {...entry}, deleted: false, error: null, element: null});
+    const isNew = (row) => row.entry.id === null;
+    const timesChanged = (row) => row.data.begin !== row.entry.begin || row.data.end !== row.entry.end;
+    const changedFields = (row) => FIELDS.filter((field) => row.data[field] !== row.entry[field]);
+    const isDirty = (row) => row.deleted || isNew(row) || changedFields(row).length > 0;
+    // the stored duration knows about daylight saving, so it is used until the times change
+    const secondsOf = (row) => {
+        if (row.deleted) {
+            return 0;
+        }
+        if (!isNew(row) && !timesChanged(row)) {
+            return row.entry.duration;
+        }
+        return row.data.begin && row.data.end ? (toMs(row.data.end) - toMs(row.data.begin)) / 1000 : 0;
+    };
+
+    // ---------- small DOM helper: text goes through textContent, never through innerHTML ----------
+    const el = (tag, props = {}, ...children) => {
+        const node = document.createElement(tag);
+        for (const [key, value] of Object.entries(props)) {
+            if (key === 'dataset') {
+                Object.assign(node.dataset, value);
+            } else if (key.startsWith('aria-') || key === 'colspan') {
+                node.setAttribute(key, value);
+            } else {
+                node[key] = value;
+            }
+        }
+        node.append(...children.filter((child) => child !== null));
+        return node;
+    };
+
+    const option = (value, text, selected) => el('option', {value: value, textContent: text, selected: selected});
+
+    // ---------- pickers ----------
+    // Kimai refuses a project that is closed today, even for an entry from before its end
+    const isOpen = (project, day) => (project.start === null || project.start <= day) && (project.end === null || project.end >= day);
+    const projectsFor = (row) => CONFIG.projects.filter((p) =>
+        p.id === row.entry.project || (isOpen(p, row.day) && isOpen(p, CONFIG.today))
+    );
+
+    const fillActivities = (row, select) => {
+        const project = projects.get(row.data.project);
+        const available = CONFIG.activities.filter((a) =>
+            a.project === null ? (project === undefined || project.globals) : a.project === row.data.project
+        );
+        select.replaceChildren(option('', L.choose, row.data.activity === null));
+        // an entry may use an activity that has been hidden since
+        if (row.data.activity !== null && row.data.activity === row.entry.activity && !available.some((a) => a.id === row.data.activity)) {
+            select.append(option(row.entry.activity, row.entry.activityName, true));
+        } else if (row.data.activity !== null && !available.some((a) => a.id === row.data.activity)) {
+            row.data.activity = null;
+        }
+        available.forEach((a) => select.append(option(a.id, a.name, a.id === row.data.activity)));
+    };
+
+    // same rule as Kimai's automatic mode: billable unless the project, customer or activity says no
+    const suggestBillable = (row) => {
+        if (!isNew(row) || row.billableTouched) {
+            return;
+        }
+        const activity = CONFIG.activities.find((a) => a.id === row.data.activity);
+        row.data.billable = (projects.get(row.data.project)?.billable ?? true) && (activity?.billable ?? true);
+        row.element.querySelector('input[type=checkbox]').checked = row.data.billable;
+    };
+
+    const projectButton = (row, cell) => {
+        const project = projects.get(row.data.project);
+        const name = project ? project.name : row.data.projectName;
+        const customer = project ? project.customer : row.data.customerName;
+        const button = el('button', {type: 'button', className: 'btn', disabled: !row.data.canEdit || row.deleted, 'aria-label': L.project + ': ' + (name || L.choose)},
+            el('span', {},
+                el('span', {textContent: name || L.choose}),
+                customer ? el('small', {className: 'd-block text-secondary', textContent: customer}) : null
+            )
+        );
+        button.addEventListener('click', () => openProjectPicker(row, cell));
+        cell.replaceChildren(button);
+        return button;
+    };
+
+    // a month holds up to a few hundred rows, so the searchable list is built only when opened
+    const openProjectPicker = (row, cell) => {
+        const select = el('select', {className: 'form-select', required: true, 'aria-label': L.project});
+        const groups = new Map();
+        const available = projectsFor(row);
+        if (row.data.project !== null && !projects.has(row.data.project)) {
+            available.unshift({id: row.data.project, name: row.data.projectName, customer: row.data.customerName || ''});
+        }
+        select.append(option('', '', row.data.project === null));
+        available.forEach((p) => {
+            if (!groups.has(p.customer)) {
+                groups.set(p.customer, el('optgroup', {label: p.customer}));
+                select.append(groups.get(p.customer));
+            }
+            groups.get(p.customer).append(option(p.id, p.name, p.id === row.data.project));
+        });
+        cell.replaceChildren(select);
+        FORM_SELECT.activateSelectPickerByElement(select);
+
+        const picker = select.tomselect;
+        let closed = false;
+        const close = () => {
+            if (closed) {
+                return;
+            }
+            closed = true;
+            const value = parseInt(select.value, 10);
+            if (!Number.isNaN(value)) {
+                row.data.project = value;
+            }
+            // let the picker finish its own event before it is taken apart
+            setTimeout(() => {
+                picker.destroy();
+                projectButton(row, cell).focus();
+                fillActivities(row, row.element.querySelector('.wte-activity select'));
+                suggestBillable(row);
+                changed(row);
+            });
+        };
+        picker.on('dropdown_close', close);
+        picker.on('blur', close);
+        picker.focus();
+        picker.open();
+    };
+
+    // ---------- one entry ----------
+    const renderRow = (row) => {
+        const d = row.data;
+        const locked = !d.canEdit || row.deleted;
+        const begin = el('input', {type: 'time', className: 'form-control', value: d.begin ? d.begin.slice(11) : '', disabled: locked, 'aria-label': L.begin});
+        const end = el('input', {type: 'time', className: 'form-control', value: d.end ? d.end.slice(11) : '', disabled: locked, 'aria-label': L.end});
+        const duration = el('input', {type: 'text', className: 'form-control wte-duration', disabled: locked, placeholder: isRunning(row) ? L.running : '0:00', 'aria-label': L.duration});
+        const project = el('td', {className: 'wte-project'});
+        const activity = el('select', {className: 'form-select', disabled: locked, 'aria-label': L.activity});
+        const description = el('textarea', {className: 'form-control', rows: 1, value: d.description, disabled: locked, 'aria-label': L.description});
+        const billable = el('input', {type: 'checkbox', className: 'form-check-input', checked: d.billable, disabled: locked || !d.canBill, 'aria-label': L.billable});
+        const remove = el('button', {
+            type: 'button',
+            className: 'btn btn-sm ' + (row.deleted ? '' : 'btn-ghost-danger'),
+            textContent: row.deleted ? L.restore : L.delete,
+            hidden: !isNew(row) && !d.canDelete,
+        });
+
+        const showDuration = () => {
+            const seconds = secondsOf(row);
+            duration.value = d.end || row.deleted ? hm(row.deleted ? row.entry.duration : seconds) : '';
+        };
+        const applyTimes = () => {
+            d.begin = begin.value ? row.day + 'T' + begin.value : null;
+            if (!end.value || !d.begin) {
+                d.end = null;
+            } else {
+                // an end before the start belongs to the next day
+                const sameDay = row.day + 'T' + end.value;
+                d.end = toMs(sameDay) >= toMs(d.begin) ? sameDay : fromMs(toMs(sameDay) + 86400000);
+            }
+            showDuration();
+            changed(row);
+        };
+        begin.addEventListener('change', applyTimes);
+        end.addEventListener('change', applyTimes);
+        duration.addEventListener('change', () => {
+            const seconds = Math.round(DATES.getSecondsFromDurationString(duration.value) / 60) * 60;
+            if (seconds > 0 && d.begin) {
+                d.end = fromMs(toMs(d.begin) + seconds * 1000);
+                end.value = d.end.slice(11);
+            }
+            showDuration();
+            changed(row);
+        });
+        activity.addEventListener('change', () => {
+            d.activity = activity.value === '' ? null : parseInt(activity.value, 10);
+            suggestBillable(row);
+            changed(row);
+        });
+        description.addEventListener('input', () => {
+            d.description = description.value;
+            changed(row);
+        });
+        billable.addEventListener('change', () => {
+            row.billableTouched = true;
+            d.billable = billable.checked;
+            changed(row);
+        });
+        remove.addEventListener('click', () => {
+            if (isNew(row)) {
+                rows = rows.filter((other) => other !== row);
+                row.element.remove();
+                refreshTotals();
+                return;
+            }
+            row.deleted = !row.deleted;
+            row.error = null;
+            replaceRow(row);
+        });
+
+        projectButton(row, project);
+        fillActivities(row, activity);
+        showDuration();
+
+        row.errorBox = el('div', {className: 'text-danger small', textContent: row.error || ''});
+        row.element = el('tr', {dataset: {day: row.day}},
+            el('td', {}, begin),
+            el('td', {}, end),
+            el('td', {}, duration),
+            project,
+            el('td', {className: 'wte-activity'}, activity),
+            el('td', {}, description, row.errorBox),
+            el('td', {className: 'text-center'}, billable),
+            el('td', {className: 'text-end'}, remove)
+        );
+        markRow(row);
+        return row.element;
+    };
+
+    const isRunning = (row) => !isNew(row) && row.entry.end === null;
+
+    const markRow = (row) => {
+        row.element.classList.toggle('wte-dirty', isDirty(row) && !row.deleted);
+        row.element.classList.toggle('wte-deleted', row.deleted);
+    };
+
+    const replaceRow = (row) => {
+        const old = row.element;
+        old.replaceWith(renderRow(row));
+        refreshTotals();
+    };
+
+    const changed = (row) => {
+        row.error = null;
+        row.errorBox.textContent = '';
+        markRow(row);
+        refreshTotals();
+    };
+
+    // ---------- days ----------
+    const addEntry = (day) => {
+        const sameDay = rows.filter((row) => row.day === day && !row.deleted && row.data.end);
+        const last = sameDay.map((row) => row.data.end).filter((end) => end.startsWith(day)).sort().pop();
+        const row = newRow({
+            id: null, begin: last || day + 'T08:00', end: null, duration: 0,
+            project: null, projectName: null, customerName: null, activity: null, activityName: null,
+            description: '', billable: true, canEdit: true, canDelete: true, canBill: CONFIG.canBill,
+        });
+        row.day = day;
+        row.billableTouched = false;
+        rows.push(row);
+        table.querySelector('tbody[data-day="' + day + '"]').append(renderRow(row));
+        refreshTotals();
+        row.element.querySelector('input').focus();
+    };
+
+    const render = () => {
+        table.querySelectorAll('tbody').forEach((body) => body.remove());
+        const byDay = Map.groupBy ? Map.groupBy(rows, (row) => row.day) : rows.reduce((map, row) => map.set(row.day, [...(map.get(row.day) || []), row]), new Map());
+        for (const day of CONFIG.days) {
+            const add = el('button', {type: 'button', className: 'btn btn-sm', textContent: '+ ' + L.add, hidden: !CONFIG.canCreate});
+            add.addEventListener('click', () => addEntry(day));
+            const heading = el('tr', {className: 'wte-day', id: 'wte-day-' + day},
+                el('th', {colspan: 8, scope: 'rowgroup'},
+                    el('div', {className: 'd-flex align-items-center gap-3'},
+                        el('span', {textContent: dayLabel(day, {weekday: 'long', day: 'numeric', month: 'long'})}),
+                        el('strong', {dataset: {total: day}}),
+                        add
+                    )
+                )
+            );
+            table.append(el('tbody', {dataset: {day: day}}, heading, ...(byDay.get(day) || []).map(renderRow)));
+        }
+        renderCalendar();
+        refreshTotals();
+    };
+
+    const renderCalendar = () => {
+        if (!calendar) {
+            return;
+        }
+        const first = new Date(CONFIG.days[0] + 'T00:00:00Z').getUTCDay();
+        const sundayFirst = {{ selected.isFirstDayOfWeekSunday() ? 'true' : 'false' }};
+        const blanks = sundayFirst ? first : (first + 6) % 7;
+        const cells = [];
+        for (let i = 0; i < 7; i++) {
+            // 2023-01-01 was a Sunday
+            const day = '2023-01-0' + (i + (sundayFirst ? 1 : 2));
+            cells.push(el('div', {className: 'wte-weekday', textContent: dayLabel(day, {weekday: 'short'})}));
+        }
+        for (let i = 0; i < blanks; i++) {
+            cells.push(el('span'));
+        }
+        for (const day of CONFIG.days) {
+            const button = el('button', {
+                type: 'button',
+                className: (isWeekend(day) ? 'wte-weekend ' : '') + (day === CONFIG.today ? 'wte-today' : ''),
+            }, el('span', {className: 'text-secondary', textContent: parseInt(day.slice(8), 10)}), el('strong', {dataset: {total: day}}));
+            button.addEventListener('click', () => document.getElementById('wte-day-' + day).firstElementChild.scrollIntoView({behavior: 'smooth', block: 'start'}));
+            cells.push(button);
+        }
+        calendar.replaceChildren(...cells);
+    };
+
+    const refreshTotals = () => {
+        const totals = new Map();
+        let sum = 0;
+        for (const row of rows) {
+            const seconds = secondsOf(row);
+            totals.set(row.day, (totals.get(row.day) || 0) + seconds);
+            sum += seconds;
+        }
+        document.querySelectorAll('[data-total]').forEach((node) => {
+            const seconds = totals.get(node.dataset.total) || 0;
+            node.textContent = seconds > 0 ? hm(seconds) : '';
+        });
+        document.getElementById('wte-total').textContent = hm(sum);
+        const dirty = rows.filter(isDirty).length;
+        document.getElementById('wte-count').textContent = dirty;
+        savebar.hidden = dirty === 0;
+    };
+
+    // ---------- saving ----------
+    const showMessage = (type, text) => {
+        message.replaceChildren(...(text ? [el('div', {className: 'alert alert-' + type, textContent: text})] : []));
+    };
+
+    const validate = (row) => {
+        if (row.deleted) {
+            return null;
+        }
+        if (!row.data.begin || (!row.data.end && !isRunning(row))) {
+            return L['error.times'];
+        }
+        return row.data.project === null || row.data.activity === null ? L['error.project'] : null;
+    };
+
+    const payload = (row) => {
+        const d = row.data;
+        const fields = isNew(row) ? ['project', 'activity', 'description', 'billable'] : changedFields(row).filter((f) => f !== 'begin' && f !== 'end');
+        if (!d.canBill && fields.includes('billable')) {
+            fields.splice(fields.indexOf('billable'), 1);
+        }
+        const data = Object.fromEntries(fields.map((field) => [field, d[field]]));
+        if (isNew(row) || timesChanged(row)) {
+            data.begin = d.begin + ':00';
+            if (d.end) {
+                data.end = d.end + ':00';
+            }
+        }
+        if (isNew(row)) {
+            data.user = CONFIG.user;
+        }
+        return data;
+    };
+
+    // Kimai reports validation problems as a tree that follows the form fields
+    const collectErrors = (node) => {
+        if (node === null || typeof node !== 'object') {
+            return [];
+        }
+        const own = Array.isArray(node.errors) ? node.errors.filter((e) => typeof e === 'string') : [];
+        const nested = [node.errors, ...Object.values(node.children || {})].filter((n) => !Array.isArray(n));
+        return [...own, ...nested.flatMap(collectErrors)];
+    };
+
+    const send = async (row) => {
+        const method = row.deleted ? 'DELETE' : (isNew(row) ? 'POST' : 'PATCH');
+        let response;
+        try {
+            response = await fetch(CONFIG.api + (isNew(row) ? '' : '/' + row.entry.id), {
+                method: method,
+                headers: {'Content-Type': 'application/json', 'X-Requested-With': 'Kimai'},
+                body: row.deleted ? undefined : JSON.stringify(payload(row)),
+            });
+        } catch (error) {
+            return L['error.network'];
+        }
+        if (response.status === 204) {
+            return null;
+        }
+        const body = await response.json().catch(() => null);
+        // a real entry has an id; a rejected form can come back without an error status
+        if (response.ok && body !== null && body.id !== undefined) {
+            return null;
+        }
+        return collectErrors(body).join(' ') || L['error.request'] + ' ' + response.status + (body && body.message ? ': ' + body.message : '');
+    };
+
+    const save = async () => {
+        if (saving) {
+            return;
+        }
+        const pending = rows.filter(isDirty);
+        pending.forEach((row) => {
+            row.error = validate(row);
+            row.errorBox.textContent = row.error || '';
+        });
+        if (pending.some((row) => row.error)) {
+            pending.find((row) => row.error).element.scrollIntoView({block: 'center'});
+            return;
+        }
+
+        saving = true;
+        showMessage();
+        // nothing may be typed while requests are on their way, it would be lost on refresh
+        table.inert = savebar.inert = true;
+        const failed = [];
+        for (const row of pending) {
+            row.error = await send(row);
+            if (row.error) {
+                failed.push(row);
+            }
+        }
+
+        try {
+            const response = await fetch(CONFIG.reload, {headers: {'X-Requested-With': 'Kimai'}});
+            if (!response.ok || response.redirected) {
+                throw new Error('reload failed');
+            }
+            load(await response.json(), failed);
+            showMessage(failed.length ? 'danger' : 'success', failed.length ? L.failed + ' ' + failed.length : L.saved);
+        } catch (error) {
+            // drop what was stored, so that a second click cannot create it twice
+            rows = rows.filter((row) => !pending.includes(row) || failed.includes(row));
+            render();
+            showMessage('danger', L['error.reload'] + (failed.length ? ' ' + L.failed + ' ' + failed.length : ''));
+        } finally {
+            saving = false;
+            table.inert = savebar.inert = false;
+        }
+    };
+
+    /** Shows fresh entries, carrying over the edits the server refused. */
+    const load = (entries, unsaved = []) => {
+        const pending = new Map(unsaved.filter((row) => !isNew(row)).map((row) => [row.entry.id, row]));
+        rows = entries.map((entry) => {
+            const row = newRow(entry);
+            const old = pending.get(entry.id);
+            if (old) {
+                changedFields(old).forEach((field) => { row.data[field] = old.data[field]; });
+                row.deleted = old.deleted;
+                row.error = old.error;
+            }
+            row.day = entry.begin.slice(0, 10);
+            return row;
+        });
+        rows.push(...unsaved.filter(isNew));
+        render();
+    };
+
+    document.getElementById('wte-save').addEventListener('click', save);
+    document.getElementById('wte-discard').addEventListener('click', () => {
+        rows = rows.filter((row) => !isNew(row)).map((row) => Object.assign(newRow(row.entry), {day: row.day}));
+        showMessage();
+        render();
+    });
+    window.addEventListener('beforeunload', (e) => {
+        if (rows.some(isDirty)) {
+            e.preventDefault();
+        }
+    });
+    document.getElementById('wte-user').addEventListener('change', (e) => e.target.form.requestSubmit());
+    // "change" fires on every keystroke of a typed date, so wait until the field is left
+    const date = document.getElementById('wte-date');
+    const openDate = () => { if (date.value && date.value !== date.defaultValue) { date.form.requestSubmit(); } };
+    date.addEventListener('blur', openDate);
+    date.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); openDate(); } });
+
+    load(CONFIG.entries);
+});
+</script>

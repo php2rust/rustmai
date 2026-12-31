@@ -266,6 +266,11 @@ impl MainMenu {
         choices
     }
 
+    /// `getMenu()->getChild('times')`.
+    pub fn times(&mut self) -> Option<&mut MenuItem> {
+        self.main.iter_mut().find(|item| item.identifier == TIMES)
+    }
+
     /// `MenuBuilderSubscriber`: the items to show, with the active one for
     /// the route of the page.
     pub fn into_items(self, route: Option<&str>) -> Vec<MenuItem> {

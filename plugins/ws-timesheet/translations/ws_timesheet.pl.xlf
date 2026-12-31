@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="pl" datatype="plaintext" original="ws_timesheet.en.xlf">
+    <body>
+      <trans-unit id="time_editor.title" resname="time_editor.title">
+        <source>time_editor.title</source>
+        <target>Edytor czasu</target>
+      </trans-unit>
+      <trans-unit id="time_editor.open.day" resname="time_editor.open.day">
+        <source>time_editor.open.day</source>
+        <target>Edytuj dzień</target>
+      </trans-unit>
+      <trans-unit id="time_editor.open.week" resname="time_editor.open.week">
+        <source>time_editor.open.week</source>
+        <target>Edytuj tydzień</target>
+      </trans-unit>
+      <trans-unit id="time_editor.open.month" resname="time_editor.open.month">
+        <source>time_editor.open.month</source>
+        <target>Edytuj miesiąc</target>
+      </trans-unit>
+      <trans-unit id="time_editor.view.day" resname="time_editor.view.day">
+        <source>time_editor.view.day</source>
+        <target>Dzień</target>
+      </trans-unit>
+      <trans-unit id="time_editor.view.week" resname="time_editor.view.week">
+        <source>time_editor.view.week</source>
+        <target>Tydzień</target>
+      </trans-unit>
+      <trans-unit id="time_editor.view.month" resname="time_editor.view.month">
+        <source>time_editor.view.month</source>
+        <target>Miesiąc</target>
+      </trans-unit>
+      <trans-unit id="time_editor.grid" resname="time_editor.grid">
+        <source>time_editor.grid</source>
+        <target>Siatka tygodniowa</target>
+      </trans-unit>
+      <trans-unit id="time_editor.person" resname="time_editor.person">
+        <source>time_editor.person</source>
+        <target>Osoba</target>
+      </trans-unit>
+      <trans-unit id="time_editor.date" resname="time_editor.date">
+        <source>time_editor.date</source>
+        <target>Data</target>
+      </trans-unit>
+      <trans-unit id="time_editor.former" resname="time_editor.former">
+        <source>time_editor.former</source>
+        <target>Nieaktywni</target>
+      </trans-unit>
+      <trans-unit id="time_editor.active" resname="time_editor.active">
+        <source>time_editor.active</source>
+        <target>Aktywni</target>
+      </trans-unit>
+      <trans-unit id="time_editor.previous" resname="time_editor.previous">
+        <source>time_editor.previous</source>
+        <target>Poprzedni okres</target>
+      </trans-unit>
+      <trans-unit id="time_editor.next" resname="time_editor.next">
+        <source>time_editor.next</source>
+        <target>Następny okres</target>
+      </trans-unit>
+      <trans-unit id="time_editor.today" resname="time_editor.today">
+        <source>time_editor.today</source>
+        <target>Dziś</target>
+      </trans-unit>
+      <trans-unit id="time_editor.total" resname="time_editor.total">
+        <source>time_editor.total</source>
+        <target>Razem</target>
+      </trans-unit>
+      <trans-unit id="time_editor.begin" resname="time_editor.begin">
+        <source>time_editor.begin</source>
+        <target>Od</target>
+      </trans-unit>
+      <trans-unit id="time_editor.end" resname="time_editor.end">
+        <source>time_editor.end</source>
+        <target>Do</target>
+      </trans-unit>
+      <trans-unit id="time_editor.duration" resname="time_editor.duration">
+        <source>time_editor.duration</source>
+        <target>Czas</target>
+      </trans-unit>
+      <trans-unit id="time_editor.project" resname="time_editor.project">
+        <source>time_editor.project</source>
+        <target>Projekt</target>
+      </trans-unit>
+      <trans-unit id="time_editor.activity" resname="time_editor.activity">
+        <source>time_editor.activity</source>
+        <target>Rodzaj pracy</target>
+      </trans-unit>
+      <trans-unit id="time_editor.description" resname="time_editor.description">
+        <source>time_editor.description</source>
+        <target>Opis</target>
+      </trans-unit>
+      <trans-unit id="time_editor.billable" resname="time_editor.billable">
+        <source>time_editor.billable</source>
+        <target>Płatne</target>
+      </trans-unit>
+      <trans-unit id="time_editor.actions" resname="time_editor.actions">
+        <source>time_editor.actions</source>
+        <target>Akcje</target>
+      </trans-unit>
+      <trans-unit id="time_editor.add" resname="time_editor.add">
+        <source>time_editor.add</source>
+        <target>Dodaj wpis</target>
+      </trans-unit>
+      <trans-unit id="time_editor.delete" resname="time_editor.delete">
+        <source>time_editor.delete</source>
+        <target>Usuń</target>
+      </trans-unit>
+      <trans-unit id="time_editor.restore" resname="time_editor.restore">
+        <source>time_editor.restore</source>
+        <target>Przywróć</target>
+      </trans-unit>
+      <trans-unit id="time_editor.choose" resname="time_editor.choose">
+        <source>time_editor.choose</source>
+        <target>Wybierz</target>
+      </trans-unit>
+      <trans-unit id="time_editor.running" resname="time_editor.running">
+        <source>time_editor.running</source>
+        <target>trwa</target>
+      </trans-unit>
+      <trans-unit id="time_editor.save" resname="time_editor.save">
+        <source>time_editor.save</source>
+        <target>Zapisz zmiany</target>
+      </trans-unit>
+      <trans-unit id="time_editor.discard" resname="time_editor.discard">
+        <source>time_editor.discard</source>
+        <target>Cofnij zmiany</target>
+      </trans-unit>
+      <trans-unit id="time_editor.unsaved" resname="time_editor.unsaved">
+        <source>time_editor.unsaved</source>
+        <target>Niezapisane zmiany:</target>
+      </trans-unit>
+      <trans-unit id="time_editor.saved" resname="time_editor.saved">
+        <source>time_editor.saved</source>
+        <target>Zapisano.</target>
+      </trans-unit>
+      <trans-unit id="time_editor.failed" resname="time_editor.failed">
+        <source>time_editor.failed</source>
+        <target>Nie zapisano wpisów:</target>
+      </trans-unit>
+      <trans-unit id="time_editor.error.times" resname="time_editor.error.times">
+        <source>time_editor.error.times</source>
+        <target>Podaj godzinę od i do.</target>
+      </trans-unit>
+      <trans-unit id="time_editor.error.project" resname="time_editor.error.project">
+        <source>time_editor.error.project</source>
+        <target>Wybierz projekt i rodzaj pracy.</target>
+      </trans-unit>
+      <trans-unit id="time_editor.error.request" resname="time_editor.error.request">
+        <source>time_editor.error.request</source>
+        <target>Serwer odrzucił zapis, kod</target>
+      </trans-unit>
+      <trans-unit id="time_editor.error.network" resname="time_editor.error.network">
+        <source>time_editor.error.network</source>
+        <target>Brak połączenia z serwerem.</target>
+      </trans-unit>
+      <trans-unit id="time_editor.error.reload" resname="time_editor.error.reload">
+        <source>time_editor.error.reload</source>
+        <target>Zapisano, ale nie udało się odświeżyć listy. Przeładuj stronę.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

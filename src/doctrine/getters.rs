@@ -5,12 +5,15 @@ use php2rs_compatibility_tools::date::{
     DateTimeImmutable, DateTimeZone, date_default_timezone_get,
 };
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
-use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, datetime};
+use php2rs_compatibility_tools::value::{
+    Object, PhpArray, PhpObject as _, Thrown, Value, datetime,
+};
 use php2rs_doctrine_orm::object::{method, register_method};
 
 use super::entity::{read, read_text, text, write};
 use super::mapping::{ACTIVITY, CUSTOMER, PROJECT, TAG, TEAM, TEAM_MEMBER, TIMESHEET, USER};
 use crate::timesheet::record::{Timesheet, elements};
+use crate::user::User;
 use crate::{color, user};
 
 /// The getters that only give the value of a property.
@@ -278,8 +281,29 @@ const WORK_HOURS: [(&str, &str); 7] = [
     ("getWorkHoursSunday", "work_sunday"),
 ];
 
+/// The methods that only need the preferences and the roles of a user, so the
+/// signed-in user has the same ones.
+const SHARED: [&str; 8] = [
+    "getFirstDayOfWeek",
+    "getLocale",
+    "getPreferenceValue",
+    "getSkin",
+    "isAdmin",
+    "isExportDecimal",
+    "isFirstDayOfWeekSunday",
+    "isSuperAdmin",
+];
+
 /// Declares the getters of a user that are more than a property.
 fn register_user() {
+    for name in SHARED {
+        let shared = method(move |this, call| {
+            let user = User::from_entity(this)?;
+            let result = user.call_method(name, call.arguments);
+            result.unwrap_or(Ok(Value::Null))
+        });
+        register_method(USER, name, shared);
+    }
     let display_name = method(|this, _| user::display_name_of(this).map(Value::from));
     register_method(USER, "getDisplayName", display_name);
     let initials = method(|this, _| {

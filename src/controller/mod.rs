@@ -69,8 +69,10 @@ mod wizard;
 
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
+use symfony_http_foundation::input_bag::InputBag;
 use symfony_http_foundation::redirect_response::RedirectResponse;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -277,6 +279,13 @@ fn client(request: &RequestHandle) -> Client {
     })
 }
 
+/// The query of the main request.
+pub(crate) fn main_query(services: &Services) -> PhpArray {
+    let request = services.request_stack.get_main_request();
+    let query = request.map(|request| request.with(|request| request.query().all().clone()));
+    query.unwrap_or_default()
+}
+
 /// What the templates read of the request. A user has an own skin, and a
 /// guest gets that of the system.
 pub(crate) fn page(
@@ -299,6 +308,7 @@ pub(crate) fn page(
         user,
         client: Client::Browser,
         is_embedded: false,
+        query: main_query(services),
     })
 }
 
@@ -354,4 +364,17 @@ pub fn render(
     let page = render_view(services, request, template, parameters)?;
     let headers = ResponseHeaderBag::new(Vec::<(&str, &str)>::new()).map_err(throwable)?;
     Response::new(Some(page), 200, headers).map_err(throwable)
+}
+
+/// `$request->query->getInt($name)` of Symfony 6.4, which Kimai uses: a text
+/// that is not a number is 0. Symfony 8 refuses it.
+pub fn number_of(bag: &InputBag, name: &str) -> Result<i64, Throwable> {
+    let value = bag.get(name, Value::Null).map_err(throwable)?;
+    Ok(to_int(&value))
+}
+
+/// `$request->request->getBoolean($name)` of Symfony 6.4: a text that is not a
+/// boolean is `false`. Symfony 8 refuses it.
+pub fn is_on(bag: &InputBag, name: &str) -> bool {
+    bag.get_boolean(name, false).unwrap_or_default()
 }

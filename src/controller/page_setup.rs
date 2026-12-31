@@ -8,6 +8,7 @@ use crate::twig::object::view_object;
 /// layout shows.
 pub struct PageSetup {
     title: &'static str,
+    domain: &'static str,
     help: Option<&'static str>,
     actions: Option<&'static str>,
     view: &'static str,
@@ -20,12 +21,19 @@ impl PageSetup {
     pub fn new(title: &'static str) -> Self {
         Self {
             title,
+            domain: "messages",
             help: None,
             actions: None,
             view: "index",
             payload: PhpArray::new(),
             pagination_form: Value::Null,
         }
+    }
+
+    /// `setTranslationDomain($domain)`: the domain of the title.
+    #[must_use]
+    pub fn with_domain(self, domain: &'static str) -> Self {
+        Self { domain, ..self }
     }
 
     /// `setHelp($help)`: the page of the manual.
@@ -74,7 +82,7 @@ impl PageSetup {
             "App\\Utils\\PageSetup",
             [
                 ("getTitle", Value::from(self.title)),
-                ("getTranslationDomain", Value::from("messages")),
+                ("getTranslationDomain", Value::from(self.domain)),
                 ("getHelp", self.help.map_or(Value::Null, Value::from)),
                 (
                     "getActionName",

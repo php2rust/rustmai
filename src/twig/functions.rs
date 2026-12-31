@@ -410,6 +410,8 @@ pub fn actions(call: &Call<'_>, arguments: Vec<Value>) -> R {
             user_id: user.map(User::id),
             view: &view,
             locale: None,
+            texts: &extension.page.locale,
+            query: &extension.page.query,
         };
         let actions = page_actions::actions(&context, &name, &payload)?;
         Ok(view_object(

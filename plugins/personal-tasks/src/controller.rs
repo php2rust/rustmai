@@ -4,8 +4,8 @@ use std::sync::Arc;
 
 use kimai_rs::controller::form_page::is_sent;
 use kimai_rs::controller::{
-    Body, action, deny_access_unless_granted, flash, redirect_to, redirect_to_route, render,
-    signed_in, url,
+    Body, action, deny_access_unless_granted, flash, number_of, redirect_to, redirect_to_route,
+    render, signed_in, url,
 };
 use kimai_rs::doctrine::entity::{text, write};
 use kimai_rs::error::throwable;
@@ -56,8 +56,7 @@ fn query_text(request: &RequestHandle, name: &str) -> Result<String, Throwable> 
 
 /// `$request->query->getInt($name, 0)`.
 fn query_number(request: &RequestHandle, name: &str) -> Result<i64, Throwable> {
-    let value = request.with(|request| request.query().get_int(name, 0));
-    value.map_err(throwable)
+    request.with(|request| number_of(request.query(), name))
 }
 
 /// `index()`.
