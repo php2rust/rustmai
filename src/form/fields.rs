@@ -134,6 +134,10 @@ impl FormTypeInterface for MetaFieldsType {
     fn build_form(&self, builder: &dyn FormBuilderInterface, _: &PhpArray) -> Result<(), Error> {
         let hide = listener(|event| {
             let fields = event.get_data();
+            // A row of a week has an empty list.
+            if !matches!(fields, Value::Object(_)) {
+                return Ok(());
+            }
             for field in collection_items(fields)? {
                 let field = Value::Object(field);
                 run_now(collection_object::remove_element(fields, &field))?;
