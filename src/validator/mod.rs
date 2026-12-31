@@ -57,8 +57,8 @@ use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::id_of;
 use crate::doctrine::mapping::{
     ACCESS_TOKEN, ACTIVITY, ACTIVITY_RATE, CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE,
-    EXPORT_TEMPLATE, INVOICE, INVOICE_TEMPLATE, PROJECT, PROJECT_COMMENT, PROJECT_RATE, ROLE, TAG, TEAM, TEAM_MEMBER,
-    TIMESHEET, USER,
+    EXPORT_TEMPLATE, INVOICE, INVOICE_TEMPLATE, PROJECT, PROJECT_COMMENT, PROJECT_RATE, ROLE, TAG,
+    TEAM, TEAM_MEMBER, TIMESHEET, USER,
 };
 use crate::doctrine::registry::Registry;
 use crate::repository::query::Viewer;

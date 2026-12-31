@@ -4,6 +4,7 @@
 mod activity;
 mod customer;
 mod dashboard;
+mod invoice;
 mod project;
 mod quick_entry;
 mod tag;
@@ -99,6 +100,11 @@ pub fn actions(context: &Context<'_>, name: &str, payload: &PhpArray) -> Result<
         "customers" => customer::list(context)?,
         "customer" => customer::entity(context, entity(name)?)?,
         "dashboard" => dashboard::page(context, payload)?,
+        "invoice" => invoice::entity(context, entity(name)?)?,
+        "invoice_archive" => invoice::list(context)?,
+        "invoice_document" => invoice::document(context, payload)?,
+        "invoice_template" => invoice::template(context, entity("template")?)?,
+        "invoice_templates" => invoice::templates(context)?,
         "projects" => project::list(context)?,
         "project" => {
             let dates = payload.get(&Key::from("daterange"));
@@ -168,17 +174,13 @@ impl Actions {
     /// A button that deletes an entity with the API. Then the page sends the
     /// events.
     fn add_api_delete(&mut self, url: Value, events: &str) {
-        let trash = php_array![
-            "url" => url,
-            "class" => "api-link text-red",
-            "attr" => php_array![
-                "data-event" => events,
-                "data-method" => "DELETE",
-                "data-question" => "confirm.delete",
-                "data-msg-error" => "action.delete.error",
-                "data-msg-success" => "action.delete.success",
-            ],
-        ];
+        self.add("trash", api_delete(url, events));
+    }
+
+    /// `addDelete($url, false, $apiEvent)`: the same with a title.
+    fn add_confirmed_delete(&mut self, url: Value, events: &str) {
+        let mut trash = api_delete(url, events);
+        trash.insert("title", "trash".into());
         self.add("trash", trash);
     }
 
@@ -208,6 +210,21 @@ impl Actions {
         }
         self.items
     }
+}
+
+/// A button that deletes an entity with the API.
+fn api_delete(url: Value, events: &str) -> PhpArray {
+    php_array![
+        "url" => url,
+        "class" => "api-link text-red",
+        "attr" => php_array![
+            "data-event" => events,
+            "data-method" => "DELETE",
+            "data-question" => "confirm.delete",
+            "data-msg-error" => "action.delete.error",
+            "data-msg-success" => "action.delete.success",
+        ],
+    ]
 }
 
 /// A menu below a button (`addActionToSubmenu()`).

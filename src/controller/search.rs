@@ -22,7 +22,7 @@ const STORE: &str = "setDefaultQuery";
 /// The parameter of a search that the user started.
 const PERFORM: &str = "performSearch";
 /// The fields that are never stored.
-const NOT_STORED: [&str; 4] = [STORE, REMOVE, PERFORM, "page"];
+const NOT_STORED: [&str; 5] = [STORE, REMOVE, PERFORM, "page", "invoiceDate"];
 /// The depth that `json_encode()` permits.
 const JSON_DEPTH: usize = 512;
 
@@ -84,7 +84,7 @@ fn content(form: &FormRef) -> Result<String, Throwable> {
         .ok_or_else(|| message("the search cannot be stored as JSON"))
 }
 
-/// Submits the form with the parameters of the URL, or with the default
+/// Submits the form with the data of the request, or with the default
 /// search of the user. `name` is the name of the list. The answer is `None`
 /// when the default search changed: the browser must load the list again.
 ///
@@ -124,7 +124,13 @@ pub(super) fn handle_search(
     }
 
     let mut search = Search::default();
-    let mut values = known_fields(form, &parameters);
+    let is_post = request.with_mut(|request| request.is_method("POST"));
+    let submitted = if is_post.map_err(throwable)? {
+        request.with(|request| request.request().all().clone())
+    } else {
+        parameters.clone()
+    };
+    let mut values = known_fields(form, &submitted);
     if values.is_empty() {
         search.bookmark = find().map_err(throwable)?;
         if let Some(bookmark) = &search.bookmark

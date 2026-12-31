@@ -1,5 +1,6 @@
 //! `src/Invoice/*.php`: invoices for time records.
 
+pub mod archive;
 pub mod calculator;
 pub mod document;
 pub mod docx;

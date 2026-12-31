@@ -11,6 +11,7 @@ mod api_entity;
 mod api_entity_details;
 mod api_entity_lists;
 mod api_form;
+mod api_invoice;
 mod api_list;
 mod api_status;
 mod api_tag;
@@ -35,6 +36,10 @@ mod favorite;
 mod form_page;
 mod help;
 pub mod homepage;
+mod invoice;
+mod invoice_archive;
+mod invoice_file;
+mod invoice_template;
 mod page_setup;
 mod password_reset;
 mod pdf_export;
@@ -109,6 +114,8 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         export_template::api_class(services),
         help::class(services),
         homepage::class(services),
+        invoice::class(services),
+        api_invoice::class(services),
         wizard::class(services),
         plugin::class(services),
         permission::class(services),

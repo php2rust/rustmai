@@ -150,7 +150,7 @@ impl PdfExport<'_> {
 }
 
 /// `convertToPdf($content, $options)`.
-fn convert(html: &[u8], options: &pdf::Options) -> Result<Vec<u8>, Throwable> {
+pub(super) fn convert(html: &[u8], options: &pdf::Options) -> Result<Vec<u8>, Throwable> {
     pdf::convert(&String::from_utf8_lossy(html), options).map_err(throwable)
 }
 

@@ -19,8 +19,8 @@ use super::fields::{DATE_PICKER_TYPE, META_FIELDS_TYPE, SimpleType};
 use super::select::CUSTOMER_TYPE;
 use super::{FormContext, set_defaults};
 use crate::doctrine::mapping::{INVOICE, INVOICE_TEMPLATE};
-use crate::invoice::document::{self, Document, Renderer};
 use crate::invoice::calculator::{self, Calculator};
+use crate::invoice::document::{self, Document, Renderer};
 use crate::invoice::number;
 use crate::validator::invoice::document_constraints;
 
@@ -271,10 +271,7 @@ impl FormTypeInterface for EditForm {
         let attributes = php_array!["data-form-event" => "kimai.invoiceUpdate"];
         set_defaults(
             resolver,
-            [
-                ("data_class", INVOICE.into()),
-                ("attr", attributes.into()),
-            ],
+            [("data_class", INVOICE.into()), ("attr", attributes.into())],
         )
     }
 

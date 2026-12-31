@@ -131,7 +131,8 @@ impl Export<'_> {
         if let Kind::Spreadsheet(format, template) = &exporter.kind {
             let columns = columns(&template.columns, self.shows_rates);
             let content = file(request, *format, template, columns, &records)?;
-            return attachment(content, &format!("{name}.{}", format.extension()), *format);
+            let name = format!("{name}.{}", format.extension());
+            return attachment(content, &name, format.content_type());
         }
         let document = PdfExport {
             name,
@@ -221,10 +222,10 @@ fn file(
 pub(super) fn attachment(
     content: Vec<u8>,
     name: &str,
-    format: FileFormat,
+    content_type: &str,
 ) -> Result<Response, Throwable> {
     let file = FileArgument::Temp(TempFile::new(content));
-    let headers = [("Content-Type", format.content_type())];
+    let headers = [("Content-Type", content_type)];
     let mut response = binary_file_response::new(file, 200, headers, false, None, false, false)
         .map_err(throwable)?;
     response.set_auto_last_modified().map_err(throwable)?;

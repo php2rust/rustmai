@@ -1,0 +1,310 @@
+//! `src/Invoice/InvoiceService.php` and `src/Invoice/Renderer/*.php`: makes
+//! and stores the file of an invoice.
+
+use std::collections::BTreeMap;
+
+use php2rs_compatibility_tools::date::object::DateTime;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_array};
+use php2rs_doctrine_orm::object::construct;
+use symfony_http_foundation::binary_file_response::{self, FileArgument};
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
+use symfony_http_foundation::header_utils::DISPOSITION_ATTACHMENT;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::response::Response;
+use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
+
+use super::pdf_export::{convert, pdf_response};
+use super::timesheet_export::attachment;
+use super::timesheet_form::find;
+use super::{Locales, render_view_in};
+use crate::doctrine::entity::{id, read, read_text, related, write};
+use crate::doctrine::mapping::{INVOICE, USER};
+use crate::error::{message, throwable};
+use crate::export::FileFormat;
+use crate::invoice::archive::Archive;
+use crate::invoice::document::{self, Document, Renderer};
+use crate::invoice::model::{Model, Query};
+use crate::invoice::{docx, number, xlsx};
+use crate::pdf::{Margins, Options, Space};
+use crate::repository::timesheet;
+use crate::services::Services;
+use crate::timesheet::record::Timesheet;
+use crate::user::User;
+
+/// The value of the header `Content-Type` of a Word file.
+const WORD: &str = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+/// The files of the stored invoices.
+pub(super) fn archive(services: &Services) -> Archive {
+    Archive::new(&services.config().data_dir)
+}
+
+/// The file of an invoice.
+pub(super) struct File {
+    /// The name without the extension.
+    name: String,
+    renderer: Renderer,
+    content: Vec<u8>,
+}
+
+impl File {
+    /// The name in the archive.
+    fn stored_name(&self) -> String {
+        let extension = match self.renderer {
+            Renderer::Html => "html",
+            Renderer::Pdf => "pdf",
+            Renderer::Word => "docx",
+            Renderer::Workbook => "xlsx",
+        };
+        format!("{}.{extension}", self.name)
+    }
+
+    /// The answer that shows the file. The browser stores a Word document or
+    /// a workbook.
+    pub(super) fn response(self, disposition: &str) -> Result<Response, Throwable> {
+        let name = self.stored_name();
+        match self.renderer {
+            Renderer::Html => {
+                let headers = [("Content-Type", "text/html; charset=UTF-8")];
+                let headers = ResponseHeaderBag::new(headers).map_err(throwable)?;
+                Response::new(Some(self.content), 200, headers).map_err(throwable)
+            }
+            Renderer::Pdf => pdf_response(self.content, &self.name, disposition),
+            Renderer::Word => attachment(self.content, &name, WORD),
+            Renderer::Workbook => attachment(self.content, &name, FileFormat::Xlsx.content_type()),
+        }
+    }
+}
+
+/// The document that the template names. `unknown` is the start of the error
+/// if there is no such document.
+fn document_of(
+    services: &Services,
+    model: &Model<'_>,
+    unknown: &str,
+) -> Result<Document, Throwable> {
+    let name = read_text(&model.template, "renderer").map_err(throwable)?;
+    let document = document::find(&services.config().invoice_document_dir, &name);
+    document.ok_or_else(|| message(format!("{unknown}: {name}")))
+}
+
+/// `$renderer->render($document, $model)`.
+fn fill(
+    services: &Services,
+    request: &RequestHandle,
+    model: &Model<'_>,
+    document: &Document,
+) -> Result<File, Throwable> {
+    let Some(renderer) = document.renderer() else {
+        let name = document.id();
+        let text = format!("Cannot render invoice: {name} ({})", document.name);
+        return Err(message(text));
+    };
+    let values = model.values().map_err(throwable)?;
+    let lines = model.items.iter().map(|item| model.item_values(item));
+    let lines = lines.collect::<Result<Vec<_>, _>>().map_err(throwable)?;
+    let name = model.filename().map_err(throwable)?;
+    let content = match renderer {
+        Renderer::Word => {
+            let source = document.content().map_err(throwable)?;
+            docx::render(&source, &values, &lines).map_err(throwable)?
+        }
+        Renderer::Workbook => {
+            let source = document.content().map_err(throwable)?;
+            let title = model.number().map_err(throwable)?;
+            xlsx::render(&source, title, &values, &lines).map_err(throwable)?
+        }
+        Renderer::Html | Renderer::Pdf => {
+            let language = read_text(&model.template, "language").map_err(throwable)?;
+            let locales = Locales {
+                texts: language.clone(),
+                formats: Some(language),
+            };
+            let parameters = php_array![
+                "invoice" => values,
+                "entries" => PhpArray::list(lines.into_iter().map(Value::Array)),
+            ];
+            let html =
+                render_view_in(services, request, locales, &document.template(), parameters)?;
+            if renderer == Renderer::Html {
+                html
+            } else {
+                let margins = Margins {
+                    top: 12.0,
+                    bottom: 8.0,
+                    ..Margins::default()
+                };
+                let options = Options {
+                    margins,
+                    space: Space::Padded,
+                    ..Options::default()
+                };
+                convert(&html, &options)?
+            }
+        }
+    };
+    Ok(File {
+        name,
+        renderer,
+        content,
+    })
+}
+
+/// `renderInvoice($model, $dispatcher, true)`.
+pub(super) fn preview(
+    services: &Services,
+    request: &RequestHandle,
+    model: &Model<'_>,
+) -> Result<File, Throwable> {
+    let unknown = "Please adjust your invoice template, the renderer is invalid";
+    let document = document_of(services, model, unknown)?;
+    fill(services, request, model, &document)
+}
+
+/// `setModel($model)`: the invoice for the database.
+fn entity(model: &Model<'_>, file: &str) -> Result<Object, Throwable> {
+    let user = model.user.clone();
+    let user = user.ok_or_else(|| message("Missing invoice user"))?;
+    let store_values = || -> Result<Object, Thrown> {
+        let setting = |name: &str| read(&model.template, name);
+        let zone = model.date.get_timezone();
+        let invoice = construct(INVOICE, &[])?;
+        for (name, value) in [
+            ("customer", Value::Object(model.customer.clone())),
+            ("user", Value::Object(user)),
+            ("total", model.sums.total.into()),
+            ("tax", model.sums.tax.into()),
+            ("invoiceNumber", model.number()?.into()),
+            ("currency", model.currency()?.into()),
+            ("createdAt", DateTime::object(model.date.clone())),
+            ("timezone", zone.get_name().into()),
+            ("dueDays", setting("dueDays")?),
+            ("vat", setting("vat")?),
+            ("invoiceFilename", file.into()),
+        ] {
+            write(&invoice, name, value)?;
+        }
+        Ok(invoice)
+    };
+    store_values().map_err(throwable)
+}
+
+/// `createInvoice($model, $dispatcher)`: stores the file and the invoice, and
+/// marks the records as exported.
+pub(super) fn create(
+    services: &Services,
+    request: &RequestHandle,
+    model: &Model<'_>,
+) -> Result<Object, Throwable> {
+    let database = &services.database;
+    let document = document_of(services, model, "Unknown invoice document")?;
+    let number = model.number().map_err(throwable)?;
+    if number::exists(database, number).map_err(throwable)? {
+        let text = format!("Invoice number \"{number}\" already existing");
+        return Err(message(text));
+    }
+    let file = fill(services, request, model, &document)?;
+    let name = file.stored_name();
+    let archive = archive(services);
+    archive.store(&name, &file.content).map_err(throwable)?;
+
+    let invoice = entity(model, &name)?;
+    if let Err(error) = database.store(&invoice) {
+        // Without the invoice, nobody can delete the file.
+        archive.remove(&name).map_err(throwable)?;
+        return Err(throwable(error));
+    }
+    let ids = model.records.iter().map(|record| id(record.object()));
+    let ids = ids.collect::<Result<Vec<_>, _>>().map_err(throwable)?;
+    timesheet::set_exported(database, &ids).map_err(throwable)?;
+    Ok(invoice)
+}
+
+/// `createModel($query)`: the invoice for one customer.
+pub(super) fn model<'a>(
+    services: &'a Services,
+    user: &User,
+    query: &Query,
+    customer: Object,
+) -> Result<Model<'a>, Throwable> {
+    let mut query = query.clone();
+    query.records.customers = vec![id(&customer).map_err(throwable)?];
+    let records = timesheet::find_all(&services.database, &query.records).map_err(throwable)?;
+    let records = records.into_iter().map(Timesheet::from_object).collect();
+    model_with(services, user, query, customer, records)
+}
+
+/// `createEmptyModel($query)` with the records.
+fn model_with<'a>(
+    services: &'a Services,
+    user: &User,
+    query: Query,
+    customer: Object,
+    records: Vec<Timesheet>,
+) -> Result<Model<'a>, Throwable> {
+    let user = find(services, USER, user.id())?;
+    let sources = (&*services.database, &services.configuration);
+    Model::new(sources, customer, Some(user), query, records).map_err(throwable)
+}
+
+/// `createModels($query)`: an invoice for each visible customer that has
+/// records, by the names of the customers.
+pub(super) fn models<'a>(
+    services: &'a Services,
+    user: &User,
+    query: &Query,
+) -> Result<Vec<Model<'a>>, Throwable> {
+    let records = timesheet::find_all(&services.database, &query.records).map_err(throwable)?;
+    let mut groups: BTreeMap<(String, i64), (Object, Vec<Timesheet>)> = BTreeMap::new();
+    for record in records {
+        let record = Timesheet::from_object(record);
+        let project = record.project().map_err(throwable)?;
+        let customer = project.map(|project| related(&project, "customer"));
+        let Some(customer) = customer.transpose().map_err(throwable)?.flatten() else {
+            continue;
+        };
+        if !read(&customer, "visible").map_err(throwable)?.is_truthy() {
+            continue;
+        }
+        let name = read_text(&customer, "name").map_err(throwable)?;
+        let key = (name, id(&customer).map_err(throwable)?);
+        let (_, records) = groups.entry(key).or_insert_with(|| (customer, Vec::new()));
+        records.push(record);
+    }
+    let models = groups.into_iter().map(|((_, id), (customer, records))| {
+        let mut query = query.clone();
+        query.records.customers = vec![id];
+        model_with(services, user, query, customer, records)
+    });
+    models.collect()
+}
+
+/// `downloadAction($invoice)` of the page and of the API.
+pub(super) fn download(services: &Services, invoice: &Object) -> Result<Response, Throwable> {
+    let name = read_text(invoice, "invoiceFilename").map_err(throwable)?;
+    let Some(path) = archive(services).find(&name) else {
+        let id = id(invoice).map_err(throwable)?;
+        let text = format!("Invoice file could not be found for invoice ID \"{id}\"");
+        return Err(HttpException::not_found(HttpArgs::message(text)).throwable());
+    };
+    send_file(&path, &name)
+}
+
+/// `file($file, $fileName)`: a stored file that the browser stores.
+pub(super) fn send_file(path: &std::path::Path, name: &str) -> Result<Response, Throwable> {
+    let file = FileArgument::Path(path.as_os_str().as_encoded_bytes().to_vec());
+    let headers = Vec::<(&str, &str)>::new();
+    let response = binary_file_response::new(file, 200, headers, true, None, false, true);
+    let mut response = response.map_err(throwable)?;
+    response
+        .set_content_disposition(DISPOSITION_ATTACHMENT.as_bytes(), name.as_bytes(), b"")
+        .map_err(throwable)?;
+    Ok(response)
+}
+
+/// `deleteInvoice($invoice)`: deletes the file too.
+pub(super) fn delete(services: &Services, invoice: &Object) -> Result<(), Throwable> {
+    let name = read_text(invoice, "invoiceFilename").map_err(throwable)?;
+    archive(services).remove(&name).map_err(throwable)?;
+    services.database.remove(invoice).map_err(throwable)
+}
