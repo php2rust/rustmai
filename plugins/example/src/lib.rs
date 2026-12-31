@@ -35,7 +35,7 @@ use kimai_rs::invoice::number::NumberGenerator;
 use kimai_rs::mail::Mail;
 use kimai_rs::menu::{Checker, MainMenu, MenuItem};
 use kimai_rs::migrations::{Migration, Migrations};
-use kimai_rs::own_field::{Location, OwnField, Owner};
+use kimai_rs::own_field::{FieldContext, Location, OwnField, Owner};
 use kimai_rs::page_actions::{Actions, Buttons};
 use kimai_rs::plugin::{DetailsPage, Event, Metadata, PageView, Place, Plugin};
 use kimai_rs::reporting::Report;
@@ -104,6 +104,7 @@ fn mood() -> Result<Field, ValidatorError> {
         class: text_type::CLASS,
         options: php_array!["label" => "example.mood"],
         constraints: vec![Arc::new(short)],
+        is_enabled: true,
     })
 }
 
@@ -204,7 +205,7 @@ impl Plugin for Example {
 
     fn own_fields(
         &self,
-        _: &SystemConfiguration,
+        _: &FieldContext<'_>,
         owner: Owner,
         _: &Object,
     ) -> Result<Vec<OwnField>, Thrown> {

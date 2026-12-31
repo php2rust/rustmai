@@ -21,7 +21,6 @@ use crate::doctrine::entity::items;
 use crate::doctrine::mapping::TIMESHEET;
 use crate::error::throwable;
 use crate::form::multi_update::{self, TIMESHEET_MULTI_UPDATE};
-use crate::own_field;
 use crate::services::Services;
 use crate::timesheet::multi_update::MultiUpdate;
 use crate::timesheet::record::Timesheet;
@@ -60,7 +59,7 @@ fn update_form(page: &FormPage<'_>, selected: Value) -> Result<FormRef, Throwabl
     ];
     // A new record has only the own fields that a plugin defines now.
     let new = construct(TIMESHEET, &[]).map_err(throwable)?;
-    own_field::load(&services.configuration, &new).map_err(throwable)?;
+    services.load_own_fields(&new)?;
     let fields = items(&new, "meta").map_err(throwable)?;
     let data = multi_update::timesheet_data(selected, &fields).map_err(throwable)?;
     let form = page.factory.create(TIMESHEET_MULTI_UPDATE, data, options);

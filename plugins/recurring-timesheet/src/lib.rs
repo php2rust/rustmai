@@ -12,10 +12,9 @@ mod settings;
 use std::sync::Arc;
 
 use kimai_rs::command::command;
-use kimai_rs::configuration::SystemConfiguration;
 use kimai_rs::form::FormContext;
 use kimai_rs::form::fields::YES_NO_TYPE;
-use kimai_rs::own_field::{Location, OwnField, Owner};
+use kimai_rs::own_field::{FieldContext, Location, OwnField, Owner};
 use kimai_rs::plugin::{Event, Kind, Metadata, Moment, PageView, Place, Plugin};
 use kimai_rs::timesheet::record::Timesheet;
 use kimai_rs::twig::translator::Messages;
@@ -96,7 +95,7 @@ impl Plugin for RecurringTimesheet {
     /// `loadTimesheetMeta($event)`.
     fn own_fields(
         &self,
-        _: &SystemConfiguration,
+        _: &FieldContext<'_>,
         owner: Owner,
         entity: &Object,
     ) -> Result<Vec<OwnField>, Thrown> {

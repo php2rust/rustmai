@@ -151,7 +151,7 @@ fn change_fields(
     arguments: &[Value],
 ) -> Result<Response, Throwable> {
     let invoice = granted(services, arguments, "edit_invoice")?;
-    own_field::load(&services.configuration, &invoice).map_err(throwable)?;
+    services.load_own_fields(&invoice)?;
     let changes = request.with(|request| request.request().all().clone());
     for change in changes.values() {
         let (name, value) = field_change(change)?;

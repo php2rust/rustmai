@@ -72,7 +72,7 @@ impl Context<'_> {
 
     /// `isIndexView()`: the buttons are for a list, not for the page of a
     /// record.
-    fn is_index(&self) -> bool {
+    pub fn is_index(&self) -> bool {
         self.view == "index"
     }
 
@@ -92,7 +92,7 @@ impl Context<'_> {
     }
 
     /// `addEdit($url, !$event->isView('edit'))`.
-    fn edit(&self, url: Value) -> PhpArray {
+    pub fn edit(&self, url: Value) -> PhpArray {
         php_array!["url" => url, "class" => self.form_class("edit"), "title" => "edit"]
     }
 
@@ -102,7 +102,12 @@ impl Context<'_> {
         php_array!["title" => "permissions", "url" => url, "class" => class]
     }
 
-    fn can(&self, permission: &str) -> Result<bool, Error> {
+    /// If the user has a permission.
+    ///
+    /// # Errors
+    ///
+    /// What a voter reports.
+    pub fn can(&self, permission: &str) -> Result<bool, Error> {
         (self.is_granted)(permission, &Value::Null)
     }
 }
@@ -248,19 +253,19 @@ impl Actions {
 
     /// A button that deletes an entity with the API. Then the page sends the
     /// events.
-    fn add_api_delete(&mut self, url: Value, events: &str) {
+    pub fn add_api_delete(&mut self, url: Value, events: &str) {
         self.add("trash", api_delete(url, events));
     }
 
     /// `addDelete($url, false, $apiEvent)`: the same with a title.
-    fn add_confirmed_delete(&mut self, url: Value, events: &str) {
+    pub fn add_confirmed_delete(&mut self, url: Value, events: &str) {
         let mut trash = api_delete(url, events);
         trash.insert("title", "trash".into());
         self.add("trash", trash);
     }
 
     /// `addQuickExport($url)`.
-    fn add_quick_export(&mut self, url: Value) {
+    pub fn add_quick_export(&mut self, url: Value) {
         let export = php_array![
             "url" => url,
             "class" => "toolbar-action",

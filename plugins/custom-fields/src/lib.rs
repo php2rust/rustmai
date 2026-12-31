@@ -27,6 +27,7 @@ fn fields() -> Vec<Field> {
         class,
         options: php_array!["required" => false, "label" => label],
         constraints: Vec::new(),
+        is_enabled: true,
     };
     vec![
         field("tax_number", "CPF", text_type::CLASS),
@@ -63,6 +64,7 @@ impl Plugin for CustomFields {
             class: hidden_type::CLASS,
             options: php_array!["required" => false],
             constraints: Vec::new(),
+            is_enabled: true,
         });
         Ok(fields)
     }

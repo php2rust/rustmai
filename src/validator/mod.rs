@@ -32,8 +32,8 @@ use symfony_security_core::authorization::{
 };
 use symfony_security_core::validator::constraints::{UserPassword, UserPasswordValidator};
 use symfony_translation_contracts::TranslatorInterface;
-use symfony_validator::constraint_validator::ConstraintValidatorInterface;
 use symfony_validator::constraint::{ConstraintBase, Target, Targets};
+use symfony_validator::constraint_validator::ConstraintValidatorInterface;
 use symfony_validator::constraint_validator_factory::ConstraintValidatorFactory;
 use symfony_validator::constraint_violation_list::ConstraintViolationList;
 use symfony_validator::constraints::Common;
@@ -62,6 +62,7 @@ use crate::doctrine::mapping::{
     TEAM, TEAM_MEMBER, TIMESHEET, USER,
 };
 use crate::doctrine::registry::Registry;
+use crate::own_field::{self, FieldContext};
 use crate::plugin::{plugin_entities, plugins};
 use crate::repository::query::Viewer;
 use crate::security::password_hashers;
@@ -93,6 +94,19 @@ impl RuleContext {
         self.checker
             .is_granted(&Value::from(attribute), subject, None)
             .map_err(|error| error.to_thrown())
+    }
+
+    /// `loadMetaFields($entity)`: gives an entity the fields of the plugins.
+    ///
+    /// # Errors
+    ///
+    /// What a plugin or the database reports.
+    pub fn load_own_fields(&self, entity: &Object) -> Result<(), Thrown> {
+        let context = FieldContext {
+            configuration: &self.configuration,
+            is_granted: &|attribute, subject| self.is_granted(attribute, subject),
+        };
+        own_field::load(&context, entity)
     }
 
     /// The owner of a record. The signed-in user has also the preferences

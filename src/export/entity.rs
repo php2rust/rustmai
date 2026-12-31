@@ -63,13 +63,15 @@ pub struct Column {
     /// Without any name here, each user sees it.
     pub permissions: &'static [&'static str],
     /// Gets the value of the property.
-    read: Reader,
+    pub read: Reader,
 }
 
-type Reader = fn(&Object, &str) -> Result<Value, Thrown>;
+/// Gets the value of a property.
+pub type Reader = fn(&Object, &str) -> Result<Value, Thrown>;
 
 impl Column {
-    const fn new(property: &'static str, label: &'static str, kind: Kind) -> Self {
+    /// A column with the value of the property.
+    pub const fn new(property: &'static str, label: &'static str, kind: Kind) -> Self {
         Self {
             property,
             label,
@@ -79,7 +81,8 @@ impl Column {
         }
     }
 
-    const fn text(property: &'static str, label: &'static str) -> Self {
+    /// A column with the value of the property.
+    pub const fn text(property: &'static str, label: &'static str) -> Self {
         Self::new(property, label, Kind::Text)
     }
 
@@ -286,6 +289,7 @@ pub const USER_COLUMNS: [Column; 13] = [
 pub enum Extra {
     Fields(Owner, Location),
     Preferences,
+    Nothing,
 }
 
 impl Extra {
@@ -294,6 +298,7 @@ impl Extra {
         let (columns, visible) = match self {
             Self::Fields(owner, location) => (own_field::columns(owner, location)?, "visible"),
             Self::Preferences => (preference::columns(Location::Export)?, "enabled"),
+            Self::Nothing => return Ok(Vec::new()),
         };
         let mut shown = Vec::new();
         for column in columns {
@@ -308,6 +313,7 @@ impl Extra {
         match self {
             Self::Fields(..) => own_field::label(column),
             Self::Preferences => preference::label(column),
+            Self::Nothing => Ok(String::new()),
         }
     }
 
@@ -321,6 +327,7 @@ impl Extra {
             Self::Preferences => stored_preference(entity, &name)?
                 .as_ref()
                 .map(preference::value),
+            Self::Nothing => None,
         };
         value.unwrap_or(Ok(Value::Null))
     }

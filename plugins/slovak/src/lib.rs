@@ -2,12 +2,11 @@
 //!
 //! The fields that an invoice needs in Slovakia, and a document for it.
 
-use kimai_rs::configuration::SystemConfiguration;
 use kimai_rs::customer::formatted_address;
 use kimai_rs::doctrine::entity::{items, read, read_text, related};
 use kimai_rs::invoice::document::Document;
 use kimai_rs::invoice::model::Model;
-use kimai_rs::own_field::{OwnField, Owner, value};
+use kimai_rs::own_field::{FieldContext, OwnField, Owner, value};
 use kimai_rs::plugin::{Metadata, Plugin};
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_array};
 use symfony_form::extension::core::types::text_type;
@@ -65,7 +64,7 @@ impl Plugin for Slovakia {
 
     fn own_fields(
         &self,
-        _: &SystemConfiguration,
+        _: &FieldContext<'_>,
         owner: Owner,
         _: &Object,
     ) -> Result<Vec<OwnField>, Thrown> {

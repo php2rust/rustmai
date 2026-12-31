@@ -18,10 +18,11 @@ use crate::search_term::SearchTerm;
 use crate::services::Services;
 
 /// The page of a list.
-pub(super) fn page_of_query(
-    parameters: &Parameters,
-    query: &mut BaseQuery,
-) -> Result<(), Throwable> {
+///
+/// # Errors
+///
+/// A parameter is not valid.
+pub fn page_of_query(parameters: &Parameters, query: &mut BaseQuery) -> Result<(), Throwable> {
     if let Some(page) = parameters.number("page")?.filter(|page| *page > 0) {
         query.page = page;
     }
@@ -37,7 +38,11 @@ pub(super) fn page_of_query(
 
 /// The page, the order and the search of a list (`prepareQuery()`). A client
 /// can order by each of the `columns`.
-pub(super) fn base_query(
+///
+/// # Errors
+///
+/// A parameter is not valid.
+pub fn base_query(
     parameters: &Parameters,
     query: &mut BaseQuery,
     columns: &'static [&'static str],
@@ -57,15 +62,19 @@ pub(super) fn base_query(
 }
 
 /// The parameter `visible`.
-pub(super) fn visibility(parameters: &Parameters) -> Result<Visibility, Throwable> {
+///
+/// # Errors
+///
+/// A parameter is not valid.
+pub fn visibility(parameters: &Parameters) -> Result<Visibility, Throwable> {
     let value = parameters.filled("visible", Rule::OneOf(&["1", "2", "3"]))?;
     let value = value.and_then(|value| value.trim_end().parse().ok());
     Ok(value.and_then(Visibility::from_value).unwrap_or_default())
 }
 
 /// The entities of an answer.
-pub(super) struct Listed {
-    pub(super) entities: Vec<Object>,
+pub struct Listed {
+    pub entities: Vec<Object>,
     /// The position in the list, if the client wants pages
     /// (`isPaginatedRequest()`).
     pages: Option<Pagination>,
@@ -73,7 +82,11 @@ pub(super) struct Listed {
 
 impl Listed {
     /// All entities, or those of one page if the client asks for a page.
-    pub(super) fn find(
+    ///
+    /// # Errors
+    ///
+    /// What the database reports, or the page does not exist.
+    pub fn find(
         services: &Services,
         parameters: &Parameters,
         page: i64,
@@ -92,7 +105,11 @@ impl Listed {
     }
 
     /// The entities of a page, if this is the page that the client wants.
-    pub(super) fn of_page(found: Page, page: i64) -> Result<Self, Throwable> {
+    ///
+    /// # Errors
+    ///
+    /// The page does not exist.
+    pub fn of_page(found: Page, page: i64) -> Result<Self, Throwable> {
         if found.pagination.page != page {
             // Pagerfanta has an exception for a page that does not exist.
             let arguments = HttpArgs::message("The page does not exist.");
@@ -105,7 +122,11 @@ impl Listed {
     }
 
     /// The answer with the entities as `write` gives them.
-    pub(super) fn render(
+    ///
+    /// # Errors
+    ///
+    /// What `write` reports.
+    pub fn render(
         &self,
         write: impl Fn(&Object) -> Result<Value, Throwable>,
     ) -> Result<Response, Throwable> {
@@ -118,7 +139,11 @@ impl Listed {
 }
 
 /// The answer with these entities as `write` gives them.
-pub(super) fn render_all(
+///
+/// # Errors
+///
+/// What `write` reports.
+pub fn render_all(
     entities: &[Object],
     write: impl Fn(&Object) -> Result<Value, Throwable>,
 ) -> Result<Response, Throwable> {

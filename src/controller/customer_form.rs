@@ -16,7 +16,6 @@ use super::{deny_access_unless_granted, flash, url};
 use crate::doctrine::entity::id_of;
 use crate::error::throwable;
 use crate::form::customer::CUSTOMER_EDIT_FORM;
-use crate::own_field;
 use crate::services::Services;
 
 /// `createAction()`.
@@ -38,7 +37,7 @@ pub(super) fn edit(
     arguments: &[Value],
 ) -> Result<Response, Throwable> {
     let customer = PAGES.granted(services, arguments, "edit")?;
-    own_field::load(&services.configuration, &customer).map_err(throwable)?;
+    services.load_own_fields(&customer)?;
     save(services, request, &customer)
 }
 

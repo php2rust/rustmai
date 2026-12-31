@@ -14,10 +14,9 @@ pub mod summary;
 pub mod template;
 pub mod xlsx;
 
-use std::fmt;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::{env, iter};
+use std::{env, fmt, iter};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use serde_json::{Map, Value as Json};

@@ -30,6 +30,10 @@ const FAILED_VALIDATION: i64 = 400;
 /// The levels that `json_encode()` goes down.
 const DEPTH: usize = 512;
 
+/// `FOSRestBundle::ZONE_ATTRIBUTE`: a request with `false` here has an address
+/// of the API, but the listeners of the API leave it alone.
+pub const ZONE_ATTRIBUTE: &str = "_fos_rest_zone";
+
 /// The rule `^/api` of the format listener: these addresses answer with JSON,
 /// also when there is an error.
 ///
@@ -37,8 +41,9 @@ const DEPTH: usize = 512;
 ///
 /// The address of the request is not valid.
 pub fn is_api_path(request: &mut Request) -> Result<bool, Throwable> {
+    let zone = request.attributes().get(ZONE_ATTRIBUTE, Value::Null);
     let path = request.get_path_info().map_err(throwable)?;
-    Ok(path.as_bytes().starts_with(b"/api"))
+    Ok(!matches!(zone, Value::Bool(false)) && path.as_bytes().starts_with(b"/api"))
 }
 
 /// The text of a value, as the serializer writes it.

@@ -89,7 +89,7 @@ use crate::json;
 use crate::mail::Mail;
 use crate::menu::{Checker, MainMenu, MenuItem};
 use crate::migrations::Migrations;
-use crate::own_field::{self, OwnField, Owner};
+use crate::own_field::{self, FieldContext, OwnField, Owner};
 use crate::page_actions::{Actions, Buttons};
 use crate::reporting::Report;
 use crate::repository::query::TimesheetQuery;
@@ -420,7 +420,7 @@ pub trait Plugin: Send + Sync {
     /// What the plugin reports.
     fn own_fields(
         &self,
-        _: &SystemConfiguration,
+        _: &FieldContext<'_>,
         _: Owner,
         _: &Object,
     ) -> Result<Vec<OwnField>, Thrown> {
@@ -822,6 +822,12 @@ pub trait Plugin: Send + Sync {
     /// `Form/`: the types of the forms of the plugin.
     fn form_types(&self, _: &Arc<FormContext>) -> Vec<Arc<dyn FormTypeInterface>> {
         Vec::new()
+    }
+
+    /// The classes of the forms with the interface `ApiFormInterface`: those for
+    /// the data that a client of the API sends.
+    fn api_forms(&self) -> &'static [&'static str] {
+        &[]
     }
 
     /// `twig.form_themes`: the templates with the blocks of those types.

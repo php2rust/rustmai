@@ -14,7 +14,11 @@ use crate::doctrine::mapping::TEAM;
 use crate::pagination::{Page, Pagination};
 
 /// `count...ForQuery($query)`: how many entities a query finds.
-pub(super) fn count_distinct(id: &str, mut builder: QueryBuilder) -> Result<i64, Thrown> {
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn count_distinct(id: &str, mut builder: QueryBuilder) -> Result<i64, Thrown> {
     builder.reset_dql_part("orderBy");
     let count = builder.expr().count_distinct(&[id.into()])?;
     builder.select(vec![count.into()])?;
@@ -24,7 +28,11 @@ pub(super) fn count_distinct(id: &str, mut builder: QueryBuilder) -> Result<i64,
 
 /// `getPagerfantaForQuery($query)`: one page of the entities that a query
 /// finds. A page after the last one becomes the last one.
-pub(super) fn page(
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn page(
     id: &str,
     build: impl Fn() -> Result<QueryBuilder, Thrown>,
     size: i64,

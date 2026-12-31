@@ -225,6 +225,7 @@ impl Plugin for HostTimezone {
             class: YES_NO_TYPE,
             options: php_array!["label" => LABEL],
             constraints: Vec::new(),
+            is_enabled: true,
         }])
     }
 

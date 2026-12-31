@@ -1,8 +1,8 @@
 //! `src/Repository/InvoiceDocumentRepository.php` and
 //! `src/Model/InvoiceDocument.php`: the files from which invoices are made.
 
-use std::{fmt, fs};
 use std::path::{Path, PathBuf};
+use std::{fmt, fs};
 
 use php2rs_compatibility_tools::value::{PhpArray, Thrown};
 
@@ -147,7 +147,9 @@ impl Document {
                 Renderer::Html
             });
         }
-        let mut own = plugins().iter().flat_map(|plugin| plugin.invoice_renderers());
+        let mut own = plugins()
+            .iter()
+            .flat_map(|plugin| plugin.invoice_renderers());
         let extension = self.extension().to_lowercase();
         if let Some(own) = own.find(|own| own.extension() == extension) {
             Some(Renderer::Own(OwnKind(*own)))

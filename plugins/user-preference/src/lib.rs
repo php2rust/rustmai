@@ -55,6 +55,7 @@ impl Plugin for UserPreference {
             class: number_type::CLASS,
             options: php_array!["html5" => true],
             constraints: vec![Arc::clone(&range)],
+            is_enabled: true,
         });
         Ok(fields.into())
     }

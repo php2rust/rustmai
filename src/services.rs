@@ -40,7 +40,7 @@ use crate::form::{self, FormContext, PERMISSIONS};
 use crate::kernel::LateKernel;
 use crate::mail::KimaiMailer;
 use crate::mail::notification::SecurityNotificationMailer;
-use crate::own_field::Location;
+use crate::own_field::{self, FieldContext, Location};
 use crate::project::duplication::ProjectDuplicationService;
 use crate::project::service::ProjectService;
 use crate::repository::query::Viewer;
@@ -540,6 +540,25 @@ impl Services {
         self.checker
             .is_granted(&Value::from(attribute), subject, None)
             .map_err(throwable)
+    }
+
+    /// `loadMetaFields($entity)`: gives an entity the fields of the plugins.
+    ///
+    /// # Errors
+    ///
+    /// What a plugin or the database reports.
+    pub fn load_own_fields(&self, entity: &Object) -> Result<(), Throwable> {
+        let is_granted = |attribute: &str, subject: &Value| {
+            let answer = self
+                .checker
+                .is_granted(&Value::from(attribute), subject, None);
+            answer.map_err(|error| error.to_thrown())
+        };
+        let context = FieldContext {
+            configuration: &self.configuration,
+            is_granted: &is_granted,
+        };
+        own_field::load(&context, entity).map_err(throwable)
     }
 }
 

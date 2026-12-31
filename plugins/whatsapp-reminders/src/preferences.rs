@@ -48,6 +48,7 @@ fn field(name: &'static str, order: i64, class: &'static str) -> Field {
             "required" => false,
         ],
         constraints: Vec::new(),
+        is_enabled: true,
     }
 }
 

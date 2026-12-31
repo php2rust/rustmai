@@ -30,7 +30,7 @@ const METHODS: [&str; 13] = [
 
 /// `orderBy` of a column.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum SortBy {
+pub enum SortBy {
     /// The name of the column is that of the field.
     Name,
     Field(&'static str),
@@ -39,23 +39,23 @@ pub(super) enum SortBy {
 }
 
 /// `DataTable`.
-pub(super) struct DataTable {
-    pub(super) name: &'static str,
+pub struct DataTable {
+    pub name: &'static str,
     /// The object with the query, for the templates.
-    pub(super) query: Value,
-    pub(super) records: Vec<Object>,
-    pub(super) pagination: Pagination,
-    pub(super) pagination_route: Option<&'static str>,
-    pub(super) reload_events: &'static str,
-    pub(super) search_form: Option<FormRef>,
+    pub query: Value,
+    pub records: Vec<Object>,
+    pub pagination: Pagination,
+    pub pagination_route: Option<&'static str>,
+    pub reload_events: &'static str,
+    pub search_form: Option<FormRef>,
     /// The actions for the selected rows.
-    pub(super) batch_form: Option<FormRef>,
-    pub(super) columns: Columns,
+    pub batch_form: Option<FormRef>,
+    pub columns: Columns,
 }
 
 /// The columns with their settings, in their order.
 #[derive(Debug, Clone, Default)]
-pub(super) struct Columns(PhpArray);
+pub struct Columns(PhpArray);
 
 /// The result of a method that has no arguments.
 fn result(object: &Object, method: &str) -> Result<Value, Thrown> {
@@ -64,7 +64,7 @@ fn result(object: &Object, method: &str) -> Result<Value, Thrown> {
 
 impl Columns {
     /// The columns of a list whose rows the user can select.
-    pub(super) fn with_selection() -> Self {
+    pub fn with_selection() -> Self {
         let select = php_array![
             "class" => "alwaysVisible multiCheckbox",
             "orderBy" => false,
@@ -75,23 +75,27 @@ impl Columns {
     }
 
     /// `addColumn($name, ['class' => $class, 'orderBy' => $sort])`.
-    pub(super) fn add(&mut self, name: &str, class: &str, sort: SortBy) {
+    pub fn add(&mut self, name: &str, class: &str, sort: SortBy) {
         self.insert(name, php_array!["class" => class], sort);
     }
 
     /// `addColumn()` for a column whose title is not its name.
-    pub(super) fn add_with_title(&mut self, name: &str, class: &str, title: &str) {
+    pub fn add_with_title(&mut self, name: &str, class: &str, title: &str) {
         let column = php_array!["class" => class, "title" => title];
         self.insert(name, column, SortBy::Name);
     }
 
     /// `addColumn($name, $column)`.
-    pub(super) fn add_column(&mut self, name: &str, column: PhpArray) {
+    pub fn add_column(&mut self, name: &str, column: PhpArray) {
         self.0.insert(name, column.into());
     }
 
     /// Adds a hidden column for each field or preference of a plugin.
-    pub(super) fn add_fields(&mut self, fields: &[Object]) -> Result<(), Thrown> {
+    ///
+    /// # Errors
+    ///
+    /// A field has no name.
+    pub fn add_fields(&mut self, fields: &[Object]) -> Result<(), Thrown> {
         for field in fields {
             let column = php_array![
                 "title" => result(field, "getLabel")?,

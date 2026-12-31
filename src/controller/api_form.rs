@@ -24,7 +24,7 @@ use crate::validator::SaveError;
 
 /// How a form reads the fields that the request does not have.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Missing {
+pub enum Missing {
     /// They keep their values (`submit($data, false)`).
     Keep,
     /// They become empty (`submit($data)`).
@@ -32,7 +32,11 @@ pub(super) enum Missing {
 }
 
 /// A form for an entity, with the data of the request.
-pub(super) fn submitted(
+///
+/// # Errors
+///
+/// What the form reports.
+pub fn submitted(
     services: &Arc<Services>,
     request: &RequestHandle,
     class: &str,
@@ -50,10 +54,11 @@ pub(super) fn submitted(
 }
 
 /// The answer for a form with errors, or `None` if the form has none.
-pub(super) fn refusal(
-    form: &FormRef,
-    request: &RequestHandle,
-) -> Result<Option<Response>, Throwable> {
+///
+/// # Errors
+///
+/// What the form reports, or a text cannot be translated.
+pub fn refusal(form: &FormRef, request: &RequestHandle) -> Result<Option<Response>, Throwable> {
     if form.is_valid().map_err(throwable)? {
         return Ok(None);
     }
@@ -79,7 +84,7 @@ pub(super) fn change_field(
     request: &RequestHandle,
     entity: &Object,
 ) -> Result<(), Throwable> {
-    own_field::load(&services.configuration, entity).map_err(throwable)?;
+    services.load_own_fields(entity)?;
     let (name, value) = Parameters::of_body(request).field()?;
     if name.starts_with('_') {
         let message = format!("Cannot modify internal field: {name}");

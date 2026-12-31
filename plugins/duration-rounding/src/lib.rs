@@ -5,10 +5,9 @@
 
 use std::sync::Arc;
 
-use kimai_rs::configuration::SystemConfiguration;
 use kimai_rs::doctrine::entity::related;
 use kimai_rs::migrations::{Migration, Migrations};
-use kimai_rs::own_field::{self, Location, OwnField, Owner};
+use kimai_rs::own_field::{self, FieldContext, Location, OwnField, Owner};
 use kimai_rs::plugin::{Metadata, Plugin};
 use kimai_rs::timesheet::record::Timesheet;
 use php2rs_compatibility_tools::value::ops::to_int;
@@ -80,7 +79,7 @@ impl Plugin for GlorpenDuration {
 
     fn own_fields(
         &self,
-        _: &SystemConfiguration,
+        _: &FieldContext<'_>,
         owner: Owner,
         _: &Object,
     ) -> Result<Vec<OwnField>, Thrown> {

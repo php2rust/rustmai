@@ -16,7 +16,7 @@ use crate::doctrine::entity::read;
 use crate::doctrine::mapping::{ACTIVITY, CUSTOMER, INVOICE_TEMPLATE, PROJECT, TAG, TEAM, USER};
 
 /// The type of a parameter that is `true` or `false`.
-pub(super) const BOOLEAN: &str = "boolean";
+pub const BOOLEAN: &str = "boolean";
 
 /// `getPermissionCriteria()`: each of these entities has no team, or a team
 /// of the user. The names are the aliases in the query.
