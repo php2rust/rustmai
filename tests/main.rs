@@ -3,6 +3,7 @@
 
 mod activity_list;
 mod api;
+mod command;
 mod configuration;
 mod customer_list;
 mod entities;
@@ -10,6 +11,7 @@ mod exports;
 mod formats;
 mod invoices;
 mod locales;
+mod migrations;
 mod pdf;
 mod project_list;
 mod qr_code;
@@ -48,6 +50,11 @@ static API: LazyLock<Json> =
 /// The cells and the names of exported files (`record_exports.php`).
 static EXPORTS: LazyLock<Json> =
     LazyLock::new(|| serde_json::from_str(include_str!("recorded/exports.json")).unwrap());
+
+/// The definitions of the commands, and what the migrations make
+/// (`record_commands.php`).
+static COMMANDS: LazyLock<Json> =
+    LazyLock::new(|| serde_json::from_str(include_str!("recorded/commands.json")).unwrap());
 
 /// The database of the tests, which no test connects to.
 const DATABASE_URL: &str = "mysql://user:password@localhost/kimai?serverVersion=8.0.36";

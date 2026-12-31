@@ -159,7 +159,8 @@ impl<'a> Migrator<'a> {
     fn prepare_table(&self) -> Result<(), Thrown> {
         let columns = rows(
             self.connection,
-            "SELECT LOWER(COLUMN_NAME) AS name, CHARACTER_MAXIMUM_LENGTH AS size \
+            "SELECT LOWER(COLUMN_NAME) AS name, CHARACTER_MAXIMUM_LENGTH AS size, \
+             IS_NULLABLE AS nullable \
              FROM information_schema.COLUMNS \
              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'migration_versions'",
             &PhpArray::new(),
@@ -175,8 +176,14 @@ impl<'a> Migrator<'a> {
         if find("version").and_then(|row| text(row, "size").parse().ok()) != Some(VERSION_LENGTH) {
             execute("ALTER TABLE migration_versions MODIFY version VARCHAR(191) NOT NULL")?;
         }
-        if find("executed_at").is_none() {
-            execute("ALTER TABLE migration_versions ADD executed_at DATETIME DEFAULT NULL")?;
+        match find("executed_at") {
+            None => {
+                execute("ALTER TABLE migration_versions ADD executed_at DATETIME DEFAULT NULL")?;
+            }
+            Some(row) if text(row, "nullable") == "NO" => {
+                execute("ALTER TABLE migration_versions MODIFY executed_at DATETIME DEFAULT NULL")?;
+            }
+            Some(_) => {}
         }
         if find("execution_time").is_none() {
             execute("ALTER TABLE migration_versions ADD execution_time INT DEFAULT NULL")?;
