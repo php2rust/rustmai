@@ -1,0 +1,6 @@
+# The rights that the plugin adds.
+kimai:
+    permissions:
+        roles:
+            ROLE_ADMIN: ['view_customer_domains']
+            ROLE_SUPER_ADMIN: ['view_customer_domains']

@@ -29,9 +29,11 @@ use symfony_twig_bridge::extension::{
     AssetExtension, CsrfExtension, FormExtension, HttpKernelExtension, LogoutUrlExtension,
     RoutingExtension, SecurityExtension, TranslationExtension,
 };
+pub use twig::TwigCallable;
 use twig::environment::Autoescape;
 use twig::extension::Extension;
-use twig::{Environment, EnvironmentOptions, TwigCallable, compiler};
+pub use twig::util::callable_arguments::Parameter;
+use twig::{Environment, EnvironmentOptions, compiler};
 use twig_cssinliner_extra::CssInlinerExtension;
 use twig_inky_extra::InkyExtension;
 use twig_intl_extra::IntlExtension;
@@ -43,8 +45,9 @@ pub type BuildResult<T> = Result<T, Box<dyn Error>>;
 /// A template: its name and its source.
 type Source = (Vec<u8>, Vec<u8>);
 
-/// The functions and filters of the application and of the theme.
-struct AppCallables;
+/// The functions and filters of the application and of the theme, and the
+/// functions of a plugin.
+struct AppCallables(Vec<TwigCallable>);
 
 impl Extension for AppCallables {
     fn name(&self) -> &'static str {
@@ -52,7 +55,7 @@ impl Extension for AppCallables {
     }
 
     fn functions(&self) -> Vec<TwigCallable> {
-        callables::functions()
+        [callables::functions(), self.0.clone()].concat()
     }
 
     fn filters(&self) -> Vec<TwigCallable> {
@@ -71,13 +74,22 @@ impl Extension for AppCallables {
 /// # Errors
 ///
 /// A template or the name of a translation file is not valid.
-#[expect(clippy::print_stdout, reason = "Cargo reads this output of `build.rs`")]
 pub fn plugin(namespace: &str) -> BuildResult<()> {
+    plugin_with_functions(namespace, Vec::new())
+}
+
+/// [`plugin`] for templates that call functions of the plugin. The path of the
+/// Rust function begins with `crate::`.
+///
+/// # Errors
+///
+/// See [`plugin`].
+#[expect(clippy::print_stdout, reason = "Cargo reads this output of `build.rs`")]
+pub fn plugin_with_functions(namespace: &str, functions: Vec<TwigCallable>) -> BuildResult<()> {
     println!("cargo::rerun-if-changed=templates");
     println!("cargo::rerun-if-changed=translations");
-    write_templates(Path::new("templates"), |path| {
-        vec![format!("@{namespace}/{path}")]
-    })?;
+    let names = |path: &str| vec![format!("@{namespace}/{path}")];
+    write_templates(Path::new("templates"), names, functions)?;
     let messages = messages(&walk(Path::new("translations"))?)?;
     write("translations.rs", &format!("{messages}\n"))
 }
@@ -94,12 +106,16 @@ pub fn write(name: &str, code: &str) -> BuildResult<()> {
 
 /// Compiles the templates of a directory to `$OUT_DIR/templates.rs`. `names`
 /// gives the names that Twig has for a file, and the first file has a name
-/// that two files want.
+/// that two files want. `functions` are more functions for the templates.
 ///
 /// # Errors
 ///
 /// A template is not valid.
-pub fn write_templates(root: &Path, names: impl Fn(&str) -> Vec<String>) -> BuildResult<()> {
+pub fn write_templates(
+    root: &Path,
+    names: impl Fn(&str) -> Vec<String>,
+    functions: Vec<TwigCallable>,
+) -> BuildResult<()> {
     let mut sources = BTreeMap::new();
     for path in walk(root)? {
         let source = fs::read(&path)?;
@@ -115,13 +131,13 @@ pub fn write_templates(root: &Path, names: impl Fn(&str) -> Vec<String>) -> Buil
     let sources: Vec<Source> = sources.into_iter().collect();
     write(
         "templates.rs",
-        &compiler::compile_set(&environment()?, &sources)?,
+        &compiler::compile_set(&environment(functions)?, &sources)?,
     )
 }
 
 /// The environment that compiles the templates.
 #[expect(clippy::disallowed_types, reason = "see the import")]
-fn environment() -> BuildResult<Environment> {
+fn environment(functions: Vec<TwigCallable>) -> BuildResult<Environment> {
     let urls = UrlGenerator::new(
         RouteCollection::default(),
         RequestContext::default(),
@@ -129,7 +145,7 @@ fn environment() -> BuildResult<Environment> {
         None,
     );
     let extensions: Vec<Rc<dyn Extension>> = vec![
-        Rc::new(AppCallables),
+        Rc::new(AppCallables(functions)),
         Rc::new(AssetExtension::new(Arc::new(Packages::new(None, [])))),
         Rc::new(CsrfExtension),
         Rc::new(FormExtension::new(None)),
