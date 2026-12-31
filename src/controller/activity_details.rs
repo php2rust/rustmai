@@ -15,6 +15,7 @@ use super::render;
 use crate::doctrine::entity::{id, related};
 use crate::error::throwable;
 use crate::own_field;
+use crate::plugin::{self, DetailsPage};
 use crate::repository::activity as repository;
 use crate::services::Services;
 
@@ -76,8 +77,7 @@ pub(super) fn details(
         "rates" => list(rates),
         "teams" => teams,
         "now" => DateTime::object(now),
-        // Only plugins add boxes.
-        "boxes" => PhpArray::new(),
+        "boxes" => plugin::boxes(&DetailsPage::Activity(&activity)),
         "export_url" => export_url,
         "invoice_url" => invoice_url,
     ];

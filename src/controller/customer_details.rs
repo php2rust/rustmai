@@ -22,6 +22,7 @@ use crate::doctrine::entity::read_text;
 use crate::doctrine::mapping::CUSTOMER;
 use crate::error::throwable;
 use crate::own_field;
+use crate::plugin::{self, DetailsPage};
 use crate::repository::{customer as repository, project};
 use crate::services::Services;
 
@@ -84,8 +85,7 @@ pub(super) fn details(
         "customer_now" => time_of(&customer).map_err(throwable)?,
         "rates" => list(rates),
         "now" => DateTime::object(now),
-        // Only plugins add boxes.
-        "boxes" => PhpArray::new(),
+        "boxes" => plugin::boxes(&DetailsPage::Customer(&customer)),
         "export_url" => export_url,
         "invoice_url" => invoice_url,
     ];

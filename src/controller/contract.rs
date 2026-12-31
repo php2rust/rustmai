@@ -23,10 +23,12 @@ use crate::date_time_factory::{DateTimeFactory, modify};
 use crate::doctrine::mapping::USER;
 use crate::error::throwable;
 use crate::form::reporting::CONTRACT_BY_USER_FORM;
+use crate::plugin::{self, DetailsPage, plugins};
 use crate::services::Services;
 use crate::twig::object::view_object;
 use crate::user::User;
 use crate::working_time::mode::{NONE, calculator_for};
+use crate::working_time::summary;
 use crate::working_time::year::Year;
 
 const CLASS: &str = "App\\Controller\\ContractController";
@@ -98,6 +100,12 @@ fn show(
         .with_entity_actions("contract", "index", payload)
         .with_pagination_form(form_view(&view));
 
+    let mut summaries = Vec::new();
+    for plugin in plugins() {
+        let added = plugin.year_summaries(&services.database, user, &year, &now);
+        summaries.extend(added.map_err(throwable)?);
+    }
+
     let has_contract = user.contract_mode() != NONE;
     let days = if has_contract {
         week(user, &dates).map_err(throwable)?
@@ -106,7 +114,10 @@ fn show(
     };
     let boxes = view_object(
         "App\\WorkingTime\\Model\\BoxConfiguration",
-        [("isDecimal", false.into()), ("isCollapsed", false.into())],
+        [
+            ("isDecimal", false.into()),
+            ("isCollapsed", (!summaries.is_empty()).into()),
+        ],
     );
     let parameters = php_array![
         "days" => days,
@@ -114,10 +125,9 @@ fn show(
         "box_configuration" => boxes,
         "page_setup" => page.value(),
         "decimal" => false,
-        // Only extensions have summaries and more boxes.
-        "summaries" => PhpArray::new(),
-        "boxes" => PhpArray::new(),
-        "year" => year.value(&now),
+        "summaries" => summary::value(&summaries, &year.date).map_err(throwable)?,
+        "boxes" => plugin::boxes(&DetailsPage::Contract(&year)),
+        "year" => year.value(&profile.value, &now),
         "now" => DateTime::object(now),
         "user" => profile.value,
     ];

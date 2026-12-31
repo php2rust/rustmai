@@ -1,8 +1,5 @@
 //! `src/Timesheet/TimesheetStatisticService.php`: the sums of the records of
 //! some users for each day or month.
-//!
-//! In the original a plugin can change the queries
-//! (`TimesheetStatisticsQueryEvent`); [`query`] is the place for that.
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
@@ -17,6 +14,7 @@ use super::timesheet::add_permission_criteria_for_user;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::text;
 use crate::doctrine::mapping::TIMESHEET;
+use crate::plugin::plugins;
 use crate::reporting::statistic::{Amounts, Statistic, StatisticDate, Unit};
 
 /// `TimesheetStatisticQuery`.
@@ -72,6 +70,9 @@ fn query(
             .set_parameter("project", project, None);
     }
     add_permission_criteria_for_user(database, &mut builder, query.viewer)?;
+    for plugin in plugins() {
+        plugin.change_statistics_query(&mut builder)?;
+    }
     Ok(builder)
 }
 

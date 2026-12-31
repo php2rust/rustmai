@@ -34,6 +34,7 @@ use crate::form::toolbar::export::{
 };
 use crate::form::toolbar::timesheet::INCLUDE_USER;
 use crate::own_field::Location;
+use crate::plugin::plugins;
 use crate::repository::query::{Order, State, TimesheetQuery};
 use crate::repository::timesheet::{self, CustomerStatistic};
 use crate::services::Services;
@@ -156,6 +157,10 @@ fn index(
         return redirect_to_route(services, request, ROUTE);
     };
 
+    let limits = plugins()
+        .iter()
+        .filter_map(|plugin| plugin.maximum_export_items());
+    let limit = limits.last().unwrap_or(i64::MAX);
     let performs = request.with(|request| request.query().has("performSearch"));
     let mut preview = Value::Null;
     let mut query = default.clone();
@@ -164,7 +169,7 @@ fn index(
         let is_wanted = search.bookmark.is_some() || performs;
         if is_wanted && form.is_valid().map_err(throwable)? {
             complete_days(&mut query.records)?;
-            let found = timesheet::preview(&services.database, &query.records, PREVIEW);
+            let found = timesheet::preview(&services.database, &query.records, PREVIEW.min(limit));
             let (statistic, records) = found.map_err(throwable)?;
             preview = preview_view(statistic, records);
         }
@@ -191,8 +196,7 @@ fn index(
         "preview" => preview,
         "form" => form_object(&view),
         "buttons" => buttons(&exporters),
-        // Only a plugin has a limit.
-        "max_export_items" => i64::MAX,
+        "max_export_items" => limit,
         "show_rates" => services.is_granted(&format!("view_rate_{owner}_timesheet"))?,
     ];
     render(services, request, "export/index.html.twig", parameters)

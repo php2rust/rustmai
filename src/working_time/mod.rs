@@ -2,6 +2,7 @@
 //! times of a user are approved.
 
 pub mod mode;
+pub mod summary;
 pub mod year;
 
 use php2rs_compatibility_tools::date::object::thrown;

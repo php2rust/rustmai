@@ -10,12 +10,17 @@ mod controller;
 mod event_log;
 mod field;
 mod invoice;
+mod statistic;
 mod widget;
+mod working_time;
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use kimai_rs::budget::{self, Statistic};
 use kimai_rs::calendar::{CalendarSource, DragSource};
 use kimai_rs::command::command;
+use kimai_rs::doctrine::RequestDatabase;
 use kimai_rs::doctrine::entity::id_of;
 use kimai_rs::form::fields::YES_NO_TYPE;
 use kimai_rs::invoice::calculator::Calculator;
@@ -27,7 +32,8 @@ use kimai_rs::menu::{Checker, MainMenu, MenuItem};
 use kimai_rs::migrations::{Migration, Migrations};
 use kimai_rs::own_field::{Location, OwnField, Owner};
 use kimai_rs::page_actions::{Actions, Buttons};
-use kimai_rs::plugin::{Event, Metadata, PageView, Place, Plugin};
+use kimai_rs::plugin::{DetailsPage, Event, Metadata, PageView, Place, Plugin};
+use kimai_rs::reporting::Report;
 use kimai_rs::services::Services;
 use kimai_rs::system_setting::{Section, Setting};
 use kimai_rs::twig::translator::{Messages, RequestTranslator};
@@ -35,8 +41,13 @@ use kimai_rs::user::User;
 use kimai_rs::user::preference::Field;
 use kimai_rs::widget::Widget;
 use kimai_rs::widget::dashboard::Usual;
+use kimai_rs::working_time::mode::WorkingTimeMode;
+use kimai_rs::working_time::summary::YearSummary;
+use kimai_rs::working_time::year::Year;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::html::htmlspecialchars;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
+use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use symfony_console::ConsoleError;
 use symfony_console::application::SharedCommand;
 use symfony_form::extension::core::types::{integer_type, text_type};
@@ -250,6 +261,74 @@ impl Plugin for Example {
 
     fn change_recent_activities(&self, _: &User, records: &mut Vec<Object>) -> Result<(), Thrown> {
         calendar::keep_billable(records)
+    }
+
+    fn boxes(&self, page: &DetailsPage<'_>) -> Vec<&'static str> {
+        vec![match page {
+            DetailsPage::Contract(_) => controller::YEAR_BOX,
+            _ => controller::BOX,
+        }]
+    }
+
+    fn reports(&self) -> &'static [Report] {
+        &statistic::REPORTS
+    }
+
+    fn revenue(
+        &self,
+        _: &RequestDatabase,
+        dates: Option<&(DateTimeImmutable, DateTimeImmutable)>,
+        user: Option<i64>,
+    ) -> Result<Vec<(String, f64)>, Thrown> {
+        Ok(statistic::revenue(dates.is_none(), user))
+    }
+
+    fn change_statistics(
+        &self,
+        _: &RequestDatabase,
+        _: budget::Owner,
+        _: (Option<&DateTimeImmutable>, Option<&DateTimeImmutable>),
+        statistics: &mut BTreeMap<i64, Statistic>,
+    ) -> Result<(), Thrown> {
+        statistic::add(statistics);
+        Ok(())
+    }
+
+    /// Records of more than 8 hours are not in the reports.
+    fn change_statistics_query(&self, query: &mut QueryBuilder) -> Result<(), Thrown> {
+        query
+            .and_where(vec!["t.duration <= :example".into()])?
+            .set_parameter("example", statistic::LONGEST, None);
+        Ok(())
+    }
+
+    fn maximum_export_items(&self) -> Option<i64> {
+        Some(100)
+    }
+
+    fn contract_modes(&self) -> Vec<Arc<dyn WorkingTimeMode>> {
+        vec![Arc::new(working_time::Week)]
+    }
+
+    fn change_working_times(
+        &self,
+        _: &RequestDatabase,
+        _: &User,
+        year: &mut Year,
+        until: &DateTimeImmutable,
+    ) -> Result<(), Thrown> {
+        working_time::add_holidays(year, until);
+        Ok(())
+    }
+
+    fn year_summaries(
+        &self,
+        _: &RequestDatabase,
+        user: &User,
+        year: &Year,
+        until: &DateTimeImmutable,
+    ) -> Result<Vec<YearSummary>, Thrown> {
+        Ok(working_time::summaries(user, year, until))
     }
 
     fn script_texts(&self) -> &'static [(&'static str, &'static str, &'static str)] {

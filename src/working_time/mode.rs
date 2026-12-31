@@ -16,6 +16,7 @@ use symfony_validator::constraints::comparisons::GreaterThanOrEqual;
 use symfony_validator::validator::ConstraintObject;
 
 use crate::form::fields::DURATION_TYPE;
+use crate::plugin::plugins;
 use crate::timesheet::duration;
 use crate::user::User;
 
@@ -33,8 +34,7 @@ pub struct Field {
     pub preference: &'static str,
 }
 
-/// `WorkingTimeMode`: a kind of contract. An extension adds its own to
-/// [`modes`].
+/// `WorkingTimeMode`: a kind of contract.
 pub trait WorkingTimeMode: Send + Sync {
     /// `getId()`: the value that is stored for the user.
     fn id(&self) -> &'static str;
@@ -206,10 +206,13 @@ impl WorkingTimeMode for NoContract {
     }
 }
 
-static MODES: LazyLock<Vec<Arc<dyn WorkingTimeMode>>> =
-    LazyLock::new(|| vec![Arc::new(Day), Arc::new(NoContract)]);
+static MODES: LazyLock<Vec<Arc<dyn WorkingTimeMode>>> = LazyLock::new(|| {
+    let mut modes: Vec<Arc<dyn WorkingTimeMode>> = vec![Arc::new(Day), Arc::new(NoContract)];
+    modes.extend(plugins().iter().flat_map(|plugin| plugin.contract_modes()));
+    modes
+});
 
-/// `WorkingTimeModeFactory::getAll()`.
+/// `WorkingTimeModeFactory::getAll()`, with those of the plugins.
 pub fn modes() -> &'static [Arc<dyn WorkingTimeMode>] {
     &MODES
 }

@@ -1378,6 +1378,7 @@ version = "1.0.0"
 dependencies = [
  "kimai-rs",
  "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
  "php2rs-rustfony-console",
  "php2rs-rustfony-form",
  "php2rs-rustfony-http-foundation",

@@ -7,9 +7,12 @@
 
 mod event;
 
+use std::collections::BTreeMap;
 use std::sync::{Arc, OnceLock};
 
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
+use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use symfony_console::ConsoleError;
 use symfony_console::application::SharedCommand;
 use symfony_http_kernel::controller_resolver::Class;
@@ -18,8 +21,10 @@ use twig::Error;
 use twig::loader::CompiledEntry;
 
 pub use self::event::{Event, Kind, Moment, Subject, dispatch};
+use crate::budget::{self, Statistic};
 use crate::calendar::{CalendarSource, DragSource};
 use crate::configuration::SystemConfiguration;
+use crate::doctrine::RequestDatabase;
 use crate::invoice::calculator::Calculator;
 use crate::invoice::document::Document;
 use crate::invoice::item::Item;
@@ -29,6 +34,7 @@ use crate::menu::{Checker, MainMenu};
 use crate::migrations::Migrations;
 use crate::own_field::{self, OwnField, Owner};
 use crate::page_actions::{Actions, Buttons};
+use crate::reporting::Report;
 use crate::services::Services;
 use crate::system_setting::Section;
 use crate::twig::object::view_object;
@@ -38,6 +44,25 @@ use crate::user::preference::Field;
 use crate::widget::Widget;
 use crate::widget::dashboard::Usual;
 use crate::wizard::Step;
+use crate::working_time::mode::WorkingTimeMode;
+use crate::working_time::summary::YearSummary;
+use crate::working_time::year::Year;
+
+/// A page with the details of something, to which a plugin can add boxes.
+#[derive(Debug, Clone, Copy)]
+pub enum DetailsPage<'a> {
+    Activity(&'a Object),
+    Customer(&'a Object),
+    Project(&'a Object),
+    /// The working times of a user.
+    Contract(&'a Year),
+}
+
+/// The controllers of the boxes in such a page.
+pub(crate) fn boxes(page: &DetailsPage<'_>) -> PhpArray {
+    let boxes = plugins().iter().flat_map(|plugin| plugin.boxes(page));
+    PhpArray::list(boxes.map(Value::from))
+}
 
 /// `PluginMetadata`.
 #[derive(Debug, Clone, Copy)]
@@ -341,6 +366,108 @@ pub trait Plugin: Send + Sync {
     /// What the plugin reports.
     fn change_recent_activities(&self, _: &User, _: &mut Vec<Object>) -> Result<(), Thrown> {
         Ok(())
+    }
+
+    /// `CustomerDetailControllerEvent`, `ProjectDetailControllerEvent`,
+    /// `ActivityDetailControllerEvent` and `WorkContractDetailControllerEvent`:
+    /// the controllers of more boxes, such as `Example::box`. A controller gets
+    /// the attributes `customer`, `project` or `activity` and `page`, or `year`
+    /// and `boxConfiguration`.
+    fn boxes(&self, _: &DetailsPage<'_>) -> Vec<&'static str> {
+        Vec::new()
+    }
+
+    /// `ReportingEvent`: more reports.
+    fn reports(&self) -> &'static [Report] {
+        &[]
+    }
+
+    /// `RevenueStatisticEvent`, and `UserRevenueStatisticEvent` with the id of
+    /// a user: amounts with their currencies that the boxes of the dashboard
+    /// add to those of the records. Without dates, it is for all time.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn revenue(
+        &self,
+        _: &RequestDatabase,
+        _: Option<&(DateTimeImmutable, DateTimeImmutable)>,
+        _user: Option<i64>,
+    ) -> Result<Vec<(String, f64)>, Thrown> {
+        Ok(Vec::new())
+    }
+
+    /// `ActivityStatisticEvent`, `CustomerStatisticEvent`,
+    /// `ProjectStatisticEvent`, `ActivityBudgetStatisticEvent` and
+    /// `ProjectBudgetStatisticEvent`: changes what the records of some entities
+    /// between two dates add up to. The program calls it for each period, by
+    /// the ids of the entities.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn change_statistics(
+        &self,
+        _: &RequestDatabase,
+        _: budget::Owner,
+        _: (Option<&DateTimeImmutable>, Option<&DateTimeImmutable>),
+        _: &mut BTreeMap<i64, Statistic>,
+    ) -> Result<(), Thrown> {
+        Ok(())
+    }
+
+    /// `TimesheetStatisticsQueryEvent`: changes the query for the sums of the
+    /// records in the reports. The records have the alias `t`.
+    ///
+    /// # Errors
+    ///
+    /// What the query reports.
+    fn change_statistics_query(&self, _: &mut QueryBuilder) -> Result<(), Thrown> {
+        Ok(())
+    }
+
+    /// `ExportItemsQueryEvent`: the largest number of records that a user can
+    /// export at one time.
+    fn maximum_export_items(&self) -> Option<i64> {
+        None
+    }
+
+    /// `WorkingTimeMode`: more kinds of contracts.
+    fn contract_modes(&self) -> Vec<Arc<dyn WorkingTimeMode>> {
+        Vec::new()
+    }
+
+    /// `WorkingTimeYearEvent`: changes the working times of a user, for example
+    /// with the holidays. The days after the given moment have no times yet.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn change_working_times(
+        &self,
+        _: &RequestDatabase,
+        _: &User,
+        _: &mut Year,
+        _until: &DateTimeImmutable,
+    ) -> Result<(), Thrown> {
+        Ok(())
+    }
+
+    /// `WorkingTimeYearSummaryEvent`: rows for the table above the working
+    /// times.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn year_summaries(
+        &self,
+        _: &RequestDatabase,
+        _: &User,
+        _: &Year,
+        _until: &DateTimeImmutable,
+    ) -> Result<Vec<YearSummary>, Thrown> {
+        Ok(Vec::new())
     }
 
     /// `ThemeJavascriptTranslationsEvent`: texts for the scripts, each with its

@@ -98,6 +98,14 @@
         <source>example.greeting</source>
         <target>Gruß</target>
       </trans-unit>
+      <trans-unit id="example.holiday" resname="example.holiday">
+        <source>example.holiday</source>
+        <target>Feiertag</target>
+      </trans-unit>
+      <trans-unit id="example.week" resname="example.week">
+        <source>example.week</source>
+        <target>Acht Stunden von Montag bis Freitag</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
