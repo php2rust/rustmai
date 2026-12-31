@@ -1,0 +1,120 @@
+{% extends 'reporting/layout.html.twig' %}
+
+{% block report %}
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">{{ 'report_happiness'|trans({}, 'happiness') }}</h3>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover table-vcenter card-table table-bordered">
+                <thead>
+                    <tr>
+                        <th>{{ 'user'|trans }} / {{ 'activity'|trans }}</th>
+                        <th class="text-center w-1">{{ 'duration'|trans }}</th>
+                        <th class="text-end w-1">{{ 'stats.amountTotal'|trans }}</th>
+                        <th class="text-center w-1">{{ 'entryState'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% if reportData.users is empty %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">
+                            {{ 'error.no_entries_found'|trans }}
+                        </td>
+                    </tr>
+                {% else %}
+                    {% for item in reportData.users %}
+                        <tr class="table-light fw-bold">
+                            <td>
+                                <i class="fas fa-user me-2 text-muted"></i>
+                                {{ item.user.displayName }}
+                            </td>
+                            <td class="text-center text-nowrap">
+                                {{ item.duration|duration }}
+                            </td>
+                            <td class="text-end text-nowrap">
+                                {{ item.rate|money }}
+                            </td>
+                            <td class="text-center text-nowrap">
+                                {{ item.totalRecords }}
+                            </td>
+                        </tr>
+
+                        {% for actData in item.activities %}
+                            {% set targetId = 'activity-details-' ~ item.user.id ~ '-' ~ actData.activity.id %}
+                            <tr class="cursor-pointer" data-bs-toggle="collapse" data-bs-target="#{{ targetId }}" aria-expanded="false" aria-controls="{{ targetId }}" style="cursor: pointer;">
+                                <td class="ps-5">
+                                    <i class="fas fa-caret-right me-2 text-muted"></i>
+                                    <i class="fas fa-tasks me-2 text-muted"></i>
+                                    {{ actData.activity.name }}
+                                </td>
+                                <td class="text-center text-nowrap">
+                                    {{ actData.duration|duration }}
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    {{ actData.rate|money }}
+                                </td>
+                                <td class="text-center text-nowrap">
+                                    {{ actData.totalRecords }}
+                                </td>
+                            </tr>
+                            <tr class="collapse bg-body-tertiary" id="{{ targetId }}">
+                                <td colspan="4" class="p-3">
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-hover table-bordered mb-0 bg-body">
+                                            <thead>
+                                                <tr class="text-muted small">
+                                                    <th>{{ 'date'|trans }}</th>
+                                                    <th>{{ 'customer'|trans }}</th>
+                                                    <th>{{ 'project'|trans }}</th>
+                                                    <th>{{ 'description'|trans }}</th>
+                                                    <th class="text-center w-1">{{ 'duration'|trans }}</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            {% for timesheet in actData.timesheets %}
+                                                <tr>
+                                                    <td class="text-nowrap">
+                                                        {{ timesheet.begin|date_short }}
+                                                    </td>
+                                                    <td>
+                                                        {% if timesheet.project is not null %}
+                                                            {{ timesheet.project.customer.name }}
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        {% if timesheet.project is not null %}
+                                                            {{ timesheet.project.name }}
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        {{ timesheet.description|nl2br }}
+                                                    </td>
+                                                    <td class="text-center text-nowrap">
+                                                        {{ timesheet.duration|duration }}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% endfor %}
+                {% endif %}
+                </tbody>
+                {% if reportData.users is not empty %}
+                    <tfoot>
+                        <tr class="table-active fw-bold">
+                            <th>{{ 'sum.total'|trans }}</th>
+                            <th class="text-center text-nowrap">{{ reportData.totals.duration|duration }}</th>
+                            <th class="text-end text-nowrap">{{ reportData.totals.rate|money }}</th>
+                            <th class="text-center text-nowrap">{{ reportData.totals.totalRecords }}</th>
+                        </tr>
+                    </tfoot>
+                {% endif %}
+            </table>
+        </div>
+    </div>
+{% endblock %}

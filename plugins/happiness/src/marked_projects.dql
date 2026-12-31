@@ -1,0 +1,5 @@
+SELECT field, project, customer
+FROM App\Entity\ProjectMeta field
+JOIN field.project project
+JOIN project.customer customer
+WHERE field.name = :name

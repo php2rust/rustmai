@@ -1,0 +1,6 @@
+Retainer för {month}: {hours} tim enligt överenskommelse.
+Timsaldo från förra månaden: {opening} tim
+Nedlagd tid för månaden: {logged} tim
+Timsaldo efter nedlagd tid: {closing} tim
+
+Se bifogad tidsrapport

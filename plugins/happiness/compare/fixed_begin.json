@@ -1,0 +1,16 @@
+[
+  {"name": "create", "path": "/en/timesheet/create", "fields": {"duration": "1:30", "project": "1", "activity": "1", "description": "x"}},
+  {"name": "another day", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "duration": "1:30", "project": "1", "activity": "1", "description": "x"}},
+  {"name": "another day without a duration", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "project": "1", "activity": "1", "description": "x"}},
+  {"name": "no day", "path": "/en/timesheet/create", "fields": {"begin_date": "", "project": "1", "activity": "1", "description": "x"}},
+  {"name": "wrong day", "path": "/en/timesheet/create", "fields": {"begin_date": "x", "project": "1", "activity": "1", "description": "x"}},
+  {"name": "day of the clock change", "path": "/en/timesheet/create", "fields": {"begin_date": "3/29/2026", "duration": "1:30", "project": "1", "activity": "1", "description": "x"}},
+  {"name": "period in the link", "path": "/en/timesheet/create?begin=2026-03-01&end=2026-03-02&project=1&activity=1", "fields": {"description": "x"}},
+  {"name": "edit", "path": "/en/timesheet/101/edit", "fields": {"description": "y"}},
+  {"name": "edit the day", "path": "/en/timesheet/101/edit", "fields": {"begin_date": "1/2/2026", "description": "y"}},
+  {"name": "edit the day and the duration", "path": "/en/timesheet/101/edit", "fields": {"begin_date": "1/2/2026", "duration": "3:00", "description": "y"}},
+  {"name": "edit without a duration", "path": "/en/timesheet/101/edit", "fields": {"begin_date": "1/2/2026", "duration": "", "description": "y"}},
+  {"name": "zero", "path": "/en/timesheet/101/edit", "fields": {"begin_date": "1/2/2026", "duration": "0:00", "description": "y"}},
+  {"name": "running", "path": "/en/timesheet/190/edit", "fields": {"begin_date": "1/2/2026", "description": "y"}},
+  {"name": "boss creates", "path": "/en/timesheet/create", "fields": {"duration": "1:30", "project": "1", "activity": "1", "description": "x", "begin_date": "3/10/2026"}, "user": "boss"}
+]

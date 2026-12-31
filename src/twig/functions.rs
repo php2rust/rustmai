@@ -7,7 +7,8 @@
     reason = "the signature that a Twig callable has"
 )]
 
-use std::sync::LazyLock;
+use std::cmp::Reverse;
+use std::sync::{Arc, LazyLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
@@ -28,6 +29,7 @@ use crate::export::format::{hours, sanitize};
 use crate::json::{self, Document};
 use crate::menu::{self, MainMenu, MenuItem};
 use crate::plugin::{PageView, Place, plugins};
+use crate::services::Services;
 use crate::timesheet::favorite;
 use crate::user::User;
 use crate::widget::WidgetObject;
@@ -50,6 +52,16 @@ pub(super) fn with_extension<T>(
         .and_then(|any| any.downcast_ref::<AppExtension>())
         .ok_or_else(|| Error::logic("The application's Twig extension is not registered."))?;
     read(extension)
+}
+
+/// The services of the request, for a function of a plugin.
+///
+/// # Errors
+///
+/// The page has no request.
+pub fn services(call: &Call<'_>) -> Result<Arc<Services>, Error> {
+    let services = with_extension(call, |extension| Ok(extension.database.services()))?;
+    services.ok_or_else(|| Error::logic("There is no request."))
 }
 
 /// A string argument; an argument that is missing is an empty string.
@@ -93,8 +105,10 @@ fn plugin_content(call: &Call<'_>, name: &str) -> Result<Value, Error> {
             route: extension.page.route.as_deref(),
             twig: call.env,
         };
+        let mut plugins: Vec<_> = plugins().iter().collect();
+        plugins.sort_by_key(|plugin| Reverse(plugin.content_priority()));
         let mut content = String::new();
-        for plugin in plugins() {
+        for plugin in plugins {
             content.push_str(&plugin.content(place, &page)?);
         }
         Ok(Value::from(content))

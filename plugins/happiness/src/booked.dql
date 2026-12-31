@@ -1,0 +1,8 @@
+SELECT COUNT(t.id) AS records
+FROM App\Entity\Timesheet t
+WHERE t.user = :user
+    AND t.project = :project
+    AND t.activity = :activity
+    AND t.description = :description
+    AND t.begin >= :from
+    AND t.begin < :until

@@ -68,6 +68,12 @@ impl Setting {
         }
     }
 
+    /// `setTranslationDomain($domain)`.
+    #[must_use]
+    pub fn domain(self, domain: &'static str) -> Self {
+        Self { domain, ..self }
+    }
+
     /// Adds to `setOptions($options)`.
     #[must_use]
     pub fn option(mut self, name: &str, value: impl Into<Value>) -> Self {
@@ -158,8 +164,14 @@ impl Section {
     /// `setTranslation($translation)`, for a text of the domain `messages`.
     #[must_use]
     pub fn titled(self, title: &'static str) -> Self {
+        self.titled_in(title, "messages")
+    }
+
+    /// `setTranslation($translation)` and `setTranslationDomain($domain)`.
+    #[must_use]
+    pub fn titled_in(self, title: &'static str, domain: &'static str) -> Self {
         Self {
-            title: (title, "messages"),
+            title: (title, domain),
             ..self
         }
     }

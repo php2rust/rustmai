@@ -1,0 +1,9 @@
+SELECT IDENTITY(t.project) AS projectId,
+    IDENTITY(t.activity) AS activityId,
+    COUNT(t.id) AS cnt,
+    MAX(t.begin) AS lastBegin
+FROM App\Entity\Timesheet t
+WHERE t.user = :user
+    AND t.begin >= :begin
+GROUP BY t.project, t.activity
+ORDER BY cnt DESC, lastBegin DESC

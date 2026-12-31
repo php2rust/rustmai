@@ -47,6 +47,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "google-calendar" => Box::new(google_calendar::GoogleCalendar),
         "grades-reviews" => Box::new(grades_reviews::GradesReviews),
         "guidelines" => Box::new(guidelines::Guidelines),
+        "happiness" => Box::new(happiness::Happiness),
         "host-timezone" => Box::new(host_timezone::HostTimezone),
         "inline-edit" => Box::new(inline_edit::InlineTimesheetEdit),
         "invoice-email" => Box::new(invoice_email::InvoiceEmail),

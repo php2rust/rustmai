@@ -621,6 +621,21 @@ pub trait Plugin: Send + Sync {
         Ok(Vec::new())
     }
 
+    /// `TimeReportSummaryEvent` of the plugin `FortnoxBundle`: lines above the
+    /// records in the report of a project.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn time_report_lines(
+        &self,
+        _: &RequestDatabase,
+        _project: &Object,
+        _: (&DateTimeImmutable, &DateTimeImmutable),
+    ) -> Result<Vec<String>, Thrown> {
+        Ok(Vec::new())
+    }
+
     /// `ActivityStatisticEvent`, `CustomerStatisticEvent`,
     /// `ProjectStatisticEvent`, `ActivityBudgetStatisticEvent` and
     /// `ProjectBudgetStatisticEvent`: changes what the records of some entities
@@ -821,6 +836,12 @@ pub trait Plugin: Send + Sync {
     /// The HTML cannot be made.
     fn content(&self, _: Place, _: &PageView<'_>) -> Result<String, Error> {
         Ok(String::new())
+    }
+
+    /// The priority of the listener for a [`Place`]: a plugin with a larger
+    /// number comes first, and equal numbers keep the order of the plugins.
+    fn content_priority(&self) -> i32 {
+        0
     }
 
     /// `Form/`: the types of the forms of the plugin.

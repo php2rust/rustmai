@@ -49,6 +49,7 @@ rustmai-gitlab = { path = "../gitlab" }
 rustmai-google-calendar = { path = "../google-calendar" }
 rustmai-grades-reviews = { path = "../grades-reviews" }
 rustmai-guidelines = { path = "../guidelines" }
+rustmai-happiness = { path = "../happiness" }
 rustmai-host-timezone = { path = "../host-timezone" }
 rustmai-inline-edit = { path = "../inline-edit" }
 rustmai-invoice-email = { path = "../invoice-email" }

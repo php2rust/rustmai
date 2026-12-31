@@ -85,13 +85,13 @@ fn default_themes() -> Vec<Value> {
 }
 
 /// The templates of the application and of the plugins, and the form themes of
-/// Symfony.
+/// Symfony. The loader takes the first one with a name, so a plugin can replace
+/// a template of the application.
 static TEMPLATES: LazyLock<Vec<CompiledEntry>> = LazyLock::new(|| {
     let plugins = plugins().iter().map(|plugin| plugin.templates());
     let known = [templates::TEMPLATES, form_themes()];
-    known
-        .into_iter()
-        .chain(plugins)
+    plugins
+        .chain(known)
         .flatten()
         .copied()
         .collect()

@@ -1,0 +1,12 @@
+SELECT IDENTITY(t.project) AS project,
+    IDENTITY(t.user) AS userId,
+    u.alias AS alias,
+    u.username AS username,
+    SUM(CASE WHEN t.begin >= :week AND t.begin < :weekEnd THEN t.duration ELSE 0 END) AS week
+FROM App\Entity\Timesheet t
+JOIN t.user u
+WHERE t.end IS NOT NULL
+    AND t.billable = true
+    AND t.begin >= :since
+    AND t.begin < :weekEnd
+GROUP BY t.project, u.id
