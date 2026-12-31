@@ -109,9 +109,13 @@ ICON_LINES = re.compile(
 MANUAL = re.compile(r'\.html\?utm_source=kimai&amp;utm_medium=[\w-]+"')
 
 
+# The licence wants this link on each page of the port.
+SOURCE_CODE = re.compile(r'<div class="text-center mb-4"><a class="link-secondary"[^>]*>Source code</a></div>\n')
+
+
 def mask_name(text):
     """The product has another name, and the port has no logo of Kimai."""
-    text = ICON_LINES.sub("", text)
+    text = SOURCE_CODE.sub("", ICON_LINES.sub("", text))
     text = re.sub(r"\b(touch-icon-192x192\.png|logo\.svg)\b", "LOGO", text)
     return re.sub(r"\b(Kimai|Rustmai)\b", "PRODUCT", text)
 

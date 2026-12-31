@@ -1,9 +1,10 @@
-//! `SamlAuthenticator::isReplayedResponse()`: each answer of the identity
-//! provider signs a user in only one time.
+//! Things that count only one time: the codes of an app
+//! (`src/Security/TotpReplayProtection.php`) and the answers of an identity
+//! provider (`SamlAuthenticator::isReplayedResponse()`).
 //!
-//! The original keeps the ids in a cache. This port makes one small file for
-//! each id: the file system lets only one of two requests make it, also if they
-//! come to two processes.
+//! The original keeps them in a cache. This port makes one small file for each
+//! of them: the file system lets only one of two requests make it, also if
+//! they come to two processes.
 
 use std::fs::{self, DirBuilder, OpenOptions};
 use std::io::{self, ErrorKind, Write as _};
@@ -11,47 +12,31 @@ use std::path::Path;
 
 use php2rs_compatibility_tools::hash::{Output, hash};
 
-use super::toolkit::CLOCK_DRIFT;
-
-/// The directory for the files, in the directory of the data.
-const DIRECTORY: &str = "saml";
-/// `REPLAY_FALLBACK_LIFETIME`, in seconds.
-const FALLBACK_LIFETIME: i64 = 86_400;
-/// The shortest time, in seconds, against wrong clocks.
-const MIN_LIFETIME: i64 = 60;
-
 /// Whether one of these ids was already used. All of them are used after this
-/// call.
+/// call, until the time `end`. The files are in a directory with this name.
 ///
 /// # Errors
 ///
 /// The directory cannot be written, so that nobody can tell.
-pub(super) fn is_replayed(
-    data: &Path,
-    ids: &[&str],
-    not_on_or_after: Option<i64>,
-    now: i64,
-) -> io::Result<bool> {
-    let directory = data.join(DIRECTORY);
+pub fn is_used(data: &Path, name: &str, ids: &[&str], end: i64, now: i64) -> io::Result<bool> {
+    let directory = data.join(name);
     DirBuilder::new().recursive(true).create(&directory)?;
     remove_old(&directory, now);
-    let end = not_on_or_after.map_or(now + FALLBACK_LIFETIME, |end| end + CLOCK_DRIFT);
-    let end = end.max(now + MIN_LIFETIME);
-    let mut is_replayed = false;
+    let mut is_known = false;
     for id in ids {
         let name = hash(b"sha256", id.as_bytes(), Output::Hex)
             .map_err(|error| io::Error::other(error.message.to_string_lossy().into_owned()))?;
         let path = directory.join(&*name.to_string_lossy());
         match OpenOptions::new().write(true).create_new(true).open(path) {
             Ok(mut file) => write!(file, "{end}")?,
-            Err(error) if error.kind() == ErrorKind::AlreadyExists => is_replayed = true,
+            Err(error) if error.kind() == ErrorKind::AlreadyExists => is_known = true,
             Err(error) => return Err(error),
         }
     }
-    Ok(is_replayed)
+    Ok(is_known)
 }
 
-/// Removes the ids of the answers that are too old to be valid. A file without
+/// Removes the ids of the things that are too old to be valid. A file without
 /// a number is one that another request makes at this moment.
 fn remove_old(directory: &Path, now: i64) {
     let Ok(files) = fs::read_dir(directory) else {
@@ -73,7 +58,7 @@ fn remove_old(directory: &Path, now: i64) {
 mod tests {
     use rstest::rstest;
 
-    use super::is_replayed;
+    use super::is_used;
 
     const NOW: i64 = 1_000_000;
 
@@ -89,8 +74,8 @@ mod tests {
         #[case] expected: bool,
     ) -> std::io::Result<()> {
         let data = tempfile::tempdir()?;
-        is_replayed(data.path(), &["_a", "_b"], Some(NOW + 300), NOW)?;
-        assert_eq!(is_replayed(data.path(), ids, None, now)?, expected);
+        is_used(data.path(), "saml", &["_a", "_b"], NOW + 480, NOW)?;
+        assert_eq!(is_used(data.path(), "saml", ids, now + 1, now)?, expected);
         Ok(())
     }
 }

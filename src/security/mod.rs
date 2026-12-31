@@ -11,13 +11,14 @@ pub mod login_manager;
 pub mod permissions;
 mod project;
 pub mod provider;
+pub mod session_handler;
 mod team;
 pub mod teams;
 pub mod timesheet;
 pub mod two_factor;
-pub mod voter;
+mod voter;
 
-use std::sync::{Arc, LazyLock};
+use std::sync::Arc;
 
 use php2rs_compatibility_tools::date::object::thrown;
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
@@ -38,7 +39,6 @@ use symfony_property_access::property_accessor::{
     MAGIC_GET, MAGIC_SET, PropertyAccessor, THROW_ON_INVALID_PROPERTY_PATH,
 };
 use symfony_rate_limiter::rate_limiter_factory::RateLimiterFactory;
-use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
 use symfony_security_core::authentication::token::storage::TokenStorageInterface;
 use symfony_security_core::authorization::access_decision_manager::AccessDecisionManager;
 use symfony_security_core::authorization::strategy::{AllAbstain, UnanimousStrategy};
@@ -92,6 +92,7 @@ use self::two_factor::{
     TOKEN_CLASS, TrustResolver, TwoFactor, TwoFactorInProgressVoter, authenticated_voter,
     token_from_session,
 };
+use crate::cache;
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::mapping::USER;
 use crate::error::throwable;
@@ -137,9 +138,6 @@ const ROLE_HIERARCHY: [(&str, &str); 3] = [
     ("ROLE_ADMIN", "ROLE_TEAMLEAD"),
     ("ROLE_SUPER_ADMIN", "ROLE_ADMIN"),
 ];
-
-/// The failed logins of this process. All requests count in the same storage.
-static LOGIN_ATTEMPTS: LazyLock<Arc<InMemoryStorage>> = LazyLock::new(Arc::default);
 
 /// `security.access.decision_manager` with the strategy `unanimous`.
 pub fn access_decision_manager(
@@ -224,6 +222,7 @@ fn remember_me_handler(
 
 /// `login_throttling`.
 fn login_throttling(services: &Services) -> Result<LoginThrottlingListener, Throwable> {
+    let storage = cache::limits(&services.config().data_dir)?;
     let factory = |id: &str, limit: i64| {
         let config = php_array![
             "id" => id,
@@ -231,7 +230,7 @@ fn login_throttling(services: &Services) -> Result<LoginThrottlingListener, Thro
             "limit" => limit,
             "interval" => "5 minutes",
         ];
-        RateLimiterFactory::new(&config, Arc::clone(&*LOGIN_ATTEMPTS) as _)
+        RateLimiterFactory::new(&config, Arc::clone(&storage) as _)
             .map(Arc::new)
             .map_err(throwable)
     };

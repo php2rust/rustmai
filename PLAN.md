@@ -71,10 +71,6 @@ is corrected in the repository of that port, not here.
   ported to.
 - One application state for the process, one service container for a request.
 
-## Not ported in phase 1
-
-- The limit for unknown session ids (250 each hour) and trusted proxies.
-
 ## Not ported in the timesheet list
 
 - The own fields of plugins (meta fields) as columns.
@@ -247,7 +243,6 @@ makes to Parsedown: an image is only a link, and HTML stays text.
 - The logo in the mails, which belongs to Kimai.
 - The events before a mail goes out (`EmailSelfRegistrationEvent`,
   `EmailPasswordResetEvent` and others), which only plugins use.
-- The special value `REMOTE_ADDR` in `TRUSTED_PROXIES`.
 
 ## Different in the sign-in with SAML
 
@@ -263,19 +258,21 @@ makes to Parsedown: an image is only a link, and HTML stays text.
   element.
 - php-saml refuses a signed assertion after its encryption when it has an
   encrypted name with spaces between the elements. The port accepts it.
-- The ids of the messages that were used are files in `DATA_DIR/saml`.
+- The ids of the messages that were used are files in `DATA_DIR/saml`, and the
+  used codes of an authenticator app are files in `DATA_DIR/totp`.
 - The `X-Forwarded-*` headers count only if they come from an address in
   `TRUSTED_PROXIES`.
 
 ## Different in the login links and the limits
 
-- The port counts the uses of a login link, and the requests for a new
-  password, in the memory of the process. A new start sets them to zero. With
-  more than one process, each has its own count.
+- The counts are files in `DATA_DIR/cache`, as the cache of Kimai: the uses of
+  a login link, the requests for a new password, the wrong passwords and codes,
+  and the unknown session ids. `kimai:reload` of Kimai deletes them, but the
+  port keeps them until they are old.
 
 ## Not ported in the console
 
-- `kimai:reload`, because the program has no cache on the disk.
+- `kimai:reload`, because the program has no compiled files on the disk.
 - `kimai:reset:dev`, `kimai:reset:test`, `kimai:reset:locales` and
   `kimai:translations`, which are for the developers of Kimai.
 - The options of `kimai:plugins` that install packages of PHP plugins, and the
@@ -313,6 +310,4 @@ Each one has a workaround here, which goes away when the port is corrected.
 
 ## Before users can use it on a network
 
-- The link to the source code (section 13 of the licence) is in the footer
-  and on the About page. Put it on the sign-in page too.
 - A test by users with real data.

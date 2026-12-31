@@ -43,12 +43,12 @@ of an older version of Kimai to the tables of version 2.78.0.
 | `APP_SECRET` | the secret that signs cookies; use the value of Kimai to keep its remember-me cookies | necessary |
 | `LISTEN_ADDR` | the address of the server | `127.0.0.1:8002` |
 | `STATIC_DIR` | the directory of the logo and the built assets | `static` |
-| `DATA_DIR` | the directory for the files that the program makes, such as the invoices (`var/data` in Kimai) | `var/data` |
+| `DATA_DIR` | the directory for the files that the program makes, such as the invoices (`var/data` in Kimai) and the counts for the limits of the sign-in | `var/data` |
 | `INVOICE_DOCUMENT_DIR` | the directory for the uploaded Word and Excel documents (`var/invoices` in Kimai) | `var/invoices` |
 | `MAILER_URL` | the mail server, such as `smtp://user:password@mail.example.com:587` | no mail goes out |
 | `MAILER_FROM` | the address that sends the mails | empty; set it with `MAILER_URL` |
 | `TRUSTED_HOSTS` | the names of this server, with `\|` between two; without it, nobody can ask for a new password, and the mails about an account have no links | empty |
-| `TRUSTED_PROXIES` | the addresses of the proxies in front of this server, with a comma between two | empty |
+| `TRUSTED_PROXIES` | the addresses of the proxies in front of this server, with a comma between two; `REMOTE_ADDR` is the address of each request, for a server that only a proxy can reach | empty |
 | `SETTINGS_FILE` | a YAML file with the settings of the installation (`config/packages/local.yaml` in Kimai): LDAP, SAML, permissions, rules for rates and rounding | none |
 | `DEFAULT_URI` | the address of the server, for the links that a console command makes | `http://localhost` |
 
@@ -81,8 +81,9 @@ kimai:
 The settings for the sign-in with [SAML](https://www.kimai.org/documentation/saml.html)
 are also those of Kimai, below `kimai: saml:`. The identity provider gets the
 metadata from `/auth/saml/metadata`. Each message is valid one time, and
-`DATA_DIR/saml` has the ids of the messages that were used. If you start more
-than one process, they must share this directory.
+`DATA_DIR/saml` has the ids of the messages that were used.
+
+If you start more than one process, they must share `DATA_DIR`.
 
 ## Console commands
 

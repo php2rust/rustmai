@@ -3,7 +3,6 @@
 mod authenticator;
 mod logout;
 mod provider;
-mod replay;
 pub mod toolkit;
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;

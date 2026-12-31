@@ -128,7 +128,7 @@ impl TwoFactor {
     /// The two-factor login with the services of a request.
     pub fn new(services: &Services, access_map: Arc<dyn AccessMapInterface>) -> Self {
         Self {
-            providers: vec![Box::new(TotpProvider)],
+            providers: vec![Box::new(TotpProvider(services.config().data_dir.clone()))],
             token_storage: Arc::clone(&services.token_storage) as _,
             http_utils: Arc::clone(&services.http_utils),
             request_stack: services.request_stack.clone(),

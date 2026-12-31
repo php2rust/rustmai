@@ -35,6 +35,7 @@ use symfony_runtime::http_kernel_runner::RunnableKernel;
 
 use crate::error::{message, throwable};
 use crate::routing::ConditionalMatcher;
+use crate::security::session_handler::SessionHandler;
 use crate::services::{Application, Services, session_options};
 use crate::trusted_hosts::trust;
 use crate::{controller, event_subscriber, locales, routing, security};
@@ -217,8 +218,7 @@ impl RunnableKernel for Kernel {
     }
 }
 
-/// The sessions in the table `kimai2_sessions`
-/// (`src/Security/SessionHandler.php`).
+/// The sessions in the table `kimai2_sessions`.
 struct Sessions(SessionFactory);
 
 impl SessionSource for Sessions {
@@ -244,6 +244,11 @@ fn session_listener(services: &Services) -> Result<AbstractSessionListener<Sessi
         },
     )
     .map_err(throwable)?;
+    let handler = SessionHandler {
+        parent: handler,
+        data: services.config().data_dir.clone(),
+        request_stack: services.request_stack.clone(),
+    };
     let storage = NativeSessionStorageFactory::new(
         session_options(),
         Some(SaveHandler::Handler(Arc::new(handler))),

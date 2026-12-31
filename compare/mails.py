@@ -43,6 +43,7 @@ import urllib.request
 from forms import ROWS, forget, request, restore, snapshot, submit
 from scenarios import FILES as SCENARIOS
 from scenarios import SERVERS, Browser, NoRedirect, change, differences, is_same, plain, sign_in, sql
+from sign_in import SOURCE_CODE
 from two_factor import SECRET, code
 
 FILES = pathlib.Path(__file__).resolve().parent / "mails"
@@ -202,7 +203,7 @@ def run(case: dict, address: str, server: MailServer, accounts: dict[str, str]):
 
 def hide(text: str) -> str:
     """An address or a page without its random parts."""
-    text = SECRET.sub(r"\1SECRET<", ERROR_ID.sub("", text))
+    text = SECRET.sub(r"\1SECRET<", ERROR_ID.sub("", SOURCE_CODE.sub("", text)))
     for pattern, replacement in SECRETS:
         text = pattern.sub(replacement, text)
     return text

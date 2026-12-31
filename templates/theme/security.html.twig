@@ -173,7 +173,7 @@
             {% endblock %}
         {% endblock %}
     </div>
-    {% block container_after %}{% endblock %}
+    {# Section 13 of the licence: each visitor gets the source, so this link has no setting. #}{% block container_after %}{% endblock %}<div class="text-center mb-4"><a class="link-secondary" href="{{ constant('App\\Constants::SOURCE_CODE') }}" target="_blank">Source code</a></div>
 </div>
 
 {% block javascripts %}

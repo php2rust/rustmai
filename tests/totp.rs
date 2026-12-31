@@ -70,7 +70,8 @@ fn a_user_can_send_a_code_one_time() {
         .build_noncompliant()
         .generate(time.as_secs())
         .to_string();
-    let send = |user: &str, code: &str| check_code(user, &secret, code).unwrap();
+    let data = tempfile::tempdir().unwrap();
+    let send = |user: &str, code: &str| check_code(data.path(), user, &secret, code).unwrap();
     let with_a_space = format!("{} {}", &code[..3], &code[3..]);
     let answers = [
         send("first", &code),

@@ -2,19 +2,19 @@
 //! `TotpAuthenticatorTwoFactorProvider.php` of scheb/2fa-totp, the parts of
 //! spomky-labs/otphp that they use, and `src/Security/TotpReplayProtection.php`.
 
-use std::collections::HashMap;
-use std::sync::{LazyLock, Mutex, PoisonError};
+use std::path::{Path, PathBuf};
 
-use php2rs_compatibility_tools::hash::{Output, hash, hash_equals};
+use php2rs_compatibility_tools::hash::hash_equals;
+use php2rs_compatibility_tools::value::Thrown;
 use php2rs_compatibility_tools::value::random::random_bytes;
 use php2rs_compatibility_tools::value::url::rawurlencode;
-use php2rs_compatibility_tools::value::{PhpString, Thrown};
 use symfony_security_core::Error;
 use symfony_security_core::user::UserRef;
 use totp_rs::{Builder, Secret, Totp};
 
 use super::{Provider, now};
 use crate::constants::SOFTWARE;
+use crate::one_time::is_used;
 use crate::user::User;
 
 /// The seconds for which a code is valid.
@@ -27,9 +27,8 @@ const CLOCK_DRIFT: i64 = 30;
 /// The bytes of a new secret.
 const SECRET_LENGTH: i64 = 32;
 
-/// The codes that a user sent, with the time when they are not valid any
-/// more. The original has them in its cache.
-static USED_CODES: LazyLock<Mutex<HashMap<PhpString, i64>>> = LazyLock::new(Mutex::default);
+/// The directory for the codes that a user sent, in the directory of the data.
+const DIRECTORY: &str = "totp";
 
 /// `generateSecret()`.
 ///
@@ -87,16 +86,11 @@ pub fn is_valid_at(secret: &str, code: &str, timestamp: i64) -> Result<bool, Thr
 
 /// `isReplayedCode($user, $code)`: remembers the code, and tells if the user
 /// sent it before.
-fn is_used(username: &str, code: &str, timestamp: i64) -> Result<bool, Thrown> {
+fn is_replayed(data: &Path, username: &str, code: &str, now: i64) -> Result<bool, Thrown> {
     let text = format!("{username}\0{}", without_spaces(code));
-    let key = hash(b"sha256", text.as_bytes(), Output::Hex)?;
-    let mut codes = USED_CODES.lock().unwrap_or_else(PoisonError::into_inner);
-    codes.retain(|_, expires| *expires > timestamp);
-    let expires = timestamp + PERIOD + 2 * LEEWAY + CLOCK_DRIFT;
-    let is_used = codes.contains_key(&key);
-    codes.entry(key).or_insert(expires);
-    drop(codes);
-    Ok(is_used)
+    let end = now + PERIOD + 2 * LEEWAY + CLOCK_DRIFT;
+    is_used(data, DIRECTORY, &[&text], end, now)
+        .map_err(|error| Thrown::new("RuntimeException", error.to_string(), 0))
 }
 
 /// `checkCode($user, $code)`: a code is valid only one time.
@@ -104,18 +98,18 @@ fn is_used(username: &str, code: &str, timestamp: i64) -> Result<bool, Thrown> {
 /// # Errors
 ///
 /// The secret is not a Base32 text.
-pub fn check_code(username: &str, secret: &str, code: &str) -> Result<bool, Thrown> {
+pub fn check_code(data: &Path, username: &str, secret: &str, code: &str) -> Result<bool, Thrown> {
     let now = now();
     let is_correct = is_valid_at(secret, code, now)?;
-    if is_correct && is_used(username, code, now)? {
+    if is_correct && is_replayed(data, username, code, now)? {
         tracing::warn!("TOTP login failed: code was already used");
         return Ok(false);
     }
     Ok(is_correct)
 }
 
-/// The provider `totp`.
-pub struct TotpProvider;
+/// The provider `totp`, with the directory of the data.
+pub struct TotpProvider(pub PathBuf);
 
 impl TotpProvider {
     /// The secret of a user who uses an authenticator app.
@@ -144,6 +138,6 @@ impl Provider for TotpProvider {
             return Ok(false);
         };
         let name = user.get_user_identifier();
-        check_code(&name, secret, code).map_err(Error::thrown)
+        check_code(&self.0, &name, secret, code).map_err(Error::thrown)
     }
 }

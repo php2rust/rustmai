@@ -15,6 +15,9 @@ const PROXY_HEADERS: i64 = Request::HEADER_X_FORWARDED_FOR
     | Request::HEADER_X_FORWARDED_PORT
     | Request::HEADER_X_FORWARDED_PROTO;
 
+/// The proxy that stands for the address of the present request, whatever it is.
+const REMOTE_ADDRESS: &str = "REMOTE_ADDR";
+
 thread_local! {
     /// This thread has the settings.
     static HAS_SETTINGS: Cell<bool> = const { Cell::new(false) };
@@ -28,7 +31,11 @@ thread_local! {
 ///
 /// The pattern of the hosts is not a regular expression.
 pub fn trust(config: &Config) -> Result<(), Error> {
-    if HAS_SETTINGS.get() {
+    let has_remote_address = config
+        .trusted_proxies
+        .iter()
+        .any(|name| name == REMOTE_ADDRESS);
+    if HAS_SETTINGS.get() && !has_remote_address {
         return Ok(());
     }
     if !config.trusted_hosts.is_empty() {
