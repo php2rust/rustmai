@@ -1,0 +1,91 @@
+{% extends 'base.html.twig' %}
+
+{% block page_title %}{{ 'Easy Backup'|trans }}{% endblock %}
+{% block page_subtitle %}{{ 'easy_backup.subtitle'|trans }}{% endblock %}
+
+{% macro action(route, name, class, icon, title, question, token) %}
+    <form method="post" action="{{ path(route) }}" class="d-inline">
+        <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+        <input type="hidden" name="backupFilename" value="{{ name }}">
+        <button type="submit" class="btn {{ class }}{% if question %} confirmation-link{% endif %}"{% if question %} data-question="{{ question }}"{% endif %}>
+            <i class="{{ icon }}"></i> &nbsp;
+            {{ title|trans }}
+        </button>
+    </form>
+{% endmacro %}
+
+{% block main %}
+    {% import _self as easy_backup %}
+
+    {% set is_good = _status|filter(item => not item.status)|length == 0 %}
+    {% embed '@theme/embeds/card.html.twig' with {collapsed: is_good, boxtype: is_good ? 'success' : 'danger'} %}
+        {% block box_title %}{{ 'View status checks'|trans }}{% endblock %}
+        {% block box_body %}
+            <p>
+                If you see a warning icon <i class="{{ 'warning'|icon(false) }} text-red"></i> in the list below, you should talk to your administrator.
+                A path might be not readable/writable and {{ software }} might not work as expected.
+            </p>
+            <table class="table">
+                {% for status_item in _status %}
+                    <tr>
+                        <th style="width:40%">{{ status_item.desc }}</th>
+                        <td>
+                            {% if status_item.status %}
+                                <i class="{{ 'success'|icon(true) }} text-green"></i>
+                            {% else %}
+                                <i class="{{ 'warning'|icon(false) }} text-red"></i>
+                            {% endif %}
+                            {{ status_item.result }}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% endblock %}
+    {% endembed %}
+
+    {% embed '@theme/embeds/card.html.twig' with {collapsed: true} %}
+        {% block box_title %}Latest log{% endblock %}
+        {% block box_body %}
+            <pre>{{- log -}}</pre>
+        {% endblock %}
+    {% endembed %}
+
+    {% embed '@theme/embeds/card.html.twig' %}
+        {% import '@EasyBackup/index.html.twig' as easy_backup %}
+        {% block box_title %}
+            {{ easy_backup.action('easy_backup_create', '', 'btn-success', 'fas fa-hdd', 'Create Backup', null, token) }}
+        {% endblock %}
+        {% block box_body_class %}p-0{% endblock %}
+        {% block box_body %}
+            <table class="table dataTable table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">{{ 'Name'|trans }}</th>
+                        <th scope="col">{{ 'Size'|trans }}</th>
+                        <th scope="col">{{ 'Delete'|trans }}</th>
+                        <th scope="col">{{ 'Restore'|trans }}</th>
+                        <th scope="col">{{ 'Download'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in existingBackups %}
+                        <tr>
+                            <td>{{ existingBackups|length - loop.index + 1 }}</td>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.size|number_format(3) }}MB</td>
+                            <td>{{ easy_backup.action('easy_backup_delete', item.name, 'btn-danger', 'fas fa-trash', 'Delete', 'confirm.delete', token) }}</td>
+                            <td>{{ easy_backup.action('easy_backup_restore', item.name, 'btn-warning', 'fas fa-undo', 'Restore', 'confirm.restore'|trans, token) }}</td>
+                            <td>
+                                <a href="{{ path('easy_backup_download', {'backupFilename': item.name}) }}" class="btn btn-info">
+                                    <i class="fas fa-download"></i> &nbsp;
+                                    {{ 'Download'|trans }}
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

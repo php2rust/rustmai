@@ -1,0 +1,48 @@
+{
+  "ai_admin": {
+    "path": "/admin/ai_settings",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AIBundle\\Controller\\AdminController::indexAction"
+    }
+  },
+  "ai_chat": {
+    "path": "/ai/chat",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AIBundle\\Controller\\ChatController::chatAction"
+    }
+  },
+  "ai_parse": {
+    "path": "/ai/parse",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AIBundle\\Controller\\ChatController::parseTimelogAction"
+    }
+  },
+  "ai_preview": {
+    "path": "/ai/preview",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AIBundle\\Controller\\ChatController::previewEntriesAction"
+    }
+  },
+  "ai_submit": {
+    "path": "/ai/submit",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AIBundle\\Controller\\ChatController::submitEntriesAction"
+    }
+  }
+}

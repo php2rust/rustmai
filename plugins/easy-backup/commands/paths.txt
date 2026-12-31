@@ -1,0 +1,4 @@
+.env
+config/packages/local.yaml
+var/data/
+var/invoices/

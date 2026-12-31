@@ -1,0 +1,27 @@
+[package]
+name = "rustmai-dompdf-renderer"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Three more templates for the invoices as PDF"
+homepage = "https://github.com/alexleach/DompdfRendererBundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "dompdf_renderer"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+twig_intl_extra.workspace = true
+twig_string_extra.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true
