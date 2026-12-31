@@ -201,8 +201,8 @@ fn numbers_with_a_format() {
     let recorded = &FORMATS["numbers"];
     let actual = recorded.as_array().unwrap().iter().map(|row| {
         let format = row[0].as_str().unwrap();
-        let number = number_generator::generate(format, |name, increase| {
-            (name != "unknown").then(|| format!("{name}:{increase}"))
+        let number = number_generator::generate(format, 0, |name, increase| {
+            Ok((name != "unknown").then(|| format!("{name}:{increase}")))
         });
         match number {
             Ok(number) => json!([format, number, null]),

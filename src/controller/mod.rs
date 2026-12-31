@@ -11,6 +11,7 @@ mod api_entity;
 mod api_entity_details;
 mod api_entity_lists;
 mod api_form;
+mod api_invoice;
 mod api_list;
 mod api_status;
 mod api_tag;
@@ -29,12 +30,19 @@ mod doctor;
 mod entity_export;
 mod entity_pages;
 pub mod error;
+mod export;
+mod export_template;
 mod favorite;
 mod form_page;
 mod help;
 pub mod homepage;
+mod invoice;
+mod invoice_archive;
+mod invoice_file;
+mod invoice_template;
 mod page_setup;
 mod password_reset;
+mod pdf_export;
 mod permission;
 mod plugin;
 mod profile;
@@ -102,8 +110,12 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         customer::class(services),
         doctor::class(services),
         error::class(services),
+        export::class(services),
+        export_template::api_class(services),
         help::class(services),
         homepage::class(services),
+        invoice::class(services),
+        api_invoice::class(services),
         wizard::class(services),
         plugin::class(services),
         permission::class(services),
@@ -272,6 +284,7 @@ pub(crate) fn page(
     Ok(Page {
         theme: Theme::new(&locale, skin),
         locale,
+        format_locale: None,
         route,
         user,
         client: Client::Browser,
@@ -286,10 +299,33 @@ fn render_view(
     template: &str,
     parameters: PhpArray,
 ) -> Result<Vec<u8>, Throwable> {
+    let locales = Locales {
+        texts: locale(request),
+        formats: None,
+    };
+    render_view_in(services, request, locales, template, parameters)
+}
+
+/// The language of a document that is not that of the request.
+struct Locales {
+    texts: String,
+    /// The locale of dates and numbers, if it is not that of the user.
+    formats: Option<String>,
+}
+
+/// The same in another locale than that of the request.
+fn render_view_in(
+    services: &Services,
+    request: &RequestHandle,
+    locales: Locales,
+    template: &str,
+    parameters: PhpArray,
+) -> Result<Vec<u8>, Throwable> {
     let route = request.with(|request| request.attributes().get("_route", Value::Null));
     let route = route.to_php_string();
     let route = route.map(|route| route.to_string_lossy().into_owned());
-    let mut page = page(services, locale(request), route)?;
+    let mut page = page(services, locales.texts, route)?;
+    page.format_locale = locales.formats;
     page.client = client(request);
     page.is_embedded = services.request_stack.get_parent_request().is_some();
     let renderer = &services.renderer;

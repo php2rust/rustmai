@@ -10,6 +10,8 @@
 pub mod activity;
 pub mod calendar;
 pub mod customer;
+pub mod export;
+pub mod invoice;
 pub mod project;
 pub mod tag;
 pub mod team;
@@ -117,6 +119,8 @@ pub(super) fn submitted_ids(data: &Value, name: &str) -> Vec<i64> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum ProjectDates {
     Any,
+    /// The same, and the field does not name the dates of the search.
+    Unlimited,
     /// Those of the dates in the search.
     Searched,
 }
@@ -152,11 +156,15 @@ fn add_customers(
         "required" => false,
         "project_enabled" => "customers[]",
         "project_select" => choice.projects,
-        "end_date_param" => "%daterange%",
-        "start_date_param" => "%daterange%",
         "query_builder" => customers,
     ];
-    if choice.dates == ProjectDates::Any {
+    let range = match choice.dates {
+        ProjectDates::Unlimited => Value::Null,
+        ProjectDates::Any | ProjectDates::Searched => "%daterange%".into(),
+    };
+    options.insert("end_date_param", range.clone());
+    options.insert("start_date_param", range);
+    if choice.dates != ProjectDates::Searched {
         options.insert("ignore_date", true.into());
     }
     event

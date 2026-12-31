@@ -129,7 +129,7 @@ impl BaseQuery {
 
     /// `countFilter()` for these fields: how many have another value than in
     /// `default`. The page is no filter.
-    fn count_filter(&self, default: &Self) -> i64 {
+    pub(super) fn count_filter(&self, default: &Self) -> i64 {
         count([
             self.page_size != default.page_size,
             self.order_by != default.order_by,
@@ -201,11 +201,16 @@ impl TimesheetQuery {
     /// `countFilter()`: how many fields of the search form have another value
     /// than the default one.
     pub fn count_filter(&self) -> i64 {
-        self.base.count_filter(&Self::default_base())
+        self.count_changes(&Self::new(None))
+    }
+
+    /// `countFilter()` of a list that starts with another search.
+    pub fn count_changes(&self, default: &Self) -> i64 {
+        self.base.count_filter(&default.base)
             + count([
-                self.begin.is_some() || self.end.is_some(),
-                self.is_exported.is_some(),
-                self.state.is_some(),
+                self.begin != default.begin || self.end != default.end,
+                self.is_exported != default.is_exported,
+                self.state != default.state,
                 self.is_billable.is_some(),
                 !self.tags.is_empty(),
                 !self.activities.is_empty(),

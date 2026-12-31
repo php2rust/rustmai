@@ -23,7 +23,7 @@ DELETE FROM kimai2_user_preferences WHERE user_id IN (@worker, @lead)
   AND name IN ('locale', 'timezone', 'first_weekday', 'daily_stats', 'calendar_initial_view');
 DELETE FROM kimai2_user_preferences WHERE user_id IN (@worker, @lead)
   AND name IN ('hourly_rate', 'internal_rate');
-DELETE FROM kimai2_user_preferences WHERE name IN ('_latest_approval', '__pw_reset__', '__internal', 'own_field');
+DELETE FROM kimai2_user_preferences WHERE name IN ('_latest_approval', '__pw_reset__', '__internal', 'own_field', 'export_decimal');
 -- All users have seen the first steps, or each page is only a redirect.
 INSERT INTO kimai2_user_preferences (user_id, name, value)
 SELECT id, '__wizards__', 'intro,profile' FROM kimai2_users WHERE id > 1
@@ -43,6 +43,7 @@ DELETE FROM kimai2_activities_meta;
 DELETE FROM kimai2_timesheet_meta;
 DELETE FROM kimai2_projects_meta;
 DELETE FROM kimai2_activities_meta;
+DELETE FROM kimai2_invoices;
 DELETE FROM kimai2_invoice_templates;
 UPDATE kimai2_customers SET name = ELT(id, 'Ångström & Söhne', 'Tokyo <Trading>', 'Hidden Ltd');
 UPDATE kimai2_projects SET name = ELT(id, 'Website', '東京 Office', 'Old project') WHERE id < 4;
@@ -59,6 +60,7 @@ UPDATE kimai2_projects SET number = NULL, order_number = NULL, locked_until = NU
 UPDATE kimai2_activities SET number = NULL, comment = NULL, invoice_text = NULL, color = IF(id = 1, '#2196F3', NULL), visible = 1, billable = id < 3,
   budget = 0, time_budget = 0, budget_type = NULL;
 DELETE FROM kimai2_timesheet WHERE id > 100;
+UPDATE kimai2_timesheet SET exported = (id = 2);
 DELETE FROM kimai2_activities WHERE id > 3;
 DELETE FROM kimai2_projects WHERE id > 3;
 DELETE FROM kimai2_tags WHERE id > 2;

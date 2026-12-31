@@ -36,6 +36,8 @@ use crate::{format, locales};
 pub const MAIL_TYPE: &str = "App\\Form\\Type\\MailType";
 /// `TimezoneType::class`.
 pub const TIMEZONE_TYPE: &str = "App\\Form\\Type\\TimezoneType";
+/// `LanguageType::class`.
+pub const LANGUAGE_TYPE: &str = "App\\Form\\Type\\LanguageType";
 /// `UserLanguageType::class`.
 pub const USER_LANGUAGE_TYPE: &str = "App\\Form\\Type\\UserLanguageType";
 /// `UserLocaleType::class`.
@@ -77,6 +79,7 @@ pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
             },
         }),
         Arc::new(TimezoneType),
+        Arc::new(LanguageType),
         Arc::new(UserLanguageType),
         Arc::new(UserLocaleType(Arc::clone(context))),
         Arc::new(ColorChoiceType(context.configuration.clone())),
@@ -235,10 +238,48 @@ impl FormTypeInterface for TimezoneType {
     }
 }
 
+/// `LanguageType`: all languages, each one with its own name.
+#[derive(Debug)]
+struct LanguageType;
+
+impl FormTypeInterface for LanguageType {
+    fn class(&self) -> &'static str {
+        LANGUAGE_TYPE
+    }
+
+    fn get_parent(&self) -> Option<String> {
+        Some(choice_type::CLASS.to_owned())
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        set_defaults(
+            resolver,
+            [
+                ("choices", languages(locales::all())?.into()),
+                ("label", "language".into()),
+                ("choice_translation_domain", false.into()),
+            ],
+        )
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
 /// `UserLanguageType` and its parent `LanguageType`: the languages that have
 /// a translation, each one with its own name.
 #[derive(Debug)]
 struct UserLanguageType;
+
+/// `ucfirst($text)`, which only changes an ASCII letter.
+pub(super) fn first_letter_large(text: &str) -> Key {
+    let mut text = text.as_bytes().to_vec();
+    if let Some(first) = text.first_mut() {
+        first.make_ascii_uppercase();
+    }
+    Key::from_bytes(&text)
+}
 
 /// `ucfirst(Locales::getName($locale, $locale))` for each language.
 fn languages(locales: impl Iterator<Item = &'static str>) -> Result<PhpArray, Error> {
@@ -246,12 +287,7 @@ fn languages(locales: impl Iterator<Item = &'static str>) -> Result<PhpArray, Er
     for locale in locales {
         let name = Locales::get_name(locale, Some(locale))
             .map_err(|error| Error::php(Thrown::new(error.class(), error.message(), 0)))?;
-        // `ucfirst()` only changes an ASCII letter.
-        let mut name = name.into_bytes();
-        if let Some(first) = name.first_mut() {
-            first.make_ascii_uppercase();
-        }
-        choices.insert(Key::from_bytes(&name), locale.into());
+        choices.insert(first_letter_large(&name), locale.into());
     }
     Ok(choices)
 }

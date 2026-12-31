@@ -44,13 +44,13 @@ PASSWORD = re.compile(r"\{password:(\w+)\}")
 # The tables that a submission changes, with their parents first.
 TABLES = ["kimai2_users", "kimai2_roles", "kimai2_roles_permissions", "kimai2_tags", "kimai2_teams", "kimai2_users_teams",
           "kimai2_customers", "kimai2_customers_meta", "kimai2_customers_teams",
-          "kimai2_customers_comments", "kimai2_invoices", "kimai2_projects", "kimai2_projects_meta", "kimai2_projects_teams",
+          "kimai2_customers_comments", "kimai2_invoice_templates", "kimai2_invoices", "kimai2_invoices_meta", "kimai2_projects", "kimai2_projects_meta", "kimai2_projects_teams",
           "kimai2_projects_comments",
           "kimai2_activities", "kimai2_activities_meta", "kimai2_activities_teams",
           "kimai2_customers_rates", "kimai2_projects_rates", "kimai2_activities_rates",
           "kimai2_timesheet", "kimai2_timesheet_tags", "kimai2_timesheet_meta",
           "kimai2_user_preferences", "kimai2_bookmarks", "kimai2_access_token",
-          "kimai2_configuration"]
+          "kimai2_configuration", "kimai2_export_templates"]
 # These tables have no generated id.
 JOIN_TABLES = {"kimai2_timesheet_tags", "kimai2_customers_teams", "kimai2_projects_teams", "kimai2_activities_teams"}
 # To delete the rows of this table is to delete rows of tables that are not in the list.
@@ -68,7 +68,11 @@ SELECT id, username, email, LEFT(password, 7) AS password, alias, enabled, title
   IF(TIMESTAMPDIFF(MINUTE, signature_date, UTC_TIMESTAMP()) IN (0, 1), 'now', signature_date) AS signature_date,
   IF(TIMESTAMPDIFF(MINUTE, registration_date, UTC_TIMESTAMP()) IN (0, 1), 'now', registration_date) AS registration_date
 FROM kimai2_users ORDER BY id;
-SELECT id, user_id FROM kimai2_invoices ORDER BY id;
+SELECT id, customer_id, user_id, invoice_number, created_at, timezone, total, tax, currency, status, due_days, vat,
+  invoice_filename, payment_date, comment FROM kimai2_invoices ORDER BY id;
+SELECT id, invoice_id, name, value, visible FROM kimai2_invoices_meta ORDER BY id;
+SELECT id, name, title, company, address, due_days, vat, calculator, number_generator, renderer, payment_terms, vat_id,
+  contact, payment_details, language, customer_id FROM kimai2_invoice_templates ORDER BY id;
 SELECT id, name, color, visible FROM kimai2_tags ORDER BY id;
 SELECT id, `user`, activity_id, project_id,
   IF(TIMESTAMPDIFF(MINUTE, start_time, UTC_TIMESTAMP()) IN (0, 1), 'now', start_time) AS start_time, end_time, duration, description, rate,
@@ -110,6 +114,7 @@ SELECT id, user_id, LENGTH(token) AS length, name,
   IF(TIMESTAMPDIFF(MINUTE, last_usage, UTC_TIMESTAMP()) IN (0, 1), 'now', last_usage) AS last_usage, expires_at
 FROM kimai2_access_token ORDER BY id;
 SELECT id, name, value FROM kimai2_configuration ORDER BY id;
+SELECT id, title, renderer, language, columns, options FROM kimai2_export_templates ORDER BY id;
 SELECT user_id, type, name, content FROM kimai2_bookmarks WHERE type IN ('favorite', 'dashboard', 'columns') ORDER BY 1, 2, 3;
 """
 FORM = "timesheet_edit_form"
@@ -195,6 +200,8 @@ def restore() -> None:
     changes = [f"DELETE FROM {table};" for table in reversed(TABLES) if table != USERS]
     changes.append(f"DELETE FROM {USERS} WHERE id NOT IN (SELECT id FROM compare_{USERS});"
                    f"INSERT INTO {USERS} SELECT * FROM compare_{USERS} ON DUPLICATE KEY UPDATE {values};")
+    # A customer has a template, and a template has a customer.
+    changes.append("SET FOREIGN_KEY_CHECKS = 0;")
     for table in TABLES:
         if table != USERS:
             changes.append(f"INSERT INTO {table} SELECT * FROM compare_{table};")

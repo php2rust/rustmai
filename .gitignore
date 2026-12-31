@@ -1,4 +1,5 @@
 /target
+/var/
 /static/build/
 /static/wizard/
 /compare/out/

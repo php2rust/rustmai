@@ -14,7 +14,7 @@ $kernel = new App\Kernel('prod', false);
 $kernel->boot();
 $em = $kernel->getContainer()->get('doctrine')->getManager();
 $out = [];
-foreach (['User', 'UserPreference', 'Timesheet', 'TimesheetMeta', 'Project', 'ProjectMeta', 'Activity', 'ActivityMeta', 'Customer', 'CustomerMeta', 'CustomerComment', 'CustomerRate', 'ProjectComment', 'ProjectRate', 'ActivityRate', 'Tag', 'Team', 'TeamMember'] as $name) {
+foreach (['User', 'UserPreference', 'Timesheet', 'TimesheetMeta', 'Project', 'ProjectMeta', 'Activity', 'ActivityMeta', 'Customer', 'CustomerMeta', 'CustomerComment', 'CustomerRate', 'ProjectComment', 'ProjectRate', 'ActivityRate', 'Tag', 'Team', 'TeamMember', 'Invoice', 'InvoiceMeta', 'InvoiceTemplate', 'InvoiceTemplateMeta', 'ExportTemplate'] as $name) {
     $metadata = $em->getClassMetadata('App\\Entity\\' . $name);
     $fields = [];
     foreach ($metadata->fieldMappings as $field => $mapping) {

@@ -15,3 +15,4 @@ INSERT INTO kimai2_projects_teams (project_id, team_id) VALUES (2, 2);
 INSERT INTO kimai2_activities_teams (activity_id, team_id) VALUES (2, 2), (1, 1);
 UPDATE kimai2_projects SET locked_until = '2026-04-10' WHERE id = 1;
 UPDATE kimai2_activities SET visible = 0 WHERE id = 3;
+INSERT INTO kimai2_user_preferences (user_id, name, value) SELECT id, 'export_decimal', '1' FROM kimai2_users WHERE username = 'lead';

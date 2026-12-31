@@ -144,6 +144,16 @@ Kimai: use them for other applications built on Symfony too.
   give the HTML to a library that makes a workbook. Port what this library
   reads from the template, and record its answers for texts that look like
   numbers (`src/export/html.rs`): `1.50` is a number, `007` and `1,50` are not.
+- **Values for documents of users.** An original can fill a Word or Excel file
+  with named values. Make a document with all names in the comparison script and
+  upload it to both programs (`compare/invoices.py`): one file compares each
+  value in each language.
+- **Rows of a plugin that is not there.** The database can have values that no
+  code knows. Put some in the test data of each form, because a page without
+  them says nothing (`MetaFieldsType` in `src/form/fields.rs`).
+- **Libraries for Markdown.** Two libraries make other HTML. Look for the
+  changes that the original makes to its library: they can be there for
+  security, for example that an image is only a link (`src/markdown.rs`).
 - **Fields that a form type extension removes.** An extension can remove a
   field when the system has no data for it, for example the teams. Compare each
   form also with an empty system.

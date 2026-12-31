@@ -50,6 +50,7 @@ impl TwigEnvironment for MailTwig {
             route: None,
             user: None,
             client: Client::Browser,
+            format_locale: None,
             is_embedded: false,
         })
     }

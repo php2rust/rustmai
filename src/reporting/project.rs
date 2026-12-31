@@ -7,52 +7,11 @@ use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
 
 use crate::budget::{Budget, Owner, Statistic};
-use crate::date_time_factory::{
-    DateTimeFactory, end_of_month, modify, start_of_day, start_of_month,
-};
+use crate::date_time_factory::{DateTimeFactory, modify, start_of_day};
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{id, related, text};
-use crate::doctrine::getters::is_monthly_budget;
 use crate::repository::project_report::{Dates, work};
 use crate::twig::object::view_object;
-
-/// `getBudgetStatisticModelForProjects($projects, $today)`: the budget of this
-/// month, or that of the time until now.
-fn budgets(
-    database: &RequestDatabase,
-    projects: &[Object],
-    today: &DateTimeImmutable,
-) -> Result<Vec<(i64, Budget)>, Thrown> {
-    let mut budgets = Vec::new();
-    let (mut all, mut monthly, mut unlimited) = (Vec::new(), Vec::new(), Vec::new());
-    for project in projects {
-        let id = id(project)?;
-        all.push(id);
-        if is_monthly_budget(project)? {
-            monthly.push(id);
-        } else {
-            unlimited.push(id);
-        }
-        budgets.push((
-            id,
-            Budget {
-                entity: project.clone(),
-                period: None,
-                total: None,
-            },
-        ));
-    }
-    let load = |ids: &[i64], dates| Statistic::load_all(database, Owner::Project, ids, &dates);
-    let totals = load(&all, (None, None))?;
-    let month = (Some(start_of_month(today)?), Some(end_of_month(today)?));
-    let mut periods = load(&monthly, month)?;
-    periods.extend(load(&unlimited, (None, Some(today.clone())))?);
-    for (id, budget) in &mut budgets {
-        budget.total = totals.get(id).copied();
-        budget.period = periods.get(id).copied();
-    }
-    Ok(budgets)
-}
 
 /// `getBudgetStatisticModelForProjectsByDateRange($projects, $begin, $end, $end)`.
 ///
@@ -104,7 +63,7 @@ impl ProjectView {
             modify(&week[0], "first day of this month")?,
             modify(&week[0], "last day of this month")?,
         ];
-        let views = budgets(database, projects, &today)?.into_iter();
+        let views = Budget::load_all(database, Owner::Project, projects, &today)?.into_iter();
         let mut views: Vec<_> = views
             .map(|(id, budget)| {
                 let view = Self {

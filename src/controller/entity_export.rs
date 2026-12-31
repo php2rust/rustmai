@@ -39,5 +39,5 @@ pub(super) fn entity_file(
     // Kimai also writes the month after the minutes.
     let time = DateTimeImmutable::now().format("YmdHim");
     let name = format!("{}-{name}_{time}.xlsx", SOFTWARE.to_lowercase());
-    attachment(content, &name, FileFormat::Xlsx)
+    attachment(content, &name, FileFormat::Xlsx.content_type())
 }

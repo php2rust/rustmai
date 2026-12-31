@@ -310,6 +310,89 @@
                 "team": "App\\Entity\\Team"
             },
             "sql": "SELECT k0_.id AS id_0, k0_.teamlead AS teamlead_1, k0_.user_id AS user_id_2, k0_.team_id AS team_id_3 FROM kimai2_users_teams k0_"
+        },
+        "Invoice": {
+            "fields": {
+                "id": "id integer",
+                "invoiceNumber": "invoice_number string 50",
+                "comment": "comment text null",
+                "createdAt": "created_at datetime",
+                "timezone": "timezone string 64",
+                "total": "total float",
+                "tax": "tax float",
+                "currency": "currency string 3",
+                "dueDays": "due_days integer 3",
+                "vat": "vat float",
+                "status": "status string 20",
+                "invoiceFilename": "invoice_filename string 150",
+                "paymentDate": "payment_date date null"
+            },
+            "associations": {
+                "customer": "App\\Entity\\Customer",
+                "user": "App\\Entity\\User",
+                "meta": "App\\Entity\\InvoiceMeta"
+            },
+            "sql": "SELECT k0_.id AS id_0, k0_.invoice_number AS invoice_number_1, k0_.comment AS comment_2, k0_.created_at AS created_at_3, k0_.timezone AS timezone_4, k0_.total AS total_5, k0_.tax AS tax_6, k0_.currency AS currency_7, k0_.due_days AS due_days_8, k0_.vat AS vat_9, k0_.status AS status_10, k0_.invoice_filename AS invoice_filename_11, k0_.payment_date AS payment_date_12, k0_.customer_id AS customer_id_13, k0_.user_id AS user_id_14 FROM kimai2_invoices k0_"
+        },
+        "InvoiceMeta": {
+            "fields": {
+                "id": "id integer",
+                "name": "name string 50",
+                "value": "value text null 65535",
+                "visible": "visible boolean"
+            },
+            "associations": {
+                "invoice": "App\\Entity\\Invoice"
+            },
+            "sql": "SELECT k0_.id AS id_0, k0_.name AS name_1, k0_.value AS value_2, k0_.visible AS visible_3, k0_.invoice_id AS invoice_id_4 FROM kimai2_invoices_meta k0_"
+        },
+        "InvoiceTemplate": {
+            "fields": {
+                "id": "id integer",
+                "name": "name string 60",
+                "title": "title string 255",
+                "company": "company string null 255",
+                "vatId": "vat_id string null 50",
+                "address": "address text null",
+                "contact": "contact text null",
+                "dueDays": "due_days integer 3",
+                "vat": "vat float",
+                "calculator": "calculator string 20",
+                "numberGenerator": "number_generator string 20",
+                "renderer": "renderer string 20",
+                "paymentTerms": "payment_terms text null",
+                "paymentDetails": "payment_details text null",
+                "language": "language string 35"
+            },
+            "associations": {
+                "customer": "App\\Entity\\Customer",
+                "meta": "App\\Entity\\InvoiceTemplateMeta"
+            },
+            "sql": "SELECT k0_.id AS id_0, k0_.name AS name_1, k0_.title AS title_2, k0_.company AS company_3, k0_.vat_id AS vat_id_4, k0_.address AS address_5, k0_.contact AS contact_6, k0_.due_days AS due_days_7, k0_.vat AS vat_8, k0_.calculator AS calculator_9, k0_.number_generator AS number_generator_10, k0_.renderer AS renderer_11, k0_.payment_terms AS payment_terms_12, k0_.payment_details AS payment_details_13, k0_.language AS language_14, k0_.customer_id AS customer_id_15 FROM kimai2_invoice_templates k0_"
+        },
+        "InvoiceTemplateMeta": {
+            "fields": {
+                "id": "id integer",
+                "name": "name string 50",
+                "value": "value text null 65535",
+                "visible": "visible boolean"
+            },
+            "associations": {
+                "template": "App\\Entity\\InvoiceTemplate"
+            },
+            "sql": "SELECT k0_.id AS id_0, k0_.name AS name_1, k0_.value AS value_2, k0_.visible AS visible_3, k0_.template_id AS template_id_4 FROM kimai2_invoice_templates_meta k0_"
+        },
+        "ExportTemplate": {
+            "fields": {
+                "id": "id integer",
+                "title": "title string 100",
+                "renderer": "renderer string 20",
+                "language": "language string null 35",
+                "columns": "columns json",
+                "options": "options json"
+            },
+            "associations": [],
+            "sql": "SELECT k0_.id AS id_0, k0_.title AS title_1, k0_.renderer AS renderer_2, k0_.language AS language_3, k0_.columns AS columns_4, k0_.options AS options_5 FROM kimai2_export_templates k0_"
         }
     },
     "queries": {

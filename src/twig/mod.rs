@@ -48,6 +48,7 @@ use twig::{Environment, EnvironmentOptions, Error, TwigCallable};
 use twig_cssinliner_extra::CssInlinerExtension;
 use twig_inky_extra::InkyExtension;
 use twig_intl_extra::IntlExtension;
+use twig_string_extra::StringExtension;
 
 use self::encore::Entrypoints;
 use self::object::view_object;
@@ -56,6 +57,7 @@ use self::translator::RequestTranslator;
 use crate::configuration::SystemConfiguration;
 use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::RequestDatabase;
+use crate::form::toolbar::timesheet::{STATE_ALL, STATE_EXPORTED};
 use crate::repository::query::Viewer;
 use crate::routing::Router;
 use crate::security::permissions::RolePermissionManager;
@@ -109,6 +111,8 @@ pub enum Client {
 pub struct Page {
     /// The locale of the texts.
     pub locale: String,
+    /// The locale of dates and numbers, if a document has its own.
+    pub format_locale: Option<String>,
     pub theme: Theme,
     /// The user who is signed in.
     pub user: Option<UserRef>,
@@ -117,6 +121,29 @@ pub struct Page {
     pub client: Client,
     /// The page is a part of another page, which a template asks for.
     pub is_embedded: bool,
+}
+
+/// The constants that a template reads with `constant()`.
+fn template_constants() -> impl Iterator<Item = (Vec<u8>, Value)> {
+    let texts = constants::TEMPLATE_CONSTANTS.map(|(name, value)| (name, Value::from(value)));
+    let numbers = [
+        (
+            "App\\API\\BaseApiController::MAX_PAGE_SIZE",
+            constants::MAX_PAGE_SIZE.into(),
+        ),
+        (
+            "App\\Repository\\Query\\TimesheetQuery::STATE_ALL",
+            Value::Int(STATE_ALL),
+        ),
+        (
+            "App\\Repository\\Query\\TimesheetQuery::STATE_EXPORTED",
+            Value::Int(STATE_EXPORTED),
+        ),
+    ];
+    texts
+        .into_iter()
+        .chain(numbers)
+        .map(|(name, value)| (name.as_bytes().to_vec(), value))
 }
 
 impl AppExtension {
@@ -152,6 +179,9 @@ impl AppExtension {
     /// `UserEnvironmentSubscriber` ignores sub-requests.
     fn format_locale(&self) -> &str {
         let page = &self.page;
+        if let Some(locale) = &page.format_locale {
+            return locale;
+        }
         let user = page.user.as_ref().filter(|_| !page.is_embedded);
         let user = user.and_then(User::of);
         user.map_or(page.locale.as_str(), User::locale)
@@ -262,6 +292,7 @@ impl Renderer {
             Rc::new(CssInlinerExtension::new()),
             Rc::new(InkyExtension::new()),
             Rc::new(IntlExtension::new()),
+            Rc::new(StringExtension::new()),
             Rc::new(LogoutUrlExtension::new(Arc::clone(&self.logout_urls))),
             Rc::new(RoutingExtension::new(Box::new(urls))),
             Rc::new(SecurityExtension::new(
@@ -277,16 +308,10 @@ impl Renderer {
             ..EnvironmentOptions::default()
         };
         let environment = Rc::new(Environment::with_options(extensions, options)?);
-        let texts = constants::TEMPLATE_CONSTANTS.map(|(name, value)| (name, Value::from(value)));
-        let numbers = [(
-            "App\\API\\BaseApiController::MAX_PAGE_SIZE",
-            constants::MAX_PAGE_SIZE.into(),
-        )];
-        let known = texts.into_iter().chain(numbers);
         environment
             .core_options_mut()
             .constants
-            .extend(known.map(|(name, value)| (name.as_bytes().to_vec(), value)));
+            .extend(template_constants());
         environment.set_loader(Rc::new(CompiledArrayLoader {
             templates: &TEMPLATES,
         }));

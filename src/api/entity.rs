@@ -9,6 +9,7 @@ use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 
 use crate::color;
 use crate::doctrine::entity::{id_of, items, read, read_text, related, text};
+use crate::invoice::entity::{created_at, is_overdue};
 use crate::timesheet::record::{Timesheet, elements};
 use crate::user::{User, initials};
 
@@ -266,6 +267,36 @@ pub fn comment(entity: &Object) -> Result<Value, Thrown> {
     let time = date_of(&read(entity, "createdAt")?).map(|time| time.format(TIME));
     fields.insert("createdAt", time.map_or(Value::Null, Value::from));
     add(&mut fields, entity, &["pinned"])?;
+    Ok(Value::Array(fields))
+}
+
+/// `Invoice`. The answer for a list and that for one invoice are the same.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn invoice(entity: &Object) -> Result<Value, Thrown> {
+    let mut fields = PhpArray::new();
+    let time = created_at(entity)?.map(|time| time.format(TIME));
+    fields.insert("createdAt", time.map_or(Value::Null, Value::from));
+    fields.insert("overdue", is_overdue(entity)?.into());
+    add(&mut fields, entity, &["id", "invoiceNumber", "comment"])?;
+    let owner = expanded(related(entity, "customer")?, customer)?;
+    fields.insert("customer", owner);
+    fields.insert("user", expanded(related(entity, "user")?, user)?);
+    let names = [
+        "total",
+        "tax",
+        "currency",
+        "dueDays",
+        "vat",
+        "status",
+        "invoiceFilename",
+    ];
+    add(&mut fields, entity, &names)?;
+    let day = date_of(&read(entity, "paymentDate")?).map(|day| day.format(DAY));
+    fields.insert("paymentDate", day.map_or(Value::Null, Value::from));
+    fields.insert("metaFields", meta_fields(entity)?);
     Ok(Value::Array(fields))
 }
 

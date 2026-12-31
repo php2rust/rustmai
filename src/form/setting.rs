@@ -41,7 +41,7 @@ pub const DATE_TIME_TEXT_TYPE: &str = "App\\Form\\Type\\DateTimeTextType";
 /// `ArrayToCommaStringType::class`.
 pub const ARRAY_TO_COMMA_STRING_TYPE: &str = "App\\Form\\Type\\ArrayToCommaStringType";
 /// `ChoiceOrderedType::class`.
-const CHOICE_ORDERED_TYPE: &str = "App\\Form\\Type\\ChoiceOrderedType";
+pub(super) const CHOICE_ORDERED_TYPE: &str = "App\\Form\\Type\\ChoiceOrderedType";
 /// `CustomerTypePatternType::class`.
 pub const CUSTOMER_PATTERN_TYPE: &str = "App\\Form\\Type\\CustomerTypePatternType";
 /// `ProjectTypePatternType::class`.
@@ -313,7 +313,7 @@ const ACTIVITY_PARTS: [Part; 3] = [
 ];
 
 /// `$translator->trans($id)` for some texts, with a separator between them.
-fn translated(
+pub(super) fn translated(
     translator: &RequestTranslator,
     texts: &[&str],
     separator: &str,

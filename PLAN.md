@@ -8,7 +8,7 @@ is corrected in the repository of that port, not here.
 
 1. **Sign-in: done.** Routes, locales, settings, users, sessions, login form,
    remember-me cookie, throttling, logout, wizard redirect, error pages.
-2. **Timesheet pages: done, without the PDF file.** The page layout, the
+2. **Timesheet pages: done.** The page layout, the
    menu, the permissions of the roles, the About page, and the list of the user's own
    times with its search form, stored search, columns, pages and buttons, and
    the forms to create, edit and duplicate a record, the start, the stop and
@@ -43,11 +43,14 @@ is corrected in the repository of that port, not here.
    registration of new users; the reset of a forgotten password with a login
    link; the mails about the changes of an account; the page of the plugins;
    the state of the system.
-7. **The JSON API: done**, except for the invoices, which belong to the next
-   phase. Clients list, read, create, change and delete time records,
+7. **The JSON API: done.** Clients list, read, create, change and delete time records,
    customers, projects, activities, teams, tags and users, with their rates,
    comments, own fields and preferences, and read the state and the settings.
-8. Invoices and exports (PDF, XLSX, CSV).
+8. **Invoices and exports: done.** The export of the time records with its
+   preview and its templates, also as a PDF file; the invoices with their
+   search, preview, calculators, numbers, templates and states, their files as
+   HTML, PDF, Word and Excel, the upload of own documents, the export of the
+   list, and their part of the API.
 9. Console commands and database migrations.
 
 ## Decisions
@@ -73,8 +76,6 @@ is corrected in the repository of that port, not here.
 
 ## Not ported in the timesheet list
 
-- Markdown in descriptions (`timesheet.markdown_content`, off by default). The
-  text is shown as it is.
 - The own fields of plugins (meta fields) as columns.
 - The queries of `TimesheetLoader` that load the teams of all projects before
   the list needs them. The answers are the same, with more queries for a user
@@ -91,14 +92,61 @@ is corrected in the repository of that port, not here.
 
 ## Not ported in the export
 
-- The PDF file (`/timesheet/export/pdf` and stored templates for PDF). Kimai
-  makes it from HTML with mPDF. The route answers with status 501 until there
-  is a Rust program for this step that fits.
 - The columns with the own fields of plugins.
 - The records of an export are all in the memory, as in Kimai.
 - An XLSX file has the same cells, formulas, formats and widths, but not the
   same bytes. The cells with sums also have their result, for programs that do
   not calculate them.
+
+## Different in the PDF files
+
+Kimai makes them from HTML with mPDF, and the port with `fulgur`. The texts,
+the paper, the headers and the footers are the same. The lines of a text and
+the pages can end at another place.
+
+- mPDF brings its own fonts. The port takes the fonts of the computer, so
+  install the DejaVu fonts, and a font with the letters of each language. mPDF
+  prints boxes for Japanese texts, and the port prints the letters.
+- The files do not obey PDF/A, and there is no watermark.
+- An image must be in the HTML as `data:`. The port never opens an address or
+  a file that a template names.
+- `fulgur` 0.46 can lose a line of a text at the end of a page, if a line has
+  no whole number of pixels, so `src/pdf` gives long texts such a height. It
+  finds only the texts of an element: a long text beside a table or a
+  paragraph in the same element is not corrected.
+- The program keeps only the first letter of a sign that joins letters (`fl`,
+  and some Arabic letters) for a search in the file. The picture is correct.
+
+## Not ported in the invoices
+
+- Twig files of users. The build compiles the templates, so a file that comes
+  later cannot be one. Kimai also refuses them, unless `upload_twig` is on. A
+  project that needs its own template puts it in
+  `templates/app/invoice/renderer` and in `src/invoice/document.rs`.
+- OpenDocument files (`.ods`).
+- The calculators, number generators and values that plugins add. The traits
+  `Calculator` and `NumberGenerator` have the place for them.
+
+## Different in the invoices
+
+- The calculators with two ids for a line join them in Kimai without a
+  separator, so the records of project 1 and activity 12 can be in the line of
+  project 11 and activity 2. Here they are in two lines.
+- A pattern for the number that gives only negative numbers (`-{c}`) shows an
+  error. Kimai searches without an end, until the server stops it.
+- A number with letters such as `Å` works. In Kimai, the browser gets an error
+  in place of the file.
+- The copy of a template has its own custom fields.
+- A name of an unknown value in the row of a Word document stays as it is.
+  Kimai adds the number of the line to it.
+
+## Different in the texts with Markdown
+
+`comrak` makes the HTML in place of Parsedown, with the changes that Kimai
+makes to Parsedown: an image is only a link, and HTML stays text.
+
+- The full Markdown needs a space after the `#` of a title.
+- A link to a script has an empty address. Kimai changes the `:` in it.
 
 ## Different in the list of the customers
 
@@ -115,7 +163,6 @@ is corrected in the repository of that port, not here.
 ## Not ported in the forms of a customer
 
 - The own fields of plugins (`metaFields`). The forms keep the place for them.
-- The invoices. The form lets the user select a template that is stored.
 
 ## Not ported in the pages of a project or an activity
 
@@ -140,8 +187,6 @@ is corrected in the repository of that port, not here.
 ## Not ported in the page of a customer
 
 - The boxes and the attachments that plugins add.
-- Markdown in a comment (`timesheet.markdown_content`), which is off by
-  default.
 
 ## Not ported in the calendar
 

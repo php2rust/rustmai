@@ -13,9 +13,11 @@ use symfony_http_foundation::header_utils::DISPOSITION_ATTACHMENT;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
+use symfony_security_core::user::UserRef;
 use symfony_security_core::user::user_interface::user_value;
 use symfony_translation_contracts::TranslatorInterface as _;
 
+use super::pdf_export::PdfExport;
 use super::search::handle_search;
 use super::timesheet::{Records, new_query, toolbar_form};
 use super::{deny_access_unless_granted, locale, redirect_to_route, render};
@@ -23,7 +25,9 @@ use crate::doctrine::mapping::{CUSTOMER, PROJECT, USER};
 use crate::error::{message, throwable};
 use crate::export::columns::{Column, columns};
 use crate::export::filename::filename;
-use crate::export::{FileFormat, Kind, Table, Template, csv, timesheet_exporter, xlsx};
+use crate::export::{
+    Exporter, FileFormat, Kind, Table, Template, csv, find, timesheet_exporters, xlsx,
+};
 use crate::form::toolbar::timesheet as toolbar;
 use crate::repository::query::{Order, TimesheetQuery};
 use crate::repository::timesheet;
@@ -52,8 +56,15 @@ pub(super) fn export(
 
     let exporter = arguments.get(1).and_then(Value::to_php_string);
     let exporter = exporter.unwrap_or_default().to_string_lossy().into_owned();
-    let exporter = timesheet_exporter(&services.database, &exporter).map_err(throwable)?;
+    let exporters = timesheet_exporters(&services.database).map_err(throwable)?;
+    let exporter = find(exporters, &exporter);
     let exporter = exporter.ok_or_else(|| refuse(404, "Not Found"))?;
+    // Kimai forgets the user for a file with only the own records.
+    let exporter = if kind.is_team() {
+        exporter.for_user(user)
+    } else {
+        exporter
+    };
 
     let mut query = new_query(kind, services, user)?;
     query.base.order = Order::Ascending;
@@ -72,45 +83,94 @@ pub(super) fn export(
     }
 
     let records = timesheet::find_all(&services.database, &query).map_err(throwable)?;
-    match exporter.kind {
-        Kind::Pdf => Err(refuse(501, "PDF files are not ported yet.")),
-        Kind::Print => {
-            let user = if kind.is_team() {
-                Value::Null
-            } else {
-                user_value(&account)
-            };
-            print(services, request, user, &query, records)
+    let export = Export {
+        view: query_view((!kind.is_team()).then_some(&account), &query),
+        query: &query,
+        shows_rates: services.is_granted(&kind.permission("view_rate"))?,
+        disposition: DISPOSITION_ATTACHMENT,
+        page: Page::List,
+    };
+    export.response(services, request, user, &exporter, records)
+}
+
+/// The page that the browser prints.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Page {
+    /// Only the records.
+    List,
+    /// The records with the sums and the budgets.
+    Sums,
+}
+
+/// What each file format needs.
+pub(super) struct Export<'a> {
+    pub query: &'a TimesheetQuery,
+    /// The search for a template.
+    pub view: Value,
+    pub shows_rates: bool,
+    /// If the browser shows a PDF file or stores it.
+    pub disposition: &'a str,
+    pub page: Page,
+}
+
+impl Export<'_> {
+    /// `render($exportItems, $query)`.
+    pub(super) fn response(
+        self,
+        services: &Services,
+        request: &RequestHandle,
+        user: &User,
+        exporter: &Exporter,
+        records: Vec<Object>,
+    ) -> Result<Response, Throwable> {
+        if (&exporter.kind, self.page) == (&Kind::Print, Page::List) {
+            return print(services, request, self.view, records);
         }
-        Kind::Spreadsheet(format, template) => {
-            let records: Vec<_> = records.into_iter().map(Timesheet::from_object).collect();
-            let name = file_name(services, &query).map_err(throwable)?;
-            let shows_rates = services.is_granted(&kind.permission("view_rate"))?;
-            let columns = columns(&template.columns, shows_rates);
-            let content = file(request, format, &template, columns, &records)?;
-            attachment(content, &format!("{name}.{}", format.extension()), format)
+        let records: Vec<_> = records.into_iter().map(Timesheet::from_object).collect();
+        let name = file_name(services, self.query).map_err(throwable)?;
+        if let Kind::Spreadsheet(format, template) = &exporter.kind {
+            let columns = columns(&template.columns, self.shows_rates);
+            let content = file(request, *format, template, columns, &records)?;
+            let name = format!("{name}.{}", format.extension());
+            return attachment(content, &name, format.content_type());
         }
+        let document = PdfExport {
+            name,
+            shows_rates: self.shows_rates,
+            end: self.query.end.clone(),
+            query: self.view,
+            records: &records,
+            disposition: self.disposition,
+        };
+        if exporter.kind == Kind::Print {
+            return document.print(services, request, user);
+        }
+        document.response(services, request, user, exporter)
     }
 }
 
-/// `HtmlRenderer`: the page that the browser prints.
-fn print(
-    services: &Services,
-    request: &RequestHandle,
-    user: Value,
-    query: &TimesheetQuery,
-    records: Vec<Object>,
-) -> Result<Response, Throwable> {
+/// The search for a template. Only the list of the own records has a user.
+pub(super) fn query_view(user: Option<&UserRef>, query: &TimesheetQuery) -> Value {
+    let user = user.map_or(Value::Null, user_value);
     let date =
         |date: &Option<DateTimeImmutable>| date.clone().map_or(Value::Null, DateTime::object);
-    let query = view_object(
+    view_object(
         "App\\Repository\\Query\\TimesheetQuery",
         [
             ("getUser", user),
             ("getBegin", date(&query.begin)),
             ("getEnd", date(&query.end)),
         ],
-    );
+    )
+}
+
+/// `HtmlRenderer`: the page that the browser prints.
+fn print(
+    services: &Services,
+    request: &RequestHandle,
+    query: Value,
+    records: Vec<Object>,
+) -> Result<Response, Throwable> {
     let parameters = php_array![
         "query" => query,
         "entries" => PhpArray::list(records.into_iter().map(Value::Object)),
@@ -162,10 +222,10 @@ fn file(
 pub(super) fn attachment(
     content: Vec<u8>,
     name: &str,
-    format: FileFormat,
+    content_type: &str,
 ) -> Result<Response, Throwable> {
     let file = FileArgument::Temp(TempFile::new(content));
-    let headers = [("Content-Type", format.content_type())];
+    let headers = [("Content-Type", content_type)];
     let mut response = binary_file_response::new(file, 200, headers, false, None, false, false)
         .map_err(throwable)?;
     response.set_auto_last_modified().map_err(throwable)?;

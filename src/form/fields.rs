@@ -9,6 +9,7 @@ use php2rs_compatibility_tools::regex::Pcre;
 use php2rs_compatibility_tools::value::numeric::is_numeric;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array};
+use php2rs_doctrine_orm::collection_object;
 use php2rs_doctrine_orm::run_now::run_now;
 use symfony_doctrine_bridge::form::data_transformer::CollectionToArrayTransformer;
 use symfony_form::callback_transformer::CallbackTransformer;
@@ -31,7 +32,7 @@ use symfony_validator::validator::ConstraintObject;
 use super::select::tag_names;
 use super::{FormContext, define, is_on, merge_attributes, option, set_defaults, text_option};
 use crate::doctrine::RequestDatabase;
-use crate::doctrine::entity::{read_text, text};
+use crate::doctrine::entity::{collection_items, read_text, text};
 use crate::doctrine::mapping::TAG;
 use crate::repository::tag;
 use crate::timesheet::duration;
@@ -99,12 +100,7 @@ pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
             parent: money_type::CLASS,
             defaults: || php_array!["required" => false, "label" => "hourlyRate"],
         }),
-        // A plugin can add fields to a record. Without one, there are none.
-        Arc::new(SimpleType {
-            class: META_FIELDS_TYPE,
-            parent: collection_type::CLASS,
-            defaults: || php_array!["label" => false],
-        }),
+        Arc::new(MetaFieldsType),
         Arc::new(DayPickerType(Arc::clone(context))),
         Arc::new(SimpleType {
             class: BILLABLE_TYPE,
@@ -118,6 +114,46 @@ pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
         }),
         Arc::new(TagsInputType(Arc::clone(context))),
     ]
+}
+
+/// `MetaFieldsCollectionType`: the fields that plugins add.
+#[derive(Debug)]
+struct MetaFieldsType;
+
+impl FormTypeInterface for MetaFieldsType {
+    fn class(&self) -> &'static str {
+        META_FIELDS_TYPE
+    }
+
+    fn get_parent(&self) -> Option<String> {
+        Some(collection_type::CLASS.to_owned())
+    }
+
+    /// A plugin gives a type to its fields. The database can have values of
+    /// a plugin that is not there: they get no field, but they stay stored.
+    fn build_form(&self, builder: &dyn FormBuilderInterface, _: &PhpArray) -> Result<(), Error> {
+        let hide = listener(|event| {
+            let fields = event.get_data();
+            // A row of a week has an empty list.
+            if !matches!(fields, Value::Object(_)) {
+                return Ok(());
+            }
+            for field in collection_items(fields)? {
+                let field = Value::Object(field);
+                run_now(collection_object::remove_element(fields, &field))?;
+            }
+            Ok(())
+        });
+        builder.add_event_listener(form_events::PRE_SET_DATA, hide, 100)
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        set_defaults(resolver, [("label", false.into())])
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
 }
 
 /// A type that only has other default values than its parent.

@@ -226,7 +226,7 @@ fn month_file(
 ) -> Result<Response, Throwable> {
     let (software, month) = (SOFTWARE.to_lowercase(), month.format("Y-m"));
     let name = format!("{software}-export-{name}_{month}.xlsx");
-    attachment(content, &name, FileFormat::Xlsx)
+    attachment(content, &name, FileFormat::Xlsx.content_type())
 }
 
 /// The template as an XLSX file (`BinaryFileResponseWriter`).
@@ -244,5 +244,5 @@ fn template_file(
     // Kimai also writes the month after the minutes.
     let time = DateTimeImmutable::now().format("YmdHim");
     let name = format!("{}-export-{name}_{time}.xlsx", SOFTWARE.to_lowercase());
-    attachment(content, &name, FileFormat::Xlsx)
+    attachment(content, &name, FileFormat::Xlsx.content_type())
 }

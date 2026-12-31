@@ -1,0 +1,24 @@
+//! `src/Invoice/*.php`: invoices for time records.
+
+pub mod archive;
+pub mod calculator;
+pub mod document;
+pub mod docx;
+pub mod entity;
+pub mod hydrator;
+pub mod item;
+pub mod model;
+pub mod number;
+pub mod template;
+pub mod xlsx;
+
+use php2rs_compatibility_tools::value::{Object, Thrown};
+
+/// Gives a value of an entity.
+type Getter<T> = fn(&Object) -> Result<Option<T>, Thrown>;
+
+/// Declares the methods of the entities.
+pub fn register() {
+    entity::register();
+    template::register();
+}

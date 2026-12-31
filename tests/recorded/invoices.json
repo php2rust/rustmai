@@ -1,0 +1,1459 @@
+{
+    "calculators": {
+        "default": {
+            "none": [],
+            "one": [
+                {
+                    "amount": 1.0,
+                    "rate": 150.0,
+                    "internal": 75.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 5400,
+                    "description": "One",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "many": [
+                {
+                    "amount": 1.0,
+                    "rate": 33.25,
+                    "internal": 33.25,
+                    "fixed": null,
+                    "hourly": 99.75,
+                    "duration": 1200,
+                    "description": null,
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T08:20:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 100.0,
+                    "internal": 50.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 3600,
+                    "description": "Same rate",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 0.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 0.0,
+                    "duration": 3600,
+                    "description": "Free",
+                    "begin": "2026-03-02T10:00:00+00:00",
+                    "end": "2026-03-02T11:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 200.0,
+                    "internal": 200.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 7200,
+                    "description": null,
+                    "begin": "2026-03-02T23:00:00+00:00",
+                    "end": "2026-03-03T01:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 150.0,
+                    "internal": 75.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 5400,
+                    "description": "One",
+                    "begin": "2026-03-03T08:00:00+00:00",
+                    "end": "2026-03-03T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 500.0,
+                    "internal": 0.0,
+                    "fixed": 500.0,
+                    "hourly": null,
+                    "duration": 7200,
+                    "description": "Two\nlines",
+                    "begin": "2026-03-09T08:00:00+00:00",
+                    "end": "2026-03-09T10:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "end_of_a_year": [
+                {
+                    "amount": 1.0,
+                    "rate": 100.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 3600,
+                    "description": "Year before",
+                    "begin": "2025-01-02T08:00:00+00:00",
+                    "end": "2025-01-02T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 100.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 3600,
+                    "description": "Monday",
+                    "begin": "2025-12-29T08:00:00+00:00",
+                    "end": "2025-12-29T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 100.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 3600,
+                    "description": "Friday",
+                    "begin": "2026-01-02T08:00:00+00:00",
+                    "end": "2026-01-02T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ]
+        },
+        "short": {
+            "none": [],
+            "one": [
+                {
+                    "amount": 1.0,
+                    "rate": 150.0,
+                    "internal": 75.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 5400,
+                    "description": "One",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "many": [
+                {
+                    "amount": 1.0,
+                    "rate": 983.25,
+                    "internal": 358.75,
+                    "fixed": 983.25,
+                    "hourly": 983.25,
+                    "duration": 28200,
+                    "description": "One\nTwo\nlines\nSame rate\nFree",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-09T10:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "end_of_a_year": [
+                {
+                    "amount": 3.0,
+                    "rate": 300.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 10800,
+                    "description": "Monday\nFriday\nYear before",
+                    "begin": "2025-01-02T08:00:00+00:00",
+                    "end": "2026-01-02T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ]
+        },
+        "user": {
+            "none": [],
+            "one": [
+                {
+                    "amount": 1.0,
+                    "rate": 150.0,
+                    "internal": 75.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 5400,
+                    "description": "One",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "many": [
+                {
+                    "amount": 2.0,
+                    "rate": 250.0,
+                    "internal": 125.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 9000,
+                    "description": "One\nSame rate",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-03T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 33.25,
+                    "internal": 33.25,
+                    "fixed": null,
+                    "hourly": 99.75,
+                    "duration": 1200,
+                    "description": null,
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T08:20:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 0.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 0.0,
+                    "duration": 3600,
+                    "description": "Free",
+                    "begin": "2026-03-02T10:00:00+00:00",
+                    "end": "2026-03-02T11:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 200.0,
+                    "internal": 200.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 7200,
+                    "description": null,
+                    "begin": "2026-03-02T23:00:00+00:00",
+                    "end": "2026-03-03T01:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 500.0,
+                    "internal": 0.0,
+                    "fixed": 500.0,
+                    "hourly": null,
+                    "duration": 7200,
+                    "description": "Two\nlines",
+                    "begin": "2026-03-09T08:00:00+00:00",
+                    "end": "2026-03-09T10:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "end_of_a_year": [
+                {
+                    "amount": 3.0,
+                    "rate": 300.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 10800,
+                    "description": "Monday\nFriday\nYear before",
+                    "begin": "2025-01-02T08:00:00+00:00",
+                    "end": "2026-01-02T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ]
+        },
+        "activity": {
+            "none": [],
+            "one": [
+                {
+                    "amount": 1.0,
+                    "rate": 150.0,
+                    "internal": 75.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 5400,
+                    "description": "Activity 1",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "many": [
+                {
+                    "amount": 2.0,
+                    "rate": 250.0,
+                    "internal": 125.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 9000,
+                    "description": "Activity 1",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-03T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 33.25,
+                    "internal": 33.25,
+                    "fixed": null,
+                    "hourly": 99.75,
+                    "duration": 1200,
+                    "description": "Text of the activity",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T08:20:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 0.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 0.0,
+                    "duration": 3600,
+                    "description": "Activity 1",
+                    "begin": "2026-03-02T10:00:00+00:00",
+                    "end": "2026-03-02T11:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 200.0,
+                    "internal": 200.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 7200,
+                    "description": "Text of the activity",
+                    "begin": "2026-03-02T23:00:00+00:00",
+                    "end": "2026-03-03T01:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 500.0,
+                    "internal": 0.0,
+                    "fixed": 500.0,
+                    "hourly": null,
+                    "duration": 7200,
+                    "description": "Activity 1",
+                    "begin": "2026-03-09T08:00:00+00:00",
+                    "end": "2026-03-09T10:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "end_of_a_year": [
+                {
+                    "amount": 3.0,
+                    "rate": 300.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 10800,
+                    "description": "Activity 1",
+                    "begin": "2025-01-02T08:00:00+00:00",
+                    "end": "2026-01-02T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ]
+        },
+        "activity_user": {
+            "none": [],
+            "one": [
+                {
+                    "amount": 1.0,
+                    "rate": 150.0,
+                    "internal": 75.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 5400,
+                    "description": "Activity 1",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "many": [
+                {
+                    "amount": 2.0,
+                    "rate": 250.0,
+                    "internal": 125.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 9000,
+                    "description": "Activity 1",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-03T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 33.25,
+                    "internal": 33.25,
+                    "fixed": null,
+                    "hourly": 99.75,
+                    "duration": 1200,
+                    "description": "Text of the activity",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T08:20:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 0.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 0.0,
+                    "duration": 3600,
+                    "description": "Activity 1",
+                    "begin": "2026-03-02T10:00:00+00:00",
+                    "end": "2026-03-02T11:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 200.0,
+                    "internal": 200.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 7200,
+                    "description": "Text of the activity",
+                    "begin": "2026-03-02T23:00:00+00:00",
+                    "end": "2026-03-03T01:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 500.0,
+                    "internal": 0.0,
+                    "fixed": 500.0,
+                    "hourly": null,
+                    "duration": 7200,
+                    "description": "Activity 1",
+                    "begin": "2026-03-09T08:00:00+00:00",
+                    "end": "2026-03-09T10:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "end_of_a_year": [
+                {
+                    "amount": 3.0,
+                    "rate": 300.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 10800,
+                    "description": "Activity 1",
+                    "begin": "2025-01-02T08:00:00+00:00",
+                    "end": "2026-01-02T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ]
+        },
+        "project": {
+            "none": [],
+            "one": [
+                {
+                    "amount": 1.0,
+                    "rate": 150.0,
+                    "internal": 75.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 5400,
+                    "description": "Project 1",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "many": [
+                {
+                    "amount": 2.0,
+                    "rate": 250.0,
+                    "internal": 125.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 9000,
+                    "description": "Project 1",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-03T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 33.25,
+                    "internal": 33.25,
+                    "fixed": null,
+                    "hourly": 99.75,
+                    "duration": 1200,
+                    "description": "Project 1",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T08:20:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 0.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 0.0,
+                    "duration": 3600,
+                    "description": "Project 1",
+                    "begin": "2026-03-02T10:00:00+00:00",
+                    "end": "2026-03-02T11:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 200.0,
+                    "internal": 200.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 7200,
+                    "description": "Text of the project",
+                    "begin": "2026-03-02T23:00:00+00:00",
+                    "end": "2026-03-03T01:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 500.0,
+                    "internal": 0.0,
+                    "fixed": 500.0,
+                    "hourly": null,
+                    "duration": 7200,
+                    "description": "Text of the project",
+                    "begin": "2026-03-09T08:00:00+00:00",
+                    "end": "2026-03-09T10:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "end_of_a_year": [
+                {
+                    "amount": 3.0,
+                    "rate": 300.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 10800,
+                    "description": "Project 1",
+                    "begin": "2025-01-02T08:00:00+00:00",
+                    "end": "2026-01-02T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ]
+        },
+        "project_user": {
+            "none": [],
+            "one": [
+                {
+                    "amount": 1.0,
+                    "rate": 150.0,
+                    "internal": 75.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 5400,
+                    "description": "Project 1",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "many": [
+                {
+                    "amount": 2.0,
+                    "rate": 250.0,
+                    "internal": 125.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 9000,
+                    "description": "Project 1",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-03T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 33.25,
+                    "internal": 33.25,
+                    "fixed": null,
+                    "hourly": 99.75,
+                    "duration": 1200,
+                    "description": "Project 1",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T08:20:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 0.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 0.0,
+                    "duration": 3600,
+                    "description": "Project 1",
+                    "begin": "2026-03-02T10:00:00+00:00",
+                    "end": "2026-03-02T11:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 200.0,
+                    "internal": 200.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 7200,
+                    "description": "Text of the project",
+                    "begin": "2026-03-02T23:00:00+00:00",
+                    "end": "2026-03-03T01:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 500.0,
+                    "internal": 0.0,
+                    "fixed": 500.0,
+                    "hourly": null,
+                    "duration": 7200,
+                    "description": "Text of the project",
+                    "begin": "2026-03-09T08:00:00+00:00",
+                    "end": "2026-03-09T10:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "end_of_a_year": [
+                {
+                    "amount": 3.0,
+                    "rate": 300.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 10800,
+                    "description": "Project 1",
+                    "begin": "2025-01-02T08:00:00+00:00",
+                    "end": "2026-01-02T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ]
+        },
+        "project_activity": {
+            "none": [],
+            "one": [
+                {
+                    "amount": 1.0,
+                    "rate": 150.0,
+                    "internal": 75.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 5400,
+                    "description": "Project 1",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "many": [
+                {
+                    "amount": 2.0,
+                    "rate": 250.0,
+                    "internal": 125.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 9000,
+                    "description": "Project 1",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-03T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 33.25,
+                    "internal": 33.25,
+                    "fixed": null,
+                    "hourly": 99.75,
+                    "duration": 1200,
+                    "description": "Project 1",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T08:20:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 0.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 0.0,
+                    "duration": 3600,
+                    "description": "Project 1",
+                    "begin": "2026-03-02T10:00:00+00:00",
+                    "end": "2026-03-02T11:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 200.0,
+                    "internal": 200.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 7200,
+                    "description": "Text of the project",
+                    "begin": "2026-03-02T23:00:00+00:00",
+                    "end": "2026-03-03T01:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 500.0,
+                    "internal": 0.0,
+                    "fixed": 500.0,
+                    "hourly": null,
+                    "duration": 7200,
+                    "description": "Text of the project",
+                    "begin": "2026-03-09T08:00:00+00:00",
+                    "end": "2026-03-09T10:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "end_of_a_year": [
+                {
+                    "amount": 3.0,
+                    "rate": 300.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 10800,
+                    "description": "Project 1",
+                    "begin": "2025-01-02T08:00:00+00:00",
+                    "end": "2026-01-02T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ]
+        },
+        "date": {
+            "none": [],
+            "one": [
+                {
+                    "amount": 1.0,
+                    "rate": 150.0,
+                    "internal": 75.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 5400,
+                    "description": "One",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "many": [
+                {
+                    "amount": 1.0,
+                    "rate": 33.25,
+                    "internal": 33.25,
+                    "fixed": null,
+                    "hourly": 99.75,
+                    "duration": 1200,
+                    "description": null,
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T08:20:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 2.0,
+                    "rate": 300.0,
+                    "internal": 250.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 10800,
+                    "description": "Same rate",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-03T01:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 0.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 0.0,
+                    "duration": 3600,
+                    "description": "Free",
+                    "begin": "2026-03-02T10:00:00+00:00",
+                    "end": "2026-03-02T11:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 150.0,
+                    "internal": 75.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 5400,
+                    "description": "One",
+                    "begin": "2026-03-03T08:00:00+00:00",
+                    "end": "2026-03-03T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 500.0,
+                    "internal": 0.0,
+                    "fixed": 500.0,
+                    "hourly": null,
+                    "duration": 7200,
+                    "description": "Two\nlines",
+                    "begin": "2026-03-09T08:00:00+00:00",
+                    "end": "2026-03-09T10:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "end_of_a_year": [
+                {
+                    "amount": 1.0,
+                    "rate": 100.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 3600,
+                    "description": "Year before",
+                    "begin": "2025-01-02T08:00:00+00:00",
+                    "end": "2025-01-02T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 100.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 3600,
+                    "description": "Monday",
+                    "begin": "2025-12-29T08:00:00+00:00",
+                    "end": "2025-12-29T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 100.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 3600,
+                    "description": "Friday",
+                    "begin": "2026-01-02T08:00:00+00:00",
+                    "end": "2026-01-02T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ]
+        },
+        "date_user": {
+            "none": [],
+            "one": [
+                {
+                    "amount": 1.0,
+                    "rate": 150.0,
+                    "internal": 75.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 5400,
+                    "description": "One",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "many": [
+                {
+                    "amount": 1.0,
+                    "rate": 33.25,
+                    "internal": 33.25,
+                    "fixed": null,
+                    "hourly": 99.75,
+                    "duration": 1200,
+                    "description": null,
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T08:20:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 100.0,
+                    "internal": 50.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 3600,
+                    "description": "Same rate",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 0.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 0.0,
+                    "duration": 3600,
+                    "description": "Free",
+                    "begin": "2026-03-02T10:00:00+00:00",
+                    "end": "2026-03-02T11:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 200.0,
+                    "internal": 200.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 7200,
+                    "description": null,
+                    "begin": "2026-03-02T23:00:00+00:00",
+                    "end": "2026-03-03T01:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 150.0,
+                    "internal": 75.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 5400,
+                    "description": "One",
+                    "begin": "2026-03-03T08:00:00+00:00",
+                    "end": "2026-03-03T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 500.0,
+                    "internal": 0.0,
+                    "fixed": 500.0,
+                    "hourly": null,
+                    "duration": 7200,
+                    "description": "Two\nlines",
+                    "begin": "2026-03-09T08:00:00+00:00",
+                    "end": "2026-03-09T10:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "end_of_a_year": [
+                {
+                    "amount": 1.0,
+                    "rate": 100.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 3600,
+                    "description": "Year before",
+                    "begin": "2025-01-02T08:00:00+00:00",
+                    "end": "2025-01-02T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 100.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 3600,
+                    "description": "Monday",
+                    "begin": "2025-12-29T08:00:00+00:00",
+                    "end": "2025-12-29T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 100.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 3600,
+                    "description": "Friday",
+                    "begin": "2026-01-02T08:00:00+00:00",
+                    "end": "2026-01-02T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ]
+        },
+        "price": {
+            "none": [],
+            "one": [
+                {
+                    "amount": 1.0,
+                    "rate": 150.0,
+                    "internal": 75.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 5400,
+                    "description": "One",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "many": [
+                {
+                    "amount": 3.0,
+                    "rate": 450.0,
+                    "internal": 325.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 16200,
+                    "description": "One\nSame rate",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-03T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 33.25,
+                    "internal": 33.25,
+                    "fixed": null,
+                    "hourly": 99.75,
+                    "duration": 1200,
+                    "description": null,
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T08:20:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 0.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 0.0,
+                    "duration": 3600,
+                    "description": "Free",
+                    "begin": "2026-03-02T10:00:00+00:00",
+                    "end": "2026-03-02T11:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 500.0,
+                    "internal": 0.0,
+                    "fixed": 500.0,
+                    "hourly": null,
+                    "duration": 7200,
+                    "description": "Two\nlines",
+                    "begin": "2026-03-09T08:00:00+00:00",
+                    "end": "2026-03-09T10:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "end_of_a_year": [
+                {
+                    "amount": 3.0,
+                    "rate": 300.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 10800,
+                    "description": "Monday\nFriday\nYear before",
+                    "begin": "2025-01-02T08:00:00+00:00",
+                    "end": "2026-01-02T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ]
+        },
+        "weekly": {
+            "none": [],
+            "one": [
+                {
+                    "amount": 1.0,
+                    "rate": 150.0,
+                    "internal": 75.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 5400,
+                    "description": "One",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "many": [
+                {
+                    "amount": 3.0,
+                    "rate": 450.0,
+                    "internal": 325.5,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 16200,
+                    "description": "One\nSame rate",
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-03T09:30:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 33.25,
+                    "internal": 33.25,
+                    "fixed": null,
+                    "hourly": 99.75,
+                    "duration": 1200,
+                    "description": null,
+                    "begin": "2026-03-02T08:00:00+00:00",
+                    "end": "2026-03-02T08:20:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 0.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 0.0,
+                    "duration": 3600,
+                    "description": "Free",
+                    "begin": "2026-03-02T10:00:00+00:00",
+                    "end": "2026-03-02T11:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 1.0,
+                    "rate": 500.0,
+                    "internal": 0.0,
+                    "fixed": 500.0,
+                    "hourly": null,
+                    "duration": 7200,
+                    "description": "Two\nlines",
+                    "begin": "2026-03-09T08:00:00+00:00",
+                    "end": "2026-03-09T10:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ],
+            "end_of_a_year": [
+                {
+                    "amount": 1.0,
+                    "rate": 100.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 3600,
+                    "description": "Year before",
+                    "begin": "2025-01-02T08:00:00+00:00",
+                    "end": "2025-01-02T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                },
+                {
+                    "amount": 2.0,
+                    "rate": 200.0,
+                    "internal": 0.0,
+                    "fixed": null,
+                    "hourly": 100.0,
+                    "duration": 7200,
+                    "description": "Monday\nFriday",
+                    "begin": "2025-12-29T08:00:00+00:00",
+                    "end": "2026-01-02T09:00:00+00:00",
+                    "type": "timesheet",
+                    "category": "work"
+                }
+            ]
+        }
+    },
+    "records": {
+        "none": [],
+        "one": [
+            {
+                "user": 1,
+                "project": 1,
+                "activity": 1,
+                "begin": "2026-03-02 08:00",
+                "end": "2026-03-02 09:30",
+                "rate": 150,
+                "internal": 75.5,
+                "hourly": 100,
+                "fixed": null,
+                "description": "One"
+            }
+        ],
+        "many": [
+            {
+                "user": 1,
+                "project": 1,
+                "activity": 1,
+                "begin": "2026-03-03 08:00",
+                "end": "2026-03-03 09:30",
+                "rate": 150,
+                "internal": 75.5,
+                "hourly": 100,
+                "fixed": null,
+                "description": "One"
+            },
+            {
+                "user": 2,
+                "project": 1,
+                "activity": 2,
+                "begin": "2026-03-02 08:00",
+                "end": "2026-03-02 08:20",
+                "rate": 33.25,
+                "internal": 33.25,
+                "hourly": 99.75,
+                "fixed": null,
+                "description": ""
+            },
+            {
+                "user": 1,
+                "project": 2,
+                "activity": 1,
+                "begin": "2026-03-09 08:00",
+                "end": "2026-03-09 10:00",
+                "rate": 500,
+                "internal": 0,
+                "hourly": null,
+                "fixed": 500,
+                "description": "Two\nlines"
+            },
+            {
+                "user": 2,
+                "project": 2,
+                "activity": 2,
+                "begin": "2026-03-02 23:00",
+                "end": "2026-03-03 01:00",
+                "rate": 200,
+                "internal": 200,
+                "hourly": 100,
+                "fixed": null,
+                "description": "0"
+            },
+            {
+                "user": 1,
+                "project": 1,
+                "activity": 1,
+                "begin": "2026-03-02 08:00",
+                "end": "2026-03-02 09:00",
+                "rate": 100,
+                "internal": 50,
+                "hourly": 100,
+                "fixed": null,
+                "description": "Same rate"
+            },
+            {
+                "user": 1,
+                "project": 1,
+                "activity": 1,
+                "begin": "2026-03-02 10:00",
+                "end": "2026-03-02 11:00",
+                "rate": 0,
+                "internal": 0,
+                "hourly": 0,
+                "fixed": null,
+                "description": "Free"
+            }
+        ],
+        "end_of_a_year": [
+            {
+                "user": 1,
+                "project": 1,
+                "activity": 1,
+                "begin": "2025-12-29 08:00",
+                "end": "2025-12-29 09:00",
+                "rate": 100,
+                "internal": 0,
+                "hourly": 100,
+                "fixed": null,
+                "description": "Monday"
+            },
+            {
+                "user": 1,
+                "project": 1,
+                "activity": 1,
+                "begin": "2026-01-02 08:00",
+                "end": "2026-01-02 09:00",
+                "rate": 100,
+                "internal": 0,
+                "hourly": 100,
+                "fixed": null,
+                "description": "Friday"
+            },
+            {
+                "user": 1,
+                "project": 1,
+                "activity": 1,
+                "begin": "2025-01-02 08:00",
+                "end": "2025-01-02 09:00",
+                "rate": 100,
+                "internal": 0,
+                "hourly": 100,
+                "fixed": null,
+                "description": "Year before"
+            }
+        ]
+    },
+    "markdown": {
+        "words": {
+            "text": "**bold** *also* ~~gone~~ `code <b>`",
+            "html": "<p><strong>bold</strong> <em>also</em> <del>gone</del> <code>code &lt;b&gt;</code></p>",
+            "full": "<p><strong>bold</strong> <em>also</em> <del>gone</del> <code>code &lt;b&gt;</code></p>"
+        },
+        "line_break": {
+            "text": "one\ntwo\n\nthree",
+            "html": "<p>one<br />\ntwo</p>\n<p>three</p>",
+            "full": "<p>one<br />\ntwo</p>\n<p>three</p>"
+        },
+        "list": {
+            "text": "* one\n* two\n\ntext",
+            "html": "<ul>\n<li>one</li>\n<li>two</li>\n</ul>\n<p>text</p>",
+            "full": "<ul>\n<li>one</li>\n<li>two</li>\n</ul>\n<p>text</p>"
+        },
+        "numbers": {
+            "text": "1. one\n2. two",
+            "html": "<ol>\n<li>one</li>\n<li>two</li>\n</ol>",
+            "full": "<ol>\n<li>one</li>\n<li>two</li>\n</ol>"
+        },
+        "table": {
+            "text": "| a | b |\n|---|---|\n| 1 | 2 |",
+            "html": "<table class=\"table table-striped table-vcenter\">\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>",
+            "full": "<table class=\"table table-striped table-vcenter\">\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>"
+        },
+        "link": {
+            "text": "[text](https://example.com/?a=1&b=2)",
+            "html": "<p><a href=\"https://example.com/?a=1&amp;b=2\">text</a></p>",
+            "full": "<p><a href=\"https://example.com/?a=1&amp;b=2\">text</a></p>"
+        },
+        "link_with_a_title": {
+            "text": "[text](https://example.com \"The title\")",
+            "html": "<p><a href=\"https://example.com\" title=\"The title\">text</a></p>",
+            "full": "<p><a href=\"https://example.com\" title=\"The title\">text</a></p>"
+        },
+        "address": {
+            "text": "See https://example.com/a?b=1&c=2 now",
+            "html": "<p>See <a href=\"https://example.com/a?b=1&amp;c=2\" target=\"_blank\">https://example.com/a?b=1&amp;c=2</a> now</p>",
+            "full": "<p>See <a href=\"https://example.com/a?b=1&amp;c=2\" target=\"_blank\">https://example.com/a?b=1&amp;c=2</a> now</p>"
+        },
+        "image": {
+            "text": "![logo](https://example.com/a.png)",
+            "html": "<p><a href=\"https://example.com/a.png\" rel=\"noopener noreferrer\" target=\"_blank\">logo</a></p>",
+            "full": "<p><a href=\"https://example.com/a.png\" rel=\"noopener noreferrer\" target=\"_blank\">logo</a></p>"
+        },
+        "image_without_a_text": {
+            "text": "![](https://example.com/a.png)",
+            "html": "<p><a href=\"https://example.com/a.png\" rel=\"noopener noreferrer\" target=\"_blank\">https://example.com/a.png</a></p>",
+            "full": "<p><a href=\"https://example.com/a.png\" rel=\"noopener noreferrer\" target=\"_blank\">https://example.com/a.png</a></p>"
+        },
+        "html": {
+            "text": "<script>alert(1)</script>",
+            "html": "<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>",
+            "full": "<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>"
+        },
+        "html_in_a_line": {
+            "text": "a <i>text</i>",
+            "html": "<p>a &lt;i&gt;text&lt;/i&gt;</p>",
+            "full": "<p>a &lt;i&gt;text&lt;/i&gt;</p>"
+        },
+        "heading": {
+            "text": "# The first *title*!\n\ntext",
+            "html": "<p># The first <em>title</em>!</p>\n<p>text</p>",
+            "full": "<h1 id=\"the-first-title\">The first <em>title</em>!</h1>\n<p>text</p>"
+        },
+        "equal_headings": {
+            "text": "# Same\n\n## Same\n\n### Same",
+            "html": "<p># Same</p>\n<p>## Same</p>\n<p>### Same</p>",
+            "full": "<h1 id=\"same\">Same</h1>\n<h2 id=\"same-1\">Same</h2>\n<h3 id=\"same-2\">Same</h3>"
+        },
+        "number_of_a_task": {
+            "text": "#1234 is ready",
+            "html": "<p>#1234 is ready</p>",
+            "full": null
+        },
+        "fence": {
+            "text": "```\n# no title\n<b>\n```",
+            "html": "<pre><code># no title\n&lt;b&gt;</code></pre>",
+            "full": "<pre><code># no title\n&lt;b&gt;</code></pre>"
+        },
+        "quote": {
+            "text": "> text",
+            "html": "<blockquote>\n<p>text</p>\n</blockquote>",
+            "full": "<blockquote>\n<p>text</p>\n</blockquote>"
+        }
+    }
+}

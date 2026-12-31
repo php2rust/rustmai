@@ -1,0 +1,6 @@
+-- The page that makes invoices, without a template.
+-- signs in
+-- /en/invoice/
+-- /de/invoice/template/create
+-- /en/invoice/template
+-- /en/invoice/show

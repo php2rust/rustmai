@@ -1,0 +1,26 @@
+[
+ {
+  "name": "delete a template",
+  "method": "DELETE",
+  "path": "/api/export/901",
+  "user": "boss"
+ },
+ {
+  "name": "delete an unknown template",
+  "method": "DELETE",
+  "path": "/api/export/99",
+  "user": "boss"
+ },
+ {
+  "name": "delete as a team lead",
+  "method": "DELETE",
+  "path": "/api/export/901",
+  "user": "lead"
+ },
+ {
+  "name": "delete without the permission",
+  "method": "DELETE",
+  "path": "/api/export/901",
+  "user": "worker"
+ }
+]

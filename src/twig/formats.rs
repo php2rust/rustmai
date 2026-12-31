@@ -21,7 +21,7 @@ use super::functions::{text, with_extension};
 use crate::export::format::two_decimals;
 use crate::form::date_range;
 use crate::user::User;
-use crate::{format, locales};
+use crate::{format, locales, markdown};
 
 /// A date argument. A text is a date in the time zone of the user; no text
 /// and a text that is not valid give no date.
@@ -244,13 +244,38 @@ pub fn money(call: &Call<'_>, arguments: Vec<Value>) -> R {
     })
 }
 
+/// `isMarkdownEnabled()`: the descriptions and the comments are Markdown.
+fn is_markdown(call: &Call<'_>) -> Result<bool, Error> {
+    with_extension(call, |extension| {
+        let setting = extension.configuration.find("timesheet.markdown_content");
+        Ok(setting.is_truthy())
+    })
+}
+
 /// `$content|desc2html`: the description of a record as HTML.
-///
-/// Markdown (`timesheet.markdown_content`) is not ported. The text is shown
-/// as it is.
-pub fn desc2html(_: &Call<'_>, arguments: Vec<Value>) -> R {
-    let html = format::line_breaks(text(&arguments, 0).as_bytes());
-    Ok(Value::from(html))
+pub fn desc2html(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    let content = text(&arguments, 0);
+    // PHP takes "0" as empty.
+    if matches!(content.as_str(), "" | "0") {
+        return Ok(Value::from(""));
+    }
+    Ok(Value::from(if is_markdown(call)? {
+        markdown::without_headings(&content)
+    } else {
+        format::line_breaks(content.as_bytes())
+    }))
+}
+
+/// `$content|md2html`: Markdown as HTML.
+pub fn md2html(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    Ok(Value::from(markdown::full(&text(&arguments, 0))))
+}
+
+/// `$input|nl2str($newline)`: another text in place of each line end.
+pub fn nl2str(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    let input = text(&arguments, 0).replace("\r\n", "\n");
+    let newline = text(&arguments, 1);
+    Ok(Value::from(input.replace(['\r', '\n'], &newline)))
 }
 
 /// `$content|comment1line($fullLength)`: the first line of a text that is
@@ -266,13 +291,16 @@ pub fn comment1line(_: &Call<'_>, arguments: Vec<Value>) -> R {
 }
 
 /// `$content|comment2html($fullLength)`: a comment as HTML.
-///
-/// Markdown is not ported, see [`desc2html`].
-pub fn comment2html(_: &Call<'_>, arguments: Vec<Value>) -> R {
+pub fn comment2html(call: &Call<'_>, arguments: Vec<Value>) -> R {
     let content = arguments.first().and_then(Value::to_php_string);
     let content = content.unwrap_or_default();
     let is_full = arguments.get(1).is_none_or(Value::is_truthy);
-    let html = format::comment(content.as_bytes(), is_full);
+    let html = if is_markdown(call)? {
+        let content = format::shortened(content.as_bytes(), is_full);
+        markdown::without_headings(&String::from_utf8_lossy(&content)).into_bytes()
+    } else {
+        format::comment(content.as_bytes(), is_full)
+    };
     Ok(Value::String(PhpString::from(html)))
 }
 

@@ -1,0 +1,235 @@
+//! The lines of invoices, the texts with Markdown and the documents, with
+//! answers that Kimai gave (`tests/recorded/record_invoices.php`).
+
+use std::io::{Cursor, Read, Write};
+use std::sync::LazyLock;
+
+use kimai_rs::doctrine::Database;
+use kimai_rs::doctrine::entity::write;
+use kimai_rs::doctrine::mapping::{ACTIVITY, PROJECT, USER};
+use kimai_rs::invoice::document::DocumentName;
+use kimai_rs::invoice::item::Item;
+use kimai_rs::invoice::{calculator, docx, xlsx};
+use kimai_rs::markdown;
+use kimai_rs::timesheet::record::Timesheet;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
+use php2rs_doctrine_orm::object::construct;
+use rstest::rstest;
+use serde_json::{Value as Json, json};
+use zip::write::SimpleFileOptions;
+use zip::{ZipArchive, ZipWriter};
+
+use crate::DATABASE_URL;
+
+static INVOICES: LazyLock<Json> =
+    LazyLock::new(|| serde_json::from_str(include_str!("recorded/invoices.json")).unwrap());
+
+/// An entity with an id and a name; the second one has a text for invoices.
+fn entity(class: &str, id: &Json, name: &str) -> Object {
+    let entity = construct(class, &[]).unwrap();
+    let id = id.as_i64().unwrap();
+    write(&entity, "id", id.into()).unwrap();
+    if class != USER {
+        write(&entity, "name", format!("{name} {id}").into()).unwrap();
+        if id == 2 {
+            let text = format!("Text of the {}", name.to_lowercase());
+            write(&entity, "invoiceText", text.into()).unwrap();
+        }
+    }
+    entity
+}
+
+/// The time record of an entry.
+fn record(entry: &Json) -> Timesheet {
+    let time = |name: &str| DateTimeImmutable::new(entry[name].as_str().unwrap(), None).unwrap();
+    let record = Timesheet::new(&entity(USER, &entry["user"], "")).unwrap();
+    let project = entity(PROJECT, &entry["project"], "Project");
+    let activity = entity(ACTIVITY, &entry["activity"], "Activity");
+    record.set_project(&project).unwrap();
+    record.set_activity(&activity).unwrap();
+    record.set_begin(&time("begin")).unwrap();
+    record.set_end(Some(&time("end"))).unwrap();
+    let duration = record.calculated_duration().unwrap();
+    record.set_duration(duration).unwrap();
+    record.set_rate(entry["rate"].as_f64().unwrap()).unwrap();
+    record
+        .set_internal_rate(entry["internal"].as_f64())
+        .unwrap();
+    record.set_hourly_rate(entry["hourly"].as_f64()).unwrap();
+    record.set_fixed_rate(entry["fixed"].as_f64()).unwrap();
+    record
+        .set_description(entry["description"].as_str())
+        .unwrap();
+    record
+}
+
+fn line(item: &Item) -> Json {
+    let time = |time: &Option<DateTimeImmutable>| time.as_ref().map(|time| time.format("c"));
+    json!({
+        "amount": item.amount,
+        "rate": item.rate,
+        "internal": item.internal_rate,
+        "fixed": item.fixed_rate,
+        "hourly": item.hourly_rate,
+        "duration": item.duration,
+        "description": item.description,
+        "begin": time(&item.begin),
+        "end": time(&item.end),
+        "type": item.kind,
+        "category": item.category,
+    })
+}
+
+#[rstest]
+fn lines_of_an_invoice(
+    #[values(
+        "default",
+        "short",
+        "user",
+        "activity",
+        "activity_user",
+        "project",
+        "project_user",
+        "project_activity",
+        "date",
+        "date_user",
+        "price",
+        "weekly"
+    )]
+    calculator: &str,
+    #[values("none", "one", "many", "end_of_a_year")] records: &str,
+) {
+    // The connection declares the entities.
+    let _database = Database::new(DATABASE_URL).unwrap();
+    let entries = INVOICES["records"][records].as_array().unwrap().iter();
+    let entries: Vec<_> = entries.map(record).collect();
+    let lines = calculator::find(calculator)
+        .unwrap()
+        .lines(&entries)
+        .unwrap();
+    let actual: Vec<_> = lines.iter().map(line).collect();
+    let recorded = &INVOICES["calculators"][calculator][records];
+    assert_eq!(*recorded, Json::from(actual));
+}
+
+/// The number of line ends after a block of code is not visible.
+fn without_last_line_end(html: &str) -> String {
+    html.replace("\n</code>", "</code>")
+}
+
+#[rstest]
+#[case::words("words")]
+#[case::line_break("line_break")]
+#[case::list("list")]
+#[case::numbers("numbers")]
+#[case::table("table")]
+#[case::link("link")]
+#[case::link_with_a_title("link_with_a_title")]
+#[case::address("address")]
+#[case::image("image")]
+#[case::image_without_a_text("image_without_a_text")]
+#[case::html("html")]
+#[case::html_in_a_line("html_in_a_line")]
+#[case::heading("heading")]
+#[case::equal_headings("equal_headings")]
+#[case::number_of_a_task("number_of_a_task")]
+#[case::fence("fence")]
+#[case::quote("quote")]
+fn texts_with_markdown(#[case] name: &str) {
+    let recorded = &INVOICES["markdown"][name];
+    let text = recorded["text"].as_str().unwrap();
+    let full = recorded["full"].as_str();
+    let actual = json!({
+        "text": text,
+        "html": without_last_line_end(&markdown::without_headings(text)),
+        "full": full.map(|_| without_last_line_end(&markdown::full(text))),
+    });
+    assert_eq!(*recorded, actual);
+}
+
+#[test]
+fn script_in_a_link() {
+    let html = markdown::full("[text](javascript:alert(1))");
+    assert_eq!("<p><a href=\"\">text</a></p>", html);
+}
+
+#[rstest]
+#[case::word("Invoice-1_a.docx", Some("invoice-1_a.docx"))]
+#[case::table("Table.xlsx", Some("table.xlsx"))]
+#[case::longest("averyveryverylongnam.docx", Some("averyveryverylongnam.docx"))]
+#[case::too_long("averyveryverylongname1.docx", None)]
+#[case::space("a b.docx", None)]
+#[case::dot("a.b.docx", None)]
+#[case::directory("../a.docx", None)]
+#[case::template("a.html.twig", None)]
+#[case::no_name(".docx", None)]
+fn names_of_documents(#[case] name: &str, #[case] stored: Option<&str>) {
+    let name = DocumentName::parse(name).and_then(|name| name.stored());
+    assert_eq!(stored, name.as_deref());
+}
+
+/// The part of a Word document with the text.
+const WORD_PART: &str = "word/document.xml";
+
+/// The text part of a Word document after its names have their values.
+fn filled(body: &str, values: &PhpArray, lines: &[PhpArray]) -> String {
+    let mut document = ZipWriter::new(Cursor::new(Vec::new()));
+    document
+        .start_file(WORD_PART, SimpleFileOptions::default())
+        .unwrap();
+    document.write_all(body.as_bytes()).unwrap();
+    let document = document.finish().unwrap().into_inner();
+    let document = docx::render(&document, values, lines).unwrap();
+    let mut document = ZipArchive::new(Cursor::new(document)).unwrap();
+    let mut text = String::new();
+    let mut part = document.by_name(WORD_PART).unwrap();
+    part.read_to_string(&mut text).unwrap();
+    text
+}
+
+#[rstest]
+#[case::name("<w:p><w:t>a ${x} b</w:t></w:p>", "<w:p><w:t>a 1 &lt; 2 b</w:t></w:p>")]
+#[case::name_in_parts(
+    "<w:p><w:t>$</w:t><w:t>{</w:t><w:t>x} b</w:t></w:p>",
+    "<w:p><w:t>1 &lt; 2</w:t><w:t></w:t><w:t> b</w:t></w:p>"
+)]
+#[case::unknown_name("<w:p><w:t>${z}</w:t></w:p>", "<w:p><w:t>${z}</w:t></w:p>")]
+#[case::line_end(
+    "<w:p><w:t>${y}</w:t></w:p>",
+    "<w:p><w:t>a</w:t><w:br/><w:t xml:space=\"preserve\">b</w:t></w:p>"
+)]
+#[case::row(
+    "<w:tr><w:p><w:t>${entry.description}</w:t></w:p></w:tr>",
+    "<w:tr><w:p><w:t>One</w:t></w:p></w:tr><w:tr><w:p><w:t>Two</w:t></w:p></w:tr>"
+)]
+fn word_document(#[case] body: &str, #[case] expected: &str) {
+    let values = php_array!["x" => "1 < 2", "y" => "a\nb"];
+    let lines = ["One", "Two"].map(|text| php_array!["entry.description" => text]);
+    assert_eq!(expected, filled(body, &values, &lines));
+}
+
+/// The cells of the first column of a table with two lines.
+#[rstest]
+#[case::text("One", "One")]
+#[case::formula("=1+1", "=1+1")]
+#[case::command("@SUM(1)", "@SUM(1)")]
+fn table_document(#[case] description: &str, #[case] expected: &str) {
+    let mut book = umya_spreadsheet::new_file();
+    let sheet = book.active_sheet_mut();
+    sheet.cell_mut("A1").set_value("${entry.description}");
+    sheet.cell_mut("A2").set_value("${x}");
+    let mut document = Vec::new();
+    umya_spreadsheet::writer::xlsx::write_writer(&book, &mut document).unwrap();
+    let lines = [description, "Two"].map(|text| php_array!["entry.description" => text]);
+    let values = php_array!["x" => Value::from("sum")];
+    let table = xlsx::render(&document, "Title", &values, &lines).unwrap();
+    let table = umya_spreadsheet::reader::xlsx::read_reader(Cursor::new(table), true).unwrap();
+    let sheet = table.active_sheet();
+    let cells = ["A1", "A2", "A3"].map(|cell| {
+        let cell = sheet.cell(cell).unwrap();
+        (cell.value().into_owned(), cell.is_formula())
+    });
+    let text = |text: &str| (text.to_owned(), false);
+    assert_eq!([text(expected), text("Two"), text("sum")], cells);
+}

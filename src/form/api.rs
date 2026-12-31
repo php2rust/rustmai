@@ -11,7 +11,7 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::{
-    checkbox_type, form_type, password_type, textarea_type,
+    checkbox_type, date_type, form_type, password_type, textarea_type,
 };
 use symfony_form::form_builder_interface::FormBuilderInterface;
 use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
@@ -19,6 +19,7 @@ use symfony_options_resolver::OptionsResolver;
 
 use super::activity::{ACTIVITY_EDIT_FORM, ACTIVITY_RATE_FORM};
 use super::customer::{CUSTOMER_EDIT_FORM, CUSTOMER_RATE_FORM};
+use super::invoice::INVOICE_EDIT_FORM;
 use super::project::{PROJECT_EDIT_FORM, PROJECT_RATE_FORM};
 use super::tag::TAG_EDIT_FORM;
 use super::team::TEAM_EDIT_FORM;
@@ -49,9 +50,11 @@ pub const TEAM_API_EDIT_FORM: &str = "App\\Form\\API\\TeamApiEditForm";
 pub const USER_API_CREATE_FORM: &str = "App\\Form\\API\\UserApiCreateForm";
 /// `UserApiEditForm::class`.
 pub const USER_API_EDIT_FORM: &str = "App\\Form\\API\\UserApiEditForm";
+/// `InvoiceApiEditForm::class`.
+pub const INVOICE_API_EDIT_FORM: &str = "App\\Form\\API\\InvoiceApiEditForm";
 
 /// The forms that have the interface `ApiFormInterface`.
-pub(super) const API_FORMS: [&str; 12] = [
+pub(super) const API_FORMS: [&str; 13] = [
     TIMESHEET_API_EDIT_FORM,
     CUSTOMER_API_EDIT_FORM,
     PROJECT_API_EDIT_FORM,
@@ -64,6 +67,7 @@ pub(super) const API_FORMS: [&str; 12] = [
     TEAM_API_EDIT_FORM,
     USER_API_CREATE_FORM,
     USER_API_EDIT_FORM,
+    INVOICE_API_EDIT_FORM,
 ];
 
 /// A form of the API.
@@ -128,9 +132,25 @@ pub fn types() -> Vec<FormTypeRef> {
             change: add_roles,
             ..ApiForm::new(USER_API_EDIT_FORM, USER_EDIT_TYPE)
         },
+        ApiForm {
+            change: |builder, _| add_payment_date(builder),
+            ..ApiForm::new(INVOICE_API_EDIT_FORM, INVOICE_EDIT_FORM)
+        },
     ];
     let forms = forms.map(|form| -> FormTypeRef { Arc::new(form) });
     forms.into()
+}
+
+/// The field of `InvoiceApiEditForm`, a `DateApiType`.
+fn add_payment_date(builder: &dyn FormBuilderInterface) -> Result<(), Error> {
+    let options = php_array![
+        "label" => "invoice.payment_date",
+        "required" => false,
+        "widget" => "single_text",
+        "html5" => true,
+    ];
+    let class = Some(date_type::CLASS);
+    builder.add("paymentDate".into(), class, options).map(drop)
 }
 
 /// The fields of `CommentApiForm`.

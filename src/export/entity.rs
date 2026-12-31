@@ -6,7 +6,7 @@
 //! The columns for the fields of plugins are not ported yet.
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
-use php2rs_compatibility_tools::date::object::date_of;
+use php2rs_compatibility_tools::date::object::{DateTime, date_of};
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use rust_xlsxwriter::{
@@ -19,7 +19,8 @@ use super::format::harmless_text;
 use crate::doctrine::entity::{read, related, text};
 use crate::doctrine::getters::{last_login, project_date};
 use crate::error::throwable;
-use crate::user::{language_of, roles_of, timezone_of};
+use crate::invoice::entity::{created_at, due_date, subtotal};
+use crate::user::{display_name_of, language_of, roles_of, timezone_of};
 
 const SECONDS_PER_DAY: i64 = 86_400;
 /// The days from the first day of a workbook to the year 1970.
@@ -185,6 +186,63 @@ pub const ACTIVITY_COLUMNS: [Column; 11] = [
     Column::new("billable", "billable", Kind::Boolean),
     Column::text("number", "activity_number"),
 ];
+
+/// A property of the customer of an invoice.
+fn of_customer(invoice: &Object, property: &str) -> Result<Value, Thrown> {
+    let Some(customer) = related(invoice, "customer")? else {
+        return Ok(Value::Null);
+    };
+    let is_number = property == "customerNumber";
+    read(&customer, if is_number { "number" } else { "name" })
+}
+
+/// The columns for `App\Entity\Invoice`.
+pub const INVOICE_COLUMNS: [Column; 17] = [
+    Column::new("id", "id", Kind::Number),
+    Column {
+        read: |invoice, _| Ok(date_value(created_at(invoice)?)),
+        ..Column::new("createdAt", "date", Kind::DateTime)
+    },
+    Column::text("invoiceNumber", "invoice.number"),
+    Column::text("status", "status"),
+    Column {
+        read: of_customer,
+        ..Column::text("customer", "customer")
+    },
+    Column {
+        read: |invoice, _| subtotal(invoice).map(Value::Float),
+        ..Column::new("subtotal", "invoice.subtotal", Kind::Number)
+    },
+    Column::new("total", "total_rate", Kind::Number),
+    Column::new("tax", "invoice.tax", Kind::Number),
+    Column::text("currency", "currency"),
+    Column::new("vat", "tax_rate", Kind::Number),
+    Column::new("dueDays", "due_days", Kind::Number),
+    Column {
+        read: |invoice, _| Ok(date_value(due_date(invoice)?)),
+        ..Column::new("dueDate", "invoice.due_days", Kind::DateTime)
+    },
+    Column::new("paymentDate", "invoice.payment_date", Kind::Date),
+    Column {
+        read: |invoice, _| {
+            let user = related(invoice, "user")?;
+            let name = user.map(|user| display_name_of(&user)).transpose()?;
+            Ok(name.map_or(Value::Null, Value::from))
+        },
+        ..Column::text("user", "username")
+    },
+    Column::text("invoiceFilename", "file"),
+    Column {
+        read: of_customer,
+        ..Column::text("customerNumber", "number")
+    },
+    Column::text("comment", "comment"),
+];
+
+/// A date as a value.
+fn date_value(date: Option<DateTimeImmutable>) -> Value {
+    date.map_or(Value::Null, DateTime::object)
+}
 
 /// `getRoles()`.
 fn roles(user: &Object, _: &str) -> Result<Value, Thrown> {

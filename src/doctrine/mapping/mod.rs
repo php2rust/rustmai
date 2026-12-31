@@ -6,6 +6,7 @@ mod access_token;
 mod configuration;
 mod customer;
 mod details;
+mod export_template;
 mod invoice;
 mod meta;
 mod property;
@@ -58,8 +59,14 @@ pub const TEAM: &str = "App\\Entity\\Team";
 /// `App\Entity\TeamMember`.
 pub const TEAM_MEMBER: &str = "App\\Entity\\TeamMember";
 
+/// `App\Entity\Invoice`.
+pub const INVOICE: &str = "App\\Entity\\Invoice";
+/// `App\Entity\InvoiceMeta`.
+pub const INVOICE_META: &str = "App\\Entity\\InvoiceMeta";
 /// `App\Entity\InvoiceTemplate`.
 pub const INVOICE_TEMPLATE: &str = "App\\Entity\\InvoiceTemplate";
+/// `App\Entity\InvoiceTemplateMeta`.
+pub const INVOICE_TEMPLATE_META: &str = "App\\Entity\\InvoiceTemplateMeta";
 
 /// `App\Entity\Role`.
 pub const ROLE: &str = "App\\Entity\\Role";
@@ -71,9 +78,11 @@ pub const ACCESS_TOKEN: &str = "App\\Entity\\AccessToken";
 
 /// `App\Entity\Configuration`.
 pub const CONFIGURATION: &str = "App\\Entity\\Configuration";
+/// `ExportTemplate::class`.
+pub const EXPORT_TEMPLATE: &str = "App\\Entity\\ExportTemplate";
 
 /// The mapped classes.
-const CLASSES: [&str; 23] = [
+const CLASSES: [&str; 27] = [
     USER,
     USER_PREFERENCE,
     TIMESHEET,
@@ -92,11 +101,15 @@ const CLASSES: [&str; 23] = [
     ACTIVITY_RATE,
     TEAM,
     TEAM_MEMBER,
+    INVOICE,
+    INVOICE_META,
     INVOICE_TEMPLATE,
+    INVOICE_TEMPLATE_META,
     ROLE,
     ROLE_PERMISSION,
     ACCESS_TOKEN,
     CONFIGURATION,
+    EXPORT_TEMPLATE,
 ];
 
 /// Declares the entities, one time for the process.
@@ -112,6 +125,7 @@ pub fn register() {
         role::declare();
         access_token::declare();
         configuration::declare();
+        export_template::declare();
     });
 }
 

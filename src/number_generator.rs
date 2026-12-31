@@ -37,10 +37,11 @@ struct Part<'a> {
 const OPERATORS: [char; 3] = ['+', '-', ','];
 
 impl<'a> Part<'a> {
-    fn parse(pattern: &'a str) -> Result<Self, Thrown> {
+    /// Reads a part. `start` is added to the number to add.
+    fn parse(pattern: &'a str, start: i64) -> Result<Self, Thrown> {
         let end = pattern.find(OPERATORS).unwrap_or(pattern.len());
         let (format, mut rest) = pattern.split_at(end);
-        let (mut increase, mut length) = (0_i64, None);
+        let (mut increase, mut length) = (start, None);
         while !rest.is_empty() {
             let value = rest.trim_start_matches(OPERATORS);
             // Of some operators one after the other, only the last one counts.
@@ -77,26 +78,27 @@ impl<'a> Part<'a> {
 
 /// `getNumber()`: the format with a text for each part in braces. `replace`
 /// gets the name of the part and the number to add; without a result, the
-/// part stays as it is.
+/// part stays as it is. `start` is added to each number to add.
 ///
 /// # Errors
 ///
 /// The format is not valid.
 pub fn generate(
     format: &str,
-    replace: impl Fn(&str, i64) -> Option<String>,
+    start: i64,
+    replace: impl Fn(&str, i64) -> Result<Option<String>, Thrown>,
 ) -> Result<String, Thrown> {
     let mut result = format.to_owned();
     let mut rest = format;
-    while let Some(start) = rest.find('{') {
-        let Some(length) = rest[start..].find('}') else {
+    while let Some(begin) = rest.find('{') {
+        let Some(length) = rest[begin..].find('}') else {
             break;
         };
-        let original = &rest[start..=start + length];
-        rest = &rest[start + length + 1..];
+        let original = &rest[begin..=begin + length];
+        rest = &rest[begin + length + 1..];
         let pattern = original.replace(['{', '}'], "");
-        let part = Part::parse(&pattern)?;
-        let text = replace(part.format, part.increase).unwrap_or_else(|| original.to_owned());
+        let part = Part::parse(&pattern, start)?;
+        let text = replace(part.format, part.increase)?.unwrap_or_else(|| original.to_owned());
         let zeros = part.length.unwrap_or(0).saturating_sub(text.len());
         result = result.replace(original, &format!("{}{text}", "0".repeat(zeros)));
     }
@@ -116,8 +118,8 @@ fn number_of(
         let number: i64 = part(format).parse().unwrap_or_default();
         number.saturating_add(increase).to_string()
     };
-    generate(format, |name, increase| {
-        Some(match name {
+    generate(format, 0, |name, increase| {
+        Ok(Some(match name {
             "Y" => part("Y"),
             "y" => part("y"),
             "M" => part("m"),
@@ -129,8 +131,8 @@ fn number_of(
             "MM" => sum("m", increase),
             "DD" => sum("d", increase),
             _ if name == counter => count.saturating_add(increase).to_string(),
-            _ => return None,
-        })
+            _ => return Ok(None),
+        }))
     })
 }
 

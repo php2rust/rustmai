@@ -9,7 +9,7 @@ use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_arr
 use php2rs_doctrine_orm::collection_object::ArrayCollectionObject;
 use php2rs_doctrine_orm::object::{Call, method, register_method, void_method};
 
-use super::entity::{read, write};
+use super::entity::{read, text, write};
 use super::mapping::{
     ACTIVITY_RATE, CUSTOMER_COMMENT, CUSTOMER_RATE, PROJECT_COMMENT, PROJECT_RATE,
 };
@@ -41,6 +41,27 @@ pub(crate) fn argument_error(
     let frame = php_array!["function" => method, "class" => class, "type" => "->"];
     let trace = PhpArray::list([Value::Array(frame)]);
     Thrown::new("TypeError", message, 0).with_property("trace", Value::Array(trace))
+}
+
+/// The text of an argument that cannot be `null`.
+pub(crate) fn required_text(
+    value: &Value,
+    class: &str,
+    method: &str,
+    parameter: &str,
+) -> Result<String, Thrown> {
+    let refused = || argument_error(class, method, parameter, "string", "null");
+    text(value).ok_or_else(refused)
+}
+
+/// Declares a method that changes a text, which cannot be `null`. The
+/// parameter has the name of the property.
+pub(crate) fn text_setter(class: &'static str, name: &'static str, property: &'static str) {
+    let body = void_method(move |this, call| {
+        let value = required_text(&call.argument(0), class, name, property)?;
+        write(this, property, value.into())
+    });
+    register_method(class, name, body);
 }
 
 /// The entity of an argument.

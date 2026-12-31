@@ -2,7 +2,7 @@
 
 use php2rs_compatibility_tools::date::object::thrown;
 use php2rs_compatibility_tools::date::{DateError, DateTimeImmutable, DateTimeZone};
-use php2rs_compatibility_tools::value::Thrown;
+use php2rs_compatibility_tools::value::{Thrown, Value};
 
 use crate::user::User;
 
@@ -182,4 +182,14 @@ pub fn end_of_month(date: &DateTimeImmutable) -> Result<DateTimeImmutable, Throw
 /// The text is not valid.
 pub fn modify(date: &DateTimeImmutable, modifier: &str) -> Result<DateTimeImmutable, Thrown> {
     date.modify(modifier).map_err(exception)
+}
+
+/// A date as the database has it.
+///
+/// # Errors
+///
+/// The date is out of range.
+pub fn in_utc(date: &DateTimeImmutable) -> Result<Value, Thrown> {
+    let utc = DateTimeZone::new("UTC").map_err(exception)?;
+    Ok(Value::from(date.set_timezone(&utc).format("Y-m-d H:i:s")))
 }

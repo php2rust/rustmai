@@ -9,14 +9,12 @@ use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, datetim
 use php2rs_doctrine_orm::object::{method, register_method};
 
 use super::entity::{read, read_text, text, write};
-use super::mapping::{
-    ACTIVITY, CUSTOMER, INVOICE_TEMPLATE, PROJECT, TAG, TEAM, TEAM_MEMBER, TIMESHEET, USER,
-};
-use crate::timesheet::record::elements;
+use super::mapping::{ACTIVITY, CUSTOMER, PROJECT, TAG, TEAM, TEAM_MEMBER, TIMESHEET, USER};
+use crate::timesheet::record::{Timesheet, elements};
 use crate::{color, user};
 
 /// The getters that only give the value of a property.
-const PLAIN: [(&str, &[(&str, &str)]); 9] = [
+const PLAIN: [(&str, &[(&str, &str)]); 8] = [
     (
         TIMESHEET,
         &[
@@ -159,11 +157,10 @@ const PLAIN: [(&str, &[(&str, &str)]); 9] = [
             ("isSystemAccount", "systemAccount"),
         ],
     ),
-    (INVOICE_TEMPLATE, &[("getId", "id"), ("getName", "name")]),
 ];
 
 /// Gives a stored date the time zone of its entity.
-fn change_zone(date: &Object, zone: &DateTimeZone) {
+pub(crate) fn change_zone(date: &Object, zone: &DateTimeZone) {
     // Doctrine and the forms make different objects for a `\\DateTime`.
     if let Some(date) = date.downcast_ref::<DateTime>() {
         date.set_timezone(zone);
@@ -246,7 +243,7 @@ pub fn is_monthly_budget(entity: &Object) -> Result<bool, Thrown> {
 }
 
 /// `getVisibleMetaFields()`.
-fn visible_meta_fields(entity: &Object) -> Result<Value, Thrown> {
+pub(crate) fn visible_meta_fields(entity: &Object) -> Result<Value, Thrown> {
     let mut visible = Vec::new();
     for field in elements(&read(entity, "meta")?)? {
         if read(&field, "visible")?.is_truthy() {
@@ -348,6 +345,13 @@ pub fn register() {
         };
         register_method(TIMESHEET, name, method(move |this, _| date(this)));
     }
+    let kind = method(|_, _| Ok(Value::from("timesheet")));
+    register_method(TIMESHEET, "getType", kind);
+    let tags = method(|this, _| {
+        let names = Timesheet::from_object(this.clone()).tag_names()?;
+        Ok(PhpArray::list(names.into_iter().map(Value::from)).into())
+    });
+    register_method(TIMESHEET, "getTagsAsArray", tags);
     register_method(TIMESHEET, "getDuration", method(|this, _| duration(this)));
     let pause = method(|this, _| match read(this, "break")? {
         Value::Null => Ok(Value::Int(0)),

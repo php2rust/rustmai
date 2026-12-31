@@ -5,6 +5,7 @@ pub mod choices;
 pub mod configuration;
 pub mod customer;
 mod details;
+pub mod invoice;
 pub mod project;
 pub mod project_report;
 pub mod query;

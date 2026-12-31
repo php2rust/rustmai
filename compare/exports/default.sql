@@ -24,3 +24,4 @@
 -- /en/timesheet/export/csv?daterange=nonsense&size=7
 -- /en/timesheet/export/csv?removeDefaultQuery=x&_token=wrong
 SELECT 1;
+INSERT INTO kimai2_user_preferences (user_id, name, value) SELECT id, 'export_decimal', '1' FROM kimai2_users WHERE username = 'lead';
