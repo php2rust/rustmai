@@ -4,14 +4,13 @@
 //! The original replaces text in the XML of the file. Here, the parts of the
 //! document are read as XML, so a value cannot damage the file.
 
-use std::io::{Cursor, Read, Write};
-
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use quick_xml::events::{BytesEnd, BytesStart, BytesText, Event};
 use quick_xml::{Reader, Writer};
-use zip::write::SimpleFileOptions;
-use zip::{ZipArchive, ZipWriter};
 
+use super::package::Package;
+use super::picture::Picture;
+use super::picture::word::Pictures;
 use crate::doctrine::entity::text;
 
 /// The part with the text of the document.
@@ -19,14 +18,14 @@ const MAIN_PART: &str = "word/document.xml";
 /// The value of a line that marks the row of the table.
 const ROW_MARKS: [&str; 2] = ["${entry.description}", "${entry.row}"];
 
-type Events = Vec<Event<'static>>;
+pub(super) type Events = Vec<Event<'static>>;
 
 /// An error of the file as an exception.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "`map_err` gives the error by value"
 )]
-fn exception(error: impl ToString) -> Thrown {
+pub(super) fn exception(error: impl ToString) -> Thrown {
     let message = format!("Invalid invoice document: {}", error.to_string());
     Thrown::new("Exception", message, 0)
 }
@@ -37,30 +36,30 @@ fn exception(error: impl ToString) -> Thrown {
 /// # Errors
 ///
 /// The file is no Word document.
-pub fn render(document: &[u8], values: &PhpArray, lines: &[PhpArray]) -> Result<Vec<u8>, Thrown> {
-    let mut source = ZipArchive::new(Cursor::new(document)).map_err(exception)?;
-    let mut target = ZipWriter::new(Cursor::new(Vec::new()));
-    for index in 0..source.len() {
-        let mut file = source.by_index(index).map_err(exception)?;
-        let name = file.name().map_err(exception)?.into_owned();
+pub fn render(
+    document: &[u8],
+    values: &PhpArray,
+    lines: &[PhpArray],
+    pictures: &[Picture],
+) -> Result<Vec<u8>, Thrown> {
+    let mut package = Package::open(document)?;
+    for name in package.names()? {
         if !is_text_part(&name) {
-            target.raw_copy_file(file).map_err(exception)?;
             continue;
         }
-        let mut xml = String::new();
-        file.read_to_string(&mut xml).map_err(exception)?;
-        let mut events = read(&xml)?;
+        let Some(mut events) = package.part(&name)? else {
+            continue;
+        };
         join_names(&mut events);
+        let mut pictures = Pictures::new(pictures);
+        events = pictures.fill(events);
         if name == MAIN_PART {
             events = repeat_row(events, lines);
         }
-        let events = fill(events, values);
-        let options = SimpleFileOptions::default();
-        target.start_file(name, options).map_err(exception)?;
-        target.write_all(&write(events)?).map_err(exception)?;
+        package.set_part(&name, fill(events, values))?;
+        pictures.store(&mut package, &name)?;
     }
-    let target = target.finish().map_err(exception)?;
-    Ok(target.into_inner())
+    package.finish()
 }
 
 /// The document, its headers and its footers.
@@ -73,7 +72,7 @@ fn is_text_part(name: &str) -> bool {
     name == MAIN_PART || is_numbered("word/header") || is_numbered("word/footer")
 }
 
-fn read(xml: &str) -> Result<Events, Thrown> {
+pub(super) fn read(xml: &str) -> Result<Events, Thrown> {
     let mut reader = Reader::from_str(xml);
     let mut events = Vec::new();
     loop {
@@ -84,7 +83,7 @@ fn read(xml: &str) -> Result<Events, Thrown> {
     }
 }
 
-fn write(events: Events) -> Result<Vec<u8>, Thrown> {
+pub(super) fn write(events: Events) -> Result<Vec<u8>, Thrown> {
     let mut writer = Writer::new(Vec::new());
     for event in events {
         writer.write_event(event).map_err(exception)?;
@@ -93,12 +92,12 @@ fn write(events: Events) -> Result<Vec<u8>, Thrown> {
 }
 
 /// If this is the begin of an element with this name.
-fn starts(event: &Event<'_>, name: &str) -> bool {
+pub(super) fn starts(event: &Event<'_>, name: &str) -> bool {
     matches!(event, Event::Start(start) if start.name().as_ref() == name)
 }
 
 /// If this is the end of an element with this name.
-fn ends(event: &Event<'_>, name: &str) -> bool {
+pub(super) fn ends(event: &Event<'_>, name: &str) -> bool {
     matches!(event, Event::End(end) if end.name().as_ref() == name)
 }
 

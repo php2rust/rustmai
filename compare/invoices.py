@@ -39,7 +39,7 @@ SETTINGS = pathlib.Path(__file__).resolve().parent / "invoices.sql"
 PLUGIN = bool(os.environ.get("EXAMPLE_PLUGIN"))
 PLUGIN_SETTINGS = """
 INSERT INTO kimai2_invoice_templates (id, name, title, due_days, vat, calculator, number_generator, renderer, language, customer_id) VALUES
-  (977, 'Example', 'Invoice', 14, 19, 'example', 'example', 'example', 'de', 1), (978, 'Example Word', 'Invoice', 14, 19, 'example', 'example', 'values', 'en', 1);
+  (987, 'Example', 'Invoice', 14, 19, 'example', 'example', 'example', 'de', 1), (988, 'Example Word', 'Invoice', 14, 19, 'example', 'example', 'values', 'en', 1);
 """
 SEARCH = {"daterange": "2026-03-01 - 2026-04-30", "invoiceDate": "5/6/2026", "exported": "5"}
 WORD = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -118,6 +118,53 @@ def workbook_file() -> bytes:
         sheet.append([name, f"${{{name}}}", f"a ${{{name}}} b"])
     target = io.BytesIO()
     book.save(target)
+    return target.getvalue()
+
+
+def open_workbook_file() -> bytes:
+    """An OpenDocument workbook with all values, a row for the lines, and
+    formulas below it and in another sheet."""
+    names_of = {"office": "office", "table": "table", "text": "text", "style": "style", "config": "config", "meta": "meta", "number": "datastyle"}
+    spaces = " ".join(f'xmlns:{name}="urn:oasis:names:tc:opendocument:xmlns:{space}:1.0"' for name, space in names_of.items())
+    spaces += ' xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" office:version="1.3"'
+
+    def cell(*paragraphs: str, more: str = "") -> str:
+        content = "".join(f"<text:p>{text}</text:p>" for text in paragraphs)
+        return f'<table:table-cell office:value-type="string"{more}>{content}</table:table-cell>'
+
+    def formula(text: str, value: str = "0") -> str:
+        return f'<table:table-cell table:formula="of:={text}" office:value-type="float" office:value="{value}"><text:p>{value}</text:p></table:table-cell>'
+
+    def row(*cells: str) -> str:
+        return f"<table:table-row>{''.join(cells)}</table:table-row>"
+
+    condition = 'IF(&quot;${entry.category}&quot;=&quot;work&quot;;&quot;${entry.activity}&quot;;&quot;&quot;)'
+    rows = [row(cell("Title", more=' table:number-columns-spanned="2"'), "<table:covered-table-cell/>", cell("${invoice.<text:span>number</text:span>}")),
+            '<table:table-row table:number-rows-repeated="2"><table:table-cell table:number-columns-repeated="3"/></table:table-row>',
+            row(*(cell(f"${{entry.{name}}}") for name in LINE), formula("[.A4]*2"), formula(condition)),
+            row(cell("Sum"), formula("SUM([.L4:.L5])"), formula("[.$A$1]&amp;&quot;[.A9]&quot;"), formula("[$Other.A9]+[$'Sheet 1'.A9]")),
+            row(cell("two  spaces", "and <text:s text:c=\"2\"/>${template.title} b"), cell("${testinvoice}"), cell("a", "b"))]
+    rows += [row(cell(name), cell(f"${{{name}}}"), cell(f"a ${{{name}}} b")) for name in names()]
+    other = row(formula("[$'Sheet 1'.A1]"), formula("SUM([$'Sheet 1'.$A$1:.$B$3])"), formula("[.A9]"), cell("${invoice.number}"))
+    content = (f'<office:document-content {spaces}><office:body><office:spreadsheet><table:table table:name="Sheet 1">{"".join(rows)}</table:table>'
+               f'<table:table table:name="Other">{other}</table:table></office:spreadsheet></office:body></office:document-content>')
+    settings = (f'<office:document-settings {spaces}><office:settings><config:config-item-set config:name="ooo:view-settings">'
+                '<config:config-item-map-indexed config:name="Views"><config:config-item-map-entry>'
+                '<config:config-item config:name="ActiveTable" config:type="string">Sheet 1</config:config-item>'
+                "</config:config-item-map-entry></config:config-item-map-indexed></config:config-item-set></office:settings></office:document-settings>")
+    kind = "application/vnd.oasis.opendocument.spreadsheet"
+    manifest = "urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"
+    parts = {"content.xml": content, "settings.xml": settings,
+             "styles.xml": f"<office:document-styles {spaces}><office:styles/></office:document-styles>",
+             "meta.xml": f"<office:document-meta {spaces}><office:meta/></office:document-meta>"}
+    entries = "".join(f'<manifest:file-entry manifest:full-path="{name}" manifest:media-type="{media}"/>'
+                      for name, media in [("/", kind), *((name, "text/xml") for name in parts)])
+    parts["META-INF/manifest.xml"] = f'<manifest:manifest xmlns:manifest="{manifest}" manifest:version="1.3">{entries}</manifest:manifest>'
+    target = io.BytesIO()
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as file:
+        file.writestr("mimetype", kind, zipfile.ZIP_STORED)
+        for name, text in parts.items():
+            file.writestr(name, '<?xml version="1.0" encoding="UTF-8"?>' + text)
     return target.getvalue()
 
 
@@ -248,12 +295,12 @@ def steps() -> dict:
     """The names of the steps and what they do."""
     word, table = word_file(True), workbook_file()
     result = {f"upload {name!r}": lambda s, name=name, content=content: upload(s, name, content) for name, content in [
-        ("values.docx", word), ("Table.xlsx", table), ("plain.docx", word_file(False)), ("values.docx", word),
+        ("values.docx", word), ("Table.xlsx", table), ("open.ods", open_workbook_file()), ("no-table.ods", b"text"), ("plain.docx", word_file(False)), ("values.docx", word),
         ("a b.docx", word), ("invoice.pdf.twig", b"x"), ("x.exe", b"x"), ("averyveryverylongname1.docx", word),
         ("averyveryverylongnam.docx", word), ("no-word.docx", b"text"), ("a.b.docx", word)]}
-    for template in range(961, 977):
+    for template in range(961, 980):
         result[f"preview {template}"] = lambda s, template=template: s.preview(1, template=template)
-    for template in (961, 962, 963, 967, 968, 973):
+    for template in (961, 962, 963, 967, 968, 973, 977):
         result[f"create {template}"] = lambda s, template=template: s.create(1, template=template)
         result[f"preview {template} in yen"] = lambda s, template=template: s.preview(2, template=template)
     result |= {f"export {path}": lambda s, path=path: get(s, path) for path in [
@@ -282,11 +329,11 @@ def steps() -> dict:
     }
     if PLUGIN:
         result |= {
-            "plugin: preview": lambda s: s.preview(1, template=977),
-            "plugin: preview in yen": lambda s: s.preview(2, template=977),
-            "plugin: create": lambda s: s.create(1, template=977),
-            "plugin: create two times": lambda s: s.create_twice(1, template=977),
-            "plugin: Word": lambda s: s.preview(1, template=978),
+            "plugin: preview": lambda s: s.preview(1, template=987),
+            "plugin: preview in yen": lambda s: s.preview(2, template=987),
+            "plugin: create": lambda s: s.create(1, template=987),
+            "plugin: create two times": lambda s: s.create_twice(1, template=987),
+            "plugin: Word": lambda s: s.preview(1, template=988),
             "plugin: document": lambda s: get(s, "/en/invoice/document_download/example"),
             "plugin: delete the document": lambda s: [str(s.api("DELETE", "/api/invoices/documents/example"))],
         }
@@ -301,9 +348,9 @@ def compare(name: str, step, sessions: list[Session]) -> bool:
             answers.append(step(session))
         finally:
             restore()
-    # The port cannot use an OpenDocument file. An unknown name in a row of a
-    # Word document has no number, and ICU4X has a newer Swiss separator.
-    answers = [[re.sub(r"#\d+}", "}", line).replace(".xlsx, .ods", ".xlsx").replace("&apos;", "’") for line in lines] for lines in answers]
+    # An unknown name in a row of a Word document has no number, and ICU4X has
+    # a newer Swiss separator.
+    answers = [[re.sub(r"#\d+}", "}", line).replace("&apos;", "’") for line in lines] for lines in answers]
     lines = list(difflib.unified_diff(*answers, "Kimai", "port", lineterm="", n=0))
     print("DIFFERENT" if lines else "same     ", name, answers[0][0], len(answers[0]))
     shown = int(os.environ.get("LINES_SHOWN", "14"))

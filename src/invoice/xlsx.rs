@@ -6,19 +6,23 @@
 use std::io::Cursor;
 
 use php2rs_compatibility_tools::value::{PhpArray, Thrown};
-use umya_spreadsheet::{Cell, Column, Style, Worksheet};
+use umya_spreadsheet::structs::drawing::spreadsheet::MarkerType;
+use umya_spreadsheet::{Cell, Column, Image, Style, Worksheet};
 
 use super::docx::{replaced, value};
+use super::picture::{Picture, named};
 
 /// The begin of the name of a value of a line.
-const LINE_MARK: &str = "${entry.";
+pub(super) const LINE_MARK: &str = "${entry.";
 /// Where the row for the lines must be: the original looks in this part.
-const SEARCHED_ROWS: u32 = 101;
-const SEARCHED_COLUMNS: u32 = 11;
+pub(super) const SEARCHED_ROWS: u32 = 101;
+pub(super) const SEARCHED_COLUMNS: u32 = 11;
 /// The most characters in the name of a sheet.
 const TITLE_LENGTH: usize = 31;
 /// `Worksheet::getInvalidCharacters()`.
 const INVALID_IN_TITLE: [char; 7] = ['*', ':', '/', '\\', '?', '[', ']'];
+/// The error for a document without a name of a value of a line.
+pub(super) const NO_TEMPLATE_ROW: &str = "Invalid invoice document, no template row found.";
 /// A value with such a begin could become a formula.
 const FORMULA_STARTS: [char; 6] = ['=', '-', '+', '@', '\t', '\r'];
 
@@ -42,6 +46,7 @@ pub fn render(
     title: &str,
     values: &PhpArray,
     lines: &[PhpArray],
+    pictures: &[Picture],
 ) -> Result<Vec<u8>, Thrown> {
     let source = Cursor::new(document);
     let book = umya_spreadsheet::reader::xlsx::read_reader(source, true);
@@ -50,6 +55,8 @@ pub fn render(
     if lines.len() > 1 {
         add_rows(sheet, lines.len())?;
     }
+    // A name of a value cannot be in a picture, so these are first.
+    add_pictures(sheet, pictures);
     fill(sheet, values, lines);
     // The library stores a width for each column with a cell. Then a program
     // does not use its own default width.
@@ -57,14 +64,19 @@ pub fn render(
         let has_width = (column.width() - Column::default().width()).abs() > f64::EPSILON;
         has_width || column.hidden() || column.style() != &Style::default()
     });
-    let end = title.floor_char_boundary(TITLE_LENGTH);
-    let name = title[..end].replace(INVALID_IN_TITLE, " ");
+    let name = sheet_name(title);
     if !name.is_empty() {
         sheet.set_name(name);
     }
     let mut target = Vec::new();
     umya_spreadsheet::writer::xlsx::write_writer(&book, &mut target).map_err(exception)?;
     Ok(target)
+}
+
+/// The title of a template as the name of a sheet.
+pub(super) fn sheet_name(title: &str) -> String {
+    let end = title.floor_char_boundary(TITLE_LENGTH);
+    title[..end].replace(INVALID_IN_TITLE, " ")
 }
 
 /// `getValue()`: the text of a cell; a formula has `=` as its begin.
@@ -85,7 +97,7 @@ fn add_rows(sheet: &mut Worksheet, count: usize) -> Result<(), Thrown> {
         })
     };
     let first = (1..=rows.min(SEARCHED_ROWS)).find(|row| has_mark(*row));
-    let missing = || exception("Invalid invoice document, no template row found.");
+    let missing = || exception(NO_TEMPLATE_ROW);
     let first = first.ok_or_else(missing)?;
     let added = u32::try_from(count - 1).map_err(exception)?;
     sheet.insert_new_row(first + 1, added);
@@ -108,6 +120,28 @@ fn add_rows(sheet: &mut Worksheet, count: usize) -> Result<(), Thrown> {
         }
     }
     Ok(())
+}
+
+/// `embedPng()`: the pictures in the cells with their names, which are empty
+/// then.
+fn add_pictures(sheet: &mut Worksheet, pictures: &[Picture]) {
+    if pictures.is_empty() {
+        return;
+    }
+    let (columns, rows) = sheet.highest_column_and_row();
+    for (row, column) in (1..=rows).flat_map(|row| (1..=columns).map(move |column| (row, column))) {
+        let cell = sheet.cell((column, row));
+        let Some(picture) = cell.and_then(|cell| named(&text_of(cell), pictures)) else {
+            continue;
+        };
+        let mut marker = MarkerType::default();
+        marker.set_col(column - 1).set_row(row - 1);
+        let mut image = Image::default();
+        let (size, name) = (picture.pixels, format!("{}.png", picture.name));
+        image.new_image_with_dimensions(size, size, &name, &*picture.content, marker);
+        sheet.add_image(image);
+        sheet.cell_mut((column, row)).set_blank();
+    }
 }
 
 /// Puts the values in the place of their names. Each row with a name of a
@@ -159,7 +193,7 @@ fn fill(sheet: &mut Worksheet, values: &PhpArray, lines: &[PhpArray]) {
 }
 
 /// If a value in the text begins as a formula.
-fn has_formula_value(text: &str, values: &PhpArray) -> bool {
+pub(super) fn has_formula_value(text: &str, values: &PhpArray) -> bool {
     let names = text
         .split("${")
         .skip(1)
@@ -182,7 +216,7 @@ fn bind(cell: &mut Cell, text: &str) {
 
 /// The number that a text is for a spreadsheet. A text with a zero as its
 /// begin, such as a postal code, is no number.
-fn number(text: &str) -> Option<f64> {
+pub(super) fn number(text: &str) -> Option<f64> {
     let digits = text.trim_start_matches(['+', '-']);
     let is_code = digits.len() > 1 && digits.starts_with('0') && !digits.starts_with("0.");
     let has_only_digits = text

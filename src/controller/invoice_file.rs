@@ -26,7 +26,7 @@ use crate::invoice::document::{self, Document, Renderer};
 use crate::invoice::entity::save as save_invoice;
 use crate::invoice::model::{Model, Query};
 use crate::invoice::view::view;
-use crate::invoice::{docx, number, xlsx};
+use crate::invoice::{docx, number, ods, xlsx};
 use crate::pdf::{Margins, Options, Space};
 use crate::plugin::{Kind, Moment, Subject, plugins};
 use crate::repository::timesheet;
@@ -59,6 +59,7 @@ impl File {
             Renderer::Pdf => "pdf",
             Renderer::Word => "docx",
             Renderer::Workbook => "xlsx",
+            Renderer::OpenWorkbook => "ods",
         };
         format!("{}.{extension}", self.name)
     }
@@ -82,7 +83,10 @@ impl File {
             }
             Renderer::Pdf => pdf_response(self.content, &self.name, disposition),
             Renderer::Word => attachment(self.content, &name, WORD),
-            Renderer::Workbook => attachment(self.content, &name, FileFormat::Xlsx.content_type()),
+            // The original uses this type for both kinds of workbooks.
+            Renderer::Workbook | Renderer::OpenWorkbook => {
+                attachment(self.content, &name, FileFormat::Xlsx.content_type())
+            }
         }
     }
 }
@@ -111,15 +115,29 @@ fn fill(
     let lines = model.items.iter().map(|item| model.item_values(item));
     let lines = lines.collect::<Result<Vec<_>, _>>().map_err(throwable)?;
     let name = model.filename().map_err(throwable)?;
+    let pictures = || {
+        let pictures = plugins()
+            .iter()
+            .map(|plugin| plugin.invoice_pictures(model));
+        let pictures = pictures.collect::<Result<Vec<_>, _>>();
+        pictures
+            .map(|pictures| pictures.concat())
+            .map_err(throwable)
+    };
     let content = match renderer {
         Renderer::Word => {
             let source = source(document)?;
-            docx::render(&source, &values, &lines).map_err(throwable)?
+            docx::render(&source, &values, &lines, &pictures()?).map_err(throwable)?
         }
-        Renderer::Workbook => {
+        Renderer::Workbook | Renderer::OpenWorkbook => {
             let source = source(document)?;
-            let title = model.number().map_err(throwable)?;
-            xlsx::render(&source, title, &values, &lines).map_err(throwable)?
+            let title = read_text(&model.template, "title").map_err(throwable)?;
+            let render = if renderer == Renderer::Workbook {
+                xlsx::render
+            } else {
+                ods::render
+            };
+            render(&source, &title, &values, &lines, &pictures()?).map_err(throwable)?
         }
         Renderer::Html | Renderer::Pdf => {
             let language = read_text(&model.template, "language").map_err(throwable)?;

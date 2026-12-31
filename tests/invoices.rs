@@ -9,7 +9,7 @@ use kimai_rs::doctrine::entity::write;
 use kimai_rs::doctrine::mapping::{ACTIVITY, PROJECT, USER};
 use kimai_rs::invoice::document::DocumentName;
 use kimai_rs::invoice::item::Item;
-use kimai_rs::invoice::{calculator, docx, xlsx};
+use kimai_rs::invoice::{calculator, docx, ods, xlsx};
 use kimai_rs::markdown;
 use kimai_rs::timesheet::record::Timesheet;
 use php2rs_compatibility_tools::date::DateTimeImmutable;
@@ -157,6 +157,7 @@ fn script_in_a_link() {
 #[rstest]
 #[case::word("Invoice-1_a.docx", Some("invoice-1_a.docx"))]
 #[case::table("Table.xlsx", Some("table.xlsx"))]
+#[case::open_table("Table.ods", Some("table.ods"))]
 #[case::longest("averyveryverylongnam.docx", Some("averyveryverylongnam.docx"))]
 #[case::too_long("averyveryverylongname1.docx", None)]
 #[case::space("a b.docx", None)]
@@ -171,6 +172,8 @@ fn names_of_documents(#[case] name: &str, #[case] stored: Option<&str>) {
 
 /// The part of a Word document with the text.
 const WORD_PART: &str = "word/document.xml";
+/// The part of an OpenDocument workbook with its sheets.
+const OPEN_PART: &str = "content.xml";
 
 /// The text part of a Word document after its names have their values.
 fn filled(body: &str, values: &PhpArray, lines: &[PhpArray]) -> String {
@@ -180,7 +183,7 @@ fn filled(body: &str, values: &PhpArray, lines: &[PhpArray]) -> String {
         .unwrap();
     document.write_all(body.as_bytes()).unwrap();
     let document = document.finish().unwrap().into_inner();
-    let document = docx::render(&document, values, lines).unwrap();
+    let document = docx::render(&document, values, lines, &[]).unwrap();
     let mut document = ZipArchive::new(Cursor::new(document)).unwrap();
     let mut text = String::new();
     let mut part = document.by_name(WORD_PART).unwrap();
@@ -223,7 +226,7 @@ fn table_document(#[case] description: &str, #[case] expected: &str) {
     umya_spreadsheet::writer::xlsx::write_writer(&book, &mut document).unwrap();
     let lines = [description, "Two"].map(|text| php_array!["entry.description" => text]);
     let values = php_array!["x" => Value::from("sum")];
-    let table = xlsx::render(&document, "Title", &values, &lines).unwrap();
+    let table = xlsx::render(&document, "Title", &values, &lines, &[]).unwrap();
     let table = umya_spreadsheet::reader::xlsx::read_reader(Cursor::new(table), true).unwrap();
     let sheet = table.active_sheet();
     let cells = ["A1", "A2", "A3"].map(|cell| {
@@ -232,4 +235,95 @@ fn table_document(#[case] description: &str, #[case] expected: &str) {
     });
     let text = |text: &str| (text.to_owned(), false);
     assert_eq!([text(expected), text("Two"), text("sum")], cells);
+}
+
+/// The sheet of an OpenDocument workbook after its names have their values.
+fn open_sheet(rows: &str, lines: &[&str]) -> String {
+    let mut document = ZipWriter::new(Cursor::new(Vec::new()));
+    document
+        .start_file(OPEN_PART, SimpleFileOptions::default())
+        .unwrap();
+    let content = format!(r#"<table:table table:name="A">{rows}</table:table>"#);
+    document.write_all(content.as_bytes()).unwrap();
+    let document = document.finish().unwrap().into_inner();
+    let values = php_array!["x" => "1 < 2", "y" => "a\nb", "n" => "007", "f" => "1.50"];
+    let lines: Vec<_> = lines
+        .iter()
+        .map(|text| php_array!["entry.description" => *text])
+        .collect();
+    let document = ods::render(&document, "B's", &values, &lines, &[]).unwrap();
+    let mut document = ZipArchive::new(Cursor::new(document)).unwrap();
+    let mut text = String::new();
+    let mut part = document.by_name(OPEN_PART).unwrap();
+    part.read_to_string(&mut text).unwrap();
+    let text = text.replace("&apos;", "'");
+    let text = text.strip_prefix(r#"<table:table table:name="B's">"#);
+    let text = text
+        .or(Some(""))
+        .and_then(|text| text.strip_suffix("</table:table>"));
+    text.unwrap_or_default().to_owned()
+}
+
+/// A row with one cell.
+fn open_row(attributes: &str, content: &str) -> String {
+    format!(
+        "<table:table-row><table:table-cell{attributes}>{content}</table:table-cell></table:table-row>"
+    )
+}
+
+#[rstest]
+#[case::text("${x}", " office:value-type=\"string\"", "<text:p>1 &lt; 2</text:p>")]
+#[case::name_in_parts(
+    "$<text:span>{x</text:span>}",
+    " office:value-type=\"string\"",
+    "<text:p>1 &lt; 2</text:p>"
+)]
+#[case::line_end(
+    "${y}",
+    " office:value-type=\"string\"",
+    "<text:p>a</text:p><text:p>b</text:p>"
+)]
+#[case::number(
+    "${f}",
+    " office:value-type=\"float\" office:value=\"1.5\"",
+    "<text:p>1.50</text:p>"
+)]
+#[case::code("${n}", " office:value-type=\"string\"", "<text:p>007</text:p>")]
+#[case::spaces(
+    "a  ${f}",
+    " office:value-type=\"string\"",
+    "<text:p>a <text:s/>1.50</text:p>"
+)]
+#[case::unknown_name("${z}", " office:value-type=\"string\"", "<text:p>${z}</text:p>")]
+fn open_cell(#[case] text: &str, #[case] attributes: &str, #[case] content: &str) {
+    let row = open_row(
+        " office:value-type=\"string\"",
+        &format!("<text:p>{text}</text:p>"),
+    );
+    assert_eq!(open_row(attributes, content), open_sheet(&row, &[]));
+}
+
+#[rstest]
+#[case::below("[.A2]", "[.A3]")]
+#[case::above("[.A1]", "[.A1]")]
+#[case::range("SUM([.A1:.B2])", "SUM([.A1:.B3])")]
+#[case::fixed("[.$A$2]", "[.$A$3]")]
+#[case::own_name("[$A.A2]", "[$'B''s'.A3]")]
+#[case::other_sheet("[$C.A2:.A3]", "[$C.A2:.A3]")]
+#[case::text("&quot;[.A2]&quot;", "&quot;[.A2]&quot;")]
+fn open_formula(#[case] formula: &str, #[case] expected: &str) {
+    let line = open_row("", "<text:p>${entry.description}</text:p>");
+    let formula = open_row(
+        &format!(" table:formula=\"of:={formula}\""),
+        "<text:p>1</text:p>",
+    );
+    let sheet = open_sheet(&format!("{line}{formula}"), &["One", "=1+1"]);
+    let cell = |text: &str| {
+        open_row(
+            " office:value-type=\"string\"",
+            &format!("<text:p>{text}</text:p>"),
+        )
+    };
+    let expected = open_row(&format!(" table:formula=\"of:={expected}\""), "");
+    assert_eq!(cell("One") + &cell("=1+1") + &expected, sheet);
 }

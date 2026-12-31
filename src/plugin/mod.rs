@@ -82,6 +82,7 @@ use crate::invoice::document::Document;
 use crate::invoice::item::Item;
 use crate::invoice::model::Model;
 use crate::invoice::number::NumberGenerator;
+use crate::invoice::picture::Picture;
 use crate::json;
 use crate::mail::Mail;
 use crate::menu::{Checker, MainMenu, MenuItem};
@@ -461,6 +462,15 @@ pub trait Plugin: Send + Sync {
     /// What the plugin reports.
     fn invoice_values(&self, _: &Model<'_>) -> Result<PhpArray, Thrown> {
         Ok(PhpArray::new())
+    }
+
+    /// The pictures for the Word documents and the workbooks of an invoice.
+    ///
+    /// # Errors
+    ///
+    /// The plugin cannot make them. The page shows the error.
+    fn invoice_pictures(&self, _: &Model<'_>) -> Result<Vec<Picture>, Thrown> {
+        Ok(Vec::new())
     }
 
     /// `InvoiceItemHydrator`: more values for a line of an invoice.

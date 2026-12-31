@@ -15,7 +15,10 @@ INSERT INTO kimai2_invoice_templates (id, name, title, due_days, vat, calculator
   (973, 'Word without a row', 'Invoice', 14, 19, 'activity', 'default', 'plain', 'de_CH', 1, NULL, NULL, NULL),
   (974, 'Table for projects', 'Invoice', 14, 19, 'project', 'date', 'table', 'ja', 1, NULL, NULL, NULL),
   (975, 'No Word file', 'Invoice', 14, 19, 'project', 'date', 'no-word', 'en', 1, NULL, NULL, NULL),
-  (976, 'Own company', 'Invoice', 14, 19, 'price', 'date', 'values', 'sv', NULL, NULL, NULL, NULL);
+  (976, 'Own company', 'Invoice', 14, 19, 'price', 'date', 'values', 'sv', NULL, NULL, NULL, NULL),
+  (977, 'Open table', 'Open: [invoice]', 14, 19, 'default', 'default', 'open', 'en', 1, 'Line 1\nLine 2 <b>', 'Terms & more', 'Bank'),
+  (978, 'Open table for projects', 'Invoice', 14, 19, 'project', 'date', 'open', 'de', 1, NULL, NULL, NULL),
+  (979, 'No open table', 'Invoice', 14, 19, 'project', 'date', 'no-table', 'en', 1, NULL, NULL, NULL);
 UPDATE kimai2_customers SET address_line1 = 'Street 1', address_line2 = 'Floor 2', postcode = '1234', city = 'Bern', country = 'CH', vat_id = 'DE 1',
   company = 'Company & Co', number = '0001', contact = 'A contact', comment = 'Some\ntext', phone = '1', fax = '2', mobile = '3', email = 'a@example.com',
   homepage = 'https://example.com', invoice_email = 'b@example.com', buyer_reference = 'ref', invoice_text = 'Customer <b>text', budget = 12345.6, time_budget = 360000 WHERE id = 1;

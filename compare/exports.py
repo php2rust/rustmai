@@ -29,6 +29,7 @@ import subprocess
 import sys
 import time
 import unicodedata
+import xml.etree.ElementTree as ElementTree
 import urllib.error
 import urllib.parse
 import zipfile
@@ -44,11 +45,59 @@ HEADERS = ["Content-Type", "Content-Disposition", "Content-Language", "Cache-Con
            "Accept-Ranges", "Location"]
 
 
+OPEN = {"office": "urn:oasis:names:tc:opendocument:xmlns:office:1.0", "table": "urn:oasis:names:tc:opendocument:xmlns:table:1.0",
+        "text": "urn:oasis:names:tc:opendocument:xmlns:text:1.0"}
+
+
+def open_text(element) -> str:
+    """The text of a paragraph of an OpenDocument file."""
+    text = element.text or ""
+    for part in element:
+        name = part.tag.partition("}")[2]
+        if name == "s":
+            text += " " * int(part.get(f"{{{OPEN['text']}}}c", "1"))
+        elif name in ("tab", "line-break"):
+            text += "\t" if name == "tab" else "\n"
+        else:
+            text += open_text(part)
+        text += part.tail or ""
+    return text
+
+
+def open_workbook(file: zipfile.ZipFile) -> list[str]:
+    """An OpenDocument workbook as lines of text: its cells with a content."""
+    table, office = (f"{{{OPEN[name]}}}" for name in ("table", "office"))
+    lines = []
+    for sheet in ElementTree.fromstring(file.read("content.xml")).iterfind(".//table:table", OPEN):
+        lines.append(f"sheet {sheet.get(table + 'name')}")
+        number = 0
+        for row in sheet.iterfind(".//table:table-row", OPEN):
+            number += int(row.get(table + "number-rows-repeated", "1"))
+            column = 0
+            for cell in row:
+                column += int(cell.get(table + "number-columns-repeated", "1"))
+                span = [cell.get(f"{table}number-{part}-spanned", "1") for part in ("columns", "rows")]
+                text = "\n".join(open_text(part) for part in cell.iterfind("text:p", OPEN))
+                formula = cell.get(table + "formula")
+                kind = cell.get(office + "value-type")
+                if formula is not None:
+                    # Each program writes the name of a sheet in its own way.
+                    lines.append(f"{number} {column} {span} {re.sub(r"[$' ]", "", formula)}")
+                elif kind == "string" and text:
+                    lines.append(f"{number} {column} {span} {text!r}")
+                elif kind not in (None, "string"):
+                    lines.append(f"{number} {column} {span} number {float(cell.get(office + 'value'))}")
+    return lines
+
+
 def workbook(body: bytes) -> list[str]:
     """The workbook as lines of text."""
+    file = zipfile.ZipFile(io.BytesIO(body))
+    if "content.xml" in file.namelist():
+        return open_workbook(file)
     book = openpyxl.load_workbook(io.BytesIO(body))
     sheet = book.active
-    lines = [f"filter {sheet.auto_filter.ref}",
+    lines = [f"sheet {sheet.title}", f"filter {sheet.auto_filter.ref}",
              f"size {sheet.max_row} {sheet.max_column}", f"frozen {sheet.freeze_panes}"]
     lines += sorted(f"merged {cells.coord}" for cells in sheet.merged_cells.ranges)
     # One entry can be for some columns, and a program can add the space around
@@ -142,7 +191,10 @@ def fetch(browser: Browser, path: str, fields: bytes | None = None) -> list[str]
         content = document(body)
     elif "zip" in kind:
         files = zipfile.ZipFile(io.BytesIO(body))
-        content = [f"{name}: {line}" for name in files.namelist() for line in document(files.read(name))]
+        if "content.xml" in files.namelist():
+            content = workbook(body)
+        else:
+            content = [f"{name}: {line}" for name in files.namelist() for line in document(files.read(name))]
     elif "csv" in kind:
         content = [repr(line) for line in body.decode().split("\n")]
     elif answer.status == 200:

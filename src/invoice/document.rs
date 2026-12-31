@@ -26,6 +26,7 @@ pub enum Renderer {
     Pdf,
     Word,
     Workbook,
+    OpenWorkbook,
 }
 
 /// Where a document comes from.
@@ -104,6 +105,8 @@ impl Document {
             Some(Renderer::Word)
         } else if name.contains(".xlsx") {
             Some(Renderer::Workbook)
+        } else if name.contains(".ods") {
+            Some(Renderer::OpenWorkbook)
         } else {
             None
         }
@@ -204,7 +207,7 @@ pub struct DocumentName<'a> {
 
 impl<'a> DocumentName<'a> {
     /// The extensions that a renderer can use.
-    pub const EXTENSIONS: [&'static str; 2] = [".docx", ".xlsx"];
+    pub const EXTENSIONS: [&'static str; 3] = [".docx", ".xlsx", ".ods"];
     /// The largest number of characters without the extension.
     pub const MAX_LENGTH: usize = 20;
 
