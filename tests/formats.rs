@@ -9,6 +9,7 @@ use kimai_rs::date_time_factory::DateTimeFactory;
 use kimai_rs::export::format::hours;
 use kimai_rs::lockdown::Lockdown;
 use kimai_rs::pagination::Pagination;
+use kimai_rs::timesheet::seconds_of;
 use kimai_rs::{format, number_generator};
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 use php2rs_compatibility_tools::value::{PhpArray, Value};
@@ -224,4 +225,29 @@ fn colors_of_the_theme() {
         json!([setting, configuration.theme_colors()])
     });
     assert_eq!(*recorded, actual.collect::<Json>());
+}
+
+/// `new DateTime($text, new DateTimeZone('Europe/Berlin'))`: a date without a
+/// time is its begin, and the zone of the text counts.
+#[rstest]
+#[case::date("2026-03-05", "2026-03-05 00:00:00 Europe/Berlin")]
+#[case::date_and_time("2026-03-05 08:30", "2026-03-05 08:30:00 Europe/Berlin")]
+#[case::zone("2026-03-05T08:30:00+09:00", "2026-03-05 08:30:00 +09:00")]
+#[case::words("5 march 2026", "2026-03-05 00:00:00 Europe/Berlin")]
+#[case::next_day("2026-03-05 +1 day", "2026-03-06 00:00:00 Europe/Berlin")]
+#[case::from_now("+1 day", "2026-07-02 15:11:04 Europe/Berlin")]
+fn dates_of_texts(#[case] text: &str, #[case] expected: &str) {
+    let now = date("2026-07-01 15:11:04", "Europe/Berlin");
+    let date = DateTimeFactory::new(now, false).date(text).unwrap();
+    assert_eq!(date.format("Y-m-d H:i:s e"), expected);
+}
+
+/// A parameter of the type `int|string|null` without strict types.
+#[rstest]
+#[case::whole_number(Value::Float(3600.0), 3600)]
+#[case::fraction(Value::Float(-3600.5), -3600)]
+#[case::bool(Value::Bool(true), 1)]
+#[case::text(Value::from("90.7"), 90)]
+fn seconds_of_values(#[case] value: Value, #[case] expected: i64) {
+    assert_eq!(seconds_of(&value).unwrap(), expected);
 }
