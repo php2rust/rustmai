@@ -78,7 +78,11 @@ pub(super) fn add_rule(
 }
 
 /// Shows the rules that a record breaks in the form.
-pub(super) fn add_violations(
+///
+/// # Errors
+///
+/// The form is not complete.
+pub fn add_violations(
     form: &FormRef,
     violations: &ConstraintViolationList,
 ) -> Result<(), Throwable> {

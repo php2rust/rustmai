@@ -19,9 +19,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "api-jwt" => Box::new(api_jwt::ApiJwt),
         "api-user-permissions" => Box::new(api_user_permissions::ApiUserPermissions),
         "app-push" => Box::new(app_push::AppPush),
-        "archive-timesheets-command" => {
-            Box::new(archive_timesheets_command::ArchiveTimesheetsCommand)
-        }
+        "archive-timesheets-command" => Box::new(archive_timesheets_command::ArchiveTimesheetsCommand),
         "asyntai-chatbot" => Box::new(asyntai_chatbot::AsyntaiChatbot),
         "auto-profile" => Box::new(auto_profile::AutoProfile),
         "auto-refresh" => Box::new(auto_refresh::AutoRefresh),
@@ -38,6 +36,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "dompdf-renderer" => Box::new(dompdf_renderer::DompdfRenderer),
         "duration-rounding" => Box::new(duration_rounding::GlorpenDuration),
         "easy-backup" => Box::new(easy_backup::EasyBackup),
+        "expenses" => Box::new(expenses::Expenses),
         "fail2ban" => Box::new(fail2ban::Fail2Ban),
         "favourite-timesheet-api" => Box::new(favourite_timesheet_api::FavouriteTimesheetApi),
         "fortnox" => Box::new(fortnox::Fortnox),
@@ -54,6 +53,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "management-reports" => Box::new(management_reports::ManagementReports),
         "missing-hours" => Box::new(missing_hours::MissingHours),
         "oidc" => Box::new(oidc::Oidc),
+        "period-insert" => Box::new(period_insert::PeriodInsert),
         "personal-calendar-pref" => Box::new(personal_calendar_pref::PersonalCalendarPref),
         "personal-tasks" => Box::new(personal_tasks::PersonalTasks),
         "pomodoro" => Box::new(pomodoro::Pomodoro),

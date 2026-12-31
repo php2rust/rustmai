@@ -6610,6 +6610,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-expenses"
+version = "0.1.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-doctrine-persistence",
+ "php2rs-rustfony-doctrine-bridge",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-security-csrf",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+]
+
+[[package]]
 name = "rustmai-fail2ban"
 version = "2.3.0"
 dependencies = [
@@ -6857,6 +6877,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-period-insert"
+version = "1.8.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-doctrine-persistence",
+ "php2rs-rustfony-doctrine-bridge",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-security-csrf",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+]
+
+[[package]]
 name = "rustmai-personal-calendar-pref"
 version = "2.0.0"
 dependencies = [
@@ -6916,6 +6956,7 @@ dependencies = [
  "rustmai-dompdf-renderer",
  "rustmai-duration-rounding",
  "rustmai-easy-backup",
+ "rustmai-expenses",
  "rustmai-fail2ban",
  "rustmai-favourite-timesheet-api",
  "rustmai-fortnox",
@@ -6932,6 +6973,7 @@ dependencies = [
  "rustmai-management-reports",
  "rustmai-missing-hours",
  "rustmai-oidc",
+ "rustmai-period-insert",
  "rustmai-personal-calendar-pref",
  "rustmai-personal-tasks",
  "rustmai-pomodoro",

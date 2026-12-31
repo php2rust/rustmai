@@ -38,6 +38,7 @@ rustmai-description-suggestions = { path = "../description-suggestions" }
 rustmai-dompdf-renderer = { path = "../dompdf-renderer" }
 rustmai-duration-rounding = { path = "../duration-rounding" }
 rustmai-easy-backup = { path = "../easy-backup" }
+rustmai-expenses = { path = "../expenses" }
 rustmai-fail2ban = { path = "../fail2ban" }
 rustmai-favourite-timesheet-api = { path = "../favourite-timesheet-api" }
 rustmai-fortnox = { path = "../fortnox" }
@@ -54,6 +55,7 @@ rustmai-loopback-auth = { path = "../loopback-auth" }
 rustmai-management-reports = { path = "../management-reports" }
 rustmai-missing-hours = { path = "../missing-hours" }
 rustmai-oidc = { path = "../oidc" }
+rustmai-period-insert = { path = "../period-insert" }
 rustmai-personal-calendar-pref = { path = "../personal-calendar-pref" }
 rustmai-personal-tasks = { path = "../personal-tasks" }
 rustmai-pomodoro = { path = "../pomodoro" }

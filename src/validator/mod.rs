@@ -32,6 +32,7 @@ use symfony_security_core::authorization::{
 };
 use symfony_security_core::validator::constraints::{UserPassword, UserPasswordValidator};
 use symfony_translation_contracts::TranslatorInterface;
+use symfony_validator::constraint_validator::ConstraintValidatorInterface;
 use symfony_validator::constraint::{ConstraintBase, Target, Targets};
 use symfony_validator::constraint_validator_factory::ConstraintValidatorFactory;
 use symfony_validator::constraint_violation_list::ConstraintViolationList;
@@ -61,7 +62,7 @@ use crate::doctrine::mapping::{
     TEAM, TEAM_MEMBER, TIMESHEET, USER,
 };
 use crate::doctrine::registry::Registry;
-use crate::plugin::plugin_entities;
+use crate::plugin::{plugin_entities, plugins};
 use crate::repository::query::Viewer;
 use crate::security::password_hashers;
 use crate::user::User;
@@ -277,7 +278,7 @@ pub fn validator(
     let registry = Registry::new(&context.database)?;
     let rules = Arc::new(timesheet::TimesheetValidator(Arc::clone(context)));
     let name = format!("{}Validator", TimesheetConstraint::CLASS);
-    let factory = ConstraintValidatorFactory::new([
+    let mut validators: Vec<(String, Arc<dyn ConstraintValidatorInterface>)> = vec![
         (name, rules as _),
         (
             UniqueEntity::SERVICE.to_owned(),
@@ -354,7 +355,11 @@ pub fn validator(
             format!("{}Validator", TimesheetMultiUpdate::CLASS),
             Arc::new(TimesheetMultiUpdateValidator(Arc::clone(context))) as _,
         ),
-    ]);
+    ];
+    for plugin in plugins() {
+        validators.extend(plugin.validators(context));
+    }
+    let factory = ConstraintValidatorFactory::new(validators);
     let mut builder = ValidatorBuilder::new();
     builder
         .set_constraint_validator_factory(Arc::new(factory))

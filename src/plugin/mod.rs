@@ -63,6 +63,7 @@ use symfony_mime::Email;
 use symfony_routing::url_generator::ReferenceType;
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 use symfony_security_http::authentication::authenticator_manager::AuthenticatorInterface;
+use symfony_validator::constraint_validator::ConstraintValidatorInterface;
 use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::exception::Error as ValidatorError;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
@@ -752,6 +753,14 @@ pub trait Plugin: Send + Sync {
     /// `PermissionsEvent`: changes the rows of the page with the permissions.
     /// Each section has a title and the names of its permissions.
     fn change_permissions(&self, _: &mut Vec<(String, Vec<&'static str>)>) {}
+
+    /// The validators of the own constraints. Each has the name of its class.
+    fn validators(
+        &self,
+        _: &Arc<RuleContext>,
+    ) -> Vec<(String, Arc<dyn ConstraintValidatorInterface>)> {
+        Vec::new()
+    }
 
     /// `ThemeJavascriptTranslationsEvent`: texts for the scripts, each with its
     /// name in the scripts, its key and its translation domain.
