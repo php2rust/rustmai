@@ -1,0 +1,25 @@
+{% extends 'datatable.html.twig' %}
+{% import "macros/widgets.html.twig" as widgets %}
+
+{% set editAllowed = is_granted('edit_contracts_licenses') %}
+
+{% block datatable_row_attr %}{% if editAllowed %} class="modal-ajax-form open-edit" data-href="{{ path('contracts_licenses_edit', {'id': entry.id}) }}"{% endif %}{% endblock %}
+
+{% block datatable_column_value %}
+    {% if column == 'name' %}
+        {{ entry.name }}
+    {% elseif column == 'vendor' %}
+        {{ entry.vendor }}
+    {% elseif column == 'purchase_price' %}
+        {% if entry.purchasePrice is not null %}{{ entry.purchasePrice|money(entry.currency) }}{% endif %}
+    {% elseif column == 'term_months' %}
+        {% if entry.termMonths is null %}{{ 'contracts.lifetime'|trans }}{% else %}{{ entry.termMonths }}{% endif %}
+    {% elseif column == 'renewal_date' %}
+        {% if entry.renewalDate is not null %}{{ entry.renewalDate|date_short }}{% endif %}
+    {% elseif column == 'cancelled_date' %}
+        {% if entry.cancelledDate is not null %}{{ entry.cancelledDate|date_short }}{% endif %}
+    {% elseif column == 'actions' %}
+        {% set event = actions(app.user, 'contracts_license', 'index', {'license': entry}) %}
+        {{ widgets.table_actions(event.actions) }}
+    {% endif %}
+{% endblock %}

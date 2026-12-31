@@ -185,7 +185,7 @@ def fetch(browser: Browser, path: str, fields: bytes | None = None) -> list[str]
     headers = [f"{name}: {answer.headers.get(name)}" for name in HEADERS]
     headers = [line.replace(browser.address, "") for line in headers]
     # The port names its files after itself.
-    headers = [re.sub("(?:kimai|rustmai)-(export|customers|projects|activities|users|invoices)", r"\1", line) for line in headers]
+    headers = [re.sub("(?:kimai|rustmai)-(export|customers|projects|activities|users|invoices|contracts)", r"\1", line) for line in headers]
     headers = [re.sub(r"_\d{14}\.", "_TIME.", line) for line in headers]
     body = answer.read()
     kind = answer.headers.get("Content-Type") or ""
