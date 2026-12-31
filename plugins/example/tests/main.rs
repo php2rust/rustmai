@@ -154,7 +154,7 @@ fn steps_for_a_new_user(
 
 #[rstest]
 fn preferences() {
-    let names: Vec<_> = Example.preferences().unwrap();
+    let names: Vec<_> = Example.preference_columns(Location::List).unwrap();
     let names: Vec<_> = names.iter().map(|field: &Field| field.name).collect();
     assert_eq!(names, ["example_mood"]);
 }

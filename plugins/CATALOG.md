@@ -11,15 +11,15 @@ State: empty (not started), "in progress" or "ported".
 
 | Plugin | Author | Licence | Lines | What it does | State |
 |---|---|---|---|---|---|
-| [kimai_plugin_security](https://github.com/district09/kimai_plugin_security) | district09 | MIT | 91 | A Kimai 2 plugin, which adds some security related functionality  | |
-| [FavouriteTimesheetApiBundle](https://github.com/Benimautner/FavouriteTimesheetApiBundle) | Benimautner | AGPL-3.0 | 92 | A simple plugin adding an api endpoint for Kimai | |
-| [kimai-apiuserpermissionsbundle](https://github.com/backoffice-plus/kimai-apiuserpermissionsbundle) | backoffice-plus | MIT (only in `composer.json`) | 102 | add api route for user permissions | |
-| [kimai-user-preference-bundle](https://github.com/backoffice-plus/kimai-user-preference-bundle) | backoffice-plus | MIT (only in `composer.json`) | 109 | enables workhours and holidays in user preferences | |
-| [kimai-customfieldsbundle](https://github.com/backoffice-plus/kimai-customfieldsbundle) | backoffice-plus | MIT (only in `composer.json`) | 112 | add custom fields | |
-| [kimai-auto-profile-bundle](https://github.com/TheFehr/kimai-auto-profile-bundle) | TheFehr | MIT | 116 | Automatically switches the datatable profile (desktop/mobile) based on the browser viewport width | |
-| [CustomFieldsBundle](https://github.com/LibreCodeCoop/CustomFieldsBundle) | LibreCodeCoop | AGPL-3.0 | 128 | add custom fields | |
-| [kimai-timesheet-category-bundle](https://github.com/backoffice-plus/kimai-timesheet-category-bundle) | backoffice-plus | MIT (only in `composer.json`) | 134 | add category to timesheet | |
-| [WeekendTrackingBundle](https://github.com/Wolfimschafspelz/WeekendTrackingBundle) | Wolfimschafspelz | MIT | 137 | A Kimai 2 plugin to track weekend times | |
+| [kimai_plugin_security](https://github.com/district09/kimai_plugin_security) | district09 | MIT | 91 | A Kimai 2 plugin, which adds some security related functionality  | ported: [`security-headers`](security-headers) |
+| [FavouriteTimesheetApiBundle](https://github.com/Benimautner/FavouriteTimesheetApiBundle) | Benimautner | AGPL-3.0 | 92 | A simple plugin adding an api endpoint for Kimai | ported: [`favourite-timesheet-api`](favourite-timesheet-api) |
+| [kimai-apiuserpermissionsbundle](https://github.com/backoffice-plus/kimai-apiuserpermissionsbundle) | backoffice-plus | MIT (only in `composer.json`) | 102 | add api route for user permissions | ported: [`api-user-permissions`](api-user-permissions) |
+| [kimai-user-preference-bundle](https://github.com/backoffice-plus/kimai-user-preference-bundle) | backoffice-plus | MIT (only in `composer.json`) | 109 | enables workhours and holidays in user preferences | ported: [`user-preference`](user-preference) |
+| [kimai-customfieldsbundle](https://github.com/backoffice-plus/kimai-customfieldsbundle) | backoffice-plus | MIT (only in `composer.json`) | 112 | add custom fields | ported: [`activity-icon`](activity-icon) |
+| [kimai-auto-profile-bundle](https://github.com/TheFehr/kimai-auto-profile-bundle) | TheFehr | MIT | 116 | Automatically switches the datatable profile (desktop/mobile) based on the browser viewport width | ported: [`auto-profile`](auto-profile) |
+| [CustomFieldsBundle](https://github.com/LibreCodeCoop/CustomFieldsBundle) | LibreCodeCoop | AGPL-3.0 | 128 | add custom fields | ported: [`custom-fields`](custom-fields) |
+| [kimai-timesheet-category-bundle](https://github.com/backoffice-plus/kimai-timesheet-category-bundle) | backoffice-plus | MIT (only in `composer.json`) | 134 | add category to timesheet | ported: [`timesheet-category`](timesheet-category) |
+| [WeekendTrackingBundle](https://github.com/Wolfimschafspelz/WeekendTrackingBundle) | Wolfimschafspelz | MIT | 137 | A Kimai 2 plugin to track weekend times | ported: [`weekend-tracking`](weekend-tracking) |
 | [LoginAlertsBundle](https://github.com/6801318d8d/LoginAlertsBundle) | 6801318d8d | MIT | 171 | Push failed Kimai logins and wrong two-factor codes to ntfy, as they happen | |
 | [kimai_plugin_archive-timesheets-command](https://github.com/district09/kimai_plugin_archive-timesheets-command) | district09 | MIT | 173 | A Kimai 2 plugin, which allows you to archive timesheets older than a specified timeframe, using a command | |
 | [DashNewsBundle](https://github.com/synsi23b/DashNewsBundle) | synsi23b | MIT | 189 | Display news in the Dashboard of users | |
@@ -31,10 +31,10 @@ State: empty (not started), "in progress" or "ported".
 | [kimai-loopback-auth-plugin](https://github.com/moonexpr/kimai-loopback-auth-plugin) | moonexpr | MIT | 231 | Passwordless auto-login for same-machine (loopback) requests via the REMOTE_USER FastCGI param. No core files  | |
 | [HostTimezoneBundle](https://github.com/Bucket1616/HostTimezoneBundle) | Bucket1616 | MIT | 257 | Allows individual Kimai users to automatically sync their profile timezone with their browser's detected timez | |
 | [kimai-apijwtbundle](https://github.com/backoffice-plus/kimai-apijwtbundle) | backoffice-plus | MIT (only in `composer.json`) | 262 | add jwt authorization | |
-| [Fail2BanBundle](https://github.com/Keleo/Fail2BanBundle) | Keleo | MIT | 278 | A Kimai plugin which logs all failed login attempts to a dedicated logfile, which can be consumed by Fail2Ban | |
+| [Fail2BanBundle](https://github.com/Keleo/Fail2BanBundle) | Keleo | MIT | 278 | A Kimai plugin which logs all failed login attempts to a dedicated logfile, which can be consumed by Fail2Ban | ported: [`fail2ban`](fail2ban) |
 | [kimai-timesheet-renderer](https://github.com/tinboyko/kimai-timesheet-renderer) | tinboyko | MIT (only in `composer.json`) | 285 | Codality mods | |
-| [DeductionTimeBundle](https://github.com/Keleo/DeductionTimeBundle) | Keleo | MIT | 303 | Configure certain activities as deduction time, resulting in negative durations for timesheets | |
-| [InvoiceFormatFixationBundle](https://github.com/Keleo/InvoiceFormatFixationBundle) | Keleo | MIT | 307 | Kimai extension to configure a language, which will be used to format money, date and time values in invoices | |
+| [DeductionTimeBundle](https://github.com/Keleo/DeductionTimeBundle) | Keleo | MIT | 303 | Configure certain activities as deduction time, resulting in negative durations for timesheets | ported: [`deduction-time`](deduction-time) |
+| [InvoiceFormatFixationBundle](https://github.com/Keleo/InvoiceFormatFixationBundle) | Keleo | MIT | 307 | Kimai extension to configure a language, which will be used to format money, date and time values in invoices | ported: [`invoice-format-fixation`](invoice-format-fixation) |
 | [TimerSecondsBundle](https://github.com/6801318d8d/TimerSecondsBundle) | 6801318d8d | MIT | 318 | Show the running Kimai timer as HH:MM:SS, refreshed every second, and times and durations with seconds | |
 | [GitLabBundle](https://github.com/LibreCodeCoop/GitLabBundle) | LibreCodeCoop | MIT | 333 | Integrate GitLab estimate and spend to Kimai | |
 | [kimai-plugin-description-suggestions](https://github.com/cloudchristoph/kimai-plugin-description-suggestions) | cloudchristoph | MIT | 349 | Kimai plugin that suggests your recent description texts below the description field in timesheet forms, based | |
@@ -44,7 +44,7 @@ State: empty (not started), "in progress" or "ported".
 | [AutoRefreshBundle](https://github.com/6801318d8d/AutoRefreshBundle) | 6801318d8d | MIT | 360 | Keep open Kimai pages up to date, within a second, with timesheets changed in the mobile app, another device o | |
 | [kimai2-custom-export](https://github.com/arno1979/kimai2-custom-export) | arno1979 | MIT (only in `composer.json`) | 408 | A Kimai 2 plugin | |
 | [RunningBalanceBundle](https://github.com/Benimautner/RunningBalanceBundle) | Benimautner | AGPL-3.0 | 421 | A simple demo plugin for Kimai | |
-| [RecalculateRatesBundle](https://github.com/Keleo/RecalculateRatesBundle) | Keleo | MIT | 423 | A Kimai plugin, which forces recalculation of hourly/fixed rates on timesheet update | |
+| [RecalculateRatesBundle](https://github.com/Keleo/RecalculateRatesBundle) | Keleo | MIT | 423 | A Kimai plugin, which forces recalculation of hourly/fixed rates on timesheet update | ported: [`recalculate-rates`](recalculate-rates) |
 | [kimai2-SmallBusinessRuleBundle](https://github.com/LiaraAlis/kimai2-SmallBusinessRuleBundle) | LiaraAlis | MIT | 429 | Kimai2 bundle which adds a function for small business regulation as it is possible in Germany and Austria | |
 | [kimai-plugin-compact-week-report](https://github.com/cloudchristoph/kimai-plugin-compact-week-report) | cloudchristoph | MIT | 438 | Kimai plugin with a compact weekly report: one row per customer/project without activity breakdown, with round | |
 | [kimai-sevdesk-plugin](https://github.com/vanlueckn/kimai-sevdesk-plugin) | vanlueckn | MIT (only in `composer.json`) | 438 | A plugin for kimai for creating invoices in sevdesk | |
@@ -53,7 +53,7 @@ State: empty (not started), "in progress" or "ported".
 | [TimerNotesBundle](https://github.com/6801318d8d/TimerNotesBundle) | 6801318d8d | MIT | 454 | Notes, edit and stop-and-start-next for the running timer, from Kimai's toolbar | |
 | [kimai-duration-plugin](https://github.com/glorpen/kimai-duration-plugin) | glorpen | GPL-3.0 | 455 | Enables setting duration rounding option (same as global one) to override rounding for any Customer, Project o | |
 | [ReadOnlyAccessBundle](https://github.com/fungus75/ReadOnlyAccessBundle) | fungus75 | MIT | 483 | A Kimai 2 plugin, that creates a readonly user who can show recorded times for a special company | |
-| [LockdownPerUserBundle](https://github.com/Keleo/LockdownPerUserBundle) | Keleo | MIT | 491 | Allows to set the lockdown period per user | |
+| [LockdownPerUserBundle](https://github.com/Keleo/LockdownPerUserBundle) | Keleo | MIT | 491 | Allows to set the lockdown period per user | ported: [`lockdown-per-user`](lockdown-per-user) |
 | [kimai2-SmallBusinessExtraTaxBundle](https://github.com/nestorPons/kimai2-SmallBusinessExtraTaxBundle) | nestorPons | MIT (only in `composer.json`) | 511 | Kimai2 bundle which adds a function for small business regulation as it is possible in Germany and Austria | |
 | [AppPushBundle](https://github.com/6801318d8d/AppPushBundle) | 6801318d8d | MIT | 523 | Tell phone apps at once when your Kimai timesheets change, through UnifiedPush or a direct event stream | |
 | [kimai-ai-chatbot](https://github.com/asyntai/kimai-ai-chatbot) | asyntai | MIT | 525 | Adds the Asyntai AI chat assistant to Kimai. It answers your users around the clock, in their language | |
@@ -66,7 +66,7 @@ State: empty (not started), "in progress" or "ported".
 | [CustomerGroupsBundle](https://github.com/6801318d8d/CustomerGroupsBundle) | 6801318d8d | MIT | 708 | Collapsible customer groups in Kimai's project lists, select lists as tall as the window, no keyboard on touch | |
 | [kimai-user-activity-report](https://github.com/eudo1111/kimai-user-activity-report) | eudo1111 | MIT | 719 | User activity report for Kimai | |
 | [SimpleAccountingBundle](https://github.com/kimai/SimpleAccountingBundle) | kimai | MIT | 720 | A Kimai plugin for simple accounting | |
-| [CustomCSSBundle](https://github.com/Keleo/CustomCSSBundle) | Keleo | MIT | 733 | Edit custom CSS rules through an administration screen | |
+| [CustomCSSBundle](https://github.com/Keleo/CustomCSSBundle) | Keleo | MIT | 733 | Edit custom CSS rules through an administration screen | ported: [`custom-css`](custom-css) |
 | [CalDavSyncBundle](https://github.com/6801318d8d/CalDavSyncBundle) | 6801318d8d | MIT | 800 | Copy finished Kimai timesheets into any CalDAV calendar (one way), as they are saved | |
 | [kimai-invoice-emailer-plugin](https://github.com/adkinteractive/kimai-invoice-emailer-plugin) | adkinteractive | MIT | 803 | Send invoices and payment reminders to customers via email | |
 | [WhatsappRemindersBundle](https://github.com/arabybot/WhatsappRemindersBundle) | arabybot | MIT | 865 | Reminds people on WhatsApp of a timer they left running and of a working day without recorded time | |
@@ -136,3 +136,19 @@ State: empty (not started), "in progress" or "ported".
 | [kimai-plugins](https://github.com/srsgores/kimai-plugins) | It has no licence. |
 | [Ticket Title Linker](https://www.kimai.org/en/store/pcsg-ticket-title-linker-bundle.html), [Trainee Report](https://www.kimai.org/en/store/pcsg-trainee-report-bundle.html) | They are free of charge, but their page shows no source repository and no licence. |
 | The 21 paid plugins of the store | Their terms do not permit a copy. |
+
+## Notes on the ports
+
+Each port gives the same pages, forms, answers and database rows as the PHP
+plugin in Kimai 2.78, with these exceptions:
+
+- `favourite-timesheet-api`: the original gives each user all data of the
+  records, also budgets, the preferences of the user and the members of the
+  teams. The port gives the records as `/api/timesheets/recent` does, which is
+  what the description of the original promises.
+- `recalculate-rates`: the original is for Kimai 1 and stops Kimai 2.78. For the
+  comparison, the types of its calculator and its setting were corrected.
+- `custom-css`: the original lists its files in the order of the file system.
+  The port sorts them by name.
+- `weekend-tracking`: the original is for an old Kimai and uses a widget that
+  does not exist now, so there was no comparison.

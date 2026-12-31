@@ -3,7 +3,7 @@
 use kimai_rs::configuration::SystemConfiguration;
 use kimai_rs::doctrine::entity::read_text;
 use kimai_rs::timesheet::PluginMode;
-use kimai_rs::timesheet::calculators::RecordCalculator;
+use kimai_rs::timesheet::calculators::{Calculation, RecordCalculator};
 use kimai_rs::timesheet::record::Timesheet;
 use kimai_rs::timesheet::rounding::{Part, RoundingMode};
 use kimai_rs::user::User;
@@ -11,7 +11,6 @@ use kimai_rs::validator::violate;
 use php2rs_compatibility_tools::date::object::thrown;
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown};
-use php2rs_doctrine_dbal::Connection;
 use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::exception::Error;
 
@@ -22,7 +21,12 @@ const LUNCH: i64 = 1800;
 pub(crate) struct Extra;
 
 impl RecordCalculator for Extra {
-    fn calculate(&self, _: &Connection, record: &Timesheet, _: &PhpArray) -> Result<(), Thrown> {
+    fn calculate(
+        &self,
+        _: &Calculation<'_>,
+        record: &Timesheet,
+        _: &PhpArray,
+    ) -> Result<(), Thrown> {
         if record.description()?.contains("[extra]") {
             record.set_rate(record.rate()? + 10.0)?;
         }
@@ -37,7 +41,7 @@ pub(crate) struct Pause;
 impl RecordCalculator for Pause {
     fn calculate(
         &self,
-        _: &Connection,
+        _: &Calculation<'_>,
         record: &Timesheet,
         changes: &PhpArray,
     ) -> Result<(), Thrown> {

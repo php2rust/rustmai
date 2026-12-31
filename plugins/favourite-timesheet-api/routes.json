@@ -1,0 +1,11 @@
+{
+  "get_favourite_timesheets": {
+    "path": "/api/timesheets/favourite",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\FavouriteTimesheetApiBundle\\Controller\\FavouriteTimesheetApiController::cgetAction"
+    }
+  }
+}

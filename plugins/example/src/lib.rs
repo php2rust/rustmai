@@ -24,6 +24,7 @@ use kimai_rs::calendar::{CalendarSource, DragSource};
 use kimai_rs::command::command;
 use kimai_rs::doctrine::RequestDatabase;
 use kimai_rs::doctrine::entity::id_of;
+use kimai_rs::error::throwable;
 use kimai_rs::form::fields::YES_NO_TYPE;
 use kimai_rs::invoice::calculator::Calculator;
 use kimai_rs::invoice::document::Document;
@@ -60,6 +61,7 @@ use symfony_console::ConsoleError;
 use symfony_console::application::SharedCommand;
 use symfony_form::extension::core::types::{integer_type, text_type};
 use symfony_http_kernel::controller_resolver::Class;
+use symfony_http_kernel::exception::Throwable;
 use symfony_mime::Email;
 use symfony_translation_contracts::TranslatorInterface as _;
 use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
@@ -74,14 +76,8 @@ use crate::controller::ROUTE;
 
 const HOMEPAGE: &str = env!("CARGO_PKG_HOMEPAGE");
 
-/// What `build.rs` made of `templates/`.
-#[expect(clippy::all, reason = "generated code")]
-mod templates {
-    include!(concat!(env!("OUT_DIR"), "/templates.rs"));
-}
-
-/// The files of `translations/`.
-static TRANSLATIONS: &[Messages] = include!(concat!(env!("OUT_DIR"), "/translations.rs"));
+kimai_rs::plugin_templates!();
+kimai_rs::plugin_translations!();
 
 static MIGRATIONS: [Migration; 2] = [
     Migration::new(
@@ -93,6 +89,22 @@ static MIGRATIONS: [Migration; 2] = [
         include_str!("../migrations/Version20261231100000.sql"),
     ),
 ];
+
+/// The field of the preference.
+fn mood() -> Result<Field, ValidatorError> {
+    let short = Length::new(LengthOptions {
+        max: Some(10),
+        ..LengthOptions::default()
+    })?;
+    Ok(Field {
+        name: "example_mood",
+        section: "example",
+        order: 1000,
+        class: text_type::CLASS,
+        options: php_array!["label" => "example.mood"],
+        constraints: vec![Arc::new(short)],
+    })
+}
 
 /// The plugin.
 pub struct Example;
@@ -181,23 +193,12 @@ impl Plugin for Example {
         &[("example_mood", Some("happy"))]
     }
 
-    fn preferences(&self) -> Result<Vec<Field>, ValidatorError> {
-        let short = Length::new(LengthOptions {
-            max: Some(10),
-            ..LengthOptions::default()
-        })?;
-        Ok(vec![Field {
-            name: "example_mood",
-            section: "example",
-            order: 1000,
-            class: text_type::CLASS,
-            options: php_array!["label" => "example.mood"],
-            constraints: vec![Arc::new(short)],
-        }])
+    fn preferences(&self, _: &Services, _: &Object) -> Result<Vec<Field>, Throwable> {
+        mood().map(|field| vec![field]).map_err(throwable)
     }
 
     fn preference_columns(&self, _: Location) -> Result<Vec<Field>, ValidatorError> {
-        self.preferences()
+        mood().map(|field| vec![field])
     }
 
     fn own_fields(&self, owner: Owner, _: &Object) -> Result<Vec<OwnField>, Thrown> {

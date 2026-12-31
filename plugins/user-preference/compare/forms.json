@@ -1,0 +1,7 @@
+[
+  {"name": "hours of work", "form": "user_preferences_form", "path": "/en/profile/worker/prefs", "fields": {"[preferences][work_monday][value]": "28800", "[preferences][holidays][value]": "24.5"}},
+  {"name": "less than zero", "form": "user_preferences_form", "path": "/en/profile/worker/prefs", "fields": {"[preferences][work_friday][value]": "-1"}},
+  {"name": "no number", "form": "user_preferences_form", "path": "/en/profile/worker/prefs", "fields": {"[preferences][work_sunday][value]": "abc"}},
+  {"name": "nothing", "form": "user_preferences_form", "path": "/de/profile/worker/prefs", "fields": {"[preferences][work_tuesday][value]": ""}},
+  {"name": "another user", "user": "boss", "form": "user_preferences_form", "path": "/en/profile/lead/prefs", "fields": {"[preferences][holidays][value]": "30"}}
+]

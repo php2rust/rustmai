@@ -1,0 +1,11 @@
+{
+  "me_user_permissions": {
+    "path": "/api/users/me/permissions",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ApiUserPermissionsBundle\\Controller\\UserPermissionsController::mePermissionsAction"
+    }
+  }
+}

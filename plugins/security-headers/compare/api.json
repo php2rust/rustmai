@@ -1,0 +1,5 @@
+[
+  {"name": "answer of the API", "method": "GET", "path": "/api/ping", "user": "worker"},
+  {"name": "unknown address of the API", "method": "GET", "path": "/api/nothing", "user": "worker"},
+  {"name": "redirect", "method": "GET", "path": "/en/timesheet/999999/edit", "user": "worker", "session": "none"}
+]
