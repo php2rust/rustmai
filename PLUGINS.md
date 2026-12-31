@@ -66,6 +66,7 @@ the comparison in `plugins/NAME/compare/`.
 | `Controller/` | `controllers` |
 | `Resources/views/` | `templates`; `build.rs` compiles the directory `templates` |
 | `getFunctions()` of a Twig extension | `plugin_build::plugin_with_functions` in `build.rs`, in place of `plugin` |
+| `twig.form_themes` that `prepend()` adds | `form_themes` |
 | `Resources/translations/` | `translations`; `build.rs` lists the directory `translations` |
 | `Migrations/` | `migrations`, as SQL files |
 | `Entity/` | `entities` |

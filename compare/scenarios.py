@@ -28,6 +28,8 @@ import urllib.request
 
 from signed_in import COOKIE, NORMALIZERS, remember_me
 
+# A random UUID, such as the name of a series.
+RANDOM_ID = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b")
 FILES = pathlib.Path(__file__).resolve().parent / "scenarios"
 SERVERS = {
     "Kimai": os.environ.get("REFERENCE_URL", "http://127.0.0.1:8001"),

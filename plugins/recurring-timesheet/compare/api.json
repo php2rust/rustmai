@@ -1,0 +1,10 @@
+[
+  {"name": "restart a series", "method": "PATCH", "path": "/api/timesheets/2/restart"},
+  {"name": "restart a series with all values", "method": "PATCH", "path": "/api/timesheets/3/restart", "json": {"copy": "all"}},
+  {"name": "duplicate a series", "method": "PATCH", "path": "/api/timesheets/3/duplicate", "user": "boss"},
+  {"name": "read a series", "method": "GET", "path": "/api/timesheets/2"},
+  {"name": "list with all values", "method": "GET", "path": "/api/timesheets?full=true"},
+  {"name": "start a series", "method": "PATCH", "path": "/api/timesheets/1/meta", "json": {"name": "recurring", "value": "1"}},
+  {"name": "change the interval", "method": "PATCH", "path": "/api/timesheets/2/meta", "json": {"name": "recurring_interval", "value": "3 month"}},
+  {"name": "a wrong interval", "method": "PATCH", "path": "/api/timesheets/2/meta", "json": {"name": "recurring_interval", "value": "3 hours"}}
+]

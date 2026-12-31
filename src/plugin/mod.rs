@@ -746,6 +746,11 @@ pub trait Plugin: Send + Sync {
         Vec::new()
     }
 
+    /// `twig.form_themes`: the templates with the blocks of those types.
+    fn form_themes(&self) -> &'static [&'static str] {
+        &[]
+    }
+
     /// The extensions of forms (`AbstractTypeExtension`).
     fn form_extensions(&self, _: &Arc<FormContext>) -> Vec<FormTypeExtensionRef> {
         Vec::new()

@@ -1,0 +1,109 @@
+[
+ {
+  "name": "help",
+  "command": [
+   "kimai:recurring-timesheet:run",
+   "--help"
+  ]
+ },
+ {
+  "name": "a wrong date",
+  "command": [
+   "kimai:recurring-timesheet:run",
+   "--date=x"
+  ],
+  "exit": 2
+ },
+ {
+  "name": "a date that does not exist",
+  "command": [
+   "kimai:recurring-timesheet:run",
+   "--date=2026-02-31",
+   "--dry-run"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "before all series",
+  "command": [
+   "kimai:recurring-timesheet:run",
+   "--date=2020-01-01",
+   "-v"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "dry run",
+  "command": [
+   "kimai:recurring-timesheet:run",
+   "--date=2026-04-05",
+   "--dry-run",
+   "-v"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "run",
+  "command": [
+   "kimai:recurring-timesheet:run",
+   "--date=2026-04-05",
+   "-v"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "run without details",
+  "command": [
+   "kimai:recurring-timesheet:run",
+   "--date=2026-03-29"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "quiet",
+  "command": [
+   "kimai:recurring-timesheet:run",
+   "--date=2026-04-05",
+   "-q"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "no permission",
+  "command": [
+   "kimai:recurring-timesheet:run",
+   "--date=2026-04-05",
+   "-v"
+  ],
+  "exit": 1,
+  "sql": "INSERT INTO kimai2_roles_permissions (role_id, permission, allowed) SELECT id, 'create_own_timesheet', 0 FROM kimai2_roles WHERE name = 'ROLE_USER';"
+ },
+ {
+  "name": "no permission, dry run",
+  "command": [
+   "kimai:recurring-timesheet:run",
+   "--date=2026-04-05",
+   "-v",
+   "--dry-run"
+  ],
+  "exit": 1,
+  "sql": "INSERT INTO kimai2_roles_permissions (role_id, permission, allowed) SELECT id, 'create_own_timesheet', 0 FROM kimai2_roles WHERE name = 'ROLE_USER';"
+ },
+ {
+  "name": "no overlap",
+  "command": [
+   "kimai:recurring-timesheet:run",
+   "--date=2026-04-05",
+   "-v"
+  ],
+  "exit": 1,
+  "sql": "INSERT INTO kimai2_configuration (name, value) VALUES ('timesheet.rules.allow_overlapping_records', '0');"
+ },
+ {
+  "name": "nothing to do",
+  "command": [
+   "kimai:recurring-timesheet:run"
+  ],
+  "sql": "DELETE FROM kimai2_timesheet_meta;"
+ }
+]

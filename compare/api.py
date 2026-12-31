@@ -26,7 +26,7 @@ import urllib.request
 
 from forms import ROWS, forget, restore, snapshot
 from scenarios import FILES as SCENARIOS
-from scenarios import SERVERS, Browser, change, sign_in, sql
+from scenarios import RANDOM_ID, SERVERS, Browser, change, sign_in, sql
 from signed_in import remember_me
 
 FILES = pathlib.Path(__file__).resolve().parent / "api"
@@ -91,7 +91,7 @@ def compare(name: str, case: dict, browsers: dict) -> bool:
         opener = browsers[address, case.get("user", "worker"), case.get("session", "full")]
         try:
             answers.append(send(opener, address, case))
-            rows.append(sql(ROWS))
+            rows.append(RANDOM_ID.sub("UUID", sql(ROWS)))
         finally:
             restore()
     same = answers[0] == answers[1] and rows[0] == rows[1]

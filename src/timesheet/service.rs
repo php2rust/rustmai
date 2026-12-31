@@ -54,12 +54,25 @@ impl Error {
 pub struct TimesheetService {
     rules: Arc<RuleContext>,
     validator: Arc<RecursiveValidator>,
+    ignored: &'static [&'static str],
 }
 
 impl TimesheetService {
     /// The service with the rules for the user of a request.
     pub const fn new(rules: Arc<RuleContext>, validator: Arc<RecursiveValidator>) -> Self {
-        Self { rules, validator }
+        Self {
+            rules,
+            validator,
+            ignored: &[],
+        }
+    }
+
+    /// `setIgnoreValidationCodes($validationCodes)`: a record that breaks only
+    /// these rules is saved.
+    #[must_use]
+    pub const fn without_rules(mut self, codes: &'static [&'static str]) -> Self {
+        self.ignored = codes;
+        self
     }
 
     fn manager(&self) -> Result<&Arc<EntityManager>, Thrown> {
@@ -130,7 +143,11 @@ impl TimesheetService {
     pub fn validate(&self, record: &Timesheet) -> Result<(), Error> {
         let violations = self.validator.validate(&record.value(), None, None);
         let violations = violations.map_err(|error| error.to_thrown())?;
-        if violations.is_empty() {
+        let is_ignored = |code: Option<&str>| code.is_some_and(|code| self.ignored.contains(&code));
+        if violations
+            .iter()
+            .all(|violation| is_ignored(violation.get_code()))
+        {
             return Ok(());
         }
         Err(Error::Invalid(violations))
