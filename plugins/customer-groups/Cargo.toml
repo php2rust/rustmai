@@ -1,0 +1,25 @@
+[package]
+name = "rustmai-customer-groups"
+version = "1.5.1"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Collapsible customer groups in Kimai's project lists, select lists as tall as the window, no keyboard on touch, default project and activity and required customer in the timesheet forms"
+homepage = "https://github.com/6801318d8d/CustomerGroupsBundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "customer_groups"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+serde_json.workspace = true
+symfony-form.workspace = true
+symfony-translation-contracts.workspace = true
+twig.workspace = true

@@ -1,0 +1,416 @@
+{% extends 'reporting/layout.html.twig' %}
+{% import "macros/charts.html.twig" as charts %}
+{% import "macros/widgets.html.twig" as widgets %}
+{% import "macros/progressbar.html.twig" as progress %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {{ encore_entry_link_tags('chart') }}
+{% endblock %}
+
+{% block head %}
+    {{ parent() }}
+    {{ encore_entry_script_tags('chart') }}
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {% set options = {'label': 'duration', 'title': 'name', 'legend': {'display': false}} %}
+    {% if view_revenue %}
+        {% set options = options|merge({'footer': 'rate'}) %}
+    {% endif %}
+    {{ charts.doughnut_javascript(options) }}
+    <script type="text/javascript">
+        document.addEventListener('kimai.initialized', function() {
+            {% if project is not null and activities is not empty %}
+                document.dispatchEvent(new Event('render.project{{ project.id }}Activity'));
+            {% endif %}
+        });
+    </script>
+{% endblock %}
+
+{% block report_form_layout %}
+    {{ form_widget(form.project, {'label': false}) }}
+    {{ form_widget(form.month, {'label': false}) }}
+{% endblock %}
+
+{% block report %}
+    {% set hasData = project is not null and project_view is not null %}
+
+    {% if hasData %}
+        {% set currency = project.customer.currency %}
+        {% set chartPrefix = 'project' ~ project.id %}
+        {% set totalDuration = 0 %}
+        {% for stat in activities %}
+            {% set totalDuration = totalDuration + stat.duration %}
+        {% endfor %}
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <h3 class="card-title me-3">
+                    {{ widgets.label_project(project, {'inherit': false}) }}
+                </h3>
+                <div class="card-actions">
+                    {{ widgets.badge_counter(totalDuration|duration) }}
+                    {% if view_revenue %}
+                        {% set totalRate = 0.0 %}
+                        {% for stat in activities %}
+                            {% set totalRate = totalRate + stat.rate %}
+                        {% endfor %}
+                        {{ widgets.badge_counter(totalRate|money(currency)) }}
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="tab-content mt-2 p-2 ps-3">
+                <div class="chart tab-pane active" id="details-chart">
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-6 col-md-7 col-lg-7 col-xl-6 col-xxl-5">
+                            <div class="datagrid" style="--tblr-datagrid-item-width: 12rem">
+                                <div class="datagrid-item" {{ widgets.customer_row_attr(project.customer) }}>
+                                    <div class="datagrid-title">
+                                        {{ 'customer'|trans }}
+                                    </div>
+                                    <div class="datagrid-content">
+                                        {{ widgets.label_customer(project.customer) }}
+                                    </div>
+                                </div>
+                                <div class="datagrid-item" {{ widgets.project_row_attr(project) }}>
+                                    <div class="datagrid-title">
+                                        {{ 'project'|trans }}
+                                    </div>
+                                    <div class="datagrid-content">
+                                        {{ widgets.label_project(project) }}
+                                    </div>
+                                </div>
+
+                                {# Start & End #}
+                                {% if project.start is not null %}
+                                    <div class="datagrid-item">
+                                        <div class="datagrid-title">
+                                            {{ 'start'|trans }}
+                                        </div>
+                                        <div class="datagrid-content">
+                                            {{ project.start|date_short }}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                {% if project.end is not null %}
+                                    <div class="datagrid-item">
+                                        <div class="datagrid-title">
+                                            {{ 'end'|trans }}
+                                        </div>
+                                        <div class="datagrid-content">
+                                            {{ project.end|date_short }}
+                                        </div>
+                                    </div>
+                                {% endif %}
+
+                                {# Project Description #}
+                                {% if project.comment is not empty %}
+                                    <div class="datagrid-item">
+                                        <div class="datagrid-title">
+                                            {{ 'comment'|trans }}
+                                        </div>
+                                        <div class="datagrid-content">
+                                            {{ project.comment|comment2html(true) }}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-xs-12 col-sm-6 col-md-5 col-lg-5 col-xl-6 col-xxl-7">
+                            {# Project Budget Progressbar #}
+                            {% if budget_stats is not null and (show_time_budget or show_money_budget) %}
+                                <div class="mb-3">
+                                        {% if show_money_budget %}
+                                            <div class="fw-bold mb-1">
+                                                {{ 'Kostendach der laufenden KoGu'|trans }}
+                                                {% if budget_stats.isMonthlyBudget() %}
+                                                    ({{ 'budgetType_month'|trans }})
+                                                {% endif %}
+                                            </div>
+                                            <div class="mb-3">
+                                                {{ progress.progressbar_budget(budget_stats, project.customer.currency) }}
+                                            </div>
+                                        {% endif %}
+                                        {% if activity_share is not empty %}
+                                            {% set shareStats = activity_share|filter(stat => stat.activity is not null and stat.duration > 0)|sort((a, b) => b.duration <=> a.duration) %}
+                                            {% set shareTotal = 0 %}
+                                            {% for stat in shareStats %}
+                                                {% set shareTotal = shareTotal + stat.duration %}
+                                            {% endfor %}
+                                            {% if shareTotal > 0 %}
+                                                <div class="fw-bold mb-1">
+                                                    {{ 'report_project_context_activity_share'|trans({}, 'reporting') }}
+                                                </div>
+                                                <div class="mb-3">
+                                                        <div class="progress-group">
+                                                            <div class="progress-title">
+                                                                <span class="progress-text">
+                                                                    {{ shareTotal|duration }}
+                                                                </span>
+                                                                <span class="progress-number text-end">
+                                                                    <strong>100%</strong>
+                                                                </span>
+                                                            </div>
+                                                            <div class="progress">
+                                                                {% for stat in shareStats %}
+                                                                    {% set percentage = (100 / (shareTotal / stat.duration)) %}
+                                                                    {% set color = stat.activity.color|colorize(stat.activity.name) %}
+                                                                    <div class="progress-bar" role="progressbar" title="{{ stat.name }}: {{ stat.duration|duration }} ({{ percentage|number_format(1) }}%)" aria-valuenow="{{ percentage|number_format(1, '.', '') }}" aria-valuemin="0" aria-valuemax="100" style="width: {{ percentage|number_format(2, '.', '') }}%; background-color: {{ color }}"></div>
+                                                                {% endfor %}
+                                                            </div>
+                                                            <small>
+                                                                {% for stat in shareStats %}
+                                                                    {% set percentage = (100 / (shareTotal / stat.duration)) %}
+                                                                    {% set color = stat.activity.color|colorize(stat.activity.name) %}
+                                                                    <span class="me-2 text-nowrap">
+                                                                        <span class="badge me-1" style="background-color: {{ color }}">&nbsp;</span>{{ stat.name }} {{ percentage|number_format(1) }}%
+                                                                    </span>
+                                                                {% endfor %}
+                                                            </small>
+                                                        </div>
+                                                </div>
+                                            {% endif %}
+                                        {% endif %}
+                                        {# Monthly Budget Progressbar based on Project Duration #}
+                                        {% if show_money_budget and project.start is not null and project.end is not null and budget_stats is not null and budget_stats.hasBudget() %}
+                                            {% set projectStart = project.start %}
+                                            {% set projectEnd = project.end %}
+                                            {% set dateDiff = projectEnd.diff(projectStart) %}
+                                            {% set totalMonths = (dateDiff.y * 12) + dateDiff.m %}
+                                            {% if dateDiff.d > 0 %}
+                                                {% set totalMonths = totalMonths + 1 %}
+                                            {% endif %}
+                                            {% if totalMonths == 0 %}
+                                                {% set totalMonths = 1 %}
+                                            {% endif %}
+                                            {% if totalMonths > 0 %}
+                                                {% set totalBudget = budget_stats.getBudget() %}
+                                                {% set monthlyBudget = totalBudget / totalMonths %}
+                                                {% set currentMonthSpent = 0.0 %}
+                                                {% for stat in activities %}
+                                                    {% set currentMonthSpent = currentMonthSpent + stat.rateBillable %}
+                                                {% endfor %}
+                                                {% set monthlyBudgetOpen = monthlyBudget - currentMonthSpent %}
+                                                {% if monthlyBudgetOpen < 0 %}
+                                                    {% set monthlyBudgetOpen = 0 %}
+                                                {% endif %}
+                                                <div class="fw-bold mb-1">
+                                                    {{ 'budget'|trans }} ({{ 'budgetType_month'|trans }})
+                                                </div>
+                                                <div class="mb-3">
+                                                    {% set options = {
+                                                        'max': monthlyBudget,
+                                                        'current': currentMonthSpent,
+                                                        'open': monthlyBudgetOpen,
+                                                        'format': 'money',
+                                                        'currency': currency,
+                                                        'trans_percent_open': 'stats.percentUsedLeft_month',
+                                                        'trans_percent_spent': 'stats.percentUsed_month',
+                                                    } %}
+                                                    {{ progress.progressbar_full(options) }}
+                                                </div>
+                                            {% endif %}
+                                        {% endif %}
+                                        {% if show_time_budget %}
+                                            <div class="fw-bold mb-1">
+                                                {{ 'timeBudget'|trans }}
+                                                {% if budget_stats.isMonthlyBudget() %}
+                                                    ({{ 'budgetType_month'|trans }})
+                                                {% endif %}
+                                            </div>
+                                            <div class="mb-3">
+                                                {{ progress.progressbar_timebudget(budget_stats) }}
+                                            </div>
+                                        {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                {# Activity Chart and Info #}
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title me-3">
+                            {{ 'activity'|trans }} – {{ month_start|date_short }} – {{ month_end|date_short }}
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        {% if activities is empty %}
+                            <div class="alert alert-info">
+                                {{ 'error.no_entries_found'|trans }}
+                            </div>
+                        {% else %}
+                            {{ _self.activity_tab(activities, totalDuration, currency, chartPrefix, view_revenue) }}
+                        {% endif %}
+                    </div>
+                </div>
+
+                {# User Activity Section #}
+                {% if user_activity is not null %}
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title me-3">
+                                {{ 'user'|trans }} – {{ month_start|date_short }} – {{ month_end|date_short }}
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            {% if not user_activity.hasData %}
+                                <div class="alert alert-info mb-0">
+                                    {{ 'error.no_entries_found'|trans }}
+                                </div>
+                            {% else %}
+                                {% set activityList = user_activity.activities %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover dataTable">
+                                        <thead>
+                                            <tr>
+                                                <th>{{ 'user'|trans }}</th>
+                                                {% for activity in activityList %}
+                                                    <th class="text-end">
+                                                        {% if is_granted('view_other_timesheet') %}
+                                                            <a href="{{ widgets.search_filter('admin_timesheet', {'project': project.id, 'activity': activity.id, 'begin': month_start, 'end': month_end}) }}">
+                                                                {{ activity.name }}
+                                                            </a>
+                                                        {% else %}
+                                                            <a href="{{ widgets.search_filter('timesheet', {'project': project.id, 'activity': activity.id, 'begin': month_start, 'end': month_end}) }}">
+                                                                {{ activity.name }}
+                                                            </a>
+                                                        {% endif %}
+                                                    </th>
+                                                {% endfor %}
+                                                <th class="text-end">{{ 'stats.durationTotal'|trans }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for userInfo in user_activity.users %}
+                                                {% set uid = userInfo.id %}
+                                                {% set userRow = user_activity.matrix[uid]|default({}) %}
+                                                {% set userTotal = user_activity.userTotals[uid]|default(0) %}
+                                                <tr>
+                                                    <td class="text-nowrap">
+                                                        {% if is_granted('view_other_timesheet') %}
+                                                            <a href="{{ widgets.search_filter('admin_timesheet', {'project': project.id, 'user': userInfo.id, 'begin': month_start, 'end': month_end}) }}">
+                                                                {{ widgets.label_dot(userInfo.name, userInfo.color) }}
+                                                            </a>
+                                                        {% else %}
+                                                            {{ widgets.label_dot(userInfo.name, userInfo.color) }}
+                                                        {% endif %}
+                                                    </td>
+                                                    {% for activity in activityList %}
+                                                        {% set value = userRow[activity.id]|default(0) %}
+                                                        <td class="text-end text-nowrap">
+                                                            {% if value > 0 %}
+                                                                {{ value|duration }}
+                                                            {% else %}
+                                                                &ndash;
+                                                            {% endif %}
+                                                        </td>
+                                                    {% endfor %}
+                                                    <td class="text-end text-nowrap">
+                                                        {{ userTotal|duration }}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                        <tfoot>
+                                            <tr class="summary">
+                                                <td>{{ 'stats.durationTotal'|trans }}</td>
+                                                {% for activity in activityList %}
+                                                    {% set total = user_activity.activityTotals[activity.id]|default(0) %}
+                                                    <td class="text-end text-nowrap">
+                                                        {{ total|duration }}
+                                                    </td>
+                                                {% endfor %}
+                                                <td class="text-end text-nowrap">
+                                                    {{ user_activity.totalDuration|duration }}
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+            </div>
+        </div>
+    {% else %}
+        {{ widgets.nothing_found() }}
+    {% endif %}
+{% endblock %}
+
+{#
+    activities       = array<ActivityStatistic>
+    totalDuration    = int
+    currency         = string
+    chartPrefix      = string
+    view_revenue     = boolean
+#}
+{% macro activity_tab(activities, totalDuration, currency, chartPrefix, view_revenue) %}
+    {% import "macros/widgets.html.twig" as widgets %}
+    {% import "macros/charts.html.twig" as charts %}
+    {% set dataset = [] %}
+    {% set labels = [] %}
+    <div class="row">
+        <div class="col-xs-12 col-sm-9 col-md-8 col-lg-6">
+            <table class="table table-hover dataTable">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th class="text-nowrap text-end">{{ 'duration'|trans }}</th>
+                        {% if view_revenue %}
+                            <th class="text-nowrap text-end">{{ 'billable'|trans }}</th>
+                            <th class="text-nowrap text-end">{{ 'stats.amountTotal'|trans }}</th>
+                        {% endif %}
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set totalRate = 0.0 %}
+                    {% set billable = 0 %}
+                    {% for stat in activities|sort((a, b) => b.duration <=> a.duration) %}
+                        {% if stat.activity is not null %}
+                            {% set rate = stat.rate %}
+                            {% set totalRate = totalRate + rate %}
+                            {% set billable = billable + stat.rateBillable %}
+                            {% set dataset = dataset|merge([{'value': stat.duration, 'name': stat.name, 'color': stat.activity.color|colorize(stat.activity.name), 'duration': stat.duration|duration, 'rate': rate|money(currency)}]) %}
+                            {% set percentage = 0 %}
+                            {% if totalDuration > 0 and stat.duration > 0 %}
+                                {% set percentage = (100 / (totalDuration / stat.duration)) %}
+                            {% endif %}
+                            <tr>
+                                <td>{{ widgets.label_activity(stat.activity, {'inherit': false, 'random': true}) }}</td>
+                                <td class="text-nowrap text-end">{{ stat.duration|duration }}</td>
+                                {% if view_revenue %}
+                                    <td class="text-nowrap text-end">{{ stat.rateBillable|money(currency) }}</td>
+                                    <td class="text-nowrap text-end">{{ stat.rate|money(currency) }}</td>
+                                {% endif %}
+                                <td class="text-nowrap text-end">{{ percentage|number_format(1) }} %</td>
+                            </tr>
+                        {% endif %}
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="summary">
+                        <td></td>
+                        <td class="text-nowrap text-end">{{ totalDuration|duration }}</td>
+                        {% if view_revenue %}
+                            <td class="text-nowrap text-end">{{ billable|money(currency) }}</td>
+                            <td class="text-nowrap text-end">{{ totalRate|money(currency) }}</td>
+                        {% endif %}
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="col-xs-12 col-sm-3 col-md-4 col-lg-6">
+            {% set chartOptions = {'height': (dataset|length > 12 ? '600px' : '300px'), 'renderEvent': 'render.' ~ chartPrefix ~ 'Activity'} %}
+            {{ charts.doughnut_chart(chartPrefix ~ 'Activity', labels, dataset, chartOptions) }}
+        </div>
+    </div>
+{% endmacro %}
