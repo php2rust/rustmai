@@ -28,6 +28,7 @@ use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{items, read, read_text, related, text, write};
 use crate::doctrine::mapping::USER;
 use crate::locales;
+use crate::plugin::plugins;
 use crate::repository::user::find_by_identifier;
 use crate::twig::object::view_object;
 use crate::working_time::mode::NONE;
@@ -64,13 +65,13 @@ fn default_language() -> String {
 fn default_preferences(
     configuration: &SystemConfiguration,
     language: &str,
-) -> [(&'static str, Option<String>); 13] {
+) -> Vec<(&'static str, Option<String>)> {
     let configured = |name, default: &str| {
         let value = text(&configuration.find(name));
         Some(value.unwrap_or_else(|| default.to_owned()))
     };
     let fixed = |value: &str| Some(value.to_owned());
-    [
+    let mut preferences = vec![
         ("hourly_rate", fixed("0")),
         ("internal_rate", None),
         (
@@ -90,7 +91,11 @@ fn default_preferences(
         ("favorite_routes", fixed("")),
         ("daily_stats", fixed("")),
         ("export_decimal", fixed("")),
-    ]
+    ];
+    let plugins = plugins().iter();
+    let plugins = plugins.flat_map(|plugin| plugin.preference_values());
+    preferences.extend(plugins.map(|(name, value)| (*name, value.map(str::to_owned))));
+    preferences
 }
 
 /// `getInitials()` of a user with this display name: two characters.
@@ -778,6 +783,10 @@ impl PhpObject for User {
             "getLocale",
             "getName",
             "getPreferences",
+            "getPreferenceValue",
+            "hasRole",
+            "isExportDecimal",
+            "isFirstDayOfWeekSunday",
             "getTimezone",
             "getTitle",
             "isAdmin",
@@ -787,8 +796,22 @@ impl PhpObject for User {
         .into()
     }
 
-    fn call_method(&self, name: &str, _: &[Value]) -> Option<Result<Value, Thrown>> {
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let argument = || arguments.first().and_then(text).unwrap_or_default();
         let value = match name.to_ascii_lowercase().as_str() {
+            "getpreferencevalue" => {
+                let name = argument();
+                if self.has_preference(&name) {
+                    optional(self.preference(&name))
+                } else {
+                    arguments.get(1).cloned().unwrap_or_default()
+                }
+            }
+            "hasrole" => Value::Bool(self.has_role(&argument().to_uppercase())),
+            "isexportdecimal" => optional(self.preference("export_decimal"))
+                .is_truthy()
+                .into(),
+            "isfirstdayofweeksunday" => Value::Bool(self.first_day_of_week() == "sunday"),
             "getid" => Value::Int(self.id),
             "getusername" | "getuseridentifier" => Value::from(self.username.as_str()),
             "getemail" => Value::from(self.email.as_str()),

@@ -4,7 +4,7 @@
 //! work with this program. The commands for developers and those for the
 //! caches of PHP are not ported.
 
-mod environment;
+pub mod environment;
 mod export;
 mod information;
 mod install;
@@ -29,13 +29,15 @@ use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_http_kernel::exception::Throwable;
 
 use crate::constants;
+use crate::plugin::plugins;
 
-type Result<T> = std::result::Result<T, ConsoleError>;
+/// What a command gives, or why it fails.
+pub type Result<T> = std::result::Result<T, ConsoleError>;
 
 /// `Command::SUCCESS`.
-const SUCCESS: i64 = 0;
+pub const SUCCESS: i64 = 0;
 /// `Command::FAILURE`.
-const FAILURE: i64 = 1;
+pub const FAILURE: i64 = 1;
 
 /// Why a command stops.
 enum Stop {
@@ -82,7 +84,7 @@ impl Stop {
 }
 
 /// The attribute `#[AsCommand]` of a command.
-struct Definition {
+pub struct Definition {
     name: &'static str,
     description: &'static str,
     alias: Option<&'static str>,
@@ -90,7 +92,8 @@ struct Definition {
 }
 
 impl Definition {
-    const fn new(name: &'static str, description: &'static str) -> Self {
+    /// A command without an alias.
+    pub const fn new(name: &'static str, description: &'static str) -> Self {
         Self {
             name,
             description,
@@ -101,7 +104,7 @@ impl Definition {
 }
 
 /// A command of this program.
-trait ConsoleCommand: Send + 'static {
+pub trait ConsoleCommand: Send + 'static {
     /// The name and the description.
     fn definition(&self) -> Definition;
 
@@ -144,7 +147,7 @@ impl<T: ConsoleCommand> CommandHandler for Handler<T> {
     }
 }
 
-fn command(command: impl ConsoleCommand) -> Result<SharedCommand> {
+pub fn command(command: impl ConsoleCommand) -> Result<SharedCommand> {
     Command::with_handler(Handler(command), None).map(SharedCommand::new)
 }
 
@@ -172,6 +175,9 @@ pub fn application() -> Result<Application> {
         command(user_role::SetRole::Promote)?,
         command(user_role::SetRole::Demote)?,
     ])?;
+    for plugin in plugins() {
+        application.add_commands(plugin.commands()?)?;
+    }
     Ok(application)
 }
 

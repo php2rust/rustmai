@@ -269,8 +269,27 @@ pub fn class_attributes(class: &'static str, table: &str) -> ClassAttributes {
 }
 
 /// Declares a class to the reflection and to the attribute reader.
-pub fn declare(class: &'static str, mut attributes: ClassAttributes, properties: Vec<Property>) {
-    let mut info = ClassInfo::class(class);
+pub fn declare(class: &'static str, attributes: ClassAttributes, properties: Vec<Property>) {
+    declare_info(class, ClassInfo::class(class), attributes, properties);
+}
+
+/// Declares a class that implements an interface.
+pub(super) fn declare_as(
+    interface: &str,
+    class: &'static str,
+    attributes: ClassAttributes,
+    properties: Vec<Property>,
+) {
+    let info = ClassInfo::class(class).implements(interface);
+    declare_info(class, info, attributes, properties);
+}
+
+fn declare_info(
+    class: &'static str,
+    mut info: ClassInfo,
+    mut attributes: ClassAttributes,
+    properties: Vec<Property>,
+) {
     for property in properties {
         attributes = attributes.property(property.info.name(), property.attributes);
         info = info.property(property.info);

@@ -1,0 +1,24 @@
+-- The pages that the example plugin changes, and its own page.
+-- signs in
+-- /en/admin/example
+-- /de/admin/example
+-- /en/admin/example?x=1
+-- /en/dashboard/
+-- /de/dashboard/
+-- /en/admin/customer/
+-- /en/admin/customer/1/details
+-- /en/admin/tags/
+-- /en/admin/permissions
+-- /en/admin/system-config/
+-- /de/admin/system-config/
+-- /en/admin/system-config/edit/example
+-- /en/profile/worker/prefs
+-- /en/profile/lead/prefs
+-- /de/profile/boss/prefs
+-- /en/profile/boss
+-- /en/admin/plugins/
+-- /en/timesheet/
+-- /en/reporting/
+-- /xx/admin/example
+DELETE FROM kimai2_ext_example;
+INSERT INTO kimai2_ext_example (id, name, records, other) VALUES (1, 'First <b>', '1,2', ''), (2, 'Second', '3', '4');

@@ -27,7 +27,9 @@ use crate::date_time_factory::{DateTimeFactory, utc_date};
 use crate::doctrine::mapping::{ACTIVITY, CUSTOMER, PROJECT, USER};
 use crate::error::throwable;
 use crate::form::timesheet::TIMESHEET_API_EDIT_FORM;
+use crate::own_field;
 use crate::pagination::Page;
+use crate::plugin::plugins;
 use crate::repository::query::{State, TimesheetQuery};
 use crate::repository::tag;
 use crate::repository::timesheet::{self, active_entries, find_by_ids, recent_activity_ids};
@@ -128,6 +130,16 @@ fn one_of_list(services: &Services, entity: &Object, write: Write) -> Result<Val
     let record = Timesheet::from_object(entity.clone());
     let rates = rates(services, &record, Rates::Totals)?;
     write(&record, rates).map_err(throwable)
+}
+
+/// A record with all its details, for the API of a plugin. It has the rates
+/// only if the user can see them.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn expanded_record(services: &Services, record: &Timesheet) -> Result<Value, Throwable> {
+    one_of_list(services, record.object(), expanded_timesheet)
 }
 
 /// The records with all their details, as other controllers of the API give
@@ -281,7 +293,13 @@ fn recent(
     let size = size.min(MAX_RECENT);
     let ids = recent_activity_ids(database, user.id(), begin.as_ref(), size, &viewer);
     let records = find_by_ids(database, &viewer, &ids.map_err(throwable)?);
-    render_list(services, &records.map_err(throwable)?, expanded_timesheet)
+    let mut records = records.map_err(throwable)?;
+    for plugin in plugins() {
+        plugin
+            .change_recent_activities(&user, &mut records)
+            .map_err(throwable)?;
+    }
+    render_list(services, &records, expanded_timesheet)
 }
 
 /// `new TimesheetApiEditForm()` for a record, with the data of the request. It
@@ -360,6 +378,7 @@ fn change(
     arguments: &[Value],
 ) -> Result<Response, Throwable> {
     let record = record(services, arguments, "edit")?;
+    own_field::load(record.object()).map_err(throwable)?;
     let includes_user = services.is_granted("edit_other_timesheet")?;
     let form = submitted_form(services, request, &record, includes_user)?;
     if !form.is_valid().map_err(throwable)? {
@@ -386,7 +405,7 @@ fn stop(
 /// `canUpdateTimesWithAPI()` of the active tracking mode.
 fn can_set_times(services: &Services) -> Result<bool, Throwable> {
     let mode = TrackingMode::active(&services.configuration).map_err(throwable)?;
-    Ok(mode == TrackingMode::Default || services.is_granted("edit_other_timesheet")?)
+    Ok(mode.can_update_times_with_api() || services.is_granted("edit_other_timesheet")?)
 }
 
 /// `restartAction($timesheet, $paramFetcher)`: a new record of the user with
@@ -418,7 +437,7 @@ fn restart(
     service
         .prepare(&copy, &PhpArray::new())
         .map_err(throwable)?;
-    service.save(&copy).map_err(exception)?;
+    service.restart(&copy, &original).map_err(exception)?;
     render(services, &copy)
 }
 
@@ -430,7 +449,8 @@ fn duplicate(
 ) -> Result<Response, Throwable> {
     let original = record(services, arguments, "duplicate")?;
     let copy = original.duplicate().map_err(throwable)?;
-    service(services, request)?.save(&copy).map_err(exception)?;
+    let service = service(services, request)?;
+    service.save_copy(&copy, &original).map_err(exception)?;
     render(services, &copy)
 }
 

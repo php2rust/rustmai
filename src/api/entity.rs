@@ -10,6 +10,7 @@ use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use crate::color;
 use crate::doctrine::entity::{id_of, items, read, read_text, related, text};
 use crate::invoice::entity::{created_at, is_overdue};
+use crate::plugin::plugins;
 use crate::timesheet::record::{Timesheet, elements};
 use crate::user::{User, initials};
 
@@ -226,6 +227,20 @@ fn activity(entity: &Object) -> Result<PhpArray, Thrown> {
     Ok(fields)
 }
 
+/// `serializer.pre_serialize` for the plugins.
+pub(super) fn before(entity: &Object) -> Result<(), Thrown> {
+    let mut plugins = plugins().iter();
+    plugins.try_for_each(|plugin| plugin.before_api_answer(entity))
+}
+
+/// `serializer.post_serialize` for the plugins.
+pub(super) fn finished(entity: &Object, mut fields: PhpArray) -> Result<PhpArray, Thrown> {
+    for plugin in plugins() {
+        plugin.change_api_answer(entity, &mut fields)?;
+    }
+    Ok(fields)
+}
+
 /// `User`.
 pub(super) fn user(entity: &Object) -> Result<PhpArray, Thrown> {
     let user = User::from_entity(entity)?;
@@ -317,8 +332,8 @@ fn add_times(fields: &mut PhpArray, record: &Timesheet) -> Result<(), Thrown> {
     }
     let duration = record.duration()?;
     fields.insert("duration", duration.map_or(Value::Null, Value::Int));
-    fields.insert("break", Value::Int(record.pause()?));
-    Ok(())
+    // An old record can have no value.
+    add(fields, record.object(), &["break"])
 }
 
 /// The part of a record that comes after its description.
@@ -340,6 +355,7 @@ fn add_state(fields: &mut PhpArray, record: &Timesheet, rates: Rates) -> Result<
 ///
 /// What the database reports.
 pub fn timesheet(record: &Timesheet, rates: Rates) -> Result<Value, Thrown> {
+    before(record.object())?;
     let mut fields = PhpArray::new();
     fields.insert("activity", reference(record.activity()?.as_ref())?);
     fields.insert("project", reference(record.project()?.as_ref())?);
@@ -349,7 +365,7 @@ pub fn timesheet(record: &Timesheet, rates: Rates) -> Result<Value, Thrown> {
     add_times(&mut fields, record)?;
     add(&mut fields, record.object(), &["description"])?;
     add_state(&mut fields, record, rates)?;
-    Ok(Value::Array(fields))
+    finished(record.object(), fields).map(Value::Array)
 }
 
 /// A record of a list in the groups `GROUPS_COLLECTION_FULL`.
@@ -358,6 +374,7 @@ pub fn timesheet(record: &Timesheet, rates: Rates) -> Result<Value, Thrown> {
 ///
 /// What the database reports.
 pub fn expanded_timesheet(record: &Timesheet, rates: Rates) -> Result<Value, Thrown> {
+    before(record.object())?;
     let mut fields = PhpArray::new();
     fields.insert("tags", tags(record)?);
     add(&mut fields, record.object(), &["id"])?;
@@ -367,5 +384,5 @@ pub fn expanded_timesheet(record: &Timesheet, rates: Rates) -> Result<Value, Thr
     fields.insert("project", expanded(record.project()?, project)?);
     add(&mut fields, record.object(), &["description"])?;
     add_state(&mut fields, record, rates)?;
-    Ok(Value::Array(fields))
+    finished(record.object(), fields).map(Value::Array)
 }

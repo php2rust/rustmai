@@ -14,13 +14,20 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array}
 use php2rs_doctrine_dbal::driver::poll_now;
 use php2rs_doctrine_dbal::{Connection, ParameterTypes};
 
-pub use self::list::MIGRATIONS;
+use self::list::MIGRATIONS;
 use crate::doctrine::{exception, rows};
 
-/// The namespace of the migrations of Kimai.
-const NAMESPACE: &str = "DoctrineMigrations\\";
-/// The table with the executed migrations.
+/// The migrations of Kimai.
+pub const KIMAI: Migrations = Migrations {
+    table: "migration_versions",
+    namespace: "DoctrineMigrations",
+    all: &MIGRATIONS,
+};
+/// The table with the executed migrations, whose name follows
+/// [`CREATE_TABLE`].
 const VERSIONS_TABLE: &str = include_str!("../../migrations/migration_versions.sql");
+/// The start of [`VERSIONS_TABLE`].
+const CREATE_TABLE: &str = "CREATE TABLE migration_versions ";
 /// The length of the column with the version.
 const VERSION_LENGTH: i64 = 191;
 
@@ -62,6 +69,19 @@ pub struct Changes {
 /// Reads the tables and gives the statements for their rows.
 type ReadChanges = fn(&Connection) -> Result<Changes, Thrown>;
 
+/// The migrations of Kimai or of a plugin.
+#[derive(Clone, Copy)]
+pub struct Migrations {
+    /// The table with the names of the executed ones. The PHP plugin has it in
+    /// its `doctrine_migrations.yaml`, so that the two programs can work with
+    /// the same database.
+    pub table: &'static str,
+    /// The PHP namespace of the names.
+    pub namespace: &'static str,
+    /// The oldest one is the first.
+    pub all: &'static [Migration],
+}
+
 /// One migration.
 pub struct Migration {
     /// The time at which it was written.
@@ -75,9 +95,20 @@ pub struct Migration {
 }
 
 impl Migration {
+    /// A migration with the same statements for each database, one on each
+    /// line.
+    pub const fn new(version: &'static str, statements: &'static str) -> Self {
+        Self {
+            version,
+            mariadb: statements,
+            mysql: None,
+            data: None,
+        }
+    }
+
     /// The name in the table with the executed migrations.
-    pub fn name(&self) -> String {
-        format!("{NAMESPACE}Version{}", self.version)
+    fn name(&self, namespace: &str) -> String {
+        format!("{namespace}\\Version{}", self.version)
     }
 
     /// The statements that are the same for each database.
@@ -92,6 +123,7 @@ impl Migration {
     fn execute(
         &self,
         connection: &Connection,
+        migrations: &Migrations,
         is_mariadb: bool,
     ) -> Result<(Vec<String>, usize), Thrown> {
         let start = Instant::now();
@@ -114,9 +146,15 @@ impl Migration {
         }
         let milliseconds = i64::try_from(start.elapsed().as_millis()).unwrap_or(i64::MAX);
         Statement::new(
-            "INSERT INTO migration_versions (version, executed_at, execution_time) \
-             VALUES (?, UTC_TIMESTAMP(), ?)",
-            [Value::from(self.name()), Value::from(milliseconds)],
+            format!(
+                "INSERT INTO {} (version, executed_at, execution_time) \
+                 VALUES (?, UTC_TIMESTAMP(), ?)",
+                migrations.table
+            ),
+            [
+                Value::from(self.name(migrations.namespace)),
+                Value::from(milliseconds),
+            ],
         )
         .execute(connection)?;
         Ok((changes.warnings, count))
@@ -145,54 +183,70 @@ pub struct Summary {
 /// The migrations of one database.
 pub struct Migrator<'a> {
     connection: &'a Connection,
+    migrations: Migrations,
 }
 
 impl<'a> Migrator<'a> {
-    /// The migrations of the database of this connection.
-    pub const fn new(connection: &'a Connection) -> Self {
-        Self { connection }
+    /// These migrations for the database of a connection.
+    pub const fn new(connection: &'a Connection, migrations: Migrations) -> Self {
+        Self {
+            connection,
+            migrations,
+        }
     }
 
     /// `ensureInitialized()`: makes the table with the executed migrations.
     /// Older versions of Doctrine made it with less columns, and kept only
     /// the time in the name of a version.
     fn prepare_table(&self) -> Result<(), Thrown> {
+        let table = self.migrations.table;
         let columns = rows(
             self.connection,
             "SELECT LOWER(COLUMN_NAME) AS name, CHARACTER_MAXIMUM_LENGTH AS size, \
              IS_NULLABLE AS nullable \
              FROM information_schema.COLUMNS \
-             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'migration_versions'",
-            &PhpArray::new(),
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?",
+            &PhpArray::list([Value::from(table)]),
         )?;
         let execute = |sql: &str| Statement::new(sql, []).execute(self.connection);
         if columns.is_empty() {
-            return execute(VERSIONS_TABLE);
+            let columns = VERSIONS_TABLE
+                .strip_prefix(CREATE_TABLE)
+                .ok_or_else(|| exception("the table with the migrations has no statement"))?;
+            return execute(&format!("CREATE TABLE {table} {columns}"));
         }
         let find = |name: &str| {
             let is_column = |row: &&PhpArray| text(row, "name") == name;
             columns.iter().find(is_column)
         };
         if find("version").and_then(|row| text(row, "size").parse().ok()) != Some(VERSION_LENGTH) {
-            execute("ALTER TABLE migration_versions MODIFY version VARCHAR(191) NOT NULL")?;
+            execute(&format!(
+                "ALTER TABLE {table} MODIFY version VARCHAR(191) NOT NULL"
+            ))?;
         }
         match find("executed_at") {
             None => {
-                execute("ALTER TABLE migration_versions ADD executed_at DATETIME DEFAULT NULL")?;
+                execute(&format!(
+                    "ALTER TABLE {table} ADD executed_at DATETIME DEFAULT NULL"
+                ))?;
             }
             Some(row) if text(row, "nullable") == "NO" => {
-                execute("ALTER TABLE migration_versions MODIFY executed_at DATETIME DEFAULT NULL")?;
+                execute(&format!(
+                    "ALTER TABLE {table} MODIFY executed_at DATETIME DEFAULT NULL"
+                ))?;
             }
             Some(_) => {}
         }
         if find("execution_time").is_none() {
-            execute("ALTER TABLE migration_versions ADD execution_time INT DEFAULT NULL")?;
+            execute(&format!(
+                "ALTER TABLE {table} ADD execution_time INT DEFAULT NULL"
+            ))?;
         }
-        for migration in &MIGRATIONS {
+        for migration in self.migrations.all {
             Statement::new(
-                "UPDATE migration_versions SET version = ? WHERE version = ?",
+                format!("UPDATE {table} SET version = ? WHERE version = ?"),
                 [
-                    Value::from(migration.name()),
+                    Value::from(migration.name(self.migrations.namespace)),
                     Value::from(migration.version),
                 ],
             )
@@ -205,7 +259,10 @@ impl<'a> Migrator<'a> {
     fn executed(&self) -> Result<Vec<String>, Thrown> {
         let rows = rows(
             self.connection,
-            "SELECT version FROM migration_versions ORDER BY version",
+            &format!(
+                "SELECT version FROM {} ORDER BY version",
+                self.migrations.table
+            ),
             &PhpArray::new(),
         )?;
         Ok(rows.iter().map(|row| text(row, "version")).collect())
@@ -237,7 +294,8 @@ impl<'a> Migrator<'a> {
     ) -> Result<Summary, Thrown> {
         self.prepare_table()?;
         let executed = self.executed()?;
-        let is_known = |name: &String| MIGRATIONS.iter().any(|known| known.name() == *name);
+        let Migrations { namespace, all, .. } = self.migrations;
+        let is_known = |name: &String| all.iter().any(|known| known.name(namespace) == *name);
         let unknown: Vec<String> = executed
             .iter()
             .filter(|name| !is_known(name))
@@ -250,23 +308,22 @@ impl<'a> Migrator<'a> {
             migrations: 0,
             statements: 0,
         };
-        let open: Vec<&Migration> = MIGRATIONS
+        let open: Vec<&Migration> = all
             .iter()
-            .filter(|migration| !executed.contains(&migration.name()))
+            .filter(|migration| !executed.contains(&migration.name(namespace)))
             .collect();
         let Some(last) = open.last() else {
             return Ok(summary);
         };
-        listener(Event::Start(&last.name()))?;
+        listener(Event::Start(&last.name(namespace)))?;
         let is_mariadb = self.is_mariadb()?;
         for migration in open {
-            let (warnings, count) =
-                migration
-                    .execute(self.connection, is_mariadb)
-                    .map_err(|error| {
-                        let message = format!("{}: {}", migration.name(), error.message);
-                        Thrown::new(&error.class, message, 0)
-                    })?;
+            let (warnings, count) = migration
+                .execute(self.connection, &self.migrations, is_mariadb)
+                .map_err(|error| {
+                    let message = format!("{}: {}", migration.name(namespace), error.message);
+                    Thrown::new(&error.class, message, 0)
+                })?;
             for warning in &warnings {
                 listener(Event::Warning(warning))?;
             }

@@ -12,6 +12,7 @@ use crate::date_time_factory::{end_of_month, in_utc, start_of_month};
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{id, read};
 use crate::doctrine::getters::is_monthly_budget;
+use crate::plugin::plugins;
 use crate::twig::object::view_object;
 
 /// An entity that can have a budget.
@@ -120,6 +121,10 @@ impl Statistic {
             if let Some(statistic) = statistics.get_mut(&id) {
                 statistic.add(&row);
             }
+        }
+        for plugin in plugins() {
+            let dates = (begin.as_ref(), end.as_ref());
+            plugin.change_statistics(database, owner, dates, &mut statistics)?;
         }
         Ok(statistics)
     }

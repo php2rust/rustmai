@@ -5,8 +5,8 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
-use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_array};
-use php2rs_doctrine_orm::object::{method, register_method, void_method};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
+use php2rs_doctrine_orm::object::{construct, method, register_method, void_method};
 use symfony_form::extension::core::types::{checkbox_type, integer_type, money_type, number_type};
 use symfony_validator::constraint::Constraint;
 use symfony_validator::constraints::Common;
@@ -22,7 +22,7 @@ use symfony_validator::validator::ConstraintObject;
 use super::entity::{WORK_CONTRACT_TYPE, preference};
 use super::service::{WORK_CONTRACT, add_default_preferences, add_missing_preference};
 use crate::configuration::SystemConfiguration;
-use crate::doctrine::entity::{read, write};
+use crate::doctrine::entity::{read, read_text, text, write};
 use crate::doctrine::mapping::USER_PREFERENCE;
 use crate::doctrine::methods::getter;
 use crate::form::entity::{TIMEZONE_TYPE, USER_LANGUAGE_TYPE, USER_LOCALE_TYPE};
@@ -32,13 +32,19 @@ use crate::form::preferences::{
 };
 use crate::form::toolbar::calendar::{CALENDAR_VIEW_TYPE, CALENDAR_VIEWS};
 use crate::locales;
+use crate::own_field::Location;
+use crate::plugin::plugins;
 use crate::working_time::mode::{LONGEST_DAY, modes};
 
 /// The longest name of a page, and of a list of pages.
 const LONGEST_VIEW: i64 = 150;
 
 /// `getValue()`: the type of the field gives the type of the value.
-fn value(preference: &Object) -> Result<Value, Thrown> {
+///
+/// # Errors
+///
+/// The object is no preference.
+pub fn value(preference: &Object) -> Result<Value, Thrown> {
     let value = read(preference, "value")?;
     Ok(match field_type(preference)?.as_deref() {
         Some(YES_NO_TYPE | checkbox_type::CLASS) => value.is_truthy().into(),
@@ -100,9 +106,58 @@ pub(super) fn register() {
     ] {
         getter(USER_PREFERENCE, name, property);
     }
+    let get_label = method(|this, _| label(this).map(Value::from));
+    register_method(USER_PREFERENCE, "getLabel", get_label);
     register_method(USER_PREFERENCE, "getValue", method(|this, _| value(this)));
     let set = void_method(|this, call| set_value(this, &call.argument(0)));
     register_method(USER_PREFERENCE, "setValue", set);
+}
+
+/// `getLabel()`.
+///
+/// # Errors
+///
+/// The object is no preference.
+pub fn label(preference: &Object) -> Result<String, Thrown> {
+    let options = read(preference, "options")?;
+    let options = options.as_array();
+    let label = options.and_then(|options| options.get(&Key::from("label")).and_then(text));
+    label.map_or_else(|| read_text(preference, "name"), Ok)
+}
+
+/// `UserPreferenceDisplayEvent`: the preferences that plugins show in a list
+/// or in a file.
+///
+/// # Errors
+///
+/// What a plugin reports.
+pub fn columns(location: Location) -> Result<Vec<Object>, Thrown> {
+    let mut columns = Vec::new();
+    for plugin in plugins() {
+        let fields = plugin.preference_columns(location);
+        for field in fields.map_err(|error| error.to_thrown())? {
+            let column = construct(USER_PREFERENCE, &[field.name.into(), Value::Null])?;
+            write(&column, "type", field.class.into())?;
+            write(&column, "options", field.options.into())?;
+            columns.push(column);
+        }
+    }
+    Ok(columns)
+}
+
+/// Gives the preferences of a user the types of the columns. The type of a
+/// number, for example, makes a zero from an empty value.
+///
+/// # Errors
+///
+/// What the database reports.
+pub(crate) fn add_types(user: &Object, columns: &[Object]) -> Result<(), Thrown> {
+    for column in columns {
+        if let Some(preference) = preference(user, &read_text(column, "name")?)? {
+            write(&preference, "type", read(column, "type")?)?;
+        }
+    }
+    Ok(())
 }
 
 /// `setPreferences($preferences)`: takes the values, and never removes a
@@ -118,13 +173,15 @@ pub(super) fn merge(user: &Object, preferences: &[Object]) -> Result<(), Thrown>
 }
 
 /// How the form shows a preference.
-struct Field {
-    name: &'static str,
-    section: &'static str,
-    order: i64,
-    class: &'static str,
-    options: PhpArray,
-    constraints: Vec<Arc<dyn Constraint>>,
+pub struct Field {
+    pub name: &'static str,
+    /// The part of the page, such as `behaviour`.
+    pub section: &'static str,
+    pub order: i64,
+    /// The form type.
+    pub class: &'static str,
+    pub options: PhpArray,
+    pub constraints: Vec<Arc<dyn Constraint>>,
 }
 
 /// If the signed-in user can change a part of the preferences.
@@ -326,7 +383,7 @@ pub fn prepare_contract(user: &Object, right: Right) -> Result<(), Error> {
 /// `PrepareUserEvent($user)`: the user gets all preferences but those for the
 /// contract, and each one gets its field. `rates` is the permission
 /// `hourly-rate`, and `menu` gives the pages of the main menu without some
-/// items.
+/// items. `added` has the fields of the plugins.
 ///
 /// # Errors
 ///
@@ -336,14 +393,18 @@ pub fn prepare(
     user: &Object,
     rates: Right,
     menu: impl Fn(&[&str]) -> PhpArray,
+    added: Vec<Field>,
 ) -> Result<(), Error> {
     add_default_preferences(configuration, user)?;
+    for field in &added {
+        add_missing_preference(user, field.name, None)?;
+    }
 
     let can_edit_rates = rates == Right::Granted;
     let currency = can_edit_rates.then(|| configuration.default_currency());
     let rates = rate_fields(currency.as_deref())?;
     let others = look_fields()?.into_iter().chain(behaviour_fields(menu)?);
-    for field in rates.into_iter().chain(others) {
+    for field in rates.into_iter().chain(others).chain(added) {
         let Some(preference) = preference(user, field.name)? else {
             continue;
         };

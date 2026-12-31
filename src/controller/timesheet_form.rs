@@ -24,6 +24,7 @@ use crate::doctrine::mapping::{TIMESHEET, USER};
 use crate::error::{message, throwable};
 use crate::form::timesheet::{TIMESHEET_MULTI_USER_EDIT_FORM, TIMESHEET_PRE_CREATE_FORM};
 use crate::form::toolbar::timesheet::selected;
+use crate::own_field;
 use crate::services::Services;
 use crate::timesheet::TrackingMode;
 use crate::timesheet::record::Timesheet;
@@ -161,10 +162,11 @@ impl<'a> FormPage<'a> {
         has_frame: bool,
     ) -> Result<Response, Throwable> {
         let view = form.create_view(None).map_err(throwable)?;
+        let mode = TrackingMode::active(&self.services.configuration);
         let mut parameters = php_array![
             "timesheet" => record.value(),
             "form" => view_object(&view),
-            "template" => "timesheet/edit-default.html.twig",
+            "template" => mode.map_err(throwable)?.template(),
         ];
         if has_frame {
             parameters.insert("page_setup", self.records.page_setup().value());
@@ -205,7 +207,8 @@ pub(super) fn create(
         .map_err(throwable)?;
 
     let action = url(services, &records.route_of("create"), PhpArray::new())?;
-    save_new(&page, &record, action, true)
+    let save = |record: &_| page.service.save(record);
+    save_new(&page, &record, action, true, save)
 }
 
 /// `duplicateAction($entry)`.
@@ -220,20 +223,23 @@ pub(super) fn duplicate(
     let page = FormPage::new(records, services, request)?;
     let copy = original.duplicate().map_err(throwable)?;
     copy.reset_rates().map_err(throwable)?;
+    own_field::load(copy.object()).map_err(throwable)?;
     let action = action_url(&page, "duplicate", &original)?;
-    save_new(&page, &copy, action, false)
+    let save = |copy: &_| page.service.save_copy(copy, &original);
+    save_new(&page, &copy, action, false, save)
 }
 
-/// Shows the form for a new record, or saves it.
+/// Shows the form for a new record, or gives it to `save`.
 fn save_new(
     page: &FormPage<'_>,
     record: &Timesheet,
     action: Value,
     has_frame: bool,
+    save: impl Fn(&Timesheet) -> Result<(), Error>,
 ) -> Result<Response, Throwable> {
     let form = page.form(record, action)?;
     if page.is_sent(&form)? {
-        match page.service.save(record) {
+        match save(record) {
             Ok(()) => return page.leave(),
             Err(error) => page.show_error(&error, &form)?,
         }
@@ -251,6 +257,7 @@ pub(super) fn edit(
     let permission = records.is_team().then(|| records.permission("edit"));
     let record = granted_record(services, arguments, permission.as_deref(), "edit")?;
     let page = FormPage::new(records, services, request)?;
+    own_field::load(record.object()).map_err(throwable)?;
     let action = action_url(&page, "edit", &record)?;
     let form = page.form(&record, action)?;
     if page.is_sent(&form)? {

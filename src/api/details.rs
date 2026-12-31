@@ -5,7 +5,8 @@
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 
 use super::entity::{
-    add, add_activity, add_project, expanded, meta_fields, reference, safe_color, team, user,
+    add, add_activity, add_project, before, expanded, finished, meta_fields, reference, safe_color,
+    team, user,
 };
 use crate::doctrine::entity::{items, read, read_text, related};
 use crate::user::entity::visible_preferences;
@@ -191,6 +192,7 @@ pub fn user_of_list(entity: &Object) -> Result<Value, Thrown> {
 ///
 /// What the database reports.
 pub fn one_user(entity: &Object) -> Result<Value, Thrown> {
+    before(entity)?;
     let mut preferences = Vec::new();
     for preference in visible_preferences(entity)? {
         let mut fields = PhpArray::new();
@@ -238,5 +240,5 @@ pub fn one_user(entity: &Object) -> Result<Value, Thrown> {
         };
         fields.insert(next.0, Value::Array(PhpArray::list(next.1.iter().cloned())));
     }
-    Ok(Value::Array(fields))
+    finished(entity, fields).map(Value::Array)
 }

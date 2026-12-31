@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+{% import "macros/widgets.html.twig" as widgets %}
+
+{% block main %}
+    {% embed '@theme/embeds/card.html.twig' %}
+        {% import "macros/widgets.html.twig" as widgets %}
+        {% block box_title %}{{ 'example.events'|trans }}{% endblock %}
+        {% block box_body %}
+            <p>{{ greeting }}, {{ app.user.displayName }}. {{ 'example.mood'|trans }}: {{ app.user.preferenceValue('example_mood') }}</p>
+            <table class="table" id="example-events">
+                <thead>
+                <tr>
+                    <th>{{ 'id'|trans }}</th>
+                    <th>{{ 'example.event'|trans }}</th>
+                    <th>{{ 'example.records'|trans }}</th>
+                    <th>{{ 'example.other'|trans }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for event in events %}
+                    <tr>
+                        <td>{{ event.id }}</td>
+                        <td>{{ widgets.label(event.name) }}</td>
+                        <td>{{ event.records }}</td>
+                        <td>{{ event.other }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endblock %}
+        {% block box_footer %}
+            {% if is_granted('clear_example') %}
+                <form name="example_clear" method="post" action="{{ path('example_clear') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('example.clear') }}">
+                    <button class="btn btn-danger">{{ 'delete'|trans }}</button>
+                </form>
+            {% endif %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

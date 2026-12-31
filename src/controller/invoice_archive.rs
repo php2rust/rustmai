@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::ops::to_int;
-use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
 use php2rs_doctrine_orm::run_now::run_now;
 use symfony_form::form_factory_interface::FormFactoryInterface;
 use symfony_form::form_interface::FormRef;
@@ -28,13 +28,14 @@ use super::{
     Body, action, deny_access_unless_granted_on, flash, invoice_file, redirect_to_route, render,
     url,
 };
-use crate::doctrine::entity::{id, read, write};
+use crate::doctrine::entity::{id, read, read_text, write};
 use crate::doctrine::mapping::INVOICE;
 use crate::error::throwable;
-use crate::export::entity::INVOICE_COLUMNS;
+use crate::export::entity::{Extra, INVOICE_COLUMNS};
 use crate::form::invoice::INVOICE_EDIT_FORM;
 use crate::form::toolbar::invoice::{self as toolbar, INVOICE_ARCHIVE_TOOLBAR_FORM};
-use crate::invoice::entity::{PAID, change_status};
+use crate::invoice::entity::{PAID, change_status, save as save_invoice};
+use crate::own_field::{self, Location, Owner};
 use crate::repository::invoice::{self, InvoiceArchiveQuery};
 use crate::services::Services;
 
@@ -77,6 +78,7 @@ fn edit_form(
     request: &RequestHandle,
     invoice: &Object,
 ) -> Result<FormRef, Throwable> {
+    own_field::load(invoice).map_err(throwable)?;
     let id = id(invoice).map_err(throwable)?;
     let options = php_array![
         "action" => url(services, "admin_invoice_edit", php_array!["id" => id])?,
@@ -140,7 +142,9 @@ fn set_status(
     }
     let status = arguments.get(2).and_then(Value::to_php_string);
     let status = status.unwrap_or_default().to_string_lossy().into_owned();
-    let stored = change_status(&invoice, &status).and_then(|()| services.database.store(&invoice));
+    let previous = read_text(&invoice, "status").map_err(throwable)?;
+    let stored = change_status(&invoice, &status)
+        .and_then(|()| save_invoice(&services.database, &invoice, Some(&previous)));
     match stored {
         Ok(()) => flash(request, "success", UPDATE_SUCCESS)?,
         Err(error) => flash_thrown(request, &error, UPDATE_ERROR)?,
@@ -155,9 +159,10 @@ fn edit(
     arguments: &[Value],
 ) -> Result<Response, Throwable> {
     let invoice = granted(services, arguments, "edit_invoice")?;
+    let previous = read_text(&invoice, "status").map_err(throwable)?;
     let form = edit_form(services, request, &invoice)?;
     if is_sent(request, &form)? {
-        match services.database.store(&invoice) {
+        match save_invoice(&services.database, &invoice, Some(&previous)) {
             Ok(()) => {
                 flash(request, "success", UPDATE_SUCCESS)?;
                 return redirect_to_route(services, request, ROUTE);
@@ -213,7 +218,7 @@ fn requested(services: &Services, request: &RequestHandle) -> Result<Value, Thro
 }
 
 /// The columns of the list.
-fn columns() -> Columns {
+fn columns(fields: &[Object]) -> Result<Columns, Thrown> {
     let mut columns = Columns::default();
     let unsorted = |class: &str| php_array!["class" => class, "orderBy" => false];
     let titled = |class: &str, title: &str| php_array!["class" => class, "title" => title, "orderBy" => false];
@@ -231,6 +236,7 @@ fn columns() -> Columns {
     columns.add_column("user", unsorted("d-none text-nowrap w-min"));
     columns.add_column("customer", unsorted("alwaysVisible text-nowrap"));
     columns.add_with_title("comment", "d-none", "description");
+    columns.add_fields(fields)?;
     let number = php_array![
         "class" => "d-none d-md-table-cell w-min",
         "title" => "invoice.number",
@@ -248,7 +254,7 @@ fn columns() -> Columns {
     let class = "d-none d-md-table-cell text-end w-min";
     columns.add("total_rate", class, SortBy::Name);
     columns.add("actions", "actions", SortBy::Name);
-    columns
+    Ok(columns)
 }
 
 /// `showInvoicesAction($page)`: the list.
@@ -273,6 +279,7 @@ fn list(
 
     let manager = services.database.manager().map_err(throwable)?;
     let result = invoice::find(manager, &query).map_err(throwable)?;
+    let fields = own_field::columns(Owner::Invoice, Location::List).map_err(throwable)?;
     let table = DataTable {
         name: "invoices",
         query: query_object(
@@ -287,14 +294,14 @@ fn list(
         reload_events: "kimai.invoiceUpdate",
         search_form: Some(form),
         batch_form: None,
-        columns: columns(),
+        columns: columns(&fields).map_err(throwable)?,
     };
     let page = page_setup("all_invoices").with_actions("invoice_archive");
     let parameters = php_array![
         "page_setup" => page.value(),
         "dataTable" => Value::new_object(table),
         "download" => download,
-        "metaColumns" => PhpArray::new(),
+        "metaColumns" => super::entity_pages::list(fields),
     ];
     render(services, request, "invoice/listing.html.twig", parameters)
 }
@@ -317,5 +324,12 @@ fn export(
 
     let manager = services.database.manager().map_err(throwable)?;
     let invoices = invoice::find_all(manager, &query).map_err(throwable)?;
-    entity_file(services, request, &INVOICE_COLUMNS, &invoices, "invoices")
+    entity_file(
+        services,
+        request,
+        &INVOICE_COLUMNS,
+        Extra::Fields(Owner::Invoice, Location::List),
+        &invoices,
+        "invoices",
+    )
 }

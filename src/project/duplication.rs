@@ -5,19 +5,17 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::date::object::{DateTime, date_of};
 use php2rs_compatibility_tools::value::{Object, Thrown, Value};
-use php2rs_doctrine_orm::object::construct;
+use php2rs_doctrine_orm::object::{clone_object, construct};
 
 use super::service::ProjectService;
 use super::{link, set_date};
 use crate::activity::service::ActivityService;
 use crate::doctrine::RequestDatabase;
-use crate::doctrine::entity::{change, items, read, write};
+use crate::doctrine::entity::{items, read, write};
 use crate::doctrine::getters::project_date;
-use crate::doctrine::mapping::{
-    ACTIVITY, ACTIVITY_META, ACTIVITY_RATE, PROJECT, PROJECT_META, PROJECT_RATE,
-};
+use crate::doctrine::mapping::{ACTIVITY, ACTIVITY_RATE, PROJECT, PROJECT_RATE};
 use crate::validator::SaveError;
-use crate::{activity, repository};
+use crate::{activity, own_field, repository};
 
 /// What a copy of a project keeps. It gets another number.
 const PROJECT_PROPERTIES: [&str; 17] = [
@@ -51,7 +49,6 @@ const ACTIVITY_PROPERTIES: [&str; 9] = [
     "timeBudget",
     "budgetType",
 ];
-const META_PROPERTIES: [&str; 3] = ["name", "value", "visible"];
 const RATE_PROPERTIES: [&str; 4] = ["user", "rate", "internalRate", "isFixed"];
 
 /// A new object with the values of some properties of another one.
@@ -63,13 +60,10 @@ fn copy(class: &str, original: &Object, properties: &[&str]) -> Result<Object, T
     Ok(copy)
 }
 
-/// Copies the own fields of an entity. `owner` is the property of a field with
-/// the entity.
-fn copy_meta(class: &str, owner: &str, original: &Object, new: &Object) -> Result<(), Thrown> {
+/// Copies the own fields of an entity.
+fn copy_fields(original: &Object, new: &Object) -> Result<(), Thrown> {
     for field in items(original, "meta")? {
-        let field = copy(class, &field, &META_PROPERTIES)?;
-        write(&field, owner, Value::Object(new.clone()))?;
-        change(new, "meta", &field, true)?;
+        own_field::set_field(new, &clone_object(&field)?)?;
     }
     Ok(())
 }
@@ -105,7 +99,7 @@ impl ProjectDuplicationService {
         for team in items(activity, "teams")? {
             activity::link(&new, &team, true)?;
         }
-        copy_meta(ACTIVITY_META, "activity", activity, &new)?;
+        copy_fields(activity, &new)?;
         self.activities.save(&new)?;
         let rates = repository::activity::rates(self.database.manager()?, activity)?;
         self.copy_rates(ACTIVITY_RATE, "activity", &rates, &new)?;
@@ -126,7 +120,7 @@ impl ProjectDuplicationService {
         for team in items(project, "teams")? {
             link(&new, &team, true)?;
         }
-        copy_meta(PROJECT_META, "project", project, &new)?;
+        copy_fields(project, &new)?;
         if let Some(end) = date_of(&project_date(project, "end")?) {
             set_date(&new, "start", DateTime::object(end))?;
             set_date(&new, "end", Value::Null)?;

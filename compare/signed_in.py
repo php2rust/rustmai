@@ -96,6 +96,8 @@ NORMALIZERS = {
     # The port has its own text about its origin.
     "about": r'(?s)<div class="card-body card_intro.*?card_license',
     "source": r'(?s)\s*<li class="list-inline-item">\s*<a class="link-secondary" href="[^"]*" target="_blank">Source code</a>\s*</li>',
+    # The pages before the sign-in have the same link.
+    "source_before_sign_in": r'\s*<div class="text-center mb-4">\s*<a class="link-secondary" href="[^"]*" target="_blank">\s*Source code</a>\s*</div>',
 }
 
 

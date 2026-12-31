@@ -5,7 +5,7 @@
 mod tree;
 
 use std::collections::{HashMap, HashSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::{env, fs};
 
@@ -15,6 +15,7 @@ use symfony_config::definition::processor::Processor;
 use symfony_yaml::Flags;
 
 use crate::doctrine::entity::text;
+use crate::plugin::{Plugin, plugins};
 
 /// The settings that Kimai brings.
 const DEFAULTS: &str = include_str!("../../config/kimai.yaml");
@@ -48,6 +49,9 @@ pub struct Settings {
     pub rates: Vec<RateFactor>,
     /// The names in `%kimai.timesheet.rounding%`, in the order of the file.
     pub rounding: Vec<String>,
+    /// `%kimai.invoice.documents%`: more directories with documents, which the
+    /// program only reads.
+    pub invoice_documents: Vec<PathBuf>,
 }
 
 /// The settings of this process. Without a call of [`load`], they are those of
@@ -60,7 +64,7 @@ pub fn current() -> Result<&'static Settings, String> {
     if let Some(settings) = CURRENT.get() {
         return Ok(settings);
     }
-    let settings = Settings::new(None)?;
+    let settings = Settings::with_plugins(plugins(), None)?;
     Ok(CURRENT.get_or_init(|| settings))
 }
 
@@ -79,7 +83,7 @@ pub fn load(file: Option<&Path>) -> Result<(), String> {
             fs::read_to_string(file).map_err(|error| format!("{}: {error}", file.display()))
         })
         .transpose()?;
-    let settings = Settings::new(local.as_deref())?;
+    let settings = Settings::with_plugins(plugins(), local.as_deref())?;
     CURRENT.get_or_init(|| settings);
     Ok(())
 }
@@ -262,7 +266,16 @@ impl Settings {
     ///
     /// The text is not YAML, or a setting in it is not valid.
     pub fn new(local: Option<&str>) -> Result<Self, String> {
-        let mut files = vec![parse(DEFAULTS)?];
+        Self::with_plugins(&[], local)
+    }
+
+    /// The same with the settings of plugins.
+    fn with_plugins(plugins: &[Box<dyn Plugin>], local: Option<&str>) -> Result<Self, String> {
+        let mut files = Vec::new();
+        for plugin in plugins.iter().rev() {
+            files.push(parse(plugin.settings())?);
+        }
+        files.push(parse(DEFAULTS)?);
         if let Some(local) = local {
             files.push(parse(local)?);
         }
@@ -289,8 +302,12 @@ impl Settings {
         if let Some(ldap) = part_mut(&mut settings, "ldap") {
             complete_ldap(ldap);
         }
+        let mut invoice_documents = Vec::new();
         if let Some(invoice) = part_mut(&mut settings, "invoice") {
-            invoice.remove(&Key::from("documents"));
+            let documents = invoice.remove(&Key::from("documents"));
+            let documents = documents.as_ref().and_then(Value::as_array);
+            invoice_documents =
+                documents.map_or_default(|names| texts(names).map(PathBuf::from).collect());
             invoice.remove(&Key::from("defaults"));
         }
         for name in ["export", "data_dir", "permissions"] {
@@ -298,12 +315,16 @@ impl Settings {
         }
         let mut values = PhpArray::new();
         flatten(&settings, "", &mut values);
+        for (name, value) in plugins.iter().flat_map(|plugin| plugin.configuration()) {
+            values.insert(name, value);
+        }
         Ok(Self {
             values,
             permissions,
             permission_names,
             rates,
             rounding,
+            invoice_documents,
         })
     }
 

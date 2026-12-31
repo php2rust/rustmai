@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::ops::to_int;
-use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Object, Value, php_array};
 use symfony_form::form_factory_interface::FormFactoryInterface;
 use symfony_form::form_interface::FormRef;
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -17,7 +17,7 @@ use symfony_http_kernel::exception::Throwable;
 
 use super::data_table::{Columns, DataTable, SortBy};
 use super::entity_export::entity_file;
-use super::entity_pages::{Deletion, Detail, EntityPages, Routes};
+use super::entity_pages::{Deletion, Detail, EntityPages, Routes, list};
 use super::page_setup::PageSetup;
 use super::search::{handle_search, query_object};
 use super::{
@@ -25,17 +25,18 @@ use super::{
     redirect_to_route, render, url,
 };
 use crate::budget::Owner;
-use crate::customer::link;
+use crate::customer::{link, service};
 use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::entity::id;
 use crate::doctrine::mapping::{CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE};
 use crate::error::{message, throwable};
-use crate::export::entity::CUSTOMER_COLUMNS;
+use crate::export::entity::{CUSTOMER_COLUMNS, Extra};
 use crate::form::customer::{
     CUSTOMER_COMMENT_FORM, CUSTOMER_RATE_FORM, CUSTOMER_TEAM_PERMISSION_FORM,
 };
 use crate::form::select::CUSTOMER_TYPE;
 use crate::form::toolbar::customer::{self as toolbar, CUSTOMER_TOOLBAR_FORM};
+use crate::own_field::{self, Location};
 use crate::repository::query::CustomerQuery;
 use crate::repository::{choices, customer};
 use crate::services::Services;
@@ -80,7 +81,7 @@ pub(super) const PAGES: EntityPages = EntityPages {
         replacements: |manager, viewer, deleted, _| {
             choices::customers(manager, viewer, &[], Some(id(deleted)?))
         },
-        delete: customer::delete,
+        delete: service::delete,
     },
 };
 
@@ -151,7 +152,7 @@ fn toolbar_form(
 }
 
 /// The columns that the user can see.
-fn columns(services: &Services) -> Result<Columns, Throwable> {
+fn columns(services: &Services, fields: &[Object]) -> Result<Columns, Throwable> {
     let customer = Value::from("customer");
     let mut columns = Columns::default();
     columns.add("name", "alwaysVisible", SortBy::Name);
@@ -179,6 +180,7 @@ fn columns(services: &Services) -> Result<Columns, Throwable> {
     ] {
         columns.add(name, class, SortBy::Name);
     }
+    columns.add_fields(fields).map_err(throwable)?;
     for (name, permission) in [("budget", "budget_money"), ("timeBudget", "budget_time")] {
         if services.is_granted_on(permission, &customer)? {
             columns.add_with_title(name, "d-none text-end w-min", name);
@@ -214,6 +216,8 @@ fn index(
 
     let manager = services.database.manager().map_err(throwable)?;
     let result = customer::find(manager, &query).map_err(throwable)?;
+    let fields =
+        own_field::columns(own_field::Owner::Customer, Location::List).map_err(throwable)?;
     let table = DataTable {
         name: "customer_admin",
         query: query_object(
@@ -228,7 +232,7 @@ fn index(
         reload_events: "kimai.customerUpdate kimai.customerDelete kimai.customerTeamUpdate",
         search_form: Some(form),
         batch_form: None,
-        columns: columns(services)?,
+        columns: columns(services, &fields)?,
     };
     let page = page_setup().with_actions("customers");
     let dates = DateTimeFactory::for_user(&user).map_err(throwable)?;
@@ -236,7 +240,7 @@ fn index(
     let parameters = php_array![
         "page_setup" => page.value(),
         "dataTable" => Value::new_object(table),
-        "metaColumns" => PhpArray::new(),
+        "metaColumns" => list(fields),
         "now" => DateTime::object(now),
     ];
     render(services, request, "customer/index.html.twig", parameters)
@@ -266,6 +270,7 @@ fn export(
         services,
         request,
         &CUSTOMER_COLUMNS,
+        Extra::Fields(own_field::Owner::Customer, Location::Export),
         &customers,
         "customers",
     )

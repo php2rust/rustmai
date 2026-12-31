@@ -1,5 +1,6 @@
 //! `src/Widget/DashboardService.php`: the boxes that a user selected.
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
@@ -8,6 +9,7 @@ use super::{Widget, WidgetObject, widgets};
 use crate::bookmark::{self, Kind};
 use crate::doctrine::RequestDatabase;
 use crate::json;
+use crate::plugin::plugins;
 
 /// The name of the bookmark.
 const NAME: &str = "default";
@@ -20,6 +22,41 @@ const DEFAULT: [&str; 5] = [
     "DurationMonth",
     "DurationYear",
 ];
+
+/// The names of the boxes of a user who selected none, by their positions.
+#[derive(Debug, Default)]
+pub struct Usual(BTreeMap<usize, String>);
+
+impl Usual {
+    fn new() -> Self {
+        let mut usual = Self::default();
+        for id in DEFAULT {
+            usual.add(id, None);
+        }
+        usual
+    }
+
+    /// `addWidget($widget, $position)`: the default boxes have the positions
+    /// 0, 10, 20 and so on. A box without a position is the last one, and a box
+    /// for a position that is taken comes after it.
+    pub fn add(&mut self, id: &str, position: Option<usize>) {
+        let last = self.0.keys().next_back();
+        let mut position = position.unwrap_or_else(|| last.map_or(0, |last| last + 10));
+        while self.0.contains_key(&position) {
+            position += 1;
+        }
+        self.0.insert(position, id.to_owned());
+    }
+}
+
+/// `getDefaultConfig($user)`.
+fn usual(user: i64) -> Vec<Selected> {
+    let mut usual = Usual::new();
+    for plugin in plugins() {
+        plugin.change_dashboard(user, &mut usual);
+    }
+    usual.0.values().map(|id| Selected::new(id)).collect()
+}
 
 /// A box of a dashboard with its options.
 #[derive(Debug, Clone)]
@@ -112,8 +149,7 @@ impl Available {
     }
 }
 
-/// `getUserWidgets($user)`: what the user selected, or the usual boxes. In the
-/// original a plugin can change the usual ones (`DashboardEvent`).
+/// `getUserWidgets($user)`: what the user selected, or the usual boxes.
 ///
 /// # Errors
 ///
@@ -121,7 +157,7 @@ impl Available {
 pub fn selected(database: &RequestDatabase, user: i64) -> Result<Vec<Selected>, Thrown> {
     let content = bookmark::content(database, user, Kind::Dashboard, NAME)?;
     Ok(match content {
-        None => DEFAULT.map(Selected::new).into(),
+        None => usual(user),
         Some(Value::Array(entries)) => entries.values().filter_map(Selected::of).collect(),
         Some(_) => Vec::new(),
     })

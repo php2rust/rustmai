@@ -1,0 +1,6 @@
+{% embed '@theme/embeds/card.html.twig' %}
+    {% block box_title %}{{ 'example.title'|trans }}{% endblock %}
+    {% block box_body %}
+        <p id="example-box">{{ record.name }}, {{ page }}</p>
+    {% endblock %}
+{% endembed %}

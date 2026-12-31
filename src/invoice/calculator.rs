@@ -2,15 +2,17 @@
 //! invoice.
 
 use std::collections::HashMap;
+use std::hash::Hash;
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 
 use super::item::Item;
 use crate::doctrine::entity::{id_of, read, read_text, text};
+use crate::plugin::plugins;
 use crate::timesheet::record::Timesheet;
 
-/// `CalculatorInterface`. A plugin can add its own to [`calculators`].
+/// `CalculatorInterface`. A plugin adds its own with `invoice_calculators()`.
 pub trait Calculator: Send + Sync {
     /// The name in the invoice template.
     fn id(&self) -> &'static str;
@@ -175,24 +177,39 @@ impl Calculator for Sum {
     }
 
     fn lines(&self, records: &[Timesheet]) -> Result<Vec<Item>, Thrown> {
-        let mut items: Vec<Item> = Vec::new();
-        let mut places = HashMap::new();
-        for record in records {
-            // The original puts the parts together without a separator, so
-            // the records of the ids 1 and 12 and of 11 and 2 are in one line
-            // there.
-            let keys = self.keys.iter().map(|key| key.of(record));
-            let keys = keys.collect::<Result<Vec<_>, _>>()?;
-            let place = *places.entry((keys, price(record)?)).or_insert(items.len());
-            if place == items.len() {
-                items.push(Item::default());
-            }
-            items[place].add(record)?;
-            self.describe(&mut items[place], record)?;
-        }
-        sort(&mut items);
-        Ok(items)
+        // The original puts the parts together without a separator, so the
+        // records of the ids 1 and 12 and of 11 and 2 are in one line there.
+        let keys = |record: &Timesheet| -> Result<Vec<String>, Thrown> {
+            self.keys.iter().map(|key| key.of(record)).collect()
+        };
+        sum(records, keys, |item, record| self.describe(item, record))
     }
+}
+
+/// `AbstractSumInvoiceCalculator`: one line for all records that have the same
+/// rate and the same key. `describe` changes a line after each of its records.
+///
+/// # Errors
+///
+/// What the two functions or the database report.
+pub fn sum<K: Hash + Eq>(
+    records: &[Timesheet],
+    key: impl Fn(&Timesheet) -> Result<K, Thrown>,
+    describe: impl Fn(&mut Item, &Timesheet) -> Result<(), Thrown>,
+) -> Result<Vec<Item>, Thrown> {
+    let mut items: Vec<Item> = Vec::new();
+    let mut places = HashMap::new();
+    for record in records {
+        let price = price(record)?;
+        let place = *places.entry((key(record)?, price)).or_insert(items.len());
+        if place == items.len() {
+            items.push(Item::default());
+        }
+        items[place].add(record)?;
+        describe(&mut items[place], record)?;
+    }
+    sort(&mut items);
+    Ok(items)
 }
 
 /// `DefaultCalculator`: one line for each record.
@@ -249,6 +266,7 @@ impl Calculator for Short {
 }
 
 /// `getCalculator()`: all calculators, sorted by the names of their classes.
+/// Those of the plugins come last.
 pub fn calculators() -> impl Iterator<Item = &'static dyn Calculator> {
     let sums = SUMS.iter().map(|sum| -> &dyn Calculator { sum });
     let (before_each, others) = (sums.clone().take(4), sums.skip(4));
@@ -258,6 +276,11 @@ pub fn calculators() -> impl Iterator<Item = &'static dyn Calculator> {
         .chain(before_short)
         .chain([&Short as &dyn Calculator])
         .chain(last)
+        .chain(
+            plugins()
+                .iter()
+                .flat_map(|plugin| plugin.invoice_calculators().iter().copied()),
+        )
 }
 
 /// `getCalculatorByName($name)`.

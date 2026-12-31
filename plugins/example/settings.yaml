@@ -1,0 +1,10 @@
+kimai:
+    calendar:
+        google:
+            sources:
+                holidays: { id: 'de.german#holiday@group.v.calendar.google.com', color: '#ccc' }
+                'team <1>': { id: team@group.calendar.example.test }
+    permissions:
+        roles:
+            ROLE_SUPER_ADMIN: ['view_example', 'clear_example']
+            ROLE_TEAMLEAD: ['view_example']

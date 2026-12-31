@@ -16,6 +16,7 @@ use super::rounding::Rounding;
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::entity::{read, related};
 use crate::doctrine::mapping::TIMESHEET;
+use crate::plugin::plugins;
 
 /// The changes after which the amounts are calculated again.
 const SOURCES_OF_RATES: [&str; 3] = ["project", "activity", "user"];
@@ -66,8 +67,48 @@ fn reset_rates(record: &Timesheet, changes: &PhpArray) -> Result<(), Thrown> {
     Ok(())
 }
 
+/// What a calculator can read.
+#[derive(Clone, Copy)]
+pub struct Calculation<'a> {
+    pub connection: &'a Connection,
+    pub configuration: &'a SystemConfiguration,
+}
+
+/// `CalculatorInterface`: a plugin that changes a record just before the
+/// database stores it.
+pub trait RecordCalculator: Sync {
+    /// `calculate($record, $changeset)`. The changes have the names of the
+    /// properties, and are empty for a new record.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn calculate(
+        &self,
+        context: &Calculation<'_>,
+        record: &Timesheet,
+        changes: &PhpArray,
+    ) -> Result<(), Thrown>;
+
+    /// `getPriority()`: a higher one is later. See [`Step`] for those of the
+    /// program.
+    fn priority(&self) -> i64 {
+        1000
+    }
+}
+
+/// The calculators of the program with their priorities.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Step {
+    ResetRates = 50,
+    Billable = 100,
+    Duration = 200,
+    Rate = 300,
+}
+
 /// The listener for `onFlush`.
 pub struct TimesheetSubscriber {
+    configuration: SystemConfiguration,
     rounding: Rounding,
     calculator: RateCalculator,
 }
@@ -76,6 +117,7 @@ impl TimesheetSubscriber {
     /// The calculators of the settings.
     pub fn new(configuration: &SystemConfiguration) -> Self {
         Self {
+            configuration: configuration.clone(),
             rounding: Rounding::new(configuration),
             calculator: RateCalculator::new(configuration),
         }
@@ -89,12 +131,41 @@ impl TimesheetSubscriber {
         changes: &PhpArray,
     ) -> Result<(), Thrown> {
         record.mark_as_modified()?;
-        reset_rates(record, changes)?;
-        calculate_billable(record)?;
-        if !record.is_running()? {
-            record.set_duration(record.calculated_duration()?)?;
-            self.rounding.apply(record)?;
+        let added = plugins()
+            .iter()
+            .flat_map(|plugin| plugin.record_calculators());
+        let mut added: Vec<_> = added.collect();
+        added.sort_by_key(|calculator| calculator.priority());
+        let mut added = added.into_iter().peekable();
+        let context = Calculation {
+            connection,
+            configuration: &self.configuration,
+        };
+        for step in [Step::ResetRates, Step::Billable, Step::Duration, Step::Rate] {
+            while let Some(first) = added.next_if(|added| added.priority() < step as i64) {
+                first.calculate(&context, record, changes)?;
+            }
+            match step {
+                Step::ResetRates => reset_rates(record, changes)?,
+                Step::Billable => calculate_billable(record)?,
+                Step::Duration => self.calculate_duration(record)?,
+                Step::Rate => self.calculate_rate(connection, record)?,
+            }
         }
+        added.try_for_each(|calculator| calculator.calculate(&context, record, changes))
+    }
+
+    /// `DurationCalculator`.
+    fn calculate_duration(&self, record: &Timesheet) -> Result<(), Thrown> {
+        if record.is_running()? {
+            return Ok(());
+        }
+        record.set_duration(record.calculated_duration()?)?;
+        self.rounding.apply(record)
+    }
+
+    /// `RateCalculator`.
+    fn calculate_rate(&self, connection: &Connection, record: &Timesheet) -> Result<(), Thrown> {
         let rate = rates::calculate(connection, self.calculator, record)?;
         record.set_rate(rate.total)?;
         record.set_internal_rate(Some(rate.internal))?;

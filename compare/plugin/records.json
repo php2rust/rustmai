@@ -1,0 +1,10 @@
+[
+  {"name": "a record with a surcharge", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:08 AM", "end_time": "9:34 AM", "project": "1", "activity": "1", "description": "New [extra]"}},
+  {"name": "a record with a break", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "11:30 AM", "project": "1", "activity": "1", "description": "Work [lunch] [extra]"}},
+  {"name": "edit a record with a break", "path": "/en/timesheet/1/edit", "fields": {"description": "Work [lunch]"}},
+  {"name": "secret work", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "1", "description": "It is [secret]"}},
+  {"name": "secret work in German", "path": "/de/timesheet/1/edit", "fields": {"description": "It is [secret]"}},
+  {"name": "running", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:08 AM", "end_time": "", "project": "1", "activity": "1", "description": "[extra]"}},
+  {"name": "a secret project", "user": "boss", "form": "project_edit_form", "path": "/en/admin/project/1/edit", "fields": {"name": "Secret 1"}},
+  {"name": "settings with the new modes", "user": "boss", "form": "system_configuration_form_rounding", "signs_in": true, "path": "/en/admin/system-config/"}
+]

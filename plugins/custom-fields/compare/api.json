@@ -1,0 +1,6 @@
+[
+  {"name": "own data", "method": "GET", "path": "/api/users/me", "user": "worker"},
+  {"name": "another user", "method": "GET", "path": "/api/users/2", "user": "boss"},
+  {"name": "all users", "method": "GET", "path": "/api/users", "user": "boss"},
+  {"name": "records", "method": "GET", "path": "/api/timesheets?full=true", "user": "worker"}
+]

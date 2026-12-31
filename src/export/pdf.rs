@@ -65,7 +65,8 @@ impl PhpObject for ColumnView {
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         match name {
-            "getName" | "getHeader" => Some(Ok(self.0.title.into())),
+            "getName" => Some(Ok(self.0.name().into())),
+            "getHeader" => Some(Ok((&*self.0.title).into())),
             "extract" => {
                 let record = arguments.first().and_then(Timesheet::of);
                 Some(record.map_or(Ok(Value::Null), |record| self.0.extract(&record)))

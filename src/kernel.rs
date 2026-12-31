@@ -85,6 +85,7 @@ impl Kernel {
     pub fn boot(application: &Arc<Application>) -> Result<Arc<dyn RunnableKernel>, Throwable> {
         trust(application.config()).map_err(throwable)?;
         let services = Arc::new(Services::new(Arc::clone(application))?);
+        services.database.set_services(&services);
         let dispatcher: Arc<dyn EventDispatcherInterface> = Arc::new(EventDispatcher::new());
         let controllers = controller::registry(&services)?;
         let kernel = HttpKernel::new(

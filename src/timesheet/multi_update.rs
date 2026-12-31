@@ -4,9 +4,11 @@
 
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
+use php2rs_doctrine_orm::object::clone_object;
 
 use super::record::{Timesheet, elements, optional_float};
 use crate::doctrine::entity::text;
+use crate::own_field;
 
 /// What happens to the description of the records.
 #[derive(Debug, Clone, PartialEq)]
@@ -25,6 +27,23 @@ enum Rates {
     Hourly(f64),
 }
 
+/// The own fields that have a name of the list `names`.
+fn selected_fields(fields: &Value, names: &Value) -> Result<Vec<Object>, Thrown> {
+    let (Value::Array(fields), Value::Array(names)) = (fields, names) else {
+        return Ok(Vec::new());
+    };
+    let fields: Vec<_> = fields
+        .values()
+        .filter_map(Value::as_object)
+        .cloned()
+        .collect();
+    let mut selected = Vec::new();
+    for name in names.values().filter_map(text) {
+        selected.extend(own_field::find(&fields, &name)?);
+    }
+    Ok(selected)
+}
+
 /// The changes for all selected records.
 #[derive(Debug)]
 pub struct MultiUpdate {
@@ -38,6 +57,8 @@ pub struct MultiUpdate {
     is_billable: Option<bool>,
     pause: Option<i64>,
     rates: Rates,
+    /// The own fields whose values the records get.
+    fields: Vec<Object>,
 }
 
 impl MultiUpdate {
@@ -78,6 +99,7 @@ impl MultiUpdate {
             is_billable: filled("billable").map(|value| value.is_truthy()),
             pause: filled("break").map(|value| to_int(&value)),
             rates,
+            fields: selected_fields(&value("metaFields"), &value("updateMeta"))?,
         })
     }
 
@@ -93,6 +115,7 @@ impl MultiUpdate {
             && self.is_billable.is_none()
             && self.pause.is_none()
             && self.rates == Rates::Keep
+            && self.fields.is_empty()
     }
 
     /// Changes one record.
@@ -137,7 +160,19 @@ impl MultiUpdate {
         if let Some(pause) = self.pause {
             record.set_pause(pause)?;
         }
-        self.apply_rates(record)
+        self.apply_rates(record)?;
+        self.apply_fields(record)
+    }
+
+    fn apply_fields(&self, record: &Timesheet) -> Result<(), Thrown> {
+        for new in &self.fields {
+            let name = own_field::name(new)?;
+            match own_field::field(record.object(), &name)? {
+                Some(field) => own_field::set_value(&field, own_field::value(new)?)?,
+                None => own_field::set_field(record.object(), &clone_object(new)?)?,
+            }
+        }
+        Ok(())
     }
 
     fn apply_rates(&self, record: &Timesheet) -> Result<(), Thrown> {

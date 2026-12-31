@@ -20,6 +20,7 @@ use super::timesheet_form::find;
 use super::{action, deny_access_unless_granted, deny_access_unless_granted_on};
 use crate::api::details::{self, Budget, CustomerDetails};
 use crate::api::{no_content, response, response_with};
+use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::read_text;
 use crate::doctrine::mapping::{
     ACTIVITY, ACTIVITY_RATE, CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE, PROJECT, PROJECT_COMMENT,
@@ -30,6 +31,7 @@ use crate::form::api::{
     ACTIVITY_API_EDIT_FORM, ACTIVITY_RATE_API_FORM, CUSTOMER_API_EDIT_FORM, CUSTOMER_RATE_API_FORM,
     PROJECT_API_EDIT_FORM, PROJECT_RATE_API_FORM,
 };
+use crate::own_field;
 use crate::repository::{activity, customer, project};
 use crate::services::Services;
 
@@ -64,7 +66,7 @@ pub(super) struct EntityApi {
     /// `createNewCustomer('')` and the same for the others.
     create: fn(&Services, &RequestHandle) -> Result<Object, Throwable>,
     save: fn(&Services, &RequestHandle, &Object) -> Result<(), Throwable>,
-    delete: fn(&EntityManager, &Object, Option<&Object>) -> Result<(), Thrown>,
+    delete: fn(&RequestDatabase, &Object, Option<&Object>) -> Result<(), Thrown>,
     write: fn(&Object, Budget) -> Result<Value, Thrown>,
 }
 
@@ -92,7 +94,7 @@ const CUSTOMERS: EntityApi = EntityApi {
         let service = services.customer_service(request, &signed_in(services)?)?;
         service.save(customer).map_err(save_error)
     },
-    delete: customer::delete,
+    delete: crate::customer::service::delete,
     write: |customer, budget| details::one_customer(customer, CustomerDetails::All, budget),
 };
 
@@ -120,7 +122,7 @@ const PROJECTS: EntityApi = EntityApi {
         let service = services.project_service(request, &signed_in(services)?)?;
         service.save_for_nobody(project).map_err(save_error)
     },
-    delete: project::delete,
+    delete: crate::project::service::delete,
     write: details::one_project,
 };
 
@@ -145,7 +147,7 @@ const ACTIVITIES: EntityApi = EntityApi {
         let service = services.activity_service(request, &signed_in(services)?)?;
         service.save(activity).map_err(save_error)
     },
-    delete: activity::delete,
+    delete: crate::activity::service::delete,
     write: details::one_activity,
 };
 
@@ -313,6 +315,7 @@ impl EntityApi {
         arguments: &[Value],
     ) -> Result<Response, Throwable> {
         let entity = self.granted(services, arguments, &["edit"])?;
+        own_field::load(&entity).map_err(throwable)?;
         self.submit(services, request, &entity, DATE_TIME_FORMAT)
     }
 
@@ -325,8 +328,7 @@ impl EntityApi {
     ) -> Result<Response, Throwable> {
         let entity = self.granted(services, arguments, &["delete"])?;
         deny_access_unless_granted(services, "IS_AUTHENTICATED_FULLY")?;
-        let manager = services.database.manager().map_err(throwable)?;
-        (self.delete)(manager, &entity, None).map_err(throwable)?;
+        (self.delete)(&services.database, &entity, None).map_err(throwable)?;
         no_content()
     }
 

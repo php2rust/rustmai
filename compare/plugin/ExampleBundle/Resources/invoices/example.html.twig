@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="{{ invoice['invoice.language'] }}">
+<head>
+    <meta charset="utf-8">
+    <title>{{ invoice['invoice.number'] }}</title>
+</head>
+<body>
+    <h1>{{ invoice['template.title'] }}</h1>
+    <p>{{ invoice['customer.name'] }}, {{ invoice['example.records'] }}</p>
+    <table>
+        {% for entry in entries %}
+            <tr>
+                <td>{{ entry['entry.example'] }}</td>
+                <td>{{ entry['entry.description'] }}</td>
+                <td>{{ entry['entry.total'] }}</td>
+            </tr>
+        {% endfor %}
+    </table>
+    <p>{{ 'example.title'|trans }}: {{ invoice['invoice.total'] }}</p>
+</body>
+</html>

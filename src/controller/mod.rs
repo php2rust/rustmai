@@ -16,7 +16,7 @@ mod api_list;
 mod api_status;
 mod api_tag;
 mod api_team;
-mod api_timesheet;
+pub mod api_timesheet;
 mod api_user;
 mod bookmark;
 mod calendar;
@@ -28,19 +28,19 @@ mod dashboard;
 mod data_table;
 mod doctor;
 mod entity_export;
-mod entity_pages;
+pub mod entity_pages;
 pub mod error;
 mod export;
 mod export_template;
 mod favorite;
-mod form_page;
+pub mod form_page;
 mod help;
 pub mod homepage;
 mod invoice;
 mod invoice_archive;
 pub(crate) mod invoice_file;
 mod invoice_template;
-mod page_setup;
+pub mod page_setup;
 mod password_reset;
 mod pdf_export;
 mod permission;
@@ -84,7 +84,10 @@ use symfony_http_kernel::http_kernel::response_handle;
 use symfony_routing::url_generator::ReferenceType;
 use symfony_security_core::exception::Error as SecurityError;
 
+pub use self::entity_pages::signed_in;
+pub use self::invoice::has_token;
 use crate::error::{message, throwable};
+use crate::plugin::plugins;
 use crate::services::Services;
 use crate::theme::Theme;
 use crate::twig::{Client, Page};
@@ -143,7 +146,12 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         .chain(api_status::classes(services))
         .chain(dashboard::classes(services))
         .chain(favorite::classes(services))
-        .chain(reporting::classes(services));
+        .chain(reporting::classes(services))
+        .chain(
+            plugins()
+                .iter()
+                .flat_map(|plugin| plugin.controllers(services)),
+        );
     for class in classes {
         registry.declare_class(class).map_err(throwable)?;
     }
@@ -151,11 +159,11 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
 }
 
 /// A function that is the code of a controller.
-type Body = fn(&Arc<Services>, &RequestHandle, &[Value]) -> Result<Response, Throwable>;
+pub type Body = fn(&Arc<Services>, &RequestHandle, &[Value]) -> Result<Response, Throwable>;
 
 /// A method of a controller: it gets the services, the request and all
 /// arguments, of which the request is the first.
-fn action(
+pub fn action(
     services: &Arc<Services>,
     class: &str,
     name: &str,
@@ -186,12 +194,12 @@ fn action(
 }
 
 /// `denyAccessUnlessGranted($attribute)`, and the attribute `IsGranted`.
-fn deny_access_unless_granted(services: &Services, attribute: &str) -> Result<(), Throwable> {
+pub fn deny_access_unless_granted(services: &Services, attribute: &str) -> Result<(), Throwable> {
     deny_access_unless_granted_on(services, attribute, &Value::Null)
 }
 
 /// `denyAccessUnlessGranted($attribute, $subject)`.
-fn deny_access_unless_granted_on(
+pub fn deny_access_unless_granted_on(
     services: &Services,
     attribute: &str,
     subject: &Value,
@@ -205,7 +213,7 @@ fn deny_access_unless_granted_on(
 
 /// `addFlash($type, $message)`: a message for the next page. The template
 /// translates it.
-fn flash(request: &RequestHandle, kind: &str, message: &str) -> Result<(), Throwable> {
+pub fn flash(request: &RequestHandle, kind: &str, message: &str) -> Result<(), Throwable> {
     let session = request.with_mut(Request::get_session).map_err(throwable)?;
     let Some(session) = session.as_flash_bag_aware() else {
         return Ok(());
@@ -215,7 +223,7 @@ fn flash(request: &RequestHandle, kind: &str, message: &str) -> Result<(), Throw
 }
 
 /// `generateUrl($route, $parameters)`.
-fn url(services: &Services, route: &str, parameters: PhpArray) -> Result<Value, Throwable> {
+pub fn url(services: &Services, route: &str, parameters: PhpArray) -> Result<Value, Throwable> {
     let router = &services.router;
     router
         .generate(route.as_bytes(), parameters, ReferenceType::AbsolutePath)
@@ -224,7 +232,7 @@ fn url(services: &Services, route: &str, parameters: PhpArray) -> Result<Value, 
 }
 
 /// `redirectToRoute($route)` in the locale of the request.
-fn redirect_to_route(
+pub fn redirect_to_route(
     services: &Services,
     request: &RequestHandle,
     route: &str,
@@ -238,7 +246,7 @@ fn redirect_to_route(
 }
 
 /// `new RedirectResponse($url, $status)`.
-pub(crate) fn redirect_to(url: impl Into<PhpString>, status: i64) -> Result<Response, Throwable> {
+pub fn redirect_to(url: impl Into<PhpString>, status: i64) -> Result<Response, Throwable> {
     let headers = Vec::<(&str, &str)>::new();
     RedirectResponse::new(url, status, headers)
         .map(Response::from)
@@ -246,7 +254,7 @@ pub(crate) fn redirect_to(url: impl Into<PhpString>, status: i64) -> Result<Resp
 }
 
 /// `$request->getLocale()`.
-pub(crate) fn locale(request: &RequestHandle) -> String {
+pub fn locale(request: &RequestHandle) -> String {
     request
         .with(Request::get_locale)
         .to_string_lossy()
@@ -295,7 +303,7 @@ pub(crate) fn page(
 }
 
 /// `renderView($template, $parameters)`.
-fn render_view(
+pub fn render_view(
     services: &Services,
     request: &RequestHandle,
     template: &str,
@@ -337,7 +345,7 @@ fn render_view_in(
 }
 
 /// `render($template, $parameters)`.
-fn render(
+pub fn render(
     services: &Services,
     request: &RequestHandle,
     template: &str,

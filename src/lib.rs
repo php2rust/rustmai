@@ -1,5 +1,9 @@
 //! An unofficial Rust port of a time-tracking application, based on Kimai.
 
+// The compiled templates of a plugin name the functions of this crate in the
+// same way.
+extern crate self as kimai_rs;
+
 pub mod access_token;
 pub mod activity;
 pub mod api;
@@ -33,10 +37,12 @@ pub mod menu;
 pub mod migrations;
 pub mod number_generator;
 pub mod one_time;
+pub mod own_field;
 pub mod page_actions;
 pub mod pagination;
 pub mod pdf;
 pub mod plugin;
+pub mod program;
 pub mod project;
 pub mod qr_code;
 pub mod quick_entry;

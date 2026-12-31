@@ -11,6 +11,7 @@ pub mod translator;
 use std::any::Any;
 use std::cell::RefCell;
 use std::collections::HashSet;
+use std::path::PathBuf;
 #[expect(
     clippy::disallowed_types,
     reason = "Twig shares its extensions and runtimes as Rc, as PHP shares them"
@@ -58,6 +59,7 @@ use crate::configuration::SystemConfiguration;
 use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::RequestDatabase;
 use crate::form::toolbar::timesheet::{STATE_ALL, STATE_EXPORTED};
+use crate::plugin::plugins;
 use crate::repository::query::Viewer;
 use crate::routing::Router;
 use crate::security::permissions::RolePermissionManager;
@@ -75,9 +77,18 @@ mod templates {
 /// `twig.form_themes`: the theme of a form that names no other one.
 const FORM_THEME: &str = "form/vertical.html.twig";
 
-/// The templates of the application and the form themes of Symfony.
-static TEMPLATES: LazyLock<Vec<CompiledEntry>> =
-    LazyLock::new(|| [templates::TEMPLATES, form_themes()].concat());
+/// The templates of the application and of the plugins, and the form themes of
+/// Symfony.
+static TEMPLATES: LazyLock<Vec<CompiledEntry>> = LazyLock::new(|| {
+    let plugins = plugins().iter().map(|plugin| plugin.templates());
+    let known = [templates::TEMPLATES, form_themes()];
+    known
+        .into_iter()
+        .chain(plugins)
+        .flatten()
+        .copied()
+        .collect()
+});
 
 /// The extension with the callables of `callables.rs`, and what they read.
 pub struct AppExtension {
@@ -85,6 +96,8 @@ pub struct AppExtension {
     checker: Arc<AuthorizationChecker>,
     database: Arc<RequestDatabase>,
     permissions: Arc<RolePermissionManager>,
+    /// `DATA_DIR`.
+    data: PathBuf,
     entrypoints: Arc<Entrypoints>,
     router: Arc<Router>,
     /// The files that have a tag on the page.
@@ -215,6 +228,8 @@ pub struct Renderer {
     pub configuration: SystemConfiguration,
     pub database: Arc<RequestDatabase>,
     pub permissions: Arc<RolePermissionManager>,
+    /// `DATA_DIR`.
+    pub data: PathBuf,
     pub entrypoints: Arc<Entrypoints>,
     /// `app` in the templates.
     pub app: Arc<AppVariable>,
@@ -279,6 +294,7 @@ impl Renderer {
                 checker: Arc::clone(&self.checker),
                 database: Arc::clone(&self.database),
                 permissions: Arc::clone(&self.permissions),
+                data: self.data.clone(),
                 entrypoints: Arc::clone(&self.entrypoints),
                 router: Arc::clone(&self.router),
                 rendered: RefCell::default(),

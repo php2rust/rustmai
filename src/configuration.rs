@@ -2,6 +2,7 @@
 //! installation, and over them the rows of `kimai2_configuration`.
 
 use std::collections::HashSet;
+use std::sync::{Arc, PoisonError, RwLock};
 
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
@@ -31,6 +32,8 @@ fn insert_nested(array: &mut PhpArray, path: &[&[u8]], value: &Value) {
 #[derive(Debug, Clone)]
 pub struct SystemConfiguration {
     settings: PhpArray,
+    /// The values of [`Self::replace`], which all copies share.
+    replaced: Arc<RwLock<PhpArray>>,
 }
 
 impl SystemConfiguration {
@@ -43,6 +46,7 @@ impl SystemConfiguration {
     pub fn new(stored: &PhpArray) -> Result<Self, String> {
         let mut configuration = Self {
             settings: settings::current()?.values.clone(),
+            replaced: Arc::default(),
         };
         for (name, value) in stored.iter() {
             let name = String::from_utf8_lossy(&name.bytes()).into_owned();
@@ -54,28 +58,46 @@ impl SystemConfiguration {
     /// `set($key, $value)`: the value gets the type of the setting that it
     /// replaces, if that is a boolean or an integer.
     pub fn set(&mut self, name: &str, value: Value) {
+        let (key, value) = self.typed(name, value);
+        self.settings.insert(key, value);
+    }
+
+    /// `set($key, $value)` for the rest of the request: also the services that
+    /// have a copy of the configuration get the value. A plugin can so give a
+    /// setting that is only for the user.
+    pub fn replace(&self, name: &str, value: Value) {
+        let (key, value) = self.typed(name, value);
+        let mut replaced = self
+            .replaced
+            .write()
+            .unwrap_or_else(PoisonError::into_inner);
+        replaced.insert(key, value);
+    }
+
+    fn typed(&self, name: &str, value: Value) -> (Key, Value) {
         let key = Key::from_bytes(name.as_bytes());
         let value = match self.settings.get(&key) {
             Some(Value::Bool(_)) => Value::Bool(value.is_truthy()),
             Some(Value::Int(_)) => Value::Int(to_int(&value)),
             _ => value,
         };
-        self.settings.insert(key, value);
+        (key, value)
     }
 
     /// `find($key)`.
     pub fn find(&self, name: &str) -> Value {
-        self.settings
-            .get(&Key::from_bytes(name.as_bytes()))
-            .cloned()
-            .unwrap_or(Value::Null)
+        let key = Key::from_bytes(name.as_bytes());
+        let replaced = self.replaced.read().unwrap_or_else(PoisonError::into_inner);
+        let value = replaced.get(&key).or_else(|| self.settings.get(&key));
+        value.cloned().unwrap_or(Value::Null)
     }
 
     /// `findArray($key)`: the settings below a name, as nested arrays.
     pub fn find_array(&self, name: &str) -> PhpArray {
         let prefix = format!("{name}.");
         let mut found = PhpArray::new();
-        for (key, value) in self.settings.iter() {
+        let replaced = self.replaced.read().unwrap_or_else(PoisonError::into_inner);
+        for (key, value) in self.settings.iter().chain(replaced.iter()) {
             let key = key.bytes();
             if let Some(path) = key.strip_prefix(prefix.as_bytes()) {
                 let path: Vec<_> = path.split(|byte| *byte == b'.').collect();

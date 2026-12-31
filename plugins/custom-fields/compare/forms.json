@@ -1,0 +1,5 @@
+[
+  {"name": "both fields", "form": "user_preferences_form", "path": "/en/profile/worker/prefs", "fields": {"[preferences][tax_number][value]": "123.456.789-09", "[preferences][dependents][value]": "2"}},
+  {"name": "no number", "form": "user_preferences_form", "path": "/en/profile/worker/prefs", "fields": {"[preferences][dependents][value]": "abc"}},
+  {"name": "nothing", "form": "user_preferences_form", "path": "/en/profile/worker/prefs", "fields": {"[preferences][tax_number][value]": "", "[preferences][dependents][value]": ""}}
+]

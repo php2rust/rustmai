@@ -1,5 +1,8 @@
-//! `src/Export/ColumnConverter.php`: the columns that a file can have. The
-//! columns for own fields come only from plugins.
+//! `src/Export/ColumnConverter.php`: the columns that a file can have.
+
+use std::borrow::Cow;
+use std::fmt;
+use std::sync::Arc;
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::date::object::DateTime;
@@ -8,9 +11,12 @@ use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 
 use super::Cell;
 use super::format::{harmless_text, hours, two_decimals};
-use crate::doctrine::entity::{read, text};
+use crate::doctrine::entity::{read, read_text, text};
+use crate::own_field::{self, Location, Owner};
 use crate::timesheet::record::Timesheet;
 use crate::user;
+use crate::user::entity::preference as stored_preference;
+use crate::user::preference;
 
 /// `DefaultTemplate::getColumns()`. The files with the own records always
 /// have the duration with minutes, as in Kimai, whatever the user prefers.
@@ -58,7 +64,137 @@ const MEDIUM: u8 = 30;
 const LARGE: u8 = 50;
 
 /// Reads the cell of a record.
-type ReadCell = fn(&Timesheet) -> Result<Cell, Thrown>;
+#[derive(Clone)]
+pub(super) enum ReadCell {
+    Known(fn(&Timesheet) -> Result<Cell, Thrown>),
+    /// A field or a preference that a plugin defines.
+    Own(Arc<OwnColumn>),
+}
+
+impl ReadCell {
+    pub(super) fn read(&self, record: &Timesheet) -> Result<Cell, Thrown> {
+        match self {
+            Self::Known(read) => read(record),
+            Self::Own(column) => Ok(text(&column.value(record)?).into()),
+        }
+    }
+}
+
+impl fmt::Debug for ReadCell {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("ReadCell")
+    }
+}
+
+/// The entity that has an own field, or the user with a preference.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Source {
+    Record,
+    Customer,
+    Project,
+    Activity,
+    User,
+}
+
+impl Source {
+    const ALL: [Self; 5] = [
+        Self::Record,
+        Self::Customer,
+        Self::Project,
+        Self::Activity,
+        Self::User,
+    ];
+
+    /// The start of the names of the columns, and the group in the form.
+    pub const fn group(self) -> &'static str {
+        match self {
+            Self::Record => "timesheet",
+            Self::Customer => "customer",
+            Self::Project => "project",
+            Self::Activity => "activity",
+            Self::User => "user",
+        }
+    }
+
+    /// The fields or the preferences that plugins show in a file.
+    ///
+    /// # Errors
+    ///
+    /// What a plugin reports.
+    pub fn fields(self) -> Result<Vec<Object>, Thrown> {
+        let owner = match self {
+            Self::Record => Owner::Timesheet,
+            Self::Customer => Owner::Customer,
+            Self::Project => Owner::Project,
+            Self::Activity => Owner::Activity,
+            Self::User => return preference::columns(Location::Export),
+        };
+        own_field::columns(owner, Location::Export)
+    }
+
+    fn entity(self, record: &Timesheet) -> Result<Option<Object>, Thrown> {
+        match self {
+            Self::Record => Ok(Some(record.object().clone())),
+            Self::Customer => record.customer(),
+            Self::Project => record.project(),
+            Self::Activity => record.activity(),
+            Self::User => record.user(),
+        }
+    }
+}
+
+/// A column with a field or a preference that a plugin defines.
+#[derive(Debug, Clone)]
+pub struct OwnColumn {
+    pub source: Source,
+    /// The name in a template.
+    pub id: String,
+    pub label: String,
+    name: String,
+}
+
+impl OwnColumn {
+    fn value(&self, record: &Timesheet) -> Result<Value, Thrown> {
+        let Some(entity) = self.source.entity(record)? else {
+            return Ok(Value::Null);
+        };
+        let value = if self.source == Source::User {
+            stored_preference(&entity, &self.name)?
+                .as_ref()
+                .map(preference::value)
+        } else {
+            own_field::field(&entity, &self.name)?
+                .as_ref()
+                .map(own_field::value)
+        };
+        value.unwrap_or(Ok(Value::Null))
+    }
+}
+
+/// The columns that plugins add.
+///
+/// # Errors
+///
+/// What a plugin reports.
+pub fn own_columns() -> Result<Vec<OwnColumn>, Thrown> {
+    let mut columns = Vec::new();
+    for source in Source::ALL {
+        for field in source.fields()? {
+            let (name, label) = if source == Source::User {
+                (read_text(&field, "name")?, preference::label(&field)?)
+            } else {
+                (own_field::name(&field)?, own_field::label(&field)?)
+            };
+            columns.push(OwnColumn {
+                source,
+                id: format!("{}.meta.{name}", source.group()),
+                label,
+                name,
+            });
+        }
+    }
+    Ok(columns)
+}
 
 /// A column of a file.
 #[derive(Debug, Clone)]
@@ -66,7 +202,7 @@ pub struct Column {
     /// The name in a template.
     pub id: String,
     /// The message with the title.
-    pub title: &'static str,
+    pub title: Cow<'static, str>,
     /// The width in characters.
     pub width: u8,
     /// Reads the cell of a record.
@@ -74,9 +210,17 @@ pub struct Column {
 }
 
 impl Column {
+    /// `getName()`. Only the name of an own field is not its title.
+    pub fn name(&self) -> &str {
+        match &self.cell {
+            ReadCell::Known(_) => &self.title,
+            ReadCell::Own(_) => &self.id,
+        }
+    }
+
     /// The last row has the sum of the column.
     pub fn has_total(&self) -> bool {
-        ["duration", "rate", "internalRate"].contains(&self.title)
+        ["duration", "rate", "internalRate"].contains(&&*self.title)
     }
 
     /// `extract($exportableItem)`: the value without the format of a file.
@@ -102,7 +246,7 @@ impl Column {
             }
             _ => {}
         }
-        Ok(match (self.cell)(record)? {
+        Ok(match self.cell.read(record)? {
             Cell::Empty => Value::Null,
             Cell::Text(text) => text.into(),
             Cell::Number(number) => number.into(),
@@ -148,9 +292,9 @@ fn column(name: &str) -> Option<Column> {
     let column = |title, width, cell| {
         Some(Column {
             id,
-            title,
+            title: Cow::Borrowed(title),
             width,
-            cell,
+            cell: ReadCell::Known(cell),
         })
     };
     match name {
@@ -213,9 +357,12 @@ fn column(name: &str) -> Option<Column> {
     }
 }
 
+/// Reads the value of a record for a column.
+type ReadRelated = fn(&Timesheet) -> Result<Cell, Thrown>;
+
 /// The column with this name, for an entity that belongs to the record.
 fn related_column(name: &str) -> Option<Column> {
-    let (title, width, cell): (_, _, ReadCell) = match name {
+    let (title, width, cell): (_, _, ReadRelated) = match name {
         "user.alias" => ("alias", MEDIUM, |record| {
             let name = record.user()?.as_ref().map(user::display_name_of);
             Ok(name.transpose()?.into())
@@ -255,15 +402,20 @@ fn related_column(name: &str) -> Option<Column> {
     };
     Some(Column {
         id: name.to_owned(),
-        title,
+        title: Cow::Borrowed(title),
         width,
-        cell,
+        cell: ReadCell::Known(cell),
     })
 }
 
 /// `getColumns($template, $query)`: the columns with these names, each one
 /// time. Names that are not known are only in the log.
-pub fn columns(names: &[String], shows_rates: bool) -> Vec<Column> {
+///
+/// # Errors
+///
+/// What a plugin reports.
+pub fn columns(names: &[String], shows_rates: bool) -> Result<Vec<Column>, Thrown> {
+    let own = own_columns()?;
     let mut columns = Vec::new();
     for (index, name) in names.iter().enumerate() {
         let is_rate = RATES.contains(&name.as_str());
@@ -272,9 +424,16 @@ pub fn columns(names: &[String], shows_rates: bool) -> Vec<Column> {
         }
         if let Some(column) = column(name) {
             columns.push(column);
+        } else if let Some(own) = own.iter().find(|column| column.id == *name) {
+            columns.push(Column {
+                id: name.clone(),
+                title: Cow::Owned(own.label.clone()),
+                width: NORMAL,
+                cell: ReadCell::Own(Arc::new(own.clone())),
+            });
         } else {
             tracing::warn!(column = name, "unknown column in an export template");
         }
     }
-    columns
+    Ok(columns)
 }

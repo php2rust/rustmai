@@ -17,7 +17,7 @@ use symfony_http_kernel::exception::Throwable;
 
 use super::data_table::{Columns, DataTable, SortBy};
 use super::entity_export::entity_file;
-use super::entity_pages::{entity_url, flash_thrown, redirect_after_create, signed_in};
+use super::entity_pages::{entity_url, flash_thrown, list, redirect_after_create, signed_in};
 use super::form_page::{UPDATE_SUCCESS, is_sent};
 use super::page_setup::PageSetup;
 use super::search::{handle_search, query_object};
@@ -29,14 +29,17 @@ use super::{
 use crate::doctrine::entity::{id, read_text};
 use crate::doctrine::mapping::USER;
 use crate::error::throwable;
-use crate::export::entity::USER_COLUMNS;
+use crate::export::entity::{Extra, USER_COLUMNS};
 use crate::form::toolbar::user::{self as toolbar, USER_TOOLBAR_FORM};
 use crate::form::user::USER_TYPE;
 use crate::form::user_edit::USER_CREATE_TYPE;
+use crate::own_field::Location;
 use crate::repository;
 use crate::repository::query::UserQuery;
 use crate::repository::timesheet_statistic;
 use crate::services::Services;
+use crate::user::preference;
+use crate::user::service::delete as delete_user;
 
 const CLASS: &str = "App\\Controller\\UserController";
 /// The name of the class of the query, which is also that of its default
@@ -83,7 +86,7 @@ fn toolbar_form(
 }
 
 /// The columns of the list.
-fn columns() -> Columns {
+fn columns(preferences: &[Object]) -> Result<Columns, Thrown> {
     let mut columns = Columns::default();
     let avatar = php_array![
         "class" => "alwaysVisible w-avatar",
@@ -99,10 +102,11 @@ fn columns() -> Columns {
         columns.add(name, "d-none", SortBy::Nothing);
     }
     columns.add("system_account", "d-none", SortBy::Field("systemAccount"));
+    columns.add_fields(preferences)?;
     columns.add("team", "text-center w-min", SortBy::Nothing);
     columns.add("active", "d-none w-min", SortBy::Nothing);
     columns.add("actions", "actions", SortBy::Name);
-    columns
+    Ok(columns)
 }
 
 /// `indexAction($page)`.
@@ -125,7 +129,9 @@ fn index(
     }
 
     let manager = services.database.manager().map_err(throwable)?;
+    services.prepare_preferences(&user, Location::List)?;
     let result = repository::user::find(manager, &query).map_err(throwable)?;
+    let preferences = preference::columns(Location::List).map_err(throwable)?;
     let table = DataTable {
         name: "user_admin",
         query: query_object(
@@ -140,13 +146,12 @@ fn index(
         reload_events: "kimai.userUpdate",
         search_form: Some(form),
         batch_form: None,
-        columns: columns(),
+        columns: columns(&preferences).map_err(throwable)?,
     };
     let parameters = php_array![
         "page_setup" => page_setup().with_actions("users").value(),
         "dataTable" => Value::new_object(table),
-        // Only a plugin shows preferences here.
-        "preferences" => PhpArray::new(),
+        "preferences" => list(preferences),
     ];
     render(services, request, "user/index.html.twig", parameters)
 }
@@ -168,8 +173,16 @@ fn export(
     toolbar::apply(&form, &mut query).map_err(throwable)?;
 
     let manager = services.database.manager().map_err(throwable)?;
+    services.prepare_preferences(&user, Location::Export)?;
     let users = repository::user::find_all(manager, &query).map_err(throwable)?;
-    entity_file(services, request, &USER_COLUMNS, &users, "users")
+    entity_file(
+        services,
+        request,
+        &USER_COLUMNS,
+        Extra::Preferences,
+        &users,
+        "users",
+    )
 }
 
 /// `createAction()`.
@@ -263,7 +276,7 @@ fn delete(
     if is_sent(request, &form)? {
         let replacement = form.get("user").and_then(|field| field.get_data());
         let replacement = replacement.map_err(throwable)?;
-        match repository::user::delete(&services.database, &deleted, replacement.as_object()) {
+        match delete_user(&services.database, &deleted, replacement.as_object()) {
             Ok(()) => flash(request, "success", "action.delete.success")?,
             Err(error) => flash_thrown(request, &error, "action.delete.error")?,
         }

@@ -1,0 +1,10 @@
+[
+  {"name": "list", "method": "GET", "path": "/api/timesheets", "user": "worker"},
+  {"name": "one record", "method": "GET", "path": "/api/timesheets/1", "user": "worker"},
+  {"name": "recent records", "method": "GET", "path": "/api/timesheets/recent", "user": "worker"},
+  {"name": "new record", "method": "POST", "path": "/api/timesheets", "user": "worker", "json": {"begin": "2026-03-10T08:00:00", "end": "2026-03-10T09:00:00", "project": 1, "activity": 1}},
+  {"name": "new record with a category", "method": "POST", "path": "/api/timesheets", "user": "worker", "headers": {"FORM-CATEGORY": "holiday"}, "json": {"begin": "2026-03-10T08:00:00", "end": "2026-03-10T09:00:00", "project": 1, "activity": 1}},
+  {"name": "new record with an empty category", "method": "POST", "path": "/api/timesheets", "user": "worker", "headers": {"FORM-CATEGORY": ""}, "json": {"begin": "2026-03-10T08:00:00", "end": "2026-03-10T09:00:00", "project": 1, "activity": 1}},
+  {"name": "new record with a long category", "method": "POST", "path": "/api/timesheets", "user": "worker", "headers": {"FORM-CATEGORY": "much too long"}, "json": {"begin": "2026-03-10T08:00:00", "end": "2026-03-10T09:00:00", "project": 1, "activity": 1}},
+  {"name": "change keeps the category", "method": "PATCH", "path": "/api/timesheets/2", "user": "worker", "headers": {"FORM-CATEGORY": "sickness"}, "json": {"description": "changed"}}
+]

@@ -35,6 +35,7 @@ const PASSWORD_RESET_LINK: &str = "__pw_reset_link__";
 ///
 /// What the database reports.
 pub fn preference(user: &Object, name: &str) -> Result<Option<Object>, Thrown> {
+    let name = name.replace(['.', '-'], "_");
     let preferences = read(user, "preferences")?;
     for item in run_now(collection_object::get_values(&preferences))? {
         if let Value::Object(item) = item
@@ -372,6 +373,11 @@ pub fn register() {
             .map(Value::from)
     });
     register_method(USER, "getLocale", locale);
+    let stored = method(|this, call| {
+        let stored = preference(this, &text_argument(&call.argument(0)))?;
+        Ok(stored.map_or(Value::Null, Value::Object))
+    });
+    register_method(USER, "getPreference", stored);
     let value = method(|this, call| {
         let value = preference(this, &text_argument(&call.argument(0)))?;
         value.map_or(Ok(call.argument(1)), |value| read(&value, "value"))

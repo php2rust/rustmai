@@ -1,0 +1,25 @@
+[package]
+name = "plugin-build"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "Compiles the templates and lists the translations of the application or a plugin, for build.rs"
+
+[lints]
+workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+symfony-security-http = { package = "php2rs-rustfony-security-http", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-asset = { package = "php2rs-rustfony-asset", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-routing = { package = "php2rs-rustfony-routing", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-yaml = { package = "php2rs-rustfony-yaml", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony_twig_bridge = { package = "php2rs-rustfony-twig-bridge", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+twig = { package = "php2rs-twigphp-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
+twig_cssinliner_extra = { package = "php2rs-twigphp-cssinliner-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
+twig_inky_extra = { package = "php2rs-twigphp-inky-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
+twig_intl_extra = { package = "php2rs-twigphp-intl-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
+twig_string_extra = { package = "php2rs-twigphp-string-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }

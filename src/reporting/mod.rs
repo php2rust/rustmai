@@ -8,13 +8,20 @@ pub mod user;
 
 use php2rs_compatibility_tools::value::{PhpArray, php_array};
 
+use crate::plugin::plugins;
+
 /// A report, and the permissions that it needs. A permission with a subject is
 /// for all entities of a kind.
-struct Report {
-    route: &'static str,
-    label: &'static str,
-    icon: &'static str,
-    permissions: &'static [(&'static str, Option<&'static str>)],
+#[derive(Debug, Clone, Copy)]
+pub struct Report {
+    /// The name of the page, which must have no other parameters than the
+    /// language.
+    pub route: &'static str,
+    /// A translation key.
+    pub label: &'static str,
+    pub icon: &'static str,
+    pub domain: &'static str,
+    pub permissions: &'static [(&'static str, Option<&'static str>)],
 }
 
 const fn report(
@@ -26,6 +33,7 @@ const fn report(
         route,
         label: route,
         icon,
+        domain: "reporting",
         permissions,
     }
 }
@@ -38,7 +46,7 @@ const PROJECTS: &[(&str, Option<&str>)] =
     &[("report:project", None), ("budget_any", Some("project"))];
 const CUSTOMERS: &[(&str, Option<&str>)] = &[("report:customer", None), ("report:other", None)];
 
-/// The reports of Kimai. A report of a plugin is one more entry.
+/// The reports of Kimai.
 const REPORTS: [Report; 11] = [
     report("report_user_week", "user", USER),
     report("report_user_month", "user", USER),
@@ -56,7 +64,8 @@ const REPORTS: [Report; 11] = [
     report("report_customer_monthly_projects", "customer", CUSTOMERS),
 ];
 
-/// `getAvailableReports($user)`: the reports for the template, for which
+/// `getAvailableReports($user)`: the reports for the template, also those of the
+/// plugins, for which
 /// `is_granted` gives the permission.
 ///
 /// # Errors
@@ -66,7 +75,8 @@ pub fn available<E>(
     is_granted: impl Fn(&str, Option<&str>) -> Result<bool, E>,
 ) -> Result<PhpArray, E> {
     let mut available = Vec::new();
-    for report in &REPORTS {
+    let added = plugins().iter().flat_map(|plugin| plugin.reports());
+    for report in REPORTS.iter().chain(added) {
         let mut is_available = true;
         for (permission, subject) in report.permissions {
             is_available = is_available && is_granted(permission, *subject)?;
@@ -76,7 +86,7 @@ pub fn available<E>(
                 "route" => report.route,
                 "label" => report.label,
                 "reportIcon" => report.icon,
-                "translationDomain" => "reporting",
+                "translationDomain" => report.domain,
             ];
             available.push(values.into());
         }

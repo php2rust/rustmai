@@ -12,9 +12,35 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
+[workspace]
+members = ["plugin-build", "plugins/*"]
+exclude = ["plugins/CATALOG.md"]
+default-members = ["."]
+
+# What the plugins use.
+[workspace.dependencies]
+kimai-rs = { path = "." }
+plugin-build = { path = "plugin-build" }
+php2rs-compatibility-tools = { git = "https://github.com/php2rust/compatibility-tools", branch = "main" }
+php2rs-doctrine-orm = { git = "https://github.com/php2rust/doctrine--orm-rs", branch = "main" }
+symfony-console = { package = "php2rs-rustfony-console", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-form = { package = "php2rs-rustfony-form", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-mime = { package = "php2rs-rustfony-mime", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-options-resolver = { package = "php2rs-rustfony-options-resolver", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-security-http = { package = "php2rs-rustfony-security-http", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-validator = { package = "php2rs-rustfony-validator", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony_twig_bridge = { package = "php2rs-rustfony-twig-bridge", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+twig = { package = "php2rs-twigphp-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
+rstest = "0.26"
+tempfile = "3"
+
 # The Google Rust style guide, as lints: https://google.github.io/styleguide/rustguide.html
 # From php2rust/symfony--symfony-rs (MIT); the notes on hits are of that repository.
-[lints.rust]
+[workspace.lints.rust]
 # #when-and-how-to-write-documentation
 # missing_docs = "warn"  # TODO: 2023 warnings in this repo, not enabled yet (see PR)
 # #unsafe-code: nothing in this project needs unsafe code.
@@ -22,11 +48,11 @@ unsafe_code = "forbid"
 # #no-unstable-features
 unstable_features = "deny"
 
-[lints.rustdoc]
+[workspace.lints.rustdoc]
 # #when-and-how-to-write-documentation
 broken_intra_doc_links = "warn"
 
-[lints.clippy]
+[workspace.lints.clippy]
 # The default groups (correctness, suspicious, style, complexity, perf) cover the
 # lints the guide names: ptr_arg, borrowed_box, should_implement_trait,
 # new_without_default, len_without_is_empty and wrong_self_convention, plus the
@@ -131,6 +157,9 @@ missing_panics_doc = "warn"
 # (#apply-non_exhaustive-to-publicly-exposed-enums). They protect published APIs from
 # breaking changes; these crates are internal (publish = false).
 
+[lints]
+workspace = true
+
 [dependencies]
 # The ported packages (MIT), by branch "main"; Cargo.lock records the commits.
 symfony-asset = { package = "php2rs-rustfony-asset", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
@@ -210,16 +239,7 @@ rstest = "0.26"
 tower = { version = "0.5.3", features = ["util"] }
 
 [build-dependencies]
-symfony-security-http = { package = "php2rs-rustfony-security-http", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
-symfony-asset = { package = "php2rs-rustfony-asset", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
-symfony-routing = { package = "php2rs-rustfony-routing", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
-symfony-yaml = { package = "php2rs-rustfony-yaml", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
-symfony_twig_bridge = { package = "php2rs-rustfony-twig-bridge", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
-twig = { package = "php2rs-twigphp-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
-twig_cssinliner_extra = { package = "php2rs-twigphp-cssinliner-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
-twig_inky_extra = { package = "php2rs-twigphp-inky-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
-twig_intl_extra = { package = "php2rs-twigphp-intl-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
-twig_string_extra = { package = "php2rs-twigphp-string-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
+plugin-build = { path = "plugin-build" }
 
 # Password checks run at cost 13; without optimization one takes seconds.
 [profile.dev.package.bcrypt]

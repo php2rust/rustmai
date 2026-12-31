@@ -10,11 +10,13 @@ use symfony_validator::validator::recursive_validator::RecursiveValidator;
 
 use super::link;
 use crate::date_time_factory::DateTimeFactory;
+use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{id_of, write};
 use crate::doctrine::mapping::{PROJECT, TEAM};
-use crate::number_generator;
+use crate::plugin::{Kind, Moment, Subject};
 use crate::repository::project as repository;
 use crate::validator::{RuleContext, SaveError, check};
+use crate::{number_generator, own_field};
 
 /// `ProjectService`.
 pub struct ProjectService {
@@ -45,6 +47,8 @@ impl ProjectService {
         if let Some(customer) = customer {
             write(&project, "customer", Value::Object(customer.clone()))?;
         }
+        own_field::load(&project)?;
+        Subject::new(&self.rules.database, Kind::Project, &project).notify(Moment::Create)?;
         Ok(project)
     }
 
@@ -101,7 +105,7 @@ impl ProjectService {
         if id_of(project)?.is_none() {
             self.copy_teams(project)?;
         }
-        Ok(self.rules.database.store(project)?)
+        Ok(Subject::new(&self.rules.database, Kind::Project, project).store()?)
     }
 
     /// `saveProject($project)` without a context: a new project does not get
@@ -112,6 +116,21 @@ impl ProjectService {
     /// See [`Self::save`].
     pub fn save_for_nobody(&self, project: &Object) -> Result<(), SaveError> {
         check(&self.validator, project)?;
-        Ok(self.rules.database.store(project)?)
+        Ok(Subject::new(&self.rules.database, Kind::Project, project).store()?)
     }
+}
+
+/// `deleteProject($project, $replace)`.
+///
+/// # Errors
+///
+/// What a plugin or the database reports.
+pub fn delete(
+    database: &RequestDatabase,
+    project: &Object,
+    replacement: Option<&Object>,
+) -> Result<(), Thrown> {
+    let subject = Subject::new(database, Kind::Project, project);
+    subject.with_other(replacement).notify(Moment::Delete)?;
+    repository::delete(database.manager()?, project, replacement)
 }

@@ -140,11 +140,12 @@ fn show(
     } else {
         "create_own_timesheet"
     };
+    let is_punch_mode = !mode.can_edit_duration() && !mode.can_edit_begin() && !mode.can_edit_end();
     let drag_and_drop = if mode.can_edit_begin() && services.is_granted(permission)? {
         calendar::drag_and_drop(
             &services.database,
             &services.configuration,
-            profile.user.id(),
+            &profile.user,
             &services.viewer(&current)?,
         )
         .map_err(throwable)?
@@ -162,11 +163,11 @@ fn show(
         "user" => profile.value,
         "config" => calendar::configuration(&services.configuration),
         "dragAndDrop" => drag_and_drop,
-        "google" => calendar::google(&services.configuration),
-        "sources" => PhpArray::new(),
+        "google" => calendar::google(&services.configuration, &profile.user),
+        "sources" => calendar::sources(&profile.user),
         "now" => DateTime::object(now),
         "defaultStartTime" => default_start,
-        "is_punch_mode" => mode == TrackingMode::Punch,
+        "is_punch_mode" => is_punch_mode,
         "can_edit_begin" => mode.can_edit_begin(),
         // The original also uses the rule for the begin here.
         "can_edit_end" => mode.can_edit_begin(),

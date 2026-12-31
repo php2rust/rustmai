@@ -1,0 +1,6 @@
+[
+  {"name": "icon", "user": "boss", "form": "activity_edit_form", "path": "/en/admin/activity/1/edit", "fields": {"[metaFields][icon][value]": "mdi:play-circle"}},
+  {"name": "no icon", "user": "boss", "form": "activity_edit_form", "path": "/en/admin/activity/1/edit", "fields": {"[metaFields][icon][value]": ""}},
+  {"name": "long name", "user": "boss", "form": "activity_edit_form", "path": "/en/admin/activity/1/edit", "fields": {"[metaFields][icon][value]": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}},
+  {"name": "new activity", "user": "boss", "form": "activity_edit_form", "path": "/en/admin/activity/create", "fields": {"name": "Games", "[metaFields][icon][value]": "mdi:dice"}}
+]

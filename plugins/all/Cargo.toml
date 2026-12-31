@@ -1,0 +1,35 @@
+[package]
+name = "rustmai-plugins"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "The application with all plugins of this repository"
+
+[[bin]]
+name = "rustmai-with-plugins"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+rustmai-activity-icon = { path = "../activity-icon" }
+rustmai-api-user-permissions = { path = "../api-user-permissions" }
+rustmai-auto-profile = { path = "../auto-profile" }
+rustmai-custom-css = { path = "../custom-css" }
+rustmai-custom-fields = { path = "../custom-fields" }
+rustmai-deduction-time = { path = "../deduction-time" }
+rustmai-fail2ban = { path = "../fail2ban" }
+rustmai-favourite-timesheet-api = { path = "../favourite-timesheet-api" }
+rustmai-invoice-format-fixation = { path = "../invoice-format-fixation" }
+rustmai-lockdown-per-user = { path = "../lockdown-per-user" }
+rustmai-recalculate-rates = { path = "../recalculate-rates" }
+rustmai-security-headers = { path = "../security-headers" }
+rustmai-timesheet-category = { path = "../timesheet-category" }
+rustmai-user-preference = { path = "../user-preference" }
+rustmai-weekend-tracking = { path = "../weekend-tracking" }
+
+[dev-dependencies]
+rstest.workspace = true

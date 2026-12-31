@@ -81,6 +81,7 @@ SELECT id, `user`, activity_id, project_id,
 FROM kimai2_timesheet WHERE id < 100 OR id > 180 ORDER BY id;
 SELECT timesheet_id, tag_id FROM kimai2_timesheet_tags WHERE timesheet_id < 100 OR timesheet_id > 180
 ORDER BY 1, 2;
+SELECT timesheet_id, name, value, visible FROM kimai2_timesheet_meta WHERE timesheet_id < 100 OR timesheet_id > 180 ORDER BY 1, 2;
 SELECT id, name, number, comment, visible, billable, company, vat_id, contact, address, country, language, currency,
   phone, fax, mobile, email, homepage, timezone, color, budget, time_budget, budget_type, invoice_template_id,
   invoice_text, address_line1, address_line2, address_line3, postcode, city, invoice_email, buyer_reference,
@@ -117,6 +118,10 @@ SELECT id, name, value FROM kimai2_configuration ORDER BY id;
 SELECT id, title, renderer, language, columns, options FROM kimai2_export_templates ORDER BY id;
 SELECT user_id, type, name, content FROM kimai2_bookmarks WHERE type IN ('favorite', 'dashboard', 'columns') ORDER BY 1, 2, 3;
 """
+if os.environ.get("EXAMPLE_PLUGIN"):
+    # Both servers have the example plugin, which writes the name of each event.
+    TABLES.append("kimai2_ext_example")
+    ROWS += "SELECT id, name, records, other FROM kimai2_ext_example ORDER BY id;"
 FORM = "timesheet_edit_form"
 # The status that the port has for a page of a later phase.
 NOT_PORTED = 501

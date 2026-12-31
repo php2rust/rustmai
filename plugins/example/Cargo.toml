@@ -1,0 +1,40 @@
+[package]
+name = "example-plugin"
+version = "1.0.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+autotests = false
+description = "Writes a list of what happens to records"
+homepage = "https://github.com/php2rust/rustmai"
+
+[[bin]]
+name = "rustmai-with-example"
+path = "src/main.rs"
+
+[[test]]
+name = "main"
+path = "tests/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+php2rs-doctrine-orm.workspace = true
+symfony-console.workspace = true
+symfony-form.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-mime.workspace = true
+symfony-translation-contracts.workspace = true
+symfony-validator.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

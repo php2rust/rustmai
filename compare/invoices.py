@@ -8,7 +8,8 @@
 The script uploads documents, which it makes itself. Then it opens the preview
 of an invoice for each template, stores the invoice, downloads and deletes it,
 and compares each answer and the rows of the database. Kimai and the port start
-with the same rows. `NAME` is a part of the name of a step. The documents have
+with the same rows. `MORE_SETTINGS` is an SQL file with other settings, such as
+those of a plugin. `NAME` is a part of the name of a step. The documents have
 the names of all values, so that the script compares each value. It needs
 `pip install openpyxl`, and `pdfinfo` and `pdftotext` of poppler. Use only a
 test database. The script deletes all uploaded documents of both servers.
@@ -34,6 +35,12 @@ from scenarios import FILES as SCENARIOS
 from scenarios import SERVERS, change, sign_in, sql
 
 SETTINGS = pathlib.Path(__file__).resolve().parent / "invoices.sql"
+# The templates that use the parts of the example plugin.
+PLUGIN = bool(os.environ.get("EXAMPLE_PLUGIN"))
+PLUGIN_SETTINGS = """
+INSERT INTO kimai2_invoice_templates (id, name, title, due_days, vat, calculator, number_generator, renderer, language, customer_id) VALUES
+  (977, 'Example', 'Invoice', 14, 19, 'example', 'example', 'example', 'de', 1), (978, 'Example Word', 'Invoice', 14, 19, 'example', 'example', 'values', 'en', 1);
+"""
 SEARCH = {"daterange": "2026-03-01 - 2026-04-30", "invoiceDate": "5/6/2026", "exported": "5"}
 WORD = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 TYPES = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -273,6 +280,16 @@ def steps() -> dict:
         "create two times": lambda s: s.create_twice(1, template=962),
         "create with a known number": lambda s: s.create(1, template=969),
     }
+    if PLUGIN:
+        result |= {
+            "plugin: preview": lambda s: s.preview(1, template=977),
+            "plugin: preview in yen": lambda s: s.preview(2, template=977),
+            "plugin: create": lambda s: s.create(1, template=977),
+            "plugin: create two times": lambda s: s.create_twice(1, template=977),
+            "plugin: Word": lambda s: s.preview(1, template=978),
+            "plugin: document": lambda s: get(s, "/en/invoice/document_download/example"),
+            "plugin: delete the document": lambda s: [str(s.api("DELETE", "/api/invoices/documents/example"))],
+        }
     return result
 
 
@@ -299,7 +316,8 @@ def compare(name: str, step, sessions: list[Session]) -> bool:
 def main() -> int:
     accounts = dict(account.split(":", 1) for account in os.environ["COMPARE_USERS"].split(","))
     reset = (SCENARIOS / "reset.sql").read_text(encoding="utf-8")
-    change(reset + SETTINGS.read_text(encoding="utf-8"))
+    more = pathlib.Path(os.environ["MORE_SETTINGS"]).read_text(encoding="utf-8") if "MORE_SETTINGS" in os.environ else ""
+    change(reset + SETTINGS.read_text(encoding="utf-8") + (PLUGIN_SETTINGS if PLUGIN else "") + more)
     snapshot()
     restore()
     results = []

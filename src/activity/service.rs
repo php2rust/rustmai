@@ -7,11 +7,13 @@ use php2rs_doctrine_orm::object::construct;
 use symfony_validator::validator::recursive_validator::RecursiveValidator;
 
 use crate::date_time_factory::DateTimeFactory;
+use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::write;
 use crate::doctrine::mapping::ACTIVITY;
-use crate::number_generator;
+use crate::plugin::{Kind, Moment, Subject};
 use crate::repository::activity as repository;
 use crate::validator::{RuleContext, SaveError, check};
+use crate::{number_generator, own_field};
 
 /// `ActivityService`.
 pub struct ActivityService {
@@ -39,6 +41,8 @@ impl ActivityService {
         if let Some(project) = project {
             write(&activity, "project", Value::Object(project.clone()))?;
         }
+        own_field::load(&activity)?;
+        Subject::new(&self.rules.database, Kind::Activity, &activity).notify(Moment::Create)?;
         Ok(activity)
     }
 
@@ -63,6 +67,21 @@ impl ActivityService {
     /// The activity breaks a rule, or the database does not take it.
     pub fn save(&self, activity: &Object) -> Result<(), SaveError> {
         check(&self.validator, activity)?;
-        Ok(self.rules.database.store(activity)?)
+        Ok(Subject::new(&self.rules.database, Kind::Activity, activity).store()?)
     }
+}
+
+/// `deleteActivity($activity, $replace)`.
+///
+/// # Errors
+///
+/// What a plugin or the database reports.
+pub fn delete(
+    database: &RequestDatabase,
+    activity: &Object,
+    replacement: Option<&Object>,
+) -> Result<(), Thrown> {
+    let subject = Subject::new(database, Kind::Activity, activity);
+    subject.with_other(replacement).notify(Moment::Delete)?;
+    repository::delete(database.manager()?, activity, replacement)
 }

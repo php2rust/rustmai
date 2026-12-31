@@ -1,0 +1,6 @@
+[
+  {"name": "create", "path": "/en/timesheet/create", "fields": {"duration": "1:30", "project": "1", "activity": "1"}},
+  {"name": "create with a time", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "duration": "1:30", "project": "1", "activity": "1"}},
+  {"name": "create without a duration", "path": "/en/timesheet/create", "fields": {"project": "1", "activity": "1"}},
+  {"name": "edit", "path": "/en/timesheet/1/edit", "fields": {"duration": "3:00"}}
+]

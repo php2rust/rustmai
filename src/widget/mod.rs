@@ -1,7 +1,7 @@
 //! `src/Widget/WidgetInterface.php` and `src/Widget/WidgetService.php`: the
 //! boxes that a dashboard shows.
 //!
-//! A box of a plugin is one more [`Widget`] in [`widgets`].
+//! A plugin gives its boxes with [`crate::plugin::Plugin::widgets`].
 
 mod counter;
 pub mod dashboard;
@@ -16,6 +16,7 @@ use php2rs_doctrine_orm::entity_manager::EntityManager;
 
 use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::RequestDatabase;
+use crate::plugin::plugins;
 use crate::repository::query::Viewer;
 use crate::user::User;
 
@@ -31,7 +32,12 @@ pub struct Context<'a> {
 }
 
 impl Context<'_> {
-    fn manager(&self) -> Result<Arc<EntityManager>, Thrown> {
+    /// The entity manager.
+    ///
+    /// # Errors
+    ///
+    /// The database does not answer.
+    pub fn manager(&self) -> Result<Arc<EntityManager>, Thrown> {
         self.database.manager().map(Arc::clone)
     }
 }
@@ -93,6 +99,8 @@ static WIDGETS: LazyLock<Vec<Arc<dyn Widget>>> = LazyLock::new(|| {
         widgets.push(Arc::new(counter));
     }
     widgets.sort_by_key(|widget| widget.id().to_lowercase());
+    // Those of the plugins come last.
+    widgets.extend(plugins().iter().flat_map(|plugin| plugin.widgets()));
     widgets
 });
 

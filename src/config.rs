@@ -17,6 +17,8 @@ const DEFAULT_LISTEN_ADDR: &str = "127.0.0.1:8002";
 const DEFAULT_STATIC_DIR: &str = "static";
 /// The directory when `DATA_DIR` is not set.
 const DEFAULT_DATA_DIR: &str = "var/data";
+/// The directory when `LOG_DIR` is not set.
+const DEFAULT_LOG_DIR: &str = "var/log";
 /// The directory when `INVOICE_DOCUMENT_DIR` is not set.
 const DEFAULT_INVOICE_DOCUMENT_DIR: &str = "var/invoices";
 
@@ -49,6 +51,8 @@ pub struct Config {
     /// `DATA_DIR`: the directory for the files that this program makes, such
     /// as the invoices.
     pub data_dir: PathBuf,
+    /// `LOG_DIR`: the directory for the log files of plugins.
+    pub log_dir: PathBuf,
     /// `INVOICE_DOCUMENT_DIR`: the directory with the uploaded documents, from
     /// which the invoices are made.
     pub invoice_document_dir: PathBuf,
@@ -114,6 +118,7 @@ impl Config {
                 .parse()
                 .map_err(|_| format!("LISTEN_ADDR is not an address: {listen_addr}"))?,
             data_dir: directory("DATA_DIR", DEFAULT_DATA_DIR),
+            log_dir: directory("LOG_DIR", DEFAULT_LOG_DIR),
             invoice_document_dir: directory("INVOICE_DOCUMENT_DIR", DEFAULT_INVOICE_DOCUMENT_DIR),
             static_dir: directory("STATIC_DIR", DEFAULT_STATIC_DIR),
             settings_file: env::var_os("SETTINGS_FILE")

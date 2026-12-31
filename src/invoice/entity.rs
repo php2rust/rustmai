@@ -9,10 +9,12 @@ use php2rs_doctrine_orm::object::{method, register_method, void_method};
 
 use super::Getter;
 use crate::date_time_factory::modify;
+use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{read, read_text, write};
 use crate::doctrine::getters::{change_zone, visible_meta_fields};
 use crate::doctrine::mapping::INVOICE;
 use crate::doctrine::methods::{getter, setter};
+use crate::plugin::{Kind, Moment, Subject};
 
 /// `Invoice::STATUS_*`.
 pub const NEW: &str = "new";
@@ -95,6 +97,29 @@ pub fn change_status(invoice: &Object, status: &str) -> Result<(), Thrown> {
         write(invoice, "paymentDate", Value::Null)?;
     }
     write(invoice, "status", status.into())
+}
+
+/// `saveInvoice($invoice, $statusBefore)`.
+///
+/// # Errors
+///
+/// What a plugin or the database reports.
+pub fn save(
+    database: &RequestDatabase,
+    invoice: &Object,
+    previous_status: Option<&str>,
+) -> Result<(), Thrown> {
+    let subject = Subject::new(database, Kind::Invoice, invoice);
+    // A new invoice has the same two events as a changed one.
+    subject.around([Moment::UpdatePre, Moment::UpdatePost], || {
+        database.store(invoice)
+    })?;
+    match previous_status {
+        Some(previous) if read_text(invoice, "status")? != previous => {
+            subject.notify_status(previous)
+        }
+        _ => Ok(()),
+    }
 }
 
 /// `setPaymentDate($paymentDate)`.

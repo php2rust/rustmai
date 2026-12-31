@@ -11,7 +11,8 @@ use super::environment::config;
 use super::{ConsoleCommand, Definition, FAILURE, Result, SUCCESS, flag};
 use crate::constants;
 use crate::doctrine::{Database, exception};
-use crate::migrations::{Event, Migrator};
+use crate::migrations::{Event, KIMAI, Migrations, Migrator};
+use crate::plugin::plugins;
 
 /// `kimai:install`, which is also `kimai:update`.
 pub struct Install;
@@ -51,12 +52,27 @@ impl ConsoleCommand for Install {
             }
         }
         io.text(&["Creating database ..."])?;
-        if let Err(error) = migrate(&database, &mut io) {
+        if let Err(error) = migrate(&database, KIMAI, &mut io) {
             io.error(&[&format!(
                 "Failed to set migration status: {}",
                 error.message()
             )])?;
             return Ok(FAILURE);
+        }
+        for plugin in plugins() {
+            let (id, Some(migrations)) = (plugin.metadata().id, plugin.migrations()) else {
+                continue;
+            };
+            io.text(&[&format!(
+                "Installing the plugin <comment>{id}</comment> ..."
+            )])?;
+            if let Err(error) = migrate(&database, migrations, &mut io) {
+                let message = error.message();
+                io.error(&[&format!(
+                    "Failed to install database for plugin {id}. {message}"
+                )])?;
+                return Ok(FAILURE);
+            }
         }
         io.success(&[&format!(
             "Successfully installed {} version {} 🎉",
@@ -85,9 +101,9 @@ fn show(io: &mut SymfonyStyle<'_>, event: &Event<'_>) -> Result<()> {
 }
 
 /// `doctrine:migrations:migrate --allow-no-migration`.
-fn migrate(database: &Database, io: &mut SymfonyStyle<'_>) -> Result<()> {
+fn migrate(database: &Database, migrations: Migrations, io: &mut SymfonyStyle<'_>) -> Result<()> {
     let manager = database.entity_manager().map_err(ConsoleError::Thrown)?;
-    let migrator = Migrator::new(manager.get_connection());
+    let migrator = Migrator::new(manager.get_connection(), migrations);
     let summary = migrator
         .migrate(|event| show(io, &event).map_err(|error| exception(error.message())))
         .map_err(ConsoleError::Thrown)?;

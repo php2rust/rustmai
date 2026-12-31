@@ -24,6 +24,8 @@ use super::fields::SimpleType;
 use super::{FormContext, merge_attributes, set_defaults};
 use crate::doctrine::entity::text;
 use crate::json;
+use crate::plugin::plugins;
+use crate::timesheet::rounding;
 use crate::twig::translator::RequestTranslator;
 
 /// `TrackingModeType::class`.
@@ -104,23 +106,31 @@ pub fn types(context: &FormContext) -> Vec<FormTypeRef> {
 
 /// `TrackingModeType`: the modes in the order of their names.
 fn tracking_mode_defaults() -> PhpArray {
-    let choices = php_array![
+    let mut choices = php_array![
         "timesheet.mode_default" => "default",
         "timesheet.mode_duration_fixed_begin" => "duration_fixed_begin",
         "timesheet.mode_punch" => "punch",
     ];
+    for mode in plugins().iter().flat_map(|plugin| plugin.tracking_modes()) {
+        choices.insert(
+            format!("timesheet.mode_{}", mode.id()).as_str(),
+            mode.id().into(),
+        );
+    }
     php_array!["label" => "timesheet.mode", "choices" => choices]
 }
 
 /// `RoundingModeType`: the modes in the order of their names.
 fn rounding_mode_defaults() -> PhpArray {
-    let choices = php_array![
-        "Ceil" => "ceil",
-        "Closest" => "closest",
-        "Default" => "default",
-        "Floor" => "floor",
-    ];
-    php_array!["choices" => choices]
+    let choices = rounding::modes().map(|mode| {
+        let (first, rest) = mode.id().split_at_checked(1).unwrap_or_default();
+        (format!("{}{rest}", first.to_ascii_uppercase()), mode.id())
+    });
+    let mut names = PhpArray::new();
+    for (name, id) in choices {
+        names.insert(name.as_str(), id.into());
+    }
+    php_array!["choices" => names]
 }
 
 /// `MinuteIncrementType`.

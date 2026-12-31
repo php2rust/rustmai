@@ -66,30 +66,30 @@ is corrected in the repository of that port, not here.
 - A route that is not ported answers with status 501, never with a page that
   only looks correct.
 - The queries of the lists and the voters have the rules of the teams.
-- PHP plugins of Kimai cannot run here. The templates keep each event that
-  Kimai sends (`ThemeEvent` and others), so that a plugin has a place to be
-  ported to.
+- PHP plugins of Kimai cannot run here. A plugin is a Rust crate with the trait
+  `Plugin` (see `PLUGINS.md`), which has a method for each event of Kimai that
+  is ported.
 - One application state for the process, one service container for a request.
+
+## Not ported for plugins
+
+`PLUGINS.md` has the list, and all that a plugin can do.
 
 ## Not ported in the timesheet list
 
-- The own fields of plugins (meta fields) as columns.
 - The queries of `TimesheetLoader` that load the teams of all projects before
   the list needs them. The answers are the same, with more queries for a user
   who does not see all data.
-- The routes behind the dialog with the columns (`bookmark_*`). The page uses
-  stored columns.
 
 ## Not ported in the timesheet forms
 
-- The own fields of plugins (`metaFields`, and `updateMeta` of the form for
-  many records). The form keeps the place for them.
 - The options of `DatePickerType`, `TimePickerType` and `DurationType` that
   only other forms use.
 
-## Not ported in the export
+## Different in the export
 
-- The columns with the own fields of plugins.
+- An own field with money has its currency in the printed page. Kimai shows only
+  the number for a customer or a project that Doctrine loads later.
 - The records of an export are all in the memory, as in Kimai.
 - An XLSX file has the same cells, formulas, formats and widths, but not the
   same bytes. The cells with sums also have their result, for programs that do
@@ -121,8 +121,6 @@ the pages can end at another place.
   project that needs its own template puts it in
   `templates/app/invoice/renderer` and in `src/invoice/document.rs`.
 - OpenDocument files (`.ods`).
-- The calculators, number generators and values that plugins add. The traits
-  `Calculator` and `NumberGenerator` have the place for them.
 
 ## Different in the invoices
 
@@ -151,19 +149,13 @@ makes to Parsedown: an image is only a link, and HTML stays text.
   customers. Kimai answers with status 500, because `setVisibility()` refuses
   `null`. The search form never sends this value.
 
-## Not ported in the export of the customers
+## Different in the export of the customers
 
-- The columns with the own fields of plugins. `export::entity::Table` takes
-  its columns as an argument, so they have a place.
 - A text such as `#N/A` is a text. Kimai writes it as the error of a formula.
-
-## Not ported in the forms of a customer
-
-- The own fields of plugins (`metaFields`). The forms keep the place for them.
 
 ## Not ported in the pages of a project or an activity
 
-- The own fields of plugins, and the boxes and attachments that plugins add.
+- The attachments that plugins add.
 
 ## Different in the form of a project
 
@@ -183,37 +175,18 @@ makes to Parsedown: an image is only a link, and HTML stays text.
 
 ## Not ported in the page of a customer
 
-- The boxes and the attachments that plugins add.
-
-## Not ported in the calendar
-
-- The calendars of Google (`calendar.google` in the configuration file) and
-  the events that plugins add. `src/calendar.rs` has the place for both.
-
-## Not ported in the quick entry
-
-- The own fields of plugins (`metaFields` of the rows). The rows keep the
-  place for them.
+- The attachments that plugins add.
 
 ## Different in the quick entry
 
 - An address with an empty `date` and an empty `user` (`?date=&user=`) shows
   the current week. Kimai answers with status 500. The page never makes this
   address.
-
-## Not ported in the dashboard
-
-- The boxes, the usual boxes and the amounts that plugins add. `widgets()` in
-  `src/widget/mod.rs`, `selected()` in `src/widget/dashboard.rs` and
-  `Measure::value` in `src/widget/counter.rs` are the places for them.
-
-## Not ported in the reports
-
-- The reports that plugins add, and their changes to the queries. `src/reporting/mod.rs`
-  and `query()` in `src/repository/statistic.rs` are the places for them.
-- The changes of plugins to the budgets of projects
-  (`ProjectBudgetStatisticEvent`). `src/reporting/project.rs` is the place for
-  them.
+- Each new row has its own copy of the own fields of plugins. In Kimai, all
+  new rows share them, so a value in one row is also in the others.
+- Each stored record of a row keeps the values of the own fields. Kimai gives
+  all records of a row the same objects, so only the last record gets the
+  values in the database, and the row is in two parts after it is stored.
 
 ## Different in the reports
 
@@ -235,14 +208,11 @@ makes to Parsedown: an image is only a link, and HTML stays text.
   so the page has no log file, and the address that deletes it answers with
   status 404. The program does not look for a new version of Kimai.
 - The page of the plugins does not load the list of plugins that one can buy,
-  because they are for PHP. A plugin that is ported to Rust belongs in
-  `src/plugin.rs`.
+  because they are for PHP.
 
 ## Not ported in the mails
 
 - The logo in the mails, which belongs to Kimai.
-- The events before a mail goes out (`EmailSelfRegistrationEvent`,
-  `EmailPasswordResetEvent` and others), which only plugins use.
 
 ## Different in the sign-in with SAML
 
@@ -289,8 +259,6 @@ makes to Parsedown: an image is only a link, and HTML stays text.
 
 - The old tokens (`X-AUTH-USER` and `X-AUTH-TOKEN`), which Kimai removes in a
   later version. Such a request gets the answer for a wrong token.
-- The own fields that a plugin defines. `PATCH /api/customers/{id}/meta` and
-  the same for the other entities change the fields that are in the database.
 - The API documentation (`/api/doc`).
 
 ## Different in the API

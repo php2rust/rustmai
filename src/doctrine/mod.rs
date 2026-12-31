@@ -10,7 +10,7 @@ mod security_notification;
 mod security_signature;
 
 use std::fmt::Display;
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, OnceLock, Weak};
 
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_dbal::driver::poll_now;
@@ -32,6 +32,7 @@ use self::security_notification::SecurityNotificationSubscriber;
 use self::security_signature::UserSecuritySignatureSubscriber;
 use crate::configuration::SystemConfiguration;
 use crate::mail::notification::SecurityNotificationMailer;
+use crate::services::Services;
 use crate::timesheet::calculators::TimesheetSubscriber;
 use crate::timesheet::record;
 use crate::{access_token, activity, customer, project, role, tag, team, user};
@@ -80,6 +81,7 @@ impl Database {
         crate::invoice::register();
         team::register();
         methods::register();
+        crate::own_field::register();
         mapping::declare_for_symfony();
         let configuration = Configuration::new();
         let driver = AttributeDriver::new(mapping::paths(), true)?;
@@ -205,6 +207,7 @@ pub fn rows(
 pub struct RequestDatabase {
     database: Arc<Database>,
     manager: OnceLock<Result<Arc<EntityManager>, Thrown>>,
+    services: OnceLock<Weak<Services>>,
 }
 
 impl RequestDatabase {
@@ -213,7 +216,18 @@ impl RequestDatabase {
         Self {
             database,
             manager: OnceLock::new(),
+            services: OnceLock::new(),
         }
+    }
+
+    /// Lets the events of the plugins find the services of the request.
+    pub(crate) fn set_services(&self, services: &Arc<Services>) {
+        self.services.get_or_init(|| Arc::downgrade(services));
+    }
+
+    /// The services of the request. A console command has none.
+    pub fn services(&self) -> Option<Arc<Services>> {
+        self.services.get().and_then(Weak::upgrade)
     }
 
     /// `doctrine.orm.entity_manager`.

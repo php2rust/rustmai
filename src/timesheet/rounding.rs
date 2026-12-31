@@ -8,6 +8,7 @@ use php2rs_compatibility_tools::value::ops::to_int;
 use super::record::Timesheet;
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::entity::text;
+use crate::plugin::plugins;
 use crate::settings;
 
 /// The direction in which a time changes.
@@ -32,37 +33,63 @@ impl Direction {
     }
 }
 
-/// `RoundingInterface`: the directions for the begin, the end and the
-/// duration.
-#[derive(Debug, Clone, Copy)]
-struct Mode {
-    begin: Direction,
-    end: Direction,
-    duration: Direction,
+/// What a [`RoundingMode`] changes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Part {
+    Begin,
+    End,
+    Duration,
 }
 
-impl Mode {
-    /// `getRoundingMode($id)`.
-    fn new(id: &str) -> Result<Self, Thrown> {
-        let same = |direction| Self {
-            begin: direction,
-            end: direction,
-            duration: direction,
-        };
-        match id {
-            "default" => Ok(Self {
-                begin: Direction::Down,
-                ..same(Direction::Up)
-            }),
-            "ceil" => Ok(same(Direction::Up)),
-            "floor" => Ok(same(Direction::Down)),
-            "closest" => Ok(same(Direction::Closest)),
-            _ => {
-                let message = format!("Unknown rounding mode: {id}");
-                Err(Thrown::new("InvalidArgumentException", message, 0))
-            }
-        }
+/// `RoundingInterface`.
+pub trait RoundingMode: Sync {
+    /// `getId()`. The settings show it with an upper-case letter.
+    fn id(&self) -> &'static str;
+
+    /// `roundBegin()`, `roundEnd()` and `roundDuration()`: the new value of a
+    /// time or a duration in seconds. The setting has the seconds of `step`,
+    /// which can be 0.
+    fn round(&self, part: Part, seconds: i64, step: i64) -> i64;
+}
+
+/// A mode of the program: the directions for the begin, and for the end and
+/// the duration.
+struct Mode(&'static str, Direction, Direction);
+
+impl RoundingMode for Mode {
+    fn id(&self) -> &'static str {
+        self.0
     }
+
+    fn round(&self, part: Part, seconds: i64, step: i64) -> i64 {
+        let direction = match part {
+            Part::Begin => self.1,
+            Part::End | Part::Duration => self.2,
+        };
+        direction.round(seconds, step)
+    }
+}
+
+/// The modes in the order of their names.
+const MODES: [&dyn RoundingMode; 4] = [
+    &Mode("ceil", Direction::Up, Direction::Up),
+    &Mode("closest", Direction::Closest, Direction::Closest),
+    &Mode("default", Direction::Down, Direction::Up),
+    &Mode("floor", Direction::Down, Direction::Down),
+];
+
+/// `getRoundingModes()`, with those of the plugins.
+pub fn modes() -> impl Iterator<Item = &'static dyn RoundingMode> {
+    let added = plugins().iter().flat_map(|plugin| plugin.rounding_modes());
+    MODES.into_iter().chain(added.copied())
+}
+
+/// `getRoundingMode($id)`.
+fn mode(id: &str) -> Result<&'static dyn RoundingMode, Thrown> {
+    modes().find(|mode| mode.id() == id).ok_or_else(|| {
+        let message = format!("Unknown rounding mode: {id}");
+        Thrown::new("InvalidArgumentException", message, 0)
+    })
 }
 
 /// A rule for some days of the week.
@@ -106,40 +133,43 @@ impl Rule {
     }
 
     /// The mode, if the rule is for the day of this date.
-    fn mode_on(&self, date: &DateTimeImmutable) -> Result<Option<Mode>, Thrown> {
+    fn mode_on(
+        &self,
+        date: &DateTimeImmutable,
+    ) -> Result<Option<&'static dyn RoundingMode>, Thrown> {
         if !self.days.contains(&date.format("l").to_lowercase()) {
             return Ok(None);
         }
-        Mode::new(&self.mode).map(Some)
+        mode(&self.mode).map(Some)
     }
 
-    fn change_begin(&self, record: &Timesheet, mode: Mode) -> Result<(), Thrown> {
+    fn change_begin(&self, record: &Timesheet, mode: &dyn RoundingMode) -> Result<(), Thrown> {
         let Some(begin) = record.begin()? else {
             return Ok(());
         };
         let time = begin.get_timestamp();
-        let rounded = mode.begin.round(time, self.begin);
+        let rounded = mode.round(Part::Begin, time, self.begin);
         if rounded == time {
             return Ok(());
         }
         record.set_begin(&at(&begin, rounded))
     }
 
-    fn change_end(&self, record: &Timesheet, mode: Mode) -> Result<(), Thrown> {
+    fn change_end(&self, record: &Timesheet, mode: &dyn RoundingMode) -> Result<(), Thrown> {
         let Some(end) = record.end()? else {
             return Ok(());
         };
         let time = end.get_timestamp();
-        let rounded = mode.end.round(time, self.end);
+        let rounded = mode.round(Part::End, time, self.end);
         if rounded == time {
             return Ok(());
         }
         record.set_end(Some(&at(&end, rounded)))
     }
 
-    fn change_duration(&self, record: &Timesheet, mode: Mode) -> Result<(), Thrown> {
+    fn change_duration(&self, record: &Timesheet, mode: &dyn RoundingMode) -> Result<(), Thrown> {
         let duration = record.duration()?.unwrap_or(0);
-        let rounded = mode.duration.round(duration, self.duration);
+        let rounded = mode.round(Part::Duration, duration, self.duration);
         if rounded == duration {
             return Ok(());
         }
@@ -159,7 +189,10 @@ impl Rounding {
     }
 
     /// The rules for the day of this date, with their modes.
-    fn rules_on(&self, date: Option<&DateTimeImmutable>) -> Result<Vec<(&Rule, Mode)>, Thrown> {
+    fn rules_on(
+        &self,
+        date: Option<&DateTimeImmutable>,
+    ) -> Result<Vec<(&Rule, &'static dyn RoundingMode)>, Thrown> {
         let Some(date) = date else {
             return Ok(Vec::new());
         };

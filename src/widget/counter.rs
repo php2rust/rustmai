@@ -1,13 +1,12 @@
 //! The boxes of `src/Widget/Type/` with one number: `Active*.php`,
 //! `Amount*.php`, `Duration*.php`, `Totals*.php`, `UserAmount*.php` and
 //! `UserDuration*.php`.
-//!
-//! In the original a plugin can add amounts to a box
-//! (`RevenueStatisticEvent`). [`Measure::value`] is the place for that.
 
-use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::ops::to_float;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
 
 use super::{Context, Widget, merged};
+use crate::plugin::plugins;
 use crate::repository::query::{ActivityQuery, CustomerQuery, ProjectQuery};
 use crate::repository::timesheet_statistic::{self, Range};
 use crate::repository::{activity, customer, project, user};
@@ -76,6 +75,21 @@ enum Measure {
     Users,
 }
 
+/// The amounts of the records and of the plugins, by their currencies.
+fn revenue(context: &Context<'_>, range: &Range, user: Option<i64>) -> Result<PhpArray, Thrown> {
+    let manager = context.manager()?;
+    let mut revenue = timesheet_statistic::revenue(&manager, range, user)?;
+    for plugin in plugins() {
+        for (currency, amount) in plugin.revenue(context.database, range.as_ref(), user)? {
+            let sum = revenue
+                .get(&Key::from(currency.as_str()))
+                .map_or(0.0, to_float);
+            revenue.insert(currency.as_str(), (sum + amount).into());
+        }
+    }
+    Ok(revenue)
+}
+
 impl Measure {
     const fn icon(self) -> &'static str {
         match self {
@@ -141,8 +155,8 @@ impl Measure {
         Ok(match self {
             Self::ActiveUsers => timesheet_statistic::active_users(&manager, &range)?.into(),
             Self::ActiveRecords => timesheet_statistic::active_records(&manager)?.into(),
-            Self::Amount => timesheet_statistic::revenue(&manager, &range, None)?.into(),
-            Self::OwnAmount => timesheet_statistic::revenue(&manager, &range, own)?.into(),
+            Self::Amount => revenue(context, &range, None)?.into(),
+            Self::OwnAmount => revenue(context, &range, own)?.into(),
             Self::Duration => timesheet_statistic::duration(&manager, &range, None)?.into(),
             Self::OwnDuration => timesheet_statistic::duration(&manager, &range, own)?.into(),
             Self::Activities => {

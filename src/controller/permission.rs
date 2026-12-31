@@ -30,6 +30,7 @@ use crate::doctrine::entity::{read_text, write};
 use crate::doctrine::mapping::ROLE;
 use crate::error::throwable;
 use crate::form::role::ROLE_TYPE;
+use crate::plugin::plugins;
 use crate::repository::{role as roles, user};
 use crate::role::{self, SYSTEM_ROLES};
 use crate::security::permissions::{self, RolePermissions, SUPER_ADMIN_PERMISSIONS};
@@ -121,18 +122,38 @@ impl PhpObject for Permissions {
 /// The permissions by the titles of their sections. The last section has those
 /// that are in no other one.
 fn sorted_permissions() -> PhpArray {
+    let mut rows = permission_rows();
+    for plugin in plugins() {
+        plugin.change_permissions(&mut rows);
+    }
+    let rows = rows.iter().map(|(title, names)| {
+        let names = names.iter().map(|name| Value::from(*name));
+        (title.as_str(), Value::from(PhpArray::list(names)))
+    });
+    PhpArray::from_iter(rows)
+}
+
+/// The rows of the page before the plugins change them.
+fn permission_rows() -> Vec<(String, Vec<&'static str>)> {
     let mut sections: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
     let mut other = Vec::new();
+    let plugins = plugins().iter();
+    let plugins = plugins.flat_map(|plugin| plugin.permission_sections());
+    let titles: Vec<_> = SECTIONS.iter().chain(plugins).collect();
+    for (title, _) in &titles {
+        sections.entry(title).or_default();
+    }
     for permission in permissions::all() {
-        let mut fitting = SECTIONS.iter().rev();
+        let mut fitting = titles.iter().rev();
         match fitting.find(|(_, part)| permission.contains(part)) {
             Some((title, _)) => sections.entry(title).or_default().push(permission),
             None => other.push(permission),
         }
     }
-    let list = |names: Vec<&str>| Value::Array(PhpArray::list(names.into_iter().map(Value::from)));
     let sections = sections.into_iter().chain([("Other", other)]);
-    PhpArray::from_iter(sections.map(|(title, names)| (title, list(names))))
+    sections
+        .map(|(title, names)| (title.to_owned(), names))
+        .collect()
 }
 
 /// All roles, from the most powerful to the least powerful one, with the

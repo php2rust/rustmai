@@ -169,7 +169,9 @@ python3 compare/exports.py default templates
 
 `invoices.py` uploads documents that it makes itself, opens the preview of an
 invoice for each template in `invoices.sql`, and stores, downloads and deletes
-invoices. The documents have the names of all values. It needs the same
+invoices. The documents have the names of all values. An invoice of an earlier
+run can still be in the directory `invoices` of one server, so empty it on both
+before the run. It needs the same
 variables as `forms.py` and the programs that `exports.py` needs. It deletes
 the uploaded documents of both servers. If it stops before its end, delete the
 files of the last invoice in the directories of both servers:
@@ -212,3 +214,48 @@ databases:
 ```sh
 python3 compare/upgrade.py early late
 ```
+
+## The example plugin
+
+`plugin/ExampleBundle` and `../plugins/example` are the same plugin for the two
+servers. It writes a row for each event, and it changes the menu, the buttons,
+the settings and more, so that each script also compares what a plugin gets.
+
+1. Copy `plugin/ExampleBundle` to `var/plugins/` of Kimai, clear its cache and
+   run `bin/console kimai:bundle:example:install`.
+2. Build the port with `cargo build -p example-plugin`, and start it with
+   `PROGRAM=rustmai-with-example`.
+3. Run the scripts with `EXAMPLE_PLUGIN=1`. The pages and the forms of the
+   plugin itself are in `plugin/`:
+
+   ```sh
+   EXAMPLE_PLUGIN=1 python3 compare/scenarios.py ../plugin/pages ../plugin/settings ../plugin/fields ../plugin/calendar ../plugin/statistics ../plugin/working_times ../plugin/modes
+   EXAMPLE_PLUGIN=1 python3 compare/forms.py ../plugin/forms ../plugin/fields ../plugin/records ../plugin/morning
+   EXAMPLE_PLUGIN=1 python3 compare/api.py ../plugin/fields_api
+   EXAMPLE_PLUGIN=1 python3 compare/exports.py ../plugin/fields_exports ../plugin/fields_print
+   EXAMPLE_PLUGIN=1 python3 compare/invoices.py plugin
+   ```
+
+The case `another user` of `forms/quick_entry_stored` is different with the
+plugin, for the reason in `../PLAN.md` ("Different in the quick entry").
+
+## The other plugins
+
+A plugin in `../plugins/NAME` has its cases in `../plugins/NAME/compare/`: `.sql`
+files for `scenarios.py` (pages), and `.json` files for `forms.py` and `api.py`,
+each perhaps with a `.sql` file of the same name. Copy the PHP plugin to
+`var/plugins/` of Kimai, run its command for the installation, start the port
+with `RUSTMAI_PLUGINS=NAME cargo run -p rustmai-plugins`, and name the cases from
+the directory of the script:
+
+```sh
+python3 compare/forms.py ../../plugins/NAME/compare/forms
+MORE_SETTINGS=plugins/invoice-format-fixation/compare/language.sql python3 compare/invoices.py preview
+```
+
+Some plugins do not run in Kimai 2.78 as they are.
+`../plugins/CATALOG.md` tells what was changed for the comparison.
+
+## Without a plugin
+
+Delete the bundle and its two tables before you compare without the plugin.

@@ -1,0 +1,26 @@
+[package]
+name = "rustmai-fail2ban"
+version = "2.3.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "A Kimai plugin which logs all failed login attempts to a dedicated logfile, which can be consumed by Fail2Ban."
+homepage = "https://www.kimai.org/store/fail2ban-bundle.html"
+
+[lib]
+name = "fail2ban"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+symfony-event-dispatcher.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-security-http.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true
+tempfile.workspace = true

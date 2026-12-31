@@ -16,6 +16,8 @@ use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{id_of, read_text, text, write};
 use crate::doctrine::mapping::USER;
 use crate::mail::notification::{Change, SecurityNotificationMailer};
+use crate::plugin::{Kind, Moment, Subject};
+use crate::repository::user as repository;
 use crate::security::password_hashers;
 use crate::validator::{SaveError, check_groups};
 use crate::working_time::mode::NONE;
@@ -93,7 +95,7 @@ impl UserService {
         for (name, value) in WORK_CONTRACT {
             add_preference(user, name, value)?;
         }
-        Ok(())
+        Subject::new(&self.database, Kind::User, user).notify(Moment::Create)
     }
 
     /// The validator of the request.
@@ -135,10 +137,12 @@ impl UserService {
         check_groups(&self.validator, user, groups)?;
         let has_new_password = Self::hash(user, "plainPassword", "password")?;
         Self::hash(user, "plainApiToken", "apiToken")?;
-        self.database.store(user)?;
+        let subject = Subject::new(&self.database, Kind::User, user);
+        subject.store()?;
         if has_new_password && !is_new && is_internal(user)? {
             let change = Change::Password(Object::clone(user));
             self.notifications.notify(&change);
+            subject.notify(Moment::PasswordChanged)?;
         }
         Ok(())
     }
@@ -170,6 +174,22 @@ impl UserService {
         add_default_preferences(&self.configuration, user)?;
         self.database.store(user)
     }
+}
+
+/// `deleteUser($delete, $replace)`.
+///
+/// # Errors
+///
+/// What a plugin or the database reports.
+pub fn delete(
+    database: &RequestDatabase,
+    user: &Object,
+    replacement: Option<&Object>,
+) -> Result<(), Thrown> {
+    let subject = Subject::new(database, Kind::User, user).with_other(replacement);
+    subject.around([Moment::Delete, Moment::DeletePost], || {
+        repository::delete(database, user, replacement)
+    })
 }
 
 /// `loadUserPreferences()` of `UserPreferenceSubscriber`: adds the default

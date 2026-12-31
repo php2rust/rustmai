@@ -1,0 +1,8 @@
+[
+  {"name": "worker", "method": "GET", "path": "/api/users/me/permissions", "user": "worker"},
+  {"name": "lead", "method": "GET", "path": "/api/users/me/permissions", "user": "lead"},
+  {"name": "boss", "method": "GET", "path": "/api/users/me/permissions", "user": "boss"},
+  {"name": "cookie only", "method": "GET", "path": "/api/users/me/permissions", "user": "worker", "session": "remembered"},
+  {"name": "no session", "method": "GET", "path": "/api/users/me/permissions", "user": "worker", "session": "none"},
+  {"name": "wrong method", "method": "POST", "path": "/api/users/me/permissions", "user": "worker"}
+]

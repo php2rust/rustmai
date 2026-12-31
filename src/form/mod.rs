@@ -61,6 +61,7 @@ use crate::configuration::SystemConfiguration;
 use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::registry::Registry;
+use crate::plugin::plugins;
 use crate::repository::query::Viewer;
 use crate::routing::Router;
 use crate::twig::translator::RequestTranslator;
@@ -184,6 +185,9 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_type(Arc::new(toolbar::activity::ActivityToolbarForm::new(
             context,
         )));
+    for plugin in plugins() {
+        factory.add_types(plugin.form_types(context));
+    }
     Ok(factory.get_form_factory())
 }
 
@@ -203,7 +207,11 @@ fn resolver_error(error: &ResolverError) -> Error {
 }
 
 /// `$resolver->setDefaults($defaults)`.
-fn set_defaults<const N: usize>(
+///
+/// # Errors
+///
+/// The resolver refuses an option.
+pub fn set_defaults<const N: usize>(
     resolver: &OptionsResolver,
     defaults: [(&str, DefaultValue); N],
 ) -> Result<(), Error> {
@@ -212,7 +220,11 @@ fn set_defaults<const N: usize>(
 }
 
 /// Defines an option with its types and its default value.
-fn define(
+///
+/// # Errors
+///
+/// The resolver refuses the option.
+pub fn define(
     resolver: &OptionsResolver,
     name: &str,
     types: &[&str],
@@ -225,17 +237,17 @@ fn define(
 }
 
 /// `$options[$name]`; `null` when there is none.
-fn option(options: &PhpArray, name: &str) -> Value {
+pub fn option(options: &PhpArray, name: &str) -> Value {
     options.get(&Key::from(name)).cloned().unwrap_or_default()
 }
 
 /// `$options[$name] === true`.
-fn is_on(options: &PhpArray, name: &str) -> bool {
+pub fn is_on(options: &PhpArray, name: &str) -> bool {
     matches!(option(options, name), Value::Bool(true))
 }
 
 /// An option as text; empty when it is no text.
-fn text_option(options: &PhpArray, name: &str) -> String {
+pub fn text_option(options: &PhpArray, name: &str) -> String {
     match option(options, name) {
         Value::String(text) => text.to_string_lossy().into_owned(),
         _ => String::new(),
@@ -243,7 +255,7 @@ fn text_option(options: &PhpArray, name: &str) -> String {
 }
 
 /// `$view->vars['attr'] = array_merge($view->vars['attr'], $attributes)`.
-fn merge_attributes(
+pub fn merge_attributes(
     view: &FormViewRef,
     attributes: impl IntoIterator<Item = (&'static str, Value)>,
 ) {

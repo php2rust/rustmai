@@ -20,7 +20,8 @@ use crate::twig::object::view_object;
 /// The translation domain of the texts of most settings.
 const DOMAIN: &str = "system-configuration";
 
-/// `Configuration`: a setting and its field.
+/// `Configuration`: a setting and its field. Its text is in the translation
+/// domain `system-configuration`.
 pub struct Setting {
     name: &'static str,
     label: &'static str,
@@ -37,7 +38,7 @@ pub struct Setting {
 
 impl Setting {
     /// A setting whose name is the text of the field.
-    fn new(name: &'static str, class: &'static str) -> Self {
+    pub fn new(name: &'static str, class: &'static str) -> Self {
         Self {
             name,
             label: name,
@@ -51,12 +52,14 @@ impl Setting {
     }
 
     /// `setLabel($label)`, for a text of the domain of the settings.
-    fn label(self, label: &'static str) -> Self {
+    #[must_use]
+    pub fn label(self, label: &'static str) -> Self {
         Self { label, ..self }
     }
 
     /// `setLabel($label)`, for a text of the domain `messages`.
-    fn message(self, label: &'static str) -> Self {
+    #[must_use]
+    pub fn message(self, label: &'static str) -> Self {
         let domain = "messages";
         Self {
             label,
@@ -66,24 +69,28 @@ impl Setting {
     }
 
     /// Adds to `setOptions($options)`.
-    fn option(mut self, name: &str, value: impl Into<Value>) -> Self {
+    #[must_use]
+    pub fn option(mut self, name: &str, value: impl Into<Value>) -> Self {
         self.options.insert(name, value.into());
         self
     }
 
     /// `setRequired(false)`.
-    fn optional(self) -> Self {
+    #[must_use]
+    pub fn optional(self) -> Self {
         self.option("required", false)
     }
 
     /// Adds to `setConstraints($constraints)`.
-    fn rule(mut self, constraint: impl Constraint + 'static) -> Self {
+    #[must_use]
+    pub fn rule(mut self, constraint: impl Constraint + 'static) -> Self {
         self.constraints.push(Arc::new(constraint));
         self
     }
 
     /// `setValue($value)`.
-    fn default(self, value: &str) -> Self {
+    #[must_use]
+    pub fn default(self, value: &str) -> Self {
         Self {
             default: value.into(),
             ..self
@@ -91,7 +98,8 @@ impl Setting {
     }
 
     /// `setEnabled($enabled)`.
-    fn enabled_if(self, is_enabled: bool) -> Self {
+    #[must_use]
+    pub fn enabled_if(self, is_enabled: bool) -> Self {
         Self { is_enabled, ..self }
     }
 
@@ -134,12 +142,12 @@ pub struct Section {
     pub name: &'static str,
     /// The title and its translation domain.
     title: (&'static str, &'static str),
-    settings: Vec<Setting>,
+    pub settings: Vec<Setting>,
 }
 
 impl Section {
     /// `new SystemConfiguration($section)`.
-    fn new(name: &'static str, settings: Vec<Setting>) -> Self {
+    pub fn new(name: &'static str, settings: Vec<Setting>) -> Self {
         Self {
             name,
             title: (name, DOMAIN),
@@ -148,7 +156,8 @@ impl Section {
     }
 
     /// `setTranslation($translation)`, for a text of the domain `messages`.
-    fn titled(self, title: &'static str) -> Self {
+    #[must_use]
+    pub fn titled(self, title: &'static str) -> Self {
         Self {
             title: (title, "messages"),
             ..self

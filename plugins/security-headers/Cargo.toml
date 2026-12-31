@@ -1,0 +1,23 @@
+[package]
+name = "rustmai-security-headers"
+version = "2.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "A Kimai 2 plugin, which adds some security related functionality ."
+homepage = "https://github.com/digipolisgent/kimai_plugin_security"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "security_headers"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+symfony-event-dispatcher.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true

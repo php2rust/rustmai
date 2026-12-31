@@ -1373,6 +1373,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "example-plugin"
+version = "1.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-mime",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+ "rstest",
+]
+
+[[package]]
 name = "fallible-iterator"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2865,6 +2885,7 @@ dependencies = [
  "php2rs-twigphp-intl-extra",
  "php2rs-twigphp-string-extra",
  "php2rs-twigphp-twig",
+ "plugin-build",
  "png 0.18.1",
  "qrcodegen",
  "quick-xml 0.43.0",
@@ -5516,6 +5537,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
+name = "plugin-build"
+version = "0.1.0"
+dependencies = [
+ "php2rs-rustfony-asset",
+ "php2rs-rustfony-routing",
+ "php2rs-rustfony-security-http",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-yaml",
+ "php2rs-twigphp-cssinliner-extra",
+ "php2rs-twigphp-inky-extra",
+ "php2rs-twigphp-intl-extra",
+ "php2rs-twigphp-string-extra",
+ "php2rs-twigphp-twig",
+]
+
+[[package]]
 name = "png"
 version = "0.17.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6160,6 +6197,192 @@ dependencies = [
  "ring",
  "rustls-pki-types",
  "untrusted",
+]
+
+[[package]]
+name = "rustmai-activity-icon"
+version = "1.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-validator",
+]
+
+[[package]]
+name = "rustmai-api-user-permissions"
+version = "1.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+]
+
+[[package]]
+name = "rustmai-auto-profile"
+version = "1.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-event-dispatcher",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-twigphp-twig",
+]
+
+[[package]]
+name = "rustmai-custom-css"
+version = "2.2.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+ "rstest",
+]
+
+[[package]]
+name = "rustmai-custom-fields"
+version = "1.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-validator",
+]
+
+[[package]]
+name = "rustmai-deduction-time"
+version = "2.0.1"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-form",
+ "plugin-build",
+]
+
+[[package]]
+name = "rustmai-fail2ban"
+version = "2.3.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-event-dispatcher",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-security-http",
+ "rstest",
+ "tempfile",
+]
+
+[[package]]
+name = "rustmai-favourite-timesheet-api"
+version = "0.1.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+]
+
+[[package]]
+name = "rustmai-invoice-format-fixation"
+version = "2.1.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-validator",
+ "plugin-build",
+]
+
+[[package]]
+name = "rustmai-lockdown-per-user"
+version = "2.1.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-event-dispatcher",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-kernel",
+]
+
+[[package]]
+name = "rustmai-plugins"
+version = "0.1.0"
+dependencies = [
+ "kimai-rs",
+ "rstest",
+ "rustmai-activity-icon",
+ "rustmai-api-user-permissions",
+ "rustmai-auto-profile",
+ "rustmai-custom-css",
+ "rustmai-custom-fields",
+ "rustmai-deduction-time",
+ "rustmai-fail2ban",
+ "rustmai-favourite-timesheet-api",
+ "rustmai-invoice-format-fixation",
+ "rustmai-lockdown-per-user",
+ "rustmai-recalculate-rates",
+ "rustmai-security-headers",
+ "rustmai-timesheet-category",
+ "rustmai-user-preference",
+ "rustmai-weekend-tracking",
+]
+
+[[package]]
+name = "rustmai-recalculate-rates"
+version = "1.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-validator",
+ "plugin-build",
+]
+
+[[package]]
+name = "rustmai-security-headers"
+version = "2.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-rustfony-event-dispatcher",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+]
+
+[[package]]
+name = "rustmai-timesheet-category"
+version = "1.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+]
+
+[[package]]
+name = "rustmai-user-preference"
+version = "1.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-validator",
+]
+
+[[package]]
+name = "rustmai-weekend-tracking"
+version = "0.1.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]

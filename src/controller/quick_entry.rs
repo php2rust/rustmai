@@ -29,6 +29,7 @@ use crate::doctrine::mapping::USER;
 use crate::error::throwable;
 use crate::form::date_range::DateRange;
 use crate::form::quick_entry::{QUICK_ENTRY_FORM, WEEK_BY_USER_FORM};
+use crate::own_field::{self, Location, Owner};
 use crate::project::is_visible_at;
 use crate::quick_entry::{self, Row};
 use crate::repository::query::TimesheetQuery;
@@ -100,28 +101,41 @@ fn key(day: &DateTimeImmutable) -> String {
     day.format("Y-m-d")
 }
 
-/// `buildGroupIdentifier($timesheet)`.
-fn identifier(record: &Timesheet) -> Result<String, Thrown> {
+/// `buildGroupIdentifier($timesheet, $metaFields, $counter)`: records with
+/// other values of the own fields get other rows.
+fn identifier(record: &Timesheet, fields: &[Object], counter: usize) -> Result<String, Thrown> {
     let id = |entity: Option<Object>| {
         let id = entity.as_ref().map(id_of).transpose()?.flatten();
         Ok::<_, Thrown>(id.map_or_default(|id| id.to_string()))
     };
-    Ok(format!(
-        "{}_{}",
-        id(record.project()?)?,
-        id(record.activity()?)?
-    ))
+    let mut identifier = format!("{}_{}", id(record.project()?)?, id(record.activity()?)?);
+    if counter > 0 {
+        identifier.push('_');
+        identifier.push_str(&counter.to_string());
+    }
+    for field in fields {
+        let name = own_field::name(field)?;
+        let field = own_field::field(record.object(), &name)?;
+        let value = field.as_ref().map(own_field::value).transpose()?;
+        let value = value.as_ref().and_then(text).unwrap_or_default();
+        identifier.extend(["_", &name, "#", &value]);
+    }
+    Ok(identifier)
 }
 
 /// The stored records of the week as rows. A second record of a day with the
 /// same work gets another row.
-fn stored_rows(week: &Week, records: Vec<Object>) -> Result<Vec<(String, Work)>, Thrown> {
+fn stored_rows(
+    week: &Week,
+    records: Vec<Object>,
+    fields: &[Object],
+) -> Result<Vec<(String, Work)>, Thrown> {
     let mut rows: BTreeMap<String, Work> = BTreeMap::new();
     for record in records.into_iter().map(Timesheet::from_object) {
         let Some(begin) = record.begin()? else {
             continue;
         };
-        let (first, day) = (identifier(&record)?, key(&begin));
+        let day = key(&begin);
         let has_record = |id: &str| {
             let days = rows.get(id).map(|work| &work.days);
             days.is_some_and(|days| {
@@ -129,11 +143,11 @@ fn stored_rows(week: &Week, records: Vec<Object>) -> Result<Vec<(String, Work)>,
                 days.any(|(name, _, record)| *name == day && record.is_some())
             })
         };
-        let mut id = first.clone();
         let mut counter = 0;
+        let mut id = identifier(&record, fields, counter)?;
         while has_record(&id) {
             counter += 1;
-            id = format!("{first}_{counter}");
+            id = identifier(&record, fields, counter)?;
         }
         let work = match rows.entry(id) {
             std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
@@ -158,6 +172,8 @@ struct WeekPage<'a> {
     /// The user of the records.
     owner: Object,
     week: Week,
+    /// The own fields that the rows have.
+    fields: Vec<Object>,
 }
 
 impl WeekPage<'_> {
@@ -183,7 +199,7 @@ impl WeekPage<'_> {
             if is_old && !favorite.is_favorite {
                 continue;
             }
-            let id = identifier(&record).map_err(throwable)?;
+            let id = identifier(&record, &self.fields, 0).map_err(throwable)?;
             if rows.iter().any(|(other, _)| *other == id) {
                 continue;
             }
@@ -237,8 +253,8 @@ impl WeekPage<'_> {
             });
         }
         let (project, activity) = (work.project.clone(), work.activity.clone());
-        let row = Row::new(&self.owner, project, activity, &records, false);
-        Ok(row.map_or(Value::Null, |row| row.value()))
+        let owner = &self.owner;
+        Row::value_of(owner, project, activity, &records, &self.fields, false)
     }
 
     /// A row in which the user can select the work.
@@ -247,8 +263,8 @@ impl WeekPage<'_> {
         let records: Vec<_> = days
             .map(|day| self.empty_record(day, begin, None))
             .collect::<Result<_, _>>()?;
-        let row = Row::new(&self.owner, None, None, &records, is_prototype);
-        Ok(row.map_or(Value::Null, |row| row.value()))
+        let owner = &self.owner;
+        Row::value_of(owner, None, None, &records, &self.fields, is_prototype)
     }
 
     /// The rows of the form, and the hidden row for new ones. Without a
@@ -369,6 +385,7 @@ fn show(
         profile: &profile,
         owner: find(services, USER, profile.user.id())?,
         week: Week::of(&dates, &begin).map_err(throwable)?,
+        fields: own_field::columns(Owner::Timesheet, Location::QuickEntry).map_err(throwable)?,
     };
     let week = &week_page.week;
 
@@ -386,7 +403,7 @@ fn show(
         ..TimesheetQuery::new(viewer)
     };
     let records = find_all(&services.database, &query).map_err(throwable)?;
-    let mut work = stored_rows(week, records).map_err(throwable)?;
+    let mut work = stored_rows(week, records, &week_page.fields).map_err(throwable)?;
     let defaults = (!profile.is_other).then_some(&services.configuration);
     let is_locked =
         working_time::is_approved(&services.database, &profile.user, defaults, &week.end)
@@ -446,7 +463,7 @@ fn show(
         "page_setup" => setup.value(),
         "days" => week.value(),
         "form" => view_object(&view),
-        "metaColumns" => PhpArray::new(),
+        "metaColumns" => PhpArray::list(week_page.fields.iter().cloned().map(Value::Object)),
         "locked" => is_locked,
         "user" => profile.value.clone(),
         "query" => range,

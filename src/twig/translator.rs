@@ -12,12 +12,15 @@ use symfony_translation_contracts::TranslatorInterface;
 use symfony_validator::translations as validator;
 use symfony_yaml::Flags;
 
+use crate::plugin::plugins;
 use crate::{constants, locales};
+
+/// The format, the locale, the domain and the text of a file.
+pub type Messages = (&'static str, &'static str, &'static str, &'static str);
 
 /// The files that `build.rs` found.
 mod files {
-    /// The format, the locale, the domain and the text of a file.
-    pub type Messages = (&'static str, &'static str, &'static str, &'static str);
+    use super::Messages;
 
     include!(concat!(env!("OUT_DIR"), "/translations.rs"));
 }
@@ -54,7 +57,9 @@ fn load() -> Result<Translator, Thrown> {
     let security = security::CATALOGUES
         .iter()
         .map(|(locale, text)| (XLIFF, *locale, security::DOMAIN, *text));
-    let files = files::BUNDLES.iter().chain(files::APPLICATION).copied();
+    let plugins = plugins().iter().flat_map(|plugin| plugin.translations());
+    let files = files::BUNDLES.iter().chain(plugins);
+    let files = files.chain(files::APPLICATION).copied();
     for (format, locale, domain, text) in validators.chain(security).chain(files) {
         let resource = if format == YAML {
             symfony_yaml::parse(text.as_bytes(), Flags::default()).map_err(|error| {

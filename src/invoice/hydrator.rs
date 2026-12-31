@@ -15,6 +15,7 @@ use crate::customer::formatted_address;
 use crate::doctrine::entity::{id_of, read, read_text, related, text};
 use crate::doctrine::getters::project_date;
 use crate::format;
+use crate::plugin::plugins;
 use crate::timesheet::duration;
 use crate::timesheet::record::elements;
 use crate::user::{display_name_of, visible_preferences_of};
@@ -33,11 +34,11 @@ struct Formatter {
 }
 
 impl Formatter {
-    fn new(model: &Model<'_>) -> Result<Self, Thrown> {
-        Ok(Self {
-            locale: read_text(&model.template, "language")?,
+    fn new(model: &Model<'_>) -> Self {
+        Self {
+            locale: model.format_language.clone(),
             timezone: date_default_timezone_get().get_name(),
-        })
+        }
     }
 
     fn date(&self, date: &DateTimeImmutable) -> Result<Value, Thrown> {
@@ -133,7 +134,7 @@ impl Model<'_> {
     ///
     /// What the database reports.
     pub fn values(&self) -> Result<PhpArray, Thrown> {
-        let formatter = Formatter::new(self)?;
+        let formatter = Formatter::new(self);
         let mut values = Values::new();
         self.add_owners(&mut values, &formatter, "activity", Owner::Activity)?;
         self.add_customer(&mut values, "customer.", &self.customer)?;
@@ -158,6 +159,9 @@ impl Model<'_> {
         }
         self.add_owners(&mut values, &formatter, "project", Owner::Project)?;
         self.add_user(&mut values)?;
+        for plugin in plugins() {
+            add_all(&mut values, &plugin.invoice_values(self)?);
+        }
         Ok(values)
     }
 
@@ -326,7 +330,7 @@ impl Model<'_> {
         for (name, value) in [
             ("number", self.number()?.into()),
             ("currency", currency.as_str().into()),
-            ("language", formatter.locale.as_str().into()),
+            ("language", read(&self.template, "language")?),
             ("currency_symbol", symbol.into()),
             ("vat", rates.fold(0.0, |sum, rate| sum + rate).into()),
             // Only a plugin of the original can hide a tax of zero.
@@ -463,7 +467,7 @@ impl Model<'_> {
     ///
     /// What the database reports.
     pub fn item_values(&self, item: &Item) -> Result<PhpArray, Thrown> {
-        let formatter = Formatter::new(self)?;
+        let formatter = Formatter::new(self);
         let mut values = Values::new();
         add_item(&mut values, &formatter, item)?;
         for (name, date) in [("begin", &item.begin), ("end", &item.end)] {
@@ -516,7 +520,17 @@ impl Model<'_> {
         for (name, value) in &item.fields {
             values.insert(format!("entry.meta.{name}"), value.clone());
         }
+        for plugin in plugins() {
+            add_all(&mut values, &plugin.invoice_line_values(self, item)?);
+        }
         Ok(values)
+    }
+}
+
+/// `array_merge()`: a later value replaces an earlier one.
+fn add_all(values: &mut Values, more: &PhpArray) {
+    for (name, value) in more.iter() {
+        values.insert(name.clone(), value.clone());
     }
 }
 

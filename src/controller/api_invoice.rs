@@ -12,7 +12,7 @@ use symfony_http_kernel::controller_resolver::Class;
 use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
 use symfony_security_core::exception::Error as SecurityError;
 
-use super::api_form::{Missing, refusal, save_error, submitted};
+use super::api_form::{Missing, refusal, set_checked, submitted};
 use super::api_list::{Listed, page_of_query};
 use super::entity_pages::signed_in;
 use super::timesheet_form::find;
@@ -23,12 +23,13 @@ use crate::api::entity::invoice;
 use crate::api::parameters::{Parameters, Rule};
 use crate::api::{no_content, response};
 use crate::date_time_factory::DateTimeFactory;
-use crate::doctrine::entity::{id, items, read_text, text, write};
+use crate::doctrine::entity::{id, read_text, text};
 use crate::doctrine::mapping::{CUSTOMER, INVOICE, INVOICE_TEMPLATE};
-use crate::error::throwable;
+use crate::error::{message, throwable};
 use crate::form::api::INVOICE_API_EDIT_FORM;
 use crate::invoice::document;
-use crate::invoice::entity::STATES;
+use crate::invoice::entity::{STATES, save as save_invoice};
+use crate::own_field;
 use crate::repository::find_by_ids;
 use crate::repository::invoice::{self as repository, InvoiceArchiveQuery};
 use crate::services::Services;
@@ -143,36 +144,24 @@ fn field_change(change: &Value) -> Result<(String, Value), Throwable> {
     }
 }
 
-/// `updateMetaFields($invoice)`. As for the other entities, only the stored
-/// fields are there.
+/// `updateMetaFields($invoice)`.
 fn change_fields(
     services: &Arc<Services>,
     request: &RequestHandle,
     arguments: &[Value],
 ) -> Result<Response, Throwable> {
     let invoice = granted(services, arguments, "edit_invoice")?;
+    own_field::load(&invoice).map_err(throwable)?;
     let changes = request.with(|request| request.request().all().clone());
-    let fields = items(&invoice, "meta").map_err(throwable)?;
-    let validator = services.meta_field_validator(request, &signed_in(services)?)?;
     for change in changes.values() {
         let (name, value) = field_change(change)?;
-        let mut field = None;
-        for known in &fields {
-            let known_name = read_text(known, "name").map_err(throwable)?;
-            if known_name.eq_ignore_ascii_case(&name) {
-                field = Some((known, known_name));
-                break;
-            }
-        }
+        let field = own_field::field(&invoice, &name).map_err(throwable)?;
         let missing = || not_found(format!("Unknown custom-field \"{name}\" requested"));
-        let (field, known) = field.ok_or_else(missing)?;
-        validator
-            .check(&invoice, &known, &Value::Null, &value)
-            .map_err(save_error)?;
-        write(field, "value", value).map_err(throwable)?;
+        let field = field.ok_or_else(missing)?;
+        set_checked(services, request, &invoice, &field, value)?;
     }
     if !changes.is_empty() {
-        services.database.store(&invoice).map_err(throwable)?;
+        save_invoice(&services.database, &invoice, None).map_err(throwable)?;
     }
     answer(&invoice)
 }
@@ -184,6 +173,7 @@ fn edit(
     arguments: &[Value],
 ) -> Result<Response, Throwable> {
     let invoice = granted(services, arguments, "edit_invoice")?;
+    let previous = read_text(&invoice, "status").map_err(throwable)?;
     let form = submitted(
         services,
         request,
@@ -195,7 +185,7 @@ fn edit(
     if let Some(refusal) = refusal(&form, request)? {
         return Ok(refusal);
     }
-    services.database.store(&invoice).map_err(throwable)?;
+    save_invoice(&services.database, &invoice, Some(&previous)).map_err(throwable)?;
     answer(&invoice)
 }
 
@@ -244,9 +234,14 @@ fn delete_document(
             return Err(bad_request("Document is used and cannot be deleted."));
         }
     }
-    if let Some(path) = document.path {
-        fs::remove_file(path).map_err(throwable)?;
-    }
+    // Only an uploaded document can go. One of a plugin or of a directory in the
+    // settings is for reading.
+    let uploads = &*services.config().invoice_document_dir;
+    let path = document
+        .path()
+        .filter(|path| path.parent() == Some(uploads));
+    let path = path.ok_or_else(|| message("Cannot delete built-in invoice template"))?;
+    fs::remove_file(path).map_err(throwable)?;
     no_content()
 }
 

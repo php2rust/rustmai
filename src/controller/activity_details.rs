@@ -14,6 +14,8 @@ use super::entity_pages::{NOT_EXPORTED, can_see_teams, links, list, now, signed_
 use super::render;
 use crate::doctrine::entity::{id, related};
 use crate::error::throwable;
+use crate::own_field;
+use crate::plugin::{self, DetailsPage};
 use crate::repository::activity as repository;
 use crate::services::Services;
 
@@ -45,6 +47,7 @@ pub(super) fn details(
     arguments: &[Value],
 ) -> Result<Response, Throwable> {
     let activity = PAGES.granted(services, arguments, "view")?;
+    own_field::load(&activity).map_err(throwable)?;
     let value = Value::Object(activity.clone());
     let user = signed_in(services)?;
     let manager = services.database.manager().map_err(throwable)?;
@@ -74,8 +77,7 @@ pub(super) fn details(
         "rates" => list(rates),
         "teams" => teams,
         "now" => DateTime::object(now),
-        // Only plugins add boxes.
-        "boxes" => PhpArray::new(),
+        "boxes" => plugin::boxes(&DetailsPage::Activity(&activity)),
         "export_url" => export_url,
         "invoice_url" => invoice_url,
     ];

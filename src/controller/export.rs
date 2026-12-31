@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
 use symfony_form::form_factory_interface::FormFactoryInterface;
 use symfony_form::form_interface::FormRef;
 use symfony_form::form_view::view_object as form_object;
@@ -33,6 +33,8 @@ use crate::form::toolbar::export::{
     self as toolbar, EXPORT_TOOLBAR_FORM, ExportQuery, INCLUDE_EXPORT,
 };
 use crate::form::toolbar::timesheet::INCLUDE_USER;
+use crate::own_field::Location;
+use crate::plugin::plugins;
 use crate::repository::query::{Order, State, TimesheetQuery};
 use crate::repository::timesheet::{self, CustomerStatistic};
 use crate::services::Services;
@@ -140,6 +142,13 @@ fn buttons(exporters: &[Exporter]) -> PhpArray {
     groups
 }
 
+/// `getMaximumResults($query)`: the most records of an export, if a plugin sets
+/// a limit.
+fn maximum() -> Option<i64> {
+    let mut plugins = plugins().iter().rev();
+    plugins.find_map(|plugin| plugin.maximum_export_items())
+}
+
 /// `indexAction()`: the search form, the first records and the buttons.
 fn index(
     services: &Arc<Services>,
@@ -155,6 +164,7 @@ fn index(
         return redirect_to_route(services, request, ROUTE);
     };
 
+    let limit = maximum().unwrap_or(i64::MAX);
     let performs = request.with(|request| request.query().has("performSearch"));
     let mut preview = Value::Null;
     let mut query = default.clone();
@@ -163,7 +173,7 @@ fn index(
         let is_wanted = search.bookmark.is_some() || performs;
         if is_wanted && form.is_valid().map_err(throwable)? {
             complete_days(&mut query.records)?;
-            let found = timesheet::preview(&services.database, &query.records, PREVIEW);
+            let found = timesheet::preview(&services.database, &query.records, PREVIEW.min(limit));
             let (statistic, records) = found.map_err(throwable)?;
             preview = preview_view(statistic, records);
         }
@@ -190,8 +200,7 @@ fn index(
         "preview" => preview,
         "form" => form_object(&view),
         "buttons" => buttons(&exporters),
-        // Only a plugin has a limit.
-        "max_export_items" => i64::MAX,
+        "max_export_items" => limit,
         "show_rates" => services.is_granted(&format!("view_rate_{owner}_timesheet"))?,
     ];
     render(services, request, "export/index.html.twig", parameters)
@@ -244,7 +253,20 @@ fn export(
     let exporter = exporter.for_user(&user);
 
     complete_days(&mut query.records)?;
+    services.prepare_preferences(&user, Location::Export)?;
     let records = timesheet::find_all(&services.database, &query.records).map_err(throwable)?;
+    if let Some(limit) = maximum()
+        && usize::try_from(limit).is_ok_and(|limit| records.len() > limit)
+    {
+        let text = format!(
+            "Limit reached! Found more than the allowed maximum of {limit} items for export."
+        );
+        return Err(throwable(Thrown::new(
+            "TooManyItemsExportException",
+            text,
+            0,
+        )));
+    }
     let ids = records.iter().map(id).collect::<Result<Vec<_>, _>>();
     let ids = ids.map_err(throwable)?;
     let export = Export {

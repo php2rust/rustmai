@@ -249,7 +249,7 @@ fn create(
     deny_access_unless_granted(services, "view_team")?;
     deny_access_unless_granted(services, "IS_AUTHENTICATED_FULLY")?;
     deny_access_unless_granted(services, "create_team")?;
-    let team = TeamService::create("").map_err(throwable)?;
+    let team = TeamService::create(&services.database, "").map_err(throwable)?;
     show(services, request, &team)
 }
 

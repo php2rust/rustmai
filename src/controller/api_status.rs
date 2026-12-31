@@ -13,7 +13,7 @@ use symfony_http_kernel::exception::Throwable;
 use super::{Body, action, deny_access_unless_granted};
 use crate::api::response;
 use crate::constants::{COPYRIGHT, VERSION, VERSION_ID};
-use crate::plugin::PLUGINS;
+use crate::plugin;
 use crate::services::Services;
 
 const STATUS: &str = "App\\API\\StatusController";
@@ -63,7 +63,7 @@ fn plugins(
     _: &RequestHandle,
     _: &[Value],
 ) -> Result<Response, Throwable> {
-    let plugins = PLUGINS.iter().map(|plugin| {
+    let plugins = plugin::metadata().map(|plugin| {
         let plugin = php_array!["name" => plugin.id, "version" => plugin.version];
         Value::Array(plugin)
     });

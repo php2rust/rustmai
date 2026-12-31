@@ -5,6 +5,7 @@ use std::fs;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
+use php2rs_doctrine_orm::run_now::run_now;
 use symfony_form::form_factory::FormFactory;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_kernel::exception::Throwable;
@@ -31,6 +32,7 @@ use crate::configuration::SystemConfiguration;
 use crate::controller::locale as request_locale;
 use crate::customer::service::CustomerService;
 use crate::date_time_factory::DateTimeFactory;
+use crate::doctrine::mapping::USER;
 use crate::doctrine::{Database, RequestDatabase};
 use crate::error::{message, throwable};
 use crate::form::label::Labels;
@@ -38,6 +40,7 @@ use crate::form::{self, FormContext, PERMISSIONS};
 use crate::kernel::LateKernel;
 use crate::mail::KimaiMailer;
 use crate::mail::notification::SecurityNotificationMailer;
+use crate::own_field::Location;
 use crate::project::duplication::ProjectDuplicationService;
 use crate::project::service::ProjectService;
 use crate::repository::query::Viewer;
@@ -50,8 +53,8 @@ use crate::trusted_hosts::trust;
 use crate::twig::Renderer;
 use crate::twig::encore::Entrypoints;
 use crate::twig::translator::RequestTranslator;
-use crate::user::User;
-use crate::user::service::UserService;
+use crate::user::service::{UserService, add_default_preferences};
+use crate::user::{User, preference};
 use crate::validator::RuleContext;
 use crate::validator::meta_field::MetaFieldValidator;
 use crate::{json, security, settings, validator};
@@ -184,6 +187,7 @@ impl Services {
             configuration: configuration.clone(),
             database: Arc::clone(&database),
             permissions: Arc::clone(&permissions),
+            data: application.config.data_dir.clone(),
             app: Arc::new(app),
             logout_urls: Arc::new(logout_urls),
             entrypoints: Arc::clone(&application.entrypoints),
@@ -265,6 +269,27 @@ impl Services {
             Some(token) => token.set_user(Arc::new(user)).map_err(throwable),
             None => Ok(()),
         }
+    }
+
+    /// `PrepareUserEvent` for the user of the request: a list with the
+    /// preferences of plugins also shows the values that are not stored yet.
+    /// Kimai prepares only this user, so the others have no such value.
+    ///
+    /// # Errors
+    ///
+    /// What the database or a plugin reports.
+    pub fn prepare_preferences(&self, user: &User, place: Location) -> Result<(), Throwable> {
+        let columns = preference::columns(place).map_err(throwable)?;
+        if columns.is_empty() {
+            return Ok(());
+        }
+        let manager = self.database.manager().map_err(throwable)?;
+        let entity = run_now(manager.find(USER, Value::Int(user.id()))).map_err(throwable)?;
+        entity.map_or(Ok(()), |entity| {
+            add_default_preferences(&self.configuration, &entity)
+                .and_then(|()| preference::add_types(&entity, &columns))
+                .map_err(throwable)
+        })
     }
 
     /// The user with the teams.

@@ -1,0 +1,11 @@
+{
+  "custom_css": {
+    "path": "/{_locale}/custom-css",
+    "methods": ["GET", "POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\CustomCSSBundle\\Controller\\CustomCssController::indexAction",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  }
+}

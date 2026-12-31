@@ -14,6 +14,7 @@ use crate::date_time_factory::{end_of_month, modify, start_of_month, utc_date, y
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::text;
 use crate::doctrine::mapping::USER;
+use crate::plugin::plugins;
 use crate::twig::object::view_object;
 use crate::user::User;
 
@@ -25,12 +26,12 @@ struct Approval {
     by: Value,
 }
 
-/// `WorkingTime`: the time that a user had to work on a day, and the time of
+/// `WorkingTime`: the seconds that a user had to work on a day, and those of
 /// the records.
 #[derive(Clone, Debug, Default)]
-struct WorkingTime {
-    expected: i64,
-    actual: i64,
+pub struct WorkingTime {
+    pub expected: i64,
+    pub actual: i64,
     approval: Option<Approval>,
 }
 
@@ -46,10 +47,57 @@ impl From<&WorkingTime> for Value {
     }
 }
 
+/// `DayAddon`: something that a plugin knows about a day, such as a holiday.
+#[derive(Clone, Debug)]
+pub struct DayAddon {
+    /// A translation key.
+    pub title: String,
+    /// The seconds to add to the time of the records.
+    pub duration: i64,
+    /// The seconds that the page shows beside the title.
+    pub visible_duration: i64,
+    /// The name of the icon and of the color.
+    pub kind: Option<String>,
+    pub billable: bool,
+}
+
+impl From<&DayAddon> for Value {
+    fn from(addon: &DayAddon) -> Self {
+        let kind = addon.kind.as_deref();
+        view_object(
+            "App\\WorkingTime\\Model\\DayAddon",
+            [
+                ("getTitle", addon.title.as_str().into()),
+                ("getDuration", addon.duration.into()),
+                ("getVisibleDuration", addon.visible_duration.into()),
+                ("getType", kind.map_or(Self::Null, Self::from)),
+                ("isBillable", addon.billable.into()),
+            ],
+        )
+    }
+}
+
 /// `Day`.
-struct Day {
-    date: DateTimeImmutable,
-    time: WorkingTime,
+#[derive(Clone, Debug)]
+pub struct Day {
+    pub date: DateTimeImmutable,
+    pub time: WorkingTime,
+    addons: Vec<DayAddon>,
+}
+
+impl Day {
+    /// `isLocked()`: the day is approved.
+    pub const fn is_locked(&self) -> bool {
+        self.time.approval.is_some()
+    }
+
+    /// `addAddon($addon)`. The time of an approved day stays.
+    pub fn add_addon(&mut self, addon: DayAddon) {
+        if !self.is_locked() {
+            self.time.actual += addon.duration;
+        }
+        self.addons.push(addon);
+    }
 }
 
 impl From<&Day> for Value {
@@ -59,26 +107,40 @@ impl From<&Day> for Value {
             [
                 ("getDay", DateTime::object(day.date.clone())),
                 ("getWorkingTime", (&day.time).into()),
-                // Only extensions add something to a day.
-                ("hasAddons", false.into()),
-                ("getAddons", PhpArray::new().into()),
+                ("isLocked", day.is_locked().into()),
+                ("hasAddons", (!day.addons.is_empty()).into()),
+                (
+                    "getAddons",
+                    PhpArray::list(day.addons.iter().map(Self::from)).into(),
+                ),
             ],
         )
     }
 }
 
 /// `Month`.
-struct Month {
-    days: Vec<Day>,
+#[derive(Clone, Debug)]
+pub struct Month {
+    pub days: Vec<Day>,
 }
 
 impl Month {
+    /// `getExpectedTime($until)`: the seconds until the given moment.
+    pub fn expected_time(&self, until: &DateTimeImmutable) -> i64 {
+        let days = self.days.iter().take_while(|day| day.date <= *until);
+        days.map(|day| day.time.expected).sum()
+    }
+
+    /// `getActualTime()`.
+    pub fn actual_time(&self) -> i64 {
+        self.days.iter().map(|day| day.time.actual).sum()
+    }
+
     /// The object for the template. `getExpectedTime()` has the time until
     /// the given moment.
     fn value(&self, until: &DateTimeImmutable) -> Value {
-        let times = || self.days.iter().map(|day| &day.time);
-        let expected = self.days.iter().take_while(|day| day.date <= *until);
-        let approval = times().find_map(|time| time.approval.as_ref());
+        let mut times = self.days.iter().map(|day| &day.time);
+        let approval = times.find_map(|time| time.approval.as_ref());
         let date = self.days.first().map(|day| day.date.clone());
         view_object(
             "App\\WorkingTime\\Model\\Month",
@@ -88,18 +150,9 @@ impl Month {
                     "getDays",
                     PhpArray::list(self.days.iter().map(Value::from)).into(),
                 ),
-                (
-                    "getExpectedTime",
-                    expected.map(|day| day.time.expected).sum::<i64>().into(),
-                ),
-                (
-                    "getActualTime",
-                    times().map(|time| time.actual).sum::<i64>().into(),
-                ),
-                (
-                    "isLocked",
-                    times().all(|time| time.approval.is_some()).into(),
-                ),
+                ("getExpectedTime", self.expected_time(until).into()),
+                ("getActualTime", self.actual_time().into()),
+                ("isLocked", self.days.iter().all(Day::is_locked).into()),
                 (
                     "getLockDate",
                     approval.map_or(Value::Null, |approval| {
@@ -116,8 +169,12 @@ impl Month {
 }
 
 /// `Year`.
+#[derive(Clone, Debug)]
 pub struct Year {
-    months: Vec<Month>,
+    /// The first day.
+    pub date: DateTimeImmutable,
+    /// From January to December.
+    pub months: Vec<Month>,
 }
 
 /// The value of a column.
@@ -229,21 +286,33 @@ impl Year {
                 days.push(Day {
                     time: time_of(&date),
                     date,
+                    addons: Vec::new(),
                 });
                 date = next;
             }
             months.push(Month { days });
             month = modify(&month, "+1 month")?;
         }
-        Ok(Self { months })
+        let mut year = Self {
+            date: year.clone(),
+            months,
+        };
+        for plugin in plugins() {
+            plugin.change_working_times(database, user, &mut year, until)?;
+        }
+        Ok(year)
     }
 
     /// The object for the template, with the times until the given moment.
-    pub fn value(&self, until: &DateTimeImmutable) -> Value {
+    pub fn value(&self, user: &Value, until: &DateTimeImmutable) -> Value {
         let months = self.months.iter().map(|month| month.value(until));
         view_object(
             "App\\WorkingTime\\Model\\Year",
-            [("getMonths", PhpArray::list(months).into())],
+            [
+                ("getYear", DateTime::object(self.date.clone())),
+                ("getUser", user.clone()),
+                ("getMonths", PhpArray::list(months).into()),
+            ],
         )
     }
 }

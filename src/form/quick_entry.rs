@@ -95,11 +95,17 @@ impl FormTypeInterface for QuickEntryForm {
         options: &PhpArray,
     ) -> Result<(), Error> {
         let transformer = CallbackTransformer::new(
-            |value: &Value| Ok(value.clone()),
+            |value: &Value| {
+                quick_entry::rows(value)
+                    .iter()
+                    .try_for_each(Row::read_fields)?;
+                Ok(value.clone())
+            },
             |value: &Value| {
                 for row in quick_entry::rows(value) {
                     if let (Some(project), Some(activity)) = (row.project(), row.activity()) {
                         set_work(&row.records(), &project, &activity)?;
+                        row.write_fields()?;
                     }
                 }
                 Ok(value.clone())

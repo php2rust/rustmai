@@ -51,6 +51,7 @@ use crate::access_token::hash_of;
 use crate::doctrine::RequestDatabase;
 use crate::error::throwable;
 use crate::event_subscriber::login::register_login;
+use crate::event_subscriber::register_plugins;
 use crate::services::Services;
 use crate::user::User;
 
@@ -182,6 +183,7 @@ pub(super) fn firewall(
         .add_subscriber(Arc::new(checker))
         .map_err(throwable)?;
     register_login(services, &dispatcher)?;
+    register_plugins(services, &dispatcher)?;
 
     let authenticator: Arc<dyn AuthenticatorInterface> = Arc::new(AccessTokenAuthenticator::new(
         Arc::new(AccessTokenHandler {

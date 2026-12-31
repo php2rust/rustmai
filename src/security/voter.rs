@@ -2,7 +2,7 @@
 
 use std::borrow::Cow;
 use std::iter;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use php2rs_compatibility_tools::value::{Thrown, Value};
 use symfony_security_core::Error;
@@ -21,7 +21,6 @@ use super::team::TeamAccess;
 use super::timesheet::TimesheetAccess;
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::mapping::USER;
-use crate::lockdown::Lockdown;
 use crate::timesheet::TrackingMode;
 use crate::user::User;
 
@@ -310,7 +309,8 @@ pub fn voters(
         Box::new(RuleVoter(Reporting(Arc::clone(permissions)))),
         Box::new(RuleVoter(TimesheetAccess {
             permissions: Arc::clone(permissions),
-            lockdown: Lockdown::new(configuration),
+            configuration: configuration.clone(),
+            lockdown: OnceLock::new(),
         })),
         Box::new(RuleVoter(CustomerAccess(Arc::clone(permissions)))),
         Box::new(RuleVoter(ProjectAccess(Arc::clone(permissions)))),

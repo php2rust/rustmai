@@ -20,6 +20,7 @@ use crate::doctrine::entity::{id, id_of, related};
 use crate::doctrine::mapping::PROJECT;
 use crate::error::throwable;
 use crate::form::activity::ACTIVITY_EDIT_FORM;
+use crate::own_field;
 use crate::services::Services;
 
 /// The address that gets the form.
@@ -105,6 +106,7 @@ pub(super) fn edit(
     arguments: &[Value],
 ) -> Result<Response, Throwable> {
     let activity = PAGES.granted(services, arguments, "edit")?;
+    own_field::load(&activity).map_err(throwable)?;
     let form = edit_form(services, request, &activity)?;
     if is_sent(request, &form)? {
         let service = services.activity_service(request, &signed_in(services)?)?;

@@ -17,12 +17,16 @@ use crate::twig::translator::RequestTranslator;
 use crate::validator::SaveError;
 
 /// The message when a record is saved.
-pub(super) const UPDATE_SUCCESS: &str = "action.update.success";
+pub const UPDATE_SUCCESS: &str = "action.update.success";
 /// The message when a record is not saved.
-pub(super) const UPDATE_ERROR: &str = "action.update.error";
+pub const UPDATE_ERROR: &str = "action.update.error";
 
 /// `handleRequest()`; the result tells if the user sent valid data.
-pub(super) fn is_sent(request: &RequestHandle, form: &FormRef) -> Result<bool, Throwable> {
+///
+/// # Errors
+///
+/// What the form reports.
+pub fn is_sent(request: &RequestHandle, form: &FormRef) -> Result<bool, Throwable> {
     form.handle_request(&RequestObject::value(request.clone()))
         .map_err(throwable)?;
     Ok(form.is_submitted() && form.is_valid().map_err(throwable)?)
@@ -35,11 +39,11 @@ pub(super) fn empty_response() -> Result<Response, Throwable> {
 }
 
 /// `flashException($exception, $translationKey)`.
-pub(super) fn flash_error(
-    request: &RequestHandle,
-    reason: &str,
-    key: &str,
-) -> Result<(), Throwable> {
+///
+/// # Errors
+///
+/// The text cannot be translated, or there is no session.
+pub fn flash_error(request: &RequestHandle, reason: &str, key: &str) -> Result<(), Throwable> {
     const DOMAIN: Option<&str> = Some("flashmessages");
     let translator = RequestTranslator::new(locale(request));
     let translate = |text: &str, parameters: &PhpArray| {

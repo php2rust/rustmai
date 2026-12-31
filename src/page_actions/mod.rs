@@ -17,6 +17,7 @@ use symfony_routing::url_generator::ReferenceType;
 use twig::Error;
 
 use crate::doctrine::RequestDatabase;
+use crate::plugin::plugins;
 use crate::routing::Router;
 
 /// What the buttons depend on.
@@ -36,7 +37,11 @@ pub struct Context<'a> {
 
 impl Context<'_> {
     /// `path($route, $parameters)`.
-    fn path(&self, route: &str, mut parameters: PhpArray) -> Result<Value, Error> {
+    ///
+    /// # Errors
+    ///
+    /// The route does not exist, or a parameter is missing.
+    pub fn path(&self, route: &str, mut parameters: PhpArray) -> Result<Value, Error> {
         if let Some(locale) = self.locale {
             parameters.insert("_locale", locale.into());
         }
@@ -84,6 +89,15 @@ impl Context<'_> {
     }
 }
 
+/// What a plugin can read about the buttons (`PageActionsEvent`).
+pub struct Buttons<'a> {
+    /// `getActionName()`, such as `customer`.
+    pub name: &'a str,
+    /// `getPayload()`: the record.
+    pub payload: &'a PhpArray,
+    pub context: &'a Context<'a>,
+}
+
 /// The buttons with a name, as the templates read them.
 ///
 /// # Errors
@@ -94,7 +108,7 @@ pub fn actions(context: &Context<'_>, name: &str, payload: &PhpArray) -> Result<
         let entity = payload.get(&Key::from(name)).and_then(Value::as_object);
         entity.ok_or_else(|| Error::logic("The buttons need an entity."))
     };
-    let actions = match name {
+    let mut actions = match name {
         "activities" => activity::list(context)?,
         "activity" => activity::entity(context, entity(name)?)?,
         "customers" => customer::list(context)?,
@@ -125,33 +139,65 @@ pub fn actions(context: &Context<'_>, name: &str, payload: &PhpArray) -> Result<
         "timesheets_team" => timesheet::team_list(context)?,
         "timesheet" => timesheet::entity(context, entity("timesheet")?)?,
         "timesheet_team" => timesheet::team_entity(context, entity("timesheet")?)?,
-        // Only a plugin has buttons for these pages.
-        "contract" | "contract_links" | "contract_month" | "help_locales" | "weekly-times" => {
-            Actions::default()
-        }
-        _ => {
-            let message = format!("The buttons of \"{name}\" are not ported.");
-            return Err(Error::logic(message));
-        }
+        // Only a plugin has buttons for the other pages.
+        _ => Actions::default(),
     };
+    let buttons = Buttons {
+        name,
+        payload,
+        context,
+    };
+    for plugin in plugins() {
+        plugin.change_actions(&buttons, &mut actions)?;
+    }
     Ok(actions.in_order())
 }
 
 /// The buttons that a subscriber adds.
 #[derive(Debug, Default)]
-struct Actions {
+pub struct Actions {
     items: PhpArray,
     dividers: usize,
 }
 
 impl Actions {
     /// `addAction($key, $action)`.
-    fn add(&mut self, name: &str, action: PhpArray) {
+    pub fn add(&mut self, name: &str, action: PhpArray) {
+        if !self.items.contains_key(&Key::from(name)) {
+            self.replace(name, action);
+        }
+    }
+
+    /// `replaceAction($key, $action)`.
+    pub fn replace(&mut self, name: &str, action: PhpArray) {
         self.items.insert(name, Value::Array(action));
     }
 
+    /// `removeAction($key)`.
+    pub fn remove(&mut self, name: &str) {
+        self.items.remove(&Key::from(name));
+    }
+
+    /// `addActionToSubmenu($submenu, $key, $action)`.
+    pub fn add_to_submenu(&mut self, menu: &str, name: &str, action: PhpArray) {
+        let menu = Key::from(menu);
+        if !matches!(self.items.get(&menu), Some(Value::Array(_))) {
+            self.items.insert(menu.clone(), PhpArray::new().into());
+        }
+        let Some(Value::Array(menu)) = self.items.get_mut(&menu) else {
+            return;
+        };
+        let children = Key::from("children");
+        if !matches!(menu.get(&children), Some(Value::Array(_))) {
+            menu.insert(children.clone(), PhpArray::new().into());
+        }
+        if let Some(Value::Array(children)) = menu.get_mut(&children) {
+            children.insert(name, action.into());
+        }
+    }
+
     /// `addCreate($url)`.
-    fn add_create(&mut self, url: Value) {
+    pub fn add_create(&mut self, url: Value) {
         let create = php_array![
             "url" => url,
             "class" => "modal-ajax-form",
@@ -162,7 +208,7 @@ impl Actions {
     }
 
     /// `addDelete($url)`.
-    fn add_delete(&mut self, url: Value) {
+    pub fn add_delete(&mut self, url: Value) {
         let trash = php_array![
             "url" => url,
             "class" => "modal-ajax-form text-red",
@@ -195,7 +241,7 @@ impl Actions {
     }
 
     /// `addDivider()`.
-    fn add_divider(&mut self) {
+    pub fn add_divider(&mut self) {
         let name = format!("divider{}", self.dividers);
         self.items.insert(name.as_str(), Value::Null);
         self.dividers += 1;

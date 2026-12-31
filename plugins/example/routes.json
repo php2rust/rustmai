@@ -1,0 +1,20 @@
+{
+  "example_index": {
+    "path": "/{_locale}/admin/example",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ExampleBundle\\Controller\\ExampleController::index",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  },
+  "example_clear": {
+    "path": "/{_locale}/admin/example/clear",
+    "methods": ["POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ExampleBundle\\Controller\\ExampleController::clear",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  }
+}

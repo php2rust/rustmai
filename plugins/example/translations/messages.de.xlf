@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="de" datatype="plaintext" original="messages.en.xlf">
+    <body>
+      <trans-unit id="example.title" resname="example.title">
+        <source>example.title</source>
+        <target>Beispiel</target>
+      </trans-unit>
+      <trans-unit id="example.events" resname="example.events">
+        <source>example.events</source>
+        <target>Was geschah</target>
+      </trans-unit>
+      <trans-unit id="example.event" resname="example.event">
+        <source>example.event</source>
+        <target>Ereignis</target>
+      </trans-unit>
+      <trans-unit id="example.records" resname="example.records">
+        <source>example.records</source>
+        <target>Einträge</target>
+      </trans-unit>
+      <trans-unit id="example.other" resname="example.other">
+        <source>example.other</source>
+        <target>Anderer</target>
+      </trans-unit>
+      <trans-unit id="example.mood" resname="example.mood">
+        <source>example.mood</source>
+        <target>Laune</target>
+      </trans-unit>
+      <trans-unit id="example.hello" resname="example.hello">
+        <source>example.hello</source>
+        <target>Hallo vom Plugin</target>
+      </trans-unit>
+      <trans-unit id="example.note" resname="example.note">
+        <source>example.note</source>
+        <target>%name% sieht eine Notiz des Plugins</target>
+      </trans-unit>
+      <trans-unit id="stats.exampleEvents" resname="stats.exampleEvents">
+        <source>stats.exampleEvents</source>
+        <target>Ereignisse</target>
+      </trans-unit>
+      <trans-unit id="example.place" resname="example.place">
+        <source>example.place</source>
+        <target>Ort</target>
+      </trans-unit>
+      <trans-unit id="example.urgent" resname="example.urgent">
+        <source>example.urgent</source>
+        <target>Dringend</target>
+      </trans-unit>
+      <trans-unit id="example.visitors" resname="example.visitors">
+        <source>example.visitors</source>
+        <target>Besucher</target>
+      </trans-unit>
+      <trans-unit id="example.way" resname="example.way">
+        <source>example.way</source>
+        <target>Fahrzeit</target>
+      </trans-unit>
+      <trans-unit id="example.level" resname="example.level">
+        <source>example.level</source>
+        <target>Stufe</target>
+      </trans-unit>
+      <trans-unit id="example.kind" resname="example.kind">
+        <source>example.kind</source>
+        <target>Art</target>
+      </trans-unit>
+      <trans-unit id="example.small" resname="example.small">
+        <source>example.small</source>
+        <target>Klein</target>
+      </trans-unit>
+      <trans-unit id="example.large" resname="example.large">
+        <source>example.large</source>
+        <target>Groß</target>
+      </trans-unit>
+      <trans-unit id="example.since" resname="example.since">
+        <source>example.since</source>
+        <target>Kunde seit</target>
+      </trans-unit>
+      <trans-unit id="example.origin" resname="example.origin">
+        <source>example.origin</source>
+        <target>Herkunft</target>
+      </trans-unit>
+      <trans-unit id="example.secret" resname="example.secret">
+        <source>example.secret</source>
+        <target>Geheimnis</target>
+      </trans-unit>
+      <trans-unit id="example.code" resname="example.code">
+        <source>example.code</source>
+        <target>Kürzel</target>
+      </trans-unit>
+      <trans-unit id="example.costs" resname="example.costs">
+        <source>example.costs</source>
+        <target>Kosten</target>
+      </trans-unit>
+      <trans-unit id="example.paper" resname="example.paper">
+        <source>example.paper</source>
+        <target>Auf Papier</target>
+      </trans-unit>
+      <trans-unit id="example.greeting" resname="example.greeting">
+        <source>example.greeting</source>
+        <target>Gruß</target>
+      </trans-unit>
+      <trans-unit id="example.holiday" resname="example.holiday">
+        <source>example.holiday</source>
+        <target>Feiertag</target>
+      </trans-unit>
+      <trans-unit id="example.week" resname="example.week">
+        <source>example.week</source>
+        <target>Acht Stunden von Montag bis Freitag</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

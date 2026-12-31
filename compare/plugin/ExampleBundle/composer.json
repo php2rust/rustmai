@@ -1,0 +1,14 @@
+{
+    "name": "php2rust/example-bundle",
+    "description": "Writes a list of what happens to records",
+    "homepage": "https://github.com/php2rust/rustmai",
+    "type": "kimai-plugin",
+    "version": "1.0.0",
+    "license": "AGPL-3.0-or-later",
+    "extra": {
+        "kimai": {
+            "require": 27800,
+            "name": "Example"
+        }
+    }
+}

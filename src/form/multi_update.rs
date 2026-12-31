@@ -5,7 +5,9 @@ use std::any::Any;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::object::StdClass;
-use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{
+    Key, Object, PhpArray, PhpString, Thrown, Value, php_array,
+};
 use php2rs_doctrine_orm::run_now::run_now;
 use symfony_form::callback_transformer::CallbackTransformer;
 use symfony_form::exception::Error;
@@ -17,7 +19,8 @@ use symfony_options_resolver::OptionsResolver;
 use symfony_validator::validator::ConstraintObject;
 
 use super::fields::{
-    DESCRIPTION_TYPE, DURATION_TYPE, FIXED_RATE_TYPE, HOURLY_RATE_TYPE, YES_NO_TYPE,
+    DESCRIPTION_TYPE, DURATION_TYPE, FIXED_RATE_TYPE, HOURLY_RATE_TYPE, META_FIELDS_TYPE,
+    YES_NO_TYPE,
 };
 use super::select::{ACTIVITY_TYPE, CUSTOMER_TYPE, PROJECT_TYPE, TAGS_TYPE};
 use super::timesheet::{current_projects, submitted_id};
@@ -26,6 +29,7 @@ use super::{FormContext, define, is_on, option, query, set_defaults, text_option
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::id;
 use crate::doctrine::mapping::{CUSTOMER, TIMESHEET};
+use crate::own_field;
 use crate::repository::choices;
 use crate::validator::timesheet_multi_update::TimesheetMultiUpdate as Rules;
 
@@ -155,9 +159,6 @@ impl FormTypeInterface for MultiUpdateTable {
 }
 
 /// `TimesheetMultiUpdate`: the values that all selected time records get.
-///
-/// Without a plugin a record has no own fields, so `metaFields` and
-/// `updateMeta` are not here.
 struct TimesheetMultiUpdate(Arc<FormContext>);
 
 /// The radio buttons that add a value to the old one or replace it.
@@ -231,6 +232,34 @@ impl TimesheetMultiUpdate {
     }
 }
 
+/// Adds the own fields, and for each a box that tells if the records get its
+/// value.
+fn add_own_fields(builder: &dyn FormBuilderInterface, options: &PhpArray) -> Result<(), Error> {
+    let data = values(&option(options, "data"));
+    let Some(Value::Array(fields)) = data.get(&Key::from("metaFields")) else {
+        return Ok(());
+    };
+    if fields.is_empty() {
+        return Ok(());
+    }
+    let is_optional = php_array!["fields_required" => false];
+    builder.add("metaFields".into(), Some(META_FIELDS_TYPE), is_optional)?;
+    let mut choices = PhpArray::new();
+    for field in fields.values().filter_map(Value::as_object) {
+        let label = own_field::label(field)?;
+        choices.insert(label.as_str(), own_field::name(field)?.into());
+    }
+    let boxes = php_array![
+        "choices" => choices,
+        "multiple" => true,
+        "expanded" => true,
+        "label" => "batch_meta_fields",
+        "help" => "help.batch_meta_fields",
+    ];
+    builder.add("updateMeta".into(), Some(choice_type::CLASS), boxes)?;
+    Ok(())
+}
+
 impl FormTypeInterface for TimesheetMultiUpdate {
     fn class(&self) -> &'static str {
         TIMESHEET_MULTI_UPDATE
@@ -282,6 +311,7 @@ impl FormTypeInterface for TimesheetMultiUpdate {
             let pause = php_array!["label" => "break", "required" => false, "icon" => "break"];
             add("break", DURATION_TYPE, pause)?;
         }
+        add_own_fields(builder, options)?;
         add_entities(&self.0, builder, TIMESHEET.to_owned(), optional)
     }
 
@@ -318,9 +348,14 @@ pub fn table_data() -> Value {
     StdClass::object(php_array!["entities" => PhpArray::new()])
 }
 
-/// `new TimesheetMultiUpdateDTO()` with the selected records.
-pub fn timesheet_data(entities: Value) -> Value {
+/// `new TimesheetMultiUpdateDTO()` with the selected records, and with the own
+/// fields that plugins define for a new record.
+pub fn timesheet_data(entities: Value, fields: &[Object]) -> Result<Value, Thrown> {
+    let names = fields.iter().map(own_field::name);
+    let names = names.collect::<Result<Vec<_>, _>>()?;
     let mut data = php_array![
+        "metaFields" => PhpArray::list(fields.iter().cloned().map(Value::Object)),
+        "updateMeta" => PhpArray::list(names.into_iter().map(Value::from)),
         "entities" => entities,
         "tags" => PhpArray::new(),
         "replaceTags" => false,
@@ -340,7 +375,7 @@ pub fn timesheet_data(entities: Value) -> Value {
     ] {
         data.insert(name, Value::Null);
     }
-    StdClass::object(data)
+    Ok(StdClass::object(data))
 }
 
 /// The values of the data of a form.

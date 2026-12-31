@@ -8,7 +8,7 @@ use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 use php2rs_compatibility_tools::regex::Pcre;
 use php2rs_compatibility_tools::value::numeric::is_numeric;
 use php2rs_compatibility_tools::value::ops::to_int;
-use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
 use php2rs_doctrine_orm::collection_object;
 use php2rs_doctrine_orm::run_now::run_now;
 use symfony_doctrine_bridge::form::data_transformer::CollectionToArrayTransformer;
@@ -26,18 +26,21 @@ use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
 use symfony_form::form_view::FormViewRef;
 use symfony_options_resolver::{DefaultValue, OptionsResolver};
 use symfony_routing::url_generator::ReferenceType;
+use symfony_validator::constraints::Common;
+use symfony_validator::constraints::not_null::NotNull;
 use symfony_validator::constraints::regex::{Regex, RegexOptions};
 use symfony_validator::validator::ConstraintObject;
 
 use super::select::tag_names;
 use super::{FormContext, define, is_on, merge_attributes, option, set_defaults, text_option};
 use crate::doctrine::RequestDatabase;
-use crate::doctrine::entity::{collection_items, read_text, text};
+use crate::doctrine::entity::{collection_items, read, read_text, text, write};
 use crate::doctrine::mapping::TAG;
+use crate::doctrine::mapping::meta::META_FIELD;
 use crate::repository::tag;
 use crate::timesheet::duration;
 use crate::timesheet::record::BillableMode;
-use crate::{format, locales};
+use crate::{format, locales, own_field};
 
 /// `DurationType::class`.
 pub const DURATION_TYPE: &str = "App\\Form\\Type\\DurationType";
@@ -65,6 +68,8 @@ pub const BILLABLE_TYPE: &str = "App\\Form\\Type\\BillableType";
 pub const DATE_TIME_API_TYPE: &str = "App\\Form\\Type\\DateTimeApiType";
 /// `MetaFieldsCollectionType::class`.
 pub const META_FIELDS_TYPE: &str = "App\\Form\\Type\\MetaFieldsCollectionType";
+/// `EntityMetaDefinitionType::class`.
+const META_FIELD_TYPE: &str = "App\\Form\\Type\\EntityMetaDefinitionType";
 
 /// The hours of the longest duration that the menu of a field offers.
 const LONGEST_PRESET: i64 = 24;
@@ -101,6 +106,7 @@ pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
             defaults: || php_array!["required" => false, "label" => "hourlyRate"],
         }),
         Arc::new(MetaFieldsType),
+        Arc::new(MetaFieldType),
         Arc::new(DayPickerType(Arc::clone(context))),
         Arc::new(SimpleType {
             class: BILLABLE_TYPE,
@@ -116,9 +122,30 @@ pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
     ]
 }
 
-/// `MetaFieldsCollectionType`: the fields that plugins add.
+/// `MetaFieldsCollectionType`: the fields that plugins add. The option
+/// `fields_required` tells for all fields if the user must fill them.
 #[derive(Debug)]
 struct MetaFieldsType;
+
+/// The fields that a plugin defined, by their names. The database can have
+/// values of a plugin that is not there: the form does not show them, but they
+/// stay stored.
+fn defined_fields(
+    fields: Vec<Object>,
+    is_required: Option<bool>,
+) -> Result<Vec<(String, Object)>, Thrown> {
+    let mut defined = Vec::new();
+    for field in fields {
+        if read(&field, "type")?.is_null() {
+            continue;
+        }
+        if let Some(is_required) = is_required {
+            write(&field, "required", is_required.into())?;
+        }
+        defined.push((own_field::name(&field)?, field));
+    }
+    Ok(defined)
+}
 
 impl FormTypeInterface for MetaFieldsType {
     fn class(&self) -> &'static str {
@@ -129,26 +156,125 @@ impl FormTypeInterface for MetaFieldsType {
         Some(collection_type::CLASS.to_owned())
     }
 
-    /// A plugin gives a type to its fields. The database can have values of
-    /// a plugin that is not there: they get no field, but they stay stored.
-    fn build_form(&self, builder: &dyn FormBuilderInterface, _: &PhpArray) -> Result<(), Error> {
-        let hide = listener(|event| {
+    fn build_form(
+        &self,
+        builder: &dyn FormBuilderInterface,
+        options: &PhpArray,
+    ) -> Result<(), Error> {
+        let is_required = option(options, "fields_required");
+        let is_required = (!is_required.is_null()).then(|| is_required.is_truthy());
+        let prepare = listener(move |event| {
             let fields = event.get_data();
-            // A row of a week has an empty list.
+            if let Value::Array(list) = fields {
+                let list = list.values().filter_map(Value::as_object).cloned();
+                let defined = defined_fields(list.collect(), is_required)?;
+                let defined = defined
+                    .into_iter()
+                    .map(|(name, field)| (Key::from(name.as_str()), Value::Object(field)));
+                let defined: PhpArray = defined.collect();
+                return event.set_data(defined.into());
+            }
             if !matches!(fields, Value::Object(_)) {
                 return Ok(());
             }
-            for field in collection_items(fields)? {
-                let field = Value::Object(field);
+            let all = collection_items(fields)?;
+            for field in &all {
+                let field = Value::Object(field.clone());
                 run_now(collection_object::remove_element(fields, &field))?;
+            }
+            for (name, field) in defined_fields(all, is_required)? {
+                run_now(collection_object::set(
+                    fields,
+                    Key::from(name.as_str()),
+                    Value::Object(field),
+                ))?;
             }
             Ok(())
         });
-        builder.add_event_listener(form_events::PRE_SET_DATA, hide, 100)
+        // Before the listener that adds the fields.
+        builder.add_event_listener(form_events::PRE_SET_DATA, prepare, 100)
     }
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
-        set_defaults(resolver, [("label", false.into())])
+        define(resolver, "fields_required", &["null", "bool"], Value::Null)?;
+        set_defaults(
+            resolver,
+            [
+                ("entry_type", META_FIELD_TYPE.into()),
+                ("entry_options", php_array!["label" => false].into()),
+                ("allow_add", false.into()),
+                ("allow_delete", false.into()),
+                ("label", false.into()),
+            ],
+        )
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `EntityMetaDefinitionType`: one field. The definition of the field gives
+/// the type of its value.
+#[derive(Debug)]
+struct MetaFieldType;
+
+/// Adds the value of a field to its form.
+fn add_field_value(form: &FormRef, field: &Object) -> Result<(), Error> {
+    let property = |name| read(field, name);
+    let mut attributes = php_array!["data-name" => own_field::name(field)?, "class" => ""];
+    let mut own_options = match property("options")? {
+        Value::Array(options) => options,
+        _ => PhpArray::new(),
+    };
+    if let Some(Value::Array(own)) = own_options.get(&Key::from("attr")).cloned() {
+        for (name, value) in &own {
+            attributes.insert(name.clone(), value.clone());
+        }
+        own_options.remove(&Key::from("attr"));
+    }
+    let is_required = property("required")?.is_truthy();
+    let mut constraints = match property("constraints")? {
+        Value::Array(constraints) => constraints,
+        _ => PhpArray::new(),
+    };
+    if is_required {
+        // Else a user can remove the field from the page and send the form.
+        let rule = Arc::new(NotNull::new(None, Common::default()));
+        let Value::Array(rule) = ConstraintObject::list(&[rule]) else {
+            return Ok(());
+        };
+        constraints = PhpArray::list(constraints.values().chain(rule.values()).cloned());
+    }
+    let mut options = php_array![
+        "label" => own_field::label(field)?,
+        "constraints" => constraints,
+        "required" => is_required,
+        "attr" => attributes,
+        "row_attr" => php_array!["class" => "p-0"],
+    ];
+    for (name, value) in &own_options {
+        options.insert(name.clone(), value.clone());
+    }
+    let class = text(&property("type")?);
+    form.add("value".into(), class.as_deref(), &options)
+}
+
+impl FormTypeInterface for MetaFieldType {
+    fn class(&self) -> &'static str {
+        META_FIELD_TYPE
+    }
+
+    fn build_form(&self, builder: &dyn FormBuilderInterface, _: &PhpArray) -> Result<(), Error> {
+        let add = listener(|event| match event.get_data() {
+            Value::Object(field) => add_field_value(event.get_form(), field),
+            _ => Ok(()),
+        });
+        builder.add_event_listener(form_events::PRE_SET_DATA, add, 0)
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        set_defaults(resolver, [("data_class", META_FIELD.into())])
     }
 
     fn as_any(&self) -> &dyn Any {
@@ -304,11 +430,14 @@ impl FormTypeInterface for DurationType {
 
     fn build_view(&self, view: &FormViewRef, _: &FormRef, options: &PhpArray) -> Result<(), Error> {
         let mut class = "duration-input".to_owned();
-        if let Value::Array(attributes) = view.var("attr") {
+        // An empty class of the field also adds its space.
+        if let Value::Array(attributes) = view.var("attr")
+            && attributes
+                .get(&"class".into())
+                .is_some_and(|own| !own.is_null())
+        {
             let own = text_option(&attributes, "class");
-            if !own.is_empty() {
-                class = format!("{class} {own}");
-            }
+            class = format!("{class} {own}");
         }
         let pattern = duration_constraint()?.get_html_pattern();
         merge_attributes(

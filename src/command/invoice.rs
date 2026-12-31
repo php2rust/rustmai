@@ -266,16 +266,16 @@ impl Job {
         customer: Object,
     ) -> std::result::Result<Option<Vec<Cell>>, Throwable> {
         let (services, request) = (&self.environment.services, &self.environment.request);
-        let model = model(services, &self.user, query, customer)?;
+        let mut model = model(services, &self.user, query, customer)?;
         if model.records.is_empty() {
             return Ok(None);
         }
         if let Some(files) = &self.preview {
-            let (name, content) = preview(services, request, &model)?.into_parts();
+            let (name, content) = preview(services, request, &mut model)?.into_parts();
             let path = files.store(name, &content).map_err(throwable)?;
             return Ok(Some(vec![path.into()]));
         }
-        let invoice = create(services, request, &model)?;
+        let invoice = create(services, request, &mut model)?;
         let row = || -> std::result::Result<Vec<Cell>, Thrown> {
             let total = read_text(&invoice, "total")?;
             let file = read_text(&invoice, "invoiceFilename")?;

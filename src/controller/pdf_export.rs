@@ -9,10 +9,11 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::exception::Throwable;
 
+use super::entity_pages::list;
 use super::{Locales, locale, render, render_view, render_view_in};
 use crate::date_time_factory::DateTimeFactory;
 use crate::error::{message, throwable};
-use crate::export::columns::columns;
+use crate::export::columns::{Source, columns};
 use crate::export::summary::Summaries;
 use crate::export::{Exporter, Kind, Options, Template, pdf as table};
 use crate::pdf;
@@ -85,14 +86,14 @@ impl PdfExport<'_> {
         let mut parameters = self.parameters(services, user, true)?;
         parameters.insert("activity_budgets", budgets.map_err(throwable)?);
         parameters.insert("decimal", user.exports_decimal().into());
-        for name in [
-            "timesheetMetaFields",
-            "customerMetaFields",
-            "projectMetaFields",
-            "activityMetaFields",
-            "userPreferences",
+        for (name, source) in [
+            ("timesheetMetaFields", Source::Record),
+            ("customerMetaFields", Source::Customer),
+            ("projectMetaFields", Source::Project),
+            ("activityMetaFields", Source::Activity),
+            ("userPreferences", Source::User),
         ] {
-            parameters.insert(name, Value::from(PhpArray::new()));
+            parameters.insert(name, list(source.fields().map_err(throwable)?));
         }
         render(services, request, "export/print.html.twig", parameters)
     }
@@ -130,7 +131,7 @@ impl PdfExport<'_> {
     ) -> Result<Vec<u8>, Throwable> {
         let has_sums = !table::summary_columns(options).is_empty();
         let mut parameters = self.parameters(services, user, has_sums)?;
-        let columns = columns(&template.columns, self.shows_rates);
+        let columns = columns(&template.columns, self.shows_rates).map_err(throwable)?;
         let own = table::parameters(title, template, options, columns);
         for (name, value) in own.iter() {
             parameters.insert(name.clone(), value.clone());

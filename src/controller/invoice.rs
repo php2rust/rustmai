@@ -75,7 +75,7 @@ pub(super) fn page_setup(title: &'static str) -> PageSetup {
 }
 
 /// `getRequestToken($request)`, and if it is that for the action `name`.
-pub(super) fn has_token(
+pub fn has_token(
     services: &Services,
     request: &RequestHandle,
     name: &str,
@@ -287,7 +287,7 @@ fn with_model(
     services: &Arc<Services>,
     request: &RequestHandle,
     customer: Object,
-    body: impl FnOnce(&Model<'_>) -> Result<Response, Throwable>,
+    body: impl FnOnce(&mut Model<'_>) -> Result<Response, Throwable>,
 ) -> Result<Response, Throwable> {
     let user = signed_in(services)?;
     let mut query = default_query(services, &user)?;
@@ -301,7 +301,7 @@ fn with_model(
     if form.is_valid().map_err(throwable)? {
         toolbar::apply(&form, &mut query).map_err(throwable)?;
         let model = invoice_file::model(services, &user, &query, customer);
-        match model.and_then(|model| body(&model)) {
+        match model.and_then(|mut model| body(&mut model)) {
             Ok(response) => return Ok(response),
             Err(error) => flash_exception(request, &error)?,
         }

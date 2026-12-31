@@ -27,7 +27,7 @@ macro_rules! json_migration {
 }
 
 /// All migrations, the oldest first.
-pub const MIGRATIONS: [Migration; 83] = [
+pub(super) const MIGRATIONS: [Migration; 83] = [
     migration!("20180701120000"),
     migration!("20180715160326"),
     migration!("20180730044139"),

@@ -6,7 +6,7 @@ use crate::twig::object::view_object;
 
 /// The title of a page, its page in the manual and its buttons, which the
 /// layout shows.
-pub(super) struct PageSetup {
+pub struct PageSetup {
     title: &'static str,
     help: Option<&'static str>,
     actions: Option<&'static str>,
@@ -17,7 +17,7 @@ pub(super) struct PageSetup {
 
 impl PageSetup {
     /// `new PageSetup($title)`.
-    pub(super) fn new(title: &'static str) -> Self {
+    pub fn new(title: &'static str) -> Self {
         Self {
             title,
             help: None,
@@ -29,14 +29,16 @@ impl PageSetup {
     }
 
     /// `setHelp($help)`: the page of the manual.
-    pub(super) fn with_help(mut self, help: &'static str) -> Self {
+    #[must_use]
+    pub fn with_help(mut self, help: &'static str) -> Self {
         self.help = Some(help);
         self
     }
 
     /// `setPaginationForm($form)`: the form for the period and the user, as a
     /// view.
-    pub(super) fn with_pagination_form(self, form: Value) -> Self {
+    #[must_use]
+    pub fn with_pagination_form(self, form: Value) -> Self {
         Self {
             pagination_form: form,
             ..self
@@ -44,14 +46,16 @@ impl PageSetup {
     }
 
     /// `setActionName($actionName)`: the name of the buttons.
-    pub(super) fn with_actions(mut self, name: &'static str) -> Self {
+    #[must_use]
+    pub fn with_actions(mut self, name: &'static str) -> Self {
         self.actions = Some(name);
         self
     }
 
     /// `setActionName()`, `setActionView()` and `setActionPayload()`: the
     /// buttons of one entity.
-    pub(super) fn with_entity_actions(
+    #[must_use]
+    pub fn with_entity_actions(
         self,
         name: &'static str,
         view: &'static str,
@@ -65,7 +69,7 @@ impl PageSetup {
     }
 
     /// The object for a template.
-    pub(super) fn value(&self) -> Value {
+    pub fn value(&self) -> Value {
         view_object(
             "App\\Utils\\PageSetup",
             [

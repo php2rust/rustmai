@@ -1,7 +1,4 @@
 //! `src/Mail/KimaiMailer.php`: sends the mails of the application.
-//!
-//! The events that let a plugin change a mail (`EmailEvent` and others) are
-//! not ported.
 
 pub mod notification;
 
@@ -23,8 +20,24 @@ use twig::Environment;
 
 use crate::constants;
 use crate::doctrine::entity::{read, text};
+use crate::plugin::plugins;
 use crate::theme::Theme;
 use crate::twig::{Client, Page, Renderer};
+
+/// What a mail is for.
+#[derive(Debug, Clone, Copy)]
+pub enum Mail<'a> {
+    /// `EmailSelfRegistrationEvent`: the link for a new user. The mail is also
+    /// one of [`Mail::Other`] after that.
+    Registration(&'a Object),
+    /// `EmailPasswordResetEvent`: the link for a new password. The mail is also
+    /// one of [`Mail::User`] after that.
+    PasswordReset(&'a Object),
+    /// `UserEmailEvent`: a mail to a user. The program sets the address later.
+    User(&'a Object),
+    /// `EmailEvent`.
+    Other,
+}
 
 /// `KimaiMailer`.
 pub struct KimaiMailer {
@@ -61,7 +74,7 @@ impl TwigEnvironment for MailTwig {
     clippy::needless_pass_by_value,
     reason = "`map_err` gives the error by value"
 )]
-pub(crate) fn exception(error: impl ToString) -> Thrown {
+pub fn exception(error: impl ToString) -> Thrown {
     Thrown::new("RuntimeException", error.to_string(), 0)
 }
 
@@ -100,6 +113,13 @@ impl KimaiMailer {
     /// There is no address that sends the mail, the template throws, or the
     /// server refuses the mail.
     pub fn send(&self, mut message: Email, locale: &str) -> Result<(), Thrown> {
+        for plugin in plugins() {
+            plugin.before_mail(Mail::Other, &mut message)?;
+        }
+        self.deliver(message, locale)
+    }
+
+    fn deliver(&self, mut message: Email, locale: &str) -> Result<(), Thrown> {
         if message.get_from().is_empty() {
             if self.from.is_empty() {
                 return Err(exception("Missing email \"from\" address"));
@@ -134,6 +154,9 @@ impl KimaiMailer {
         mut message: Email,
         locale: &str,
     ) -> Result<(), Thrown> {
+        for plugin in plugins() {
+            plugin.before_mail(Mail::User(user), &mut message)?;
+        }
         let Some(address) = text(&read(user, "email")?) else {
             return Ok(());
         };
@@ -141,7 +164,7 @@ impl KimaiMailer {
             return Ok(());
         }
         address_to(&mut message, &address)?;
-        self.send(message, locale)
+        self.deliver(message, locale)
     }
 }
 

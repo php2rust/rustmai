@@ -85,6 +85,10 @@ pub struct Model<'a> {
     pub customer: Object,
     pub template: Object,
     pub query: Query,
+    /// The language of the dates and the amounts:
+    /// `InvoiceFormatter::setLocale()`. It is that of the template, if no
+    /// plugin changes it.
+    pub format_language: String,
     /// The date of the invoice.
     pub date: DateTimeImmutable,
     /// Who makes the invoice.
@@ -189,12 +193,14 @@ impl<'a> Model<'a> {
         let sums = Sums::new(&items, taxes(&template)?, currency)?;
         complete_period(&mut query.records, &records)?;
         let date = query.date.clone();
+        let format_language = read_text(&template, "language")?;
         Ok(Self {
             database,
             configuration,
             customer,
             template,
             query,
+            format_language,
             date: date.unwrap_or_else(DateTimeImmutable::now),
             user,
             records,

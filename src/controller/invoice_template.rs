@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::sync::Arc;
 use std::time::UNIX_EPOCH;
-use std::{fs, io};
+use std::{env, fs, io};
 
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value, php_array};
@@ -25,6 +25,7 @@ use super::form_page::{UPDATE_ERROR, UPDATE_SUCCESS, flash_error, is_sent};
 use super::invoice::{CLASS, deny_access, page_setup};
 use super::invoice_file::send_file;
 use super::search::{Search, query_object};
+use super::timesheet_export::attachment;
 use super::timesheet_form::find;
 use super::{
     Body, action, deny_access_unless_granted, flash, locale, redirect_to_route, render, url,
@@ -35,6 +36,8 @@ use crate::error::throwable;
 use crate::form::invoice::{INVOICE_DOCUMENT_UPLOAD_FORM, INVOICE_TEMPLATE_FORM};
 use crate::invoice::document::{self, Document, DocumentName};
 use crate::invoice::template::duplicate;
+use crate::own_field;
+use crate::plugin::plugins;
 use crate::repository::invoice::{all_templates, templates};
 use crate::repository::query::{BaseQuery, Order};
 use crate::services::Services;
@@ -47,7 +50,7 @@ const TITLE: &str = "admin_invoice_template.title";
 const PERMISSION: &str = "manage_invoice_template";
 const UPLOAD_PERMISSION: &str = "upload_invoice_template";
 /// `getMaximumAllowedDocuments()`.
-const MAX_DOCUMENTS: i64 = 99;
+const MAX_DOCUMENTS: usize = 99;
 
 pub(super) fn add_methods(services: &Arc<Services>, class: Class) -> Class {
     let action = |name, parameters, body: Body| action(services, CLASS, name, parameters, body);
@@ -126,6 +129,7 @@ fn save(
     request: &RequestHandle,
     template: &Object,
 ) -> Result<Response, Throwable> {
+    own_field::load(template).map_err(throwable)?;
     let action = match id_of(template).map_err(throwable)? {
         Some(id) => url(
             services,
@@ -214,14 +218,31 @@ fn download(
     deny_access_unless_granted(services, UPLOAD_PERMISSION)?;
     let id = arguments.get(1).and_then(Value::to_php_string);
     let id = id.unwrap_or_default().to_string_lossy().into_owned();
-    let documents = document::uploaded(&services.config().invoice_document_dir);
+    let (documents, _) = shown_documents(&services.config().invoice_document_dir);
     let document = documents.into_iter().find(|document| document.id() == id);
-    let file = document.and_then(|document| Some((document.path?, document.name)));
-    let Some((path, name)) = file else {
+    let document = document.ok_or_else(|| {
         let arguments = HttpArgs::message(format!("Unknown document: {id}"));
-        return Err(HttpException::not_found(arguments).throwable());
-    };
-    send_file(&path, &name)
+        HttpException::not_found(arguments).throwable()
+    })?;
+    if let Some(path) = document.path() {
+        return send_file(path, &document.name);
+    }
+    let content = document.content().map_err(throwable)?;
+    attachment(
+        content.unwrap_or_default(),
+        &document.name,
+        "text/html; charset=UTF-8",
+    )
+}
+
+/// `InvoiceDocumentsEvent`: the documents that are not of this program, and how
+/// many there can be.
+fn shown_documents(directory: &Path) -> (Vec<Document>, usize) {
+    let (mut documents, mut maximum) = (document::custom(directory), MAX_DOCUMENTS);
+    for plugin in plugins() {
+        plugin.change_invoice_documents(&mut documents, &mut maximum);
+    }
+    (documents, maximum)
 }
 
 /// The time of the last change, in seconds.
@@ -244,8 +265,12 @@ fn rows(services: &Services, documents: &[Document]) -> Result<PhpArray, Throwab
     }
     let rows = documents.iter().map(|document| {
         let template = used.get(&Key::from(document.id())).cloned();
-        let time = document.path.as_deref().map(last_change);
-        let time = time.and_then(Result::ok).unwrap_or_default();
+        // The document of a plugin is a part of the program.
+        let time = match document.path() {
+            Some(path) => last_change(path),
+            None => env::current_exe().and_then(|program| last_change(&program)),
+        };
+        let time = time.unwrap_or_default();
         let view = view_object(
             "App\\Model\\InvoiceDocument",
             [
@@ -264,10 +289,9 @@ fn rows(services: &Services, documents: &[Document]) -> Result<PhpArray, Throwab
 }
 
 /// Why the page cannot store a file, if it cannot. Makes the directory.
-fn upload_error(directory: &Path, documents: &[Document]) -> Option<&'static str> {
+fn upload_error(directory: &Path, is_full: bool) -> Option<&'static str> {
     // The check of the directory says what is wrong.
     let _ = fs::create_dir_all(directory);
-    let is_full = i64::try_from(documents.len()).is_ok_and(|count| count >= MAX_DOCUMENTS);
     match fs::metadata(directory) {
         Ok(entry) if !entry.is_dir() => Some("error.directory_missing"),
         Ok(entry) if entry.permissions().readonly() => Some("error.directory_protected"),
@@ -311,8 +335,8 @@ fn upload(
     deny_access(services)?;
     deny_access_unless_granted(services, UPLOAD_PERMISSION)?;
     let directory = &services.config().invoice_document_dir;
-    let documents = document::uploaded(directory);
-    let error = upload_error(directory, &documents);
+    let (documents, maximum) = shown_documents(directory);
+    let error = upload_error(directory, documents.len() >= maximum);
     let options = php_array![
         "action" => url(services, UPLOAD_ROUTE, PhpArray::new())?,
         "method" => "POST",
@@ -327,7 +351,7 @@ fn upload(
     }
     let view = form.create_view(None).map_err(throwable)?;
     let texts = php_array![
-        "%max%" => MAX_DOCUMENTS,
+        "%max%" => i64::try_from(maximum).unwrap_or(i64::MAX),
         "%dir%" => directory.to_string_lossy().as_ref(),
     ];
     let parameters = php_array![

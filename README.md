@@ -16,8 +16,9 @@ the Kimai project.** "Kimai" is a registered trademark of its owner. This port
 has a name and a logo of its own, and it contains no code of paid plugins.
 
 The pages of Kimai, its JSON API, its console commands and the installation of
-its database are ported. [PLAN.md](PLAN.md) lists what is left out on purpose,
-such as the plugins in PHP. **Nobody uses this port for real
+its database are ported. [PLAN.md](PLAN.md) lists what is left out. A plugin in
+PHP cannot run here, but [PLUGINS.md](PLUGINS.md) tells how to write one in
+Rust. **Nobody uses this port for real
 data yet. Make a copy of your database before you try it.**
 
 ## Run it
@@ -44,6 +45,7 @@ of an older version of Kimai to the tables of version 2.78.0.
 | `LISTEN_ADDR` | the address of the server | `127.0.0.1:8002` |
 | `STATIC_DIR` | the directory of the logo and the built assets | `static` |
 | `DATA_DIR` | the directory for the files that the program makes, such as the invoices (`var/data` in Kimai) and the counts for the limits of the sign-in | `var/data` |
+| `LOG_DIR` | the directory for the log files of plugins (`var/log` in Kimai) | `var/log` |
 | `INVOICE_DOCUMENT_DIR` | the directory for the uploaded Word and Excel documents (`var/invoices` in Kimai) | `var/invoices` |
 | `MAILER_URL` | the mail server, such as `smtp://user:password@mail.example.com:587` | no mail goes out |
 | `MAILER_FROM` | the address that sends the mails | empty; set it with `MAILER_URL` |
