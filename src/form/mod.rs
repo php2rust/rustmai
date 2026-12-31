@@ -7,6 +7,7 @@ pub mod contract;
 pub mod customer;
 pub mod date_range;
 pub mod entity;
+pub mod export_template;
 pub mod extensions;
 pub mod fields;
 pub mod label;
@@ -141,6 +142,7 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(setting::types(context))
         .add_types(system_configuration::types())
         .add_types(team::types())
+        .add_types(export_template::types(context))
         .add_types(api::types())
         .add_type(Arc::new(tag::TagEditForm))
         .add_type(Arc::new(role::RoleType))

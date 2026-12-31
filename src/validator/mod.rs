@@ -6,6 +6,7 @@ mod activity;
 mod budget;
 mod customer;
 mod details;
+pub mod export_template;
 mod hex_color;
 pub mod meta_field;
 pub mod password;
@@ -54,8 +55,9 @@ use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::id_of;
 use crate::doctrine::mapping::{
-    ACCESS_TOKEN, ACTIVITY, ACTIVITY_RATE, CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE, PROJECT,
-    PROJECT_COMMENT, PROJECT_RATE, ROLE, TAG, TEAM, TEAM_MEMBER, TIMESHEET, USER,
+    ACCESS_TOKEN, ACTIVITY, ACTIVITY_RATE, CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE,
+    EXPORT_TEMPLATE, PROJECT, PROJECT_COMMENT, PROJECT_RATE, ROLE, TAG, TEAM, TEAM_MEMBER,
+    TIMESHEET, USER,
 };
 use crate::doctrine::registry::Registry;
 use crate::repository::query::Viewer;
@@ -204,6 +206,7 @@ impl LoaderInterface for Attributes {
             USER => return user::add_constraints(metadata).map(|()| true),
             ROLE => return role::add_constraints(metadata).map(|()| true),
             ACCESS_TOKEN => return access_token::add_constraints(metadata).map(|()| true),
+            EXPORT_TEMPLATE => return export_template::add_constraints(metadata).map(|()| true),
             CUSTOMER => return customer::add_constraints(metadata).map(|()| true),
             TEAM => return team::add_constraints(metadata).map(|()| true),
             TEAM_MEMBER => return team::add_member_constraints(metadata).map(|()| true),
@@ -272,6 +275,10 @@ pub fn validator(
         (
             format!("{}Validator", tag::NoSpecialCharacters::CLASS),
             Arc::new(tag::NoSpecialCharactersValidator) as _,
+        ),
+        (
+            format!("{}Validator", export_template::ExportRenderer::CLASS),
+            Arc::new(export_template::ExportRendererValidator) as _,
         ),
         (
             format!("{}Validator", hex_color::HexColor::CLASS),

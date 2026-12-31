@@ -6,6 +6,7 @@ mod access_token;
 mod configuration;
 mod customer;
 mod details;
+mod export_template;
 mod invoice;
 mod meta;
 mod property;
@@ -71,9 +72,11 @@ pub const ACCESS_TOKEN: &str = "App\\Entity\\AccessToken";
 
 /// `App\Entity\Configuration`.
 pub const CONFIGURATION: &str = "App\\Entity\\Configuration";
+/// `ExportTemplate::class`.
+pub const EXPORT_TEMPLATE: &str = "App\\Entity\\ExportTemplate";
 
 /// The mapped classes.
-const CLASSES: [&str; 23] = [
+const CLASSES: [&str; 24] = [
     USER,
     USER_PREFERENCE,
     TIMESHEET,
@@ -97,6 +100,7 @@ const CLASSES: [&str; 23] = [
     ROLE_PERMISSION,
     ACCESS_TOKEN,
     CONFIGURATION,
+    EXPORT_TEMPLATE,
 ];
 
 /// Declares the entities, one time for the process.
@@ -112,6 +116,7 @@ pub fn register() {
         role::declare();
         access_token::declare();
         configuration::declare();
+        export_template::declare();
     });
 }
 

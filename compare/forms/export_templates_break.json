@@ -1,0 +1,4 @@
+[
+  {"name": "columns with a break", "user": "boss", "form": "export_template_spreadsheet_form", "path": "/en/export/template-create", "fields": {"title": "Break", "columns[]": ["break_decimal", "break", "date"]}},
+  {"name": "stored columns with a break", "user": "boss", "form": "export_template_spreadsheet_form", "path": "/de/export/template-edit/901"}
+]

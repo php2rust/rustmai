@@ -11,12 +11,14 @@ use symfony_http_foundation::header_utils::{DISPOSITION_ATTACHMENT, DISPOSITION_
 use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
+use symfony_http_kernel::controller::Parameter;
 use symfony_http_kernel::controller_resolver::Class;
 use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
 use symfony_security_core::exception::Error as SecurityError;
 use symfony_security_csrf::csrf_token::CsrfToken;
 
 use super::entity_pages::signed_in;
+use super::export_template::{create, edit};
 use super::page_setup::PageSetup;
 use super::search::{handle_search, query_object};
 use super::timesheet_export::{Export, Page, query_view};
@@ -45,8 +47,12 @@ const QUERY: &str = "ExportQuery";
 const PREVIEW: i64 = 500;
 
 pub(super) fn class(services: &Arc<Services>) -> Class {
+    let template = vec![Parameter::new("exportTemplate").typed("int")];
+    let edit = action(services, CLASS, "editExportTemplate", template, edit);
     let action = |name, body: Body| action(services, CLASS, name, vec![], body);
     Class::new(CLASS)
+        .with_method(action("createExportTemplate", create))
+        .with_method(edit)
         .with_method(action("indexAction", index))
         .with_method(action("export", export))
 }

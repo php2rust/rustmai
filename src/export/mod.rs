@@ -11,6 +11,7 @@ pub mod html;
 pub mod pdf;
 pub mod project_report;
 pub mod summary;
+pub mod template;
 pub mod xlsx;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};

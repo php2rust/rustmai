@@ -30,6 +30,7 @@ mod entity_export;
 mod entity_pages;
 pub mod error;
 mod export;
+mod export_template;
 mod favorite;
 mod form_page;
 mod help;
@@ -105,6 +106,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
         doctor::class(services),
         error::class(services),
         export::class(services),
+        export_template::api_class(services),
         help::class(services),
         homepage::class(services),
         wizard::class(services),

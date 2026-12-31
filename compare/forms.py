@@ -50,7 +50,7 @@ TABLES = ["kimai2_users", "kimai2_roles", "kimai2_roles_permissions", "kimai2_ta
           "kimai2_customers_rates", "kimai2_projects_rates", "kimai2_activities_rates",
           "kimai2_timesheet", "kimai2_timesheet_tags", "kimai2_timesheet_meta",
           "kimai2_user_preferences", "kimai2_bookmarks", "kimai2_access_token",
-          "kimai2_configuration"]
+          "kimai2_configuration", "kimai2_export_templates"]
 # These tables have no generated id.
 JOIN_TABLES = {"kimai2_timesheet_tags", "kimai2_customers_teams", "kimai2_projects_teams", "kimai2_activities_teams"}
 # To delete the rows of this table is to delete rows of tables that are not in the list.
@@ -110,6 +110,7 @@ SELECT id, user_id, LENGTH(token) AS length, name,
   IF(TIMESTAMPDIFF(MINUTE, last_usage, UTC_TIMESTAMP()) IN (0, 1), 'now', last_usage) AS last_usage, expires_at
 FROM kimai2_access_token ORDER BY id;
 SELECT id, name, value FROM kimai2_configuration ORDER BY id;
+SELECT id, title, renderer, language, columns, options FROM kimai2_export_templates ORDER BY id;
 SELECT user_id, type, name, content FROM kimai2_bookmarks WHERE type IN ('favorite', 'dashboard', 'columns') ORDER BY 1, 2, 3;
 """
 FORM = "timesheet_edit_form"
