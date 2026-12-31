@@ -1,0 +1,31 @@
+[package]
+name = "rustmai-caldav-sync"
+version = "1.0.1"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Copy finished Kimai timesheets into any CalDAV calendar (one way), as they are saved"
+homepage = "https://github.com/6801318d8d/CalDavSyncBundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "caldav_sync"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+quick-xml.workspace = true
+roxmltree.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+symfony-console.workspace = true
+symfony-event-dispatcher.workspace = true
+symfony-http-client.workspace = true
+symfony-http-kernel.workspace = true
+symfony-routing.workspace = true
+tracing.workspace = true
