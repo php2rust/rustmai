@@ -1,0 +1,22 @@
+[
+ {
+  "name": "help",
+  "command": [
+   "kimai:absences:add-widget",
+   "--help"
+  ]
+ },
+ {
+  "name": "add the box",
+  "command": [
+   "kimai:absences:add-widget"
+  ]
+ },
+ {
+  "name": "add the box and save",
+  "command": [
+   "kimai:absences:add-widget",
+   "--apply"
+  ]
+ }
+]

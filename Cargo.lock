@@ -6359,6 +6359,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-absences"
+version = "0.2.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-routing",
+ "php2rs-rustfony-security-csrf",
+ "php2rs-rustfony-translation",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+]
+
+[[package]]
 name = "rustmai-activity-icon"
 version = "1.0.0"
 dependencies = [
@@ -7115,6 +7134,7 @@ dependencies = [
  "kimai-rs",
  "rstest",
  "rustmai-aak-saml",
+ "rustmai-absences",
  "rustmai-activity-icon",
  "rustmai-ai-assistant",
  "rustmai-api-jwt",

@@ -1,0 +1,147 @@
+{
+  "absences_mine": {
+    "path": "/{_locale}/absences",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AbsencesBundle\\Controller\\AbsencesController::mine",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "absences_team": {
+    "path": "/{_locale}/absences/team",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AbsencesBundle\\Controller\\AbsencesController::team",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "absences_save": {
+    "path": "/{_locale}/absences/save",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AbsencesBundle\\Controller\\AbsencesController::save",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "absences_delete": {
+    "path": "/{_locale}/absences/{id}/delete",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AbsencesBundle\\Controller\\AbsencesController::delete",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "absences_entitlements": {
+    "path": "/{_locale}/absences/entitlements",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AbsencesBundle\\Controller\\EntitlementsController::index",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "absences_entitlements_save": {
+    "path": "/{_locale}/absences/entitlements",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AbsencesBundle\\Controller\\EntitlementsController::save",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "absences_holidays": {
+    "path": "/{_locale}/absences/holidays",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AbsencesBundle\\Controller\\HolidaysController::index",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "absences_holidays_save": {
+    "path": "/{_locale}/absences/holidays/save",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AbsencesBundle\\Controller\\HolidaysController::save",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "absences_holidays_delete": {
+    "path": "/{_locale}/absences/holidays/{id}/delete",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AbsencesBundle\\Controller\\HolidaysController::delete",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "absences_report": {
+    "path": "/{_locale}/reporting/absences",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AbsencesBundle\\Controller\\ReportController::report",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "absences_report_export": {
+    "path": "/{_locale}/reporting/absences/export",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AbsencesBundle\\Controller\\ReportController::export",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}

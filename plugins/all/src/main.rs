@@ -14,6 +14,7 @@ const VARIABLE: &str = "RUSTMAI_PLUGINS";
 fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
     Some(match name {
         "aak-saml" => Box::new(aak_saml::AakSaml),
+        "absences" => Box::new(absences::Absences),
         "activity-icon" => Box::new(activity_icon::CustomFields),
         "ai-assistant" => Box::new(ai_assistant::AiAssistant),
         "api-jwt" => Box::new(api_jwt::ApiJwt),
