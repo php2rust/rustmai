@@ -58,6 +58,7 @@ use crate::configuration::SystemConfiguration;
 use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::RequestDatabase;
 use crate::form::toolbar::timesheet::{STATE_ALL, STATE_EXPORTED};
+use crate::plugin::plugins;
 use crate::repository::query::Viewer;
 use crate::routing::Router;
 use crate::security::permissions::RolePermissionManager;
@@ -75,9 +76,18 @@ mod templates {
 /// `twig.form_themes`: the theme of a form that names no other one.
 const FORM_THEME: &str = "form/vertical.html.twig";
 
-/// The templates of the application and the form themes of Symfony.
-static TEMPLATES: LazyLock<Vec<CompiledEntry>> =
-    LazyLock::new(|| [templates::TEMPLATES, form_themes()].concat());
+/// The templates of the application and of the plugins, and the form themes of
+/// Symfony.
+static TEMPLATES: LazyLock<Vec<CompiledEntry>> = LazyLock::new(|| {
+    let plugins = plugins().iter().map(|plugin| plugin.templates());
+    let known = [templates::TEMPLATES, form_themes()];
+    known
+        .into_iter()
+        .chain(plugins)
+        .flatten()
+        .copied()
+        .collect()
+});
 
 /// The extension with the callables of `callables.rs`, and what they read.
 pub struct AppExtension {

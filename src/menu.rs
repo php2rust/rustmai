@@ -3,7 +3,9 @@
 //! `UserDetailsSubscriber.php`.
 
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use twig::Error;
 
+use crate::plugin::plugins;
 use crate::twig::object::view_object;
 use crate::user::User;
 
@@ -21,12 +23,14 @@ pub struct MenuItem {
     children: Vec<Self>,
     /// The routes of pages below this item, on which it is active too.
     child_routes: &'static [&'static str],
+    /// The translation domain of the label, if it is not `messages`.
+    domain: Option<&'static str>,
     is_active: bool,
 }
 
 impl MenuItem {
     /// An item with a page.
-    fn page(
+    pub fn page(
         identifier: &'static str,
         label: &'static str,
         route: &'static str,
@@ -42,7 +46,7 @@ impl MenuItem {
     }
 
     /// An item without a page, for other items.
-    fn group(identifier: &'static str, label: &'static str, icon: &'static str) -> Self {
+    pub fn group(identifier: &'static str, label: &'static str, icon: &'static str) -> Self {
         Self {
             identifier,
             label,
@@ -51,8 +55,21 @@ impl MenuItem {
         }
     }
 
+    /// `setTranslationDomain($domain)`.
+    #[must_use]
+    pub const fn with_domain(mut self, domain: &'static str) -> Self {
+        self.domain = Some(domain);
+        self
+    }
+
+    /// `addChild($child)`.
+    pub fn add(&mut self, child: Self) {
+        self.children.push(child);
+    }
+
     /// `setChildRoutes($routes)`.
-    const fn with_child_routes(mut self, routes: &'static [&'static str]) -> Self {
+    #[must_use]
+    pub const fn with_child_routes(mut self, routes: &'static [&'static str]) -> Self {
         self.child_routes = routes;
         self
     }
@@ -86,6 +103,15 @@ impl MenuItem {
             .find_map(|child| child.find(identifier))
     }
 
+    /// The same for an item that changes.
+    fn find_mut(&mut self, identifier: &str) -> Option<&mut Self> {
+        if self.identifier == identifier {
+            return Some(self);
+        }
+        let mut children = self.children.iter_mut();
+        children.find_map(|child| child.find_mut(identifier))
+    }
+
     /// The item for a template.
     pub fn value(&self) -> Value {
         let children = PhpArray::list(self.children.iter().map(Self::value));
@@ -106,7 +132,10 @@ impl MenuItem {
                 ("isDisabled", Value::Bool(false)),
                 ("getBadge", Value::Null),
                 ("getBadgeColor", Value::Null),
-                ("getTranslationDomain", Value::from("messages")),
+                (
+                    "getTranslationDomain",
+                    Value::from(self.domain.unwrap_or("messages")),
+                ),
             ],
         )
     }
@@ -116,21 +145,29 @@ impl MenuItem {
 pub type Checker<'a, E> = &'a dyn Fn(&str, &Value) -> Result<bool, E>;
 
 /// `ConfigureMainMenuEvent` after `MenuSubscriber`: the items that the user
-/// can use. Plugins add the "apps" menu, and this port has no plugins. The
-/// dividers are only for the boxed layout, which Kimai does not use.
+/// can use. Only plugins add items to the menu `apps`. The dividers are only for the boxed layout, which Kimai does not use.
 pub struct MainMenu {
-    main: Vec<MenuItem>,
-    admin: MenuItem,
-    system: MenuItem,
+    pub main: Vec<MenuItem>,
+    pub apps: MenuItem,
+    pub admin: MenuItem,
+    pub system: MenuItem,
 }
 
 impl MainMenu {
-    /// The menu for a user.
+    /// The menu for a user, with the items of the plugins.
     ///
     /// # Errors
     ///
-    /// What the checker reports.
-    pub fn new<E>(user: &Value, is_granted: Checker<'_, E>) -> Result<Self, E> {
+    /// What the checker or a plugin reports.
+    pub fn new(user: &Value, is_granted: Checker<'_, Error>) -> Result<Self, Error> {
+        let mut menu = Self::without_plugins(user, is_granted)?;
+        for plugin in plugins() {
+            plugin.change_menu(&mut menu, is_granted)?;
+        }
+        Ok(menu)
+    }
+
+    fn without_plugins<E>(user: &Value, is_granted: Checker<'_, E>) -> Result<Self, E> {
         let can = |attribute: &str| is_granted(attribute, &Value::Null);
         let mut main = vec![
             MenuItem::page("dashboard", "dashboard.title", "dashboard", "dashboard"),
@@ -163,6 +200,7 @@ impl MainMenu {
         main.push(invoices(can)?);
         Ok(Self {
             main,
+            apps: MenuItem::group("apps", "menu.apps", "applications"),
             admin: administration(is_granted)?,
             system: system(can)?,
         })
@@ -172,8 +210,16 @@ impl MainMenu {
     fn find(&self, identifier: &str) -> Option<&MenuItem> {
         self.main
             .iter()
-            .chain([&self.admin, &self.system])
+            .chain([&self.apps, &self.admin, &self.system])
             .find_map(|item| item.find(identifier))
+    }
+
+    /// The item with an identifier, such as `reporting`.
+    pub fn item(&mut self, identifier: &str) -> Option<&mut MenuItem> {
+        self.main
+            .iter_mut()
+            .chain([&mut self.apps, &mut self.admin, &mut self.system])
+            .find_map(|item| item.find_mut(identifier))
     }
 
     /// `getUserShortcuts($user)`: the items that a user has as favorites.
@@ -190,6 +236,7 @@ impl MainMenu {
     pub fn choices(&self, filter: &[&str]) -> PhpArray {
         let mut choices = PhpArray::new();
         let items = self.main.iter();
+        let items = items.chain(&self.apps.children);
         let items = items.chain(&self.admin.children);
         for item in items.chain(&self.system.children) {
             if filter.contains(&item.identifier) {
@@ -218,7 +265,7 @@ impl MainMenu {
             .into_iter()
             .filter(|item| item.route.is_some() || item.has_children())
             .chain(
-                [self.admin, self.system]
+                [self.apps, self.admin, self.system]
                     .into_iter()
                     .filter(MenuItem::has_children),
             )

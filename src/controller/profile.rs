@@ -16,6 +16,7 @@ use symfony_http_kernel::controller::Parameter;
 use symfony_http_kernel::controller_resolver::Class;
 use symfony_http_kernel::exception::Throwable;
 use symfony_security_core::exception::{Class as SecurityClass, Error as SecurityError};
+use twig::Error;
 
 use super::entity_pages::signed_in;
 use super::form_page::{UPDATE_SUCCESS, is_sent};
@@ -26,7 +27,7 @@ use super::{
 };
 use crate::date_time_factory::{DateTimeFactory, end_of_month, start_of_month, year_of};
 use crate::doctrine::entity::{id, items, read, read_text, text};
-use crate::error::throwable;
+use crate::error::{message, throwable};
 use crate::form::contract::{self, USER_CONTRACT_TYPE};
 use crate::form::preferences::USER_PREFERENCES_FORM;
 use crate::form::user_access::{USER_PASSWORD_TYPE, USER_ROLES_TYPE, USER_TEAMS_TYPE};
@@ -443,8 +444,13 @@ fn sections(user: &Object) -> Result<PhpArray, Thrown> {
 /// `PrepareUserEvent($user)`: the user gets all preferences and their fields,
 /// but not those for the contract.
 pub(super) fn prepare_preferences(services: &Services, user: &Object) -> Result<(), Throwable> {
+    let check = |attribute: &str, subject: &Value| {
+        let is_granted = services.is_granted_on(attribute, subject);
+        is_granted.map_err(|error| Error::logic(error.to_string()))
+    };
+    let menu = MainMenu::new(&Value::new_object(signed_in(services)?), &check);
+    let menu = menu.map_err(|error| message(error.to_string()))?;
     let is_granted = |attribute: &str, subject: &Value| services.is_granted_on(attribute, subject);
-    let menu = MainMenu::new(&Value::new_object(signed_in(services)?), &is_granted)?;
     let rates = is_granted("hourly-rate", &Value::Object(user.clone()))?.into();
     let configuration = &services.configuration;
     prepare(configuration, user, rates, |filter| menu.choices(filter)).map_err(throwable)

@@ -1,0 +1,280 @@
+//! `src/Plugin/` and the events of `src/Event/`: the plugins of this program.
+//!
+//! A plugin of Kimai is a PHP bundle, which cannot run here. A plugin for this
+//! program is a crate with a type that implements [`Plugin`]. A small program
+//! gives it to [`crate::program::run`], and then it is a part of that program.
+//! `plugins/demo` is an example that uses each part.
+
+mod event;
+
+use std::sync::{Arc, OnceLock};
+
+use php2rs_compatibility_tools::value::{Thrown, Value};
+use symfony_console::ConsoleError;
+use symfony_console::application::SharedCommand;
+use symfony_http_kernel::controller_resolver::Class;
+use symfony_validator::exception::Error as ValidatorError;
+use twig::Error;
+use twig::loader::CompiledEntry;
+
+pub use self::event::{Event, Kind, Moment, around_save, dispatch, notify};
+use crate::menu::{Checker, MainMenu};
+use crate::migrations::Migrations;
+use crate::page_actions::{Actions, Buttons};
+use crate::services::Services;
+use crate::system_setting::Section;
+use crate::twig::object::view_object;
+use crate::twig::translator::Messages;
+use crate::user::User;
+use crate::user::preference::Field;
+use crate::widget::Widget;
+use crate::widget::dashboard::Usual;
+use crate::wizard::Step;
+
+/// `PluginMetadata`.
+#[derive(Debug, Clone, Copy)]
+pub struct Metadata {
+    /// A name that no other plugin has, such as that of the bundle.
+    pub id: &'static str,
+    pub name: &'static str,
+    pub description: &'static str,
+    pub version: &'static str,
+    pub homepage: &'static str,
+}
+
+impl Metadata {
+    /// The object for a template.
+    pub fn view(&self) -> Value {
+        let metadata = view_object(
+            "App\\Plugin\\PluginMetadata",
+            [
+                ("name", self.name.into()),
+                ("description", self.description.into()),
+                ("version", self.version.into()),
+                ("homepage", self.homepage.into()),
+            ],
+        );
+        view_object(
+            "App\\Plugin\\Plugin",
+            [
+                ("id", self.id.into()),
+                ("name", self.name.into()),
+                ("metadata", metadata),
+            ],
+        )
+    }
+}
+
+/// The place in a page to which a plugin adds HTML: `ThemeEvent`,
+/// `ThemeEventMenuStart` and `ThemeEventMenuEnd`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Place {
+    Javascript,
+    Stylesheet,
+    HtmlHead,
+    ContentBefore,
+    ContentStart,
+    Toolbar,
+    ContentEnd,
+    ContentAfter,
+    MenuStart,
+    MenuEnd,
+}
+
+impl Place {
+    /// The place with the name that a template gives.
+    pub fn named(name: &str) -> Option<Self> {
+        Some(match name.trim_start_matches('\\') {
+            "app.theme.javascript" => Self::Javascript,
+            "app.theme.css" => Self::Stylesheet,
+            "app.theme.html_head" => Self::HtmlHead,
+            "app.theme.content_before" => Self::ContentBefore,
+            "app.theme.content_start" => Self::ContentStart,
+            "app.theme.toolbar" => Self::Toolbar,
+            "app.theme.content_end" => Self::ContentEnd,
+            "app.theme.content_after" => Self::ContentAfter,
+            "App\\Event\\ThemeEventMenuStart" => Self::MenuStart,
+            "App\\Event\\ThemeEventMenuEnd" => Self::MenuEnd,
+            _ => return None,
+        })
+    }
+}
+
+/// A page for which a plugin gives HTML.
+#[derive(Debug)]
+pub struct PageView<'a> {
+    /// The user who is signed in.
+    pub user: Option<&'a User>,
+    pub locale: &'a str,
+    /// The name of the route.
+    pub route: Option<&'a str>,
+}
+
+/// A plugin. Each method has an answer for a plugin that does not need it.
+pub trait Plugin: Send + Sync {
+    /// The name and the version.
+    fn metadata(&self) -> Metadata;
+
+    /// `prepend()`: settings in the form of `SETTINGS_FILE`, such as the
+    /// permissions of the plugin and the roles that have them. The settings of
+    /// the installation replace them.
+    fn settings(&self) -> &'static str {
+        ""
+    }
+
+    /// `registerBundleConfiguration()`: the own settings with their first
+    /// values. A name starts with that of the plugin, as in `demo.color`.
+    fn configuration(&self) -> Vec<(&'static str, Value)> {
+        Vec::new()
+    }
+
+    /// The routes, in the form of `config/routes.json`.
+    fn routes(&self) -> &'static str {
+        "{}"
+    }
+
+    /// The controllers of the routes.
+    fn controllers(&self, _: &Arc<Services>) -> Vec<Class> {
+        Vec::new()
+    }
+
+    /// The templates that the crate `plugin-build` compiled.
+    fn templates(&self) -> &'static [CompiledEntry] {
+        &[]
+    }
+
+    /// The files of `translations/` that the crate `plugin-build` found.
+    fn translations(&self) -> &'static [Messages] {
+        &[]
+    }
+
+    /// The changes of the database. `kimai:install` executes them after those
+    /// of the program.
+    fn migrations(&self) -> Option<Migrations> {
+        None
+    }
+
+    /// The console commands.
+    ///
+    /// # Errors
+    ///
+    /// A definition is not valid.
+    fn commands(&self) -> Result<Vec<SharedCommand>, ConsoleError> {
+        Ok(Vec::new())
+    }
+
+    /// The boxes for the dashboard.
+    fn widgets(&self) -> Vec<Arc<dyn Widget>> {
+        Vec::new()
+    }
+
+    /// `DashboardEvent`: changes the boxes of a user who selected none.
+    fn change_dashboard(&self, _user: i64, _boxes: &mut Usual) {}
+
+    /// `PermissionSectionsEvent`: titles for the page with the permissions,
+    /// each with a part of the names of its permissions.
+    fn permission_sections(&self) -> &'static [(&'static str, &'static str)] {
+        &[]
+    }
+
+    /// `SystemConfigurationEvent`: changes the sections of the system settings.
+    ///
+    /// # Errors
+    ///
+    /// A rule is not valid.
+    fn change_system_settings(&self, _: &mut Vec<Section>) -> Result<(), ValidatorError> {
+        Ok(())
+    }
+
+    /// `UserPreferenceEvent`: the names of more preferences of a user, with
+    /// their first values.
+    fn preference_values(&self) -> &'static [(&'static str, Option<&'static str>)] {
+        &[]
+    }
+
+    /// The fields of the preferences.
+    ///
+    /// # Errors
+    ///
+    /// A rule is not valid.
+    fn preferences(&self) -> Result<Vec<Field>, ValidatorError> {
+        Ok(Vec::new())
+    }
+
+    /// `ThemeJavascriptTranslationsEvent`: texts for the scripts, each with its
+    /// name in the scripts, its key and its translation domain.
+    fn script_texts(&self) -> &'static [(&'static str, &'static str, &'static str)] {
+        &[]
+    }
+
+    /// `WizardEvent`: more pages that a new user sees first.
+    fn wizard_steps(&self) -> &'static [Step] {
+        &[]
+    }
+
+    /// `ConfigureMainMenuEvent`: adds items to the menu of a user.
+    ///
+    /// # Errors
+    ///
+    /// What a voter reports.
+    fn change_menu(&self, _: &mut MainMenu, _: Checker<'_, Error>) -> Result<(), Error> {
+        Ok(())
+    }
+
+    /// `PageActionsEvent`: changes the buttons of a page or a record.
+    ///
+    /// # Errors
+    ///
+    /// What a voter or a route reports.
+    fn change_actions(&self, _: &Buttons<'_>, _: &mut Actions) -> Result<(), Error> {
+        Ok(())
+    }
+
+    /// `ThemeEvent`: HTML for a place in a page.
+    ///
+    /// # Errors
+    ///
+    /// The HTML cannot be made.
+    fn content(&self, _: Place, _: &PageView<'_>) -> Result<String, Error> {
+        Ok(String::new())
+    }
+
+    /// Something happens to a record. An error stops it.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn on_event(&self, _: &Event<'_>) -> Result<(), Thrown> {
+        Ok(())
+    }
+}
+
+/// The plugins of this program.
+static PLUGINS: OnceLock<Vec<Box<dyn Plugin>>> = OnceLock::new();
+
+/// Names the plugins of this program. Call it before everything else, because
+/// the program reads the routes, the settings and the templates only one time.
+///
+/// # Errors
+///
+/// The program has its plugins already, or two of them have the same id.
+pub fn install(plugins: Vec<Box<dyn Plugin>>) -> Result<(), String> {
+    let mut ids: Vec<_> = plugins.iter().map(|plugin| plugin.metadata().id).collect();
+    ids.sort_unstable();
+    if let Some([id, _]) = ids.array_windows().find(|[one, other]| one == other) {
+        return Err(format!("two plugins have the id {id}"));
+    }
+    PLUGINS
+        .set(plugins)
+        .map_err(|_| "the plugins are installed already".to_owned())
+}
+
+/// `PluginManager::getPlugins()`.
+pub fn plugins() -> &'static [Box<dyn Plugin>] {
+    PLUGINS.get().map_or(&[], Vec::as_slice)
+}
+
+/// The names and versions of the plugins.
+pub fn metadata() -> impl Iterator<Item = Metadata> {
+    plugins().iter().map(|plugin| plugin.metadata())
+}

@@ -13,7 +13,7 @@ use symfony_http_kernel::exception::Throwable;
 
 use super::page_setup::PageSetup;
 use super::{action, deny_access_unless_granted, render};
-use crate::plugin::{PLUGINS, Plugin};
+use crate::plugin;
 use crate::services::Services;
 
 const CLASS: &str = "App\\Controller\\PluginController";
@@ -31,8 +31,8 @@ fn index(
     deny_access_unless_granted(services, "plugins")?;
     let parameters = php_array![
         "page_setup" => PageSetup::new("menu.plugin").with_help("plugins.html").value(),
-        "plugins" => PhpArray::list(PLUGINS.iter().map(Plugin::view)),
-        "installed" => PhpArray::list(PLUGINS.iter().map(|plugin| Value::from(plugin.id))),
+        "plugins" => PhpArray::list(plugin::metadata().map(|plugin| plugin.view())),
+        "installed" => PhpArray::list(plugin::metadata().map(|plugin| Value::from(plugin.id))),
         "extensions" => PhpArray::new(),
         "bundles" => PhpArray::new(),
         "updates" => PhpArray::new(),

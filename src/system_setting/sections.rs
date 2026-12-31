@@ -24,6 +24,7 @@ use crate::form::setting::{
     ROUNDING_MODE_TYPE, TRACKING_MODE_TYPE, WEEK_DAYS_TYPE,
 };
 use crate::lockdown::Lockdown;
+use crate::plugin::plugins;
 use crate::user::User;
 use crate::validator::setting::{SettingFormat, SettingRule};
 
@@ -331,7 +332,7 @@ fn branding() -> Section {
 /// A rule for a setting is not valid.
 pub fn sections(configuration: &SystemConfiguration, user: &User) -> Result<Vec<Section>, Error> {
     let timezone = user.request_timezone();
-    Ok(vec![
+    let mut sections = vec![
         timesheet()?,
         quick_entry()?,
         lockdown_period(configuration, user),
@@ -345,5 +346,9 @@ pub fn sections(configuration: &SystemConfiguration, user: &User) -> Result<Vec<
         theme(),
         calendar()?,
         branding(),
-    ])
+    ];
+    for plugin in plugins() {
+        plugin.change_system_settings(&mut sections)?;
+    }
+    Ok(sections)
 }

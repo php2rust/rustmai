@@ -28,6 +28,7 @@ use symfony_security_http::login_link::login_link_handler::LoginLinkUrlGenerator
 
 use crate::error::throwable;
 use crate::json;
+use crate::plugin::plugins;
 
 /// The route of the login form.
 const LOGIN_CHECK: &str = "security_check";
@@ -63,11 +64,15 @@ pub fn routes() -> Result<&'static Routes, String> {
     ROUTES.as_ref().map_err(Clone::clone)
 }
 
-/// The routes of `config/routes.json`, in the order in which they match.
+/// The routes of `config/routes.json` and of the plugins, in the order in which
+/// they match.
 fn load() -> Result<RouteCollection, Box<dyn std::error::Error>> {
     let mut routes = RouteCollection::new();
-    for (name, definition) in &json::object(include_str!("../config/routes.json"))? {
-        routes.add(name.as_str(), route(definition)?, 0);
+    let files = plugins().iter().map(|plugin| plugin.routes());
+    for file in std::iter::once(include_str!("../config/routes.json")).chain(files) {
+        for (name, definition) in &json::object(file)? {
+            routes.add(name.as_str(), route(definition)?, 0);
+        }
     }
     Ok(routes)
 }

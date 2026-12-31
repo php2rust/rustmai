@@ -31,15 +31,11 @@ use crate::services::Services;
 use crate::user::entity::{set_preference, set_requires_password_reset};
 use crate::user::service::add_default_preferences;
 use crate::user::{User, language_of, preference_of, timezone_of};
-use crate::wizard;
+use crate::wizard::{self, FINISH, navigation};
 
 const CLASS: &str = "App\\Controller\\WizardController";
-/// The page after the last step.
-const FINISH: &str = "wizard_finish";
 /// The page that sends the user to the next step.
 const NEXT: &str = "wizard_next";
-/// The preference with the steps that the user has seen.
-const SEEN: &str = "__wizards__";
 /// `User::DEFAULT_LANGUAGE`.
 const DEFAULT_LANGUAGE: &str = "en";
 /// The fields of the step with the profile: their preferences and types.
@@ -89,11 +85,7 @@ impl<'a> Account<'a> {
         if self.viewer.has_seen_wizard(step) {
             return Ok(());
         }
-        let seen = preference_of(&self.entity, SEEN).map_err(throwable)?;
-        let seen = seen.unwrap_or_default();
-        let known = seen.split(',').filter(|name| !matches!(*name, "" | "0"));
-        let seen: Vec<_> = known.chain([step]).collect();
-        set_preference(&self.entity, SEEN, Some(&seen.join(","))).map_err(throwable)
+        wizard::see(&self.entity, step).map_err(throwable)
     }
 
     /// `saveUser($user)`.
@@ -192,15 +184,6 @@ fn previous(
     )
 }
 
-/// `getNavigation($user, $currentStepId)`: the routes of the buttons.
-fn navigation(id: &str) -> PhpArray {
-    let previous = wizard::previous(id);
-    php_array![
-        "previous" => previous.map_or(Value::Null, |step| step.route.into()),
-        "next" => wizard::next(id).map_or(FINISH, |step| step.route),
-    ]
-}
-
 /// `intro()`.
 fn intro(
     services: &Arc<Services>,
@@ -288,7 +271,7 @@ fn finish(
     _: &[Value],
 ) -> Result<Response, Throwable> {
     viewer(services)?;
-    let last = wizard::STEPS.last().map(|step| step.route);
+    let last = wizard::steps().last().map(|step| step.route);
     let parameters = php_array!["previous" => last.map_or(Value::Null, Value::from)];
     render(services, request, "wizard/done.html.twig", parameters)
 }

@@ -1,0 +1,10 @@
+[package]
+name = "demo-plugin"
+version = "1.0.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "An example plugin, and the application with it"
+
+[lints]
+workspace = true

@@ -1098,6 +1098,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "da220af51a1a335e9a930beaaef53d261e41ea9eecfb3d973a3ddae1a7284b9c"
 
 [[package]]
+name = "demo-plugin"
+version = "1.0.0"
+
+[[package]]
 name = "der"
 version = "0.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2865,6 +2869,7 @@ dependencies = [
  "php2rs-twigphp-intl-extra",
  "php2rs-twigphp-string-extra",
  "php2rs-twigphp-twig",
+ "plugin-build",
  "png 0.18.1",
  "qrcodegen",
  "quick-xml 0.43.0",
@@ -5514,6 +5519,22 @@ name = "pkg-config"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
+
+[[package]]
+name = "plugin-build"
+version = "0.1.0"
+dependencies = [
+ "php2rs-rustfony-asset",
+ "php2rs-rustfony-routing",
+ "php2rs-rustfony-security-http",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-yaml",
+ "php2rs-twigphp-cssinliner-extra",
+ "php2rs-twigphp-inky-extra",
+ "php2rs-twigphp-intl-extra",
+ "php2rs-twigphp-string-extra",
+ "php2rs-twigphp-twig",
+]
 
 [[package]]
 name = "png"

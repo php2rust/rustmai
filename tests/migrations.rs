@@ -5,7 +5,7 @@
 use std::fs;
 
 use base64::prelude::{BASE64_STANDARD, Engine as _};
-use kimai_rs::migrations::MIGRATIONS;
+use kimai_rs::migrations::KIMAI;
 use kimai_rs::migrations::data::{nearest_translation, roles_to_json};
 use rstest::rstest;
 
@@ -26,7 +26,7 @@ fn versions(directory: &str) -> Vec<String> {
 
 #[test]
 fn each_file_is_a_migration_in_the_order_of_the_versions() {
-    let known: Vec<&str> = MIGRATIONS.iter().map(|known| known.version).collect();
+    let known: Vec<&str> = KIMAI.all.iter().map(|known| known.version).collect();
     assert_eq!(known, versions("migrations"));
 }
 
@@ -34,7 +34,8 @@ fn each_file_is_a_migration_in_the_order_of_the_versions() {
 #[case::mariadb(true)]
 #[case::mysql(false)]
 fn each_statement_begins_with_a_word(#[case] is_mariadb: bool) {
-    let statements = MIGRATIONS
+    let statements = KIMAI
+        .all
         .iter()
         .flat_map(|known| known.statements(is_mariadb));
     let broken: Vec<&str> = statements

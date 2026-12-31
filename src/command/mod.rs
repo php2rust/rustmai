@@ -29,6 +29,7 @@ use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_http_kernel::exception::Throwable;
 
 use crate::constants;
+use crate::plugin::plugins;
 
 type Result<T> = std::result::Result<T, ConsoleError>;
 
@@ -172,6 +173,9 @@ pub fn application() -> Result<Application> {
         command(user_role::SetRole::Promote)?,
         command(user_role::SetRole::Demote)?,
     ])?;
+    for plugin in plugins() {
+        application.add_commands(plugin.commands()?)?;
+    }
     Ok(application)
 }
 

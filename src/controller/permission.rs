@@ -30,6 +30,7 @@ use crate::doctrine::entity::{read_text, write};
 use crate::doctrine::mapping::ROLE;
 use crate::error::throwable;
 use crate::form::role::ROLE_TYPE;
+use crate::plugin::plugins;
 use crate::repository::{role as roles, user};
 use crate::role::{self, SYSTEM_ROLES};
 use crate::security::permissions::{self, RolePermissions, SUPER_ADMIN_PERMISSIONS};
@@ -123,8 +124,14 @@ impl PhpObject for Permissions {
 fn sorted_permissions() -> PhpArray {
     let mut sections: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
     let mut other = Vec::new();
+    let plugins = plugins().iter();
+    let plugins = plugins.flat_map(|plugin| plugin.permission_sections());
+    let titles: Vec<_> = SECTIONS.iter().chain(plugins).collect();
+    for (title, _) in &titles {
+        sections.entry(title).or_default();
+    }
     for permission in permissions::all() {
-        let mut fitting = SECTIONS.iter().rev();
+        let mut fitting = titles.iter().rev();
         match fitting.find(|(_, part)| permission.contains(part)) {
             Some((title, _)) => sections.entry(title).or_default().push(permission),
             None => other.push(permission),

@@ -8,8 +8,7 @@ use symfony_console::output::output::OutputInterface;
 use symfony_console::style::symfony_style::SymfonyStyle;
 
 use super::{ConsoleCommand, Definition, Result, SUCCESS, flag, has_flag};
-use crate::constants;
-use crate::plugin::PLUGINS;
+use crate::{constants, plugin};
 
 /// `kimai:version`.
 pub struct Version;
@@ -53,8 +52,7 @@ impl ConsoleCommand for Plugins {
 
     fn execute(&self, input: &Input, output: &mut dyn OutputInterface) -> Result<i64> {
         let mut io = SymfonyStyle::new(input, output)?;
-        let rows: Vec<Row> = PLUGINS
-            .iter()
+        let rows: Vec<Row> = plugin::metadata()
             .map(|plugin| cells([plugin.id, plugin.name, plugin.version]))
             .collect();
         if rows.is_empty() {

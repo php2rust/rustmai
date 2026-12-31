@@ -32,6 +32,7 @@ use crate::form::preferences::{
 };
 use crate::form::toolbar::calendar::{CALENDAR_VIEW_TYPE, CALENDAR_VIEWS};
 use crate::locales;
+use crate::plugin::plugins;
 use crate::working_time::mode::{LONGEST_DAY, modes};
 
 /// The longest name of a page, and of a list of pages.
@@ -118,13 +119,15 @@ pub(super) fn merge(user: &Object, preferences: &[Object]) -> Result<(), Thrown>
 }
 
 /// How the form shows a preference.
-struct Field {
-    name: &'static str,
-    section: &'static str,
-    order: i64,
-    class: &'static str,
-    options: PhpArray,
-    constraints: Vec<Arc<dyn Constraint>>,
+pub struct Field {
+    pub name: &'static str,
+    /// The part of the page, such as `behaviour`.
+    pub section: &'static str,
+    pub order: i64,
+    /// The form type.
+    pub class: &'static str,
+    pub options: PhpArray,
+    pub constraints: Vec<Arc<dyn Constraint>>,
 }
 
 /// If the signed-in user can change a part of the preferences.
@@ -343,7 +346,11 @@ pub fn prepare(
     let currency = can_edit_rates.then(|| configuration.default_currency());
     let rates = rate_fields(currency.as_deref())?;
     let others = look_fields()?.into_iter().chain(behaviour_fields(menu)?);
-    for field in rates.into_iter().chain(others) {
+    let mut fields: Vec<_> = rates.into_iter().chain(others).collect();
+    for plugin in plugins() {
+        fields.extend(plugin.preferences()?);
+    }
+    for field in fields {
         let Some(preference) = preference(user, field.name)? else {
             continue;
         };

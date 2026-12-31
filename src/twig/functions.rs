@@ -25,6 +25,7 @@ use super::translator::RequestTranslator;
 use crate::export::format::{hours, sanitize};
 use crate::json::{self, Document};
 use crate::menu::{self, MainMenu, MenuItem};
+use crate::plugin::{PageView, Place, plugins};
 use crate::timesheet::favorite;
 use crate::user::User;
 use crate::widget::WidgetObject;
@@ -67,12 +68,31 @@ pub fn get_title(_: &Call<'_>, _: Vec<Value>) -> R {
     Ok(Value::from(constants::SOFTWARE))
 }
 
-/// `trigger($eventName)`: the event with the HTML that plugins add. This
-/// port has no plugins.
-pub fn trigger(_: &Call<'_>, _: Vec<Value>) -> R {
+/// The HTML that the plugins have for a place.
+fn plugin_content(call: &Call<'_>, name: &str) -> Result<Value, Error> {
+    let Some(place) = Place::named(name) else {
+        return Ok(Value::from(""));
+    };
+    with_extension(call, |extension| {
+        let page = PageView {
+            user: extension.page.user.as_ref().and_then(User::of),
+            locale: &extension.page.locale,
+            route: extension.page.route.as_deref(),
+        };
+        let mut content = String::new();
+        for plugin in plugins() {
+            content.push_str(&plugin.content(place, &page)?);
+        }
+        Ok(Value::from(content))
+    })
+}
+
+/// `trigger($eventName)`: the event with the HTML that plugins add.
+pub fn trigger(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    let content = plugin_content(call, &text(&arguments, 0))?;
     Ok(view_object(
         "App\\Event\\ThemeEvent",
-        [("getContent", Value::from(""))],
+        [("getContent", content)],
     ))
 }
 
@@ -388,8 +408,8 @@ pub fn actions(call: &Call<'_>, arguments: Vec<Value>) -> R {
 }
 
 /// `theme_event($eventName)`: the HTML that plugins add.
-pub fn theme_event(_: &Call<'_>, _: Vec<Value>) -> R {
-    Ok(Value::from(""))
+pub fn theme_event(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    plugin_content(call, &text(&arguments, 0))
 }
 
 /// `iso_day_by_name($weekDay)`: 1 for Monday, which is also the answer for an
@@ -500,14 +520,16 @@ pub fn javascript_translations(call: &Call<'_>, _: Vec<Value>) -> R {
     with_extension(call, |extension| {
         let translator = RequestTranslator::new(extension.page.locale.clone());
         let mut messages = PhpArray::new();
-        for (name, message, domain) in JAVASCRIPT_TRANSLATIONS {
+        let plugins = plugins().iter();
+        let plugins = plugins.flat_map(|plugin| plugin.script_texts());
+        for (name, message, domain) in JAVASCRIPT_TRANSLATIONS.iter().chain(plugins) {
             let text = translator.trans(
                 Some(message.as_bytes()),
                 &PhpArray::new(),
                 Some(domain),
                 None,
             )?;
-            messages.insert(Key::from(name), Value::String(text));
+            messages.insert(Key::from(*name), Value::String(text));
         }
         Ok(Value::Array(messages))
     })
