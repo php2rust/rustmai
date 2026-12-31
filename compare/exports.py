@@ -95,7 +95,9 @@ def without_repeated(reference: list[str], port: list[str]) -> None:
     more = pages[0] - pages[1]
     if not more:
         return
-    words = [dict(line.rsplit(" ", 1) for line in lines[start + 1:]) for lines in (reference, port)]
+    # The line that `send()` adds has no number of a word.
+    words = [dict(line.rsplit(" ", 1) for line in lines[start + 1:] if not line.startswith("exported ") or "\n" not in line)
+             for lines in (reference, port)]
     for word in set(words[0]) | set(words[1]):
         counts = [int(side.get(word, 0)) for side in words]
         is_number = word in {str(page) for page in range(1, max(pages) + 1)}
