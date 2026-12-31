@@ -58,7 +58,7 @@ fn all(text: &str) -> Vec<String> {
     found
 }
 
-/// `one($url)`: "https://Example.org/page" as "example.org". What has no
+/// `one($url)`: `https://Example.org/page` as `example.org`. What has no
 /// domain gives nothing: an IP address, "localhost" or a name inside a network.
 fn one(url: &str) -> Option<String> {
     if url.is_empty() {

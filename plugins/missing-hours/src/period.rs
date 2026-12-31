@@ -47,7 +47,7 @@ impl Period {
         }
         let period = Self::new(&from, &to)?;
         let [first, last] = period.years();
-        Ok(Some(period).filter(|_| last - first < MAX_YEARS))
+        Ok((last - first < MAX_YEARS).then_some(period))
     }
 
     /// The first and the last calendar year.

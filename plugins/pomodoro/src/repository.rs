@@ -8,7 +8,7 @@ use kimai_rs::repository::query::Viewer;
 use kimai_rs::settings;
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::ops::to_int;
-use php2rs_compatibility_tools::value::{Key, Object, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::query::context::HYDRATE_OBJECT;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use php2rs_doctrine_orm::run_now::run_now;
@@ -118,7 +118,7 @@ fn named(database: &RequestDatabase) -> Result<Option<(i64, i64)>, Thrown> {
     let found: Vec<_> = found
         .as_array()
         .into_iter()
-        .flat_map(|found| found.values())
+        .flat_map(PhpArray::values)
         .collect();
     let [Value::Object(activity)] = found.as_slice() else {
         return Ok(None);

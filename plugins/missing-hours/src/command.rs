@@ -140,12 +140,11 @@ impl ConsoleCommand for Notify {
         let mut mails = mails.map_err(ConsoleError::Thrown)?;
         for row in rows.iter().filter(|_| is_for_users) {
             let mail = reminder(&services, row, &period, &supervisors);
-            match mail.map_err(ConsoleError::Thrown)? {
-                Some(mail) => mails.push(mail),
-                None => {
-                    let text = format!("{} has no email address; skipped.", row.name);
-                    style.warning(&[&text])?;
-                }
+            if let Some(mail) = mail.map_err(ConsoleError::Thrown)? {
+                mails.push(mail);
+            } else {
+                let text = format!("{} has no email address; skipped.", row.name);
+                style.warning(&[&text])?;
             }
         }
         let count = mails.len();

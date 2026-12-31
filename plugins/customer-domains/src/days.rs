@@ -49,5 +49,5 @@ pub(crate) fn stage(expires: i64, days: &[i64]) -> Option<i64> {
     reason = "Twig calls each function like this"
 )]
 pub(crate) fn days_left(_: &Call<'_>, arguments: Vec<Value>) -> Result<Value, Error> {
-    Ok(left(arguments.first().map(to_int).unwrap_or_default()).into())
+    Ok(left(arguments.first().map_or_default(to_int)).into())
 }

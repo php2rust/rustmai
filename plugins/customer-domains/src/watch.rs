@@ -109,7 +109,12 @@ impl<'a> Watch<'a> {
         // First the ones read the longest ago.
         addresses.sort_by_key(checked);
         let is_new = kept.listed > now - WEEK;
-        let mut registry = Registry::new(is_new.then_some(kept.servers).unwrap_or_default());
+        let servers = if is_new {
+            kept.servers
+        } else {
+            IndexMap::default()
+        };
+        let mut registry = Registry::new(servers);
         let mut fresh: Vec<String> = Vec::new();
         for (done, address) in addresses.iter().enumerate() {
             if start.elapsed() > patience {
