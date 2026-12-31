@@ -5,7 +5,7 @@ use kimai_rs::doctrine::RequestDatabase;
 use kimai_rs::doctrine::entity::text;
 use kimai_rs::doctrine::mapping::USER;
 use kimai_rs::locales;
-use kimai_rs::mail::exception;
+use kimai_rs::mail::{exception, invalid};
 use kimai_rs::services::Services;
 use kimai_rs::twig::translator::RequestTranslator;
 use kimai_rs::user::language_of;
@@ -103,7 +103,7 @@ impl<'a> Texts<'a> {
             .to(to.iter().map(String::as_str))
             .and_then(|message| message.subject(&subject))
             .and_then(|message| message.text(body, "utf-8"))
-            .map_err(exception)?;
+            .map_err(invalid)?;
         Ok(Mail {
             message,
             locale: self.locale.to_owned(),
@@ -217,7 +217,7 @@ pub(crate) fn reminder(
     let mut mail = texts.mail(&[address], subject, &lines)?;
     if !supervisors.is_empty() {
         let copies = supervisors.iter().map(String::as_str);
-        mail.message.bcc(copies).map_err(exception)?;
+        mail.message.bcc(copies).map_err(invalid)?;
     }
     Ok(Some(mail))
 }

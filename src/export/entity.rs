@@ -33,7 +33,7 @@ const DURATION_FORMAT: &str = "[hh]:mm";
 /// The largest whole number that a cell can show with all its digits.
 const LARGEST_NUMBER: f64 = 999_999_999_999_999.0;
 /// The width of the space that `rust_xlsxwriter` adds to a column.
-pub(super) const COLUMN_SPACE: f64 = 5.0 / 7.0;
+pub const COLUMN_SPACE: f64 = 5.0 / 7.0;
 
 /// The formatter of a column (`src/Export/Spreadsheet/CellFormatter`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

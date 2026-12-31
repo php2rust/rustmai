@@ -1,0 +1,54 @@
+{
+  "support_hours_report": {
+    "path": "/{_locale}/reporting/support-hours",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\SupportHoursBundle\\Controller\\SupportHoursReportController::report",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "support_hours_report_export": {
+    "path": "/{_locale}/reporting/support-hours/export",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\SupportHoursBundle\\Controller\\SupportHoursReportController::export",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "support_hours_settings": {
+    "path": "/{_locale}/reporting/support-hours/settings",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\SupportHoursBundle\\Controller\\SupportHoursSettingsController::edit",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "support_hours_settings_save": {
+    "path": "/{_locale}/reporting/support-hours/settings",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\SupportHoursBundle\\Controller\\SupportHoursSettingsController::save",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}

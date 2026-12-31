@@ -2,7 +2,7 @@
 
 use kimai_rs::doctrine::entity::text;
 use kimai_rs::locales;
-use kimai_rs::mail::exception;
+use kimai_rs::mail::invalid;
 use kimai_rs::services::Services;
 use kimai_rs::twig::translator::RequestTranslator;
 use php2rs_compatibility_tools::date::DateTimeImmutable;
@@ -93,7 +93,7 @@ pub(crate) fn send(
         .to(recipients.iter().map(String::as_str))
         .and_then(|message| message.subject(&subject))
         .and_then(|message| message.text(Some(body), "utf-8"))
-        .map_err(exception)?;
+        .map_err(invalid)?;
     services.notifications.mailer().send(message, &language)?;
     // Only after it was sent: when the mail server refuses it, tomorrow's run
     // tries again.

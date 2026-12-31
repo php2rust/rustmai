@@ -210,7 +210,10 @@ def get(browser, path: str, fields: bytes | None = None) -> list[str]:
     kind = answer.headers.get("Content-Type") or ""
     if "wordprocessing" in kind:
         return [kind, str(answer.headers.get("Content-Disposition")), *word_text(answer.read())]
-    return fetch(browser, path, fields)
+    # PhpSpreadsheet compresses the entry with the type of an OpenDocument
+    # file, so PHP does not find the type again when it reads the stored file.
+    lines = fetch(browser, path, fields)
+    return [line.replace(": application/vnd.oasis.opendocument.spreadsheet", ": application/zip") for line in lines]
 
 
 class Session:

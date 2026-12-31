@@ -42,6 +42,7 @@ import time
 import urllib.error
 import urllib.request
 
+from exports import workbook
 from forms import ROWS, forget, request, restore, snapshot, submit
 from scenarios import FILES as SCENARIOS
 from scenarios import SERVERS, Browser, NoRedirect, change, differences, is_same, plain, sign_in, sql
@@ -137,6 +138,8 @@ def text_of(mail: tuple[list[str], str], address: str) -> str:
             content = part.get_payload(decode=True)
             # The two programs make other PDF files.
             digest = "a PDF" if content.startswith(b"%PDF") else hashlib.sha256(content).hexdigest()
+            if "spreadsheetml" in part["Content-Type"]:
+                digest = "\n".join(["a workbook", *workbook(content)])
             lines.append(f"{part['Content-Type']}, {part['Content-Disposition']}, {digest}")
             continue
         if part.get_content_maintype() != "text":

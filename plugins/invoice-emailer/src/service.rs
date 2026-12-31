@@ -6,7 +6,7 @@ use kimai_rs::controller::{locale, signed_in};
 use kimai_rs::doctrine::entity::{id, read_text, related};
 use kimai_rs::invoice::archive::Archive;
 use kimai_rs::invoice::entity::{CANCELED, change_status, save};
-use kimai_rs::mail::{address_to, exception};
+use kimai_rs::mail::{address_to, exception, invalid};
 use kimai_rs::services::Services;
 use kimai_rs::twig::translator::RequestTranslator;
 use kimai_rs::user::User;
@@ -152,7 +152,7 @@ impl<'a> EmailService<'a> {
         ];
         let mut message = TemplatedEmail::create(None, None);
         address_to(&mut message, &email_of(invoice)?)?;
-        let sender = Address::new(mailer.sender(), company).map_err(exception)?;
+        let sender = Address::new(mailer.sender(), company).map_err(invalid)?;
         message
             .from([sender])
             .and_then(|message| message.subject(&subject))
@@ -166,7 +166,7 @@ impl<'a> EmailService<'a> {
                     None,
                 )
             })
-            .map_err(exception)?;
+            .map_err(invalid)?;
         mailer.send(message, &locale)
     }
 }

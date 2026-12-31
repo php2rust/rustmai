@@ -96,7 +96,11 @@ def workbook(body: bytes) -> list[str]:
     if "content.xml" in file.namelist():
         return open_workbook(file)
     book = openpyxl.load_workbook(io.BytesIO(body))
-    sheet = book.active
+    return [line for sheet in book.worksheets for line in cells_of(sheet)]
+
+
+def cells_of(sheet) -> list[str]:
+    """A sheet of a workbook as lines of text."""
     lines = [f"sheet {sheet.title}", f"filter {sheet.auto_filter.ref}",
              f"size {sheet.max_row} {sheet.max_column}", f"frozen {sheet.freeze_panes}"]
     lines += sorted(f"merged {cells.coord}" for cells in sheet.merged_cells.ranges)

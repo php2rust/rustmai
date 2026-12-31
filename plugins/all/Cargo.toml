@@ -15,6 +15,7 @@ workspace = true
 
 [dependencies]
 kimai-rs.workspace = true
+rustmai-aak-saml = { path = "../aak-saml" }
 rustmai-activity-icon = { path = "../activity-icon" }
 rustmai-ai-assistant = { path = "../ai-assistant" }
 rustmai-api-jwt = { path = "../api-jwt" }
@@ -67,6 +68,7 @@ rustmai-simple-accounting = { path = "../simple-accounting" }
 rustmai-slovak = { path = "../slovak" }
 rustmai-small-business-rule = { path = "../small-business-rule" }
 rustmai-statistics = { path = "../statistics" }
+rustmai-support-hours = { path = "../support-hours" }
 rustmai-swiss-qr = { path = "../swiss-qr" }
 rustmai-switch-user = { path = "../switch-user" }
 rustmai-timer-notes = { path = "../timer-notes" }
