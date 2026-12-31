@@ -224,6 +224,15 @@ pub fn set_field(entity: &Object, new: &Object) -> Result<(), Thrown> {
     collection_object::add(&read(entity, "meta")?, Value::Object(new.clone()))
 }
 
+/// Gives an entity one field, as [`load`] does with the fields of all plugins.
+///
+/// # Errors
+///
+/// See [`field`].
+pub fn add(entity: &Object, field: &OwnField) -> Result<(), Thrown> {
+    Owner::of(entity).map_or(Ok(()), |owner| set_field(entity, &field.object(owner)?))
+}
+
 /// `loadMetaFields($entity)`: the plugins define their fields for an entity.
 ///
 /// # Errors

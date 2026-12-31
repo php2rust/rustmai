@@ -91,6 +91,11 @@ impl Day {
         self.time.approval.is_some()
     }
 
+    /// `hasAddons()`: a plugin added something, such as a holiday.
+    pub const fn has_addons(&self) -> bool {
+        !self.addons.is_empty()
+    }
+
     /// `addAddon($addon)`. The time of an approved day stays.
     pub fn add_addon(&mut self, addon: DayAddon) {
         if !self.is_locked() {
@@ -108,7 +113,7 @@ impl From<&Day> for Value {
                 ("getDay", DateTime::object(day.date.clone())),
                 ("getWorkingTime", (&day.time).into()),
                 ("isLocked", day.is_locked().into()),
-                ("hasAddons", (!day.addons.is_empty()).into()),
+                ("hasAddons", day.has_addons().into()),
                 (
                     "getAddons",
                     PhpArray::list(day.addons.iter().map(Self::from)).into(),

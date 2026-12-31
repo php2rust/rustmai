@@ -106,6 +106,11 @@ impl KimaiMailer {
         }
     }
 
+    /// `getFromAddress()`: empty when it is not set.
+    pub fn sender(&self) -> &str {
+        &self.from
+    }
+
     /// `send($message)`. The template has the texts in `locale`.
     ///
     /// # Errors
