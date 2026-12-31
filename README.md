@@ -15,25 +15,27 @@ An independent port to Rust of the time-tracking application
 the Kimai project.** "Kimai" is a registered trademark of its owner. This port
 has a name and a logo of its own, and it contains no code of paid plugins.
 
-**The port is not complete. Do not use it for real data.** The sign-in, the
-timesheets with their export, the quick entry of a week, the calendar, the
-dashboard, the reports, the customers, the projects, the activities, the tags,
-the teams, the users, the system settings, the registration, the reset of a
-password, the export, the invoices and the JSON API work. Each page that is not
-ported yet answers with status 501. See [PLAN.md](PLAN.md).
+The pages of Kimai, its JSON API, its console commands and the installation of
+its database are ported. [PLAN.md](PLAN.md) lists what is left out on purpose,
+such as SAML, LDAP and the plugins in PHP. **Nobody uses this port for real
+data yet. Make a copy of your database before you try it.**
 
 ## Run it
 
 You need Rust, Docker (for the stylesheets and scripts), and a MySQL or MariaDB
-database with the tables of Kimai 2.78.0. The port does not make the tables
-yet: let Kimai 2.78.0 install the database first.
+server.
 
 ```sh
 scripts/fetch-assets.sh
-DATABASE_URL='mysql://user:password@127.0.0.1:3306/kimai' \
-APP_SECRET='a long random text' \
+export DATABASE_URL='mysql://user:password@127.0.0.1:3306/kimai'
+export APP_SECRET='a long random text'
+cargo run -- kimai:install
+cargo run -- kimai:user:create admin admin@example.com ROLE_SUPER_ADMIN
 cargo run
 ```
+
+`kimai:install` makes the database and its tables. It also updates the database
+of an older version of Kimai to the tables of version 2.78.0.
 
 | Variable | Meaning | Default |
 | --- | --- | --- |
@@ -47,6 +49,14 @@ cargo run
 | `MAILER_FROM` | the address that sends the mails | empty; set it with `MAILER_URL` |
 | `TRUSTED_HOSTS` | the names of this server, with `\|` between two; without it, nobody can ask for a new password, and the mails about an account have no links | empty |
 | `TRUSTED_PROXIES` | the addresses of the proxies in front of this server, with a comma between two | empty |
+| `DEFAULT_URI` | the address of the server, for the links that a console command makes | `http://localhost` |
+
+## Console commands
+
+Without an argument the program starts the server. With an argument it executes
+a command and ends. The commands have the names, the arguments and the output
+of Kimai: `cargo run -- list` shows them all, and `cargo run -- help
+kimai:invoice:create` shows the options of one command.
 
 ## Check it
 
