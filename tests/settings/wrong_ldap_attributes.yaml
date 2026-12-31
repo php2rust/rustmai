@@ -1,0 +1,3 @@
+kimai:
+    ldap:
+        user: { attributes: [{ ldap_attr: mail }] }

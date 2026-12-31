@@ -1,0 +1,3 @@
+kimai:
+    permissions:
+        maps: { ROLE_USER: [NOTHING] }

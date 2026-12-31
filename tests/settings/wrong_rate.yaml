@@ -1,0 +1,3 @@
+kimai:
+    timesheet:
+        rates: { one: { days: [monday], factor: 0 } }

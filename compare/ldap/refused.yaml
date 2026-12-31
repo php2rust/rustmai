@@ -1,0 +1,10 @@
+# The server refuses the password of the settings.
+kimai:
+    ldap:
+        activate: true
+        connection:
+            host: LDAP_HOST
+            username: cn=admin,dc=example,dc=org
+            password: wrong
+        user:
+            baseDn: ou=people,dc=example,dc=org

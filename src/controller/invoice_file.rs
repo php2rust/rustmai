@@ -30,6 +30,7 @@ use crate::repository::timesheet;
 use crate::services::Services;
 use crate::timesheet::record::Timesheet;
 use crate::user::User;
+use crate::user::service::add_default_preferences;
 
 /// The value of the header `Content-Type` of a Word file.
 const WORD: &str = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -257,9 +258,13 @@ fn model_with<'a>(
     customer: Object,
     records: Vec<Timesheet>,
 ) -> Result<Model<'a>, Throwable> {
-    let user = find(services, USER, user.id())?;
+    let entity = find(services, USER, user.id())?;
+    if services.current_user()?.map(|user| user.id()) == Some(user.id()) {
+        // `UserProfileSubscriber` prepares the signed-in user.
+        add_default_preferences(&services.configuration, &entity).map_err(throwable)?;
+    }
     let sources = (&*services.database, &services.configuration);
-    Model::new(sources, customer, Some(user), query, records).map_err(throwable)
+    Model::new(sources, customer, Some(entity), query, records).map_err(throwable)
 }
 
 /// `createModels($query)`: an invoice for each visible customer that has

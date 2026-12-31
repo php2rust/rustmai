@@ -368,6 +368,7 @@ fn edit(
         "include_supervisor" => is_granted("supervisor")?,
         "include_username" => is_super_admin && !profile.is_own,
         "include_password_reset" => is_granted("roles")?,
+        "include_auth" => is_super_admin,
     ];
     let form = profile.form(&EDIT, options)?;
     if is_sent(request, &form)? {

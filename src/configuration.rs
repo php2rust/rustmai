@@ -1,18 +1,31 @@
-//! Ports `src/Configuration/SystemConfiguration.php`: the default settings
-//! of `kimai.yaml`, and over them the rows of `kimai2_configuration`.
+//! Ports `src/Configuration/SystemConfiguration.php`: the settings of the
+//! installation, and over them the rows of `kimai2_configuration`.
 
 use std::collections::HashSet;
-use std::sync::LazyLock;
 
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
-use crate::color;
 use crate::doctrine::entity::text;
-use crate::json::{self, Document};
+use crate::{color, settings};
 
-/// `%kimai.config%`.
-static DEFAULTS: Document = LazyLock::new(|| json::object(include_str!("../config/kimai.json")));
+/// Stores a value at a path, and makes the arrays on the way.
+fn insert_nested(array: &mut PhpArray, path: &[&[u8]], value: &Value) {
+    let [name, rest @ ..] = path else {
+        return;
+    };
+    let key = Key::from_bytes(name);
+    if rest.is_empty() {
+        array.insert(key, value.clone());
+        return;
+    }
+    if !matches!(array.get(&key), Some(Value::Array(_))) {
+        array.insert(key.clone(), Value::Array(PhpArray::new()));
+    }
+    if let Some(Value::Array(inner)) = array.get_mut(&key) {
+        insert_nested(inner, rest, value);
+    }
+}
 
 /// `SystemConfiguration`.
 #[derive(Debug, Clone)]
@@ -21,14 +34,15 @@ pub struct SystemConfiguration {
 }
 
 impl SystemConfiguration {
-    /// The defaults, changed by the stored settings (name and value).
+    /// The settings of the installation, changed by the stored ones (name and
+    /// value).
     ///
     /// # Errors
     ///
-    /// The file with the defaults is not valid.
+    /// The settings of the installation are not valid.
     pub fn new(stored: &PhpArray) -> Result<Self, String> {
         let mut configuration = Self {
-            settings: json::php_array(DEFAULTS.as_ref().map_err(Clone::clone)?),
+            settings: settings::current()?.values.clone(),
         };
         for (name, value) in stored.iter() {
             let name = String::from_utf8_lossy(&name.bytes()).into_owned();
@@ -57,6 +71,20 @@ impl SystemConfiguration {
             .unwrap_or(Value::Null)
     }
 
+    /// `findArray($key)`: the settings below a name, as nested arrays.
+    pub fn find_array(&self, name: &str) -> PhpArray {
+        let prefix = format!("{name}.");
+        let mut found = PhpArray::new();
+        for (key, value) in self.settings.iter() {
+            let key = key.bytes();
+            if let Some(path) = key.strip_prefix(prefix.as_bytes()) {
+                let path: Vec<_> = path.split(|byte| *byte == b'.').collect();
+                insert_nested(&mut found, &path, value);
+            }
+        }
+        found
+    }
+
     fn is_on(&self, name: &str) -> bool {
         self.find(name).is_truthy()
     }
@@ -68,13 +96,24 @@ impl SystemConfiguration {
 
     /// `isExternalLoginActive()`.
     pub fn is_external_login_active(&self) -> bool {
-        self.is_on("ldap.activate") || self.is_saml_active()
+        self.is_ldap_active() || self.is_saml_active()
+    }
+
+    /// `isLdapActive()`.
+    pub fn is_ldap_active(&self) -> bool {
+        self.is_on("ldap.activate")
+    }
+
+    /// `isUserAuthChangeAllowed()`: a super administrator can give an account
+    /// of LDAP or SAML a password of this program.
+    pub fn is_auth_change_allowed(&self) -> bool {
+        self.is_external_login_active() && self.is_on("user.auth_change")
     }
 
     /// `isLoginFormActive()`: the form can be off only if SAML is active and
     /// LDAP is not.
     pub fn is_login_form_active(&self) -> bool {
-        self.is_on("ldap.activate") || !self.is_saml_active() || self.is_on("user.login")
+        self.is_ldap_active() || !self.is_saml_active() || self.is_on("user.login")
     }
 
     /// `isPasswordResetActive()`.

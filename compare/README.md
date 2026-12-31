@@ -65,6 +65,35 @@ python3 compare/two_factor.py
 The port keeps the count of the wrong codes for five minutes. Start it again
 before you run the script a second time.
 
+## The sign-in with LDAP
+
+`ldap.py` starts both servers with each settings file in `ldap/`. It signs in
+with users of the directory and of the database, and compares the answers and
+the accounts. It needs an OpenLDAP server with `ldap/directory.ldif`, and it
+clears the cache of Kimai, so use only a test installation. `external.py` names
+the variables:
+
+```sh
+docker run -d --name ldap --network kimai osixia/openldap:1.5.0
+docker exec -i ldap ldapadd -x -D cn=admin,dc=example,dc=org -w admin < compare/ldap/directory.ldif
+LDAP_HOST=172.18.0.4 python3 compare/ldap.py
+```
+
+## The sign-in with SAML
+
+`saml.py` is the identity provider. For each settings file in `saml/` it makes
+new keys, signs and encrypts the messages with the library of Kimai, and sends
+them to both servers. It compares the pages, the metadata, the accounts and the
+sign-out. It needs the variables of `external.py`, and as `ldap.py` it clears
+the cache of Kimai:
+
+```sh
+SHOW=1 python3 compare/saml.py plain strict fingerprint loose
+```
+
+With `SHOW` it prints where Kimai sends the user, so that you see which cases
+reach a sign-in. `plain` takes about two minutes.
+
 ## Settings, teams and permissions
 
 `scenarios.py` compares the lists for each file in `scenarios/`. A
@@ -88,12 +117,15 @@ bookmarks and the permissions, so use only a test database.
 and compares the answers, the next page and the rows of the database. It needs
 the same database and the same variables as `scenarios.py`, and three users
 with the names `worker` (role user), `lead` (role team lead) and `boss` (role
-super administrator). A file `NAME.sql` changes the settings for the
+super administrator), with mail addresses such as `worker@example.test`. A file
+`NAME.sql` changes the settings for the
 submissions in `NAME.json`:
 
 ```sh
 SHOW=1 python3 compare/forms.py basic rates
 ```
+
+`{super_admin}` in an address is the number of this role in the database.
 
 A submission that must not reach its form has the mark `denied`. The script
 reports each other submission that ends at a closed page or at the sign-in

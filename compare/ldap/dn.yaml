@@ -1,0 +1,25 @@
+# The settings that the documentation of Kimai shows, with groups.
+kimai:
+    user:
+        auth_change: true
+    ldap:
+        activate: true
+        connection:
+            host: LDAP_HOST
+            username: cn=admin,dc=example,dc=org
+            password: admin
+        user:
+            baseDn: ou=people,dc=example,dc=org
+            filter: (!(employeeType=machine))
+            usernameAttribute: uid
+            attributes:
+                - { ldap_attr: mail, user_method: setEmail }
+                - { ldap_attr: cn, user_method: setAlias }
+                - { ldap_attr: title, user_method: setTitle }
+                - { ldap_attr: employeenumber, user_method: setAccountNumber }
+                - { ldap_attr: labeleduri, user_method: setAvatar }
+                - { ldap_attr: sn, user_method: setPassword }
+        role:
+            baseDn: ou=groups,dc=example,dc=org
+            groups:
+                - { ldap_value: managers, role: ROLE_TEAMLEAD }

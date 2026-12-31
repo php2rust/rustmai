@@ -42,9 +42,11 @@ class Client:
         self.base = base
         self.address = urlsplit(base).netloc
         self.cookies = {}
+        # The address of the client, for a server that counts the failures.
+        self.source = None
 
     def request(self, method, path, form=None, headers=None):
-        connection = http.client.HTTPConnection(self.address, timeout=30)
+        connection = http.client.HTTPConnection(self.address, timeout=30, source_address=self.source)
         sent = dict(headers or {})
         if self.cookies:
             pairs = (f"{name}={value}" for name, value in self.cookies.items())
@@ -103,6 +105,10 @@ ICON_LINES = re.compile(
 )
 
 
+# The links to the manual of Kimai tell where they are. The port sends nothing.
+MANUAL = re.compile(r'\.html\?utm_source=kimai&amp;utm_medium=[\w-]+"')
+
+
 def mask_name(text):
     """The product has another name, and the port has no logo of Kimai."""
     text = ICON_LINES.sub("", text)
@@ -142,7 +148,7 @@ class Comparison:
         (OUTPUT / file).write_text("\n".join(lines) + "\n")
 
     def view(self, client, answer):
-        return view(client, answer)
+        return MANUAL.sub(".html\"", view(client, answer))
 
     def both(self, name, clients, method, path, forms=(None, None), headers=None):
         answers = [

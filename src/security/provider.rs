@@ -1,17 +1,23 @@
-//! The user provider `kimai_internal`, and `src/Security/UserChecker.php`.
+//! The user provider `kimai_internal`, `src/Security/KimaiUserProvider.php`
+//! and `src/Security/UserChecker.php`.
 
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value::php_array;
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::exception::Class;
 use symfony_security_core::user::UserRef;
+use symfony_security_core::user::chain_user_provider::ChainUserProvider;
+use symfony_security_core::user::password_upgrader_interface::PasswordUpgraderInterface;
 use symfony_security_core::user::user_checker_interface::UserCheckerInterface;
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::mapping::USER;
+use crate::ldap::{LdapManager, LdapUserProvider};
+use crate::services::Services;
 use crate::user::User;
 
 /// Reads the users from the database.
@@ -31,6 +37,10 @@ impl UserProvider {
 }
 
 impl UserProviderInterface for UserProvider {
+    fn as_password_upgrader(&self) -> Option<&dyn PasswordUpgraderInterface> {
+        Some(self)
+    }
+
     fn refresh_user(&self, user: &UserRef) -> Result<UserRef, Error> {
         if User::of(user).is_none() {
             return Err(Error::new(
@@ -53,6 +63,41 @@ impl UserProviderInterface for UserProvider {
                 format!("User \"{identifier}\" not found."),
             )),
         }
+    }
+}
+
+impl PasswordUpgraderInterface for UserProvider {
+    /// `upgradePassword($user, $newHashedPassword)`: an old hash becomes a new
+    /// one at a sign-in.
+    fn upgrade_password(&self, user: &UserRef, new_hashed_password: &str) -> Result<(), Error> {
+        let Some(user) = User::of(user).filter(|user| user.is_internal()) else {
+            return Ok(());
+        };
+        let parameters = php_array![new_hashed_password, user.id()];
+        let sql = "UPDATE kimai2_users SET password = ? WHERE id = ?";
+        match self.database.execute(sql, &parameters) {
+            Ok(_) => user.set_password(new_hashed_password),
+            // The old hash is still valid, so the sign-in goes on.
+            Err(error) => tracing::warn!(%error, "no new hash for a password"),
+        }
+        Ok(())
+    }
+}
+
+/// `KimaiUserProvider`: the users of the database, and those of the directory
+/// if there is one.
+pub fn chain(
+    services: &Services,
+    directory: Option<Arc<LdapManager>>,
+) -> Arc<dyn UserProviderInterface> {
+    let configuration = services.configuration.clone();
+    let internal = UserProvider::new(Arc::clone(&services.database), configuration);
+    match directory {
+        Some(directory) => Arc::new(ChainUserProvider::new([
+            Arc::new(internal) as Arc<dyn UserProviderInterface>,
+            Arc::new(LdapUserProvider(directory)),
+        ])),
+        None => Arc::new(internal),
     }
 }
 

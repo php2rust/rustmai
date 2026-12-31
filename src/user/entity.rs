@@ -216,7 +216,11 @@ pub fn add_role(user: &Object, role: &str) -> Result<(), Thrown> {
 }
 
 /// `setRoles($roles)`.
-fn set_roles(user: &Object, roles: &Value) -> Result<(), Thrown> {
+///
+/// # Errors
+///
+/// The entity has no roles.
+pub fn set_roles(user: &Object, roles: &Value) -> Result<(), Thrown> {
     write(user, "roles", PhpArray::new().into())?;
     if let Value::Array(roles) = roles {
         for role in roles.values().filter_map(text) {
@@ -347,10 +351,12 @@ pub fn register() {
         ("getPlainApiToken", "plainApiToken"),
         ("getSignatureDate", "signatureDate"),
         ("isTotpAuthenticationEnabled", "totpEnabled"),
+        ("getAuth", "auth"),
     ] {
         getter(USER, name, property);
     }
     register_method(USER, "setUsername", void_method(set_username));
+    register_method(USER, "setUserIdentifier", void_method(set_username));
     cutting_setter("setAlias", "alias", 60);
     cutting_setter("setTitle", "title", 50);
     cutting_setter("setAccountNumber", "accountNumber", 30);

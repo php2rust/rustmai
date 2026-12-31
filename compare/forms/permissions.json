@@ -26,8 +26,8 @@
   {"name": "unknown permission", "user": "boss", "signs_in": true, "path": "/en/admin/permissions", "action": "/en/admin/permissions/roles/501/nothing", "json": {"value": true}, "denied": true},
   {"name": "unknown role", "user": "boss", "signs_in": true, "path": "/en/admin/permissions", "action": "/en/admin/permissions/roles/999/view_tag", "json": {"value": true}, "denied": true},
   {"name": "role is no number", "user": "boss", "signs_in": true, "path": "/en/admin/permissions", "action": "/en/admin/permissions/roles/abc/view_tag", "json": {"value": true}, "denied": true},
-  {"name": "fixed permission", "user": "boss", "signs_in": true, "path": "/en/admin/permissions", "action": "/en/admin/permissions/roles/61/view_user", "json": {"value": false}},
-  {"name": "fixed permission stays", "user": "boss", "signs_in": true, "path": "/en/admin/permissions", "action": "/en/admin/permissions/roles/61/view_user", "json": {"value": true}},
-  {"name": "another permission of a super administrator", "user": "boss", "signs_in": true, "path": "/en/admin/permissions", "action": "/en/admin/permissions/roles/61/view_tag", "json": {"value": false}},
+  {"name": "fixed permission", "user": "boss", "signs_in": true, "path": "/en/admin/permissions", "action": "/en/admin/permissions/roles/{super_admin}/view_user", "json": {"value": false}},
+  {"name": "fixed permission stays", "user": "boss", "signs_in": true, "path": "/en/admin/permissions", "action": "/en/admin/permissions/roles/{super_admin}/view_user", "json": {"value": true}},
+  {"name": "another permission of a super administrator", "user": "boss", "signs_in": true, "path": "/en/admin/permissions", "action": "/en/admin/permissions/roles/{super_admin}/view_tag", "json": {"value": false}},
   {"name": "no permission", "user": "lead", "signs_in": true, "path": "/en/admin/permissions", "action": "/en/admin/permissions/roles/501/view_tag", "json": {"value": true}, "denied": true}
 ]

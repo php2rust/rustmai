@@ -1,0 +1,3 @@
+kimai:
+    ldap:
+        connection: { useSsl: true, useStartTls: true }

@@ -134,6 +134,8 @@ missing_panics_doc = "warn"
 [dependencies]
 # The ported packages (MIT), by branch "main"; Cargo.lock records the commits.
 symfony-asset = { package = "php2rs-rustfony-asset", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-config = { package = "php2rs-rustfony-config", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-yaml = { package = "php2rs-rustfony-yaml", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-console = { package = "php2rs-rustfony-console", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-cache = { package = "php2rs-rustfony-cache", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main", features = ["pdo", "rate-limiter"] }
@@ -141,6 +143,7 @@ symfony-doctrine-bridge = { package = "php2rs-rustfony-doctrine-bridge", git = "
 symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-form = { package = "php2rs-rustfony-form", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-ldap = { package = "php2rs-rustfony-ldap", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main", features = ["security"] }
 symfony-mailer = { package = "php2rs-rustfony-mailer", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-mime = { package = "php2rs-rustfony-mime", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-intl = { package = "php2rs-rustfony-intl", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
@@ -160,7 +163,6 @@ symfony-translation = { package = "php2rs-rustfony-translation", git = "https://
 symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-type-info = { package = "php2rs-rustfony-type-info", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-validator = { package = "php2rs-rustfony-validator", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
-symfony-yaml = { package = "php2rs-rustfony-yaml", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony_twig_bridge = { package = "php2rs-rustfony-twig-bridge", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 php2rs-compatibility-tools = { git = "https://github.com/php2rust/compatibility-tools", branch = "main", features = ["dom", "dom-html"] }
 php2rs-doctrine-dbal = { git = "https://github.com/php2rust/doctrine--dbal-rs", branch = "main", default-features = false, features = ["pdo_mysql"] }
@@ -191,6 +193,16 @@ lopdf = "0.45.0"
 comrak = { version = "1.5.0", default-features = false }
 quick-xml = "0.43.0"
 umya-spreadsheet = "3.1.1"
+aes = "0.9.4"
+cbc = { version = "0.2.1", features = ["alloc"] }
+flate2 = "1"
+getrandom = { version = "0.4.4", features = ["sys_rng"] }
+rsa = { version = "0.10.0", features = ["pkcs1v15"] }
+sha2 = { version = "0.11.0", features = ["oid"] }
+samael-crypto = "0.1.0"
+sha1 = { version = "0.11.0", features = ["oid"] }
+tempfile = "3"
+uppsala = "0.12.4"
 zip = { version = "9.10.1", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]

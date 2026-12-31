@@ -247,7 +247,11 @@ def send(browser: Browser, submission: dict, page) -> list[tuple[int, str, str]]
         token = re.search(r'id="permission-token" data-value="([^"]+)"', page[2])
         content = {"token": token[1] if token else "", **submission["json"]}
         body = json.dumps(content).encode()
-        answer = request(browser, submission["action"], body, {"Content-Type": "application/json", **headers})
+        # Each installation gives its own numbers to the roles.
+        found = sql("SELECT CONCAT('id ', id) FROM kimai2_roles WHERE name = 'ROLE_SUPER_ADMIN';")
+        role = re.search(r"^id (\d+)$", found, re.MULTILINE)
+        action = submission["action"].replace("{super_admin}", role[1] if role else "0")
+        answer = request(browser, action, body, {"Content-Type": "application/json", **headers})
         return [(*answer[:2], TOKEN.sub('"token":"..."', answer[2]))]
     form = Fields(submission.get("form", FORM))
     form.feed(page[2])

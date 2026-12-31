@@ -1,0 +1,11 @@
+kimai:
+    permissions:
+        sets:
+            TEMPLATES: [manage_invoice_template, own_new_permission]
+            TAGS: [view_tag]
+        maps:
+            ROLE_TEAMLEAD: [TEMPLATES]
+            ROLE_WORKER: [TAGS, TIMESHEET]
+        roles:
+            ROLE_USER: [view_team_customer]
+            ROLE_ALONE: [view_team_customer]

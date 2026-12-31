@@ -1,0 +1,3 @@
+kimai:
+    ldap:
+        activate: true

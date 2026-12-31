@@ -1,15 +1,13 @@
 //! `src/Form/UserEditType.php` and `UserCreateType.php`: the forms for the
 //! account of a user and for a new user.
-//!
-//! The option `include_auth` is not ported, because it needs a login with LDAP
-//! or SAML.
 
 use std::any::Any;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value, php_array};
+use symfony_form::callable::Callable;
 use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{password_type, repeated_type, text_type};
+use symfony_form::extension::core::types::{choice_type, password_type, repeated_type, text_type};
 use symfony_form::form_builder_interface::FormBuilderInterface;
 use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
 use symfony_options_resolver::OptionsResolver;
@@ -20,8 +18,10 @@ use super::entity::{
 use super::fields::YES_NO_TYPE;
 use super::user::{USER_ROLE_TYPE, USER_TYPE};
 use super::{FormContext, is_on, set_defaults};
-use crate::doctrine::entity::id_of;
+use crate::doctrine::entity::{id_of, read_text, text};
 use crate::doctrine::mapping::USER;
+use crate::user::entity::{AUTH_INTERNAL, is_internal};
+use crate::user::external::switch_to_internal;
 
 /// `UserCreateType::class`.
 pub const USER_CREATE_TYPE: &str = "App\\Form\\UserCreateType";
@@ -114,6 +114,45 @@ fn add_account(
     Ok(())
 }
 
+/// Adds the field with which a super administrator gives an account of LDAP or
+/// SAML a password of this program.
+fn add_authentication(
+    context: &FormContext,
+    builder: &dyn FormBuilderInterface,
+    options: &PhpArray,
+) -> Result<(), Error> {
+    let edited = options.get(&Key::from("data")).and_then(Value::as_object);
+    let Some(user) = edited else {
+        return Ok(());
+    };
+    let is_allowed = is_on(options, "include_auth")
+        && !is_internal(user)?
+        && context.configuration.is_auth_change_allowed();
+    if !is_allowed {
+        return Ok(());
+    }
+    let current = read_text(user, "auth")?;
+    let mut choices = PhpArray::new();
+    choices.insert(current.to_uppercase().as_str(), Value::from(current));
+    choices.insert("authentication.internal", Value::from(AUTH_INTERNAL));
+    let setter = Callable::new(|arguments| {
+        if let [Value::Object(user), auth, ..] = arguments
+            && text(auth).as_deref() == Some(AUTH_INTERNAL)
+        {
+            switch_to_internal(user)?;
+        }
+        Ok(Value::Null)
+    });
+    let field = php_array![
+        "label" => "authentication",
+        "help" => "authentication.help",
+        "choices" => choices,
+        "setter" => setter.to_value(),
+    ];
+    builder.add("auth".into(), Some(choice_type::CLASS), field)?;
+    Ok(())
+}
+
 /// The options that both forms have.
 fn set_common_defaults(resolver: &OptionsResolver, groups: &[&str]) -> Result<(), Error> {
     let groups = groups.iter().copied().map(Value::from);
@@ -154,7 +193,8 @@ impl FormTypeInterface for UserEditType {
             ];
             builder.add("username".into(), Some(text_type::CLASS), username)?;
         }
-        add_account(&self.0, builder, options)
+        add_account(&self.0, builder, options)?;
+        add_authentication(&self.0, builder, options)
     }
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
@@ -163,6 +203,7 @@ impl FormTypeInterface for UserEditType {
             resolver,
             [
                 ("include_username", false.into()),
+                ("include_auth", false.into()),
                 ("include_password_reset", false.into()),
             ],
         )
