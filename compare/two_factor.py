@@ -3,6 +3,7 @@
 
     COMPARE_USERS=worker:password,lead:password,boss:password \\
         DATABASE_SHELL='mariadb ... kimai' CLEAR_CACHE='...' \\
+        REFERENCE_COMMAND='docker exec -e COLUMNS=500 kimai bin/console' \\
         python3 compare/two_factor.py
 
 The script uses the same database and variables as `forms.py`, and it makes the
@@ -17,7 +18,9 @@ import hashlib
 import hmac
 import os
 import re
+import shlex
 import struct
+import subprocess
 import sys
 import time
 
@@ -207,6 +210,25 @@ def login(comparison, accounts):
     again.get(HOME, "after the logout")
 
 
+def link(comparison, accounts):
+    """A login link needs the code too."""
+    command = shlex.split(os.environ["REFERENCE_COMMAND"]) + ["kimai:user:login-link", "worker@example.com"]
+    output = subprocess.run(command, check=True, capture_output=True, text=True).stdout
+    path = re.search(r"(?:/en)?/auth/link/check\?\S+", output)[0]
+    for name in ["link", "link with a code"]:
+        flow = Flow(comparison, name, accounts)
+        if name != "link":
+            flow.use_new_secret()
+        flow.get(path, "sign-in")
+        flow.get(HOME)
+        flow.get("/en/timesheet/")
+        if name != "link":
+            flow.get(FORM)
+            flow.send("right code", code(flow.secret))
+            flow.get(HOME, "after the code")
+    sql("UPDATE kimai2_users SET totp_enabled = 0, totp_secret = NULL WHERE username = 'worker';")
+
+
 def expire():
     """Moves the logins that are in progress to the past."""
     sql("UPDATE kimai2_sessions SET data = REPLACE(data, 'initiated_at\";i:17', 'initiated_at\";i:16');")
@@ -255,7 +277,7 @@ def main():
     change(reset + before)
     comparison = TwoFactorComparison()
     try:
-        for part in [activation, login, time_limit, throttling]:
+        for part in [link, activation, login, time_limit, throttling]:
             part(comparison, accounts)
     finally:
         change(reset + before)
