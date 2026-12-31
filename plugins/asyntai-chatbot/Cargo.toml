@@ -1,0 +1,29 @@
+[package]
+name = "rustmai-asyntai-chatbot"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Adds the Asyntai AI chat assistant to Kimai. It answers your users around the clock, in their language."
+homepage = "https://asyntai.com"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "asyntai_chatbot"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-security-csrf.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

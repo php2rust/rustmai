@@ -1,0 +1,38 @@
+{
+  "asyntai_chatbot": {
+    "path": "/{_locale}/admin/asyntai",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AsyntaiChatbotBundle\\Controller\\AsyntaiController::index",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  },
+  "asyntai_chatbot_connect": {
+    "path": "/{_locale}/admin/asyntai/connect",
+    "methods": ["POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AsyntaiChatbotBundle\\Controller\\AsyntaiController::connect",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  },
+  "asyntai_chatbot_display": {
+    "path": "/{_locale}/admin/asyntai/display",
+    "methods": ["POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AsyntaiChatbotBundle\\Controller\\AsyntaiController::display",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  },
+  "asyntai_chatbot_reset": {
+    "path": "/{_locale}/admin/asyntai/reset",
+    "methods": ["POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AsyntaiChatbotBundle\\Controller\\AsyntaiController::reset",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "weekly_overview": {
+    "path": "/{_locale}/admin/weekly-overview/",
+    "methods": ["GET", "POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\WeeklyOverviewBundle\\Controller\\WeeklyOverviewController::indexAction",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  }
+}

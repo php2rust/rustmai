@@ -1,0 +1,5 @@
+-- The settings and the pages without a connection.
+-- signs in
+-- /en/admin/asyntai
+-- /de/admin/asyntai
+-- /en/timesheet/

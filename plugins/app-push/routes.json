@@ -1,0 +1,37 @@
+{
+  "app_push_endpoints": {
+    "path": "/api/app-push/endpoints",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AppPushBundle\\Controller\\EndpointController::list"
+    }
+  },
+  "app_push_endpoint_add": {
+    "path": "/api/app-push/endpoints",
+    "methods": ["POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AppPushBundle\\Controller\\EndpointController::add"
+    }
+  },
+  "app_push_endpoint_remove": {
+    "path": "/api/app-push/endpoints",
+    "methods": ["DELETE"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AppPushBundle\\Controller\\EndpointController::remove"
+    }
+  },
+  "app_push_test": {
+    "path": "/api/app-push/test",
+    "methods": ["POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AppPushBundle\\Controller\\EndpointController::test"
+    }
+  },
+  "app_push_events": {
+    "path": "/api/app-push/events",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AppPushBundle\\Controller\\StreamController::__invoke"
+    }
+  }
+}
