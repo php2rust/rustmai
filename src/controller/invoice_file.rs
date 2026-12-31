@@ -197,8 +197,9 @@ fn entity(model: &Model<'_>, file: &str) -> Result<Object, Throwable> {
 }
 
 /// `createInvoice($model, $dispatcher)`: stores the file and the invoice, and
-/// marks the records as exported. The template becomes that of the customer, if
-/// the customer has none.
+/// marks the records as exported. A customer without a template gets the one of
+/// the invoice, but only in the memory, as in Kimai: Doctrine does not store a
+/// customer without `persist()` (`DEFERRED_EXPLICIT`).
 pub(crate) fn create(
     services: &Services,
     request: &RequestHandle,
