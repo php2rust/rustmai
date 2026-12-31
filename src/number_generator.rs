@@ -1,6 +1,8 @@
 //! `src/Utils/NumberGenerator.php`: makes a number from a format such as
 //! `{Y}-{cc,4}`, and `calculateNext...Number()` of the services.
 
+use std::sync::atomic::{AtomicI64, Ordering};
+
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::numeric::is_numeric;
 use php2rs_compatibility_tools::value::ops::to_int;
@@ -138,6 +140,8 @@ fn number_of(
 
 /// A number that no entity has, or `None` without a format. `count` gives
 /// how many entities there are, and `exists` tells if one has a number.
+/// `generated` is how far a service went with its last number: it does not
+/// give a number two times, also if nothing was stored.
 ///
 /// # Errors
 ///
@@ -146,6 +150,7 @@ pub fn next(
     format: &Value,
     counter: &str,
     date: &DateTimeImmutable,
+    generated: &AtomicI64,
     count: impl Fn() -> Result<i64, Thrown>,
     exists: impl Fn(&str) -> Result<bool, Thrown>,
 ) -> Result<Option<String>, Thrown> {
@@ -154,9 +159,11 @@ pub fn next(
     };
     // The numbers are texts, so the database cannot give the highest one.
     let count = count()?;
-    for skipped in 0..=SKIPPED_NUMBERS {
-        let number = number_of(&format, counter, date, count + 1 + skipped)?;
+    let first = generated.load(Ordering::Relaxed) + 1;
+    for distance in first..=first + SKIPPED_NUMBERS {
+        let number = number_of(&format, counter, date, count + distance)?;
         if !exists(&number)? {
+            generated.store(distance, Ordering::Relaxed);
             return Ok(Some(number));
         }
     }

@@ -27,7 +27,7 @@ pub fn link(project: &Object, team: &Object, adds: bool) -> Result<(), Thrown> {
 
 /// `setOrderDate()`, `setStart()` and `setEnd()`: the time zone of the date
 /// becomes that of the project.
-fn set_date(project: &Object, property: &str, value: Value) -> Result<(), Thrown> {
+pub fn set_date(project: &Object, property: &str, value: Value) -> Result<(), Thrown> {
     if let Some(date) = date_of(&value) {
         write(
             project,

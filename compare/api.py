@@ -42,7 +42,7 @@ def without_now(body: str) -> str:
         age = datetime.datetime.now(datetime.timezone.utc) - moment
         return "now" if abs(age.total_seconds()) < 60 else time[0]
 
-    return re.sub(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d{4}", write, body)
+    return re.sub(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:?\d\d", write, body)
 
 
 def with_ordered_preferences(body: str) -> str:
