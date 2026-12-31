@@ -1,0 +1,9 @@
+<span class="me-1 align-self-center" data-pomodoro-toolbar hidden>
+    <a href="{{ path('pomodoro_focus') }}" class="btn btn-default btn-icon px-sm-2" title="Open Pomodoro" aria-label="Open Pomodoro">
+        <i class="fas fa-hourglass-half me-1 text-center" style="font-size: 1.4em; width: 1em" aria-hidden="true"></i>
+        <span class="text-nowrap" data-pomodoro-time aria-hidden="true"></span>
+    </a>
+    {% if app.request.attributes.get('_route') != 'pomodoro_focus' %}
+        <span role="status" class="visually-hidden"></span>
+    {% endif %}
+</span>

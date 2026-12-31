@@ -1,0 +1,57 @@
+{
+  "pomodoro_focus": {
+    "path": "/{_locale}/focus",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\PomodoroBundle\\FocusController::focus",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "pomodoro_break": {
+    "path": "/{_locale}/focus/break",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\PomodoroBundle\\FocusController::focus",
+      "_locale": "en",
+      "break": true
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "pomodoro_default_duration": {
+    "path": "/{_locale}/focus/default-duration/{kind}",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\PomodoroBundle\\FocusController::saveDefaultDuration",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%",
+      "kind": "focus|break"
+    }
+  },
+  "pomodoro_active": {
+    "path": "/{_locale}/focus/active",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\PomodoroBundle\\FocusController::active",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}

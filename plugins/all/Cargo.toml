@@ -36,14 +36,17 @@ rustmai-fail2ban = { path = "../fail2ban" }
 rustmai-favourite-timesheet-api = { path = "../favourite-timesheet-api" }
 rustmai-gitlab = { path = "../gitlab" }
 rustmai-grades-reviews = { path = "../grades-reviews" }
+rustmai-guidelines = { path = "../guidelines" }
 rustmai-host-timezone = { path = "../host-timezone" }
 rustmai-invoice-emailer = { path = "../invoice-emailer" }
 rustmai-invoice-format-fixation = { path = "../invoice-format-fixation" }
 rustmai-lockdown-per-user = { path = "../lockdown-per-user" }
 rustmai-login-alerts = { path = "../login-alerts" }
 rustmai-loopback-auth = { path = "../loopback-auth" }
+rustmai-oidc = { path = "../oidc" }
 rustmai-personal-calendar-pref = { path = "../personal-calendar-pref" }
 rustmai-personal-tasks = { path = "../personal-tasks" }
+rustmai-pomodoro = { path = "../pomodoro" }
 rustmai-project-context-report = { path = "../project-context-report" }
 rustmai-quick-restart = { path = "../quick-restart" }
 rustmai-recalculate-rates = { path = "../recalculate-rates" }

@@ -1,0 +1,5 @@
+kimai:
+    permissions:
+        roles:
+            ROLE_ADMIN: ['guidelines_edit']
+            ROLE_SUPER_ADMIN: ['guidelines_edit']

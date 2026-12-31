@@ -1,0 +1,28 @@
+{
+  "guidelines_settings": {
+    "path": "/{_locale}/admin/guidelines",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\GuidelinesBundle\\Controller\\GuidelinesSettingsController::edit",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "guidelines_settings_save": {
+    "path": "/{_locale}/admin/guidelines",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\GuidelinesBundle\\Controller\\GuidelinesSettingsController::save",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}
