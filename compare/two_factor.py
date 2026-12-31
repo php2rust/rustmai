@@ -212,7 +212,8 @@ def login(comparison, accounts):
 
 def link(comparison, accounts):
     """A login link needs the code too."""
-    command = shlex.split(os.environ["REFERENCE_COMMAND"]) + ["kimai:user:login-link", "worker@example.com"]
+    address = sql("SELECT email FROM kimai2_users WHERE username = 'worker';").split()[-1]
+    command = shlex.split(os.environ["REFERENCE_COMMAND"]) + ["kimai:user:login-link", address]
     output = subprocess.run(command, check=True, capture_output=True, text=True).stdout
     path = re.search(r"(?:/en)?/auth/link/check\?\S+", output)[0]
     for name in ["link", "link with a code"]:
