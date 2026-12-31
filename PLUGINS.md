@@ -80,8 +80,9 @@ the comparison in `plugins/NAME/compare/`.
 | `ConfigureMainMenuEvent` | `change_menu` |
 | `PageActionsEvent` | `change_actions` |
 | `ThemeEvent` | `content` |
+| `UserDetailsEvent` | `change_user_links` |
 | `EventSubscriberInterface` for the events of Symfony (`kernel.request` and others) | `listeners`, with `kimai_rs::event_subscriber::listen` |
-| types of forms | `form_types` |
+| types of forms, `FormExtensionInterface` | `form_types`, `form_extensions` |
 | subscribers of the JMS serializer | `before_api_answer`, `change_api_answer` |
 | `CalculatorInterface`, `NumberGeneratorInterface` of invoices | `invoice_calculators`, `invoice_number_generators` |
 | `InvoiceModelHydrator`, `InvoiceItemHydrator` | `invoice_values`, `invoice_line_values` |
@@ -102,6 +103,11 @@ the comparison in `plugins/NAME/compare/`.
 | `TimesheetConstraint`, `ProjectConstraint` | `check_record`, `check_project` |
 | `EmailEvent`, `UserEmailEvent`, `EmailSelfRegistrationEvent`, `EmailPasswordResetEvent` | `before_mail` |
 | `PermissionsEvent` | `change_permissions` |
+| `LocaleService`, a changed `config/locales.php` | `change_locale` |
+| a Twig function `duration` | `duration` |
+| `RendererInterface` and `ExportRendererInterface` of exports | `timesheet_exporters`, `exporters` |
+| `AuthenticatorInterface` of the firewall for the pages | `authenticators` |
+| a firewall for the API in `security.yaml` | `api_firewalls` |
 | the events of customers, projects, activities, teams, users, time records and invoices (`…CreatePreEvent`, `…UpdatePostEvent` and others) | `on_event`; `Event::name()` is the name of the class in Kimai |
 
 The routes of a plugin come before those of the application, as in Kimai. If
@@ -113,8 +119,14 @@ values. `own_columns` gives the ones that a list or an exported file shows.
 Kimai and Rustmai store them in the same tables (`kimai2_customers_meta` and
 others), so the values stay when a project moves from one to the other.
 
+A listener for `TwoFactorFailureEvent::NAME` learns of a wrong second code.
+`kimai_rs::security::switch_user_listener()` lets a user with a role see the
+program as another user.
+
 `Event::services()` gives the services of the request to a method that has only
 the event. `SystemConfiguration::replace()` changes a setting for one request.
+`PageView::path()`, `is_granted()` and `script_value()` are the functions
+`path()`, `is_granted()` and the filter `json_encode|raw` of a template.
 `plugin_build::plugin("Name")` in `build.rs` prepares the texts and the
 templates, and the macros `kimai_rs::plugin_translations!()` and
 `kimai_rs::plugin_templates!()` give them to the crate.

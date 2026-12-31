@@ -84,7 +84,7 @@ pub fn view(name: &str) -> &'static str {
 }
 
 /// `getConfiguration()`: the settings for the script.
-pub fn configuration(configuration: &SystemConfiguration) -> PhpArray {
+pub fn configuration(configuration: &SystemConfiguration, user: &User) -> PhpArray {
     let find = |name: &str| configuration.find(&format!("calendar.{name}"));
     let string = |name| find(name).to_php_string().unwrap_or_default();
     let is_on = |name| find(name).is_truthy();
@@ -101,7 +101,7 @@ pub fn configuration(configuration: &SystemConfiguration) -> PhpArray {
         "entryTitlePattern" => find("title_pattern"),
     ];
     for plugin in plugins() {
-        plugin.change_calendar_configuration(&mut values);
+        plugin.change_calendar_configuration(user, &mut values);
     }
     values
 }

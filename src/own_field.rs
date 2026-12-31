@@ -17,6 +17,7 @@ use symfony_form::php::declare_class;
 use symfony_validator::constraint::Constraint;
 use symfony_validator::validator::ConstraintObject;
 
+use crate::configuration::SystemConfiguration;
 use crate::doctrine::entity::{items, read, read_text, text, write};
 use crate::doctrine::mapping::meta::META_FIELD;
 use crate::doctrine::mapping::{
@@ -228,12 +229,12 @@ pub fn set_field(entity: &Object, new: &Object) -> Result<(), Thrown> {
 /// # Errors
 ///
 /// What a plugin or the database reports.
-pub fn load(entity: &Object) -> Result<(), Thrown> {
+pub fn load(configuration: &SystemConfiguration, entity: &Object) -> Result<(), Thrown> {
     let Some(owner) = Owner::of(entity) else {
         return Ok(());
     };
     for plugin in plugins() {
-        for field in plugin.own_fields(owner, entity)? {
+        for field in plugin.own_fields(configuration, owner, entity)? {
             set_field(entity, &field.object(owner)?)?;
         }
     }

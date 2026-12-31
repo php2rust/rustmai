@@ -2,6 +2,7 @@
 //!
 //! An activity can be a deduction: the time of its records is negative.
 
+use kimai_rs::configuration::SystemConfiguration;
 use kimai_rs::own_field::{self, OwnField, Owner};
 use kimai_rs::plugin::{Metadata, Plugin};
 use kimai_rs::timesheet::calculators::{Calculation, RecordCalculator};
@@ -65,7 +66,12 @@ impl Plugin for DeductionTime {
         TRANSLATIONS
     }
 
-    fn own_fields(&self, owner: Owner, _: &Object) -> Result<Vec<OwnField>, Thrown> {
+    fn own_fields(
+        &self,
+        _: &SystemConfiguration,
+        owner: Owner,
+        _: &Object,
+    ) -> Result<Vec<OwnField>, Thrown> {
         if owner != Owner::Activity {
             return Ok(Vec::new());
         }

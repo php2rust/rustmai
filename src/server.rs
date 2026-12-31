@@ -8,6 +8,7 @@ use std::sync::Arc;
 use axum::Router;
 use symfony_http_foundation::POST_MAX_SIZE;
 use symfony_http_foundation::sapi::Ini;
+use symfony_runtime::error_handler::SymfonyErrorHandler;
 use symfony_runtime::server::{FrontController, ServerConfig};
 use tower_http::services::{ServeDir, ServeFile};
 
@@ -27,7 +28,9 @@ pub fn router(application: Arc<Application>, address: SocketAddr, static_dir: &P
         ..ServerConfig::default()
     };
     let kernel = Arc::new(move || Kernel::boot(&application));
-    let front_controller = FrontController::new(server, Ini::default(), kernel);
+    let front_controller = FrontController::new(server, Ini::default(), kernel)
+        // `autoload_runtime.php`: a page for an error that no listener handles.
+        .with_bootstrap(Arc::new(|| SymfonyErrorHandler::register(false)));
     Arc::new(front_controller)
         .router()
         .nest_service(

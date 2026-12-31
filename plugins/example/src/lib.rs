@@ -22,6 +22,7 @@ use std::sync::Arc;
 use kimai_rs::budget::{self, Statistic};
 use kimai_rs::calendar::{CalendarSource, DragSource};
 use kimai_rs::command::command;
+use kimai_rs::configuration::SystemConfiguration;
 use kimai_rs::doctrine::RequestDatabase;
 use kimai_rs::doctrine::entity::id_of;
 use kimai_rs::error::throwable;
@@ -189,8 +190,8 @@ impl Plugin for Example {
         Ok(())
     }
 
-    fn preference_values(&self) -> &'static [(&'static str, Option<&'static str>)] {
-        &[("example_mood", Some("happy"))]
+    fn preference_values(&self, _: &SystemConfiguration) -> Vec<(&'static str, Option<String>)> {
+        vec![("example_mood", Some("happy".to_owned()))]
     }
 
     fn preferences(&self, _: &Services, _: &Object) -> Result<Vec<Field>, Throwable> {
@@ -201,7 +202,12 @@ impl Plugin for Example {
         mood().map(|field| vec![field])
     }
 
-    fn own_fields(&self, owner: Owner, _: &Object) -> Result<Vec<OwnField>, Thrown> {
+    fn own_fields(
+        &self,
+        _: &SystemConfiguration,
+        owner: Owner,
+        _: &Object,
+    ) -> Result<Vec<OwnField>, Thrown> {
         field::all(owner)
     }
 
@@ -246,7 +252,7 @@ impl Plugin for Example {
         invoice::after(model, document, content)
     }
 
-    fn change_calendar_configuration(&self, configuration: &mut PhpArray) {
+    fn change_calendar_configuration(&self, _: &User, configuration: &mut PhpArray) {
         configuration.insert("dayLimit", 7.into());
     }
 

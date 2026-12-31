@@ -47,7 +47,7 @@ impl ProjectService {
         if let Some(customer) = customer {
             write(&project, "customer", Value::Object(customer.clone()))?;
         }
-        own_field::load(&project)?;
+        own_field::load(&self.rules.configuration, &project)?;
         Subject::new(&self.rules.database, Kind::Project, &project).notify(Moment::Create)?;
         Ok(project)
     }

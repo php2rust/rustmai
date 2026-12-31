@@ -17,6 +17,7 @@ use symfony_http_foundation::session::storage::native_session_storage_factory::N
 use symfony_http_kernel::argument_resolver::ArgumentResolver;
 use symfony_http_kernel::controller::{ControllerResolverInterface, ResponseHandle};
 use symfony_http_kernel::controller_resolver::{ClassRegistry, ControllerResolver};
+use symfony_http_kernel::debug_handlers_listener::{DebugHandlersListener, WebMode};
 use symfony_http_kernel::disallow_robots_indexing_listener::DisallowRobotsIndexingListener;
 use symfony_http_kernel::error_listener::ErrorListener;
 use symfony_http_kernel::event::RequestEvent;
@@ -138,7 +139,8 @@ impl Kernel {
             Vec::new(),
             Vec::new(),
         );
-        let subscribers: [Arc<dyn EventSubscriber>; 7] = [
+        let subscribers: [Arc<dyn EventSubscriber>; 8] = [
+            Arc::new(DebugHandlersListener::new(None, Some(WebMode::Bool(true)))),
             Arc::new(ValidateRequestListener),
             Arc::new(session_listener(services)?),
             Arc::new(router),

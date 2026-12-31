@@ -197,6 +197,14 @@ fn query_builder(manager: &EntityManager, query: &UserQuery) -> Result<QueryBuil
     if let Some(role) = &query.role {
         add_role(&mut builder, role)?;
     }
+    if let Some(is_system_account) = query.is_system_account {
+        let condition = builder.expr().eq("u.systemAccount", ":system");
+        builder.and_where(vec![condition.into()])?.set_parameter(
+            "system",
+            is_system_account,
+            Some(BOOLEAN.into()),
+        );
+    }
     if let Some(search) = &query.base.search_term {
         add_search_term(&mut builder, &SEARCH, search)?;
     }

@@ -129,7 +129,7 @@ fn save(
     request: &RequestHandle,
     template: &Object,
 ) -> Result<Response, Throwable> {
-    own_field::load(template).map_err(throwable)?;
+    own_field::load(&services.configuration, template).map_err(throwable)?;
     let action = match id_of(template).map_err(throwable)? {
         Some(id) => url(
             services,

@@ -3,6 +3,7 @@
 //! A user has a tax number and a number of dependents, and the API gives the
 //! mail address as a preference.
 
+use kimai_rs::configuration::SystemConfiguration;
 use kimai_rs::doctrine::entity::read_text;
 use kimai_rs::doctrine::mapping::USER;
 use kimai_rs::own_field::Location;
@@ -47,12 +48,10 @@ impl Plugin for CustomFields {
         }
     }
 
-    fn preference_values(&self) -> &'static [(&'static str, Option<&'static str>)] {
-        &[
-            ("tax_number", Some("")),
-            ("dependents", Some("")),
-            (EMAIL, Some("")),
-        ]
+    fn preference_values(&self, _: &SystemConfiguration) -> Vec<(&'static str, Option<String>)> {
+        ["tax_number", "dependents", EMAIL]
+            .map(|name| (name, Some(String::new())))
+            .into()
     }
 
     fn preferences(&self, _: &Services, _: &Object) -> Result<Vec<Field>, Throwable> {

@@ -161,7 +161,7 @@ fn show(
         "initial_date" => date,
         "form" => view_object(&form),
         "user" => profile.value,
-        "config" => calendar::configuration(&services.configuration),
+        "config" => calendar::configuration(&services.configuration, &current),
         "dragAndDrop" => drag_and_drop,
         "google" => calendar::google(&services.configuration, &profile.user),
         "sources" => calendar::sources(&profile.user),

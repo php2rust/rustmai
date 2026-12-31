@@ -38,14 +38,21 @@ pub fn pool(data: &Path, name: &str) -> Result<SharedAdapter, Throwable> {
     Ok(SharedAdapter(Arc::new(adapter(data, name)?)))
 }
 
-/// Deletes the counts that are too old, which nobody reads again.
+/// Deletes the counts that are too old, which nobody reads again, also those
+/// of the plugins.
 ///
 /// # Errors
 ///
 /// See [`pool`].
 pub fn clear_old(data: &Path) -> Result<(), Throwable> {
-    for name in [RATE_LIMITER, LOGIN_LINKS] {
-        adapter(data, name)?.prune();
+    let Ok(pools) = data.join(DIRECTORY).read_dir() else {
+        // There is no count yet.
+        return Ok(());
+    };
+    for pool in pools.flatten() {
+        if let Some(name) = pool.file_name().to_str() {
+            adapter(data, name)?.prune();
+        }
     }
     Ok(())
 }

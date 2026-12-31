@@ -74,7 +74,11 @@ fn plugin_content(call: &Call<'_>, name: &str) -> Result<Value, Error> {
         return Ok(Value::from(""));
     };
     with_extension(call, |extension| {
+        let is_granted =
+            |attribute: &str, subject: &Value| extension.is_granted(attribute, subject);
         let page = PageView {
+            router: &extension.router,
+            is_granted: &is_granted,
             user: extension.page.user.as_ref().and_then(User::of),
             locale: &extension.page.locale,
             configuration: &extension.configuration,
@@ -300,7 +304,12 @@ pub fn tabler_user(call: &Call<'_>, _: Vec<Value>) -> R {
         };
         let is_granted =
             |attribute: &str, subject: &Value| extension.is_granted(attribute, subject);
-        let links = menu::user_links(user, &object, &is_granted)?;
+        let mut links = menu::user_links(user, &object, &is_granted)?;
+        if let Some(services) = extension.database.services() {
+            for plugin in plugins() {
+                plugin.change_user_links(&services, &mut links, &is_granted)?;
+            }
+        }
         Ok(view_object(
             "KevinPapst\\TablerBundle\\Event\\UserDetailsEvent",
             [
@@ -592,7 +601,12 @@ pub fn date_format(_: &Call<'_>, arguments: Vec<Value>) -> R {
 pub fn duration(call: &Call<'_>, arguments: Vec<Value>) -> R {
     let seconds = timesheet::seconds_of(arguments.first().unwrap_or(&Value::Null))?;
     if !arguments.get(1).is_some_and(Value::is_truthy) {
-        return Ok(Value::from(timesheet::duration::format(seconds)));
+        let own = plugins()
+            .iter()
+            .rev()
+            .find_map(|plugin| plugin.duration(seconds));
+        let text = own.unwrap_or_else(|| timesheet::duration::format(seconds));
+        return Ok(Value::from(text));
     }
     with_extension(call, |extension| {
         let hours = format::decimal(extension.format_locale(), hours(seconds))?;

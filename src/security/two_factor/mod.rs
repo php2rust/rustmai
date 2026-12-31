@@ -15,11 +15,11 @@ mod token;
 pub mod totp;
 mod voters;
 
-use std::sync::Arc;
+use std::sync::{Arc, Weak};
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::{Object, PhpArray, PhpString, Thrown, Value, php_array};
-use symfony_event_dispatcher::EventDispatcherInterface;
+use symfony_event_dispatcher::{Event, EventDispatcherInterface, EventObject};
 use symfony_http_foundation::exception::Error as RequestError;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_object::RequestObject;
@@ -99,12 +99,38 @@ pub trait Provider: Send + Sync {
 /// The two-factor login of the firewall.
 pub struct TwoFactor {
     providers: Vec<Box<dyn Provider>>,
+    /// Weak, because the dispatcher holds the listeners of this object.
+    dispatcher: Weak<dyn EventDispatcherInterface>,
     token_storage: Arc<dyn TokenStorageInterface>,
     http_utils: Arc<HttpUtils>,
     request_stack: RequestStack,
     access_map: Arc<dyn AccessMapInterface>,
     decisions: Arc<dyn AccessDecisionManagerInterface>,
     secret: String,
+}
+
+/// `TwoFactorAuthenticationEvent` with the name `TwoFactorAuthenticationEvents::
+/// FAILURE`: the password was right, but not the code.
+pub struct TwoFactorFailureEvent {
+    parent: Event,
+    pub request: RequestHandle,
+    /// `getToken()->getUserIdentifier()`.
+    pub user: String,
+}
+
+impl TwoFactorFailureEvent {
+    /// The name of the event.
+    pub const NAME: &str = "scheb_two_factor.authentication.failure";
+}
+
+impl EventObject for TwoFactorFailureEvent {
+    fn class(&self) -> &'static str {
+        "Scheb\\TwoFactorBundle\\Security\\TwoFactor\\Event\\TwoFactorAuthenticationEvent"
+    }
+
+    fn is_propagation_stopped(&self) -> bool {
+        self.parent.is_propagation_stopped()
+    }
 }
 
 /// `AccessDeniedException` for a request.
@@ -126,8 +152,13 @@ fn is_public(attributes: Option<&PhpArray>) -> bool {
 
 impl TwoFactor {
     /// The two-factor login with the services of a request.
-    pub fn new(services: &Services, access_map: Arc<dyn AccessMapInterface>) -> Self {
+    pub fn new(
+        services: &Services,
+        dispatcher: &Arc<dyn EventDispatcherInterface>,
+        access_map: Arc<dyn AccessMapInterface>,
+    ) -> Self {
         Self {
+            dispatcher: Arc::downgrade(dispatcher),
             providers: vec![Box::new(TotpProvider(services.config().data_dir.clone()))],
             token_storage: Arc::clone(&services.token_storage) as _,
             http_utils: Arc::clone(&services.http_utils),
@@ -158,6 +189,21 @@ impl TwoFactor {
     /// The listener of the firewall that closes the pages.
     pub fn access_listener(self: &Arc<Self>) -> Arc<dyn FirewallListenerInterface> {
         Arc::new(TwoFactorAccessListener(Arc::clone(self)))
+    }
+
+    /// `dispatchTwoFactorAuthenticationEvent(FAILURE, $request, $token)`.
+    fn report_failure(&self, request: &RequestHandle) -> Result<(), Throwable> {
+        let (Some(dispatcher), Some(token)) = (self.dispatcher.upgrade(), self.current_token()?)
+        else {
+            return Ok(());
+        };
+        let mut event = TwoFactorFailureEvent {
+            parent: Event::default(),
+            request: request.clone(),
+            user: token.get_user_identifier(),
+        };
+        let result = dispatcher.dispatch(&mut event, Some(TwoFactorFailureEvent::NAME));
+        result.map(drop).map_err(Arc::from)
     }
 
     /// The token of the user, if the login is in progress.

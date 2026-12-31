@@ -21,11 +21,12 @@ use symfony_routing::url_generator::ReferenceType;
 use super::api::API_FORMS;
 use super::fields::{BILLABLE_TYPE, YES_NO_TYPE};
 use super::{FormContext, define, is_on, merge_attributes, option, resolver_error};
+use crate::plugin::plugins;
 use crate::routing::Router;
 
 /// The extensions, in the order of the container of Symfony.
-pub fn all(context: &FormContext) -> Vec<FormTypeExtensionRef> {
-    vec![
+pub fn all(context: &Arc<FormContext>) -> Vec<FormTypeExtensionRef> {
+    let mut extensions: Vec<FormTypeExtensionRef> = vec![
         Arc::new(DocumentationLinkExtension),
         Arc::new(EnhancedChoiceTypeExtension),
         Arc::new(HelpTranslationDomainExtension),
@@ -34,7 +35,10 @@ pub fn all(context: &FormContext) -> Vec<FormTypeExtensionRef> {
             router: Arc::clone(&context.router),
         }),
         Arc::new(ApiFormExtension),
-    ]
+    ];
+    let plugins = plugins().iter();
+    extensions.extend(plugins.flat_map(|plugin| plugin.form_extensions(context)));
+    extensions
 }
 
 /// The chapter of the manual that a field has a link to.

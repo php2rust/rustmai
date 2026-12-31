@@ -93,8 +93,8 @@ fn default_preferences(
         ("export_decimal", fixed("")),
     ];
     let plugins = plugins().iter();
-    let plugins = plugins.flat_map(|plugin| plugin.preference_values());
-    preferences.extend(plugins.map(|(name, value)| (*name, value.map(str::to_owned))));
+    let plugins = plugins.flat_map(|plugin| plugin.preference_values(configuration));
+    preferences.extend(plugins);
     preferences
 }
 

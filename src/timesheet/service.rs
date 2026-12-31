@@ -73,7 +73,7 @@ impl TimesheetService {
     ///
     /// The settings are not valid.
     pub fn prepare(&self, record: &Timesheet, parameters: &PhpArray) -> Result<(), Thrown> {
-        own_field::load(record.object())?;
+        own_field::load(&self.rules.configuration, record.object())?;
         let mode = TrackingMode::active(&self.rules.configuration)?;
         let owner = self.rules.owner(record)?;
         mode.create(&self.rules.configuration, record, &owner, parameters)?;

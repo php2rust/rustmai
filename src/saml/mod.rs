@@ -5,11 +5,15 @@ mod logout;
 mod provider;
 pub mod toolkit;
 
+use std::sync::Arc;
+
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::Value;
 use symfony_http_foundation::exception::Error as FoundationError;
 use symfony_http_foundation::request::Request;
 use symfony_http_kernel::exception::Throwable;
+use symfony_security_core::Error;
+use symfony_security_core::user::UserRef;
 
 pub use self::authenticator::SamlAuthenticator;
 pub use self::logout::register;
@@ -22,6 +26,25 @@ use crate::services::Services;
 
 /// The script that answers all requests of Kimai.
 const SCRIPT: &str = "/index.php";
+
+/// `SamlProvider::findUser($token)`: the user with a name, for a plugin that
+/// has another way to sign in. An unknown user is made, and the user gets the
+/// attributes as after a sign-in with SAML.
+///
+/// # Errors
+///
+/// The name is almost that of another user, or the values do not fit.
+pub fn find_user(
+    services: &Arc<Services>,
+    identifier: String,
+    attributes: Vec<(String, Vec<String>)>,
+) -> Result<UserRef, Error> {
+    let login = provider::LoginAttributes {
+        identifier,
+        attributes,
+    };
+    provider::SamlProvider(Arc::clone(services)).find_user(&login)
+}
 
 /// `SamlAuthFactory::create()`: the connection to the identity provider for
 /// one request.

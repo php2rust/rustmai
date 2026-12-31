@@ -79,7 +79,7 @@ pub(super) fn change_field(
     request: &RequestHandle,
     entity: &Object,
 ) -> Result<(), Throwable> {
-    own_field::load(entity).map_err(throwable)?;
+    own_field::load(&services.configuration, entity).map_err(throwable)?;
     let (name, value) = Parameters::of_body(request).field()?;
     if name.starts_with('_') {
         let message = format!("Cannot modify internal field: {name}");

@@ -165,12 +165,31 @@ impl AuthenticationSuccessHandlerInterface for AccessTokenSuccessHandler {
     }
 }
 
-/// The listeners of the firewall. It has a dispatcher of its own, because the
-/// limit of the failed logins, the session and the remember-me cookie are only
-/// for the other firewall.
+/// `ApiRequestMatcher` and the listeners for the access tokens.
 pub(super) fn firewall(
     services: &Arc<Services>,
     provider: &Arc<dyn UserProviderInterface>,
+) -> Result<FirewallListeners, Throwable> {
+    let authenticator: Arc<dyn AuthenticatorInterface> = Arc::new(AccessTokenAuthenticator::new(
+        Arc::new(AccessTokenHandler {
+            database: Arc::clone(&services.database),
+        }),
+        Arc::new(HeaderAccessTokenExtractor::default()),
+        Some(Arc::clone(provider)),
+        Some(Arc::new(AccessTokenSuccessHandler)),
+        None,
+        None,
+    ));
+    listeners(services, provider, &authenticator)
+}
+
+/// The listeners of a firewall without a session. It has a dispatcher of its own, because the
+/// limit of the failed logins, the session and the remember-me cookie are only
+/// for the other firewall.
+pub(super) fn listeners(
+    services: &Arc<Services>,
+    provider: &Arc<dyn UserProviderInterface>,
+    authenticator: &Arc<dyn AuthenticatorInterface>,
 ) -> Result<FirewallListeners, Throwable> {
     let dispatcher = EventDispatcher::new();
     let provider_listener: Object = Arc::new(UserProviderListener::new(Arc::clone(provider)));
@@ -185,19 +204,9 @@ pub(super) fn firewall(
     register_login(services, &dispatcher)?;
     register_plugins(services, &dispatcher)?;
 
-    let authenticator: Arc<dyn AuthenticatorInterface> = Arc::new(AccessTokenAuthenticator::new(
-        Arc::new(AccessTokenHandler {
-            database: Arc::clone(&services.database),
-        }),
-        Arc::new(HeaderAccessTokenExtractor::default()),
-        Some(Arc::clone(provider)),
-        Some(Arc::new(AccessTokenSuccessHandler)),
-        None,
-        None,
-    ));
     let token_storage = &services.token_storage;
     let manager = AuthenticatorManager::new(
-        vec![AuthenticatorObject::value(&authenticator)],
+        vec![AuthenticatorObject::value(authenticator)],
         Arc::clone(token_storage) as _,
         Arc::new(dispatcher),
         FIREWALL,
