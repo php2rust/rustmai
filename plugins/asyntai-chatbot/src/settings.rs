@@ -134,8 +134,7 @@ pub(crate) fn save_connection(
 /// `saveDisplay($showUsers, $showLogin)`.
 pub(crate) fn save_display(
     services: &Services,
-    shows_to_users: bool,
-    shows_on_login: bool,
+    [shows_to_users, shows_on_login]: [bool; 2],
 ) -> Result<(), Throwable> {
     let settings = [(SHOW_USERS, shows_to_users), (SHOW_LOGIN, shows_on_login)];
     write(

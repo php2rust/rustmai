@@ -123,8 +123,7 @@ fn reassign(days: &mut Days, gap: i64) -> Result<(), Thrown> {
             && midnight(&name, zone).is_some_and(|midnight| *latest > midnight)
         {
             let mut moved = Vec::new();
-            let mut is_empty = false;
-            if let Some(day) = days.get_mut(&name) {
+            let is_empty = if let Some(day) = days.get_mut(&name) {
                 day.entries.retain(|entry| {
                     let belongs = entry.begin - *latest <= gap;
                     if belongs {
@@ -133,8 +132,10 @@ fn reassign(days: &mut Days, gap: i64) -> Result<(), Thrown> {
                     }
                     !belongs
                 });
-                is_empty = day.entries.is_empty();
-            }
+                day.entries.is_empty()
+            } else {
+                false
+            };
             if let Some(day) = days.get_mut(day_before) {
                 day.entries.extend(moved);
             }

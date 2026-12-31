@@ -6309,6 +6309,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-app-push"
+version = "1.0.1"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-event-dispatcher",
+ "php2rs-rustfony-http-client",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "serde",
+ "serde_json",
+ "tracing",
+]
+
+[[package]]
 name = "rustmai-archive-timesheets-command"
 version = "2.0.1"
 dependencies = [
@@ -6316,6 +6331,20 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-doctrine-orm",
  "php2rs-rustfony-console",
+]
+
+[[package]]
+name = "rustmai-asyntai-chatbot"
+version = "1.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-security-csrf",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
+ "plugin-build",
 ]
 
 [[package]]
@@ -6340,6 +6369,19 @@ dependencies = [
  "php2rs-rustfony-http-kernel",
  "php2rs-twigphp-twig",
  "tracing",
+]
+
+[[package]]
+name = "rustmai-compact-week-report"
+version = "0.1.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
+ "plugin-build",
 ]
 
 [[package]]
@@ -6368,6 +6410,18 @@ dependencies = [
  "php2rs-rustfony-form",
  "php2rs-rustfony-http-kernel",
  "php2rs-rustfony-validator",
+]
+
+[[package]]
+name = "rustmai-customer-groups"
+version = "1.5.1"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-twigphp-twig",
+ "serde_json",
 ]
 
 [[package]]
@@ -6407,6 +6461,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-duration-rounding"
+version = "2.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-validator",
+]
+
+[[package]]
 name = "rustmai-fail2ban"
 version = "2.3.0"
 dependencies = [
@@ -6440,6 +6504,21 @@ dependencies = [
  "php2rs-rustfony-http-client",
  "php2rs-rustfony-validator",
  "plugin-build",
+ "tracing",
+]
+
+[[package]]
+name = "rustmai-grades-reviews"
+version = "1.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-client",
+ "php2rs-rustfony-validator",
+ "plugin-build",
+ "serde_json",
  "tracing",
 ]
 
@@ -6521,6 +6600,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-personal-tasks"
+version = "1.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-doctrine-persistence",
+ "php2rs-rustfony-doctrine-bridge",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-security-csrf",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+]
+
+[[package]]
 name = "rustmai-plugins"
 version = "0.1.0"
 dependencies = [
@@ -6529,35 +6628,66 @@ dependencies = [
  "rustmai-activity-icon",
  "rustmai-api-jwt",
  "rustmai-api-user-permissions",
+ "rustmai-app-push",
  "rustmai-archive-timesheets-command",
+ "rustmai-asyntai-chatbot",
  "rustmai-auto-profile",
  "rustmai-auto-refresh",
+ "rustmai-compact-week-report",
  "rustmai-custom-css",
  "rustmai-custom-fields",
+ "rustmai-customer-groups",
  "rustmai-dash-news",
  "rustmai-deduction-time",
  "rustmai-description-suggestions",
+ "rustmai-duration-rounding",
  "rustmai-fail2ban",
  "rustmai-favourite-timesheet-api",
  "rustmai-gitlab",
+ "rustmai-grades-reviews",
  "rustmai-host-timezone",
  "rustmai-invoice-format-fixation",
  "rustmai-lockdown-per-user",
  "rustmai-login-alerts",
  "rustmai-loopback-auth",
  "rustmai-personal-calendar-pref",
+ "rustmai-personal-tasks",
+ "rustmai-project-context-report",
  "rustmai-quick-restart",
  "rustmai-recalculate-rates",
  "rustmai-resizable-columns",
+ "rustmai-running-balance",
  "rustmai-security-headers",
+ "rustmai-simple-accounting",
  "rustmai-slovak",
+ "rustmai-small-business-rule",
  "rustmai-statistics",
  "rustmai-switch-user",
+ "rustmai-timer-notes",
  "rustmai-timer-seconds",
  "rustmai-timesheet-category",
  "rustmai-timesheet-renderer",
+ "rustmai-user-activity-report",
  "rustmai-user-preference",
  "rustmai-weekend-tracking",
+ "rustmai-weekly-overview",
+ "rustmai-weekly-targets",
+ "rustmai-working-time-span",
+]
+
+[[package]]
+name = "rustmai-project-context-report"
+version = "1.1.4"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
+ "plugin-build",
 ]
 
 [[package]]
@@ -6595,6 +6725,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-running-balance"
+version = "0.1.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+]
+
+[[package]]
 name = "rustmai-security-headers"
 version = "2.0.0"
 dependencies = [
@@ -6602,6 +6748,21 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher",
  "php2rs-rustfony-http-foundation",
  "php2rs-rustfony-http-kernel",
+]
+
+[[package]]
+name = "rustmai-simple-accounting"
+version = "1.1.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
+ "plugin-build",
 ]
 
 [[package]]
@@ -6614,6 +6775,18 @@ dependencies = [
  "php2rs-rustfony-twig-bridge",
  "php2rs-twigphp-string-extra",
  "php2rs-twigphp-twig",
+ "plugin-build",
+]
+
+[[package]]
+name = "rustmai-small-business-rule"
+version = "2.2.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-validator",
  "plugin-build",
 ]
 
@@ -6641,6 +6814,17 @@ dependencies = [
  "php2rs-rustfony-security-http",
  "php2rs-rustfony-translation-contracts",
  "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+]
+
+[[package]]
+name = "rustmai-timer-notes"
+version = "1.2.1"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-translation-contracts",
  "php2rs-twigphp-twig",
  "plugin-build",
 ]
@@ -6678,6 +6862,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-user-activity-report"
+version = "1.1.1"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+]
+
+[[package]]
 name = "rustmai-user-preference"
 version = "1.0.0"
 dependencies = [
@@ -6694,6 +6893,50 @@ version = "0.1.0"
 dependencies = [
  "kimai-rs",
  "php2rs-compatibility-tools",
+]
+
+[[package]]
+name = "rustmai-weekly-overview"
+version = "0.1.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+]
+
+[[package]]
+name = "rustmai-weekly-targets"
+version = "1.4.1"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-client",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+]
+
+[[package]]
+name = "rustmai-working-time-span"
+version = "1.3.2"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-validator",
+ "plugin-build",
 ]
 
 [[package]]

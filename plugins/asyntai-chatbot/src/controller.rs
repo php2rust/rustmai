@@ -114,7 +114,7 @@ fn connect(services: &Services, request: &RequestHandle) -> Result<(), Throwable
 /// `display($request)`.
 fn display(services: &Services, request: &RequestHandle) -> Result<(), Throwable> {
     let has = |name: &str| request.with(|request| request.request().has(name));
-    save_display(services, has("show_users"), has("show_login"))?;
+    save_display(services, [has("show_users"), has("show_login")])?;
     flash(request, "success", "asyntai.display_saved")
 }
 

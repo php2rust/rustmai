@@ -43,38 +43,38 @@ State: empty (not started), "in progress", "ported" or "not ported" with the rea
 | [kimai-mobile-setup-bundle](https://github.com/cloudrizon/kimai-mobile-setup-bundle) | cloudrizon | MIT | 359 | Kimai Mobile Setup Plugin streamlines workspace setup in the Kimai Mobile app by creating QR codes for the gen | not ported: it calls a method that Kimai 2.78 does not have, and Kimai 2.78 shows the QR code itself |
 | [AutoRefreshBundle](https://github.com/6801318d8d/AutoRefreshBundle) | 6801318d8d | MIT | 360 | Keep open Kimai pages up to date, within a second, with timesheets changed in the mobile app, another device o | ported: [`auto-refresh`](auto-refresh) |
 | [kimai2-custom-export](https://github.com/arno1979/kimai2-custom-export) | arno1979 | MIT (only in `composer.json`) | 408 | A Kimai 2 plugin | not ported: it calls database methods that Kimai 2.78 does not have |
-| [RunningBalanceBundle](https://github.com/Benimautner/RunningBalanceBundle) | Benimautner | AGPL-3.0 | 421 | A simple demo plugin for Kimai | |
+| [RunningBalanceBundle](https://github.com/Benimautner/RunningBalanceBundle) | Benimautner | AGPL-3.0 | 421 | A simple demo plugin for Kimai | ported: [`running-balance`](running-balance); the port also checks the right to see reports, and shows an empty chart for a project without a start |
 | [RecalculateRatesBundle](https://github.com/Keleo/RecalculateRatesBundle) | Keleo | MIT | 423 | A Kimai plugin, which forces recalculation of hourly/fixed rates on timesheet update | ported: [`recalculate-rates`](recalculate-rates) |
-| [kimai2-SmallBusinessRuleBundle](https://github.com/LiaraAlis/kimai2-SmallBusinessRuleBundle) | LiaraAlis | MIT | 429 | Kimai2 bundle which adds a function for small business regulation as it is possible in Germany and Austria | |
-| [kimai-plugin-compact-week-report](https://github.com/cloudchristoph/kimai-plugin-compact-week-report) | cloudchristoph | MIT | 438 | Kimai plugin with a compact weekly report: one row per customer/project without activity breakdown, with round | |
-| [kimai-sevdesk-plugin](https://github.com/vanlueckn/kimai-sevdesk-plugin) | vanlueckn | MIT (only in `composer.json`) | 438 | A plugin for kimai for creating invoices in sevdesk | |
-| [kimai-export-extras-bundle](https://github.com/FaliseDotCom/kimai-export-extras-bundle) | FaliseDotCom | MIT | 441 | Improvements to Kimai's exports: export templates keep their column order, and columns can be dragged into a n | |
-| [github-api-bundle](https://github.com/Bjoern3003/github-api-bundle) | Bjoern3003 | MIT | 450 | A Kimai 2 plugin, which allows to use github-api to connec to to githu | |
-| [TimerNotesBundle](https://github.com/6801318d8d/TimerNotesBundle) | 6801318d8d | MIT | 454 | Notes, edit and stop-and-start-next for the running timer, from Kimai's toolbar | |
-| [kimai-duration-plugin](https://github.com/glorpen/kimai-duration-plugin) | glorpen | GPL-3.0 | 455 | Enables setting duration rounding option (same as global one) to override rounding for any Customer, Project o | |
-| [ReadOnlyAccessBundle](https://github.com/fungus75/ReadOnlyAccessBundle) | fungus75 | MIT | 483 | A Kimai 2 plugin, that creates a readonly user who can show recorded times for a special company | |
+| [kimai2-SmallBusinessRuleBundle](https://github.com/LiaraAlis/kimai2-SmallBusinessRuleBundle) | LiaraAlis | MIT | 429 | Kimai2 bundle which adds a function for small business regulation as it is possible in Germany and Austria | ported: [`small-business-rule`](small-business-rule) |
+| [kimai-plugin-compact-week-report](https://github.com/cloudchristoph/kimai-plugin-compact-week-report) | cloudchristoph | MIT | 438 | Kimai plugin with a compact weekly report: one row per customer/project without activity breakdown, with round | ported: [`compact-week-report`](compact-week-report) |
+| [kimai-sevdesk-plugin](https://github.com/vanlueckn/kimai-sevdesk-plugin) | vanlueckn | MIT (only in `composer.json`) | 438 | A plugin for kimai for creating invoices in sevdesk | not ported: it works only with Kimai 1 |
+| [kimai-export-extras-bundle](https://github.com/FaliseDotCom/kimai-export-extras-bundle) | FaliseDotCom | MIT | 441 | Improvements to Kimai's exports: export templates keep their column order, and columns can be dragged into a n | not ported: it does nothing since Kimai 2.69, which has this function |
+| [github-api-bundle](https://github.com/Bjoern3003/github-api-bundle) | Bjoern3003 | MIT | 450 | A Kimai 2 plugin, which allows to use github-api to connec to to githu | not ported: it works only with Kimai 1, and it is a library without a function of its own |
+| [TimerNotesBundle](https://github.com/6801318d8d/TimerNotesBundle) | 6801318d8d | MIT | 454 | Notes, edit and stop-and-start-next for the running timer, from Kimai's toolbar | ported: [`timer-notes`](timer-notes) |
+| [kimai-duration-plugin](https://github.com/glorpen/kimai-duration-plugin) | glorpen | GPL-3.0 | 455 | Enables setting duration rounding option (same as global one) to override rounding for any Customer, Project o | ported: [`duration-rounding`](duration-rounding) |
+| [ReadOnlyAccessBundle](https://github.com/fungus75/ReadOnlyAccessBundle) | fungus75 | MIT | 483 | A Kimai 2 plugin, that creates a readonly user who can show recorded times for a special company | not ported: it works only with Kimai 1 |
 | [LockdownPerUserBundle](https://github.com/Keleo/LockdownPerUserBundle) | Keleo | MIT | 491 | Allows to set the lockdown period per user | ported: [`lockdown-per-user`](lockdown-per-user) |
-| [kimai2-SmallBusinessExtraTaxBundle](https://github.com/nestorPons/kimai2-SmallBusinessExtraTaxBundle) | nestorPons | MIT (only in `composer.json`) | 511 | Kimai2 bundle which adds a function for small business regulation as it is possible in Germany and Austria | |
-| [AppPushBundle](https://github.com/6801318d8d/AppPushBundle) | 6801318d8d | MIT | 523 | Tell phone apps at once when your Kimai timesheets change, through UnifiedPush or a direct event stream | |
-| [kimai-ai-chatbot](https://github.com/asyntai/kimai-ai-chatbot) | asyntai | MIT | 525 | Adds the Asyntai AI chat assistant to Kimai. It answers your users around the clock, in their language | |
-| [kimai-plugin-misc](https://github.com/pietrobaricco/kimai-plugin-misc) | pietrobaricco | MIT (only in `composer.json`) | 570 | Adds some useful stuff | |
-| [Kimai-CustromReportBundle](https://github.com/theapu/Kimai-CustromReportBundle) | theapu | MIT | 574 | A Kimai 2 plugin, which allows to view weekly report for all users | |
-| [WeeklyOverviewBundle](https://github.com/Fave42/WeeklyOverviewBundle) | Fave42 | MIT | 597 | A Plugin for Kimai versions >2.0.0, which allows you to have a weekly overview with overtime calculations | |
+| [kimai2-SmallBusinessExtraTaxBundle](https://github.com/nestorPons/kimai2-SmallBusinessExtraTaxBundle) | nestorPons | MIT (only in `composer.json`) | 511 | Kimai2 bundle which adds a function for small business regulation as it is possible in Germany and Austria | not ported: it does not work, because its form has a field that Kimai does not store; `small-business-rule` has the other functions |
+| [AppPushBundle](https://github.com/6801318d8d/AppPushBundle) | 6801318d8d | MIT | 523 | Tell phone apps at once when your Kimai timesheets change, through UnifiedPush or a direct event stream | ported: [`app-push`](app-push); the commands of the program send no messages |
+| [kimai-ai-chatbot](https://github.com/asyntai/kimai-ai-chatbot) | asyntai | MIT | 525 | Adds the Asyntai AI chat assistant to Kimai. It answers your users around the clock, in their language | ported: [`asyntai-chatbot`](asyntai-chatbot) |
+| [kimai-plugin-misc](https://github.com/pietrobaricco/kimai-plugin-misc) | pietrobaricco | MIT (only in `composer.json`) | 570 | Adds some useful stuff | not ported: it works only with Kimai 1 |
+| [Kimai-CustromReportBundle](https://github.com/theapu/Kimai-CustromReportBundle) | theapu | MIT | 574 | A Kimai 2 plugin, which allows to view weekly report for all users | not ported: it works only with Kimai 1 |
+| [WeeklyOverviewBundle](https://github.com/Fave42/WeeklyOverviewBundle) | Fave42 | MIT | 597 | A Plugin for Kimai versions >2.0.0, which allows you to have a weekly overview with overtime calculations | ported: [`weekly-overview`](weekly-overview) |
 | [ZipProjectRendererBundle](https://github.com/jens-2305/ZipProjectRendererBundle) | jens-2305 | MIT | 625 | A Kimai 2 plugin that allows to create a separate PDF file per project | |
-| [WorkingTimeSpanBundle](https://github.com/ralf1070/WorkingTimeSpanBundle) | ralf1070 | MIT | 652 | Alternative working time calculation based on first start to last end time | |
-| [GradesReviewsBundle](https://github.com/smart-sites/GradesReviewsBundle) | smart-sites | MIT | 680 | Send a Grades.com review request by email when a Kimai invoice is created or marked as paid | |
-| [CustomerGroupsBundle](https://github.com/6801318d8d/CustomerGroupsBundle) | 6801318d8d | MIT | 708 | Collapsible customer groups in Kimai's project lists, select lists as tall as the window, no keyboard on touch | |
-| [kimai-user-activity-report](https://github.com/eudo1111/kimai-user-activity-report) | eudo1111 | MIT | 719 | User activity report for Kimai | |
-| [SimpleAccountingBundle](https://github.com/kimai/SimpleAccountingBundle) | kimai | MIT | 720 | A Kimai plugin for simple accounting | |
+| [WorkingTimeSpanBundle](https://github.com/ralf1070/WorkingTimeSpanBundle) | ralf1070 | MIT | 652 | Alternative working time calculation based on first start to last end time | ported: [`working-time-span`](working-time-span) |
+| [GradesReviewsBundle](https://github.com/smart-sites/GradesReviewsBundle) | smart-sites | MIT | 680 | Send a Grades.com review request by email when a Kimai invoice is created or marked as paid | ported: [`grades-reviews`](grades-reviews) |
+| [CustomerGroupsBundle](https://github.com/6801318d8d/CustomerGroupsBundle) | 6801318d8d | MIT | 708 | Collapsible customer groups in Kimai's project lists, select lists as tall as the window, no keyboard on touch | ported: [`customer-groups`](customer-groups) |
+| [kimai-user-activity-report](https://github.com/eudo1111/kimai-user-activity-report) | eudo1111 | MIT | 719 | User activity report for Kimai | ported: [`user-activity-report`](user-activity-report) |
+| [SimpleAccountingBundle](https://github.com/kimai/SimpleAccountingBundle) | kimai | MIT | 720 | A Kimai plugin for simple accounting | ported: [`simple-accounting`](simple-accounting) |
 | [CustomCSSBundle](https://github.com/Keleo/CustomCSSBundle) | Keleo | MIT | 733 | Edit custom CSS rules through an administration screen | ported: [`custom-css`](custom-css) |
 | [CalDavSyncBundle](https://github.com/6801318d8d/CalDavSyncBundle) | 6801318d8d | MIT | 800 | Copy finished Kimai timesheets into any CalDAV calendar (one way), as they are saved | |
 | [kimai-invoice-emailer-plugin](https://github.com/adkinteractive/kimai-invoice-emailer-plugin) | adkinteractive | MIT | 803 | Send invoices and payment reminders to customers via email | |
 | [WhatsappRemindersBundle](https://github.com/arabybot/WhatsappRemindersBundle) | arabybot | MIT | 865 | Reminds people on WhatsApp of a timer they left running and of a working day without recorded time | |
 | [Kimai-OIDC-plugin](https://github.com/pokertour/Kimai-OIDC-plugin) | pokertour | AGPL-3.0 | 871 | OpenID Connect SSO plugin for Kimai 2.x with PKCE, verified email matc | |
-| [Personal-Task-Bundle---ToDo-Kimai2-](https://github.com/bytequest-cl/Personal-Task-Bundle---ToDo-Kimai2-) | bytequest-cl | MIT (only in `composer.json`) | 896 | Personal tasks and backlog planning add-on for Kimai 2 (no Timesheet coupling) | |
-| [kimai-project-context-report](https://github.com/eudo1111/kimai-project-context-report) | eudo1111 | MIT | 907 | project context report for Kimai | |
+| [Personal-Task-Bundle---ToDo-Kimai2-](https://github.com/bytequest-cl/Personal-Task-Bundle---ToDo-Kimai2-) | bytequest-cl | MIT (only in `composer.json`) | 896 | Personal tasks and backlog planning add-on for Kimai 2 (no Timesheet coupling) | ported: [`personal-tasks`](personal-tasks) |
+| [kimai-project-context-report](https://github.com/eudo1111/kimai-project-context-report) | eudo1111 | MIT | 907 | project context report for Kimai | ported: [`project-context-report`](project-context-report) |
 | [CustomTimesheetFormBundle](https://github.com/lduer/CustomTimesheetFormBundle) | lduer | MIT | 937 | A Kimai 2 plugin, modifies the timesheet form | |
-| [WeeklyTargetsBundle](https://github.com/6801318d8d/WeeklyTargetsBundle) | 6801318d8d | MIT | 959 | Weekly time targets (at least / at most) on Kimai projects and customers, a report of target vs. tracked time  | |
+| [WeeklyTargetsBundle](https://github.com/6801318d8d/WeeklyTargetsBundle) | 6801318d8d | MIT | 959 | Weekly time targets (at least / at most) on Kimai projects and customers, a report of target vs. tracked time  | ported: [`weekly-targets`](weekly-targets) |
 | [KimaiCvsImportBundle](https://github.com/neontribe/KimaiCvsImportBundle) | neontribe | MIT | 992 | A Kimai-2 plugin, which allows timesheets/customers/projects/activites to be read from a CSV file | |
 | [kimai-pomodoro](https://github.com/CameronCandau/kimai-pomodoro) | CameronCandau | MIT | 1029 |  | |
 | [DompdfRendererBundle](https://github.com/alexleach/DompdfRendererBundle) | alexleach | MIT | 1163 | A Kimai 2 plugin which renders PDFs using Dompdf | |
@@ -152,3 +152,8 @@ plugin in Kimai 2.78, with these exceptions:
   The port sorts them by name.
 - `weekend-tracking`: the original is for an old Kimai and uses a widget that
   does not exist now, so there was no comparison.
+- `slovak`: Kimai puts the preview of the two invoices in yen on four pages, and
+  the port on three.
+- `simple-accounting`: the port needs the right `view_invoice` and refuses a
+  request from another site.
+- `grades-reviews`: the port has its own `User-Agent`.
