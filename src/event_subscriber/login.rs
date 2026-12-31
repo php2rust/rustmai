@@ -9,6 +9,7 @@ use symfony_http_kernel::exception::Throwable;
 use symfony_security_http::event::{LoginSuccessEvent, LogoutEvent};
 
 use super::listen;
+use crate::cache;
 use crate::constants::{COOKIE_PROFILE, PROFILE_MOBILE, SESSION_PROFILE};
 use crate::error::throwable;
 use crate::services::Services;
@@ -70,8 +71,9 @@ fn save_last_login(services: &Services, event: &mut LoginSuccessEvent) -> Result
     }
 }
 
-/// Deletes the sessions that are too old.
+/// Deletes the sessions and the counts that are too old.
 fn clear_sessions(services: &Services, _: &mut LogoutEvent) -> Result<(), Throwable> {
+    cache::clear_old(&services.config().data_dir)?;
     let now = DateTimeImmutable::now().get_timestamp();
     let sql = "DELETE FROM kimai2_sessions WHERE lifetime < ?";
     services

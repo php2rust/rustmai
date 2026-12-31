@@ -18,6 +18,7 @@ import os
 import pathlib
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -46,8 +47,9 @@ def sql(text: str) -> str:
 
 
 def change(text: str) -> None:
-    """Changes the test database for both servers."""
+    """Changes the test database for both servers, which lose their counts."""
     sql(text)
+    shutil.rmtree(pathlib.Path(__file__).parent / "out" / "data" / "cache", ignore_errors=True)
     subprocess.run(shlex.split(os.environ["CLEAR_CACHE"]), check=True)
 
 

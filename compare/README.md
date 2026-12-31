@@ -62,8 +62,16 @@ wrong codes. It makes the codes itself, and it needs the variables of
 python3 compare/two_factor.py
 ```
 
-The port keeps the count of the wrong codes for five minutes. Start it again
-before you run the script a second time.
+Both servers keep the count of the wrong codes for five minutes. Delete
+`compare/out/data/cache` and `var/cache/prod/pools` of Kimai before you run the
+script a second time.
+
+## The limit for unknown sessions
+
+`limits.py` sends session ids that nobody has until each server refuses them,
+and checks that the port still refuses them after a new start. It needs the
+variables of `external.py`, takes about 90 seconds and clears the cache of
+Kimai.
 
 ## The sign-in with LDAP
 

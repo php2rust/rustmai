@@ -1,7 +1,7 @@
 //! `src/Controller/Security/PasswordResetController.php`: a mail with a login
 //! link for a user who forgot the password.
 
-use std::sync::{Arc, LazyLock};
+use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{Value, php_array};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
@@ -12,12 +12,12 @@ use symfony_http_kernel::controller_resolver::Class;
 use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
 use symfony_rate_limiter::rate_limiter_factory::RateLimiterFactory;
 use symfony_rate_limiter::rate_limiter_factory_interface::RateLimiterFactoryInterface as _;
-use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
 use symfony_security_core::user::user_interface::UserRef;
 use symfony_security_csrf::csrf_token::CsrfToken;
 use symfony_security_http::login_link::login_link_handler::LoginLinkHandlerInterface as _;
 
 use super::{Body, action, redirect_to_route, render};
+use crate::cache;
 use crate::error::throwable;
 use crate::repository::user::find_by_identifier;
 use crate::security::login_link;
@@ -34,9 +34,6 @@ const CSRF_TOKEN: &str = "password_reset";
 const CHECK_EMAIL: &str = "resetting_check_email";
 /// The requests that an address can send in an hour.
 const MAX_REQUESTS: i64 = 10;
-
-/// The requests of this process. All requests count in the same storage.
-static REQUESTS: LazyLock<Arc<InMemoryStorage>> = LazyLock::new(Arc::default);
 
 pub(super) fn class(services: &Arc<Services>) -> Class {
     let action = |name, body: Body| action(services, CLASS, name, Vec::new(), body);
@@ -79,15 +76,15 @@ fn request_reset(
 }
 
 /// `$resetPasswordLimiter->create($request->getClientIp())->consume()`.
-fn is_accepted(request: &RequestHandle) -> Result<bool, Throwable> {
+fn is_accepted(services: &Services, request: &RequestHandle) -> Result<bool, Throwable> {
     let config = php_array![
         "id" => "reset_password",
         "policy" => "fixed_window",
         "limit" => MAX_REQUESTS,
         "interval" => "1 hour",
     ];
-    let factory =
-        RateLimiterFactory::new(&config, Arc::clone(&*REQUESTS) as _).map_err(throwable)?;
+    let storage = cache::limits(&services.config().data_dir)?;
+    let factory = RateLimiterFactory::new(&config, storage).map_err(throwable)?;
     let address = request
         .with_mut(Request::get_client_ip)
         .map_err(throwable)?;
@@ -153,7 +150,7 @@ fn send_email(
     if services.is_granted("IS_AUTHENTICATED")? {
         return redirect_to_route(services, request, "homepage");
     }
-    if !is_accepted(request)? {
+    if !is_accepted(services, request)? {
         let headers = ResponseHeaderBag::new(Vec::<(&str, &str)>::new()).map_err(throwable)?;
         return Response::new(None::<&str>, 429, headers).map_err(throwable);
     }

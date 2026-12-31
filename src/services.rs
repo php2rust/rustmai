@@ -299,6 +299,7 @@ impl Services {
         }
         let context = FormContext {
             configuration: self.configuration.clone(),
+            data: self.config().data_dir.clone(),
             invoice_documents: self.config().invoice_document_dir.clone(),
             validator: validator::validator(&rules, Arc::new(translator.clone()))
                 .map_err(throwable)?,

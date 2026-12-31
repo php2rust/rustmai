@@ -1,15 +1,10 @@
 //! `login_link` in `config/packages/security.yaml`, and
 //! `src/Security/LoginLinkSuccessHandler.php`: a login with a link from a
 //! mail.
-//!
-//! The count of the uses of a link is in the memory of this process, so it
-//! starts again when the server starts. The original keeps it in its cache.
 
-use std::sync::{Arc, LazyLock};
+use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{Thrown, Value, php_array};
-use symfony_cache::adapter::SharedAdapter;
-use symfony_cache::array_adapter::ArrayAdapter;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::Throwable;
@@ -25,6 +20,7 @@ use symfony_security_http::login_link::login_link_handler::{LoginLinkHandler, Lo
 
 use super::provider::UserProvider;
 use super::{FIREWALL, property_accessor};
+use crate::cache;
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
 use crate::error::throwable;
@@ -43,17 +39,14 @@ const MAX_USES: i64 = 3;
 /// other's links.
 const PURPOSE: &str = "login_link";
 
-/// The uses of the links. All requests count in the same storage.
-static USED_LINKS: LazyLock<SharedAdapter> =
-    LazyLock::new(|| SharedAdapter(Arc::new(ArrayAdapter::default())));
-
 /// `security.authenticator.login_link_handler.secured_area`.
 ///
 /// # Errors
 ///
 /// The secret is empty.
 pub fn handler(services: &Services) -> Result<LoginLinkHandler, Throwable> {
-    let storage = ExpiredSignatureStorage::new(USED_LINKS.clone(), LIFETIME);
+    let pool = cache::pool(&services.config().data_dir, cache::LOGIN_LINKS)?;
+    let storage = ExpiredSignatureStorage::new(pool, LIFETIME);
     let hasher = SignatureHasher::new(
         Arc::new(property_accessor()),
         ["email", "password", "signatureDate"]

@@ -25,14 +25,23 @@ use symfony_security_http::authenticator::passport::badge::user_badge::UserBadge
 use symfony_security_http::authenticator::token::PostAuthenticationToken;
 
 use super::provider::{LoginAttributes, SamlProvider};
+use super::toolkit::CLOCK_DRIFT;
 use super::toolkit::response::{Failure, SignIn, read};
-use super::{Saml, now, replay, stopped};
+use super::{Saml, now, stopped};
 use crate::doctrine::entity::text;
 use crate::error::{message, throwable};
+use crate::one_time::is_used;
 use crate::security::FIREWALL;
 use crate::services::Services;
 
 const CLASS: &str = "App\\Saml\\SamlAuthenticator";
+/// The directory for the ids that were used, in the directory of the data.
+const DIRECTORY: &str = "saml";
+/// `REPLAY_FALLBACK_LIFETIME`, in seconds.
+const FALLBACK_LIFETIME: i64 = 86_400;
+/// The shortest time, in seconds, against wrong clocks.
+const MIN_LIFETIME: i64 = 60;
+
 /// `check_path`.
 const CHECK_ROUTE: &str = "saml_acs";
 /// `login_path`.
@@ -91,9 +100,12 @@ impl SamlAuthenticator {
         let ids = ids.into_iter().flatten().map(String::as_str);
         let ids: Vec<_> = ids.filter(|id| !id.is_empty()).collect();
         let data = &self.services.config().data_dir;
-        let is_replayed = ids.is_empty()
-            || replay::is_replayed(data, &ids, sign_in.not_on_or_after, now())
-                .map_err(throwable)?;
+        let now = now();
+        let end = sign_in.not_on_or_after;
+        let end = end.map_or(now + FALLBACK_LIFETIME, |end| end + CLOCK_DRIFT);
+        let end = end.max(now + MIN_LIFETIME);
+        let is_replayed =
+            ids.is_empty() || is_used(data, DIRECTORY, &ids, end, now).map_err(throwable)?;
         if is_replayed {
             return Err(refused("SAML response was already used"));
         }

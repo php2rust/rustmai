@@ -9,6 +9,7 @@ port uses `DATABASE_URL` and `APP_SECRET`, as for `serve.sh`.
 import contextlib
 import os
 import shlex
+import shutil
 import subprocess
 import tempfile
 import time
@@ -74,8 +75,14 @@ def wait(address):
 
 
 @contextlib.contextmanager
-def servers(settings):
-    """Kimai and the port with this text of a settings file."""
+def servers(settings, *, keep_counts=False):
+    """Kimai and the port with this text of a settings file.
+
+    Kimai loses the counts for its limits with its cache, so the port loses
+    them too, unless `keep_counts` is true.
+    """
+    if not keep_counts:
+        shutil.rmtree(ROOT / "compare" / "out" / "data" / "cache", ignore_errors=True)
     # The restart drops the compiled files that the web server has in memory.
     clear = "cd /opt/kimai && php bin/console cache:clear -q && chown -R www-data var/cache && apachectl graceful 2>/dev/null\n"
     shell("KIMAI_SHELL", f"cat > {CONFIGURATION} <<'SETTINGS'\n{settings}\nSETTINGS\n{clear}")

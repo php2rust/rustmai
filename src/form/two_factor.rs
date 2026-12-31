@@ -2,6 +2,7 @@
 //! the first code of an authenticator app.
 
 use std::any::Any;
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::object::StdClass;
@@ -35,15 +36,15 @@ pub fn activation() -> Value {
 }
 
 /// `UserTwoFactorType`.
-pub(super) struct UserTwoFactorType;
+pub(super) struct UserTwoFactorType(pub(super) PathBuf);
 
 /// `validateCode()`: the code must be one of the app with this secret.
-fn has_valid_code(username: String, secret: String) -> Callback {
+fn has_valid_code(data: PathBuf, username: String, secret: String) -> Callback {
     let target = CallbackTarget::closure(move |value, context, _| {
         let Some(code) = text(value) else {
             return Ok(());
         };
-        if !check_code(&username, &secret, &code).map_err(ValidatorError::from)? {
+        if !check_code(&data, &username, &secret, &code).map_err(ValidatorError::from)? {
             context
                 .build_violation("The given code is not the correct TOTP token.")?
                 .add_violation()?;
@@ -66,7 +67,11 @@ impl FormTypeInterface for UserTwoFactorType {
         let setting = |name| text(&option(options, name)).unwrap_or_default();
         let constraints = ConstraintObject::list(&[
             Arc::new(NotBlank::new(NotBlankOptions::default())) as Arc<dyn Constraint>,
-            Arc::new(has_valid_code(setting(USERNAME), setting(SECRET))),
+            Arc::new(has_valid_code(
+                self.0.clone(),
+                setting(USERNAME),
+                setting(SECRET),
+            )),
         ]);
         let code = php_array![
             "label" => "login.2fa_label",

@@ -82,6 +82,8 @@ pub struct FormContext {
     pub translator: RequestTranslator,
     pub csrf_tokens: CsrfTokenManagerRef,
     pub configuration: SystemConfiguration,
+    /// `DATA_DIR`.
+    pub data: PathBuf,
     /// The directory with the documents for invoices that users uploaded.
     pub invoice_documents: PathBuf,
     pub validator: Arc<RecursiveValidator>,
@@ -152,7 +154,9 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_type(Arc::new(tag::TagEditForm))
         .add_type(Arc::new(role::RoleType))
         .add_type(Arc::new(registration::SelfRegistrationForm))
-        .add_type(Arc::new(two_factor::UserTwoFactorType))
+        .add_type(Arc::new(two_factor::UserTwoFactorType(
+            context.data.clone(),
+        )))
         .add_type(Arc::new(contract::UserContractType))
         .add_type(Arc::new(access_token::AccessTokenForm(Arc::clone(context))))
         .add_type(Arc::new(toolbar::calendar::CalendarToolbarForm::new(
