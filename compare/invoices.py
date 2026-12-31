@@ -8,7 +8,8 @@
 The script uploads documents, which it makes itself. Then it opens the preview
 of an invoice for each template, stores the invoice, downloads and deletes it,
 and compares each answer and the rows of the database. Kimai and the port start
-with the same rows. `NAME` is a part of the name of a step. The documents have
+with the same rows. `MORE_SETTINGS` is an SQL file with other settings, such as
+those of a plugin. `NAME` is a part of the name of a step. The documents have
 the names of all values, so that the script compares each value. It needs
 `pip install openpyxl`, and `pdfinfo` and `pdftotext` of poppler. Use only a
 test database. The script deletes all uploaded documents of both servers.
@@ -315,7 +316,8 @@ def compare(name: str, step, sessions: list[Session]) -> bool:
 def main() -> int:
     accounts = dict(account.split(":", 1) for account in os.environ["COMPARE_USERS"].split(","))
     reset = (SCENARIOS / "reset.sql").read_text(encoding="utf-8")
-    change(reset + SETTINGS.read_text(encoding="utf-8") + (PLUGIN_SETTINGS if PLUGIN else ""))
+    more = pathlib.Path(os.environ["MORE_SETTINGS"]).read_text(encoding="utf-8") if "MORE_SETTINGS" in os.environ else ""
+    change(reset + SETTINGS.read_text(encoding="utf-8") + (PLUGIN_SETTINGS if PLUGIN else "") + more)
     snapshot()
     restore()
     results = []

@@ -35,6 +35,25 @@ without the permission of its author.
 4. Install the tables with the command `kimai:install`. The migrations of a
    plugin run after those of the application, and they have their own table.
 
+## The plugins of this repository
+
+[`plugins/CATALOG.md`](plugins/CATALOG.md) lists the public plugins of Kimai
+whose licence permits a port, and says which of them are ported. Each port is a
+crate in `plugins/` with the licence and the copyright notice of the original.
+The program `rustmai-with-plugins` contains all of them:
+
+```sh
+RUSTMAI_PLUGINS=custom-css,fail2ban cargo run -p rustmai-plugins
+```
+
+The names are those of the directories. Without the variable, no plugin is
+active.
+
+To port one more, make its crate with
+`python3 scripts/new_plugin.py DIRECTORY NAME`, where `DIRECTORY` has the
+source of the PHP plugin, and add it to `plugins/all`. Then write the cases for
+the comparison in `plugins/NAME/compare/`.
+
 ## What takes the place of what
 
 | In a PHP plugin | Method of `Plugin` |
@@ -61,6 +80,9 @@ without the permission of its author.
 | `ConfigureMainMenuEvent` | `change_menu` |
 | `PageActionsEvent` | `change_actions` |
 | `ThemeEvent` | `content` |
+| `EventSubscriberInterface` for the events of Symfony (`kernel.request` and others) | `listeners`, with `kimai_rs::event_subscriber::listen` |
+| types of forms | `form_types` |
+| subscribers of the JMS serializer | `before_api_answer`, `change_api_answer` |
 | `CalculatorInterface`, `NumberGeneratorInterface` of invoices | `invoice_calculators`, `invoice_number_generators` |
 | `InvoiceModelHydrator`, `InvoiceItemHydrator` | `invoice_values`, `invoice_line_values` |
 | the documents of invoices, `InvoiceDocumentsEvent` | `invoice_documents`, `change_invoice_documents` |
@@ -90,6 +112,12 @@ the fields for the forms and for the API, with their types, rules and default
 values. `own_columns` gives the ones that a list or an exported file shows.
 Kimai and Rustmai store them in the same tables (`kimai2_customers_meta` and
 others), so the values stay when a project moves from one to the other.
+
+`Event::services()` gives the services of the request to a method that has only
+the event. `SystemConfiguration::replace()` changes a setting for one request.
+`plugin_build::plugin("Name")` in `build.rs` prepares the texts and the
+templates, and the macros `kimai_rs::plugin_translations!()` and
+`kimai_rs::plugin_templates!()` give them to the crate.
 
 An error in `on_event` stops the change. A change of a record in an event with
 `Pre` is stored with the record.

@@ -239,4 +239,23 @@ the settings and more, so that each script also compares what a plugin gets.
 The case `another user` of `forms/quick_entry_stored` is different with the
 plugin, for the reason in `../PLAN.md` ("Different in the quick entry").
 
+## The other plugins
+
+A plugin in `../plugins/NAME` has its cases in `../plugins/NAME/compare/`: `.sql`
+files for `scenarios.py` (pages), and `.json` files for `forms.py` and `api.py`,
+each perhaps with a `.sql` file of the same name. Copy the PHP plugin to
+`var/plugins/` of Kimai, run its command for the installation, start the port
+with `RUSTMAI_PLUGINS=NAME cargo run -p rustmai-plugins`, and name the cases from
+the directory of the script:
+
+```sh
+python3 compare/forms.py ../../plugins/NAME/compare/forms
+MORE_SETTINGS=plugins/invoice-format-fixation/compare/language.sql python3 compare/invoices.py preview
+```
+
+Some plugins do not run in Kimai 2.78 as they are.
+`../plugins/CATALOG.md` tells what was changed for the comparison.
+
+## Without a plugin
+
 Delete the bundle and its two tables before you compare without the plugin.
