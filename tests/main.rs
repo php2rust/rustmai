@@ -19,6 +19,7 @@ mod queries;
 mod quick_entry;
 mod roles;
 mod routing;
+mod settings;
 mod statistic;
 mod tag_list;
 mod team;

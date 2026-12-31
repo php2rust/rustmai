@@ -1,0 +1,26 @@
+kimai:
+    saml:
+        activate: true
+        title: Login with the company
+        mapping:
+            - { saml: $Email, kimai: email }
+            - { saml: $FirstName $$LastName, kimai: alias }
+        roles:
+            attribute: Roles
+            mapping:
+                - { saml: Admins, kimai: ROLE_ADMIN }
+        connection:
+            idp:
+                entityId: https://idp.example.com
+                singleSignOnService: { url: https://idp.example.com/sso, binding: urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect }
+                x509certMulti: { signing: [one, two] }
+            sp:
+                entityId: https://time.example.com/auth/saml/metadata
+                attributeConsumingService:
+                    serviceName: Time
+                    requestedAttributes:
+                        - { name: mail }
+            strict: true
+            security: { requestedAuthnContext: [urn:one], wantNameId: true }
+            contactPerson: { technical: { givenName: Kim, emailAddress: kim@example.com } }
+            organization: { en: { name: Example, displayname: Example, url: https://example.com } }

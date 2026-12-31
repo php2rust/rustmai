@@ -8,6 +8,7 @@ use php2rs_compatibility_tools::value::ops::to_int;
 use super::record::Timesheet;
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::entity::text;
+use crate::settings;
 
 /// The direction in which a time changes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -64,9 +65,9 @@ impl Mode {
     }
 }
 
-/// `RoundingService`: the rule of the settings.
+/// A rule for some days of the week.
 #[derive(Debug, Clone)]
-pub struct Rounding {
+struct Rule {
     mode: String,
     days: Vec<String>,
     begin: i64,
@@ -74,16 +75,22 @@ pub struct Rounding {
     duration: i64,
 }
 
+/// `RoundingService`: the rules of the settings.
+#[derive(Debug, Clone)]
+pub struct Rounding(Vec<Rule>);
+
+/// The rule that the system settings can change.
+const DEFAULT_RULE: &str = "default";
+
 /// The date with another time.
 fn at(date: &DateTimeImmutable, timestamp: i64) -> DateTimeImmutable {
     date.set_timestamp(timestamp)
 }
 
-impl Rounding {
-    /// The rule of the settings.
-    pub fn new(configuration: &SystemConfiguration) -> Self {
-        let setting =
-            |name: &str| configuration.find(&format!("timesheet.rounding.default.{name}"));
+impl Rule {
+    /// The rule with this name.
+    fn new(configuration: &SystemConfiguration, rule: &str) -> Self {
+        let setting = |name: &str| configuration.find(&format!("timesheet.rounding.{rule}.{name}"));
         let seconds = |name| to_int(&setting(name)) * 60;
         let days = text(&setting("days")).unwrap_or_default();
         Self {
@@ -138,47 +145,66 @@ impl Rounding {
         }
         record.set_duration(Some(rounded))
     }
+}
+
+impl Rounding {
+    /// The rules of the settings, in their order.
+    pub fn new(configuration: &SystemConfiguration) -> Self {
+        let settings = settings::current().ok();
+        let names = settings.map_or_default(|settings| settings.rounding.clone());
+        let has_default = names.iter().any(|name| name == DEFAULT_RULE);
+        let missing = (!has_default).then(|| DEFAULT_RULE.to_owned());
+        let names = names.into_iter().chain(missing);
+        Self(names.map(|name| Rule::new(configuration, &name)).collect())
+    }
+
+    /// The rules for the day of this date, with their modes.
+    fn rules_on(&self, date: Option<&DateTimeImmutable>) -> Result<Vec<(&Rule, Mode)>, Thrown> {
+        let Some(date) = date else {
+            return Ok(Vec::new());
+        };
+        let mut rules = Vec::new();
+        for rule in &self.0 {
+            rules.extend(rule.mode_on(date)?.map(|mode| (rule, mode)));
+        }
+        Ok(rules)
+    }
 
     /// `roundBegin($record)`.
     pub fn round_begin(&self, record: &Timesheet) -> Result<(), Thrown> {
-        let begin = record.begin()?;
-        match begin.map_or(Ok(None), |begin| self.mode_on(&begin))? {
-            Some(mode) => self.change_begin(record, mode),
-            None => Ok(()),
+        for (rule, mode) in self.rules_on(record.begin()?.as_ref())? {
+            rule.change_begin(record, mode)?;
         }
+        Ok(())
     }
 
     /// `roundEnd($record)`.
     pub fn round_end(&self, record: &Timesheet) -> Result<(), Thrown> {
-        let end = record.end()?;
-        match end.map_or(Ok(None), |end| self.mode_on(&end))? {
-            Some(mode) => self.change_end(record, mode),
-            None => Ok(()),
+        for (rule, mode) in self.rules_on(record.end()?.as_ref())? {
+            rule.change_end(record, mode)?;
         }
+        Ok(())
     }
 
     /// `roundDuration($record)`.
     pub fn round_duration(&self, record: &Timesheet) -> Result<(), Thrown> {
-        let end = record.end()?;
-        match end.map_or(Ok(None), |end| self.mode_on(&end))? {
-            Some(mode) => self.change_duration(record, mode),
-            None => Ok(()),
+        for (rule, mode) in self.rules_on(record.end()?.as_ref())? {
+            rule.change_duration(record, mode)?;
         }
+        Ok(())
     }
 
     /// `applyRoundings($record)`: all times, for a record that has ended. The
-    /// day of the end selects the rule.
+    /// day of the end selects the rules.
     pub fn apply(&self, record: &Timesheet) -> Result<(), Thrown> {
-        let end = record.end()?;
-        let Some(mode) = end.map_or(Ok(None), |end| self.mode_on(&end))? else {
-            return Ok(());
-        };
-        self.change_begin(record, mode)?;
-        self.change_end(record, mode)?;
-        if record.begin()?.is_none() {
-            return Ok(());
+        for (rule, mode) in self.rules_on(record.end()?.as_ref())? {
+            rule.change_begin(record, mode)?;
+            rule.change_end(record, mode)?;
+            if record.begin()?.is_some() {
+                record.set_duration(record.calculated_duration()?)?;
+                rule.change_duration(record, mode)?;
+            }
         }
-        record.set_duration(record.calculated_duration()?)?;
-        self.change_duration(record, mode)
+        Ok(())
     }
 }

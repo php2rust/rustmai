@@ -2,39 +2,19 @@
 //! permission.
 
 use std::collections::{HashMap, HashSet};
-use std::sync::{Arc, LazyLock, Mutex, OnceLock, PoisonError};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
-use serde_json::Value as Json;
 use symfony_security_core::user::UserInterface as _;
 
 use crate::doctrine::RequestDatabase;
-use crate::json::{self, Document};
 use crate::repository::query::Viewer;
+use crate::settings;
 use crate::user::{ROLE_SUPER_ADMIN, User};
-
-/// `%kimai.permissions%` and `%kimai.permission_names%`, which Kimai builds
-/// from the sets and maps of `kimai.yaml`.
-static CONFIGURED: Document =
-    LazyLock::new(|| json::object(include_str!("../../config/permissions.json")));
 
 /// `RolePermissionManager::SUPER_ADMIN_PERMISSIONS`: nobody can take these
 /// from a super administrator.
 pub const SUPER_ADMIN_PERMISSIONS: [&str; 3] = ["view_all_data", "role_permissions", "view_user"];
-
-/// A part of the configuration as names.
-fn names(list: &Json) -> HashSet<String> {
-    let names = list.as_array().into_iter().flatten();
-    names.filter_map(Json::as_str).map(str::to_owned).collect()
-}
-
-/// The names of all permissions.
-static NAMES: LazyLock<HashSet<String>> = LazyLock::new(|| {
-    let configured = CONFIGURED.as_ref().ok();
-    configured
-        .and_then(|document| document.get("names"))
-        .map_or_default(names)
-});
 
 /// The permissions of each role.
 #[derive(Debug, Clone)]
@@ -50,13 +30,7 @@ impl RolePermissions {
     ///
     /// The configuration is not valid.
     pub fn new(stored: &[PhpArray]) -> Result<Self, String> {
-        let configured = CONFIGURED.as_ref().map_err(Clone::clone)?;
-        let roles = configured.get("roles").and_then(Json::as_object);
-        let mut roles: HashMap<String, HashSet<String>> = roles
-            .ok_or("config/permissions.json has no roles")?
-            .iter()
-            .map(|(role, list)| (role.clone(), names(list)))
-            .collect();
+        let mut roles = settings::current()?.permissions.clone();
         for row in stored {
             let text = |name: &str| {
                 let value = row.get(&Key::from(name))?.to_php_string()?;
@@ -88,14 +62,16 @@ impl RolePermissions {
 /// `getPermissions()`: the names of all permissions, in the order of the
 /// alphabet.
 pub fn all() -> Vec<&'static str> {
-    let mut names: Vec<_> = NAMES.iter().map(String::as_str).collect();
+    let settings = settings::current().ok();
+    let names = settings.map(|settings| settings.permission_names.iter());
+    let mut names: Vec<_> = names.into_iter().flatten().map(String::as_str).collect();
     names.sort_unstable();
     names
 }
 
 /// `isRegisteredPermission($permission)`.
 pub fn is_registered(permission: &str) -> bool {
-    NAMES.contains(permission)
+    settings::current().is_ok_and(|settings| settings.permission_names.contains(permission))
 }
 
 /// The permissions of one request. It reads the stored rows when a

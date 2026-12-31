@@ -2757,6 +2757,7 @@ dependencies = [
  "php2rs-php-fig-container",
  "php2rs-rustfony-asset",
  "php2rs-rustfony-cache",
+ "php2rs-rustfony-config",
  "php2rs-rustfony-console",
  "php2rs-rustfony-doctrine-bridge",
  "php2rs-rustfony-error-handler",

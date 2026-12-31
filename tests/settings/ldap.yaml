@@ -1,0 +1,18 @@
+kimai:
+    ldap:
+        activate: true
+        connection:
+            host: ldap.example.com
+            username: cn=reader,dc=example,dc=com
+            password: 100%%secret
+        user:
+            baseDn: ou=people,dc=example,dc=com
+            filter: (objectClass=inetOrgPerson)
+            usernameAttribute: cn
+            attributes:
+                - { ldap_attr: mail, user_method: setEmail }
+                - { ldap_attr: displayName, user_method: setAlias }
+        role:
+            baseDn: ou=groups,dc=example,dc=com
+            groups:
+                - { ldap_value: heads, role: ROLE_TEAMLEAD }

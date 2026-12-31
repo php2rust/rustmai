@@ -54,6 +54,9 @@ pub struct Config {
     pub invoice_document_dir: PathBuf,
     /// `STATIC_DIR`: the directory with the files that need no program.
     pub static_dir: PathBuf,
+    /// `SETTINGS_FILE`: the file with the settings of the installation, as
+    /// `config/packages/local.yaml` of Kimai.
+    pub settings_file: Option<PathBuf>,
 }
 
 impl Config {
@@ -113,6 +116,9 @@ impl Config {
             data_dir: directory("DATA_DIR", DEFAULT_DATA_DIR),
             invoice_document_dir: directory("INVOICE_DOCUMENT_DIR", DEFAULT_INVOICE_DOCUMENT_DIR),
             static_dir: directory("STATIC_DIR", DEFAULT_STATIC_DIR),
+            settings_file: env::var_os("SETTINGS_FILE")
+                .filter(|file| !file.is_empty())
+                .map(PathBuf::from),
         })
     }
 }

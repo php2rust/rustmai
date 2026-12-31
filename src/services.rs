@@ -54,7 +54,7 @@ use crate::user::User;
 use crate::user::service::UserService;
 use crate::validator::RuleContext;
 use crate::validator::meta_field::MetaFieldValidator;
-use crate::{json, security, validator};
+use crate::{json, security, settings, validator};
 
 /// The entry points of the assets, below the static directory.
 const ENTRYPOINTS: &str = "build/entrypoints.json";
@@ -71,10 +71,11 @@ impl Application {
     ///
     /// # Errors
     ///
-    /// The database URL or the routes are not valid, or the file with the
-    /// entry points of the assets cannot be read.
+    /// The database URL, the routes or the settings of the installation are not
+    /// valid, or the file with the entry points of the assets cannot be read.
     pub fn new(config: Config) -> Result<Self, Box<dyn std::error::Error>> {
         routing::routes()?;
+        settings::load(config.settings_file.as_deref())?;
         // A wrong pattern stops the program here, and not at the first request.
         trust(&config)?;
         let path = config.static_dir.join(ENTRYPOINTS);

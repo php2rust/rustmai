@@ -1,0 +1,3 @@
+kimai:
+    saml:
+        mapping: [{ saml: $Name, kimai: Username }]

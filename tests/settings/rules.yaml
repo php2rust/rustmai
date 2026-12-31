@@ -1,0 +1,16 @@
+kimai:
+    timesheet:
+        rounding:
+            weekend: { days: [Saturday, sunday], begin: 15, end: 15, duration: 30, mode: closest }
+            none: { days: [], begin: 5 }
+        rates:
+            weekend: { days: [Saturday, sunday], factor: 1.5 }
+            sunday: { days: [sunday], factor: 1 }
+    calendar:
+        google:
+            api_key: key
+            sources:
+                holidays: { id: 'de.german#holiday@group.v.calendar.google.com' }
+                other: { id: other, color: '#fff' }
+    defaults: { user: { theme: dark } }
+    customer: { timezone: Europe/Vienna }

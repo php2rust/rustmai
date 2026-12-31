@@ -8,6 +8,7 @@ use super::money::RateCalculator;
 use super::record::Timesheet;
 use crate::doctrine::entity::{id_of, read, text};
 use crate::doctrine::rows;
+use crate::settings::{self, RateFactor};
 use crate::user;
 
 /// `UserPreference::HOURLY_RATE`.
@@ -72,8 +73,19 @@ fn preferred_rate(user: Option<&Object>, name: &str) -> Result<Option<f64>, Thro
     Ok(value.map(|value| to_float(&Value::from(value))))
 }
 
-/// `calculate($record)`. The original can have a factor for some days in a
-/// configuration file; no setting has one.
+/// `getRateFactor($record)`: the sum of the factors for the day on which the
+/// record ends.
+fn factor(factors: &[RateFactor], record: &Timesheet) -> Result<f64, Thrown> {
+    let Some(end) = record.end()? else {
+        return Ok(1.0);
+    };
+    let day = end.format("l").to_lowercase();
+    let factors = factors.iter().filter(|factor| factor.days.contains(&day));
+    let factor: f64 = factors.map(|factor| factor.factor).sum();
+    Ok(if factor > 0.0 { factor } else { 1.0 })
+}
+
+/// `calculate($record)`.
 ///
 /// # Errors
 ///
@@ -122,8 +134,8 @@ pub fn calculate(
         });
     }
 
-    let hourly = record.hourly_rate()?;
-    let hourly = match hourly.or_else(|| stored_hourly.as_ref().map(|stored| stored.amount)) {
+    let own_hourly = record.hourly_rate()?;
+    let hourly = match own_hourly.or_else(|| stored_hourly.as_ref().map(|stored| stored.amount)) {
         Some(hourly) => hourly,
         None => preferred_rate(user.as_ref(), HOURLY_RATE)?.unwrap_or(0.0),
     };
@@ -131,6 +143,14 @@ pub fn calculate(
         Some(internal) => internal,
         None => preferred_rate(user.as_ref(), INTERNAL_RATE)?.unwrap_or(hourly),
     };
+    // A record that has its rate already must not get the factor again.
+    let factor = if own_hourly.is_none() {
+        let settings = settings::current().map_err(|error| Thrown::new("Error", error, 0))?;
+        factor(&settings.rates, record)?
+    } else {
+        1.0
+    };
+    let (hourly, internal) = (hourly * factor, internal * factor);
     Ok(Rate {
         total: amount(hourly)?,
         internal: amount(internal)?,
