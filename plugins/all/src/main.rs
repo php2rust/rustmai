@@ -23,6 +23,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "asyntai-chatbot" => Box::new(asyntai_chatbot::AsyntaiChatbot),
         "auto-profile" => Box::new(auto_profile::AutoProfile),
         "auto-refresh" => Box::new(auto_refresh::AutoRefresh),
+        "caldav-sync" => Box::new(caldav_sync::CalDavSync),
         "compact-week-report" => Box::new(compact_week_report::CompactWeek),
         "custom-css" => Box::new(custom_css::CustomCSS),
         "custom-fields" => Box::new(custom_fields::CustomFields),
@@ -36,6 +37,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "gitlab" => Box::new(gitlab::GitLab),
         "grades-reviews" => Box::new(grades_reviews::GradesReviews),
         "host-timezone" => Box::new(host_timezone::HostTimezone),
+        "invoice-emailer" => Box::new(invoice_emailer::InvoiceEmailer),
         "invoice-format-fixation" => Box::new(invoice_format_fixation::InvoiceFormatFixation),
         "lockdown-per-user" => Box::new(lockdown_per_user::LockdownPerUser),
         "login-alerts" => Box::new(login_alerts::LoginAlerts),
@@ -62,6 +64,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "weekend-tracking" => Box::new(weekend_tracking::WeekendTracking),
         "weekly-overview" => Box::new(weekly_overview::WeeklyOverview),
         "weekly-targets" => Box::new(weekly_targets::WeeklyTargets),
+        "whatsapp-reminders" => Box::new(whatsapp_reminders::WhatsappReminders),
         "working-time-span" => Box::new(working_time_span::WorkingTimeSpan),
         _ => return None,
     })

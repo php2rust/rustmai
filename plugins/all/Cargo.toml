@@ -23,6 +23,7 @@ rustmai-archive-timesheets-command = { path = "../archive-timesheets-command" }
 rustmai-asyntai-chatbot = { path = "../asyntai-chatbot" }
 rustmai-auto-profile = { path = "../auto-profile" }
 rustmai-auto-refresh = { path = "../auto-refresh" }
+rustmai-caldav-sync = { path = "../caldav-sync" }
 rustmai-compact-week-report = { path = "../compact-week-report" }
 rustmai-custom-css = { path = "../custom-css" }
 rustmai-custom-fields = { path = "../custom-fields" }
@@ -36,6 +37,7 @@ rustmai-favourite-timesheet-api = { path = "../favourite-timesheet-api" }
 rustmai-gitlab = { path = "../gitlab" }
 rustmai-grades-reviews = { path = "../grades-reviews" }
 rustmai-host-timezone = { path = "../host-timezone" }
+rustmai-invoice-emailer = { path = "../invoice-emailer" }
 rustmai-invoice-format-fixation = { path = "../invoice-format-fixation" }
 rustmai-lockdown-per-user = { path = "../lockdown-per-user" }
 rustmai-login-alerts = { path = "../login-alerts" }
@@ -62,6 +64,7 @@ rustmai-user-preference = { path = "../user-preference" }
 rustmai-weekend-tracking = { path = "../weekend-tracking" }
 rustmai-weekly-overview = { path = "../weekly-overview" }
 rustmai-weekly-targets = { path = "../weekly-targets" }
+rustmai-whatsapp-reminders = { path = "../whatsapp-reminders" }
 rustmai-working-time-span = { path = "../working-time-span" }
 
 [dev-dependencies]

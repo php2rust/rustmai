@@ -60,22 +60,22 @@ State: empty (not started), "in progress", "ported" or "not ported" with the rea
 | [kimai-plugin-misc](https://github.com/pietrobaricco/kimai-plugin-misc) | pietrobaricco | MIT (only in `composer.json`) | 570 | Adds some useful stuff | not ported: it works only with Kimai 1 |
 | [Kimai-CustromReportBundle](https://github.com/theapu/Kimai-CustromReportBundle) | theapu | MIT | 574 | A Kimai 2 plugin, which allows to view weekly report for all users | not ported: it works only with Kimai 1 |
 | [WeeklyOverviewBundle](https://github.com/Fave42/WeeklyOverviewBundle) | Fave42 | MIT | 597 | A Plugin for Kimai versions >2.0.0, which allows you to have a weekly overview with overtime calculations | ported: [`weekly-overview`](weekly-overview) |
-| [ZipProjectRendererBundle](https://github.com/jens-2305/ZipProjectRendererBundle) | jens-2305 | MIT | 625 | A Kimai 2 plugin that allows to create a separate PDF file per project | |
+| [ZipProjectRendererBundle](https://github.com/jens-2305/ZipProjectRendererBundle) | jens-2305 | MIT | 625 | A Kimai 2 plugin that allows to create a separate PDF file per project | not ported: it works only with Kimai 1 |
 | [WorkingTimeSpanBundle](https://github.com/ralf1070/WorkingTimeSpanBundle) | ralf1070 | MIT | 652 | Alternative working time calculation based on first start to last end time | ported: [`working-time-span`](working-time-span) |
 | [GradesReviewsBundle](https://github.com/smart-sites/GradesReviewsBundle) | smart-sites | MIT | 680 | Send a Grades.com review request by email when a Kimai invoice is created or marked as paid | ported: [`grades-reviews`](grades-reviews) |
 | [CustomerGroupsBundle](https://github.com/6801318d8d/CustomerGroupsBundle) | 6801318d8d | MIT | 708 | Collapsible customer groups in Kimai's project lists, select lists as tall as the window, no keyboard on touch | ported: [`customer-groups`](customer-groups) |
 | [kimai-user-activity-report](https://github.com/eudo1111/kimai-user-activity-report) | eudo1111 | MIT | 719 | User activity report for Kimai | ported: [`user-activity-report`](user-activity-report) |
 | [SimpleAccountingBundle](https://github.com/kimai/SimpleAccountingBundle) | kimai | MIT | 720 | A Kimai plugin for simple accounting | ported: [`simple-accounting`](simple-accounting) |
 | [CustomCSSBundle](https://github.com/Keleo/CustomCSSBundle) | Keleo | MIT | 733 | Edit custom CSS rules through an administration screen | ported: [`custom-css`](custom-css) |
-| [CalDavSyncBundle](https://github.com/6801318d8d/CalDavSyncBundle) | 6801318d8d | MIT | 800 | Copy finished Kimai timesheets into any CalDAV calendar (one way), as they are saved | |
-| [kimai-invoice-emailer-plugin](https://github.com/adkinteractive/kimai-invoice-emailer-plugin) | adkinteractive | MIT | 803 | Send invoices and payment reminders to customers via email | |
-| [WhatsappRemindersBundle](https://github.com/arabybot/WhatsappRemindersBundle) | arabybot | MIT | 865 | Reminds people on WhatsApp of a timer they left running and of a working day without recorded time | |
+| [CalDavSyncBundle](https://github.com/6801318d8d/CalDavSyncBundle) | 6801318d8d | MIT | 800 | Copy finished Kimai timesheets into any CalDAV calendar (one way), as they are saved | ported: [`caldav-sync`](caldav-sync) |
+| [kimai-invoice-emailer-plugin](https://github.com/adkinteractive/kimai-invoice-emailer-plugin) | adkinteractive | MIT | 803 | Send invoices and payment reminders to customers via email | ported: [`invoice-emailer`](invoice-emailer); without a company name the original answers with an error, the port uses its own name; the port refuses the link from another website |
+| [WhatsappRemindersBundle](https://github.com/arabybot/WhatsappRemindersBundle) | arabybot | MIT | 865 | Reminds people on WhatsApp of a timer they left running and of a working day without recorded time | ported: [`whatsapp-reminders`](whatsapp-reminders) |
 | [Kimai-OIDC-plugin](https://github.com/pokertour/Kimai-OIDC-plugin) | pokertour | AGPL-3.0 | 871 | OpenID Connect SSO plugin for Kimai 2.x with PKCE, verified email matc | |
 | [Personal-Task-Bundle---ToDo-Kimai2-](https://github.com/bytequest-cl/Personal-Task-Bundle---ToDo-Kimai2-) | bytequest-cl | MIT (only in `composer.json`) | 896 | Personal tasks and backlog planning add-on for Kimai 2 (no Timesheet coupling) | ported: [`personal-tasks`](personal-tasks) |
 | [kimai-project-context-report](https://github.com/eudo1111/kimai-project-context-report) | eudo1111 | MIT | 907 | project context report for Kimai | ported: [`project-context-report`](project-context-report) |
-| [CustomTimesheetFormBundle](https://github.com/lduer/CustomTimesheetFormBundle) | lduer | MIT | 937 | A Kimai 2 plugin, modifies the timesheet form | |
+| [CustomTimesheetFormBundle](https://github.com/lduer/CustomTimesheetFormBundle) | lduer | MIT | 937 | A Kimai 2 plugin, modifies the timesheet form | not ported: it works only with Kimai 1 |
 | [WeeklyTargetsBundle](https://github.com/6801318d8d/WeeklyTargetsBundle) | 6801318d8d | MIT | 959 | Weekly time targets (at least / at most) on Kimai projects and customers, a report of target vs. tracked time  | ported: [`weekly-targets`](weekly-targets) |
-| [KimaiCvsImportBundle](https://github.com/neontribe/KimaiCvsImportBundle) | neontribe | MIT | 992 | A Kimai-2 plugin, which allows timesheets/customers/projects/activites to be read from a CSV file | |
+| [KimaiCvsImportBundle](https://github.com/neontribe/KimaiCvsImportBundle) | neontribe | MIT | 992 | A Kimai-2 plugin, which allows timesheets/customers/projects/activites to be read from a CSV file | not ported: it works only with Kimai 1 |
 | [kimai-pomodoro](https://github.com/CameronCandau/kimai-pomodoro) | CameronCandau | MIT | 1029 |  | |
 | [DompdfRendererBundle](https://github.com/alexleach/DompdfRendererBundle) | alexleach | MIT | 1163 | A Kimai 2 plugin which renders PDFs using Dompdf | |
 | [kimai-ws-timesheet](https://github.com/websystemspl/kimai-ws-timesheet) | websystemspl | MIT | 1195 | Team tweaks for the Kimai timesheet page: description column on by default, one merged project picker, a day,  | |
@@ -93,7 +93,7 @@ State: empty (not started), "in progress", "ported" or "not ported" with the rea
 | [kimai-automatic-breaks](https://github.com/pegelf/kimai-automatic-breaks) | pegelf | AGPL-3.0 | 1833 | Configurable automatic break deductions for Kimai with team exclusions and editable corrections | |
 | [kimai-swiss-qr](https://github.com/eudo1111/kimai-swiss-qr) | eudo1111 | MIT | 1841 | Swiss QR Code generation for Kimai invoices | |
 | [SupportHoursBundle](https://github.com/moui/SupportHoursBundle) | moui | MIT | 1910 | Kimai plugin that reports support hours per customer, exports them to an Excel workbook and emails it monthly | |
-| [ClockInBundle](https://github.com/lduer/ClockInBundle) | lduer | MIT | 1926 | This Kimai 2 plugin provides additional features for a simpler ClockIn usage on mobile screens | |
+| [ClockInBundle](https://github.com/lduer/ClockInBundle) | lduer | MIT | 1926 | This Kimai 2 plugin provides additional features for a simpler ClockIn usage on mobile screens | not ported: it works only with Kimai 1 |
 | [KimaiExpensesCommunityBundle](https://github.com/schrauger/KimaiExpensesCommunityBundle) | schrauger | MIT (only in `composer.json`) | 1989 | Free self-hosted expense tracking plugin for Kimai | |
 | [kimai-odt-templates-bundle](https://github.com/FaliseDotCom/kimai-odt-templates-bundle) | FaliseDotCom | MIT | 2042 | Exports and invoices from OpenDocument text templates (.odt), made in LibreOffice Writer | |
 | [PeriodInsertBundle](https://github.com/lnNgyn1/PeriodInsertBundle) | lnNgyn1 | MIT | 2260 | A plugin for Kimai which generates entries for a given time-period | |
@@ -118,7 +118,7 @@ State: empty (not started), "in progress", "ported" or "not ported" with the rea
 | [ApprovalBundle](https://github.com/KatjaGlassConsulting/ApprovalBundle) | KatjaGlassConsulting | MIT | 7350 | A Kimai plugin to manage approvals and supporting related API | |
 | [kimai-farbfaecher-bundle](https://github.com/shrippen/kimai-farbfaecher-bundle) | shrippen | GPL-3.0 | 8167 | Kimai plugin: finds color clashes between customers, projects and activities and suggests distinct, related co | |
 | [PlannerBundle](https://github.com/happiness/PlannerBundle) | happiness | AGPL-3.0 (only in `composer.json`) | 9522 | a lightweight weekly team capacity planner plugin for Kimai, inspired by tools like Forecastapp. It allows tea | |
-| [ChromeExtBundle](https://github.com/neontribe/ChromeExtBundle) | neontribe | MIT | 9630 |  | |
+| [ChromeExtBundle](https://github.com/neontribe/ChromeExtBundle) | neontribe | MIT | 9630 |  | not ported: it works only with Kimai 1 |
 | [KimaiMcpBundle](https://github.com/simone-gasparini/KimaiMcpBundle) | simone-gasparini | AGPL-3.0 (only in `composer.json`) | 9861 | MCP + OAuth2 plugin for Kimai | |
 | [kimai-holiday-bundle](https://github.com/shrippen/kimai-holiday-bundle) | shrippen | GPL-3.0 | 10922 | Open-source Kimai plugin: working hours, overtime, vacations, sickness, PTO, public holidays (WorkContractBund | |
 | [kimai-drehzettel-bundle](https://github.com/shrippen/kimai-drehzettel-bundle) | shrippen | GPL-3.0 | 17453 | Kimai plugin: Drehzettel, film crew timesheets with TV FFS rules, weekly and monthly PDF | |
