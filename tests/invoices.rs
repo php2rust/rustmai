@@ -8,6 +8,7 @@ use kimai_rs::doctrine::Database;
 use kimai_rs::doctrine::entity::write;
 use kimai_rs::doctrine::mapping::{ACTIVITY, PROJECT, USER};
 use kimai_rs::invoice::document::DocumentName;
+use kimai_rs::invoice::entry::Entry;
 use kimai_rs::invoice::item::Item;
 use kimai_rs::invoice::{calculator, docx, ods, xlsx};
 use kimai_rs::markdown;
@@ -41,7 +42,7 @@ fn entity(class: &str, id: &Json, name: &str) -> Object {
 }
 
 /// The time record of an entry.
-fn record(entry: &Json) -> Timesheet {
+fn record(entry: &Json) -> Entry {
     let time = |name: &str| DateTimeImmutable::new(entry[name].as_str().unwrap(), None).unwrap();
     let record = Timesheet::new(&entity(USER, &entry["user"], "")).unwrap();
     let project = entity(PROJECT, &entry["project"], "Project");
@@ -61,7 +62,7 @@ fn record(entry: &Json) -> Timesheet {
     record
         .set_description(entry["description"].as_str())
         .unwrap();
-    record
+    Entry::of_record(record).unwrap()
 }
 
 fn line(item: &Item) -> Json {

@@ -42,7 +42,7 @@ impl BillableMode {
 }
 
 /// A `Timesheet` entity.
-#[derive(Clone)]
+#[derive(Debug, Clone)]
 pub struct Timesheet(Object);
 
 /// The current time in UTC, for `$modifiedAt`.

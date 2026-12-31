@@ -24,14 +24,13 @@ use crate::export::FileFormat;
 use crate::invoice::archive::Archive;
 use crate::invoice::document::{self, Document, Renderer};
 use crate::invoice::entity::save as save_invoice;
+use crate::invoice::entry::{self, Entry};
 use crate::invoice::model::{Model, Query};
 use crate::invoice::view::view;
 use crate::invoice::{docx, number, ods, xlsx};
 use crate::pdf::{Margins, Options, Space};
 use crate::plugin::{Kind, Moment, Subject, plugins};
-use crate::repository::timesheet;
 use crate::services::Services;
-use crate::timesheet::record::Timesheet;
 use crate::user::User;
 use crate::user::service::add_default_preferences;
 
@@ -273,9 +272,7 @@ pub(crate) fn create(
         archive.remove(&name).map_err(throwable)?;
         return Err(throwable(error));
     }
-    let ids = model.records.iter().map(|record| id(record.object()));
-    let ids = ids.collect::<Result<Vec<_>, _>>().map_err(throwable)?;
-    timesheet::set_exported(database, &ids).map_err(throwable)?;
+    entry::set_exported(database, &model.entries).map_err(throwable)?;
     let subject = Subject::new(database, Kind::Invoice, &invoice);
     subject.notify(Moment::Create).map_err(throwable)?;
     Ok(invoice)
@@ -290,18 +287,17 @@ pub(crate) fn model<'a>(
 ) -> Result<Model<'a>, Throwable> {
     let mut query = query.clone();
     query.records.customers = vec![id(&customer).map_err(throwable)?];
-    let records = timesheet::find_all(&services.database, &query.records).map_err(throwable)?;
-    let records = records.into_iter().map(Timesheet::from_object).collect();
-    model_with(services, user, query, customer, records)
+    let entries = entry::find_all(&services.database, &query.records).map_err(throwable)?;
+    model_with(services, user, query, customer, entries)
 }
 
-/// `createEmptyModel($query)` with the records.
+/// `createEmptyModel($query)` with the entries.
 fn model_with<'a>(
     services: &'a Services,
     user: &User,
     query: Query,
     customer: Object,
-    records: Vec<Timesheet>,
+    entries: Vec<Entry>,
 ) -> Result<Model<'a>, Throwable> {
     let entity = find(services, USER, user.id())?;
     if services.current_user()?.map(|user| user.id()) == Some(user.id()) {
@@ -309,7 +305,7 @@ fn model_with<'a>(
         add_default_preferences(&services.configuration, &entity).map_err(throwable)?;
     }
     let sources = (&*services.database, &services.configuration);
-    Model::new(sources, customer, Some(entity), query, records).map_err(throwable)
+    Model::new(sources, customer, Some(entity), query, entries).map_err(throwable)
 }
 
 /// `createModels($query)`: an invoice for each visible customer that has
@@ -319,12 +315,11 @@ pub(super) fn models<'a>(
     user: &User,
     query: &Query,
 ) -> Result<Vec<Model<'a>>, Throwable> {
-    let records = timesheet::find_all(&services.database, &query.records).map_err(throwable)?;
-    let mut groups: BTreeMap<(String, i64), (Object, Vec<Timesheet>)> = BTreeMap::new();
-    for record in records {
-        let record = Timesheet::from_object(record);
-        let project = record.project().map_err(throwable)?;
-        let customer = project.map(|project| related(&project, "customer"));
+    let entries = entry::find_all(&services.database, &query.records).map_err(throwable)?;
+    let mut groups: BTreeMap<(String, i64), (Object, Vec<Entry>)> = BTreeMap::new();
+    for entry in entries {
+        let project = entry.project.as_ref();
+        let customer = project.map(|project| related(project, "customer"));
         let Some(customer) = customer.transpose().map_err(throwable)?.flatten() else {
             continue;
         };
@@ -333,13 +328,13 @@ pub(super) fn models<'a>(
         }
         let name = read_text(&customer, "name").map_err(throwable)?;
         let key = (name, id(&customer).map_err(throwable)?);
-        let (_, records) = groups.entry(key).or_insert_with(|| (customer, Vec::new()));
-        records.push(record);
+        let (_, entries) = groups.entry(key).or_insert_with(|| (customer, Vec::new()));
+        entries.push(entry);
     }
-    let models = groups.into_iter().map(|((_, id), (customer, records))| {
+    let models = groups.into_iter().map(|((_, id), (customer, entries))| {
         let mut query = query.clone();
         query.records.customers = vec![id];
-        model_with(services, user, query, customer, records)
+        model_with(services, user, query, customer, entries)
     });
     models.collect()
 }

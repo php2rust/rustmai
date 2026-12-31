@@ -4,17 +4,14 @@ use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 
-use crate::doctrine::entity::{read, read_text};
-use crate::timesheet::record::{Timesheet, elements};
+use super::entry::Entry;
 use crate::twig::object::view_object;
 
-/// `AbstractMergedCalculator::CATEGORY_MIXED`: the records of the line have
-/// different categories.
+/// `AbstractMergedCalculator::TYPE_MIXED` and `CATEGORY_MIXED`: the entries of
+/// the line have different types or categories.
 const MIXED: &str = "mixed";
-/// `getType()` of a time record.
-const TIMESHEET_TYPE: &str = "timesheet";
 
-/// `InvoiceItem`: one or more time records.
+/// `InvoiceItem`: one or more entries.
 #[derive(Debug, Clone, Default)]
 pub struct Item {
     pub fixed_rate: Option<f64>,
@@ -22,7 +19,7 @@ pub struct Item {
     /// The amount of money.
     pub rate: f64,
     pub internal_rate: f64,
-    /// The number of the records.
+    /// The number of the time records, or the amount of a plugin.
     pub amount: f64,
     pub description: Option<String>,
     /// In seconds.
@@ -32,7 +29,7 @@ pub struct Item {
     pub user: Option<Object>,
     pub activity: Option<Object>,
     pub project: Option<Object>,
-    /// The custom fields of the only record.
+    /// The custom fields of the only entry.
     pub fields: Vec<(String, Value)>,
     pub kind: Option<&'static str>,
     pub category: Option<String>,
@@ -40,74 +37,60 @@ pub struct Item {
 }
 
 impl Item {
-    /// `mergeInvoiceItems($invoiceItem, $entry)`: adds a record to the line.
-    /// The user and the rates are those of the last record.
+    /// `mergeInvoiceItems($invoiceItem, $entry)`: adds an entry to the line.
+    /// The user and the rates are those of the last entry.
     ///
     /// # Errors
     ///
     /// What the database reports.
-    pub fn add(&mut self, record: &Timesheet) -> Result<(), Thrown> {
-        let object = record.object();
-        self.duration += record.duration()?.unwrap_or_default();
-        self.kind = Some(TIMESHEET_TYPE);
-        let category = read_text(object, "category")?;
+    pub fn add(&mut self, entry: &Entry) -> Result<(), Thrown> {
+        self.duration += entry.duration;
+        let is_mixed = self.kind.is_some_and(|known| known != entry.kind);
+        self.kind = Some(if is_mixed { MIXED } else { entry.kind });
         let is_mixed = self
             .category
             .as_ref()
-            .is_some_and(|known| *known != category);
-        self.category = Some(if is_mixed { MIXED.to_owned() } else { category });
-        self.amount += 1.0;
-        self.user = record.user()?;
-        self.rate += record.rate()?;
-        self.internal_rate += record.internal_rate()?.unwrap_or_default();
-        self.fixed_rate = record.fixed_rate()?.or(self.fixed_rate);
-        self.hourly_rate = record.hourly_rate()?.or(self.hourly_rate);
+            .is_some_and(|known| *known != entry.category);
+        let category = if is_mixed { MIXED } else { &entry.category };
+        self.category = Some(category.to_owned());
+        self.amount += entry.amount;
+        self.user.clone_from(&entry.user);
+        self.rate += entry.rate;
+        self.internal_rate += entry.internal_rate.unwrap_or_default();
+        self.fixed_rate = entry.fixed_rate.or(self.fixed_rate);
+        self.hourly_rate = entry.hourly_rate.or(self.hourly_rate);
         let time = DateTimeImmutable::get_timestamp;
-        if let Some(begin) = record.begin()?
+        if let Some(begin) = &entry.begin
             && self
                 .begin
                 .as_ref()
-                .is_none_or(|first| time(first) > time(&begin))
+                .is_none_or(|first| time(first) > time(begin))
         {
-            self.begin = Some(begin);
+            self.begin = Some(begin.clone());
         }
-        if let Some(end) = record.end()?
-            && self.end.as_ref().is_none_or(|last| time(last) < time(&end))
+        if let Some(end) = &entry.end
+            && self.end.as_ref().is_none_or(|last| time(last) < time(end))
         {
-            self.end = Some(end);
+            self.end = Some(end.clone());
         }
         // `empty()` is also true for "0".
         let is_empty = |text: &str| ["", "0"].contains(&text);
-        let description = record.description()?;
-        if !is_empty(&description) {
+        if !is_empty(&entry.description) {
             let known = self.description.take().filter(|known| !is_empty(known));
             let known = known.map_or_default(|known| known + "\n");
-            self.description = Some(known + &description);
+            self.description = Some(known + &entry.description);
         }
         if self.activity.is_none() {
-            self.activity = record.activity()?;
+            self.activity.clone_from(&entry.activity);
         }
         if self.project.is_none() {
-            self.project = record.project()?;
+            self.project.clone_from(&entry.project);
         }
-        for tag in record.tag_names()? {
+        for tag in entry.tags()? {
             let is_same = |known: &String| known.eq_ignore_ascii_case(&tag);
             if !self.tags.iter().any(is_same) {
                 self.tags.push(tag);
             }
-        }
-        Ok(())
-    }
-
-    /// Takes the custom fields of a record.
-    ///
-    /// # Errors
-    ///
-    /// What the database reports.
-    pub fn add_fields(&mut self, record: &Timesheet) -> Result<(), Thrown> {
-        for field in elements(&read(record.object(), "meta")?)? {
-            let name = read_text(&field, "name")?;
-            self.fields.push((name, read(&field, "value")?));
         }
         Ok(())
     }

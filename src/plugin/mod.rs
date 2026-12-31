@@ -79,6 +79,7 @@ use crate::export::OwnExporter;
 use crate::form::FormContext;
 use crate::invoice::calculator::Calculator;
 use crate::invoice::document::Document;
+use crate::invoice::entry::Entry;
 use crate::invoice::item::Item;
 use crate::invoice::model::Model;
 use crate::invoice::number::NumberGenerator;
@@ -90,6 +91,7 @@ use crate::migrations::Migrations;
 use crate::own_field::{self, OwnField, Owner};
 use crate::page_actions::{Actions, Buttons};
 use crate::reporting::Report;
+use crate::repository::query::TimesheetQuery;
 use crate::routing::Router;
 use crate::services::Services;
 use crate::system_setting::Section;
@@ -432,6 +434,30 @@ pub trait Plugin: Send + Sync {
     /// What the plugin reports.
     fn own_columns(&self, _: Owner, _: own_field::Location) -> Result<Vec<OwnField>, Thrown> {
         Ok(Vec::new())
+    }
+
+    /// `InvoiceItemRepositoryInterface::getInvoiceItemsForQuery($query)`: more
+    /// things that an invoice bills, such as expenses.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn invoice_entries(
+        &self,
+        _: &RequestDatabase,
+        _: &TimesheetQuery,
+    ) -> Result<Vec<Entry>, Thrown> {
+        Ok(Vec::new())
+    }
+
+    /// `InvoiceItemRepositoryInterface::setExported($invoiceItems)`: the
+    /// entries of an invoice, also those of the program and of other plugins.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn export_invoice_entries(&self, _: &RequestDatabase, _: &[Entry]) -> Result<(), Thrown> {
+        Ok(())
     }
 
     /// `CalculatorInterface` of the invoices: more ways to make the lines of an

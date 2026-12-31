@@ -7,6 +7,7 @@ use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 
+use super::entry::Entry;
 use super::item::Item;
 use super::number::Context;
 use super::template::{Tax, taxes};
@@ -19,7 +20,6 @@ use crate::export::filename::{ascii, customer_name};
 use crate::plugin::plugins;
 use crate::repository::query::TimesheetQuery;
 use crate::timesheet::money::{RateCalculator, round_money};
-use crate::timesheet::record::Timesheet;
 
 /// `Customer::DEFAULT_CURRENCY`.
 const DEFAULT_CURRENCY: &str = "EUR";
@@ -94,7 +94,7 @@ pub struct Model<'a> {
     pub date: DateTimeImmutable,
     /// Who makes the invoice.
     pub user: Option<Object>,
-    pub records: Vec<Timesheet>,
+    pub entries: Vec<Entry>,
     /// The lines of the invoice.
     pub items: Vec<Item>,
     pub sums: Sums,
@@ -172,7 +172,7 @@ impl<'a> Model<'a> {
         customer: Object,
         user: Option<Object>,
         mut query: Query,
-        records: Vec<Timesheet>,
+        entries: Vec<Entry>,
     ) -> Result<Self, Thrown> {
         let own = related(&customer, "invoiceTemplate")?;
         let own = own.filter(|_| query.prefers_customer_template);
@@ -192,10 +192,10 @@ impl<'a> Model<'a> {
         })?;
         let currency = currency_of(&customer)?;
         let currency = Some(currency.as_str());
-        let mut items = calculator.lines(&records)?;
+        let mut items = calculator.lines(&entries)?;
         round_lines(&mut items, RateCalculator::new(configuration), currency)?;
         let sums = Sums::new(&items, taxes(&template)?, currency)?;
-        complete_period(&mut query.records, &records)?;
+        complete_period(&mut query.records, &entries)?;
         let date = query.date.clone();
         let format_language = read_text(&template, "language")?;
         let mut model = Self {
@@ -207,7 +207,7 @@ impl<'a> Model<'a> {
             format_language,
             date: date.unwrap_or_else(DateTimeImmutable::now),
             user,
-            records,
+            entries,
             items,
             sums,
             hides_zero_tax: false,
@@ -238,16 +238,12 @@ impl<'a> Model<'a> {
         modify(&self.date, &format!("+{days} days"))
     }
 
-    /// `getInvoicePeriod()`: from the first to the last record.
-    ///
-    /// # Errors
-    ///
-    /// What the database reports.
-    pub fn period(&self) -> Result<[DateTimeImmutable; 2], Thrown> {
-        let [first, last] = period_of(&self.records)?;
+    /// `getInvoicePeriod()`: from the first to the last entry.
+    pub fn period(&self) -> [DateTimeImmutable; 2] {
+        let [first, last] = period_of(&self.entries);
         let first = first.or_else(|| self.query.records.begin.clone());
         let last = last.or_else(|| self.query.records.end.clone());
-        Ok([first, last].map(|date| date.unwrap_or_else(|| self.date.clone())))
+        [first, last].map(|date| date.unwrap_or_else(|| self.date.clone()))
     }
 
     /// `getInvoiceNumber()`: the number stays the same.
@@ -293,33 +289,31 @@ impl<'a> Model<'a> {
 }
 
 /// The first begin and the last end of the records.
-fn period_of(records: &[Timesheet]) -> Result<[Option<DateTimeImmutable>; 2], Thrown> {
+fn period_of(entries: &[Entry]) -> [Option<DateTimeImmutable>; 2] {
     let (mut first, mut last) = (None::<DateTimeImmutable>, None::<DateTimeImmutable>);
-    for record in records {
+    for entry in entries {
         let time = DateTimeImmutable::get_timestamp;
-        if let Some(begin) = record.begin()?
-            && first
-                .as_ref()
-                .is_none_or(|first| time(&begin) < time(first))
+        if let Some(begin) = &entry.begin
+            && first.as_ref().is_none_or(|first| time(begin) < time(first))
         {
-            first = Some(begin);
+            first = Some(begin.clone());
         }
-        if let Some(end) = record.end()?
-            && last.as_ref().is_none_or(|last| time(&end) > time(last))
+        if let Some(end) = &entry.end
+            && last.as_ref().is_none_or(|last| time(end) > time(last))
         {
-            last = Some(end);
+            last = Some(end.clone());
         }
     }
-    Ok([first, last])
+    [first, last]
 }
 
 /// `prepareModelQueryDates($model)`: a search without dates gets those of the
 /// records. As in all periods, the days are complete.
-fn complete_period(query: &mut TimesheetQuery, records: &[Timesheet]) -> Result<(), Thrown> {
+fn complete_period(query: &mut TimesheetQuery, entries: &[Entry]) -> Result<(), Thrown> {
     if query.begin.is_some() && query.end.is_some() {
         return Ok(());
     }
-    let [first, last] = period_of(records)?;
+    let [first, last] = period_of(entries);
     let first = first.as_ref().map(start_of_day).transpose()?;
     let last = last.as_ref().map(end_of_day).transpose()?;
     query.begin = query.begin.take().or(first);

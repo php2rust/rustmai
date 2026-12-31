@@ -1,10 +1,11 @@
-//! `src/Invoice/*.php`: invoices for time records.
+//! `src/Invoice/*.php`: invoices for time records and for what plugins add.
 
 pub mod archive;
 pub mod calculator;
 pub mod document;
 pub mod docx;
 pub mod entity;
+pub mod entry;
 pub mod hydrator;
 pub mod item;
 pub mod model;
