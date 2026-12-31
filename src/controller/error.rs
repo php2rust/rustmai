@@ -15,7 +15,7 @@ use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::throwable_object::throwable_of;
 
 use super::{action, locale, page};
-use crate::api::error::JsonErrorRenderer;
+use crate::api::error::{DataErrorRenderer, Format};
 use crate::api::is_api_path;
 use crate::error::{message, throwable};
 use crate::kernel::LateKernel;
@@ -43,10 +43,21 @@ fn show(
         .get(1)
         .and_then(throwable_of)
         .ok_or_else(|| message("the error controller got no exception"))?;
-    if request.with_mut(is_api_path)? {
+    // `format_listener` gives JSON to all requests for the API.
+    let format = if request.with_mut(is_api_path)? {
+        Some(Format::Json)
+    } else {
+        let name = request.with_mut(|request| request.get_preferred_format(None));
+        name.map_err(throwable)?
+            .and_then(|name| Format::from_name(name.as_bytes()))
+    };
+    if let Some(format) = format {
         let user = services.current_user()?;
         let language = user.map_or_else(|| locale(request), |user| user.language().to_owned());
-        return answer(JsonErrorRenderer::new(&exception, &language)?, &exception);
+        return answer(
+            DataErrorRenderer::new(&exception, &language, format)?,
+            &exception,
+        );
     }
     let renderer = ErrorRenderer {
         services: Arc::clone(services),

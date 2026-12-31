@@ -1,0 +1,14 @@
+[
+  {"name": "page as JSON", "method": "GET", "path": "/en/nothing-here", "headers": {"Accept": "application/json"}},
+  {"name": "page as XML", "method": "GET", "path": "/en/nothing-here", "headers": {"Accept": "application/xml"}},
+  {"name": "page as XML for a guest", "method": "GET", "path": "/nothing-here", "session": "none", "headers": {"Accept": "text/xml, application/json"}},
+  {"name": "page as a page", "method": "GET", "path": "/en/nothing-here", "headers": {"Accept": "application/json;q=0.5, text/html"}},
+  {"name": "page as an unknown format", "method": "GET", "path": "/en/nothing-here", "headers": {"Accept": "text/x-unknown, application/x-json"}},
+  {"name": "page as a text", "method": "GET", "path": "/en/nothing-here", "headers": {"Accept": "text/plain"}},
+  {"name": "refused page as JSON", "method": "GET", "path": "/en/admin/user/", "headers": {"Accept": "application/json"}},
+  {"name": "refused page as XML", "method": "GET", "path": "/en/admin/user/", "headers": {"Accept": "application/xml"}},
+  {"name": "wrong method as XML", "method": "DELETE", "path": "/en/about", "headers": {"Accept": "application/xml"}},
+  {"name": "record of another person as JSON", "method": "GET", "path": "/en/timesheet/99999/edit", "headers": {"Accept": "application/json"}},
+  {"name": "API as XML", "method": "GET", "path": "/api/nothing-here", "headers": {"Accept": "application/xml"}},
+  {"name": "record of the API as XML", "method": "GET", "path": "/api/timesheets/99999", "headers": {"Accept": "application/xml"}}
+]

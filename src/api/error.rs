@@ -3,8 +3,11 @@
 
 use std::error::Error;
 use std::fmt;
+use std::io;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
+use quick_xml::Writer;
+use quick_xml::events::{BytesCData, BytesDecl, BytesText, Event};
 use symfony_error_handler::error_renderer::ErrorRendererInterface;
 use symfony_error_handler::{
     Error as RendererError, FlattenException, Throwable as ErrorThrowable,
@@ -75,28 +78,69 @@ fn violations(error: &ValidationFailed, language: &str) -> Result<Value, Thrown>
     ]))
 }
 
-/// `SerializerErrorRenderer` of `FOSRestBundle`, for one error.
-pub struct JsonErrorRenderer {
-    /// The answer for a record that breaks a rule.
-    violations: Option<Value>,
+/// The formats of `fos_rest` for an error.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Format {
+    Json,
+    Xml,
 }
 
-impl JsonErrorRenderer {
+impl Format {
+    /// The format for `getPreferredFormat()`, if it is one for data.
+    pub fn from_name(name: &[u8]) -> Option<Self> {
+        match name {
+            b"json" => Some(Self::Json),
+            b"xml" => Some(Self::Xml),
+            _ => None,
+        }
+    }
+}
+
+/// `SerializerErrorRenderer` of `FOSRestBundle`, for one error.
+pub struct DataErrorRenderer {
+    /// The answer for a record that breaks a rule.
+    violations: Option<Value>,
+    format: Format,
+}
+
+impl DataErrorRenderer {
     /// The renderer for an error of a request, whose user has a language.
     ///
     /// # Errors
     ///
     /// A message cannot be translated.
-    pub fn new(error: &Throwable, language: &str) -> Result<Self, Throwable> {
+    pub fn new(error: &Throwable, language: &str, format: Format) -> Result<Self, Throwable> {
         let failed = error.downcast_ref::<ValidationFailed>();
         let violations = failed.map(|failed| violations(failed, language));
         Ok(Self {
             violations: violations.transpose().map_err(throwable)?,
+            format,
         })
     }
 }
 
-impl ErrorRendererInterface for JsonErrorRenderer {
+/// `XmlSerializationVisitor`: an error as XML.
+fn to_xml(code: i64, message: &str) -> io::Result<String> {
+    let mut writer = Writer::new_with_indent(Vec::new(), ' ', 2);
+    writer.write_event(Event::Decl(BytesDecl::new("1.0", Some("UTF-8"), None)))?;
+    writer
+        .create_element("result")
+        .write_inner_content(|writer| {
+            let code = code.to_string();
+            let code = BytesText::new(&code);
+            writer.create_element("code").write_text_content(code)?;
+                        let message = BytesCData::new(message);
+            writer
+                .create_element("message")
+                .write_cdata_content(message)?;
+            Ok(())
+        })?;
+    let mut text = writer.into_inner();
+    text.push(b'\n');
+    String::from_utf8(text).map_err(io::Error::other)
+}
+
+impl ErrorRendererInterface for DataErrorRenderer {
     fn render(&self, exception: &dyn ErrorThrowable) -> Result<FlattenException, RendererError> {
         let status = self.violations.is_some().then_some(400);
         let mut flat = FlattenException::create_from_throwable(exception, status, PhpArray::new());
@@ -106,22 +150,31 @@ impl ErrorRendererInterface for JsonErrorRenderer {
         // `fos_rest.exception.messages`: a client reads there what replaces a
         // route that is gone.
         let message = if flat.get_status_code() == 410 {
-            Value::from(flat.get_message().to_string())
+            flat.get_message().to_string()
         } else {
-            Value::from(flat.get_status_text().clone())
+            flat.get_status_text().to_string()
         };
-        let body = self.violations.clone().unwrap_or_else(|| {
-            Value::Array(php_array![
-                "code" => flat.get_status_code(),
-                "message" => message,
-            ])
-        });
-        let body = to_json(&body).unwrap_or_else(|error| {
-            tracing::error!(%error, "the error has no JSON text");
+        let (content_type, body) = match self.format {
+            Format::Json => {
+                let body = self.violations.clone().unwrap_or_else(|| {
+                    Value::Array(php_array![
+                        "code" => flat.get_status_code(),
+                        "message" => message.as_str(),
+                    ])
+                });
+                (CONTENT_TYPE, to_json(&body).map_err(|error| error.to_string()))
+            }
+            Format::Xml => {
+                let body = to_xml(flat.get_status_code(), &message);
+                ("text/xml", body.map_err(|error| error.to_string()))
+            }
+        };
+        let body = body.unwrap_or_else(|error| {
+            tracing::error!(%error, "the error has no text");
             String::new()
         });
         let mut headers = flat.get_headers().clone();
-        for (name, value) in [("Content-Type", CONTENT_TYPE), ("Vary", "Accept")] {
+        for (name, value) in [("Content-Type", content_type), ("Vary", "Accept")] {
             if !headers.contains_key(&Key::from(name)) {
                 headers.insert(name, Value::from(value));
             }
