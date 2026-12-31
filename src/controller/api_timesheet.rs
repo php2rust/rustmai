@@ -29,6 +29,7 @@ use crate::error::throwable;
 use crate::form::timesheet::TIMESHEET_API_EDIT_FORM;
 use crate::own_field;
 use crate::pagination::Page;
+use crate::plugin::plugins;
 use crate::repository::query::{State, TimesheetQuery};
 use crate::repository::tag;
 use crate::repository::timesheet::{self, active_entries, find_by_ids, recent_activity_ids};
@@ -282,7 +283,13 @@ fn recent(
     let size = size.min(MAX_RECENT);
     let ids = recent_activity_ids(database, user.id(), begin.as_ref(), size, &viewer);
     let records = find_by_ids(database, &viewer, &ids.map_err(throwable)?);
-    render_list(services, &records.map_err(throwable)?, expanded_timesheet)
+    let mut records = records.map_err(throwable)?;
+    for plugin in plugins() {
+        plugin
+            .change_recent_activities(&user, &mut records)
+            .map_err(throwable)?;
+    }
+    render_list(services, &records, expanded_timesheet)
 }
 
 /// `new TimesheetApiEditForm()` for a record, with the data of the request. It

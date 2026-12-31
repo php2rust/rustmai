@@ -144,7 +144,7 @@ fn show(
         calendar::drag_and_drop(
             &services.database,
             &services.configuration,
-            profile.user.id(),
+            &profile.user,
             &services.viewer(&current)?,
         )
         .map_err(throwable)?
@@ -162,8 +162,8 @@ fn show(
         "user" => profile.value,
         "config" => calendar::configuration(&services.configuration),
         "dragAndDrop" => drag_and_drop,
-        "google" => calendar::google(&services.configuration),
-        "sources" => PhpArray::new(),
+        "google" => calendar::google(&services.configuration, &profile.user),
+        "sources" => calendar::sources(&profile.user),
         "now" => DateTime::object(now),
         "defaultStartTime" => default_start,
         "is_punch_mode" => mode == TrackingMode::Punch,

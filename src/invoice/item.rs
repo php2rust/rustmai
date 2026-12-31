@@ -42,7 +42,11 @@ pub struct Item {
 impl Item {
     /// `mergeInvoiceItems($invoiceItem, $entry)`: adds a record to the line.
     /// The user and the rates are those of the last record.
-    pub(super) fn add(&mut self, record: &Timesheet) -> Result<(), Thrown> {
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn add(&mut self, record: &Timesheet) -> Result<(), Thrown> {
         let object = record.object();
         self.duration += record.duration()?.unwrap_or_default();
         self.kind = Some(TIMESHEET_TYPE);
@@ -96,7 +100,11 @@ impl Item {
     }
 
     /// Takes the custom fields of a record.
-    pub(super) fn add_fields(&mut self, record: &Timesheet) -> Result<(), Thrown> {
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn add_fields(&mut self, record: &Timesheet) -> Result<(), Thrown> {
         for field in elements(&read(record.object(), "meta")?)? {
             let name = read_text(&field, "name")?;
             self.fields.push((name, read(&field, "value")?));

@@ -6,6 +6,9 @@ use std::path::{Path, PathBuf};
 
 use php2rs_compatibility_tools::value::Thrown;
 
+use crate::plugin::plugins;
+use crate::settings;
+
 /// The documents of this program, by their file names.
 const BUILT_IN: [&str; 4] = [
     "timesheet.html.twig",
@@ -25,17 +28,39 @@ pub enum Renderer {
     Workbook,
 }
 
+/// Where a document comes from.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Source {
+    /// A template of this program.
+    BuiltIn,
+    /// A file that a user has uploaded, or one in a directory of the settings.
+    File(PathBuf),
+    /// A template of a plugin, with its name for Twig and its text.
+    Plugin {
+        template: &'static str,
+        text: &'static str,
+    },
+}
+
 /// `InvoiceDocument`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Document {
     /// The file name.
     pub name: String,
-    /// The file that a user has uploaded; `None` for a document of this
-    /// program.
-    pub path: Option<PathBuf>,
+    source: Source,
 }
 
 impl Document {
+    /// A template that a plugin has in its `templates` directory. `template` is
+    /// its name for Twig, such as `@Example/invoice/simple.pdf.twig`, and `text`
+    /// is the file, which an administrator can download.
+    pub fn plugin(name: &str, template: &'static str, text: &'static str) -> Self {
+        Self {
+            name: name.to_owned(),
+            source: Source::Plugin { template, text },
+        }
+    }
+
     /// `getId()`: the file name without its extensions.
     pub fn id(&self) -> &str {
         self.name.split('.').next().unwrap_or_default()
@@ -46,9 +71,20 @@ impl Document {
         self.name.rsplit('.').next().unwrap_or_default()
     }
 
-    /// The name of the template of this program.
+    /// The name of the template for Twig.
     pub fn template(&self) -> String {
-        format!("{TEMPLATE_DIRECTORY}/{}", self.name)
+        match self.source {
+            Source::Plugin { template, .. } => template.to_owned(),
+            _ => format!("{TEMPLATE_DIRECTORY}/{}", self.name),
+        }
+    }
+
+    /// `getFilename()`: the file, if there is one.
+    pub fn path(&self) -> Option<&Path> {
+        match &self.source {
+            Source::File(path) => Some(path),
+            _ => None,
+        }
     }
 
     /// `supports($document)` of the renderers; `None` if no renderer can use
@@ -56,7 +92,7 @@ impl Document {
     /// use a Twig file of a user.
     pub fn renderer(&self) -> Option<Renderer> {
         let name = self.name.to_lowercase();
-        if self.path.is_none() {
+        if !matches!(self.source, Source::File(_)) {
             let is_pdf = name.contains(".pdf.twig");
             return Some(if is_pdf {
                 Renderer::Pdf
@@ -73,26 +109,29 @@ impl Document {
         }
     }
 
-    /// The content of an uploaded file.
+    /// The content of the file; `None` for a template of this program.
     ///
     /// # Errors
     ///
     /// The file cannot be read.
-    pub fn content(&self) -> Result<Vec<u8>, Thrown> {
-        let missing = || {
+    pub fn content(&self) -> Result<Option<Vec<u8>>, Thrown> {
+        let missing = |_| {
             let message = format!(
                 "Invoice template got deleted from filesystem: {}",
                 self.name
             );
             Thrown::new("Exception", message, 0)
         };
-        let path = self.path.as_ref().ok_or_else(missing)?;
-        fs::read(path).map_err(|_| missing())
+        match &self.source {
+            Source::BuiltIn => Ok(None),
+            Source::File(path) => fs::read(path).map(Some).map_err(missing),
+            Source::Plugin { text, .. } => Ok(Some(text.as_bytes().to_vec())),
+        }
     }
 }
 
-/// `findCustom()`: the uploaded documents, by their names.
-pub fn uploaded(directory: &Path) -> Vec<Document> {
+/// The files of a directory, by their names.
+fn files(directory: &Path) -> Vec<Document> {
     let files = fs::read_dir(directory).into_iter().flatten().flatten();
     let mut documents: Vec<_> = files
         .filter(|file| file.path().is_file())
@@ -101,12 +140,36 @@ pub fn uploaded(directory: &Path) -> Vec<Document> {
             let is_document = name.contains('.') && !name.starts_with('.');
             is_document.then(|| Document {
                 name,
-                path: Some(file.path()),
+                source: Source::File(file.path()),
             })
         })
         .collect();
     documents.sort_by(|a, b| a.name.cmp(&b.name));
-    documents.dedup_by(|next, first| next.id() == first.id());
+    documents
+}
+
+/// Adds the documents whose id is not known yet: the first one wins.
+fn add(documents: &mut Vec<Document>, more: impl IntoIterator<Item = Document>) {
+    for document in more {
+        if documents.iter().all(|known| known.id() != document.id()) {
+            documents.push(document);
+        }
+    }
+}
+
+/// `findCustom()`: the documents of the plugins, of the directories in the
+/// settings and of the directory for uploads.
+pub fn custom(uploads: &Path) -> Vec<Document> {
+    let mut documents = Vec::new();
+    for plugin in plugins() {
+        add(&mut documents, plugin.invoice_documents());
+    }
+    let settings = settings::current();
+    let directories = settings.map_or(&[][..], |settings| &settings.invoice_documents);
+    for directory in directories {
+        add(&mut documents, files(directory));
+    }
+    add(&mut documents, files(uploads));
     documents
 }
 
@@ -114,25 +177,21 @@ pub fn uploaded(directory: &Path) -> Vec<Document> {
 pub fn built_in() -> impl Iterator<Item = Document> {
     BUILT_IN.into_iter().map(|name| Document {
         name: name.to_owned(),
-        path: None,
+        source: Source::BuiltIn,
     })
 }
 
-/// `findAll()`: an uploaded document replaces that of this program with the
-/// same name.
-pub fn all(directory: &Path) -> Vec<Document> {
-    let mut documents = uploaded(directory);
-    for document in built_in() {
-        if documents.iter().all(|known| known.id() != document.id()) {
-            documents.push(document);
-        }
-    }
+/// `findAll()`: a custom document replaces that of this program with the same
+/// name.
+pub fn all(uploads: &Path) -> Vec<Document> {
+    let mut documents = custom(uploads);
+    add(&mut documents, built_in());
     documents
 }
 
 /// `findByName($name)`.
-pub fn find(directory: &Path, id: &str) -> Option<Document> {
-    all(directory).into_iter().find(|known| known.id() == id)
+pub fn find(uploads: &Path, id: &str) -> Option<Document> {
+    all(uploads).into_iter().find(|known| known.id() == id)
 }
 
 /// The name of a file that a user uploads.

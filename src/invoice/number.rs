@@ -12,6 +12,7 @@ use crate::date_time_factory::{
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{id, read, text};
 use crate::number_generator;
+use crate::plugin::plugins;
 
 /// The format without a setting.
 const DEFAULT_FORMAT: &str = "{Y}/{cy,3}";
@@ -29,7 +30,8 @@ pub struct Context<'a> {
     pub user: Option<&'a Object>,
 }
 
-/// `NumberGeneratorInterface`. A plugin can add its own to [`generators`].
+/// `NumberGeneratorInterface`. A plugin adds its own with
+/// `invoice_number_generators()`.
 pub trait NumberGenerator: Send + Sync {
     /// The name in the invoice template.
     fn id(&self) -> &'static str;
@@ -232,7 +234,10 @@ impl NumberGenerator for Date {
 /// `getNumberGenerator()`: all generators.
 pub fn generators() -> impl Iterator<Item = &'static dyn NumberGenerator> {
     let generators: [&dyn NumberGenerator; 2] = [&Configurable, &Date];
-    generators.into_iter()
+    let plugins = plugins()
+        .iter()
+        .flat_map(|plugin| plugin.invoice_number_generators().iter().copied());
+    generators.into_iter().chain(plugins)
 }
 
 /// `getNumberGeneratorByName($name)`.

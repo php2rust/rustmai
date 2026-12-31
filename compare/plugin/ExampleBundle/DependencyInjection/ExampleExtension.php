@@ -24,7 +24,21 @@ final class ExampleExtension extends AbstractPluginExtension implements PrependE
 
     public function prepend(ContainerBuilder $container): void
     {
+        $container->prependExtensionConfig('twig', [
+            'paths' => [\dirname(__DIR__) . '/Resources/invoices/' => 'invoice'],
+        ]);
         $container->prependExtensionConfig('kimai', [
+            'invoice' => [
+                'documents' => [\dirname(__DIR__) . '/Resources/invoices/'],
+            ],
+            'calendar' => [
+                'google' => [
+                    'sources' => [
+                        'holidays' => ['id' => 'de.german#holiday@group.v.calendar.google.com', 'color' => '#ccc'],
+                        'team <1>' => ['id' => 'team@group.calendar.example.test'],
+                    ],
+                ],
+            ],
             'permissions' => [
                 'roles' => [
                     'ROLE_SUPER_ADMIN' => ['view_example', 'clear_example'],

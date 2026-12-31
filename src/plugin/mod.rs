@@ -9,7 +9,7 @@ mod event;
 
 use std::sync::{Arc, OnceLock};
 
-use php2rs_compatibility_tools::value::{Object, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use symfony_console::ConsoleError;
 use symfony_console::application::SharedCommand;
 use symfony_http_kernel::controller_resolver::Class;
@@ -18,7 +18,13 @@ use twig::Error;
 use twig::loader::CompiledEntry;
 
 pub use self::event::{Event, Kind, Moment, Subject, dispatch};
+use crate::calendar::{CalendarSource, DragSource};
 use crate::configuration::SystemConfiguration;
+use crate::invoice::calculator::Calculator;
+use crate::invoice::document::Document;
+use crate::invoice::item::Item;
+use crate::invoice::model::Model;
+use crate::invoice::number::NumberGenerator;
 use crate::menu::{Checker, MainMenu};
 use crate::migrations::Migrations;
 use crate::own_field::{self, OwnField, Owner};
@@ -232,6 +238,109 @@ pub trait Plugin: Send + Sync {
     /// What the plugin reports.
     fn own_columns(&self, _: Owner, _: own_field::Location) -> Result<Vec<OwnField>, Thrown> {
         Ok(Vec::new())
+    }
+
+    /// `CalculatorInterface` of the invoices: more ways to make the lines of an
+    /// invoice.
+    fn invoice_calculators(&self) -> &'static [&'static dyn Calculator] {
+        &[]
+    }
+
+    /// `NumberGeneratorInterface`.
+    fn invoice_number_generators(&self) -> &'static [&'static dyn NumberGenerator] {
+        &[]
+    }
+
+    /// The templates for invoices in the `templates` directory of the plugin.
+    fn invoice_documents(&self) -> Vec<Document> {
+        Vec::new()
+    }
+
+    /// `InvoiceDocumentsEvent`: changes the list in the page for uploads, and
+    /// how many documents there can be.
+    fn change_invoice_documents(&self, _: &mut Vec<Document>, _maximum: &mut usize) {}
+
+    /// `InvoiceModelHydrator`: more values for the templates of an invoice. A
+    /// value replaces the one of the program with the same name.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn invoice_values(&self, _: &Model<'_>) -> Result<PhpArray, Thrown> {
+        Ok(PhpArray::new())
+    }
+
+    /// `InvoiceItemHydrator`: more values for a line of an invoice.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn invoice_line_values(&self, _: &Model<'_>, _: &Item) -> Result<PhpArray, Thrown> {
+        Ok(PhpArray::new())
+    }
+
+    /// `InvoicePreRenderEvent`: before the program makes the file of an
+    /// invoice. An error stops it.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn before_invoice(&self, _: &mut Model<'_>, _: &Document) -> Result<(), Thrown> {
+        Ok(())
+    }
+
+    /// `InvoicePostRenderEvent`: can change the content of the file.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn after_invoice(
+        &self,
+        _: &Model<'_>,
+        _: &Document,
+        _content: &mut Vec<u8>,
+    ) -> Result<(), Thrown> {
+        Ok(())
+    }
+
+    /// `CalendarConfigurationEvent`: changes the values for the script of the
+    /// calendar.
+    fn change_calendar_configuration(&self, _: &mut PhpArray) {}
+
+    /// `CalendarGoogleSourceEvent`: more calendars of Google. The page shows
+    /// them only when the settings have a key for Google.
+    fn google_calendars(&self, _: &User) -> Vec<CalendarSource> {
+        Vec::new()
+    }
+
+    /// `CalendarSourceEvent`: more calendars.
+    fn calendar_sources(&self, _: &User) -> Vec<CalendarSource> {
+        Vec::new()
+    }
+
+    /// `CalendarDragAndDropSourceEvent`: changes the boxes with entries that
+    /// the user can drag into the calendar.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn change_drag_sources(
+        &self,
+        _: &User,
+        _maximum: i64,
+        _: &mut Vec<DragSource>,
+    ) -> Result<(), Thrown> {
+        Ok(())
+    }
+
+    /// `RecentActivityEvent`: changes the list of the newest records of a user,
+    /// in the calendar and in the API.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn change_recent_activities(&self, _: &User, _: &mut Vec<Object>) -> Result<(), Thrown> {
+        Ok(())
     }
 
     /// `ThemeJavascriptTranslationsEvent`: texts for the scripts, each with its

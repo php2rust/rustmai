@@ -169,7 +169,9 @@ python3 compare/exports.py default templates
 
 `invoices.py` uploads documents that it makes itself, opens the preview of an
 invoice for each template in `invoices.sql`, and stores, downloads and deletes
-invoices. The documents have the names of all values. It needs the same
+invoices. The documents have the names of all values. An invoice of an earlier
+run can still be in the directory `invoices` of one server, so empty it on both
+before the run. It needs the same
 variables as `forms.py` and the programs that `exports.py` needs. It deletes
 the uploaded documents of both servers. If it stops before its end, delete the
 files of the last invoice in the directories of both servers:

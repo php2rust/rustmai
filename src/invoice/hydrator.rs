@@ -15,6 +15,7 @@ use crate::customer::formatted_address;
 use crate::doctrine::entity::{id_of, read, read_text, related, text};
 use crate::doctrine::getters::project_date;
 use crate::format;
+use crate::plugin::plugins;
 use crate::timesheet::duration;
 use crate::timesheet::record::elements;
 use crate::user::{display_name_of, visible_preferences_of};
@@ -158,6 +159,9 @@ impl Model<'_> {
         }
         self.add_owners(&mut values, &formatter, "project", Owner::Project)?;
         self.add_user(&mut values)?;
+        for plugin in plugins() {
+            add_all(&mut values, &plugin.invoice_values(self)?);
+        }
         Ok(values)
     }
 
@@ -516,7 +520,17 @@ impl Model<'_> {
         for (name, value) in &item.fields {
             values.insert(format!("entry.meta.{name}"), value.clone());
         }
+        for plugin in plugins() {
+            add_all(&mut values, &plugin.invoice_line_values(self, item)?);
+        }
         Ok(values)
+    }
+}
+
+/// `array_merge()`: a later value replaces an earlier one.
+fn add_all(values: &mut Values, more: &PhpArray) {
+    for (name, value) in more.iter() {
+        values.insert(name.clone(), value.clone());
     }
 }
 

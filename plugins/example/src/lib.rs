@@ -4,17 +4,25 @@
 //! `compare/plugin/ExampleBundle` of the repository is the same plugin for
 //! Kimai.
 
+mod calendar;
 mod command;
 mod controller;
 mod event_log;
 mod field;
+mod invoice;
 mod widget;
 
 use std::sync::Arc;
 
+use kimai_rs::calendar::{CalendarSource, DragSource};
 use kimai_rs::command::command;
 use kimai_rs::doctrine::entity::id_of;
 use kimai_rs::form::fields::YES_NO_TYPE;
+use kimai_rs::invoice::calculator::Calculator;
+use kimai_rs::invoice::document::Document;
+use kimai_rs::invoice::item::Item;
+use kimai_rs::invoice::model::Model;
+use kimai_rs::invoice::number::NumberGenerator;
 use kimai_rs::menu::{Checker, MainMenu, MenuItem};
 use kimai_rs::migrations::{Migration, Migrations};
 use kimai_rs::own_field::{Location, OwnField, Owner};
@@ -23,6 +31,7 @@ use kimai_rs::plugin::{Event, Metadata, PageView, Place, Plugin};
 use kimai_rs::services::Services;
 use kimai_rs::system_setting::{Section, Setting};
 use kimai_rs::twig::translator::{Messages, RequestTranslator};
+use kimai_rs::user::User;
 use kimai_rs::user::preference::Field;
 use kimai_rs::widget::Widget;
 use kimai_rs::widget::dashboard::Usual;
@@ -176,6 +185,71 @@ impl Plugin for Example {
 
     fn own_columns(&self, owner: Owner, location: Location) -> Result<Vec<OwnField>, Thrown> {
         field::shown(owner, location)
+    }
+
+    fn invoice_calculators(&self) -> &'static [&'static dyn Calculator] {
+        &[&invoice::CategoryCalculator]
+    }
+
+    fn invoice_number_generators(&self) -> &'static [&'static dyn NumberGenerator] {
+        &[&invoice::CustomerNumber]
+    }
+
+    fn invoice_documents(&self) -> Vec<Document> {
+        vec![invoice::document()]
+    }
+
+    fn change_invoice_documents(&self, _: &mut Vec<Document>, maximum: &mut usize) {
+        *maximum = 50;
+    }
+
+    fn invoice_values(&self, model: &Model<'_>) -> Result<PhpArray, Thrown> {
+        invoice::values(model)
+    }
+
+    fn invoice_line_values(&self, model: &Model<'_>, item: &Item) -> Result<PhpArray, Thrown> {
+        invoice::line_values(model, item)
+    }
+
+    fn before_invoice(&self, model: &mut Model<'_>, document: &Document) -> Result<(), Thrown> {
+        invoice::before(model, document)
+    }
+
+    fn after_invoice(
+        &self,
+        model: &Model<'_>,
+        document: &Document,
+        content: &mut Vec<u8>,
+    ) -> Result<(), Thrown> {
+        invoice::after(model, document, content)
+    }
+
+    fn change_calendar_configuration(&self, configuration: &mut PhpArray) {
+        configuration.insert("dayLimit", 7.into());
+    }
+
+    fn google_calendars(&self, user: &User) -> Vec<CalendarSource> {
+        vec![calendar::google(user)]
+    }
+
+    fn calendar_sources(&self, user: &User) -> Vec<CalendarSource> {
+        calendar::sources(user)
+    }
+
+    fn change_drag_sources(
+        &self,
+        user: &User,
+        maximum: i64,
+        sources: &mut Vec<DragSource>,
+    ) -> Result<(), Thrown> {
+        if user.username() == "boss" {
+            sources.push(calendar::breaks(maximum));
+        }
+        Ok(())
+    }
+
+    fn change_recent_activities(&self, _: &User, records: &mut Vec<Object>) -> Result<(), Thrown> {
+        calendar::keep_billable(records)
     }
 
     fn script_texts(&self) -> &'static [(&'static str, &'static str, &'static str)] {

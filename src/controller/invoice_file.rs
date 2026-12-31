@@ -27,7 +27,7 @@ use crate::invoice::entity::save as save_invoice;
 use crate::invoice::model::{Model, Query};
 use crate::invoice::{docx, number, xlsx};
 use crate::pdf::{Margins, Options, Space};
-use crate::plugin::{Kind, Moment, Subject};
+use crate::plugin::{Kind, Moment, Subject, plugins};
 use crate::repository::timesheet;
 use crate::services::Services;
 use crate::timesheet::record::Timesheet;
@@ -104,23 +104,19 @@ fn fill(
     request: &RequestHandle,
     model: &Model<'_>,
     document: &Document,
+    renderer: Renderer,
 ) -> Result<File, Throwable> {
-    let Some(renderer) = document.renderer() else {
-        let name = document.id();
-        let text = format!("Cannot render invoice: {name} ({})", document.name);
-        return Err(message(text));
-    };
     let values = model.values().map_err(throwable)?;
     let lines = model.items.iter().map(|item| model.item_values(item));
     let lines = lines.collect::<Result<Vec<_>, _>>().map_err(throwable)?;
     let name = model.filename().map_err(throwable)?;
     let content = match renderer {
         Renderer::Word => {
-            let source = document.content().map_err(throwable)?;
+            let source = source(document)?;
             docx::render(&source, &values, &lines).map_err(throwable)?
         }
         Renderer::Workbook => {
-            let source = document.content().map_err(throwable)?;
+            let source = source(document)?;
             let title = model.number().map_err(throwable)?;
             xlsx::render(&source, title, &values, &lines).map_err(throwable)?
         }
@@ -153,22 +149,46 @@ fn fill(
             }
         }
     };
-    Ok(File {
+    let mut file = File {
         name,
         renderer,
         content,
-    })
+    };
+    for plugin in plugins() {
+        let change = plugin.after_invoice(model, document, &mut file.content);
+        change.map_err(throwable)?;
+    }
+    Ok(file)
+}
+
+/// The content of a file for Word or Excel.
+fn source(document: &Document) -> Result<Vec<u8>, Throwable> {
+    let content = document.content().map_err(throwable)?;
+    content.ok_or_else(|| message(format!("There is no file: {}", document.name)))
+}
+
+/// Finds the renderer and dispatches `InvoicePreRenderEvent`.
+fn prepare(model: &mut Model<'_>, document: &Document) -> Result<Renderer, Throwable> {
+    let renderer = document.renderer().ok_or_else(|| {
+        let name = document.id();
+        message(format!("Cannot render invoice: {name} ({})", document.name))
+    })?;
+    for plugin in plugins() {
+        plugin.before_invoice(model, document).map_err(throwable)?;
+    }
+    Ok(renderer)
 }
 
 /// `renderInvoice($model, $dispatcher, true)`.
 pub(crate) fn preview(
     services: &Services,
     request: &RequestHandle,
-    model: &Model<'_>,
+    model: &mut Model<'_>,
 ) -> Result<File, Throwable> {
     let unknown = "Please adjust your invoice template, the renderer is invalid";
     let document = document_of(services, model, unknown)?;
-    fill(services, request, model, &document)
+    let renderer = prepare(model, &document)?;
+    fill(services, request, model, &document, renderer)
 }
 
 /// `setModel($model)`: the invoice for the database.
@@ -206,16 +226,17 @@ fn entity(model: &Model<'_>, file: &str) -> Result<Object, Throwable> {
 pub(crate) fn create(
     services: &Services,
     request: &RequestHandle,
-    model: &Model<'_>,
+    model: &mut Model<'_>,
 ) -> Result<Object, Throwable> {
     let database = &services.database;
     let document = document_of(services, model, "Unknown invoice document")?;
+    let renderer = prepare(model, &document)?;
     let number = model.number().map_err(throwable)?;
     if number::exists(database, number).map_err(throwable)? {
         let text = format!("Invoice number \"{number}\" already existing");
         return Err(message(text));
     }
-    let file = fill(services, request, model, &document)?;
+    let file = fill(services, request, model, &document, renderer)?;
     let name = file.stored_name();
     let archive = archive(services);
     archive.store(&name, &file.content).map_err(throwable)?;

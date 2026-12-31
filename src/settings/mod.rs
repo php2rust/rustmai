@@ -5,7 +5,7 @@
 mod tree;
 
 use std::collections::{HashMap, HashSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::{env, fs};
 
@@ -49,6 +49,9 @@ pub struct Settings {
     pub rates: Vec<RateFactor>,
     /// The names in `%kimai.timesheet.rounding%`, in the order of the file.
     pub rounding: Vec<String>,
+    /// `%kimai.invoice.documents%`: more directories with documents, which the
+    /// program only reads.
+    pub invoice_documents: Vec<PathBuf>,
 }
 
 /// The settings of this process. Without a call of [`load`], they are those of
@@ -299,8 +302,12 @@ impl Settings {
         if let Some(ldap) = part_mut(&mut settings, "ldap") {
             complete_ldap(ldap);
         }
+        let mut invoice_documents = Vec::new();
         if let Some(invoice) = part_mut(&mut settings, "invoice") {
-            invoice.remove(&Key::from("documents"));
+            let documents = invoice.remove(&Key::from("documents"));
+            let documents = documents.as_ref().and_then(Value::as_array);
+            invoice_documents =
+                documents.map_or_default(|names| texts(names).map(PathBuf::from).collect());
             invoice.remove(&Key::from("defaults"));
         }
         for name in ["export", "data_dir", "permissions"] {
@@ -317,6 +324,7 @@ impl Settings {
             permission_names,
             rates,
             rounding,
+            invoice_documents,
         })
     }
 

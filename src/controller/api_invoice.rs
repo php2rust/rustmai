@@ -25,7 +25,7 @@ use crate::api::{no_content, response};
 use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::entity::{id, read_text, text};
 use crate::doctrine::mapping::{CUSTOMER, INVOICE, INVOICE_TEMPLATE};
-use crate::error::throwable;
+use crate::error::{message, throwable};
 use crate::form::api::INVOICE_API_EDIT_FORM;
 use crate::invoice::document;
 use crate::invoice::entity::{STATES, save as save_invoice};
@@ -234,9 +234,14 @@ fn delete_document(
             return Err(bad_request("Document is used and cannot be deleted."));
         }
     }
-    if let Some(path) = document.path {
-        fs::remove_file(path).map_err(throwable)?;
-    }
+    // Only an uploaded document can go. One of a plugin or of a directory in the
+    // settings is for reading.
+    let uploads = &*services.config().invoice_document_dir;
+    let path = document
+        .path()
+        .filter(|path| path.parent() == Some(uploads));
+    let path = path.ok_or_else(|| message("Cannot delete built-in invoice template"))?;
+    fs::remove_file(path).map_err(throwable)?;
     no_content()
 }
 
