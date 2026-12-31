@@ -1,0 +1,45 @@
+{
+  "google_calendar": {
+    "path": "/{_locale}/google-calendar",
+    "methods": ["GET", "POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\GoogleCalendarBundle\\Controller\\GoogleCalendarController::indexAction",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  },
+  "google_calendar_connect": {
+    "path": "/{_locale}/google-calendar/connect",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\GoogleCalendarBundle\\Controller\\GoogleCalendarController::connectAction",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  },
+  "google_calendar_callback": {
+    "path": "/google-calendar/oauth/callback",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\GoogleCalendarBundle\\Controller\\GoogleCalendarController::callbackAction"
+    }
+  },
+  "google_calendar_disconnect": {
+    "path": "/{_locale}/google-calendar/disconnect",
+    "methods": ["POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\GoogleCalendarBundle\\Controller\\GoogleCalendarController::disconnectAction",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  },
+  "google_calendar_review": {
+    "path": "/{_locale}/google-calendar/review",
+    "methods": ["GET", "POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\GoogleCalendarBundle\\Controller\\GoogleCalendarController::reviewAction",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  }
+}

@@ -41,6 +41,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "favourite-timesheet-api" => Box::new(favourite_timesheet_api::FavouriteTimesheetApi),
         "fortnox" => Box::new(fortnox::Fortnox),
         "gitlab" => Box::new(gitlab::GitLab),
+        "google-calendar" => Box::new(google_calendar::GoogleCalendar),
         "grades-reviews" => Box::new(grades_reviews::GradesReviews),
         "guidelines" => Box::new(guidelines::Guidelines),
         "host-timezone" => Box::new(host_timezone::HostTimezone),

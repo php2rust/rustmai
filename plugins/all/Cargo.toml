@@ -43,6 +43,7 @@ rustmai-fail2ban = { path = "../fail2ban" }
 rustmai-favourite-timesheet-api = { path = "../favourite-timesheet-api" }
 rustmai-fortnox = { path = "../fortnox" }
 rustmai-gitlab = { path = "../gitlab" }
+rustmai-google-calendar = { path = "../google-calendar" }
 rustmai-grades-reviews = { path = "../grades-reviews" }
 rustmai-guidelines = { path = "../guidelines" }
 rustmai-host-timezone = { path = "../host-timezone" }
