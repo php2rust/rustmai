@@ -136,6 +136,11 @@ impl Month {
         days.map(|day| day.time.expected).sum()
     }
 
+    /// `isLocked()`: all days are approved.
+    pub fn is_locked(&self) -> bool {
+        self.days.iter().all(Day::is_locked)
+    }
+
     /// `getActualTime()`.
     pub fn actual_time(&self) -> i64 {
         self.days.iter().map(|day| day.time.actual).sum()
@@ -157,7 +162,7 @@ impl Month {
                 ),
                 ("getExpectedTime", self.expected_time(until).into()),
                 ("getActualTime", self.actual_time().into()),
-                ("isLocked", self.days.iter().all(Day::is_locked).into()),
+                ("isLocked", self.is_locked().into()),
                 (
                     "getLockDate",
                     approval.map_or(Value::Null, |approval| {

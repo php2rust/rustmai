@@ -1,0 +1,180 @@
+[
+ {
+  "name": "one more month",
+  "user": "boss",
+  "signs_in": true,
+  "form": "/en/working-time-lock/lock",
+  "path": "/en/working-time-lock?user=2&from=2026-01&through=2026-03",
+  "action": "/en/working-time-lock/lock",
+  "plain_fields": {
+   "user": "2",
+   "from": "2026-01",
+   "through": "2026-03"
+  }
+ },
+ {
+  "name": "a gap",
+  "user": "boss",
+  "signs_in": true,
+  "form": "/en/working-time-lock/lock",
+  "path": "/en/working-time-lock?user=2&from=2026-01&through=2026-03",
+  "action": "/en/working-time-lock/lock",
+  "plain_fields": {
+   "user": "2",
+   "from": "2026-04",
+   "through": "2026-04"
+  }
+ },
+ {
+  "name": "a user in New York",
+  "user": "boss",
+  "signs_in": true,
+  "form": "/en/working-time-lock/lock",
+  "path": "/en/working-time-lock?user=504&from=2026-01&through=2026-04",
+  "action": "/en/working-time-lock/lock",
+  "plain_fields": {
+   "user": "504",
+   "from": "2026-01",
+   "through": "2026-04"
+  }
+ },
+ {
+  "name": "nothing to approve",
+  "user": "boss",
+  "signs_in": true,
+  "form": "/en/working-time-lock/lock",
+  "path": "/en/working-time-lock?user=2&from=2026-01&through=2026-03",
+  "action": "/en/working-time-lock/lock",
+  "plain_fields": {
+   "user": "2",
+   "from": "2026-01",
+   "through": "2026-02"
+  }
+ },
+ {
+  "name": "a record that runs",
+  "user": "boss",
+  "signs_in": true,
+  "form": "/en/working-time-lock/lock",
+  "path": "/en/working-time-lock?user=2&from=2026-01&through=2026-03",
+  "action": "/en/working-time-lock/lock",
+  "plain_fields": {
+   "user": "2",
+   "from": "2026-04",
+   "through": "2026-05"
+  }
+ },
+ {
+  "name": "a month that is not over",
+  "user": "boss",
+  "signs_in": true,
+  "form": "/en/working-time-lock/lock",
+  "path": "/en/working-time-lock?user=2&from=2026-01&through=2026-03",
+  "action": "/en/working-time-lock/lock",
+  "plain_fields": {
+   "user": "2",
+   "from": "2026-06",
+   "through": "2099-01"
+  }
+ },
+ {
+  "name": "a wrong month",
+  "user": "boss",
+  "signs_in": true,
+  "form": "/en/working-time-lock/lock",
+  "path": "/en/working-time-lock?user=2&from=2026-01&through=2026-03",
+  "action": "/en/working-time-lock/lock",
+  "plain_fields": {
+   "user": "2",
+   "from": "x",
+   "through": "2026-01"
+  }
+ },
+ {
+  "name": "a wrong order",
+  "user": "boss",
+  "signs_in": true,
+  "form": "/en/working-time-lock/lock",
+  "path": "/en/working-time-lock?user=2&from=2026-01&through=2026-03",
+  "action": "/en/working-time-lock/lock",
+  "plain_fields": {
+   "user": "2",
+   "from": "2026-03",
+   "through": "2026-01"
+  }
+ },
+ {
+  "name": "a user who is not enabled",
+  "user": "boss",
+  "signs_in": true,
+  "form": "/en/working-time-lock/lock",
+  "path": "/en/working-time-lock?user=2&from=2026-01&through=2026-03",
+  "action": "/en/working-time-lock/lock",
+  "plain_fields": {
+   "user": "503",
+   "from": "2026-01",
+   "through": "2026-03"
+  }
+ },
+ {
+  "name": "the own months",
+  "user": "boss",
+  "signs_in": true,
+  "form": "/en/working-time-lock/lock",
+  "path": "/en/working-time-lock?user=2&from=2026-01&through=2026-03",
+  "action": "/en/working-time-lock/lock",
+  "plain_fields": {
+   "user": "1",
+   "from": "2026-01",
+   "through": "2026-02"
+  }
+ },
+ {
+  "name": "remove all",
+  "user": "boss",
+  "signs_in": true,
+  "form": "/en/working-time-lock/unlock",
+  "path": "/en/working-time-lock?user=2&from=2026-01&through=2026-03",
+  "action": "/en/working-time-lock/unlock",
+  "plain_fields": {
+   "user": "2",
+   "from": "2026-01"
+  }
+ },
+ {
+  "name": "remove one",
+  "user": "boss",
+  "signs_in": true,
+  "form": "/en/working-time-lock/unlock",
+  "path": "/en/working-time-lock?user=2&from=2026-01&through=2026-03",
+  "action": "/en/working-time-lock/unlock",
+  "plain_fields": {
+   "user": "2",
+   "from": "2026-02"
+  }
+ },
+ {
+  "name": "nothing to remove",
+  "user": "boss",
+  "signs_in": true,
+  "form": "/en/working-time-lock/unlock",
+  "path": "/en/working-time-lock?user=2&from=2026-01&through=2026-03",
+  "action": "/en/working-time-lock/unlock",
+  "plain_fields": {
+   "user": "2",
+   "from": "2026-03"
+  }
+ },
+ {
+  "name": "remove a wrong month",
+  "user": "boss",
+  "signs_in": true,
+  "form": "/en/working-time-lock/unlock",
+  "path": "/en/working-time-lock?user=2&from=2026-01&through=2026-03",
+  "action": "/en/working-time-lock/unlock",
+  "plain_fields": {
+   "user": "2",
+   "from": "2026-00"
+  }
+ }
+]

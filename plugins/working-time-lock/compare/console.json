@@ -1,0 +1,145 @@
+[
+ {
+  "name": "help of lock",
+  "command": [
+   "kimai:working-time-lock:lock",
+   "--help"
+  ]
+ },
+ {
+  "name": "help of unlock",
+  "command": [
+   "kimai:working-time-lock:unlock",
+   "--help"
+  ]
+ },
+ {
+  "name": "no options",
+  "command": [
+   "kimai:working-time-lock:lock"
+  ],
+  "exit": 2
+ },
+ {
+  "name": "no options to remove",
+  "command": [
+   "kimai:working-time-lock:unlock",
+   "--user=worker"
+  ],
+  "exit": 2
+ },
+ {
+  "name": "a user who does not exist",
+  "command": [
+   "kimai:working-time-lock:lock",
+   "--user=x",
+   "--from=2026-03",
+   "--through=2026-03",
+   "--approved-by=boss"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "an approver who does not exist",
+  "command": [
+   "kimai:working-time-lock:lock",
+   "--user=worker",
+   "--from=2026-03",
+   "--through=2026-03",
+   "--approved-by=x"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "an approver without the role",
+  "command": [
+   "kimai:working-time-lock:lock",
+   "--user=worker",
+   "--from=2026-03",
+   "--through=2026-03",
+   "--approved-by=lead"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "a dry run",
+  "command": [
+   "kimai:working-time-lock:lock",
+   "--user=worker",
+   "--from=2026-01",
+   "--through=2026-04",
+   "--approved-by=boss"
+  ]
+ },
+ {
+  "name": "apply",
+  "command": [
+   "kimai:working-time-lock:lock",
+   "--user=worker",
+   "--from=2026-01",
+   "--through=2026-04",
+   "--approved-by=zoe@example.com",
+   "--apply"
+  ]
+ },
+ {
+  "name": "a record that runs",
+  "command": [
+   "kimai:working-time-lock:lock",
+   "--user=worker",
+   "--from=2026-05",
+   "--through=2026-05",
+   "--approved-by=boss"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "a wrong order",
+  "command": [
+   "kimai:working-time-lock:lock",
+   "--user=worker",
+   "--from=2026-05",
+   "--through=2026-01",
+   "--approved-by=boss"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "a dry run to remove",
+  "command": [
+   "kimai:working-time-lock:unlock",
+   "--user=worker",
+   "--from=2026-01",
+   "--unlocked-by=boss"
+  ]
+ },
+ {
+  "name": "remove",
+  "command": [
+   "kimai:working-time-lock:unlock",
+   "--user=worker@example.com",
+   "--from=2026-02",
+   "--unlocked-by=boss",
+   "--apply"
+  ]
+ },
+ {
+  "name": "nothing to remove",
+  "command": [
+   "kimai:working-time-lock:unlock",
+   "--user=worker",
+   "--from=2026-03",
+   "--unlocked-by=boss"
+  ]
+ },
+ {
+  "name": "remove by a user who does not exist",
+  "command": [
+   "kimai:working-time-lock:unlock",
+   "--user=worker",
+   "--from=2026-03",
+   "--unlocked-by=x"
+  ],
+  "exit": 1
+ }
+]
