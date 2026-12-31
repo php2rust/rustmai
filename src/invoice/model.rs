@@ -6,6 +6,7 @@ use std::cell::OnceCell;
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Object, Thrown, Value};
+use php2rs_doctrine_orm::object::construct;
 
 use super::entry::Entry;
 use super::item::Item;
@@ -16,6 +17,7 @@ use crate::configuration::SystemConfiguration;
 use crate::date_time_factory::{end_of_day, modify, start_of_day};
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{read, read_text, related, text};
+use crate::doctrine::mapping::{CUSTOMER, INVOICE_TEMPLATE};
 use crate::export::filename::{ascii, customer_name};
 use crate::plugin::plugins;
 use crate::repository::query::TimesheetQuery;
@@ -216,6 +218,32 @@ impl<'a> Model<'a> {
         for plugin in plugins() {
             plugin.change_invoice_sums(&mut model)?;
         }
+        Ok(model)
+    }
+
+    /// The model for a list of time records that is not an invoice. It gives the
+    /// values of the records in a language.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn of_records(
+        (database, configuration): (&'a RequestDatabase, &'a SystemConfiguration),
+        language: &str,
+        records: TimesheetQuery,
+        entries: Vec<Entry>,
+    ) -> Result<Self, Thrown> {
+        let customer = construct(CUSTOMER, &["".into()])?;
+        let query = Query {
+            records,
+            template: Some(construct(INVOICE_TEMPLATE, &[])?),
+            prefers_customer_template: false,
+            date: None,
+            projects: Vec::new(),
+            activities: Vec::new(),
+        };
+        let mut model = Self::new((database, configuration), customer, None, query, entries)?;
+        language.clone_into(&mut model.format_language);
         Ok(model)
     }
 

@@ -54,6 +54,7 @@ rustmai-login-alerts = { path = "../login-alerts" }
 rustmai-loopback-auth = { path = "../loopback-auth" }
 rustmai-management-reports = { path = "../management-reports" }
 rustmai-missing-hours = { path = "../missing-hours" }
+rustmai-odt-templates = { path = "../odt-templates" }
 rustmai-oidc = { path = "../oidc" }
 rustmai-period-insert = { path = "../period-insert" }
 rustmai-personal-calendar-pref = { path = "../personal-calendar-pref" }

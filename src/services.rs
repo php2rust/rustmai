@@ -53,7 +53,7 @@ use crate::trusted_hosts::trust;
 use crate::twig::Renderer;
 use crate::twig::encore::Entrypoints;
 use crate::twig::translator::RequestTranslator;
-use crate::user::service::{UserService, add_default_preferences};
+use crate::user::service::{UserService, add_default_preferences, show_rates};
 use crate::user::{User, preference};
 use crate::validator::RuleContext;
 use crate::validator::meta_field::MetaFieldValidator;
@@ -290,6 +290,28 @@ impl Services {
                 .and_then(|()| preference::add_types(&entity, &columns))
                 .map_err(throwable)
         })
+    }
+
+    /// `PrepareUserEvent` for the user of the request: the entity gets the
+    /// preferences that are not stored. It does not show those with the rates
+    /// if the user cannot change them.
+    ///
+    /// # Errors
+    ///
+    /// What the database or a voter reports.
+    pub fn prepare_user(&self) -> Result<(), Throwable> {
+        let Some(user) = self.current_user()? else {
+            return Ok(());
+        };
+        let manager = self.database.manager().map_err(throwable)?;
+        let entity = run_now(manager.find(USER, Value::Int(user.id()))).map_err(throwable)?;
+        let Some(entity) = entity else {
+            return Ok(());
+        };
+        let has_rates = self.is_granted_on("hourly-rate", &Value::Object(entity.clone()))?;
+        add_default_preferences(&self.configuration, &entity)
+            .and_then(|()| show_rates(&entity, has_rates))
+            .map_err(throwable)
     }
 
     /// The user with the teams.

@@ -1,0 +1,37 @@
+{
+  "odt_templates": {
+    "path": "/{_locale}/invoice/odt-templates",
+    "methods": ["GET", "POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\OdtTemplatesBundle\\Controller\\TemplateController::index",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  },
+  "odt_template_download": {
+    "path": "/{_locale}/invoice/odt-templates/{kind}/{name}",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\OdtTemplatesBundle\\Controller\\TemplateController::download",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%",
+      "kind": "export|invoice",
+      "name": "[A-Za-z0-9_-]+\\.odt"
+    }
+  },
+  "odt_template_delete": {
+    "path": "/{_locale}/invoice/odt-templates/{kind}/{name}/delete",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\OdtTemplatesBundle\\Controller\\TemplateController::delete",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%",
+      "kind": "export|invoice",
+      "name": "[A-Za-z0-9_-]+\\.odt"
+    }
+  }
+}

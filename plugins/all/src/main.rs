@@ -52,6 +52,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "loopback-auth" => Box::new(loopback_auth::LoopbackAuth),
         "management-reports" => Box::new(management_reports::ManagementReports),
         "missing-hours" => Box::new(missing_hours::MissingHours),
+        "odt-templates" => Box::new(odt_templates::OdtTemplates),
         "oidc" => Box::new(oidc::Oidc),
         "period-insert" => Box::new(period_insert::PeriodInsert),
         "personal-calendar-pref" => Box::new(personal_calendar_pref::PersonalCalendarPref),

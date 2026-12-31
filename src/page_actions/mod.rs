@@ -235,6 +235,17 @@ impl Actions {
         self.add("trash", trash);
     }
 
+    /// `addDelete($url, false)`: a link that asks the user first.
+    pub fn add_confirmed_link(&mut self, url: Value) {
+        let trash = php_array![
+            "url" => url,
+            "class" => "confirmation-link text-red",
+            "attr" => php_array!["data-question" => "confirm.delete"],
+            "title" => "trash",
+        ];
+        self.add("trash", trash);
+    }
+
     /// A button that deletes an entity with the API. Then the page sends the
     /// events.
     fn add_api_delete(&mut self, url: Value, events: &str) {

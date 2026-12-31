@@ -1,0 +1,34 @@
+[package]
+name = "rustmai-odt-templates"
+version = "1.1.1"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Exports and invoices from OpenDocument text templates (.odt), made in LibreOffice Writer"
+homepage = "https://github.com/FaliseDotCom/kimai-odt-templates-bundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "odt_templates"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+quick-xml.workspace = true
+symfony-form.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-options-resolver.workspace = true
+symfony-security-csrf.workspace = true
+symfony-translation-contracts.workspace = true
+symfony-validator.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

@@ -32,7 +32,6 @@ use crate::pdf::{Margins, Options, Space};
 use crate::plugin::{Kind, Moment, Subject, plugins};
 use crate::services::Services;
 use crate::user::User;
-use crate::user::service::add_default_preferences;
 
 /// The value of the header `Content-Type` of a Word file.
 const WORD: &str = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -59,6 +58,7 @@ impl File {
             Renderer::Word => "docx",
             Renderer::Workbook => "xlsx",
             Renderer::OpenWorkbook => "ods",
+            Renderer::Own(own) => own.0.extension(),
         };
         format!("{}.{extension}", self.name)
     }
@@ -82,6 +82,7 @@ impl File {
             }
             Renderer::Pdf => pdf_response(self.content, &self.name, disposition),
             Renderer::Word => attachment(self.content, &name, WORD),
+            Renderer::Own(own) => attachment(self.content, &name, own.0.content_type()),
             // The original uses this type for both kinds of workbooks.
             Renderer::Workbook | Renderer::OpenWorkbook => {
                 attachment(self.content, &name, FileFormat::Xlsx.content_type())
@@ -137,6 +138,10 @@ fn fill(
                 ods::render
             };
             render(&source, &title, &values, &lines, &pictures()?).map_err(throwable)?
+        }
+        Renderer::Own(own) => {
+            let source = source(document)?;
+            own.0.render(&source, &values, &lines).map_err(throwable)?
         }
         Renderer::Html | Renderer::Pdf => {
             let language = read_text(&model.template, "language").map_err(throwable)?;
@@ -301,8 +306,7 @@ fn model_with<'a>(
 ) -> Result<Model<'a>, Throwable> {
     let entity = find(services, USER, user.id())?;
     if services.current_user()?.map(|user| user.id()) == Some(user.id()) {
-        // `UserProfileSubscriber` prepares the signed-in user.
-        add_default_preferences(&services.configuration, &entity).map_err(throwable)?;
+        services.prepare_user()?;
     }
     let sources = (&*services.database, &services.configuration);
     Model::new(sources, customer, Some(entity), query, entries).map_err(throwable)

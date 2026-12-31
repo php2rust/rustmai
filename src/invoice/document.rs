@@ -1,10 +1,10 @@
 //! `src/Repository/InvoiceDocumentRepository.php` and
 //! `src/Model/InvoiceDocument.php`: the files from which invoices are made.
 
-use std::fs;
+use std::{fmt, fs};
 use std::path::{Path, PathBuf};
 
-use php2rs_compatibility_tools::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, Thrown};
 
 use crate::plugin::plugins;
 use crate::settings;
@@ -19,6 +19,50 @@ const BUILT_IN: [&str; 4] = [
 /// The directory of their templates.
 const TEMPLATE_DIRECTORY: &str = "invoice/renderer";
 
+/// `RendererInterface`: a plugin that fills another kind of document.
+pub trait OwnRenderer: Sync {
+    /// The end of the names of the documents and of the invoices, in lower case
+    /// and without a dot.
+    fn extension(&self) -> &'static str;
+
+    /// The group of the documents in the form for a template.
+    fn group(&self) -> &'static str;
+
+    /// The value of the header `Content-Type`.
+    fn content_type(&self) -> &'static str;
+
+    /// `render($document, $model)`: the document with the values of the invoice
+    /// and of its lines.
+    ///
+    /// # Errors
+    ///
+    /// The document is not valid.
+    fn render(
+        &self,
+        document: &[u8],
+        values: &PhpArray,
+        lines: &[PhpArray],
+    ) -> Result<Vec<u8>, Thrown>;
+}
+
+/// The renderer of a plugin in [`Renderer`].
+#[derive(Clone, Copy)]
+pub struct OwnKind(pub &'static dyn OwnRenderer);
+
+impl fmt::Debug for OwnKind {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_tuple("OwnKind").field(&self.0.extension()).finish()
+    }
+}
+
+impl PartialEq for OwnKind {
+    fn eq(&self, other: &Self) -> bool {
+        self.0.extension() == other.0.extension()
+    }
+}
+
+impl Eq for OwnKind {}
+
 /// How a document becomes an invoice.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Renderer {
@@ -27,6 +71,8 @@ pub enum Renderer {
     Word,
     Workbook,
     OpenWorkbook,
+    /// The renderer of a plugin.
+    Own(OwnKind),
 }
 
 /// Where a document comes from.
@@ -101,7 +147,11 @@ impl Document {
                 Renderer::Html
             });
         }
-        if name.contains(".docx") {
+        let mut own = plugins().iter().flat_map(|plugin| plugin.invoice_renderers());
+        let extension = self.extension().to_lowercase();
+        if let Some(own) = own.find(|own| own.extension() == extension) {
+            Some(Renderer::Own(OwnKind(*own)))
+        } else if name.contains(".docx") {
             Some(Renderer::Word)
         } else if name.contains(".xlsx") {
             Some(Renderer::Workbook)

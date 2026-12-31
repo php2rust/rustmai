@@ -79,7 +79,7 @@ use crate::doctrine::RequestDatabase;
 use crate::export::OwnExporter;
 use crate::form::FormContext;
 use crate::invoice::calculator::Calculator;
-use crate::invoice::document::Document;
+use crate::invoice::document::{Document, OwnRenderer};
 use crate::invoice::entry::Entry;
 use crate::invoice::item::Item;
 use crate::invoice::model::Model;
@@ -472,6 +472,11 @@ pub trait Plugin: Send + Sync {
         &[]
     }
 
+    /// `RendererInterface`: more kinds of documents for invoices.
+    fn invoice_renderers(&self) -> &'static [&'static dyn OwnRenderer] {
+        &[]
+    }
+
     /// The templates for invoices in the `templates` directory of the plugin.
     fn invoice_documents(&self) -> Vec<Document> {
         Vec::new()
@@ -840,14 +845,14 @@ pub trait Plugin: Send + Sync {
 
     /// `TimesheetExportInterface`: more file formats for a list of time
     /// records. A format with the id of another one takes its place.
-    fn timesheet_exporters(&self) -> &'static [&'static dyn OwnExporter] {
-        &[]
+    fn timesheet_exporters(&self) -> Vec<Arc<dyn OwnExporter>> {
+        Vec::new()
     }
 
     /// `ExportRendererInterface`: more file formats for the export page. A
     /// format with the id of another one takes its place.
-    fn exporters(&self) -> &'static [&'static dyn OwnExporter] {
-        &[]
+    fn exporters(&self) -> Vec<Arc<dyn OwnExporter>> {
+        Vec::new()
     }
 
     /// Ways to sign in, for the pages. The program tries them after its own.

@@ -11,7 +11,7 @@ pub mod item;
 pub mod model;
 pub mod number;
 pub mod ods;
-mod package;
+pub mod package;
 pub mod picture;
 pub mod template;
 pub mod view;

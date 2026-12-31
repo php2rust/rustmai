@@ -210,6 +210,16 @@ pub fn add_default_preferences(
     Ok(())
 }
 
+/// Shows or hides the preferences with the rates of the user.
+pub(crate) fn show_rates(user: &Object, is_shown: bool) -> Result<(), Thrown> {
+    for name in ["hourly_rate", "internal_rate"] {
+        if let Some(preference) = preference(user, name)? {
+            write(&preference, "enabled", is_shown.into())?;
+        }
+    }
+    Ok(())
+}
+
 /// Adds a preference that the user does not have.
 pub(super) fn add_missing_preference(
     user: &Object,
