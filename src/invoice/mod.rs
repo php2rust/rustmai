@@ -10,6 +10,7 @@ pub mod item;
 pub mod model;
 pub mod number;
 pub mod template;
+pub mod view;
 pub mod xlsx;
 
 use php2rs_compatibility_tools::value::{Object, Thrown};

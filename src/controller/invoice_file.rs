@@ -25,6 +25,7 @@ use crate::invoice::archive::Archive;
 use crate::invoice::document::{self, Document, Renderer};
 use crate::invoice::entity::save as save_invoice;
 use crate::invoice::model::{Model, Query};
+use crate::invoice::view::view;
 use crate::invoice::{docx, number, xlsx};
 use crate::pdf::{Margins, Options, Space};
 use crate::plugin::{Kind, Moment, Subject, plugins};
@@ -127,6 +128,7 @@ fn fill(
                 formats: Some(model.format_language.clone()),
             };
             let parameters = php_array![
+                "model" => view(model).map_err(throwable)?,
                 "invoice" => values,
                 "entries" => PhpArray::list(lines.into_iter().map(Value::Array)),
             ];
@@ -336,7 +338,7 @@ pub(super) fn download(services: &Services, invoice: &Object) -> Result<Response
 }
 
 /// `file($file, $fileName)`: a stored file that the browser stores.
-pub(super) fn send_file(path: &std::path::Path, name: &str) -> Result<Response, Throwable> {
+pub fn send_file(path: &std::path::Path, name: &str) -> Result<Response, Throwable> {
     let file = FileArgument::Path(path.as_os_str().as_encoded_bytes().to_vec());
     let headers = Vec::<(&str, &str)>::new();
     let response = binary_file_response::new(file, 200, headers, true, None, false, true);

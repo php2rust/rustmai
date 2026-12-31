@@ -251,3 +251,14 @@ fn dates_of_texts(#[case] text: &str, #[case] expected: &str) {
 fn seconds_of_values(#[case] value: Value, #[case] expected: i64) {
     assert_eq!(seconds_of(&value).unwrap(), expected);
 }
+
+/// `Extensions::multilineIndent()` gave these texts.
+#[rstest]
+#[case::empty("", "")]
+#[case::one_line("a", "> a")]
+#[case::lines("a\nb\r\nc", "> a\n> b\n> c")]
+#[case::empty_lines("a\n\nb\n", "> a\n> \n> b\n> ")]
+#[case::old_line_end("a\rb\r", "> a\rb\r")]
+fn indents_lines(#[case] text: &str, #[case] expected: &str) {
+    assert_eq!(kimai_rs::twig::formats::indented(text, "> "), expected);
+}

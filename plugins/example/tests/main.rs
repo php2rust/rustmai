@@ -217,3 +217,11 @@ fn order_of_the_calculators() {
 
     assert_eq!(priorities.collect::<Vec<_>>(), [1000, 150]);
 }
+
+/// Symfony's `assets:install` makes these addresses.
+#[rstest]
+#[case::plugin(Example.metadata(), "/bundles/example/js/list.js")]
+#[case::other_plugin(Tour.metadata(), "/bundles/tour/js/list.js")]
+fn names_the_address_of_a_file(#[case] metadata: Metadata, #[case] address: &str) {
+    assert_eq!(metadata.public_path("js/list.js"), address);
+}

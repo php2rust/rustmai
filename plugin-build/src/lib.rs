@@ -67,9 +67,10 @@ impl Extension for AppCallables {
     }
 }
 
-/// Compiles the templates of a plugin to `$OUT_DIR/templates.rs` and lists its
-/// translations in `$OUT_DIR/translations.rs`. The file `NAME` of the directory
-/// `templates` is `@NAMESPACE/NAME`.
+/// Compiles the templates of a plugin to `$OUT_DIR/templates.rs`, and lists its
+/// translations in `$OUT_DIR/translations.rs` and the files of `public` in
+/// `$OUT_DIR/files.rs`. The file `NAME` of the directory `templates` is
+/// `@NAMESPACE/NAME`.
 ///
 /// # Errors
 ///
@@ -88,10 +89,29 @@ pub fn plugin(namespace: &str) -> BuildResult<()> {
 pub fn plugin_with_functions(namespace: &str, functions: Vec<TwigCallable>) -> BuildResult<()> {
     println!("cargo::rerun-if-changed=templates");
     println!("cargo::rerun-if-changed=translations");
+    println!("cargo::rerun-if-changed=public");
     let names = |path: &str| vec![format!("@{namespace}/{path}")];
     write_templates(Path::new("templates"), names, functions)?;
     let messages = messages(&walk(Path::new("translations"))?)?;
-    write("translations.rs", &format!("{messages}\n"))
+    write("translations.rs", &format!("{messages}\n"))?;
+    let files = public_files(Path::new("public"))?;
+    write("files.rs", &format!("{files}\n"))
+}
+
+/// The source of a table with the name and the content of each file for the
+/// browser.
+fn public_files(root: &Path) -> BuildResult<String> {
+    let mut rows = String::new();
+    for path in walk(root)? {
+        let name = path
+            .strip_prefix(root)?
+            .to_string_lossy()
+            .replace('\\', "/");
+        let path = path.canonicalize()?;
+        let path = path.to_str().ok_or("a path is not UTF-8")?;
+        writeln!(rows, "    ({name:?}, include_bytes!({path:?})),")?;
+    }
+    Ok(format!("&[\n{rows}]"))
 }
 
 /// Writes a file for `include!`.
