@@ -6,7 +6,10 @@
         python3 compare/exports.py [NAME ...]
 
 Each file `NAME.sql` in `compare/exports` changes the test database, and its
-first comments have the paths to compare, each one for all users. The script
+first comments have the paths to compare, each one for all users. With `POST`
+before it, the path is that of a form: its parameters are the fields, and the
+script adds the token of the export page. The settings are made again for each
+server, and the script also compares which records are exported. The script
 compares the status, the headers and the body. For an XLSX file, it compares
 the cells, the formulas, the formats and the sizes of the table, because
 two programs write different XML for the same workbook. For a PDF file, it
@@ -26,11 +29,12 @@ import sys
 import time
 import unicodedata
 import urllib.error
+import urllib.parse
 
 import openpyxl
 
 from scenarios import FILES as SCENARIOS
-from scenarios import SERVERS, Browser, change, plain
+from scenarios import SERVERS, Browser, change, plain, sql
 from signed_in import remember_me
 
 FILES = pathlib.Path(__file__).resolve().parent / "exports"
@@ -104,10 +108,21 @@ def without_repeated(reference: list[str], port: list[str]) -> None:
         del lines[start]
 
 
-def fetch(browser: Browser, path: str) -> list[str]:
+def send(browser: Browser, path: str) -> list[str]:
+    """The answer to a form, and the records that are exported after it."""
+    path, _, fields = path.partition("?")
+    _, _, page = browser.get("/en/export/")
+    token = re.search(r'id="export-token" data-value="([^"]+)"', page)
+    if token and "_token=" not in fields:
+        fields += f"&_token={urllib.parse.quote_plus(token[1])}"
+    answer = fetch(browser, path, fields.encode())
+    return answer + ["exported " + sql("SELECT COALESCE(SUM(id * id), 0) FROM kimai2_timesheet WHERE exported = 1;")]
+
+
+def fetch(browser: Browser, path: str, fields: bytes | None = None) -> list[str]:
     """The answer as lines of text."""
     try:
-        answer = browser.opener.open(browser.address + path)
+        answer = browser.opener.open(browser.address + path, fields)
     except urllib.error.HTTPError as error:
         answer = error
     headers = [f"{name}: {answer.headers.get(name)}" for name in HEADERS]
@@ -130,13 +145,21 @@ def fetch(browser: Browser, path: str) -> list[str]:
     return [f"status {answer.status}", *headers, *content]
 
 
-def compare(name: str, browsers: list[Browser], path: str) -> bool:
+def compare(name: str, browsers: list[Browser], path: str, settings: str) -> bool:
     """Compares one path."""
+    method, _, target = path.rpartition(" ")
+
+    def answer(browser: Browser) -> list[str]:
+        if not method:
+            return fetch(browser, target)
+        change(settings)
+        return send(browser, target)
+
     minute = None
     # Some files have the time on each page.
     while minute != time.localtime().tm_min:
         minute = time.localtime().tm_min
-        reference, port = (fetch(browser, path) for browser in browsers)
+        reference, port = map(answer, browsers)
     if "Content-Type: application/pdf" in reference and "Content-Type: application/pdf" in port:
         without_repeated(reference, port)
     lines = list(difflib.unified_diff(reference, port, "Kimai", "port", lineterm="", n=0))
@@ -154,10 +177,10 @@ def main() -> int:
         text = (FILES / f"{name}.sql").read_text(encoding="utf-8")
         change(reset + text)
         try:
-            for path in re.findall(r"^-- (/\S+)", text, re.MULTILINE):
+            for path in re.findall(r"^-- ((?:POST )?/\S+)", text, re.MULTILINE):
                 for user, cookie in cookies.items():
                     browsers = [Browser(address, cookie) for address in SERVERS.values()]
-                    results.append(compare(f"{name} {user}", browsers, path))
+                    results.append(compare(f"{name} {user}", browsers, path, reset + text))
         finally:
             change(reset)
     print(f"{sum(results)} of {len(results)} are the same")

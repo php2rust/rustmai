@@ -42,10 +42,10 @@ pub const INCLUDE_USER: &str = "include_user";
 pub const ORDER_BY_USER: &str = "order_by_user";
 
 /// `TimesheetQuery::STATE_ALL` and the other states.
-const STATE_ALL: i64 = 1;
+pub const STATE_ALL: i64 = 1;
 const STATE_RUNNING: i64 = 2;
 const STATE_STOPPED: i64 = 3;
-const STATE_EXPORTED: i64 = 4;
+pub const STATE_EXPORTED: i64 = 4;
 const STATE_NOT_EXPORTED: i64 = 5;
 
 /// `TimesheetQuery::TIMESHEET_ORDER_ALLOWED`.
@@ -65,16 +65,18 @@ const ORDER_COLUMNS: [&str; 11] = [
 
 /// Replaces the three empty select boxes by those for the submitted data.
 /// Each one depends on the selection in the others.
-fn add_entities(context: &Arc<FormContext>, event: &FormEvent) -> Result<(), Error> {
-    add_customers(
-        context,
-        event,
-        CustomerChoice {
-            projects: "projects",
-            dates: ProjectDates::Any,
-            keeps_selected: true,
-        },
-    )?;
+pub(super) fn add_entities(
+    context: &Arc<FormContext>,
+    event: &FormEvent,
+    dates: ProjectDates,
+    activity_attributes: Option<PhpArray>,
+) -> Result<(), Error> {
+    let customers = CustomerChoice {
+        projects: "projects",
+        dates,
+        keeps_selected: dates != ProjectDates::Unlimited,
+    };
+    add_customers(context, event, customers)?;
     add_projects(context, event, "activities")?;
 
     let projects = submitted_ids(event.get_data(), "projects");
@@ -83,14 +85,74 @@ fn add_entities(context: &Arc<FormContext>, event: &FormEvent) -> Result<(), Err
         let database = &context.database;
         choices::activities_of(database, &context.viewer, &activities, &projects)
     });
-    let options = php_array![
+    let mut options = php_array![
         "multiple" => true,
         "required" => false,
         "query_builder" => builder,
     ];
+    if let Some(attributes) = activity_attributes {
+        options.insert("attr", attributes.into());
+    }
     event
         .get_form()
         .add("activities".into(), Some(ACTIVITY_TYPE), &options)
+}
+
+/// The fields for the users and for the teams, if there are some to select
+/// (`ToolbarHelper::cleanupForm()`).
+pub(super) fn people(context: &FormContext) -> Result<Vec<Field>, Error> {
+    let manager = context.database.manager()?;
+    let many = |label| php_array!["label" => label, "multiple" => true, "required" => false];
+    let mut fields = Vec::new();
+    if user::count_enabled(manager)? > 1 {
+        fields.push(("users", USER_TYPE, many("user")));
+    }
+    if team::exist(manager)? {
+        fields.push(("teams", TEAM_TYPE, many("team")));
+    }
+    Ok(fields)
+}
+
+/// The name, the type and the options of a field.
+pub(super) type Field = (&'static str, &'static str, PhpArray);
+
+/// The first fields. The three empty ones only keep the position in the form.
+pub(super) fn first_fields() -> [Field; 6] {
+    let empty = || php_array!["choices" => PhpArray::new(), "multiple" => true];
+    let mut optional = empty();
+    optional.insert("required", false.into());
+    let range = php_array!["required" => false, "allow_empty" => true];
+    let tags = php_array!["required" => false, "allow_create" => false];
+    [
+        ("searchTerm", SEARCH_TERM_TYPE, PhpArray::new()),
+        ("daterange", DATE_RANGE_TYPE, range),
+        ("customers", CUSTOMER_TYPE, empty()),
+        ("projects", PROJECT_TYPE, empty()),
+        ("activities", ACTIVITY_TYPE, optional),
+        ("tags", TAGS_TYPE, tags),
+    ]
+}
+
+/// `addTimesheetStateChoice()`, `addBillableChoice()` and
+/// `addExportStateChoice()`.
+pub(super) fn state_fields() -> [Field; 3] {
+    let state = php_array![
+        "all" => STATE_ALL,
+        "entryState.running" => STATE_RUNNING,
+        "entryState.stopped" => STATE_STOPPED,
+    ];
+    let exported = php_array![
+        "all" => STATE_ALL,
+        "yes" => STATE_EXPORTED,
+        "no" => STATE_NOT_EXPORTED,
+    ];
+    let state = php_array!["label" => "entryState", "choices" => state];
+    let exported = php_array!["label" => "exported", "choices" => exported];
+    [
+        ("state", choice_type::CLASS, state),
+        ("billable", BILLABLE_SEARCH_TYPE, PhpArray::new()),
+        ("exported", choice_type::CLASS, exported),
+    ]
 }
 
 /// `TimesheetToolbarForm`.
@@ -100,21 +162,6 @@ impl TimesheetToolbarForm {
     /// The type for the user of a request.
     pub fn new(context: &Arc<FormContext>) -> Self {
         Self(Arc::clone(context))
-    }
-
-    /// The fields for the users and for the teams, if there are some to
-    /// select (`ToolbarHelper::cleanupForm()`).
-    fn people(&self) -> Result<Vec<(&'static str, &'static str, PhpArray)>, Error> {
-        let manager = self.0.database.manager()?;
-        let many = |label| php_array!["label" => label, "multiple" => true, "required" => false];
-        let mut fields = Vec::new();
-        if user::count_enabled(manager)? > 1 {
-            fields.push(("users", USER_TYPE, many("user")));
-        }
-        if team::exist(manager)? {
-            fields.push(("teams", TEAM_TYPE, many("team")));
-        }
-        Ok(fields)
     }
 }
 
@@ -128,63 +175,22 @@ impl FormTypeInterface for TimesheetToolbarForm {
         builder: &dyn FormBuilderInterface,
         options: &PhpArray,
     ) -> Result<(), Error> {
-        // These three only keep the position in the form.
-        let empty = || php_array!["choices" => PhpArray::new(), "multiple" => true];
-        let mut optional = empty();
-        optional.insert("required", false.into());
-        let state = php_array![
-            "all" => STATE_ALL,
-            "entryState.running" => STATE_RUNNING,
-            "entryState.stopped" => STATE_STOPPED,
-        ];
-        let exported = php_array![
-            "all" => STATE_ALL,
-            "yes" => STATE_EXPORTED,
-            "no" => STATE_NOT_EXPORTED,
-        ];
-        let fields = [
-            ("searchTerm", SEARCH_TERM_TYPE, PhpArray::new()),
-            (
-                "daterange",
-                DATE_RANGE_TYPE,
-                php_array!["required" => false, "allow_empty" => true],
-            ),
-            ("customers", CUSTOMER_TYPE, empty()),
-            ("projects", PROJECT_TYPE, empty()),
-            ("activities", ACTIVITY_TYPE, optional),
-            (
-                "tags",
-                TAGS_TYPE,
-                php_array!["required" => false, "allow_create" => false],
-            ),
-        ];
-        let last = [
-            (
-                "state",
-                choice_type::CLASS,
-                php_array!["label" => "entryState", "choices" => state],
-            ),
-            ("billable", BILLABLE_SEARCH_TYPE, PhpArray::new()),
-            (
-                "exported",
-                choice_type::CLASS,
-                php_array!["label" => "exported", "choices" => exported],
-            ),
-        ];
         let add = |(name, class, options): (&str, _, _)| {
             builder.add(name.into(), Some(class), options).map(drop)
         };
-        fields.into_iter().try_for_each(add)?;
+        first_fields().into_iter().try_for_each(add)?;
         if is_on(options, INCLUDE_USER) {
-            self.people()?.into_iter().try_for_each(add)?;
+            people(&self.0)?.into_iter().try_for_each(add)?;
         }
-        last.into_iter().try_for_each(add)?;
+        state_fields().into_iter().try_for_each(add)?;
         let by_user = is_on(options, ORDER_BY_USER).then_some("user");
         let columns = ORDER_COLUMNS.into_iter().chain(by_user);
         add_page_and_order(builder, columns.map(|name| (name, name)))?;
 
         let context = Arc::clone(&self.0);
-        let listener = form_event::listener(move |event| add_entities(&context, event));
+        let listener = form_event::listener(move |event| {
+            add_entities(&context, event, ProjectDates::Any, None)
+        });
         builder.add_event_listener(form_events::PRE_SUBMIT, listener, 0)
     }
 
@@ -201,22 +207,41 @@ impl FormTypeInterface for TimesheetToolbarForm {
 
 /// The data of the form for a new query.
 pub fn data(query: &TimesheetQuery) -> Value {
+    StdClass::object(values(query))
+}
+
+/// The value of each field for a new query.
+pub(super) fn values(query: &TimesheetQuery) -> PhpArray {
     let mut data = base_data(&query.base);
+    let range = DateRange {
+        begin: query.begin.clone(),
+        end: query.end.clone(),
+    };
+    let state = match query.state {
+        None => STATE_ALL,
+        Some(State::Running) => STATE_RUNNING,
+        Some(State::Stopped) => STATE_STOPPED,
+    };
+    let exported = match query.is_exported {
+        None => STATE_ALL,
+        Some(true) => STATE_EXPORTED,
+        Some(false) => STATE_NOT_EXPORTED,
+    };
     for (name, value) in [
-        ("daterange", Value::new_object(DateRange::default())),
+        ("daterange", Value::new_object(range)),
         ("customers", PhpArray::new().into()),
         ("projects", PhpArray::new().into()),
         ("activities", PhpArray::new().into()),
         ("tags", PhpArray::new().into()),
         ("users", PhpArray::new().into()),
         ("teams", PhpArray::new().into()),
-        ("state", STATE_ALL.into()),
+        ("state", state.into()),
         ("billable", Value::Null),
-        ("exported", STATE_ALL.into()),
+        ("exported", exported.into()),
     ] {
         data.insert(name, value);
     }
-    StdClass::object(data)
+    data
 }
 
 /// The entities that are selected in a field.
@@ -288,18 +313,21 @@ pub fn apply(form: &FormRef, query: &mut TimesheetQuery) -> Result<(), Error> {
 
     let number = |name: &str| to_int(&option(&values, name));
     apply_base(&values, &mut query.base);
-    let range = DateRange::of(&option(&values, "daterange")).unwrap_or_default();
-    query.begin = range.begin;
-    query.end = range.end;
+    if let Some(range) = DateRange::of(&option(&values, "daterange")) {
+        query.begin = range.begin;
+        query.end = range.end;
+    }
     query.state = match number("state") {
+        STATE_ALL => None,
         STATE_RUNNING => Some(State::Running),
         STATE_STOPPED => Some(State::Stopped),
-        _ => None,
+        _ => query.state,
     };
     query.is_exported = match number("exported") {
+        STATE_ALL => None,
         STATE_EXPORTED => Some(true),
         STATE_NOT_EXPORTED => Some(false),
-        _ => None,
+        _ => query.is_exported,
     };
     query.is_billable = match option(&values, "billable") {
         Value::Bool(is_billable) => Some(is_billable),

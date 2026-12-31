@@ -56,6 +56,7 @@ use self::translator::RequestTranslator;
 use crate::configuration::SystemConfiguration;
 use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::RequestDatabase;
+use crate::form::toolbar::timesheet::{STATE_ALL, STATE_EXPORTED};
 use crate::repository::query::Viewer;
 use crate::routing::Router;
 use crate::security::permissions::RolePermissionManager;
@@ -119,6 +120,29 @@ pub struct Page {
     pub client: Client,
     /// The page is a part of another page, which a template asks for.
     pub is_embedded: bool,
+}
+
+/// The constants that a template reads with `constant()`.
+fn template_constants() -> impl Iterator<Item = (Vec<u8>, Value)> {
+    let texts = constants::TEMPLATE_CONSTANTS.map(|(name, value)| (name, Value::from(value)));
+    let numbers = [
+        (
+            "App\\API\\BaseApiController::MAX_PAGE_SIZE",
+            constants::MAX_PAGE_SIZE.into(),
+        ),
+        (
+            "App\\Repository\\Query\\TimesheetQuery::STATE_ALL",
+            Value::Int(STATE_ALL),
+        ),
+        (
+            "App\\Repository\\Query\\TimesheetQuery::STATE_EXPORTED",
+            Value::Int(STATE_EXPORTED),
+        ),
+    ];
+    texts
+        .into_iter()
+        .chain(numbers)
+        .map(|(name, value)| (name.as_bytes().to_vec(), value))
 }
 
 impl AppExtension {
@@ -282,16 +306,10 @@ impl Renderer {
             ..EnvironmentOptions::default()
         };
         let environment = Rc::new(Environment::with_options(extensions, options)?);
-        let texts = constants::TEMPLATE_CONSTANTS.map(|(name, value)| (name, Value::from(value)));
-        let numbers = [(
-            "App\\API\\BaseApiController::MAX_PAGE_SIZE",
-            constants::MAX_PAGE_SIZE.into(),
-        )];
-        let known = texts.into_iter().chain(numbers);
         environment
             .core_options_mut()
             .constants
-            .extend(known.map(|(name, value)| (name.as_bytes().to_vec(), value)));
+            .extend(template_constants());
         environment.set_loader(Rc::new(CompiledArrayLoader {
             templates: &TEMPLATES,
         }));

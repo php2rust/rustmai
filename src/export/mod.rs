@@ -20,6 +20,7 @@ pub use self::cell::Cell;
 use self::columns::Column;
 use crate::doctrine::RequestDatabase;
 use crate::timesheet::record::Timesheet;
+use crate::user::User;
 use crate::{json, locales};
 
 /// A file that a spreadsheet program can read.
@@ -69,6 +70,9 @@ impl Default for Template {
     }
 }
 
+/// The template of the PDF file with the own records.
+const TIMESHEET_PDF: &str = "export/renderer/timesheet.pdf.twig";
+
 /// `getOptions()` of a stored template.
 pub type Options = Map<String, Json>;
 
@@ -90,6 +94,8 @@ pub struct Exporter {
     pub id: String,
     /// The title, or the message with the title.
     pub title: String,
+    /// `isInternal()`: a user can change the template of this format.
+    pub is_stored: bool,
     pub kind: Kind,
 }
 
@@ -99,13 +105,41 @@ impl Exporter {
         Self {
             id: id.to_owned(),
             title: id.to_owned(),
+            is_stored: false,
             kind,
         }
     }
 
-    /// `createTemplateFromExportTemplate($template)` for a template that all
-    /// users can use, or `None`.
-    fn stored(row: &PhpArray) -> Option<Self> {
+    /// `getColumns()` of `DefaultTemplate`: a user can want numbers in place
+    /// of the hours and the minutes. A stored template has its own choice.
+    #[must_use]
+    pub fn for_user(mut self, user: &User) -> Self {
+        if let Kind::Spreadsheet(_, template) = &mut self.kind
+            && !self.is_stored
+            && user.exports_decimal()
+        {
+            for column in &mut template.columns {
+                if column == "duration" {
+                    "duration_decimal".clone_into(column);
+                }
+            }
+        }
+        self
+    }
+
+    /// `getType()`: the group of the buttons.
+    pub const fn group(&self) -> &'static str {
+        match &self.kind {
+            Kind::Print => "html",
+            Kind::Pdf(_) | Kind::PdfTable(..) => "pdf",
+            Kind::Spreadsheet(format, _) => format.extension(),
+        }
+    }
+
+    /// `createTemplateFromExportTemplate($template)`, or `None` for a
+    /// template of an unknown type. Without `all`, it is also `None` for a
+    /// template that not all users can use.
+    fn stored(row: &PhpArray, all: bool) -> Option<Self> {
         let optional = |name: &str| {
             let value = row.get(&Key::from(name)).filter(|value| !value.is_null());
             let text = value.and_then(Value::to_php_string);
@@ -113,7 +147,7 @@ impl Exporter {
         };
         let text = |name: &str| optional(name).unwrap_or_default();
         let options = json::object(&text("options")).unwrap_or_default();
-        if options.get("user_access").and_then(Json::as_bool) != Some(true) {
+        if !all && options.get("user_access").and_then(Json::as_bool) != Some(true) {
             return None;
         }
         let has_semicolon = options.get("separator").and_then(Json::as_str) == Some(";");
@@ -131,9 +165,25 @@ impl Exporter {
         Some(Self {
             id: text("id"),
             title: text("title"),
+            is_stored: true,
             kind,
         })
     }
+}
+
+/// The templates that are stored. Without the permission for the export page,
+/// a user can use only some of them.
+fn stored(database: &RequestDatabase, all: bool) -> Result<Vec<Exporter>, Thrown> {
+    let sql = "SELECT id, title, renderer, language, columns, options FROM kimai2_export_templates";
+    let rows = database.rows(sql, &PhpArray::new())?;
+    let exporters = rows.iter().filter_map(|row| Exporter::stored(row, all));
+    Ok(exporters.collect())
+}
+
+/// A spreadsheet with the columns that are always there.
+fn spreadsheet(format: FileFormat) -> Exporter {
+    let kind = Kind::Spreadsheet(format, Template::default());
+    Exporter::built_in(format.extension(), kind)
 }
 
 /// `getTimesheetExporter()`: the formats for a list of time records.
@@ -142,30 +192,40 @@ impl Exporter {
 ///
 /// What the database reports.
 pub fn timesheet_exporters(database: &RequestDatabase) -> Result<Vec<Exporter>, Thrown> {
-    let spreadsheet = |format| Kind::Spreadsheet(format, Template::default());
     let mut exporters = vec![
-        Exporter::built_in("pdf", Kind::Pdf("export/renderer/timesheet.pdf.twig")),
-        Exporter::built_in("xlsx", spreadsheet(FileFormat::Xlsx)),
-        Exporter::built_in("csv", spreadsheet(FileFormat::Csv)),
+        Exporter::built_in("pdf", Kind::Pdf(TIMESHEET_PDF)),
+        spreadsheet(FileFormat::Xlsx),
+        spreadsheet(FileFormat::Csv),
         Exporter::built_in("print", Kind::Print),
     ];
-    let sql = "SELECT id, title, renderer, language, columns, options FROM kimai2_export_templates";
-    let rows = database.rows(sql, &PhpArray::new())?;
-    exporters.extend(rows.iter().filter_map(Exporter::stored));
+    exporters.extend(stored(database, false)?);
     Ok(exporters)
 }
 
-/// `getTimesheetExporterById($id)`.
+/// `getRenderer()`: the formats of the export page.
 ///
 /// # Errors
 ///
 /// What the database reports.
-pub fn timesheet_exporter(
-    database: &RequestDatabase,
-    id: &str,
-) -> Result<Option<Exporter>, Thrown> {
-    let exporters = timesheet_exporters(database)?;
-    Ok(exporters.into_iter().find(|exporter| exporter.id == id))
+pub fn renderers(database: &RequestDatabase) -> Result<Vec<Exporter>, Thrown> {
+    let mut exporters = vec![
+        spreadsheet(FileFormat::Csv),
+        spreadsheet(FileFormat::Xlsx),
+        Exporter::built_in("pdf", Kind::Pdf("export/pdf-layout.html.twig")),
+        Exporter::built_in("print", Kind::Print),
+    ];
+    exporters.extend(stored(database, true)?);
+    // A document from the directory `templates/export/renderer`.
+    exporters.push(Exporter {
+        title: "timesheet".to_owned(),
+        ..Exporter::built_in("timesheet.pdf.twig", Kind::Pdf(TIMESHEET_PDF))
+    });
+    Ok(exporters)
+}
+
+/// `getTimesheetExporterById($id)` and `getRendererById($id)`.
+pub fn find(exporters: Vec<Exporter>, id: &str) -> Option<Exporter> {
+    exporters.into_iter().find(|exporter| exporter.id == id)
 }
 
 /// The titles and the cells of a file.

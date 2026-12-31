@@ -558,6 +558,13 @@ impl User {
         found.1.as_deref()
     }
 
+    /// `isExportDecimal()`: the user wants numbers in place of the hours and
+    /// the minutes in a file.
+    pub fn exports_decimal(&self) -> bool {
+        let value = self.preference("export_decimal");
+        value.is_some_and(|value| !["", "0"].contains(&value))
+    }
+
     /// `getWorkContractMode()`. A preference without a value is no kind of
     /// contract.
     pub fn contract_mode(&self) -> &str {

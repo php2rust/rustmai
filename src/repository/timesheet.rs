@@ -1,10 +1,10 @@
 //! `src/Repository/TimesheetRepository.php`: the query of a list.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::date::object::DateTime;
-use php2rs_compatibility_tools::value::ops::to_int;
+use php2rs_compatibility_tools::value::ops::{to_float, to_int};
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::query::Expr;
@@ -13,10 +13,10 @@ use php2rs_doctrine_orm::run_now::run_now;
 
 use super::query::{State, Team, TimesheetQuery, Viewer};
 use super::search::{self, MetaFields, add_search_term};
-use super::{list, objects};
+use super::{find_by_ids as find_entities, list, objects};
 use crate::doctrine::RequestDatabase;
-use crate::doctrine::entity::{id_of, related};
-use crate::doctrine::mapping::{ACTIVITY, PROJECT, TIMESHEET, TIMESHEET_META};
+use crate::doctrine::entity::{id, id_of, related};
+use crate::doctrine::mapping::{ACTIVITY, CUSTOMER, PROJECT, TIMESHEET, TIMESHEET_META};
 use crate::pagination::Pagination;
 
 /// An entity that can be given to teams.
@@ -350,6 +350,88 @@ pub fn find_all(database: &RequestDatabase, query: &TimesheetQuery) -> Result<Ve
     let manager = database.manager()?;
     let builder = query_builder(manager, query, &team_restrictions(database)?)?;
     records_of(manager, &builder)
+}
+
+/// `ExportableResultStatistic`: the records of one customer.
+#[derive(Debug, Clone)]
+pub struct CustomerStatistic {
+    pub customer: Object,
+    pub count: i64,
+    /// The seconds.
+    pub duration: i64,
+    pub rate: f64,
+}
+
+/// `getPreview($query, $maxItems)` of
+/// `src/Export/TimesheetExportRepository.php`: the numbers of all records that
+/// match, and the first records.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn preview(
+    database: &RequestDatabase,
+    query: &TimesheetQuery,
+    limit: i64,
+) -> Result<(Vec<CustomerStatistic>, Vec<Object>), Thrown> {
+    let manager = database.manager()?;
+    let restricted = team_restrictions(database)?;
+    let mut builder = query_builder(manager, query, &restricted)?;
+    builder.reset_dql_part("orderBy");
+    builder.select(vec![
+        "COUNT(t.id) as counter".into(),
+        "IDENTITY(p.customer) as customer".into(),
+        "COALESCE(SUM(t.duration), 0) as duration".into(),
+        "COALESCE(SUM(t.rate), 0) as rate".into(),
+    ])?;
+    builder.group_by(&["p.customer"])?;
+    if !builder.get_all_aliases()?.iter().any(|alias| alias == "p") {
+        builder.left_join("t.project", "p", None, None, None)?;
+    }
+    let rows = run_now(builder.get_query()?.get_array_result())?;
+    let rows = match rows {
+        Value::Array(rows) => rows,
+        _ => PhpArray::new(),
+    };
+    let value = |row: &PhpArray, name: &str| row.get(&Key::from(name)).cloned();
+    let number = |row: &PhpArray, name: &str| to_int(&value(row, name).unwrap_or_default());
+    let rows: Vec<_> = rows.values().filter_map(Value::as_array).collect();
+    let ids: Vec<_> = rows.iter().map(|row| number(row, "customer")).collect();
+    let mut customers = BTreeMap::new();
+    for customer in find_entities(manager, CUSTOMER, &ids, &[])? {
+        customers.insert(id(&customer)?, customer);
+    }
+    let statistic = rows.iter().zip(&ids).filter_map(|(row, id)| {
+        Some(CustomerStatistic {
+            customer: customers.get(id)?.clone(),
+            count: number(row, "counter"),
+            duration: number(row, "duration"),
+            rate: to_float(&value(row, "rate").unwrap_or_default()),
+        })
+    });
+
+    let mut first = query_builder(manager, query, &restricted)?;
+    first.set_max_results(Some(limit))?;
+    Ok((statistic.collect(), records_of(manager, &first)?))
+}
+
+/// `setExported($timesheets)`: marks records as exported.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn set_exported(database: &RequestDatabase, ids: &[i64]) -> Result<(), Thrown> {
+    if ids.is_empty() {
+        return Ok(());
+    }
+    let mut builder = database.manager()?.create_query_builder();
+    let is_wanted = builder.expr().r#in("t.id", list(ids))?;
+    builder
+        .update(Some(TIMESHEET), Some("t"))?
+        .set("t.exported", ":exported")?
+        .and_where(vec![is_wanted.into()])?
+        .set_parameter("exported", true, None);
+    run_now(builder.get_query()?.execute(None, None)).map(drop)
 }
 
 /// The records of a query, with what the lists show of them.

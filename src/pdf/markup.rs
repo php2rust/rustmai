@@ -119,6 +119,42 @@ fn tables(document: &Document, node: usize, found: &mut Vec<usize>) {
     }
 }
 
+/// If an element is in a node.
+fn contains(document: &Document, node: usize, element: usize) -> bool {
+    let mut children = document.children(node).iter();
+    children.any(|&child| child == element || contains(document, child, element))
+}
+
+/// Gives an id to each element in a node that has none.
+fn name_elements(document: &mut Document, node: usize, names: &mut HashMap<String, usize>) {
+    for child in document.children(node).to_vec() {
+        if document.name(child).is_none() {
+            continue;
+        }
+        let mut name = attribute(document, child, "id");
+        if name.is_empty() {
+            name = format!("element-{child}");
+            let id = Attribute {
+                name: "id".to_owned(),
+                value: Some(name.clone().into_bytes()),
+            };
+            document.set_attribute(child, id);
+        }
+        names.insert(name, child);
+        name_elements(document, child, names);
+    }
+}
+
+/// The cells in a node.
+fn cells(document: &Document, node: usize, found: &mut Vec<usize>) {
+    for &child in document.children(node) {
+        if matches!(document.name(child), Some("th" | "td")) {
+            found.push(child);
+        }
+        cells(document, child, found);
+    }
+}
+
 /// The comments for mPDF in a node.
 fn comments(document: &Document, node: usize, found: &mut Vec<(usize, usize, String)>) {
     for &child in document.children(node) {
@@ -190,12 +226,33 @@ impl Markup {
         document
     }
 
-    /// Makes an element smaller.
-    pub fn shrink(&mut self, element: usize, ratio: f32) {
+    /// The cells of all tables, in the order of the document.
+    pub fn cells(&self) -> Vec<usize> {
+        let mut found = Vec::new();
+        cells(&self.body, 0, &mut found);
+        found
+    }
+
+    /// The document with an id for each element, and the elements by their ids.
+    pub fn named(&self) -> (Document, HashMap<String, usize>) {
+        let mut document = self.body.clone();
+        let mut names = HashMap::new();
+        name_elements(&mut document, 0, &mut names);
+        (document, names)
+    }
+
+    /// The table around an element.
+    pub fn table_of(&self, element: usize) -> Option<usize> {
+        let mut tables = self.tables().into_iter();
+        tables.find(|&table| contains(&self.body, table, element))
+    }
+
+    /// Puts declarations before the other styles of an element.
+    pub fn add_style(&mut self, element: usize, declarations: &str) {
         let style = attribute(&self.body, element, "style");
         let style = Attribute {
             name: "style".to_owned(),
-            value: Some(format!("zoom: {ratio}; {style}").into_bytes()),
+            value: Some(format!("{declarations}; {style}").into_bytes()),
         };
         self.body.set_attribute(element, style);
     }

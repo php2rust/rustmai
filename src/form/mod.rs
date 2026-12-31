@@ -161,6 +161,7 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_type(Arc::new(toolbar::timesheet::TimesheetToolbarForm::new(
             context,
         )))
+        .add_type(Arc::new(toolbar::export::ExportToolbarForm::new(context)))
         .add_type(Arc::new(toolbar::customer::CustomerToolbarForm::new(
             context,
         )))

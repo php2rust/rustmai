@@ -1,5 +1,8 @@
 //! The PDF files, read again with another program than the one that makes them.
 
+use std::path::Path;
+
+use fulgur::inspect::{TextItem, inspect};
 use kimai_rs::pdf::{Options, convert};
 use lopdf::{Document, Object};
 use rstest::{fixture, rstest};
@@ -79,4 +82,37 @@ fn no_file_of_the_computer() {
     );
     let text = file(&html, &Options::default()).extract_text(&[1]).unwrap();
     assert_eq!(text.trim(), "Text");
+}
+
+/// `fulgur` moved only some cells of a row to the next page, and wrote the
+/// next row over them.
+#[test]
+fn no_row_is_on_another_row() {
+    let path = Path::new(env!("CARGO_TARGET_TMPDIR")).join("rows.pdf");
+    let content = convert(include_str!("pdf/rows.html"), &Options::default());
+    std::fs::write(&path, content.unwrap()).unwrap();
+    // The first column has two lines in each row.
+    let texts = inspect(&path).unwrap().text_items;
+    let first = |text: &&TextItem| text.x < 60.0;
+    let lines: Vec<_> = texts.iter().filter(first).collect();
+    let is_same_place =
+        |a: &TextItem, b: &TextItem| a.page == b.page && (a.y - b.y).abs() < a.font_size;
+    let mut rest = lines.iter().enumerate();
+    let is_free =
+        |(count, line): (usize, &&TextItem)| lines[..count].iter().all(|a| !is_same_place(a, line));
+    assert!(lines.len() > 120 && rest.all(is_free));
+}
+
+/// `fulgur` lost the last line of a page.
+#[rstest]
+#[case::cell("Line")]
+#[case::paragraph("Text")]
+fn a_long_text_keeps_all_lines(#[case] name: &str) {
+    let file = file(include_str!("pdf/long.html"), &Options::default());
+    let pages: Vec<_> = file.get_pages().into_keys().collect();
+    let text = file.extract_text(&pages).unwrap();
+    let words: Vec<_> = text.split_whitespace().collect();
+    let lines = (0..150).map(|line| format!("{name}{line}"));
+    let missing = lines.filter(|line| !words.contains(&line.as_str()));
+    assert_eq!(missing.collect::<Vec<_>>(), [""; 0]);
 }

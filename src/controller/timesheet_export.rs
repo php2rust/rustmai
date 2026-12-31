@@ -25,7 +25,9 @@ use crate::doctrine::mapping::{CUSTOMER, PROJECT, USER};
 use crate::error::{message, throwable};
 use crate::export::columns::{Column, columns};
 use crate::export::filename::filename;
-use crate::export::{FileFormat, Kind, Table, Template, csv, timesheet_exporter, xlsx};
+use crate::export::{
+    Exporter, FileFormat, Kind, Table, Template, csv, find, timesheet_exporters, xlsx,
+};
 use crate::form::toolbar::timesheet as toolbar;
 use crate::repository::query::{Order, TimesheetQuery};
 use crate::repository::timesheet;
@@ -54,8 +56,15 @@ pub(super) fn export(
 
     let exporter = arguments.get(1).and_then(Value::to_php_string);
     let exporter = exporter.unwrap_or_default().to_string_lossy().into_owned();
-    let exporter = timesheet_exporter(&services.database, &exporter).map_err(throwable)?;
+    let exporters = timesheet_exporters(&services.database).map_err(throwable)?;
+    let exporter = find(exporters, &exporter);
     let exporter = exporter.ok_or_else(|| refuse(404, "Not Found"))?;
+    // Kimai forgets the user for a file with only the own records.
+    let exporter = if kind.is_team() {
+        exporter.for_user(user)
+    } else {
+        exporter
+    };
 
     let mut query = new_query(kind, services, user)?;
     query.base.order = Order::Ascending;
@@ -74,41 +83,74 @@ pub(super) fn export(
     }
 
     let records = timesheet::find_all(&services.database, &query).map_err(throwable)?;
-    match exporter.kind.clone() {
-        Kind::Print => {
-            let query = query_view(kind, &account, &query);
-            print(services, request, query, records)
+    let export = Export {
+        view: query_view((!kind.is_team()).then_some(&account), &query),
+        query: &query,
+        shows_rates: services.is_granted(&kind.permission("view_rate"))?,
+        disposition: DISPOSITION_ATTACHMENT,
+        page: Page::List,
+    };
+    export.response(services, request, user, &exporter, records)
+}
+
+/// The page that the browser prints.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Page {
+    /// Only the records.
+    List,
+    /// The records with the sums and the budgets.
+    Sums,
+}
+
+/// What each file format needs.
+pub(super) struct Export<'a> {
+    pub query: &'a TimesheetQuery,
+    /// The search for a template.
+    pub view: Value,
+    pub shows_rates: bool,
+    /// If the browser shows a PDF file or stores it.
+    pub disposition: &'a str,
+    pub page: Page,
+}
+
+impl Export<'_> {
+    /// `render($exportItems, $query)`.
+    pub(super) fn response(
+        self,
+        services: &Services,
+        request: &RequestHandle,
+        user: &User,
+        exporter: &Exporter,
+        records: Vec<Object>,
+    ) -> Result<Response, Throwable> {
+        if (&exporter.kind, self.page) == (&Kind::Print, Page::List) {
+            return print(services, request, self.view, records);
         }
-        Kind::Pdf(_) | Kind::PdfTable(..) => {
-            let records: Vec<_> = records.into_iter().map(Timesheet::from_object).collect();
-            let export = PdfExport {
-                name: file_name(services, &query).map_err(throwable)?,
-                shows_rates: services.is_granted(&kind.permission("view_rate"))?,
-                end: query.end.clone(),
-                query: query_view(kind, &account, &query),
-                records: &records,
-                disposition: DISPOSITION_ATTACHMENT,
-            };
-            export.response(services, request, user, &exporter)
+        let records: Vec<_> = records.into_iter().map(Timesheet::from_object).collect();
+        let name = file_name(services, self.query).map_err(throwable)?;
+        if let Kind::Spreadsheet(format, template) = &exporter.kind {
+            let columns = columns(&template.columns, self.shows_rates);
+            let content = file(request, *format, template, columns, &records)?;
+            return attachment(content, &format!("{name}.{}", format.extension()), *format);
         }
-        Kind::Spreadsheet(format, template) => {
-            let records: Vec<_> = records.into_iter().map(Timesheet::from_object).collect();
-            let name = file_name(services, &query).map_err(throwable)?;
-            let shows_rates = services.is_granted(&kind.permission("view_rate"))?;
-            let columns = columns(&template.columns, shows_rates);
-            let content = file(request, format, &template, columns, &records)?;
-            attachment(content, &format!("{name}.{}", format.extension()), format)
+        let document = PdfExport {
+            name,
+            shows_rates: self.shows_rates,
+            end: self.query.end.clone(),
+            query: self.view,
+            records: &records,
+            disposition: self.disposition,
+        };
+        if exporter.kind == Kind::Print {
+            return document.print(services, request, user);
         }
+        document.response(services, request, user, exporter)
     }
 }
 
 /// The search for a template. Only the list of the own records has a user.
-fn query_view(kind: &Records, account: &UserRef, query: &TimesheetQuery) -> Value {
-    let user = if kind.is_team() {
-        Value::Null
-    } else {
-        user_value(account)
-    };
+pub(super) fn query_view(user: Option<&UserRef>, query: &TimesheetQuery) -> Value {
+    let user = user.map_or(Value::Null, user_value);
     let date =
         |date: &Option<DateTimeImmutable>| date.clone().map_or(Value::Null, DateTime::object);
     view_object(

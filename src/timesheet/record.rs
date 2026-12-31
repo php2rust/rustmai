@@ -380,6 +380,14 @@ impl Timesheet {
         elements(&self.get("tags")?)
     }
 
+    /// `getTagsAsArray()`: the names.
+    pub fn tag_names(&self) -> Result<Vec<String>, Thrown> {
+        self.tags()?
+            .iter()
+            .map(|tag| read_text(tag, "name"))
+            .collect()
+    }
+
     /// `addTag($tag)`.
     pub fn add_tag(&self, tag: &Object) -> Result<(), Thrown> {
         let (tags, tag) = (self.get("tags")?, Value::Object(tag.clone()));

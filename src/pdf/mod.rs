@@ -10,9 +10,11 @@
 mod markup;
 mod overlay;
 
+use std::collections::HashMap;
 use std::fmt::Display;
 
-use fulgur::{AssetBundle, Engine, Margin, PageSize};
+use fulgur::tagging::PdfTag;
+use fulgur::{AssetBundle, Engine, LayoutOutput, Margin, PageSize};
 use lopdf::Document as File;
 use php2rs_compatibility_tools::dom_html::{Document, save_html};
 use php2rs_compatibility_tools::value::Thrown;
@@ -29,6 +31,14 @@ const ROUNDING: f32 = 0.5;
 /// The lines of a table do not become thinner with it, so it must be somewhat
 /// smaller than its texts need.
 const NARROWER: f32 = 0.98;
+
+/// The points in a CSS pixel.
+const PIXEL: f32 = 0.75;
+
+/// A text with fewer lines is always on one page: two lines stay together at
+/// the end of a page, and two at the start of the next one. A text in a
+/// smaller table can get one more line.
+const LONG_TEXT: usize = 3;
 
 /// The styles that each document gets.
 const STYLES: &str = include_str!("mpdf.css");
@@ -101,6 +111,16 @@ fn html(document: &Document) -> Result<String, Thrown> {
     String::from_utf8(html).map_err(failure)
 }
 
+/// The right end and the bottom of the boxes, in points.
+fn extent(layout: &LayoutOutput) -> (f32, f32) {
+    let boxes = layout.geometry.values().flat_map(|place| &place.fragments);
+    boxes.fold((0.0, 0.0), |(width, height), place| {
+        let right = (place.x + place.width).in_pt().to_f32();
+        let bottom = (place.y + place.height).in_pt().to_f32();
+        (right.max(width), bottom.max(height))
+    })
+}
+
 /// Makes the files of one document.
 struct Printer<'a> {
     markup: &'a Markup,
@@ -131,24 +151,53 @@ impl Printer<'_> {
         engine.build()
     }
 
+    /// The places of all boxes, on pages without a space above and below.
+    fn layout(&self, document: &Document) -> Result<LayoutOutput, Thrown> {
+        let layout = self.engine(0.0, 0.0).layout(&html(document)?);
+        layout.map_err(failure)
+    }
+
     /// The width and the height of what is in a document, in points.
     fn measure(&self, document: &Document) -> Result<(f32, f32), Thrown> {
-        let layout = self.engine(0.0, 0.0).layout(&html(document)?);
-        let layout = layout.map_err(failure)?;
-        let boxes = layout.geometry.values().flat_map(|place| &place.fragments);
-        Ok(boxes.fold((0.0, 0.0), |(width, height), place| {
-            let right = (place.x + place.width).in_pt().to_f32();
-            let bottom = (place.y + place.height).in_pt().to_f32();
-            (right.max(width), bottom.max(height))
-        }))
+        Ok(extent(&self.layout(document)?))
+    }
+
+    /// The cells that are higher than a page with this height.
+    fn high_cells(&self, layout: &LayoutOutput, height: f32) -> Vec<usize> {
+        let is_cell = |tag: &PdfTag| matches!(tag, PdfTag::Td | PdfTag::Th { .. });
+        let boxes = layout.drawables.semantics.iter();
+        let boxes = boxes.filter(|(_, entry)| is_cell(&entry.tag));
+        let is_high = |(node, _)| {
+            let place = layout.geometry.get(node);
+            let parts = place.into_iter().flat_map(|place| &place.fragments);
+            parts.map(|part| part.height.in_pt().to_f32()).sum::<f32>() > height
+        };
+        // The layout has no other names for the cells than their order.
+        let cells = self.markup.cells().into_iter().zip(boxes.map(is_high));
+        cells
+            .filter_map(|(cell, high)| high.then_some(cell))
+            .collect()
+    }
+
+    /// The texts that can be on two pages, with the height of a line in CSS
+    /// pixels.
+    fn long_texts(layout: &LayoutOutput, names: &HashMap<String, usize>) -> Vec<(usize, f32)> {
+        let texts = layout.drawables.paragraphs.values();
+        let texts = texts.filter(|text| text.lines.len() >= LONG_TEXT);
+        let long = texts.filter_map(|text| {
+            let element = names.get(text.id.as_deref()?)?;
+            let heights = text.lines.iter().map(|line| line.height.to_f32() / PIXEL);
+            Some((*element, heights.fold(0.0, f32::max)))
+        });
+        long.collect()
     }
 
     /// The tables that are wider than the page, with the ratio that makes
     /// them fit.
-    fn wide_tables(&self) -> Result<Vec<(usize, f32)>, Thrown> {
+    fn wide_tables(&self, layout: &LayoutOutput) -> Result<Vec<(usize, f32)>, Thrown> {
         let available = self.size.width - 2.0 * self.side;
         let mut found = Vec::new();
-        if self.measure(&self.markup.body)?.0 <= available + ROUNDING {
+        if extent(layout).0 <= available + ROUNDING {
             return Ok(found);
         }
         for table in self.markup.tables() {
@@ -179,15 +228,6 @@ pub fn convert(source: &str, options: &Options) -> Result<Vec<u8>, Thrown> {
     let size = options.size();
     let margins = options.margins;
     let edge = margins.side * POINTS;
-    let wide = Printer {
-        markup: &markup,
-        size,
-        side: edge,
-    }
-    .wide_tables()?;
-    for (table, ratio) in wide {
-        markup.shrink(table, ratio);
-    }
     let printer = Printer {
         markup: &markup,
         size,
@@ -206,6 +246,34 @@ pub fn convert(source: &str, options: &Options) -> Result<Vec<u8>, Thrown> {
     };
     let top = space(margins.top, margins.header, header);
     let bottom = space(margins.bottom, margins.footer, footer);
+
+    let (document, names) = markup.named();
+    let layout = printer.layout(&document)?;
+    let wide = printer.wide_tables(&layout)?;
+    let high = printer.high_cells(&layout, size.height - top - bottom);
+    let texts = Printer::long_texts(&layout, &names);
+    // A line with a height that is no whole number of pixels can get lost
+    // between two pages.
+    for (element, height) in texts {
+        let table = markup.table_of(element);
+        let zoom = wide.iter().find(|(wide, _)| Some(*wide) == table);
+        let zoom = zoom.map_or(1.0, |(_, ratio)| *ratio);
+        let height = (height * zoom).round() / zoom;
+        markup.add_style(element, &format!("line-height: {height}px"));
+    }
+    for (table, ratio) in wide {
+        markup.add_style(table, &format!("zoom: {ratio}"));
+    }
+    // Only these cells can be on more than one page.
+    for cell in high {
+        markup.add_style(cell, "break-inside: auto");
+    }
+
+    let printer = Printer {
+        markup: &markup,
+        size,
+        side: edge,
+    };
     let pages = printer.engine(top, bottom).render(&html(&markup.body)?);
     let mut file = File::load_mem(&pages.map_err(failure)?).map_err(failure)?;
     if let Some(strip) = &markup.header {

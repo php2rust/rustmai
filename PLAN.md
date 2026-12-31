@@ -109,6 +109,10 @@ the pages can end at another place.
 - The files do not obey PDF/A, and there is no watermark.
 - An image must be in the HTML as `data:`. The port never opens an address or
   a file that a template names.
+- `fulgur` 0.46 can lose a line of a text at the end of a page, if a line has
+  no whole number of pixels, so `src/pdf` gives long texts such a height. It
+  finds only the texts of an element: a long text beside a table or a
+  paragraph in the same element is not corrected.
 - The program keeps only the first letter of a sign that joins letters (`fl`,
   and some Arabic letters) for a search in the file. The picture is correct.
 

@@ -12,7 +12,7 @@ use super::entity::{read, read_text, text, write};
 use super::mapping::{
     ACTIVITY, CUSTOMER, INVOICE_TEMPLATE, PROJECT, TAG, TEAM, TEAM_MEMBER, TIMESHEET, USER,
 };
-use crate::timesheet::record::elements;
+use crate::timesheet::record::{Timesheet, elements};
 use crate::{color, user};
 
 /// The getters that only give the value of a property.
@@ -348,6 +348,13 @@ pub fn register() {
         };
         register_method(TIMESHEET, name, method(move |this, _| date(this)));
     }
+    let kind = method(|_, _| Ok(Value::from("timesheet")));
+    register_method(TIMESHEET, "getType", kind);
+    let tags = method(|this, _| {
+        let names = Timesheet::from_object(this.clone()).tag_names()?;
+        Ok(PhpArray::list(names.into_iter().map(Value::from)).into())
+    });
+    register_method(TIMESHEET, "getTagsAsArray", tags);
     register_method(TIMESHEET, "getDuration", method(|this, _| duration(this)));
     let pause = method(|this, _| match read(this, "break")? {
         Value::Null => Ok(Value::Int(0)),

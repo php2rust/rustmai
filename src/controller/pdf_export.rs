@@ -9,7 +9,7 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::exception::Throwable;
 
-use super::{Locales, locale, render_view, render_view_in};
+use super::{Locales, locale, render, render_view, render_view_in};
 use crate::date_time_factory::DateTimeFactory;
 use crate::error::{message, throwable};
 use crate::export::columns::columns;
@@ -68,17 +68,47 @@ impl PdfExport<'_> {
             "query" => self.query.clone(),
         ];
         if has_sums {
-            let today = self.end.clone().map_or_else(
-                || DateTimeFactory::for_user(user).and_then(|dates| dates.date("now")),
-                Ok,
-            );
-            let today = today.map_err(throwable)?;
+            let today = self.today(user)?;
             let summaries = Summaries::new(self.records).map_err(throwable)?;
             let budgets = summaries.budgets(&services.database, &today);
             parameters.insert("summaries", summaries.value());
             parameters.insert("budgets", budgets.map_err(throwable)?);
         }
         Ok(parameters)
+    }
+
+    /// `src/Export/Base/HtmlRenderer.php`: the page that the browser prints.
+    pub(super) fn print(
+        &self,
+        services: &Services,
+        request: &RequestHandle,
+        user: &User,
+    ) -> Result<Response, Throwable> {
+        let today = self.today(user)?;
+        let budgets = Summaries::new(self.records)
+            .and_then(|summaries| summaries.activity_budgets(&services.database, &today));
+        let mut parameters = self.parameters(services, user, true)?;
+        parameters.insert("activity_budgets", budgets.map_err(throwable)?);
+        parameters.insert("decimal", user.exports_decimal().into());
+        for name in [
+            "timesheetMetaFields",
+            "customerMetaFields",
+            "projectMetaFields",
+            "activityMetaFields",
+            "userPreferences",
+        ] {
+            parameters.insert(name, Value::from(PhpArray::new()));
+        }
+        render(services, request, "export/print.html.twig", parameters)
+    }
+
+    /// The day whose month counts for a budget: the end of the period.
+    fn today(&self, user: &User) -> Result<DateTimeImmutable, Throwable> {
+        if let Some(end) = &self.end {
+            return Ok(end.clone());
+        }
+        let today = DateTimeFactory::for_user(user).and_then(|dates| dates.date("now"));
+        today.map_err(throwable)
     }
 
     /// A file from one of the ported templates.
@@ -90,9 +120,7 @@ impl PdfExport<'_> {
         template: &str,
     ) -> Result<Vec<u8>, Throwable> {
         let mut parameters = self.parameters(services, user, true)?;
-        let is_decimal = user.preference("export_decimal");
-        let is_decimal = is_decimal.is_some_and(|value| !["", "0"].contains(&value));
-        parameters.insert("decimal", is_decimal.into());
+        parameters.insert("decimal", user.exports_decimal().into());
         let html = render_view(services, request, template, parameters)?;
         convert(&html, &pdf::Options::default())
     }

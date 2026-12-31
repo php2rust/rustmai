@@ -8,7 +8,7 @@ use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 
 use super::Cell;
 use super::format::{harmless_text, hours, two_decimals};
-use crate::doctrine::entity::{read, read_text, text};
+use crate::doctrine::entity::{read, text};
 use crate::timesheet::record::Timesheet;
 use crate::user;
 
@@ -98,10 +98,7 @@ impl Column {
             "duration_decimal" => return Ok(record.duration()?.map_or(Value::Null, Value::Int)),
             "break_decimal" => return Ok(record.pause()?.into()),
             "tags" => {
-                let tags = record.tags()?;
-                let names = tags.iter().map(|tag| read(tag, "name"));
-                let names: Vec<_> = names.collect::<Result<_, _>>()?;
-                return Ok(Value::from(PhpArray::list(names)));
+                return Ok(PhpArray::list(record.tag_names()?.into_iter().map(Value::from)).into());
             }
             _ => {}
         }
@@ -142,10 +139,7 @@ fn time(date: Option<DateTimeImmutable>) -> Cell {
 
 /// `getTagsAsArray()` and `ArrayFormatter`.
 fn tags(record: &Timesheet) -> Result<Cell, Thrown> {
-    let tags = record.tags()?;
-    let names = tags.iter().map(|tag| read_text(tag, "name"));
-    let names: Vec<_> = names.collect::<Result<_, _>>()?;
-    Ok(Cell::Text(names.join(", ")))
+    Ok(Cell::Text(record.tag_names()?.join(", ")))
 }
 
 /// The column with this name.

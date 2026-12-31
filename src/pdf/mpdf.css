@@ -24,7 +24,13 @@ thead {
   display: table-header-group;
 }
 
-tr {
+/*
+ * A row stays on one page. The program that makes the file looks only at the
+ * cells: without this rule, it moves some cells of a row and not the others,
+ * and then writes the next row over them. It knows no `>` in this rule.
+ */
+th,
+td {
   break-inside: avoid;
 }
 
