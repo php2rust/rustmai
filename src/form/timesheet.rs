@@ -164,18 +164,55 @@ pub(super) fn projects_of_day(
     })
 }
 
+/// `FormTrait`: the fields for the project and the activity of new work,
+/// without a field for the customer. `more` has options for both fields.
+///
+/// # Errors
+///
+/// What a type or the database reports.
+pub fn add_new_work(
+    context: &Arc<FormContext>,
+    builder: &dyn FormBuilderInterface,
+    project: Option<Object>,
+    more: &PhpArray,
+) -> Result<(), Error> {
+    let selection = Selection {
+        is_new: true,
+        ..Selection::default()
+    };
+    add_project(context, builder, &selection, more)?;
+    let selection = Selection {
+        project,
+        ..selection
+    };
+    add_activity(context, builder, &selection, more)
+}
+
+/// The option of a field that the user must fill in, or not.
+fn required(is_required: bool) -> PhpArray {
+    php_array!["required" => is_required]
+}
+
+/// `array_merge($options, $more)`.
+fn merged(mut options: PhpArray, more: &PhpArray) -> PhpArray {
+    for (name, value) in more.iter() {
+        options.insert(name.clone(), value.clone());
+    }
+    options
+}
+
 /// `FormTrait::addProject()`.
 fn add_project(
     context: &Arc<FormContext>,
     builder: &dyn FormBuilderInterface,
     selection: &Selection,
-    is_required: bool,
+    more: &PhpArray,
 ) -> Result<(), Error> {
     let options = php_array![
         "placeholder" => "",
         "activity_enabled" => "project",
-        "required" => is_required,
     ];
+    let options = merged(options, more);
     let mut first = options.clone();
     let (selected, customers) = (
         ids(selection.project.as_ref())?,
@@ -205,20 +242,21 @@ fn add_activity(
     context: &Arc<FormContext>,
     builder: &dyn FormBuilderInterface,
     selection: &Selection,
-    is_required: bool,
+    more: &PhpArray,
 ) -> Result<(), Error> {
+    let more = more.clone();
     let (context, selected) = (Arc::clone(context), ids(selection.activity.as_ref())?);
     let options = move |projects: Vec<i64>| {
         let selected = selected.clone();
         let activities = query(&context, move |context| {
             choices::activities_of(&context.database, &context.viewer, &selected, &projects)
         });
-        php_array![
+        let options = php_array![
             "placeholder" => "",
             "allow_create" => false,
-            "required" => is_required,
             "query_builder" => activities,
-        ]
+        ];
+        merged(options, &more)
     };
     let first = options(ids(selection.project.as_ref())?);
     builder.add("activity".into(), Some(ACTIVITY_TYPE), first)?;
@@ -255,8 +293,8 @@ impl FormTypeInterface for TimesheetPreCreateForm {
             is_new: true,
             ..Selection::default()
         };
-        add_project(&self.0, builder, &selection, false)?;
-        add_activity(&self.0, builder, &selection, false)?;
+        add_project(&self.0, builder, &selection, &required(false))?;
+        add_activity(&self.0, builder, &selection, &required(false))?;
         let optional = php_array!["required" => false];
         builder.add(
             "description".into(),
@@ -684,8 +722,8 @@ impl TimesheetEditForm {
         if is_on(options, "customer") {
             self.add_customer(builder, &selection)?;
         }
-        add_project(&self.context, builder, &selection, true)?;
-        add_activity(&self.context, builder, &selection, true)?;
+        add_project(&self.context, builder, &selection, &required(true))?;
+        add_activity(&self.context, builder, &selection, &required(true))?;
 
         let mut description = php_array!["required" => false];
         if !selection.is_new {

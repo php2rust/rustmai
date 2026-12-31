@@ -84,6 +84,7 @@ fn plugin_content(call: &Call<'_>, name: &str) -> Result<Value, Error> {
             configuration: &extension.configuration,
             data: &extension.data,
             route: extension.page.route.as_deref(),
+            twig: call.env,
         };
         let mut content = String::new();
         for plugin in plugins() {

@@ -56,6 +56,7 @@ use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::exception::Error as ValidatorError;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
 use twig::Error;
+use twig::environment::Environment;
 use twig::loader::CompiledEntry;
 
 pub use self::event::{Event, Kind, Moment, Subject, dispatch};
@@ -194,9 +195,22 @@ pub struct PageView<'a> {
     pub data: &'a Path,
     /// The name of the route.
     pub route: Option<&'a str>,
+    /// `twig` of the page.
+    pub twig: &'a Environment,
 }
 
 impl PageView<'_> {
+    /// `renderView($template)`: the HTML of a template, which has the same
+    /// global values as the page.
+    ///
+    /// # Errors
+    ///
+    /// What the template throws.
+    pub fn render(&self, template: &str, parameters: PhpArray) -> Result<String, Error> {
+        let html = self.twig.render(template.as_bytes(), parameters)?;
+        Ok(String::from_utf8_lossy(&html).into_owned())
+    }
+
     /// The path of a route, in the language of the page.
     ///
     /// # Errors
@@ -244,6 +258,15 @@ pub struct EntityClass {
     pub rules: fn(&mut ClassMetadata) -> Result<(), ValidatorError>,
 }
 
+/// The part of the settings file that belongs to a plugin.
+pub struct OwnPart {
+    /// The key in the file, such as `demo`.
+    pub name: &'static str,
+    /// Refuses values that are not valid. A part that is not in the file is
+    /// `null`.
+    pub check: fn(&Value) -> Result<(), String>,
+}
+
 /// A plugin. Each method has an answer for a plugin that does not need it.
 pub trait Plugin: Send + Sync {
     /// The name and the version.
@@ -260,6 +283,12 @@ pub trait Plugin: Send + Sync {
     /// values. A name starts with that of the plugin, as in `demo.color`.
     fn configuration(&self) -> Vec<(&'static str, Value)> {
         Vec::new()
+    }
+
+    /// `configure()`: the part of `SETTINGS_FILE` that belongs to the plugin,
+    /// next to `kimai`. [`crate::settings::current`] has its values.
+    fn own_part(&self) -> Option<OwnPart> {
+        None
     }
 
     /// The routes, in the form of `config/routes.json`.
