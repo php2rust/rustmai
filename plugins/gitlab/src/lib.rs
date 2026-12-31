@@ -8,15 +8,15 @@
 use kimai_rs::configuration::SystemConfiguration;
 use kimai_rs::doctrine::RequestDatabase;
 use kimai_rs::doctrine::entity::{related, text};
+use kimai_rs::http_client;
 use kimai_rs::own_field::{self, OwnField, Owner};
 use kimai_rs::plugin::{Event, Kind, Metadata, Moment, Plugin};
 use kimai_rs::system_setting::{Section, Setting};
 use kimai_rs::twig::translator::Messages;
 use php2rs_compatibility_tools::value::ops::to_int;
-use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Object, Thrown, Value, php_array};
 use symfony_form::extension::core::types::{integer_type, text_type, url_type};
 use symfony_http_client::contracts::HttpClientInterface as _;
-use symfony_http_client::http_client::HttpClient;
 use symfony_validator::exception::Error as ValidatorError;
 
 kimai_rs::plugin_translations!();
@@ -28,8 +28,6 @@ const ADDRESS: &str = "gitlab_instance_base_url";
 const ISSUE: &str = "gitlab_issue_id";
 const PROJECT: &str = "gitlab_project_id";
 /// The defaults of Symfony for the connections of the HTTP client.
-const MAX_CONNECTIONS: i64 = 6;
-const MAX_PUSHES: i64 = 50;
 const MINUTE: i64 = 60;
 const HOUR: i64 = 3600;
 
@@ -75,7 +73,7 @@ fn duration(seconds: i64) -> String {
 /// `updateSpend($projectId, $issueId, $totalDuration)`: removes the time of the
 /// issue and adds the sum.
 fn send(address: &str, token: &str, seconds: i64) -> Result<(), String> {
-    let client = HttpClient::create(PhpArray::new(), MAX_CONNECTIONS, MAX_PUSHES);
+    let client = http_client::create();
     let client = client.map_err(|error| error.to_string())?;
     let duration = duration(seconds);
     for action in [

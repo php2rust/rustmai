@@ -25,6 +25,8 @@ php2rs-doctrine-orm = { git = "https://github.com/php2rust/doctrine--orm-rs", br
 php2rs-doctrine-persistence = { git = "https://github.com/php2rust/doctrine--persistence-rs", branch = "main" }
 plugin-build = { path = "plugin-build" }
 psr-cache = { package = "php2rs-php-fig-cache", git = "https://github.com/php2rust/php-fig--cache-rs", branch = "main" }
+quick-xml = "0.43.0"
+roxmltree = "0.21.3"
 rstest = "0.26"
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
@@ -38,6 +40,7 @@ symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", git = "
 symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-mime = { package = "php2rs-rustfony-mime", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-options-resolver = { package = "php2rs-rustfony-options-resolver", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-routing = { package = "php2rs-rustfony-routing", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-security-core = { package = "php2rs-rustfony-security-core", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-security-csrf = { package = "php2rs-rustfony-security-csrf", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-security-http = { package = "php2rs-rustfony-security-http", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
@@ -178,6 +181,7 @@ symfony-config = { package = "php2rs-rustfony-config", git = "https://github.com
 symfony-yaml = { package = "php2rs-rustfony-yaml", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-console = { package = "php2rs-rustfony-console", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-cache = { package = "php2rs-rustfony-cache", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-http-client.workspace = true
 symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main", features = ["pdo", "rate-limiter"] }
 symfony-doctrine-bridge = { package = "php2rs-rustfony-doctrine-bridge", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
@@ -194,7 +198,7 @@ symfony-rate-limiter = { package = "php2rs-rustfony-rate-limiter", git = "https:
 symfony-runtime = { package = "php2rs-rustfony-runtime", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-password-hasher = { package = "php2rs-rustfony-password-hasher", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-property-access = { package = "php2rs-rustfony-property-access", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
-symfony-routing = { package = "php2rs-rustfony-routing", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-routing.workspace = true
 symfony-security-core = { package = "php2rs-rustfony-security-core", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main", features = ["validator"] }
 symfony-security-csrf = { package = "php2rs-rustfony-security-csrf", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-security-http = { package = "php2rs-rustfony-security-http", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
@@ -231,7 +235,7 @@ unicode-width = "0.2.3"
 fulgur = "0.46.0"
 lopdf = "0.45.0"
 comrak = { version = "1.5.0", default-features = false }
-quick-xml = "0.43.0"
+quick-xml.workspace = true
 umya-spreadsheet = "3.1.1"
 aes = "0.9.4"
 cbc = { version = "0.2.1", features = ["alloc"] }

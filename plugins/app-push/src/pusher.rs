@@ -2,15 +2,13 @@
 
 use std::path::Path;
 
+use kimai_rs::http_client;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_http_client::contracts::HttpClientInterface as _;
-use symfony_http_client::http_client::HttpClient;
 
 use crate::servers::Servers;
 use crate::store::EndpointStore;
 
-const MAX_CONNECTIONS: i64 = 6;
-const MAX_PUSHES: i64 = 50;
 /// The seconds until a request stops.
 const TIMEOUT: i64 = 5;
 const MESSAGE: &str = "{\"type\":\"timesheets\"}";
@@ -22,7 +20,7 @@ const FIRST_REFUSAL: i64 = 300;
 pub(crate) fn push(data: &Path, users: &[i64]) -> PhpArray {
     let servers = Servers::from_environment();
     let mut results = PhpArray::new();
-    let client = match HttpClient::create(PhpArray::new(), MAX_CONNECTIONS, MAX_PUSHES) {
+    let client = match http_client::create() {
         Ok(client) => client,
         Err(error) => {
             tracing::warn!("app_push: {error}");

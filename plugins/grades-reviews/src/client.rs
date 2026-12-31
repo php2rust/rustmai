@@ -1,11 +1,12 @@
 //! `Client/ReviewRequestClient.php` and `Client/ReviewRequestResult.php`: the
 //! requests to Grades.com.
 
+use kimai_rs::http_client;
+use kimai_rs::json::php_value;
 use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_EMAIL, filter_var};
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use serde_json::Value as Json;
 use symfony_http_client::contracts::HttpClientInterface as _;
-use symfony_http_client::http_client::HttpClient;
 
 const BASE_URL: &str = "https://app.grades.com/api/v1";
 /// Another address in place of [`BASE_URL`], for a test.
@@ -14,9 +15,6 @@ const USER_AGENT: &str = concat!("GradesReviews-Rustmai/", env!("CARGO_PKG_VERSI
 /// In seconds.
 const TIMEOUT: f64 = 5.0;
 const LONGEST_REQUEST: f64 = 10.0;
-/// `HttpClient::create()`: the values of Symfony.
-const MAX_CONNECTIONS: i64 = 6;
-const MAX_PUSHES: i64 = 50;
 const NAME_LENGTH: usize = 255;
 const CODE_LENGTH: usize = 64;
 const MAX_PAGES: usize = 5;
@@ -109,7 +107,7 @@ fn request(method: &str, path: &str, key: &str, options: PhpArray) -> Result<(i6
     options.insert("timeout", TIMEOUT.into());
     // The key goes to no other address.
     options.insert("max_redirects", 0.into());
-    let client = HttpClient::create(PhpArray::new(), MAX_CONNECTIONS, MAX_PUSHES);
+    let client = http_client::create();
     let response = client
         .and_then(|client| client.request(method, format!("{base}{path}").as_bytes(), options))
         .map_err(|error| error.to_string())?;

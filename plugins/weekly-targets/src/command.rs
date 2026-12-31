@@ -9,6 +9,7 @@ use kimai_rs::command::{
     ConsoleCommand, Definition, FAILURE, Result, SUCCESS, flag, has_flag, option, value,
 };
 use kimai_rs::date_time_factory::{DateTimeFactory, modify};
+use kimai_rs::http_client;
 use kimai_rs::repository::user::find_by_identifier;
 use kimai_rs::services::Services;
 use kimai_rs::twig::translator::RequestTranslator;
@@ -25,7 +26,6 @@ use symfony_console::input::input::Input;
 use symfony_console::input::input_option::VALUE_REQUIRED;
 use symfony_console::output::output::OutputInterface;
 use symfony_http_client::contracts::HttpClientInterface as _;
-use symfony_http_client::http_client::HttpClient;
 use symfony_translation_contracts::TranslatorInterface as _;
 
 use crate::calculator::{Line, Summary};
@@ -36,9 +36,6 @@ type Outcome<T> = std::result::Result<T, Thrown>;
 const DEFAULT_TOPIC: &str = "kimai-weekly-targets";
 /// In seconds.
 const TIMEOUT: i64 = 15;
-/// `HttpClient::create()`: the values of Symfony.
-const MAX_CONNECTIONS: i64 = 6;
-const MAX_PUSHES: i64 = 50;
 /// The levels that `json_encode()` goes down.
 const DEPTH: usize = 512;
 
@@ -315,7 +312,7 @@ fn send(url: &str, payload: PhpArray) -> std::result::Result<(), String> {
         headers.insert("Authorization", format!("Bearer {token}").into());
     }
     let options = php_array!["headers" => headers, "json" => payload, "timeout" => TIMEOUT];
-    let response = HttpClient::create(PhpArray::new(), MAX_CONNECTIONS, MAX_PUSHES)
+    let response = http_client::create()
         .and_then(|client| client.request("POST", url.as_bytes(), options))
         .map_err(failed)?;
     let status = response.get_status_code().map_err(failed)?;

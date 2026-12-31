@@ -3,11 +3,11 @@
 
 use std::env;
 
+use kimai_rs::http_client;
 use php2rs_compatibility_tools::value::url::{QueryEncoding, http_build_query_with, rawurlencode};
 use php2rs_compatibility_tools::value::{Value, php_array};
 use serde_json::json;
 use symfony_http_client::contracts::HttpClientInterface as _;
-use symfony_http_client::http_client::HttpClient;
 
 const USER: &str = "User: {{.user}}\n";
 const FROM: &str = "{{if .ip}}From: {{.ip}} ({{.network}})\n{{end}}";
@@ -17,9 +17,6 @@ const CLIENT: &str = "Client: {{.client}}\n";
 const FOOTER: &str = "\n\u{1F552} {{now | date \"2006-01-02 15:04\"}}";
 /// From this attempt, the message has another symbol.
 const MANY: i64 = 5;
-/// The default of Symfony for connections to one host.
-const MAX_CONNECTIONS: i64 = 6;
-const MAX_PUSHES: i64 = 50;
 
 /// What was wrong.
 pub(crate) enum Kind {
@@ -145,7 +142,7 @@ impl Server {
             "body" => alert.values(),
             "timeout" => Value::Int(3),
         ];
-        HttpClient::create(php_array![], MAX_CONNECTIONS, MAX_PUSHES)
+        http_client::create()
             .and_then(|client| client.request("POST", &self.address(alert), options))
             .and_then(|response| response.get_status_code())
             .map_or_else(|error| Err(error.to_string()), |_| Ok(()))
