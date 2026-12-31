@@ -1,0 +1,11 @@
+[
+  {"name": "activity unchanged", "user": "boss", "form": "activity_edit_form", "path": "/en/admin/activity/1/edit"},
+  {"name": "make a deduction", "user": "boss", "form": "activity_edit_form", "path": "/de/admin/activity/2/edit", "fields": {"[metaFields][is_deduction][value]": "1"}},
+  {"name": "make no deduction", "user": "boss", "form": "activity_edit_form", "path": "/en/admin/activity/1/edit", "fields": {"[metaFields][is_deduction][value]": null}},
+  {"name": "new activity", "user": "boss", "form": "activity_edit_form", "path": "/en/admin/activity/create", "fields": {"name": "Break", "[metaFields][is_deduction][value]": "1"}},
+  {"name": "record of a deduction", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "1"}},
+  {"name": "record of another activity", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "2"}},
+  {"name": "running record of a deduction", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "", "project": "1", "activity": "1"}},
+  {"name": "record becomes a deduction", "path": "/en/timesheet/3/edit", "fields": {"activity": "1"}},
+  {"name": "change a record", "path": "/en/timesheet/1/edit", "fields": {"description": "Other"}}
+]

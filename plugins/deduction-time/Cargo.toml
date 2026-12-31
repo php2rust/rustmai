@@ -1,0 +1,25 @@
+[package]
+name = "rustmai-deduction-time"
+version = "2.0.1"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Configure certain activities as deduction time, resulting in negative durations for timesheets."
+homepage = "https://www.kimai.org/store/keleo-deduction-time-bundle.html"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "deduction_time"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+symfony-form.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

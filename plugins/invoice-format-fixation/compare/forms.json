@@ -1,0 +1,5 @@
+[
+  {"name": "unchanged", "user": "boss", "form": "system_configuration_form_invoice", "signs_in": true, "path": "/en/admin/system-config/"},
+  {"name": "a language", "user": "boss", "form": "system_configuration_form_invoice", "signs_in": true, "path": "/en/admin/system-config/edit/invoice", "fields": {"[configuration][2][value]": "de_CH"}},
+  {"name": "a wrong language in German", "user": "boss", "form": "system_configuration_form_invoice", "signs_in": true, "path": "/de/admin/system-config/edit/invoice", "fields": {"[configuration][2][value]": "xx"}}
+]

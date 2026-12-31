@@ -1,0 +1,8 @@
+[
+  {"name": "another activity", "path": "/en/timesheet/1/edit", "fields": {"activity": "2"}},
+  {"name": "another project", "path": "/en/timesheet/1/edit", "fields": {"project": "2"}},
+  {"name": "another text", "path": "/en/timesheet/1/edit", "fields": {"description": "Other"}},
+  {"name": "another time", "path": "/en/timesheet/1/edit", "fields": {"end_time": "11:59 AM"}},
+  {"name": "another rate and activity", "user": "boss", "form": "timesheet_admin_edit_form", "path": "/en/team/timesheet/1/edit", "fields": {"activity": "2", "hourlyRate": "12"}},
+  {"name": "new record", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "1"}}
+]

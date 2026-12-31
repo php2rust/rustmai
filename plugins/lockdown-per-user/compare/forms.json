@@ -1,0 +1,10 @@
+[
+  {"name": "unchanged", "user": "boss", "form": "user_preferences_form", "signs_in": true, "path": "/en/profile/worker/prefs"},
+  {"name": "a period", "user": "boss", "form": "user_preferences_form", "signs_in": true, "path": "/en/profile/lead/prefs", "fields": {"[preferences][lockdown_period_start][value]": "first day of last month", "[preferences][lockdown_period_end][value]": "last day of last month", "[preferences][lockdown_period_timezone][value]": "Europe/Vienna", "[preferences][lockdown_grace_period][value]": "+3 days"}},
+  {"name": "wrong dates", "user": "boss", "form": "user_preferences_form", "signs_in": true, "path": "/de/profile/lead/prefs", "fields": {"[preferences][lockdown_period_start][value]": "no date", "[preferences][lockdown_period_end][value]": "1.2.2026", "[preferences][lockdown_grace_period][value]": "later"}},
+  {"name": "no period", "user": "boss", "form": "user_preferences_form", "signs_in": true, "path": "/en/profile/worker/prefs", "fields": {"[preferences][lockdown_period_start][value]": "", "[preferences][lockdown_period_end][value]": "", "[preferences][lockdown_period_timezone][value]": "", "[preferences][lockdown_grace_period][value]": ""}},
+  {"name": "without the permission", "user": "worker", "form": "user_preferences_form", "signs_in": true, "path": "/en/profile/worker/prefs"},
+  {"name": "record in the period", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "1"}},
+  {"name": "record after the period", "path": "/en/timesheet/create", "fields": {"begin_date": "4/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "1"}},
+  {"name": "record of a user without a period", "user": "lead", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "8:00 AM", "end_time": "9:30 AM", "project": "1", "activity": "1"}}
+]

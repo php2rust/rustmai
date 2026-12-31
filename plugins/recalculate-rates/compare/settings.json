@@ -1,0 +1,5 @@
+[
+  {"name": "unchanged", "user": "boss", "form": "system_configuration_form_timesheet", "signs_in": true, "path": "/en/admin/system-config/"},
+  {"name": "always", "user": "boss", "form": "system_configuration_form_timesheet", "signs_in": true, "path": "/en/admin/system-config/edit/timesheet", "fields": {"[configuration][11][value]": "always"}},
+  {"name": "a wrong mode", "user": "boss", "form": "system_configuration_form_timesheet", "signs_in": true, "path": "/de/admin/system-config/edit/timesheet", "fields": {"[configuration][11][value]": "never"}}
+]

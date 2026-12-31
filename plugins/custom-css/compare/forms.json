@@ -1,0 +1,10 @@
+[
+  {"name": "rules", "user": "boss", "form": "custom_css", "path": "/en/custom-css", "fields": {"[customCss]": "a { color: red }\r\nb > i {}\n"}, "opens": ["/en/custom-css", "/en/dashboard/"]},
+  {"name": "unchanged", "user": "boss", "form": "custom_css", "path": "/en/custom-css", "opens": ["/en/login"]},
+  {"name": "with a tag", "user": "boss", "form": "custom_css", "path": "/en/custom-css", "fields": {"[customCss]": "a {} </STYLE>"}},
+  {"name": "with a script in German", "user": "boss", "form": "custom_css", "path": "/de/custom-css", "fields": {"[customCss]": "<script"}},
+  {"name": "with a smaller sign", "user": "boss", "form": "custom_css", "path": "/en/custom-css", "fields": {"[customCss]": "/* a < b */ a { content: '<' }"}, "opens": ["/en/dashboard/"]},
+  {"name": "wrong token", "user": "boss", "form": "custom_css", "path": "/en/custom-css", "plain_fields": {"custom_css[_token]": "x"}},
+  {"name": "without the permission", "user": "lead", "form": "custom_css", "path": "/en/custom-css", "denied": true},
+  {"name": "no rules", "user": "boss", "form": "custom_css", "path": "/en/custom-css", "fields": {"[customCss]": ""}, "opens": ["/en/custom-css", "/en/dashboard/"]}
+]

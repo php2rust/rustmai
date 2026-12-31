@@ -1,0 +1,4 @@
+kimai:
+    permissions:
+        roles:
+            ROLE_SUPER_ADMIN: ['lockdown_per_user']
