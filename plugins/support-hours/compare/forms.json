@@ -1,0 +1,155 @@
+[
+ {
+  "name": "all",
+  "user": "boss",
+  "signs_in": true,
+  "settings": true,
+  "form": null,
+  "path": "/en/reporting/support-hours/settings",
+  "action": "/en/reporting/support-hours/settings",
+  "plain_fields": {
+   "recipients": " a@example.test;b@example.test\r\na@example.test",
+   "project_names": "Support, support ,Support",
+   "project_ids[]": [
+    "1",
+    "901",
+    "1"
+   ],
+   "customer_ids[]": [
+    "2"
+   ]
+  }
+ },
+ {
+  "name": "only a name",
+  "user": "boss",
+  "signs_in": true,
+  "settings": true,
+  "form": null,
+  "path": "/en/reporting/support-hours/settings",
+  "action": "/en/reporting/support-hours/settings",
+  "plain_fields": {
+   "recipients": "",
+   "project_names": "Nobody"
+  }
+ },
+ {
+  "name": "no criterion",
+  "user": "boss",
+  "signs_in": true,
+  "settings": true,
+  "form": null,
+  "path": "/en/reporting/support-hours/settings",
+  "action": "/en/reporting/support-hours/settings",
+  "plain_fields": {
+   "recipients": "a@example.test",
+   "project_names": " , "
+  }
+ },
+ {
+  "name": "wrong addresses",
+  "user": "boss",
+  "signs_in": true,
+  "settings": true,
+  "form": null,
+  "path": "/en/reporting/support-hours/settings",
+  "action": "/en/reporting/support-hours/settings",
+  "plain_fields": {
+   "recipients": "a@example.test, <b>x</b>\ny@",
+   "project_names": "Support",
+   "project_ids[]": [
+    "904"
+   ]
+  }
+ },
+ {
+  "name": "unknown project",
+  "user": "boss",
+  "signs_in": true,
+  "settings": true,
+  "form": null,
+  "path": "/en/reporting/support-hours/settings",
+  "action": "/en/reporting/support-hours/settings",
+  "plain_fields": {
+   "project_ids[]": [
+    "7777"
+   ],
+   "recipients": "x"
+  }
+ },
+ {
+  "name": "unknown customer",
+  "user": "boss",
+  "signs_in": true,
+  "settings": true,
+  "form": null,
+  "path": "/en/reporting/support-hours/settings",
+  "action": "/en/reporting/support-hours/settings",
+  "plain_fields": {
+   "customer_ids[]": [
+    "7777",
+    "1"
+   ]
+  }
+ },
+ {
+  "name": "other texts as numbers",
+  "user": "boss",
+  "signs_in": true,
+  "settings": true,
+  "form": null,
+  "path": "/en/reporting/support-hours/settings",
+  "action": "/en/reporting/support-hours/settings",
+  "plain_fields": {
+   "customer_ids[]": [
+    "x",
+    "-1",
+    "01"
+   ],
+   "project_ids": "2"
+  }
+ },
+ {
+  "name": "lists as texts",
+  "user": "boss",
+  "signs_in": true,
+  "settings": true,
+  "form": null,
+  "path": "/en/reporting/support-hours/settings",
+  "action": "/en/reporting/support-hours/settings",
+  "plain_fields": {
+   "recipients[]": [
+    "a"
+   ],
+   "project_names[]": [
+    "b"
+   ],
+   "customer_ids[]": [
+    "1"
+   ]
+  }
+ },
+ {
+  "name": "nothing",
+  "user": "boss",
+  "signs_in": true,
+  "settings": true,
+  "form": null,
+  "path": "/en/reporting/support-hours/settings",
+  "action": "/en/reporting/support-hours/settings",
+  "plain_fields": {}
+ },
+ {
+  "name": "wrong token",
+  "user": "boss",
+  "signs_in": true,
+  "settings": true,
+  "form": null,
+  "path": "/en/reporting/support-hours/settings",
+  "action": "/en/reporting/support-hours/settings",
+  "plain_fields": {
+   "_token": "x",
+   "project_names": "Support"
+  }
+ }
+]

@@ -104,6 +104,7 @@ const fn group_of(renderer: Renderer) -> &'static str {
         Renderer::Pdf => "PDF",
         Renderer::Word => "Word",
         Renderer::Workbook => "Excel",
+        Renderer::OpenWorkbook => "LibreOffice",
     }
 }
 
@@ -331,7 +332,7 @@ impl FormTypeInterface for UploadForm {
             "label" => "invoice_renderer",
             "translation_domain" => "invoice-renderer",
             "help" => "help.upload",
-            "help_translation_parameters" => php_array!["%extensions%" => "DOCX, XLSX"],
+            "help_translation_parameters" => php_array!["%extensions%" => "DOCX, ODS, XLSX"],
             "mapped" => false,
             "required" => true,
             "constraints" => ConstraintObject::list(&constraints),

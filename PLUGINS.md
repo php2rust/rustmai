@@ -92,6 +92,7 @@ the comparison in `plugins/NAME/compare/`.
 | other lines or sums of an invoice | `change_invoice_sums` |
 | `CalculatorInterface`, `NumberGeneratorInterface` of invoices | `invoice_calculators`, `invoice_number_generators` |
 | `InvoiceModelHydrator`, `InvoiceItemHydrator` | `invoice_values`, `invoice_line_values` |
+| `RendererInterface` of invoices, to put a picture in a Word document or a workbook | `invoice_pictures` |
 | the documents of invoices, `InvoiceDocumentsEvent` | `invoice_documents`, `change_invoice_documents` |
 | `InvoicePreRenderEvent`, `InvoicePostRenderEvent` | `before_invoice`, `after_invoice` |
 | `CalendarConfigurationEvent`, `CalendarGoogleSourceEvent`, `CalendarSourceEvent` | `change_calendar_configuration`, `google_calendars`, `calendar_sources` |

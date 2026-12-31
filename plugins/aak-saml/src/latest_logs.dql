@@ -1,0 +1,7 @@
+SELECT logs
+FROM KimaiPlugin\AakSamlBundle\Entity\AakSamlClaimsLog logs
+WHERE logs.loggedAt = (
+    SELECT MAX(temp.loggedAt)
+    FROM KimaiPlugin\AakSamlBundle\Entity\AakSamlClaimsLog temp
+    WHERE logs.samlUserEmail = temp.samlUserEmail AND temp.loginSuccess = TRUE
+)

@@ -1,0 +1,11 @@
+{
+  "enabled": false,
+  "firstThreshold": 23400,
+  "firstBreak": 1200,
+  "secondThreshold": 34200,
+  "secondBreak": 3000,
+  "maximumWork": 43200,
+  "resetGap": 300,
+  "workdayGap": 43200,
+  "excludedTeams": [2, 7]
+}

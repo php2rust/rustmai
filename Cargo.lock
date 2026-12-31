@@ -6278,6 +6278,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-aak-saml"
+version = "1.4.2"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-event-dispatcher",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-security-http",
+ "rstest",
+]
+
+[[package]]
 name = "rustmai-activity-icon"
 version = "1.0.0"
 dependencies = [
@@ -6387,6 +6401,31 @@ dependencies = [
  "php2rs-rustfony-http-foundation",
  "php2rs-rustfony-http-kernel",
  "php2rs-twigphp-twig",
+ "tracing",
+]
+
+[[package]]
+name = "rustmai-automatic-breaks"
+version = "1.5.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-dbal",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-doctrine-bridge",
+ "php2rs-rustfony-event-dispatcher",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+ "rstest",
+ "serde",
+ "serde_json",
  "tracing",
 ]
 
@@ -6854,6 +6893,7 @@ version = "0.1.0"
 dependencies = [
  "kimai-rs",
  "rstest",
+ "rustmai-aak-saml",
  "rustmai-activity-icon",
  "rustmai-ai-assistant",
  "rustmai-api-jwt",
@@ -6863,6 +6903,7 @@ dependencies = [
  "rustmai-asyntai-chatbot",
  "rustmai-auto-profile",
  "rustmai-auto-refresh",
+ "rustmai-automatic-breaks",
  "rustmai-caldav-sync",
  "rustmai-compact-week-report",
  "rustmai-custom-css",
@@ -6905,6 +6946,8 @@ dependencies = [
  "rustmai-slovak",
  "rustmai-small-business-rule",
  "rustmai-statistics",
+ "rustmai-support-hours",
+ "rustmai-swiss-qr",
  "rustmai-switch-user",
  "rustmai-timer-notes",
  "rustmai-timer-seconds",
@@ -7083,6 +7126,42 @@ dependencies = [
  "php2rs-doctrine-orm",
  "php2rs-rustfony-http-foundation",
  "php2rs-rustfony-http-kernel",
+]
+
+[[package]]
+name = "rustmai-support-hours"
+version = "0.3.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-mime",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+ "rstest",
+ "rust_xlsxwriter",
+]
+
+[[package]]
+name = "rustmai-swiss-qr"
+version = "2.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-intl-extra",
+ "php2rs-twigphp-string-extra",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+ "quick-xml 0.43.0",
+ "rstest",
 ]
 
 [[package]]

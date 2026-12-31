@@ -22,6 +22,8 @@ use crate::own_field::{self, Location, Owner};
 use crate::user::entity::preference as stored_preference;
 use crate::user::{display_name_of, language_of, preference, roles_of, timezone_of};
 
+/// The name that `PhpSpreadsheet` gives to a sheet.
+pub(super) const SHEET_NAME: &str = "Worksheet";
 const SECONDS_PER_DAY: i64 = 86_400;
 /// The days from the first day of a workbook to the year 1970.
 const DAYS_BEFORE_1970: i64 = 25_569;
@@ -31,7 +33,7 @@ const DURATION_FORMAT: &str = "[hh]:mm";
 /// The largest whole number that a cell can show with all its digits.
 const LARGEST_NUMBER: f64 = 999_999_999_999_999.0;
 /// The width of the space that `rust_xlsxwriter` adds to a column.
-pub(super) const COLUMN_SPACE: f64 = 5.0 / 7.0;
+pub const COLUMN_SPACE: f64 = 5.0 / 7.0;
 
 /// The formatter of a column (`src/Export/Spreadsheet/CellFormatter`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -579,7 +581,7 @@ pub fn file(table: &Table) -> Result<Vec<u8>, XlsxError> {
     let style = Format::new()
         .set_align(FormatAlign::Top)
         .set_align(FormatAlign::Left);
-    let sheet = workbook.add_worksheet();
+    let sheet = workbook.add_worksheet().set_name(SHEET_NAME)?;
     let mut last_column = 0;
     for (index, title) in table.titles.iter().enumerate() {
         let column = ColNum::try_from(index).map_err(|_| XlsxError::RowColumnLimitError)?;

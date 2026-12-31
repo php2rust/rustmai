@@ -50,7 +50,7 @@ const LOGIN_ROUTE: &str = "saml_login";
 /// a token of this authenticator has it.
 pub(super) const SESSION_INDEX: &str = "sessionIndex";
 /// The attribute of a passport with the attributes for the token.
-const ATTRIBUTES: &str = "saml_attributes";
+pub(super) const ATTRIBUTES: &str = "saml_attributes";
 
 /// `SamlAuthenticator`.
 pub struct SamlAuthenticator {

@@ -178,6 +178,18 @@ pub fn remove_team(user: &Object, team: &Object) -> Result<(), Thrown> {
     }
 }
 
+/// `removeUser($user)` of a team.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn remove_user(team: &Object, user: &Object) -> Result<(), Thrown> {
+    match membership(team, user)? {
+        Some(member) => remove_member(team, &member),
+        None => Ok(()),
+    }
+}
+
 /// `clone $team` with another name. It has the same members, customers,
 /// projects and activities. The copy is not stored.
 ///

@@ -1,0 +1,20 @@
+{
+  "automatic_breaks_settings": {
+    "path": "/{_locale}/admin/automatic-breaks",
+    "methods": ["GET", "POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AutomaticBreaksBundle\\Controller\\SettingsController::index",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  },
+  "automatic_breaks_notification": {
+    "path": "/api/automatic-breaks/notifications/{id}",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AutomaticBreaksBundle\\Api\\NotificationController::get",
+      "_format": "json"
+    },
+    "requirements": { "id": "\\d+" }
+  }
+}

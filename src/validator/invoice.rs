@@ -24,9 +24,10 @@ use crate::invoice::document::{DocumentName, built_in};
 
 /// The largest size of an uploaded document.
 const MAX_SIZE: &str = "1024k";
-const MIME_TYPES: [&str; 2] = [
+const MIME_TYPES: [&str; 3] = [
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.oasis.opendocument.spreadsheet",
 ];
 
 fn add_length(

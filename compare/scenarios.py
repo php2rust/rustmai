@@ -29,7 +29,10 @@ import urllib.request
 from signed_in import COOKIE, NORMALIZERS, remember_me
 
 # A random UUID, such as the name of a series.
-RANDOM_ID = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b")
+RANDOM_ID = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b"
+                       # The id of a notice in JSON, also in HTML.
+                       r"|(?<=\bid\":\")[0-9a-f]{32}\b|(?<=\bid&quot;:&quot;)[0-9a-f]{32}\b"
+                       r"|(?<=-id=\")[0-9a-f]{32}\b")
 FILES = pathlib.Path(__file__).resolve().parent / "scenarios"
 SERVERS = {
     "Kimai": os.environ.get("REFERENCE_URL", "http://127.0.0.1:8001"),
@@ -115,6 +118,7 @@ def plain(page: str) -> list[str]:
     page = "\n".join(line.strip() for line in page.split("\n") if line.strip())
     for name, regex in NORMALIZERS.items():
         page = re.sub(regex, r"\1" if name == "running" else "", page)
+    page = RANDOM_ID.sub("UUID", page)
     # One element on a line, so that a difference is easy to read.
     return [line.strip() for line in re.split(r"\n|(?<=>)", page) if line.strip()]
 

@@ -120,10 +120,12 @@ the pages can end at another place.
   later cannot be one. Kimai also refuses them, unless `upload_twig` is on. A
   project that needs its own template puts it in
   `templates/app/invoice/renderer` and in `src/invoice/document.rs`.
-- OpenDocument files (`.ods`).
 
 ## Different in the invoices
 
+- In an OpenDocument workbook, a formula of another sheet follows the cells that
+  move down for the lines of the invoice, and a tab in a text stays. Kimai
+  changes only the formulas of the first sheet, and removes the tab.
 - The calculators with two ids for a line join them in Kimai without a
   separator, so the records of project 1 and activity 12 can be in the line of
   project 11 and activity 2. Here they are in two lines.

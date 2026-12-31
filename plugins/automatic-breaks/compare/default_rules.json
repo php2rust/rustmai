@@ -1,0 +1,8 @@
+[
+  {"name": "just above the first rule", "path": "/en/timesheet/create", "fields": {"project": "1", "activity": "1", "customer": "1", "begin_date": "7/9/2026", "begin_time": "8:00 AM", "end_time": "2:10 PM"}},
+  {"name": "a day", "path": "/en/timesheet/create", "opens": ["/en/timesheet/", "/en/timesheet/"], "fields": {"project": "1", "activity": "1", "customer": "1", "begin_date": "7/9/2026", "begin_time": "8:00 AM", "end_time": "4:30 PM"}},
+  {"name": "a long day", "path": "/en/timesheet/create", "fields": {"project": "1", "activity": "1", "customer": "1", "begin_date": "7/9/2026", "begin_time": "6:00 AM", "end_time": "7:30 PM"}},
+  {"name": "own break is too short", "path": "/en/timesheet/create", "fields": {"project": "1", "activity": "1", "customer": "1", "begin_date": "7/9/2026", "begin_time": "8:00 AM", "end_time": "5:00 PM", "break": "0:10"}},
+  {"name": "edit a record with an added break", "path": "/en/timesheet/903/edit", "fields": {}},
+  {"name": "remove the added break", "path": "/en/timesheet/903/edit", "fields": {"break": "0:00"}}
+]

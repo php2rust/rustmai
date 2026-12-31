@@ -32,6 +32,7 @@ psr-cache = { package = "php2rs-php-fig-cache", git = "https://github.com/php2ru
 quick-xml = "0.43.0"
 roxmltree = "0.21.3"
 rstest = "0.26"
+rust_xlsxwriter = "0.107.0"
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 symfony-cache = { package = "php2rs-rustfony-cache", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
@@ -231,7 +232,7 @@ base64.workspace = true
 mime_guess = "2.0.5"
 png = "0.18.1"
 qrcodegen = "1.8.0"
-rust_xlsxwriter = "0.107.0"
+rust_xlsxwriter.workspace = true
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "sync"] }
 toml_edit = "0.25.22"

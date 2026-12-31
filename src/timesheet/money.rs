@@ -22,7 +22,7 @@ pub enum RateCalculator {
 }
 
 /// `MoneyRounding::roundToDecimals($amount, $decimals)`.
-fn round_to_decimals(amount: f64, decimals: i64) -> f64 {
+pub fn round_to_decimals(amount: f64, decimals: i64) -> f64 {
     let mut amount = amount;
     if amount != 0.0 && amount.is_finite() {
         // The result of a multiplication can be a little below the half.

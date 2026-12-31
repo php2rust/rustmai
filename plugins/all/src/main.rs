@@ -13,6 +13,7 @@ const VARIABLE: &str = "RUSTMAI_PLUGINS";
 /// The plugin with a name.
 fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
     Some(match name {
+        "aak-saml" => Box::new(aak_saml::AakSaml),
         "activity-icon" => Box::new(activity_icon::CustomFields),
         "ai-assistant" => Box::new(ai_assistant::AiAssistant),
         "api-jwt" => Box::new(api_jwt::ApiJwt),
@@ -24,6 +25,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "asyntai-chatbot" => Box::new(asyntai_chatbot::AsyntaiChatbot),
         "auto-profile" => Box::new(auto_profile::AutoProfile),
         "auto-refresh" => Box::new(auto_refresh::AutoRefresh),
+        "automatic-breaks" => Box::new(automatic_breaks::AutomaticBreaks),
         "caldav-sync" => Box::new(caldav_sync::CalDavSync),
         "compact-week-report" => Box::new(compact_week_report::CompactWeek),
         "custom-css" => Box::new(custom_css::CustomCSS),
@@ -66,6 +68,8 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "slovak" => Box::new(slovak::Slovakia),
         "small-business-rule" => Box::new(small_business_rule::SmallBusinessRule),
         "statistics" => Box::new(statistics::Statistics),
+        "support-hours" => Box::new(support_hours::SupportHours),
+        "swiss-qr" => Box::new(swiss_qr::SwissQr),
         "switch-user" => Box::new(switch_user::SwitchUser),
         "timer-notes" => Box::new(timer_notes::TimerNotes),
         "timer-seconds" => Box::new(timer_seconds::TimerSeconds),

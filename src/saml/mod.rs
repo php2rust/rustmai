@@ -8,14 +8,16 @@ pub mod toolkit;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
-use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_http_foundation::exception::Error as FoundationError;
 use symfony_http_foundation::request::Request;
 use symfony_http_kernel::exception::Throwable;
 use symfony_security_core::Error;
 use symfony_security_core::user::UserRef;
+use symfony_security_http::authenticator::passport::Passport;
 
 pub use self::authenticator::SamlAuthenticator;
+use self::authenticator::{ATTRIBUTES, SESSION_INDEX};
 pub use self::logout::register;
 use self::toolkit::settings::Settings;
 use self::toolkit::url::{Address, Proxy, Server};
@@ -44,6 +46,15 @@ pub fn find_user(
         attributes,
     };
     provider::SamlProvider(Arc::clone(services)).find_user(&login)
+}
+
+/// The attributes of the identity provider for a sign-in with SAML, without
+/// the index of the session. Another sign-in has none.
+pub fn claims(passport: &Passport) -> Option<PhpArray> {
+    let claims = passport.get_attributes().get(&Key::from(ATTRIBUTES))?;
+    let mut claims = claims.as_array()?.clone();
+    claims.remove(&Key::from(SESSION_INDEX));
+    Some(claims)
 }
 
 /// `SamlAuthFactory::create()`: the connection to the identity provider for

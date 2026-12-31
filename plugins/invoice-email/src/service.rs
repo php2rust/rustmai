@@ -8,7 +8,7 @@ use kimai_rs::doctrine::entity::{read_text, related};
 use kimai_rs::invoice::archive::Archive;
 use kimai_rs::invoice::entity::CANCELED;
 use kimai_rs::locales;
-use kimai_rs::mail::exception;
+use kimai_rs::mail::{exception, invalid};
 use kimai_rs::services::Services;
 use kimai_rs::twig::translator::RequestTranslator;
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_array};
@@ -138,7 +138,7 @@ impl EmailService<'_> {
                     None,
                 )
             })
-            .map_err(exception)?;
+            .map_err(invalid)?;
         let mailer = self.0.notifications.mailer();
         Ok(mailer.send(message, &self.locale())?)
     }

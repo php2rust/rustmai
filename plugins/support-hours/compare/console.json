@@ -1,0 +1,145 @@
+[
+ {
+  "name": "help",
+  "command": [
+   "kimai:support-hours:export",
+   "--help"
+  ]
+ },
+ {
+  "name": "the last month",
+  "command": [
+   "kimai:support-hours:export"
+  ]
+ },
+ {
+  "name": "a month",
+  "command": [
+   "kimai:support-hours:export",
+   "--month=2026-08"
+  ]
+ },
+ {
+  "name": "wrong month",
+  "command": [
+   "kimai:support-hours:export",
+   "--month=2026-8"
+  ],
+  "exit": 2
+ },
+ {
+  "name": "only one day",
+  "command": [
+   "kimai:support-hours:export",
+   "--from=2026-08-01"
+  ],
+  "exit": 2
+ },
+ {
+  "name": "a wrong order",
+  "command": [
+   "kimai:support-hours:export",
+   "--from=2026-08-02",
+   "--to=2026-08-01"
+  ],
+  "exit": 2
+ },
+ {
+  "name": "days before a month",
+  "command": [
+   "kimai:support-hours:export",
+   "--from=2026-08-01",
+   "--to=2026-08-02",
+   "--month=2026-08"
+  ]
+ },
+ {
+  "name": "no records",
+  "command": [
+   "kimai:support-hours:export",
+   "--month=2025-01"
+  ]
+ },
+ {
+  "name": "no criterion",
+  "command": [
+   "kimai:support-hours:export",
+   "--month=2026-08"
+  ],
+  "sql": "UPDATE kimai2_configuration SET value = '' WHERE name LIKE 'support_hours.%';"
+ },
+ {
+  "name": "nobody",
+  "command": [
+   "kimai:support-hours:export",
+   "--month=2026-08"
+  ],
+  "sql": "UPDATE kimai2_configuration SET value = '' WHERE name = 'support_hours.recipients';"
+ },
+ {
+  "name": "a file",
+  "command": [
+   "kimai:support-hours:export",
+   "--month=2026-08",
+   "--output={directory}"
+  ],
+  "sql": "UPDATE kimai2_configuration SET value = '' WHERE name = 'support_hours.recipients';"
+ },
+ {
+  "name": "a file and a mail in Spanish",
+  "command": [
+   "kimai:support-hours:export",
+   "--month=2026-08",
+   "--output={directory}/",
+   "--send"
+  ],
+  "sql": "INSERT INTO kimai2_configuration (name, value) VALUES ('defaults.user.language', 'es');"
+ },
+ {
+  "name": "no directory",
+  "command": [
+   "kimai:support-hours:export",
+   "--month=2026-08",
+   "--output=/no/such/directory"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "other addresses",
+  "command": [
+   "kimai:support-hours:export",
+   "--month=2026-08",
+   "--email= x@example.test ",
+   "--email= ",
+   "--email=y@example.test"
+  ]
+ },
+ {
+  "name": "send",
+  "command": [
+   "kimai:support-hours:export",
+   "--month=2026-08",
+   "--send"
+  ]
+ },
+ {
+  "name": "send to others",
+  "command": [
+   "kimai:support-hours:export",
+   "--from=2026-08-01",
+   "--to=2026-08-02",
+   "--send",
+   "--email=x@example.test"
+  ]
+ },
+ {
+  "name": "a wrong address",
+  "command": [
+   "kimai:support-hours:export",
+   "--month=2026-08",
+   "--send",
+   "--email=x y"
+  ],
+  "exit": 1
+ }
+]

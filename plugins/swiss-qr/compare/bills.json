@@ -1,0 +1,232 @@
+[
+ {
+  "name": "page",
+  "template": 901
+ },
+ {
+  "name": "page with a QR account",
+  "template": 902
+ },
+ {
+  "name": "Word document",
+  "template": 903
+ },
+ {
+  "name": "Word document with a size for the picture",
+  "template": 903,
+  "sql": "UPDATE kimai2_invoice_templates SET renderer = 'sized' WHERE id = 903;"
+ },
+ {
+  "name": "workbook",
+  "template": 904
+ },
+ {
+  "name": "OpenDocument workbook",
+  "template": 905
+ },
+ {
+  "name": "page with the other template and account",
+  "template": 902,
+  "sql": "UPDATE kimai2_invoice_templates SET payment_details = 'CH9300762011623852957';"
+ },
+ {
+  "name": "number with a slash",
+  "template": 901,
+  "sql": "UPDATE kimai2_configuration SET value = '{Y}/{cy,3}' WHERE name = 'invoice.number_format';"
+ },
+ {
+  "name": "number with letters",
+  "template": 901,
+  "sql": "UPDATE kimai2_configuration SET value = 'RE-{Y}{cy,3}' WHERE name = 'invoice.number_format';"
+ },
+ {
+  "name": "number with a sign",
+  "template": 901,
+  "sql": "UPDATE kimai2_configuration SET value = 'RE_{Y}' WHERE name = 'invoice.number_format';"
+ },
+ {
+  "name": "long number",
+  "template": 901,
+  "sql": "UPDATE kimai2_configuration SET value = '{Y}{Y}{Y}{Y}{Y}{Y}' WHERE name = 'invoice.number_format';"
+ },
+ {
+  "name": "QR reference with letters",
+  "template": 902,
+  "sql": "UPDATE kimai2_configuration SET value = 'RE{Y}' WHERE name = 'invoice.number_format';"
+ },
+ {
+  "name": "long QR reference",
+  "template": 902,
+  "sql": "UPDATE kimai2_configuration SET value = '{Y}{Y}{Y}{Y}{Y}{Y}{Y}' WHERE name = 'invoice.number_format';"
+ },
+ {
+  "name": "QR reference with zeros",
+  "template": 902,
+  "sql": "UPDATE kimai2_configuration SET value = '000' WHERE name = 'invoice.number_format';UPDATE kimai2_invoice_templates SET payment_details = 'CH4431999123000889012/00';"
+ },
+ {
+  "name": "QR account without a customer",
+  "template": 902,
+  "sql": "UPDATE kimai2_invoice_templates SET payment_details = 'CH4431999123000889012/';"
+ },
+ {
+  "name": "QR account with the customer 0",
+  "template": 902,
+  "sql": "UPDATE kimai2_invoice_templates SET payment_details = 'CH4431999123000889012/0';"
+ },
+ {
+  "name": "QR account with a wrong customer",
+  "template": 902,
+  "sql": "UPDATE kimai2_invoice_templates SET payment_details = 'CH4431999123000889012/12a';"
+ },
+ {
+  "name": "QR account with a long customer",
+  "template": 902,
+  "sql": "UPDATE kimai2_invoice_templates SET payment_details = 'CH4431999123000889012/123456789012';"
+ },
+ {
+  "name": "QR account with spaces",
+  "template": 902,
+  "sql": "UPDATE kimai2_invoice_templates SET payment_details = 'CH44 3199 9123 0008 8901 2/21 00 00';"
+ },
+ {
+  "name": "QR account without a slash",
+  "template": 901,
+  "sql": "UPDATE kimai2_invoice_templates SET payment_details = 'CH4431999123000889012';"
+ },
+ {
+  "name": "usual account with a customer",
+  "template": 902,
+  "sql": "UPDATE kimai2_invoice_templates SET payment_details = 'CH9300762011623852957/210000';"
+ },
+ {
+  "name": "no account",
+  "template": 901,
+  "sql": "UPDATE kimai2_invoice_templates SET payment_details = '';"
+ },
+ {
+  "name": "null account",
+  "template": 901,
+  "sql": "UPDATE kimai2_invoice_templates SET payment_details = NULL;"
+ },
+ {
+  "name": "text as an account",
+  "template": 901,
+  "sql": "UPDATE kimai2_invoice_templates SET payment_details = 'Bank';"
+ },
+ {
+  "name": "account with digits first",
+  "template": 901,
+  "sql": "UPDATE kimai2_invoice_templates SET payment_details = '1234';"
+ },
+ {
+  "name": "wrong check digits",
+  "template": 901,
+  "sql": "UPDATE kimai2_invoice_templates SET payment_details = 'CH9300762011623852958';"
+ },
+ {
+  "name": "German account",
+  "template": 901,
+  "sql": "UPDATE kimai2_invoice_templates SET payment_details = 'DE89370400440532013000';"
+ },
+ {
+  "name": "small letters",
+  "template": 901,
+  "sql": "UPDATE kimai2_invoice_templates SET payment_details = 'ch9300762011623852957';"
+ },
+ {
+  "name": "Liechtenstein",
+  "template": 901,
+  "sql": "UPDATE kimai2_invoice_templates SET payment_details = 'LI21088100002324013AA';"
+ },
+ {
+  "name": "no company",
+  "template": 901,
+  "sql": "UPDATE kimai2_invoice_templates SET customer_id = NULL;"
+ },
+ {
+  "name": "no street",
+  "template": 901,
+  "sql": "UPDATE kimai2_customers SET address_line1 = NULL, address_line2 = ' ', address_line3 = NULL;"
+ },
+ {
+  "name": "street without a number",
+  "template": 901,
+  "sql": "UPDATE kimai2_customers SET address_line2 = 'Seeweg';"
+ },
+ {
+  "name": "street with two numbers",
+  "template": 901,
+  "sql": "UPDATE kimai2_customers SET address_line3 = 'Weg  12-14B ';"
+ },
+ {
+  "name": "street with only a number",
+  "template": 901,
+  "sql": "UPDATE kimai2_customers SET address_line3 = '12';"
+ },
+ {
+  "name": "street with a long number",
+  "template": 901,
+  "sql": "UPDATE kimai2_customers SET address_line3 = 'Weg 12345678901234567';"
+ },
+ {
+  "name": "long street",
+  "template": 901,
+  "sql": "UPDATE kimai2_customers SET address_line3 = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx';"
+ },
+ {
+  "name": "empty city",
+  "template": 901,
+  "sql": "UPDATE kimai2_customers SET city = '', postcode = '';"
+ },
+ {
+  "name": "long city and code",
+  "template": 901,
+  "sql": "UPDATE kimai2_customers SET city = 'ääääääääääääääääääääääääääääääääääää', postcode = '12345678901234567';"
+ },
+ {
+  "name": "empty names",
+  "template": 901,
+  "sql": "UPDATE kimai2_customers SET name = ' ';"
+ },
+ {
+  "name": "letters that the code cannot have",
+  "template": 901,
+  "sql": "UPDATE kimai2_customers SET name = 'Åse Łódź 東京 €10 ~x`´÷ |{}';"
+ },
+ {
+  "name": "spaces and lines in a name",
+  "template": 901,
+  "sql": "UPDATE kimai2_customers SET name = 'A\\t B\\n C';"
+ },
+ {
+  "name": "francs",
+  "template": 901,
+  "sql": "UPDATE kimai2_customers SET currency = 'CHF';"
+ },
+ {
+  "name": "yen",
+  "template": 901,
+  "sql": "UPDATE kimai2_customers SET currency = 'JPY';"
+ },
+ {
+  "name": "two problems",
+  "template": 901,
+  "sql": "UPDATE kimai2_customers SET currency = 'JPY', city = '';UPDATE kimai2_invoice_templates SET payment_details = 'CH4431999123000889012';"
+ },
+ {
+  "name": "negative amount",
+  "template": 901,
+  "sql": "UPDATE kimai2_timesheet SET rate = -10, fixed_rate = -10, hourly_rate = NULL;"
+ },
+ {
+  "name": "large amount",
+  "template": 901,
+  "sql": "UPDATE kimai2_timesheet SET rate = 999999999, fixed_rate = 999999999, hourly_rate = NULL;"
+ },
+ {
+  "name": "amount of zero",
+  "template": 901,
+  "sql": "UPDATE kimai2_timesheet SET rate = 0, fixed_rate = 0, hourly_rate = NULL;"
+ }
+]

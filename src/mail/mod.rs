@@ -93,7 +93,7 @@ fn refusal(error: symfony_mailer::exception::Error) -> Thrown {
     clippy::needless_pass_by_value,
     reason = "`map_err` gives the error by value"
 )]
-fn invalid(error: Error) -> Thrown {
+pub fn invalid(error: Error) -> Thrown {
     Thrown::new(error.class_name(), error.message(), 0)
 }
 

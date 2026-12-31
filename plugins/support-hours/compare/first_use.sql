@@ -1,0 +1,4 @@
+-- Without settings, and with empty ones.
+-- /en/reporting/support-hours
+-- /es/reporting/support-hours?month=2026-08
+-- /en/reporting/support-hours/settings

@@ -7,7 +7,7 @@
 use php2rs_compatibility_tools::dom_html::{Document, Kind, load_html};
 use rust_xlsxwriter::{ColNum, Format, FormatAlign, Workbook, XlsxError};
 
-use super::entity::{COLUMN_SPACE, number_in, shown_number, width};
+use super::entity::{COLUMN_SPACE, SHEET_NAME, number_in, shown_number, width};
 
 /// The text that an empty cell has in a template.
 const NO_BREAK_SPACE: &str = "\u{a0}";
@@ -105,7 +105,7 @@ pub fn rows(html: &str) -> Result<Vec<Vec<Cell>>, String> {
 /// There are too many rows or columns.
 pub fn file(rows: &[Vec<Cell>]) -> Result<Vec<u8>, XlsxError> {
     let mut workbook = Workbook::new();
-    let sheet = workbook.add_worksheet();
+    let sheet = workbook.add_worksheet().set_name(SHEET_NAME)?;
     let mut widths: Vec<f64> = Vec::new();
     for (index, cells) in (0..).zip(rows) {
         for (column, cell) in cells.iter().enumerate() {

@@ -15,6 +15,7 @@ workspace = true
 
 [dependencies]
 kimai-rs.workspace = true
+rustmai-aak-saml = { path = "../aak-saml" }
 rustmai-activity-icon = { path = "../activity-icon" }
 rustmai-ai-assistant = { path = "../ai-assistant" }
 rustmai-api-jwt = { path = "../api-jwt" }
@@ -24,6 +25,7 @@ rustmai-archive-timesheets-command = { path = "../archive-timesheets-command" }
 rustmai-asyntai-chatbot = { path = "../asyntai-chatbot" }
 rustmai-auto-profile = { path = "../auto-profile" }
 rustmai-auto-refresh = { path = "../auto-refresh" }
+rustmai-automatic-breaks = { path = "../automatic-breaks" }
 rustmai-caldav-sync = { path = "../caldav-sync" }
 rustmai-compact-week-report = { path = "../compact-week-report" }
 rustmai-custom-css = { path = "../custom-css" }
@@ -66,6 +68,8 @@ rustmai-simple-accounting = { path = "../simple-accounting" }
 rustmai-slovak = { path = "../slovak" }
 rustmai-small-business-rule = { path = "../small-business-rule" }
 rustmai-statistics = { path = "../statistics" }
+rustmai-support-hours = { path = "../support-hours" }
+rustmai-swiss-qr = { path = "../swiss-qr" }
 rustmai-switch-user = { path = "../switch-user" }
 rustmai-timer-notes = { path = "../timer-notes" }
 rustmai-timer-seconds = { path = "../timer-seconds" }

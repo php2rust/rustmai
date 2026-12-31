@@ -2,7 +2,7 @@
 //! sends them.
 
 use kimai_rs::doctrine::entity::read_text;
-use kimai_rs::mail::{Mail, exception};
+use kimai_rs::mail::{Mail, invalid};
 use php2rs_compatibility_tools::value::Thrown;
 use symfony_mime::Email;
 use symfony_mime::email::PRIORITY_HIGH;
@@ -21,5 +21,5 @@ pub(crate) fn change(mail: Mail<'_>, message: &mut Email) -> Result<(), Thrown> 
         Mail::Registration(_) => message.bcc(["office@example.test"]),
         Mail::PasswordReset(_) => message.priority(PRIORITY_HIGH),
     };
-    changed.map(drop).map_err(exception)
+    changed.map(drop).map_err(invalid)
 }

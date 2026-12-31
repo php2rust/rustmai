@@ -59,7 +59,6 @@ NORMALIZERS = {
     "application-name": r'<meta name="application-name"[^>]*>(?:\s*<meta name="msapplication-config"[^>]*>)?',
     "product": r"Kimai|Rustmai",
     # The port cannot use an OpenDocument file.
-    "ods": r"DOCX, (?:ODS, )?XLSX",
     "port": r"127\.0\.0\.1:\d+",
     # Symfony 8 writes the `Content-Language` header with a hyphen.
     "language": r"^zh[_-]Hant$",
