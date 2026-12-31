@@ -1,0 +1,11 @@
+{
+  "report_compact_week": {
+    "path": "/{_locale}/reporting/user/compact-week",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\CompactWeekBundle\\Controller\\CompactWeekController::report",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  }
+}

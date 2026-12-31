@@ -1,0 +1,31 @@
+[package]
+name = "rustmai-running-balance"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "A report with the time that is left of the monthly budget of a project"
+homepage = "https://github.com/benimautner"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "running_balance"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+php2rs-doctrine-orm.workspace = true
+symfony-form.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-options-resolver.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

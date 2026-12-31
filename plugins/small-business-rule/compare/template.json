@@ -1,0 +1,5 @@
+[
+  {"name": "a template without a tax", "user": "boss", "form": "invoice_template_form", "path": "/en/invoice/template/create", "signs_in": true, "fields": {"name": "New", "title": "Title", "customer": "1"}},
+  {"name": "a template with a tax", "user": "boss", "form": "invoice_template_form", "path": "/de/invoice/template/create", "signs_in": true, "fields": {"name": "New", "title": "Title", "customer": "1", "vat": "7"}},
+  {"name": "off", "user": "boss", "form": "system_configuration_form_invoice", "signs_in": true, "path": "/en/admin/system-config/edit/invoice", "fields": {"[configuration][2][value]": null}}
+]

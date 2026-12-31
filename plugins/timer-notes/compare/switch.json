@@ -1,0 +1,3 @@
+[
+  {"name": "a new record stops the active one at its begin", "path": "/en/timesheet/create", "fields": {"begin_date": "3/10/2026", "begin_time": "9:15 AM", "end_time": "", "project": "1", "activity": "1", "duration": ""}}
+]
