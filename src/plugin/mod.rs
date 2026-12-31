@@ -9,7 +9,7 @@ mod event;
 
 use std::sync::{Arc, OnceLock};
 
-use php2rs_compatibility_tools::value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 use symfony_console::ConsoleError;
 use symfony_console::application::SharedCommand;
 use symfony_http_kernel::controller_resolver::Class;
@@ -21,6 +21,7 @@ pub use self::event::{Event, Kind, Moment, Subject, dispatch};
 use crate::configuration::SystemConfiguration;
 use crate::menu::{Checker, MainMenu};
 use crate::migrations::Migrations;
+use crate::own_field::{self, OwnField, Owner};
 use crate::page_actions::{Actions, Buttons};
 use crate::services::Services;
 use crate::system_setting::Section;
@@ -199,6 +200,37 @@ pub trait Plugin: Send + Sync {
     ///
     /// A rule is not valid.
     fn preferences(&self) -> Result<Vec<Field>, ValidatorError> {
+        Ok(Vec::new())
+    }
+
+    /// `UserPreferenceDisplayEvent`: the preferences that the list of the users
+    /// or a file has as columns. Only the name, the type and the options of the
+    /// fields count.
+    ///
+    /// # Errors
+    ///
+    /// A rule is not valid.
+    fn preference_columns(&self, _: own_field::Location) -> Result<Vec<Field>, ValidatorError> {
+        Ok(Vec::new())
+    }
+
+    /// `CustomerMetaDefinitionEvent`, `TimesheetMetaDefinitionEvent` and others:
+    /// the own fields of an entity. The entity can be new.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn own_fields(&self, _: Owner, _: &Object) -> Result<Vec<OwnField>, Thrown> {
+        Ok(Vec::new())
+    }
+
+    /// `CustomerMetaDisplayEvent`, `TimesheetMetaDisplayEvent` and others: the
+    /// own fields that a list has as columns.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn own_columns(&self, _: Owner, _: own_field::Location) -> Result<Vec<OwnField>, Thrown> {
         Ok(Vec::new())
     }
 

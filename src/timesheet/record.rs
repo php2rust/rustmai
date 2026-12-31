@@ -10,7 +10,7 @@ use php2rs_doctrine_orm::run_now::run_now;
 
 use crate::doctrine::entity::{id_of, read, read_text, related, write};
 use crate::doctrine::getters::local_date;
-use crate::doctrine::mapping::{TIMESHEET, TIMESHEET_META};
+use crate::doctrine::mapping::TIMESHEET;
 
 /// `Timesheet::BILLABLE_*`: who decides if a customer pays for a record.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -465,11 +465,6 @@ fn declare(
 pub fn register() {
     declare("__construct", |record, _| record.construct());
     declare("__clone", |record, _| record.separate());
-    register_method(
-        TIMESHEET_META,
-        "__clone",
-        void_method(|this, _| write(this, "id", Value::Null)),
-    );
     for (name, property) in [
         ("setUser", "user"),
         ("setProject", "project"),

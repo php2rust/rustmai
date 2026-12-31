@@ -37,6 +37,7 @@ pub mod menu;
 pub mod migrations;
 pub mod number_generator;
 pub mod one_time;
+pub mod own_field;
 pub mod page_actions;
 pub mod pagination;
 pub mod pdf;

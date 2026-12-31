@@ -15,8 +15,9 @@ use super::locale;
 use crate::api::error::ValidationFailed;
 use crate::api::form_errors;
 use crate::api::parameters::Parameters;
-use crate::doctrine::entity::{items, read, read_text, write};
+use crate::doctrine::entity::read;
 use crate::error::throwable;
+use crate::own_field;
 use crate::services::Services;
 use crate::twig::translator::RequestTranslator;
 use crate::validator::SaveError;
@@ -73,37 +74,37 @@ pub(super) fn save_error(error: SaveError) -> Throwable {
 
 /// `metaAction()`: gives an own field of an entity a new value. The entity is
 /// not stored.
-///
-/// Kimai also knows the fields that a plugin defines. Here only the stored
-/// fields are there.
 pub(super) fn change_field(
     services: &Services,
     request: &RequestHandle,
     entity: &Object,
 ) -> Result<(), Throwable> {
+    own_field::load(entity).map_err(throwable)?;
     let (name, value) = Parameters::of_body(request).field()?;
     if name.starts_with('_') {
         let message = format!("Cannot modify internal field: {name}");
         return Err(throwable(SecurityError::access_denied(message)));
     }
-    let mut field = None;
-    for meta in items(entity, "meta").map_err(throwable)? {
-        let known = read_text(&meta, "name").map_err(throwable)?;
-        if known.eq_ignore_ascii_case(&name) {
-            field = Some((meta, known));
-            break;
-        }
-    }
-    let Some((field, name)) = field else {
+    let field = own_field::field(entity, &name).map_err(throwable)?;
+    let Some(field) = field else {
         let arguments = HttpArgs::message("Unknown meta-field requested");
         return Err(HttpException::not_found(arguments).throwable());
     };
+    set_checked(services, request, entity, &field, value)
+}
+
+/// Gives a field a value that obeys the rules of the field.
+pub(super) fn set_checked(
+    services: &Services,
+    request: &RequestHandle,
+    entity: &Object,
+    field: &Object,
+    value: Value,
+) -> Result<(), Throwable> {
+    let name = own_field::name(field).map_err(throwable)?;
+    let constraints = read(field, "constraints").map_err(throwable)?;
     let validator = services.meta_field_validator(request, &signed_in(services)?)?;
-    validator
-        .check(entity, &name, &Value::Null, &value)
-        .map_err(save_error)?;
-    if read(&field, "value").map_err(throwable)? == value {
-        return Ok(());
-    }
-    write(&field, "value", value).map_err(throwable)
+    let result = validator.check(entity, &name, &constraints, &value);
+    result.map_err(save_error)?;
+    own_field::set_value(field, value).map_err(throwable)
 }

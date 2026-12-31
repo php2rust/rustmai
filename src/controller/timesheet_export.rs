@@ -17,13 +17,14 @@ use symfony_security_core::user::UserRef;
 use symfony_security_core::user::user_interface::user_value;
 use symfony_translation_contracts::TranslatorInterface as _;
 
+use super::entity_pages::list;
 use super::pdf_export::{PdfExport, pdf_response};
 use super::search::handle_search;
 use super::timesheet::{Records, new_query, toolbar_form};
 use super::{deny_access_unless_granted, locale, redirect_to_route, render};
 use crate::doctrine::mapping::{CUSTOMER, PROJECT, USER};
 use crate::error::{message, throwable};
-use crate::export::columns::{Column, columns};
+use crate::export::columns::{Column, Source, columns};
 use crate::export::filename::filename;
 use crate::export::{
     Exporter, FileFormat, Kind, Table, Template, csv, find, timesheet_exporters, xlsx,
@@ -165,7 +166,7 @@ impl Export<'_> {
         let records: Vec<_> = records.into_iter().map(Timesheet::from_object).collect();
         let name = file_name(services, self.query).map_err(throwable)?;
         if let Kind::Spreadsheet(format, template) = &exporter.kind {
-            let columns = columns(&template.columns, self.shows_rates);
+            let columns = columns(&template.columns, self.shows_rates).map_err(throwable)?;
             let content = file(request, *format, template, columns, &records)?;
             return Ok(Document::Spreadsheet(name, *format, content));
         }
@@ -209,7 +210,7 @@ fn print(
     let parameters = php_array![
         "query" => query,
         "entries" => PhpArray::list(records.into_iter().map(Value::Object)),
-        "timesheetMetaFields" => PhpArray::new(),
+        "timesheetMetaFields" => list(Source::Record.fields().map_err(throwable)?),
     ];
     render(services, request, "timesheet/export.html.twig", parameters)
 }

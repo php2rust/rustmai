@@ -12,10 +12,10 @@ use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::write;
 use crate::doctrine::mapping::CUSTOMER;
-use crate::number_generator;
 use crate::plugin::{Kind, Moment, Subject};
 use crate::repository::customer as repository;
 use crate::validator::{RuleContext, SaveError, check};
+use crate::{number_generator, own_field};
 
 /// `CustomerService`.
 pub struct CustomerService {
@@ -59,6 +59,7 @@ impl CustomerService {
         write(&customer, "currency", currency)?;
         let number = self.next_number()?.map_or(Value::Null, Value::from);
         write(&customer, "number", number)?;
+        own_field::load(&customer)?;
         Subject::new(&self.rules.database, Kind::Customer, &customer).notify(Moment::Create)?;
         Ok(customer)
     }

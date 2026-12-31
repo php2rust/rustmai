@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::ops::to_int;
-use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Object, Value, php_array};
 use symfony_form::form_factory_interface::FormFactoryInterface;
 use symfony_form::form_interface::FormRef;
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -17,7 +17,7 @@ use symfony_http_kernel::exception::Throwable;
 
 use super::data_table::{Columns, DataTable, SortBy};
 use super::entity_export::entity_file;
-use super::entity_pages::{Deletion, Detail, EntityPages, Routes, now, signed_in};
+use super::entity_pages::{Deletion, Detail, EntityPages, Routes, list, now, signed_in};
 use super::page_setup::PageSetup;
 use super::search::{handle_search, query_object};
 use super::{
@@ -28,10 +28,11 @@ use crate::activity::{link, service};
 use crate::budget::Owner;
 use crate::doctrine::mapping::{ACTIVITY, ACTIVITY_RATE};
 use crate::error::throwable;
-use crate::export::entity::ACTIVITY_COLUMNS;
+use crate::export::entity::{ACTIVITY_COLUMNS, Extra};
 use crate::form::activity::{ACTIVITY_RATE_FORM, ACTIVITY_TEAM_PERMISSION_FORM};
 use crate::form::select::ACTIVITY_TYPE;
 use crate::form::toolbar::activity::{self as toolbar, ACTIVITY_TOOLBAR_FORM};
+use crate::own_field::{self, Location};
 use crate::repository::activity;
 use crate::repository::query::ActivityQuery;
 use crate::services::Services;
@@ -129,13 +130,14 @@ fn toolbar_form(
 }
 
 /// The columns that the user can see.
-fn columns(services: &Services) -> Result<Columns, Throwable> {
+fn columns(services: &Services, fields: &[Object]) -> Result<Columns, Throwable> {
     let activity = Value::from("activity");
     let mut columns = Columns::default();
     columns.add("name", "alwaysVisible", SortBy::Name);
     columns.add("project", "d-none", SortBy::Name);
     columns.add_with_title("comment", "d-none", "description");
     columns.add_with_title("number", "d-none w-min", "activity_number");
+    columns.add_fields(fields).map_err(throwable)?;
     for (name, permission) in [("budget", "budget_money"), ("timeBudget", "budget_time")] {
         if services.is_granted_on(permission, &activity)? {
             columns.add_with_title(name, "d-none text-end w-min", name);
@@ -169,6 +171,8 @@ fn index(
 
     let manager = services.database.manager().map_err(throwable)?;
     let result = activity::find(manager, &query).map_err(throwable)?;
+    let fields =
+        own_field::columns(own_field::Owner::Activity, Location::List).map_err(throwable)?;
     let table = DataTable {
         name: "activity_admin",
         query: query_object(
@@ -183,13 +187,13 @@ fn index(
         reload_events: "kimai.activityUpdate kimai.activityDelete kimai.activityTeamUpdate",
         search_form: Some(form),
         batch_form: None,
-        columns: columns(services)?,
+        columns: columns(services, &fields)?,
     };
     let page = page_setup().with_actions("activities");
     let parameters = php_array![
         "page_setup" => page.value(),
         "dataTable" => Value::new_object(table),
-        "metaColumns" => PhpArray::new(),
+        "metaColumns" => list(fields),
         "defaultCurrency" => services.configuration.default_currency(),
         "now" => DateTime::object(now(&user)?),
     ];
@@ -218,6 +222,7 @@ fn export(
         services,
         request,
         &ACTIVITY_COLUMNS,
+        Extra::Fields(own_field::Owner::Activity, Location::Export),
         &activities,
         "activities",
     )

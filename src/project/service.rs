@@ -13,10 +13,10 @@ use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{id_of, write};
 use crate::doctrine::mapping::{PROJECT, TEAM};
-use crate::number_generator;
 use crate::plugin::{Kind, Moment, Subject};
 use crate::repository::project as repository;
 use crate::validator::{RuleContext, SaveError, check};
+use crate::{number_generator, own_field};
 
 /// `ProjectService`.
 pub struct ProjectService {
@@ -47,6 +47,7 @@ impl ProjectService {
         if let Some(customer) = customer {
             write(&project, "customer", Value::Object(customer.clone()))?;
         }
+        own_field::load(&project)?;
         Subject::new(&self.rules.database, Kind::Project, &project).notify(Moment::Create)?;
         Ok(project)
     }

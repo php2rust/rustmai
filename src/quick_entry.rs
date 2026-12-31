@@ -1,16 +1,15 @@
 //! `src/Model/QuickEntryWeek.php` and `src/Model/QuickEntryModel.php`: the
 //! rows of the page with the times of a week.
-//!
-//! In the original a plugin can add own fields to the rows (`metaFields`).
-//! Without one, there are none.
 
 use std::cmp::Ordering;
 
 use php2rs_compatibility_tools::intl::zend_sort::zend_sort;
 use php2rs_compatibility_tools::value::object::StdClass;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
+use php2rs_doctrine_orm::object::clone_object;
 
 use crate::doctrine::entity::read_text;
+use crate::own_field;
 use crate::timesheet::record::Timesheet;
 
 /// `QuickEntryModel`: the records of a week with one project and one
@@ -23,6 +22,14 @@ fn nullable(entity: Option<Object>) -> Value {
     entity.map_or(Value::Null, Value::Object)
 }
 
+/// Copies of own fields.
+fn copies(fields: &[Object]) -> Result<PhpArray, Thrown> {
+    let copies = fields
+        .iter()
+        .map(|field| clone_object(field).map(Value::Object));
+    Ok(PhpArray::list(copies.collect::<Result<Vec<_>, _>>()?))
+}
+
 impl Row {
     /// A row with a record for each day. The page also has a hidden
     /// `prototype`, from which a script makes more rows.
@@ -31,13 +38,14 @@ impl Row {
         project: Option<Object>,
         activity: Option<Object>,
         records: &[Timesheet],
+        fields: &[Object],
         is_prototype: bool,
-    ) -> Option<Self> {
-        Self::of(&StdClass::object(php_array![
+    ) -> Result<Value, Thrown> {
+        Ok(StdClass::object(php_array![
             "user" => Value::Object(user.clone()),
             "project" => nullable(project),
             "activity" => nullable(activity),
-            "metaFields" => PhpArray::new(),
+            "metaFields" => copies(fields)?,
             "timesheets" => PhpArray::list(records.iter().map(Timesheet::value)),
             "prototype" => is_prototype,
         ]))
@@ -83,6 +91,61 @@ impl Row {
         self.get("prototype").is_truthy()
     }
 
+    /// `getMetaFields()`: the own fields that the page shows for the row.
+    pub fn fields(&self) -> Vec<Object> {
+        match self.get("metaFields") {
+            Value::Array(fields) => fields
+                .values()
+                .filter_map(Value::as_object)
+                .cloned()
+                .collect(),
+            _ => Vec::new(),
+        }
+    }
+
+    /// Gives the own fields the values that the records have.
+    ///
+    /// # Errors
+    ///
+    /// The database does not answer.
+    pub fn read_fields(&self) -> Result<(), Thrown> {
+        for field in self.fields() {
+            let name = own_field::name(&field)?;
+            for record in self.records() {
+                let Some(stored) = own_field::field(record.object(), &name)? else {
+                    continue;
+                };
+                let value = own_field::value(&stored)?;
+                if !value.is_null() {
+                    own_field::set_value(&field, value)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Gives all records the values of the own fields.
+    ///
+    /// # Errors
+    ///
+    /// The database does not answer.
+    pub fn write_fields(&self) -> Result<(), Thrown> {
+        for field in self.fields() {
+            let (name, value) = (own_field::name(&field)?, own_field::value(&field)?);
+            for record in self.records() {
+                let Some(stored) = own_field::field(record.object(), &name)? else {
+                    own_field::set_field(record.object(), &clone_object(&field)?)?;
+                    continue;
+                };
+                if !own_field::value(&stored)?.identical(&value) {
+                    own_field::set_value(&stored, value.clone())?;
+                    record.mark_as_modified()?;
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// `getTimesheets()`.
     pub fn records(&self) -> Vec<Timesheet> {
         match self.get("timesheets") {
@@ -120,7 +183,8 @@ impl Row {
         Ok(records)
     }
 
-    /// `clone $model`: the copy has own records.
+    /// `clone $model`: the copy has own records. In Kimai it does not have own
+    /// fields, so that all new rows get the values of the last one.
     ///
     /// # Errors
     ///
@@ -133,6 +197,7 @@ impl Row {
             .map(|record| record.duplicate().map(|copy| copy.value()))
             .collect::<Result<_, _>>()?;
         values.insert("timesheets", PhpArray::list(records).into());
+        values.insert("metaFields", copies(&self.fields())?.into());
         Ok(StdClass::object(values))
     }
 

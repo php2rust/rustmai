@@ -34,8 +34,8 @@ fn project(name: &Json) -> Option<Object> {
 fn rows(names: &Json) -> PhpArray {
     let user = construct(USER, &[]).unwrap();
     let names = names.as_array().unwrap().iter();
-    let rows = names.map(|name| Row::new(&user, project(name), None, &[], false));
-    PhpArray::list(rows.map(|row| row.unwrap().value()))
+    let rows = names.map(|name| Row::new(&user, project(name), None, &[], &[], false));
+    PhpArray::list(rows.map(|row| row.unwrap()))
 }
 
 fn keys(rows: &PhpArray) -> Json {

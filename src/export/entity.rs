@@ -2,8 +2,6 @@
 //! `src/Export/Spreadsheet/Writer/XlsxWriter.php` and the attributes
 //! `Exporter\Expose` of the entities: a workbook with all properties of the
 //! entities of a list.
-//!
-//! The columns for the fields of plugins are not ported yet.
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::date::object::{DateTime, date_of};
@@ -16,11 +14,13 @@ use symfony_http_kernel::exception::Throwable;
 use unicode_width::UnicodeWidthChar as _;
 
 use super::format::harmless_text;
-use crate::doctrine::entity::{read, related, text};
+use crate::doctrine::entity::{read, read_text, related, text};
 use crate::doctrine::getters::{last_login, project_date};
 use crate::error::throwable;
 use crate::invoice::entity::{created_at, due_date, subtotal};
-use crate::user::{display_name_of, language_of, roles_of, timezone_of};
+use crate::own_field::{self, Location, Owner};
+use crate::user::entity::preference as stored_preference;
+use crate::user::{display_name_of, language_of, preference, roles_of, timezone_of};
 
 const SECONDS_PER_DAY: i64 = 86_400;
 /// The days from the first day of a workbook to the year 1970.
@@ -279,6 +279,51 @@ pub const USER_COLUMNS: [Column; 13] = [
     Column::text("accountNumber", "account_number"),
 ];
 
+/// The columns that plugins add.
+#[derive(Debug, Clone, Copy)]
+pub enum Extra {
+    Fields(Owner, Location),
+    Preferences,
+}
+
+impl Extra {
+    /// The own fields or the preferences of a user that the file shows.
+    fn columns(self) -> Result<Vec<Object>, Thrown> {
+        let (columns, visible) = match self {
+            Self::Fields(owner, location) => (own_field::columns(owner, location)?, "visible"),
+            Self::Preferences => (preference::columns(Location::Export)?, "enabled"),
+        };
+        let mut shown = Vec::new();
+        for column in columns {
+            if read(&column, visible)?.is_truthy() {
+                shown.push(column);
+            }
+        }
+        Ok(shown)
+    }
+
+    fn label(self, column: &Object) -> Result<String, Thrown> {
+        match self {
+            Self::Fields(..) => own_field::label(column),
+            Self::Preferences => preference::label(column),
+        }
+    }
+
+    /// The value that an entity has for the column.
+    fn value(self, entity: &Object, column: &Object) -> Result<Value, Thrown> {
+        let name = read_text(column, "name")?;
+        let value = match self {
+            Self::Fields(..) => own_field::field(entity, &name)?
+                .as_ref()
+                .map(own_field::value),
+            Self::Preferences => stored_preference(entity, &name)?
+                .as_ref()
+                .map(preference::value),
+        };
+        value.unwrap_or(Ok(Value::Null))
+    }
+}
+
 /// The value of a cell.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Cell {
@@ -439,6 +484,7 @@ impl Table {
     /// What the two functions or the database report.
     pub fn new(
         columns: &[Column],
+        extra: Extra,
         entities: &[Object],
         translate: impl Fn(&str) -> Result<String, Throwable>,
         is_granted: impl Fn(&str, &Object) -> Result<bool, Throwable>,
@@ -458,10 +504,27 @@ impl Table {
             let value = (column.read)(entity, column.property).map_err(throwable)?;
             Ok::<_, Throwable>(Cell::new(column.kind, Some(&value)))
         };
-        let titles = columns.iter().map(|column| translate(column.label));
-        let row = |entity| columns.iter().map(|column| cell(column, entity)).collect();
+        let added = extra.columns().map_err(throwable)?;
+        let mut titles = Vec::new();
+        for column in columns {
+            titles.push(translate(column.label)?);
+        }
+        for column in &added {
+            titles.push(translate(&extra.label(column).map_err(throwable)?)?);
+        }
+        let row = |entity: &Object| {
+            let mut row = Vec::new();
+            for column in columns {
+                row.push(cell(column, entity)?);
+            }
+            for column in &added {
+                let value = extra.value(entity, column).map_err(throwable)?;
+                row.push(Cell::new(Kind::Text, Some(&value)));
+            }
+            Ok::<_, Throwable>(row)
+        };
         Ok(Self {
-            titles: titles.collect::<Result<_, Throwable>>()?,
+            titles,
             rows: entities.iter().map(row).collect::<Result<_, Throwable>>()?,
         })
     }

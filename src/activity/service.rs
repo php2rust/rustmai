@@ -10,10 +10,10 @@ use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::write;
 use crate::doctrine::mapping::ACTIVITY;
-use crate::number_generator;
 use crate::plugin::{Kind, Moment, Subject};
 use crate::repository::activity as repository;
 use crate::validator::{RuleContext, SaveError, check};
+use crate::{number_generator, own_field};
 
 /// `ActivityService`.
 pub struct ActivityService {
@@ -41,6 +41,7 @@ impl ActivityService {
         if let Some(project) = project {
             write(&activity, "project", Value::Object(project.clone()))?;
         }
+        own_field::load(&activity)?;
         Subject::new(&self.rules.database, Kind::Activity, &activity).notify(Moment::Create)?;
         Ok(activity)
     }

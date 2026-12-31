@@ -181,10 +181,13 @@ fn stored(database: &RequestDatabase, all: bool) -> Result<Vec<Exporter>, Thrown
     Ok(exporters.collect())
 }
 
-/// A spreadsheet with the columns that are always there.
-fn spreadsheet(format: FileFormat) -> Exporter {
-    let kind = Kind::Spreadsheet(format, Template::default());
-    Exporter::built_in(format.extension(), kind)
+/// A spreadsheet with the columns that are always there, and those of plugins.
+fn spreadsheet(format: FileFormat) -> Result<Exporter, Thrown> {
+    let mut template = Template::default();
+    let own = columns::own_columns()?.into_iter();
+    template.columns.extend(own.map(|column| column.id));
+    let kind = Kind::Spreadsheet(format, template);
+    Ok(Exporter::built_in(format.extension(), kind))
 }
 
 /// `getTimesheetExporter()`: the formats for a list of time records.
@@ -195,8 +198,8 @@ fn spreadsheet(format: FileFormat) -> Exporter {
 pub fn timesheet_exporters(database: &RequestDatabase) -> Result<Vec<Exporter>, Thrown> {
     let mut exporters = vec![
         Exporter::built_in("pdf", Kind::Pdf(TIMESHEET_PDF)),
-        spreadsheet(FileFormat::Xlsx),
-        spreadsheet(FileFormat::Csv),
+        spreadsheet(FileFormat::Xlsx)?,
+        spreadsheet(FileFormat::Csv)?,
         Exporter::built_in("print", Kind::Print),
     ];
     exporters.extend(stored(database, false)?);
@@ -210,8 +213,8 @@ pub fn timesheet_exporters(database: &RequestDatabase) -> Result<Vec<Exporter>, 
 /// What the database reports.
 pub fn renderers(database: &RequestDatabase) -> Result<Vec<Exporter>, Thrown> {
     let mut exporters = vec![
-        spreadsheet(FileFormat::Csv),
-        spreadsheet(FileFormat::Xlsx),
+        spreadsheet(FileFormat::Csv)?,
+        spreadsheet(FileFormat::Xlsx)?,
         Exporter::built_in("pdf", Kind::Pdf("export/pdf-layout.html.twig")),
         Exporter::built_in("print", Kind::Print),
     ];
@@ -254,8 +257,13 @@ impl Table {
             let message = "At least one column is required";
             return Err(Thrown::new("InvalidArgumentException", message, 0));
         }
-        let titles = columns.iter().map(|column| translate(column.title));
-        let row = |record| columns.iter().map(|column| (column.cell)(record)).collect();
+        let titles = columns.iter().map(|column| translate(&column.title));
+        let row = |record| {
+            columns
+                .iter()
+                .map(|column| column.cell.read(record))
+                .collect()
+        };
         Ok(Self {
             titles: titles.collect::<Result<_, _>>()?,
             rows: records.iter().map(row).collect::<Result<_, _>>()?,

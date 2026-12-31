@@ -13,7 +13,7 @@ use super::timesheet_export::attachment;
 use crate::constants::SOFTWARE;
 use crate::error::throwable;
 use crate::export::FileFormat;
-use crate::export::entity::{self, Column, Table};
+use crate::export::entity::{self, Column, Extra, Table};
 use crate::services::Services;
 use crate::twig::translator::RequestTranslator;
 
@@ -22,12 +22,14 @@ pub(super) fn entity_file(
     services: &Services,
     request: &RequestHandle,
     columns: &[Column],
+    extra: Extra,
     entities: &[Object],
     name: &str,
 ) -> Result<Response, Throwable> {
     let translator = RequestTranslator::new(locale(request));
     let table = Table::new(
         columns,
+        extra,
         entities,
         |label| {
             let title = translator.trans(Some(label.as_bytes()), &PhpArray::new(), None, None);

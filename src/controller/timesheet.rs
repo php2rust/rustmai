@@ -5,7 +5,7 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::ops::to_int;
-use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
 use symfony_form::form_factory_interface::FormFactoryInterface;
 use symfony_form::form_interface::FormRef;
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -15,6 +15,7 @@ use symfony_http_kernel::controller_resolver::Class;
 use symfony_http_kernel::exception::Throwable;
 
 use super::data_table::{Columns, DataTable, SortBy};
+use super::entity_pages::list;
 use super::page_setup::PageSetup;
 use super::search::{handle_search, query_object};
 use super::timesheet_form::{create, create_for_many, duplicate, edit};
@@ -26,6 +27,7 @@ use crate::error::{message, throwable};
 use crate::form::multi_update::{MULTI_UPDATE_NAME, MULTI_UPDATE_TABLE, table_data};
 use crate::form::timesheet::{TIMESHEET_ADMIN_EDIT_FORM, TIMESHEET_EDIT_FORM};
 use crate::form::toolbar::timesheet::{self as toolbar, TIMESHEET_TOOLBAR_FORM};
+use crate::own_field::{self, Location, Owner};
 use crate::repository::query::TimesheetQuery;
 use crate::repository::timesheet;
 use crate::services::Services;
@@ -188,6 +190,7 @@ fn columns(
     records: &Records,
     services: &Services,
     shows_rates: bool,
+    fields: &[Object],
 ) -> Result<Columns, Throwable> {
     let mode = TrackingMode::active(&services.configuration).map_err(throwable)?;
     let mut columns = Columns::with_selection();
@@ -212,6 +215,8 @@ fn columns(
     add("activity", "d-none d-xl-table-cell", SortBy::Name);
     add("description", "d-none", SortBy::Name);
     add("tags", "d-none", SortBy::Nothing);
+    columns.add_fields(fields).map_err(throwable)?;
+    let mut add = |name, class, sort| columns.add(name, class, sort);
     if records.is_team() {
         let class = "d-none d-md-table-cell";
         add("username", class, SortBy::Field("user"));
@@ -260,6 +265,12 @@ fn index(
 
     let result = timesheet::find(&services.database, &query).map_err(throwable)?;
     let shows_rates = services.is_granted(&records.permission("view_rate"))?;
+    let location = if records.is_team() {
+        Location::TeamList
+    } else {
+        Location::List
+    };
+    let fields = own_field::columns(Owner::Timesheet, location).map_err(throwable)?;
     let table = DataTable {
         name: if records.is_team() {
             "timesheet_admin"
@@ -282,7 +293,7 @@ fn index(
         reload_events: "kimai.timesheetUpdate kimai.timesheetDelete",
         search_form: Some(form),
         batch_form: Some(batch_form(records, services, &*factory)?),
-        columns: columns(records, services, shows_rates)?,
+        columns: columns(records, services, shows_rates, &fields)?,
     };
     let [list_actions, record_actions] = records.actions;
     let page = records.page_setup().with_actions(list_actions);
@@ -300,7 +311,7 @@ fn index(
         "action_single" => record_actions,
         "stats" => statistic,
         "showSummary" => shows_summary(&user),
-        "metaColumns" => PhpArray::new(),
+        "metaColumns" => list(fields),
         "allowMarkdown" => !records.is_team(),
         "editRoute" => records.edit_route(services)?,
     ];

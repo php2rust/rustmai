@@ -21,6 +21,7 @@ use super::{deny_access_unless_granted_on, render};
 use crate::doctrine::entity::read_text;
 use crate::doctrine::mapping::CUSTOMER;
 use crate::error::throwable;
+use crate::own_field;
 use crate::repository::{customer as repository, project};
 use crate::services::Services;
 
@@ -44,6 +45,7 @@ pub(super) fn details(
     arguments: &[Value],
 ) -> Result<Response, Throwable> {
     let customer = PAGES.granted(services, arguments, "view")?;
+    own_field::load(&customer).map_err(throwable)?;
     let value = Value::Object(customer.clone());
     let user = signed_in(services)?;
     let manager = services.database.manager().map_err(throwable)?;

@@ -35,6 +35,7 @@ use crate::error::throwable;
 use crate::form::invoice::{INVOICE_DOCUMENT_UPLOAD_FORM, INVOICE_TEMPLATE_FORM};
 use crate::invoice::document::{self, Document, DocumentName};
 use crate::invoice::template::duplicate;
+use crate::own_field;
 use crate::repository::invoice::{all_templates, templates};
 use crate::repository::query::{BaseQuery, Order};
 use crate::services::Services;
@@ -126,6 +127,7 @@ fn save(
     request: &RequestHandle,
     template: &Object,
 ) -> Result<Response, Throwable> {
+    own_field::load(template).map_err(throwable)?;
     let action = match id_of(template).map_err(throwable)? {
         Some(id) => url(
             services,

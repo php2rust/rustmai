@@ -5,6 +5,7 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_doctrine_orm::object::construct;
 use symfony_form::form_factory_interface::FormFactoryInterface as _;
 use symfony_form::form_interface::FormRef;
 use symfony_form::form_view::view_object;
@@ -16,8 +17,11 @@ use symfony_security_core::exception::Error as SecurityError;
 use super::timesheet::{Records, batch_form};
 use super::timesheet_form::FormPage;
 use super::{deny_access_unless_granted, flash, redirect_to_route, render, url};
+use crate::doctrine::entity::items;
+use crate::doctrine::mapping::TIMESHEET;
 use crate::error::throwable;
 use crate::form::multi_update::{self, TIMESHEET_MULTI_UPDATE};
+use crate::own_field;
 use crate::services::Services;
 use crate::timesheet::multi_update::MultiUpdate;
 use crate::timesheet::record::Timesheet;
@@ -54,7 +58,11 @@ fn update_form(page: &FormPage<'_>, selected: Value) -> Result<FormRef, Throwabl
         "include_rate" => is_granted("edit_rate")?,
         "include_user" => records.is_team(),
     ];
-    let data = multi_update::timesheet_data(selected);
+    // A new record has only the own fields that a plugin defines now.
+    let new = construct(TIMESHEET, &[]).map_err(throwable)?;
+    own_field::load(&new).map_err(throwable)?;
+    let fields = items(&new, "meta").map_err(throwable)?;
+    let data = multi_update::timesheet_data(selected, &fields).map_err(throwable)?;
     let form = page.factory.create(TIMESHEET_MULTI_UPDATE, data, options);
     form.map_err(throwable)
 }

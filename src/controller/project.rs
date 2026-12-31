@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::ops::to_int;
-use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Object, Value, php_array};
 use symfony_form::form_factory_interface::FormFactoryInterface;
 use symfony_form::form_interface::FormRef;
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -16,7 +16,7 @@ use symfony_http_kernel::exception::Throwable;
 
 use super::data_table::{Columns, DataTable, SortBy};
 use super::entity_export::entity_file;
-use super::entity_pages::{Deletion, Detail, EntityPages, Routes, now, signed_in};
+use super::entity_pages::{Deletion, Detail, EntityPages, Routes, list, now, signed_in};
 use super::page_setup::PageSetup;
 use super::search::{handle_search, query_object};
 use super::{
@@ -27,10 +27,11 @@ use crate::budget::Owner;
 use crate::doctrine::entity::{id, related};
 use crate::doctrine::mapping::{PROJECT, PROJECT_COMMENT, PROJECT_RATE};
 use crate::error::throwable;
-use crate::export::entity::PROJECT_COLUMNS;
+use crate::export::entity::{Extra, PROJECT_COLUMNS};
 use crate::form::project::{PROJECT_COMMENT_FORM, PROJECT_RATE_FORM, PROJECT_TEAM_PERMISSION_FORM};
 use crate::form::select::PROJECT_TYPE;
 use crate::form::toolbar::project::{self as toolbar, PROJECT_TOOLBAR_FORM};
+use crate::own_field::{self, Location};
 use crate::project::{link, service};
 use crate::repository::query::ProjectQuery;
 use crate::repository::{choices, project};
@@ -155,7 +156,7 @@ fn toolbar_form(
 }
 
 /// The columns that the user can see.
-fn columns(services: &Services) -> Result<Columns, Throwable> {
+fn columns(services: &Services, fields: &[Object]) -> Result<Columns, Throwable> {
     let project = Value::from("project");
     let mut columns = Columns::default();
     columns.add("name", "alwaysVisible", SortBy::Name);
@@ -166,6 +167,7 @@ fn columns(services: &Services) -> Result<Columns, Throwable> {
         columns.add(name, "d-none", SortBy::Name);
     }
     columns.add_with_title("lockedUntil", "d-none", "project_locked_until");
+    columns.add_fields(fields).map_err(throwable)?;
     for (name, permission) in [("budget", "budget_money"), ("timeBudget", "budget_time")] {
         if services.is_granted_on(permission, &project)? {
             columns.add_with_title(name, "d-none text-end w-min", name);
@@ -199,6 +201,8 @@ fn index(
 
     let manager = services.database.manager().map_err(throwable)?;
     let result = project::find(manager, &query).map_err(throwable)?;
+    let fields =
+        own_field::columns(own_field::Owner::Project, Location::List).map_err(throwable)?;
     let table = DataTable {
         name: "project_admin",
         query: query_object(
@@ -213,13 +217,13 @@ fn index(
         reload_events: "kimai.projectUpdate kimai.projectDelete kimai.projectTeamUpdate",
         search_form: Some(form),
         batch_form: None,
-        columns: columns(services)?,
+        columns: columns(services, &fields)?,
     };
     let page = page_setup().with_actions("projects");
     let parameters = php_array![
         "page_setup" => page.value(),
         "dataTable" => Value::new_object(table),
-        "metaColumns" => PhpArray::new(),
+        "metaColumns" => list(fields),
         "now" => DateTime::object(now(&user)?),
     ];
     render(services, request, "project/index.html.twig", parameters)
@@ -243,5 +247,12 @@ fn export(
 
     let manager = services.database.manager().map_err(throwable)?;
     let projects = project::find_all(manager, &query).map_err(throwable)?;
-    entity_file(services, request, &PROJECT_COLUMNS, &projects, "projects")
+    entity_file(
+        services,
+        request,
+        &PROJECT_COLUMNS,
+        Extra::Fields(own_field::Owner::Project, Location::Export),
+        &projects,
+        "projects",
+    )
 }

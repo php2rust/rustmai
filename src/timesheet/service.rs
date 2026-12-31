@@ -13,6 +13,7 @@ use symfony_validator::validator::recursive_validator::RecursiveValidator;
 
 use super::TrackingMode;
 use super::record::{BillableMode, Timesheet};
+use crate::own_field;
 use crate::plugin::{Kind, Moment, Subject};
 use crate::repository::timesheet::active_entries;
 use crate::user::User;
@@ -72,6 +73,7 @@ impl TimesheetService {
     ///
     /// The settings are not valid.
     pub fn prepare(&self, record: &Timesheet, parameters: &PhpArray) -> Result<(), Thrown> {
+        own_field::load(record.object())?;
         let mode = TrackingMode::active(&self.rules.configuration)?;
         let owner = self.rules.owner(record)?;
         mode.create(&self.rules.configuration, record, &owner, parameters)?;

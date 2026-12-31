@@ -24,6 +24,7 @@ use crate::doctrine::mapping::{TIMESHEET, USER};
 use crate::error::{message, throwable};
 use crate::form::timesheet::{TIMESHEET_MULTI_USER_EDIT_FORM, TIMESHEET_PRE_CREATE_FORM};
 use crate::form::toolbar::timesheet::selected;
+use crate::own_field;
 use crate::services::Services;
 use crate::timesheet::TrackingMode;
 use crate::timesheet::record::Timesheet;
@@ -221,6 +222,7 @@ pub(super) fn duplicate(
     let page = FormPage::new(records, services, request)?;
     let copy = original.duplicate().map_err(throwable)?;
     copy.reset_rates().map_err(throwable)?;
+    own_field::load(copy.object()).map_err(throwable)?;
     let action = action_url(&page, "duplicate", &original)?;
     let save = |copy: &_| page.service.save_copy(copy, &original);
     save_new(&page, &copy, action, false, save)
@@ -254,6 +256,7 @@ pub(super) fn edit(
     let permission = records.is_team().then(|| records.permission("edit"));
     let record = granted_record(services, arguments, permission.as_deref(), "edit")?;
     let page = FormPage::new(records, services, request)?;
+    own_field::load(record.object()).map_err(throwable)?;
     let action = action_url(&page, "edit", &record)?;
     let form = page.form(&record, action)?;
     if page.is_sent(&form)? {

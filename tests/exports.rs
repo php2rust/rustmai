@@ -105,16 +105,14 @@ fn cells_of_a_csv_file(#[case] separator: &str) {
 #[case::without_rates(false, 20)]
 fn number_of_default_columns(#[case] shows_rates: bool, #[case] expected: usize) {
     let names = Template::default().columns;
-    assert_eq!(expected, columns(&names, shows_rates).len());
+    assert_eq!(expected, columns(&names, shows_rates).unwrap().len());
 }
 
 #[test]
 fn a_column_is_there_one_time() {
     let names = ["date", "unknown", "end", "date"].map(str::to_owned);
-    let titles: Vec<_> = columns(&names, true)
-        .iter()
-        .map(|column| column.title)
-        .collect();
+    let columns = columns(&names, true).unwrap();
+    let titles: Vec<_> = columns.iter().map(|column| &*column.title).collect();
     assert_eq!(vec!["date", "end"], titles);
 }
 

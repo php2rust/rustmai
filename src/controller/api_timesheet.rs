@@ -27,6 +27,7 @@ use crate::date_time_factory::{DateTimeFactory, utc_date};
 use crate::doctrine::mapping::{ACTIVITY, CUSTOMER, PROJECT, USER};
 use crate::error::throwable;
 use crate::form::timesheet::TIMESHEET_API_EDIT_FORM;
+use crate::own_field;
 use crate::pagination::Page;
 use crate::repository::query::{State, TimesheetQuery};
 use crate::repository::tag;
@@ -360,6 +361,7 @@ fn change(
     arguments: &[Value],
 ) -> Result<Response, Throwable> {
     let record = record(services, arguments, "edit")?;
+    own_field::load(record.object()).map_err(throwable)?;
     let includes_user = services.is_granted("edit_other_timesheet")?;
     let form = submitted_form(services, request, &record, includes_user)?;
     if !form.is_valid().map_err(throwable)? {

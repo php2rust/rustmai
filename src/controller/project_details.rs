@@ -18,6 +18,7 @@ use super::{deny_access_unless_granted_on, render};
 use crate::doctrine::entity::{id, related};
 use crate::doctrine::mapping::PROJECT;
 use crate::error::throwable;
+use crate::own_field;
 use crate::repository::{activity, project as repository};
 use crate::services::Services;
 
@@ -43,6 +44,7 @@ pub(super) fn details(
     arguments: &[Value],
 ) -> Result<Response, Throwable> {
     let project = PAGES.granted(services, arguments, "view")?;
+    own_field::load(&project).map_err(throwable)?;
     let value = Value::Object(project.clone());
     let user = signed_in(services)?;
     let manager = services.database.manager().map_err(throwable)?;

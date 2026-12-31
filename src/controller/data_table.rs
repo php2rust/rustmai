@@ -2,10 +2,13 @@
 
 use std::fmt;
 
-use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{
+    Key, Object, PhpArray, PhpObject, Thrown, Value, php_array,
+};
 use symfony_form::form_interface::FormRef;
 use symfony_form::form_view::view_object;
 
+use crate::doctrine::entity::text;
 use crate::pagination::Pagination;
 
 /// The methods that the templates call.
@@ -54,6 +57,11 @@ pub(super) struct DataTable {
 #[derive(Debug, Clone, Default)]
 pub(super) struct Columns(PhpArray);
 
+/// The result of a method that has no arguments.
+fn result(object: &Object, method: &str) -> Result<Value, Thrown> {
+    object.call_method(method, &[]).unwrap_or(Ok(Value::Null))
+}
+
 impl Columns {
     /// The columns of a list whose rows the user can select.
     pub(super) fn with_selection() -> Self {
@@ -80,6 +88,21 @@ impl Columns {
     /// `addColumn($name, $column)`.
     pub(super) fn add_column(&mut self, name: &str, column: PhpArray) {
         self.0.insert(name, column.into());
+    }
+
+    /// Adds a hidden column for each field or preference of a plugin.
+    pub(super) fn add_fields(&mut self, fields: &[Object]) -> Result<(), Thrown> {
+        for field in fields {
+            let column = php_array![
+                "title" => result(field, "getLabel")?,
+                "class" => "d-none",
+                "orderBy" => false,
+                "data" => Value::Object(field.clone()),
+            ];
+            let name = text(&result(field, "getName")?).unwrap_or_default();
+            self.0.insert(format!("mf_{name}").as_str(), column.into());
+        }
+        Ok(())
     }
 
     fn insert(&mut self, name: &str, mut column: PhpArray, sort: SortBy) {
@@ -126,10 +149,12 @@ impl DataTable {
     /// `getSortedColumnNames()`: the names with the data of the columns that
     /// plugins add.
     fn sorted_column_names(&self) -> PhpArray {
-        let names = self.columns.0.iter().map(|(name, _)| name.clone());
-        names
-            .map(|name| (name, Value::from(PhpArray::new())))
-            .collect()
+        let columns = self.columns.0.iter().map(|(name, column)| {
+            let column = column.as_array();
+            let data = column.and_then(|column| column.get(&Key::from("data")).cloned());
+            (name.clone(), data.unwrap_or_else(|| PhpArray::new().into()))
+        });
+        columns.collect()
     }
 }
 

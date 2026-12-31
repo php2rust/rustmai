@@ -31,6 +31,7 @@ use crate::form::api::{
     ACTIVITY_API_EDIT_FORM, ACTIVITY_RATE_API_FORM, CUSTOMER_API_EDIT_FORM, CUSTOMER_RATE_API_FORM,
     PROJECT_API_EDIT_FORM, PROJECT_RATE_API_FORM,
 };
+use crate::own_field;
 use crate::repository::{activity, customer, project};
 use crate::services::Services;
 
@@ -314,6 +315,7 @@ impl EntityApi {
         arguments: &[Value],
     ) -> Result<Response, Throwable> {
         let entity = self.granted(services, arguments, &["edit"])?;
+        own_field::load(&entity).map_err(throwable)?;
         self.submit(services, request, &entity, DATE_TIME_FORMAT)
     }
 

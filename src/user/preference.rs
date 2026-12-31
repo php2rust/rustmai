@@ -5,8 +5,8 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
-use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_array};
-use php2rs_doctrine_orm::object::{method, register_method, void_method};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
+use php2rs_doctrine_orm::object::{construct, method, register_method, void_method};
 use symfony_form::extension::core::types::{checkbox_type, integer_type, money_type, number_type};
 use symfony_validator::constraint::Constraint;
 use symfony_validator::constraints::Common;
@@ -22,7 +22,7 @@ use symfony_validator::validator::ConstraintObject;
 use super::entity::{WORK_CONTRACT_TYPE, preference};
 use super::service::{WORK_CONTRACT, add_default_preferences, add_missing_preference};
 use crate::configuration::SystemConfiguration;
-use crate::doctrine::entity::{read, write};
+use crate::doctrine::entity::{read, read_text, text, write};
 use crate::doctrine::mapping::USER_PREFERENCE;
 use crate::doctrine::methods::getter;
 use crate::form::entity::{TIMEZONE_TYPE, USER_LANGUAGE_TYPE, USER_LOCALE_TYPE};
@@ -32,6 +32,7 @@ use crate::form::preferences::{
 };
 use crate::form::toolbar::calendar::{CALENDAR_VIEW_TYPE, CALENDAR_VIEWS};
 use crate::locales;
+use crate::own_field::Location;
 use crate::plugin::plugins;
 use crate::working_time::mode::{LONGEST_DAY, modes};
 
@@ -39,7 +40,11 @@ use crate::working_time::mode::{LONGEST_DAY, modes};
 const LONGEST_VIEW: i64 = 150;
 
 /// `getValue()`: the type of the field gives the type of the value.
-fn value(preference: &Object) -> Result<Value, Thrown> {
+///
+/// # Errors
+///
+/// The object is no preference.
+pub fn value(preference: &Object) -> Result<Value, Thrown> {
     let value = read(preference, "value")?;
     Ok(match field_type(preference)?.as_deref() {
         Some(YES_NO_TYPE | checkbox_type::CLASS) => value.is_truthy().into(),
@@ -101,9 +106,43 @@ pub(super) fn register() {
     ] {
         getter(USER_PREFERENCE, name, property);
     }
+    let get_label = method(|this, _| label(this).map(Value::from));
+    register_method(USER_PREFERENCE, "getLabel", get_label);
     register_method(USER_PREFERENCE, "getValue", method(|this, _| value(this)));
     let set = void_method(|this, call| set_value(this, &call.argument(0)));
     register_method(USER_PREFERENCE, "setValue", set);
+}
+
+/// `getLabel()`.
+///
+/// # Errors
+///
+/// The object is no preference.
+pub fn label(preference: &Object) -> Result<String, Thrown> {
+    let options = read(preference, "options")?;
+    let options = options.as_array();
+    let label = options.and_then(|options| options.get(&Key::from("label")).and_then(text));
+    label.map_or_else(|| read_text(preference, "name"), Ok)
+}
+
+/// `UserPreferenceDisplayEvent`: the preferences that plugins show in a list
+/// or in a file.
+///
+/// # Errors
+///
+/// What a plugin reports.
+pub fn columns(location: Location) -> Result<Vec<Object>, Thrown> {
+    let mut columns = Vec::new();
+    for plugin in plugins() {
+        let fields = plugin.preference_columns(location);
+        for field in fields.map_err(|error| error.to_thrown())? {
+            let column = construct(USER_PREFERENCE, &[field.name.into(), Value::Null])?;
+            write(&column, "type", field.class.into())?;
+            write(&column, "options", field.options.into())?;
+            columns.push(column);
+        }
+    }
+    Ok(columns)
 }
 
 /// `setPreferences($preferences)`: takes the values, and never removes a
