@@ -3,6 +3,7 @@
 
 use example_plugin::Example;
 use kimai_rs::configuration::SystemConfiguration;
+use kimai_rs::doctrine::Database;
 use kimai_rs::own_field::{self, Location, Owner};
 use kimai_rs::plugin::{self, Metadata, Plugin};
 use kimai_rs::routing::routes;
@@ -164,6 +165,8 @@ fn preferences() {
 #[case::activity(Owner::Activity, &["example_level"])]
 #[case::record(Owner::Timesheet, &["example_place", "example_urgent", "example_visitors", "example_way"])]
 fn columns_of_own_fields(#[from(plugins)] (): (), #[case] owner: Owner, #[case] expected: &[&str]) {
+    // This declares the entities.
+    Database::new("mysql://nobody@127.0.0.1:1/none").unwrap();
     let columns = own_field::columns(owner, Location::Export).unwrap();
     let names: Vec<_> = columns
         .iter()

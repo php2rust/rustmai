@@ -98,8 +98,9 @@ static WIDGETS: LazyLock<Vec<Arc<dyn Widget>>> = LazyLock::new(|| {
     for counter in counter::COUNTERS {
         widgets.push(Arc::new(counter));
     }
-    widgets.extend(plugins().iter().flat_map(|plugin| plugin.widgets()));
     widgets.sort_by_key(|widget| widget.id().to_lowercase());
+    // Those of the plugins come last.
+    widgets.extend(plugins().iter().flat_map(|plugin| plugin.widgets()));
     widgets
 });
 
