@@ -1,0 +1,34 @@
+[package]
+name = "rustmai-invoice-emailer"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Send invoices and payment reminders to customers via email"
+homepage = "https://github.com/adkinteractive/kimai-invoice-emailer-plugin"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "invoice_emailer"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+php2rs-doctrine-orm.workspace = true
+symfony-form.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-mime.workspace = true
+symfony-translation-contracts.workspace = true
+symfony-validator.workspace = true
+symfony_twig_bridge.workspace = true
+tracing.workspace = true
+twig.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

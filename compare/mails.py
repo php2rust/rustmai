@@ -28,6 +28,7 @@ they run only when the script gets this name. Use only a test database.
 
 import email
 import email.policy
+import hashlib
 import html
 import http.cookiejar
 import json
@@ -37,6 +38,7 @@ import re
 import socketserver
 import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 
@@ -55,13 +57,17 @@ SELECT id, confirmation_token IS NULL AS has_no_token,
   IF(TIMESTAMPDIFF(MINUTE, password_requested_at, UTC_TIMESTAMP()) IN (0, 1), 'now', password_requested_at) AS requested
 FROM kimai2_users ORDER BY id;
 """
+TODAY = time.strftime("%m/%d/%Y", time.gmtime())
 # These columns have a time or a random value, and `ACCOUNTS` has them.
 RANDOM_ROWS = [re.compile(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d(?=\t\d\t(?:now|\d{4}))"),
-               re.compile(r"(?<=__pw_reset_link__\t)[0-9a-f]{64}")]
+               re.compile(r"(?<=__pw_reset_link__\t)[0-9a-f]{64}"),
+               re.compile(r"(?<=email_sent_date\t)[\dT:-]{19}")]
 LINK = re.compile(r'href="(http[^"]+)"')
 # The random or signed parts of a link.
 SECRETS = [(re.compile(r"(/register/confirm/)[\w-]+"), r"\1TOKEN"), (re.compile(r"\b(hash=)[\w%.~+-]+"), r"\1HASH"),
-           (re.compile(r"\b(expires=)\d+"), r"\1TIME")]
+           (re.compile(r"\b(expires=)\d+"), r"\1TIME"),
+           # The time of a mail that was sent now, in a list.
+           (re.compile(rf"(?<={TODAY} )\d+:\d\d [AP]M"), "NOW")]
 # Symfony 8 gives an id to the errors of a form.
 ERROR_ID = re.compile(r'(?<=alert-danger d-block") id="\w+_error\d+"')
 # The port does not have the logo of Kimai, nor the space below it.
@@ -127,6 +133,12 @@ def text_of(mail: tuple[list[str], str], address: str) -> str:
     raw = email.message_from_string(content, policy=email.policy.compat32)
     lines = envelope + [f"{name}: {raw[name]}" for name in HEADERS if raw[name]]
     for part in message.walk():
+        if part.get_content_disposition() == "attachment":
+            content = part.get_payload(decode=True)
+            # The two programs make other PDF files.
+            digest = "a PDF" if content.startswith(b"%PDF") else hashlib.sha256(content).hexdigest()
+            lines.append(f"{part['Content-Type']}, {part['Content-Disposition']}, {digest}")
+            continue
         if part.get_content_maintype() != "text":
             continue
         lines.append(f"{part['Content-Type']}, {part['Content-Transfer-Encoding']}")
@@ -191,6 +203,13 @@ def run(case: dict, address: str, server: MailServer, accounts: dict[str, str]):
             answers.extend(follow(browser, link + step.get("add", "")))
         elif "open" in step:
             answers.extend(follow(browser, step["open"], step.get("headers", {})))
+        elif "token" in step:
+            # A form that a script of the page sends.
+            page = request(browser, step["page"], None, {})[2]
+            token = re.search(rf'id="{step["token"]}-token" data-value="([^"]+)"', page)
+            fields = [*step["fields"].items(), ("_token", token[1] if token else "missing")]
+            answers.append(request(browser, step["path"], fields, {}))
+            answers.extend(follow(browser, answers[-1][1]))
         elif "delete" in step:
             answers.append(delete(browser, step["delete"]))
         else:

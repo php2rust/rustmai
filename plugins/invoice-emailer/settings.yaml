@@ -1,0 +1,6 @@
+kimai:
+    permissions:
+        roles:
+            ROLE_SUPER_ADMIN: ['email_invoice']
+            ROLE_ADMIN: ['email_invoice']
+            ROLE_EMAIL_INVOICE: ['email_invoice']
