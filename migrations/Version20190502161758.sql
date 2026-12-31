@@ -1,0 +1,3 @@
+ALTER TABLE kimai2_activities ADD color VARCHAR(7) DEFAULT NULL;
+ALTER TABLE kimai2_projects ADD color VARCHAR(7) DEFAULT NULL;
+ALTER TABLE kimai2_customers ADD color VARCHAR(7) DEFAULT NULL;

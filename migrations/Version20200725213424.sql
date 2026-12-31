@@ -1,0 +1,3 @@
+CREATE TABLE kimai2_activities_teams (activity_id INT NOT NULL, team_id INT NOT NULL, INDEX IDX_986998DA81C06096 (activity_id), INDEX IDX_986998DA296CD8AE (team_id), PRIMARY KEY(activity_id, team_id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB;
+ALTER TABLE kimai2_activities_teams ADD CONSTRAINT FK_986998DA81C06096 FOREIGN KEY (activity_id) REFERENCES kimai2_activities (id) ON DELETE CASCADE;
+ALTER TABLE kimai2_activities_teams ADD CONSTRAINT FK_986998DA296CD8AE FOREIGN KEY (team_id) REFERENCES kimai2_teams (id) ON DELETE CASCADE;

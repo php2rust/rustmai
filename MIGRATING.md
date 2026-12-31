@@ -213,3 +213,21 @@ Kimai: use them for other applications built on Symfony too.
 - **Periods with two time zones.** The begin and the end of a period can have
   different time zones. Compare statistics with a user in the east and a viewer
   in the west (`tests/statistic.rs`).
+- **Migrations of the database.** Do not write the statements again by hand.
+  Most of them depend on the schema tool of Doctrine, so let the original make
+  them: run each migration with `doctrine:migrations:execute --up
+  --write-sql=DIRECTORY VERSION` on MariaDB and on MySQL, and keep one SQL file for each version
+  (`migrations/`). Port only the migrations that change rows with PHP code
+  (`src/migrations/data.rs`), and compare them with a database that has rows
+  for each branch of that code (`compare/upgrade/`).
+- **Console commands.** Compare the definition of each command with
+  `help NAME --format=json` (`tests/command.rs`), and what a command does with
+  `compare/console.py`. Also run each command with wrong arguments, with a
+  closed input, and with a mail server that refuses.
+- **Code that a page and a command share.** A controller that makes a file and
+  its response in one step cannot serve a command. Separate the file from the
+  response when you port the page (`src/controller/timesheet_export.rs`).
+- **Links without a request.** A command has no host, so the links in its files
+  and mails come from `framework.router.default_uri`. Set the context of the
+  router and push a request for it before the command starts
+  (`src/command/environment.rs`).

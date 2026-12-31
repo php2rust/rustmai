@@ -156,14 +156,28 @@ impl TimesheetService {
     ///
     /// The record breaks a rule, or the database does not take it.
     pub fn stop(&self, record: &Timesheet) -> Result<(), Error> {
-        let (Some(begin), None) = (record.begin()?, record.end()?) else {
+        if !end_now(record)? {
             return Ok(());
-        };
-        let now = DateTimeImmutable::now().set_timezone(&begin.get_timezone());
-        record.set_begin(&begin)?;
-        record.set_end(Some(&now))?;
+        }
         self.validate(record)?;
         Ok(self.flush(record)?)
+    }
+
+    /// `stopAll()`: ends the records of all users, and gives their number. No
+    /// rule can refuse it.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn stop_all(&self) -> Result<usize, Thrown> {
+        let records = active_entries(self.manager()?, None)?;
+        for record in &records {
+            let record = Timesheet::from_object(record.clone());
+            if end_now(&record)? {
+                self.flush(&record)?;
+            }
+        }
+        Ok(records.len())
     }
 
     /// `deleteTimesheet($timesheet)`.
@@ -235,7 +249,7 @@ impl TimesheetService {
         let setting = "timesheet.active_entries.hard_limit";
         let limit = to_int(&self.rules.configuration.find(setting));
         let owner: User = self.rules.owner(record)?;
-        let active = active_entries(self.manager()?, owner.id())?;
+        let active = active_entries(self.manager()?, Some(owner.id()))?;
         let limit = usize::try_from(limit).unwrap_or(0);
         let mut surplus = active.len().saturating_sub(limit);
         for other in active.into_iter().rev().map(Timesheet::from_object) {
@@ -251,6 +265,17 @@ impl TimesheetService {
     pub const fn rules(&self) -> &Arc<RuleContext> {
         &self.rules
     }
+}
+
+/// Ends a record that runs. Gives `false` if it has already ended.
+fn end_now(record: &Timesheet) -> Result<bool, Thrown> {
+    let (Some(begin), None) = (record.begin()?, record.end()?) else {
+        return Ok(false);
+    };
+    let now = DateTimeImmutable::now().set_timezone(&begin.get_timezone());
+    record.set_begin(&begin)?;
+    record.set_end(Some(&now))?;
+    Ok(true)
 }
 
 /// `$value` as text, if the parameter is a text.

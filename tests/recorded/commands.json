@@ -1,0 +1,642 @@
+{
+    "commands": {
+        "export:create": {
+            "description": "Create exports",
+            "arguments": [],
+            "options": [
+                {
+                    "name": "--username",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": true,
+                    "is_multiple": false,
+                    "description": "The user to be used for generating the export (e.g. used for permissions and decimal setting)",
+                    "default": null
+                },
+                {
+                    "name": "--start",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Start date (format: 2020-01-01, default: start of the month)",
+                    "default": null
+                },
+                {
+                    "name": "--end",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "End date (format: 2020-01-31, default: end of the month)",
+                    "default": null
+                },
+                {
+                    "name": "--timezone",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Timezone for start and end date query (fallback: server timezone)",
+                    "default": null
+                },
+                {
+                    "name": "--locale",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": true,
+                    "is_multiple": false,
+                    "description": "The locale to use",
+                    "default": "en"
+                },
+                {
+                    "name": "--customer",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": true,
+                    "is_multiple": true,
+                    "description": "Customer IDs to filter",
+                    "default": []
+                },
+                {
+                    "name": "--project",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": true,
+                    "is_multiple": true,
+                    "description": "Project IDs to filter",
+                    "default": []
+                },
+                {
+                    "name": "--team",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": true,
+                    "is_multiple": true,
+                    "description": "Team IDs to filter",
+                    "default": []
+                },
+                {
+                    "name": "--user",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": true,
+                    "is_multiple": true,
+                    "description": "User IDs to filter",
+                    "default": []
+                },
+                {
+                    "name": "--set-exported",
+                    "shortcut": "",
+                    "accept_value": false,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Whether the included items should be marked as exported (default: false)",
+                    "default": false
+                },
+                {
+                    "name": "--template",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": true,
+                    "is_multiple": false,
+                    "description": "Export template",
+                    "default": null
+                },
+                {
+                    "name": "--exported",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Exported filter for export entries. By default only \"not exported\" items are fetched (possible values: exported, all)",
+                    "default": null
+                },
+                {
+                    "name": "--directory",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Absolute path for the rendered export documents (uses system tmp dir by default)",
+                    "default": null
+                },
+                {
+                    "name": "--email",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": true,
+                    "is_multiple": true,
+                    "description": "Email address(es) for the recipients (email will be sent out with attached file, generated exports will be removed afterwards)",
+                    "default": []
+                },
+                {
+                    "name": "--subject",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Email subject (needs to be set if \"email\" is configured)",
+                    "default": null
+                },
+                {
+                    "name": "--body",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Body of the email (needs to be set if \"email\" is configured)",
+                    "default": null
+                }
+            ]
+        },
+        "invoice:create": {
+            "description": "Create invoices",
+            "arguments": [],
+            "options": [
+                {
+                    "name": "--user",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": true,
+                    "is_multiple": false,
+                    "description": "The user to be used for generating the invoices",
+                    "default": null
+                },
+                {
+                    "name": "--start",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Start date (format: 2020-01-01, default: start of the month)",
+                    "default": null
+                },
+                {
+                    "name": "--end",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "End date (format: 2020-01-31, default: end of the month)",
+                    "default": null
+                },
+                {
+                    "name": "--timezone",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Timezone for start and end date query (fallback: users timezone)",
+                    "default": null
+                },
+                {
+                    "name": "--customer",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Comma separated list of customer IDs",
+                    "default": null
+                },
+                {
+                    "name": "--project",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Comma separated list of project IDs",
+                    "default": null
+                },
+                {
+                    "name": "--by-customer",
+                    "shortcut": "",
+                    "accept_value": false,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "If set, one invoice for each active customer in the given timerange is created",
+                    "default": false
+                },
+                {
+                    "name": "--by-project",
+                    "shortcut": "",
+                    "accept_value": false,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "If set, one invoice for each active project in the given timerange is created",
+                    "default": false
+                },
+                {
+                    "name": "--set-exported",
+                    "shortcut": "",
+                    "accept_value": false,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "[DEPRECATED] this flag has no meaning any more: invoiced items are always exported",
+                    "default": false
+                },
+                {
+                    "name": "--template",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Invoice template",
+                    "default": null
+                },
+                {
+                    "name": "--search",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Search term to filter invoice entries",
+                    "default": null
+                },
+                {
+                    "name": "--exported",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Exported filter for invoice entries (possible values: exported, all), by default only \"not exported\" items are fetched",
+                    "default": null
+                },
+                {
+                    "name": "--preview",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Absolute path for a rendered preview of the invoice, which will neither be saved nor the items be marked as exported.",
+                    "default": null
+                },
+                {
+                    "name": "--preview-unique",
+                    "shortcut": "",
+                    "accept_value": false,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Adds a unique part to the filename of the generated invoice preview file, so there is no chance that they get overwritten on same project name.",
+                    "default": false
+                }
+            ]
+        },
+        "mail:test": {
+            "description": "Send a test email using MAILER_URL and MAILER_FROM",
+            "arguments": [
+                {
+                    "name": "to",
+                    "is_required": true,
+                    "is_array": false,
+                    "description": "The email address to send the email to",
+                    "default": null
+                }
+            ],
+            "options": [
+                {
+                    "name": "--template",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": true,
+                    "is_multiple": false,
+                    "description": "Send a specific email template with test data, one of: email_changed, username_changed, password_changed, totp_enabled, totp_disabled, access_token_created, access_token_deleted, password_forgotten",
+                    "default": null
+                },
+                {
+                    "name": "--language",
+                    "shortcut": "",
+                    "accept_value": true,
+                    "is_value_required": true,
+                    "is_multiple": false,
+                    "description": "The language of the email template, e.g. \"de\" (default: \"en\")",
+                    "default": null
+                }
+            ]
+        },
+        "timesheet:stop-all": {
+            "description": "Stop all running timesheets immediately",
+            "arguments": [],
+            "options": []
+        },
+        "user:activate": {
+            "description": "Activate a user",
+            "arguments": [
+                {
+                    "name": "username",
+                    "is_required": true,
+                    "is_array": false,
+                    "description": "The username",
+                    "default": null
+                }
+            ],
+            "options": []
+        },
+        "user:create": {
+            "description": "Create a new user",
+            "arguments": [
+                {
+                    "name": "username",
+                    "is_required": true,
+                    "is_array": false,
+                    "description": "A name for the new user (must be unique)",
+                    "default": null
+                },
+                {
+                    "name": "email",
+                    "is_required": true,
+                    "is_array": false,
+                    "description": "Email address of the new user (must be unique)",
+                    "default": null
+                },
+                {
+                    "name": "role",
+                    "is_required": false,
+                    "is_array": false,
+                    "description": "A comma separated list of user roles, e.g. \"ROLE_USER,ROLE_ADMIN\"",
+                    "default": "ROLE_USER"
+                },
+                {
+                    "name": "password",
+                    "is_required": false,
+                    "is_array": false,
+                    "description": "Password for the new user (requested if not provided)",
+                    "default": null
+                }
+            ],
+            "options": [
+                {
+                    "name": "--request-password",
+                    "shortcut": "",
+                    "accept_value": false,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "The user needs to set a new password during next login",
+                    "default": false
+                },
+                {
+                    "name": "--ignore-existing",
+                    "shortcut": "",
+                    "accept_value": false,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Exit successfully instead of failing if the username or email is already in use",
+                    "default": false
+                }
+            ]
+        },
+        "user:deactivate": {
+            "description": "Deactivate a user",
+            "arguments": [
+                {
+                    "name": "username",
+                    "is_required": true,
+                    "is_array": false,
+                    "description": "The username",
+                    "default": null
+                }
+            ],
+            "options": []
+        },
+        "user:demote": {
+            "description": "Demote a user by removing a role",
+            "arguments": [
+                {
+                    "name": "username",
+                    "is_required": true,
+                    "is_array": false,
+                    "description": "The username",
+                    "default": null
+                },
+                {
+                    "name": "role",
+                    "is_required": false,
+                    "is_array": false,
+                    "description": "The role",
+                    "default": null
+                }
+            ],
+            "options": [
+                {
+                    "name": "--super",
+                    "shortcut": "",
+                    "accept_value": false,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Instead specifying role, use this to quickly add the super administrator role",
+                    "default": false
+                }
+            ]
+        },
+        "user:list": {
+            "description": "List all users",
+            "arguments": [],
+            "options": []
+        },
+        "user:login-link": {
+            "description": "Create a URL that can be used to login as that user",
+            "arguments": [
+                {
+                    "name": "email",
+                    "is_required": true,
+                    "is_array": false,
+                    "description": "The email of the user",
+                    "default": null
+                }
+            ],
+            "options": [
+                {
+                    "name": "--password-reset",
+                    "shortcut": "",
+                    "accept_value": false,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Whether the user needs to reset the password afterwards",
+                    "default": false
+                },
+                {
+                    "name": "--all-auth",
+                    "shortcut": "",
+                    "accept_value": false,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Ignore that the user is using an external authentication system",
+                    "default": false
+                },
+                {
+                    "name": "--absolute",
+                    "shortcut": "",
+                    "accept_value": false,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Generate an absolute URL including scheme and host (configured via DEFAULT_URI)",
+                    "default": false
+                }
+            ]
+        },
+        "user:password": {
+            "description": "Change the password of a user",
+            "arguments": [
+                {
+                    "name": "username",
+                    "is_required": true,
+                    "is_array": false,
+                    "description": "The username",
+                    "default": null
+                },
+                {
+                    "name": "password",
+                    "is_required": false,
+                    "is_array": false,
+                    "description": "The password",
+                    "default": null
+                }
+            ],
+            "options": []
+        },
+        "user:promote": {
+            "description": "Promotes a user by adding a role",
+            "arguments": [
+                {
+                    "name": "username",
+                    "is_required": true,
+                    "is_array": false,
+                    "description": "The username",
+                    "default": null
+                },
+                {
+                    "name": "role",
+                    "is_required": false,
+                    "is_array": false,
+                    "description": "The role",
+                    "default": null
+                }
+            ],
+            "options": [
+                {
+                    "name": "--super",
+                    "shortcut": "",
+                    "accept_value": false,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Instead specifying role, use this to quickly add the super administrator role",
+                    "default": false
+                }
+            ]
+        },
+        "version": {
+            "description": "Show version information",
+            "arguments": [],
+            "options": [
+                {
+                    "name": "--short",
+                    "shortcut": "",
+                    "accept_value": false,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Display the version only",
+                    "default": false
+                },
+                {
+                    "name": "--number",
+                    "shortcut": "",
+                    "accept_value": false,
+                    "is_value_required": false,
+                    "is_multiple": false,
+                    "description": "Display the version identifier only only",
+                    "default": false
+                }
+            ]
+        }
+    },
+    "roles": {
+        "one role": {
+            "stored": "YToxOntpOjA7czoxNjoiUk9MRV9TVVBFUl9BRE1JTiI7fQ==",
+            "json": "[\"ROLE_SUPER_ADMIN\"]"
+        },
+        "no role": {
+            "stored": "YTowOnt9",
+            "json": "[]"
+        },
+        "the same role": {
+            "stored": "YToyOntpOjA7czoxOiJBIjtpOjQ7czoxOiJBIjt9",
+            "json": "[\"A\"]"
+        },
+        "names as keys": {
+            "stored": "YToxOntzOjE6IngiO3M6MToiQSI7fQ==",
+            "json": "[\"A\"]"
+        },
+        "slash and umlaut": {
+            "stored": "YToxOntpOjA7czozOiIvw4QiO30=",
+            "json": "[\"\\/\\u00c4\"]"
+        },
+        "JSON": {
+            "stored": "WyJCIiwiQSIsIkIiXQ==",
+            "json": "[\"B\",\"A\"]"
+        },
+        "JSON object": {
+            "stored": "eyJ4IjoiQSJ9",
+            "json": "[\"A\"]"
+        },
+        "JSON text": {
+            "stored": "IkEi",
+            "json": null
+        },
+        "number": {
+            "stored": "YToxOntpOjA7aTo1O30=",
+            "json": null
+        },
+        "null": {
+            "stored": "YToyOntpOjA7TjtpOjE7czoxOiJBIjt9",
+            "json": null
+        },
+        "list in a list": {
+            "stored": "YToxOntpOjA7YTowOnt9fQ==",
+            "json": null
+        },
+        "object": {
+            "stored": "Tzo4OiJzdGRDbGFzcyI6MDp7fQ==",
+            "json": null
+        },
+        "text": {
+            "stored": "czoxOiJBIjs=",
+            "json": null
+        },
+        "empty": {
+            "stored": "",
+            "json": null
+        },
+        "broken": {
+            "stored": "YToxOntpOjA7czo5OiJBIjt9",
+            "json": null
+        },
+        "empty name": {
+            "stored": "YToxOntpOjA7czowOiIiO30=",
+            "json": "[\"\"]"
+        },
+        "digits": {
+            "stored": "YToyOntpOjA7czoxOiIxIjtpOjE7czoyOiIwMSI7fQ==",
+            "json": "[\"1\",\"01\"]"
+        },
+        "not UTF-8": {
+            "stored": "YToxOntpOjA7czoxOiL/Ijt9",
+            "json": "error"
+        }
+    },
+    "languages": {
+        "de": "de",
+        "de_AT": "de",
+        "xx": "en",
+        "xx_DE": "en",
+        "pt_AO": "pt",
+        "zh_CN": "en",
+        "zh": "en",
+        "nb": "en",
+        "no_NO": "en",
+        "": "en",
+        "fr-FR": "en",
+        "DE": "en",
+        "deu_DE": "en",
+        "_de": "en"
+    }
+}

@@ -1,0 +1,1 @@
+ALTER TABLE kimai2_users ADD account VARCHAR(30) DEFAULT NULL;

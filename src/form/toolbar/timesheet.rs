@@ -270,12 +270,16 @@ pub fn selected(data: &Value) -> Result<Vec<Object>, Error> {
 }
 
 /// The teams with the ids of their members.
-fn selected_teams(teams: &Value) -> Result<Vec<Team>, Error> {
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn selection_of(teams: &[Object]) -> Result<Vec<Team>, Error> {
     let mut selection = Vec::new();
-    for team in selected(teams)? {
-        let users = members(&team)?;
+    for team in teams {
+        let users = members(team)?;
         selection.push(Team {
-            id: id(&team)?,
+            id: id(team)?,
             is_led: false,
             members: ids(&users)?,
         });
@@ -309,7 +313,7 @@ pub fn apply(form: &FormRef, query: &mut TimesheetQuery) -> Result<(), Error> {
                 continue;
             }
             "teams" if field.is_synchronized() => {
-                query.teams = selected_teams(&field.get_data()?)?;
+                query.teams = selection_of(&selected(&field.get_data()?)?)?;
                 continue;
             }
             _ if !is_valid(&field)? => continue,

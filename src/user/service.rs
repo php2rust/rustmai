@@ -97,6 +97,25 @@ impl UserService {
         } else {
             &[]
         };
+        self.save_in_groups(user, groups, is_new)
+    }
+
+    /// `updateUser($user, ['PasswordUpdate'])`: stores a user with a new
+    /// password, which must obey the rules.
+    ///
+    /// # Errors
+    ///
+    /// See [`Self::save`].
+    pub fn update_password(&self, user: &Object) -> Result<(), SaveError> {
+        self.save_in_groups(user, &["PasswordUpdate"], false)
+    }
+
+    fn save_in_groups(
+        &self,
+        user: &Object,
+        groups: &[&str],
+        is_new: bool,
+    ) -> Result<(), SaveError> {
         check_groups(&self.validator, user, groups)?;
         let has_new_password = Self::hash(user, "plainPassword", "password")?;
         Self::hash(user, "plainApiToken", "apiToken")?;

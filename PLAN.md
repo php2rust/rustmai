@@ -51,7 +51,10 @@ is corrected in the repository of that port, not here.
    search, preview, calculators, numbers, templates and states, their files as
    HTML, PDF, Word and Excel, the upload of own documents, the export of the
    list, and their part of the API.
-9. Console commands and database migrations.
+9. **Console commands and database migrations: done.** The installation of the
+   database and the update of an older one, with the 83 migrations of Kimai,
+   on MariaDB and on MySQL; the commands for users, their roles and passwords,
+   invoices, exports, the test mail, running records, plugins and the version.
 
 ## Decisions
 
@@ -70,7 +73,7 @@ is corrected in the repository of that port, not here.
 
 ## Not ported in phase 1
 
-- SAML, LDAP and login links.
+- SAML and LDAP.
 - The limit for unknown session ids (250 each hour) and trusted proxies.
 - The new hash of an old password at the sign-in.
 
@@ -254,6 +257,21 @@ makes to Parsedown: an image is only a link, and HTML stays text.
   password, in the memory of the process. A new start sets them to zero. With
   more than one process, each has its own count.
 
+## Not ported in the console
+
+- `kimai:reload`, because the program has no cache on the disk.
+- `kimai:reset:dev`, `kimai:reset:test`, `kimai:reset:locales` and
+  `kimai:translations`, which are for the developers of Kimai.
+- The options of `kimai:plugins` that install packages of PHP plugins, and the
+  installer of a bundle.
+- The way back of a migration (`down()`). Kimai does not use it for an update.
+
+## Different in the console
+
+- The installation makes no `var/` directory and clears no cache.
+- Symfony 8 has other options for each command than Symfony 6.4, such as
+  `--silent`. `--env`, `--no-debug` and `--profile` do not exist here.
+
 ## Not ported in the API
 
 - The old tokens (`X-AUTH-USER` and `X-AUTH-TOKEN`), which Kimai removes in a
@@ -281,4 +299,4 @@ Each one has a workaround here, which goes away when the port is corrected.
 
 - The link to the source code (section 13 of the licence) is in the footer
   and on the About page. Put it on the sign-in page too.
-- Phases 1 to 8, and a database installation that does not need Kimai.
+- A test by users with real data.

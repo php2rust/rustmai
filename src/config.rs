@@ -4,7 +4,12 @@ use std::env;
 use std::net::SocketAddr;
 use std::path::PathBuf;
 
+use symfony_routing::request_context::RequestContext;
+
 use crate::trusted_hosts;
+
+/// The host of an address that nobody set.
+const LOCAL_HOST: &str = "localhost";
 
 /// The address when `LISTEN_ADDR` is not set.
 const DEFAULT_LISTEN_ADDR: &str = "127.0.0.1:8002";
@@ -33,6 +38,9 @@ pub struct Config {
     /// `TRUSTED_HOSTS`: the names of this server. A mail has links only when
     /// they are known.
     pub trusted_hosts: String,
+    /// `DEFAULT_URI`: the address of this server for a console command, which
+    /// has no request.
+    pub default_uri: Option<String>,
     /// `TRUSTED_PROXIES`: the addresses of the proxies in front of this
     /// server, with a comma between two.
     pub trusted_proxies: Vec<String>,
@@ -52,6 +60,17 @@ impl Config {
     /// A mail server is set.
     pub fn has_mailer(&self) -> bool {
         !self.mailer_url.starts_with("null://")
+    }
+
+    /// A mail can have links: a request has a trusted name of this server, or
+    /// a console command knows its address.
+    pub fn has_known_host(&self) -> bool {
+        let Some(uri) = &self.default_uri else {
+            return !self.trusted_hosts.is_empty();
+        };
+        let context =
+            RequestContext::from_uri(uri.as_bytes(), LOCAL_HOST.as_bytes(), b"http", 80, 443);
+        context.host().as_bytes() != LOCAL_HOST.as_bytes()
     }
 
     /// Reads the environment.
@@ -82,6 +101,7 @@ impl Config {
             },
             mailer_from: optional("MAILER_FROM"),
             trusted_hosts: trusted_hosts::pattern(&optional("TRUSTED_HOSTS")),
+            default_uri: None,
             trusted_proxies: optional("TRUSTED_PROXIES")
                 .split(',')
                 .map(|proxy| proxy.trim().to_owned())

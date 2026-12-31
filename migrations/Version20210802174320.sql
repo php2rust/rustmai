@@ -1,0 +1,2 @@
+ALTER TABLE kimai2_teams DROP FOREIGN KEY FK_3BEDDC7F8F7DE5D7;
+ALTER TABLE kimai2_teams DROP teamlead_id;

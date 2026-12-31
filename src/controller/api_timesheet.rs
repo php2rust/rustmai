@@ -255,7 +255,7 @@ fn active(services: &Arc<Services>, _: &RequestHandle, _: &[Value]) -> Result<Re
     deny_access_unless_granted(services, "view_own_timesheet")?;
     let user = current_user(services)?;
     let manager = services.database.manager().map_err(throwable)?;
-    let records = active_entries(manager, user.id()).map_err(throwable)?;
+    let records = active_entries(manager, Some(user.id())).map_err(throwable)?;
     render_list(services, &records, expanded_timesheet)
 }
 

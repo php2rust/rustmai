@@ -148,3 +148,27 @@ made only for the comparison, and `reset.sql` deletes them:
 ```sh
 SHOW=1 python3 compare/api.py access tokens
 ```
+
+## Console commands
+
+`console.py` runs the commands of `console.json` in Kimai and in the port. It
+compares the output, the exit code, the files, the mails and the rows of the
+database. The text at the start of the script names the variables. Give names
+to run a part of the cases, so that three pairs of servers can share the work:
+
+```sh
+python3 compare/console.py export "user create"
+```
+
+## Updates of the database
+
+`upgrade.py` lets Kimai make the tables of an older version, fills them with
+the rows in `upgrade/`, and updates one copy with Kimai and one with the port.
+It compares the definitions of the tables, all rows and the list of the
+migrations. Run it on MariaDB and on MySQL, because some migrations have other
+statements there. The user of the database must be allowed to make and delete
+databases:
+
+```sh
+python3 compare/upgrade.py early late
+```

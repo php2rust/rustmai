@@ -1,0 +1,4 @@
+The <info>kimai:user:demote</info> command demotes a user by removing a role
+
+  <info>%command.full_name% susan_super ROLE_TEAMLEAD</info>
+  <info>%command.full_name% --super susan_super</info>

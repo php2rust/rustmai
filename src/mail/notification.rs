@@ -84,6 +84,11 @@ impl SecurityNotificationMailer {
         }
     }
 
+    /// The mailer for a mail with another content.
+    pub const fn mailer(&self) -> &KimaiMailer {
+        &self.mailer
+    }
+
     /// `kernel.trusted_hosts` has a name.
     pub const fn has_trusted_host(&self) -> bool {
         self.has_trusted_host
@@ -98,6 +103,15 @@ impl SecurityNotificationMailer {
                 tracing::error!("Failed sending security notification: {message}");
             }
         }
+    }
+
+    /// Sends the mails about a change.
+    ///
+    /// # Errors
+    ///
+    /// A mail cannot be made or sent.
+    pub fn send(&self, change: &Change) -> Result<(), Thrown> {
+        self.send_change(change).into_iter().collect()
     }
 
     /// One result for each mail: the server can refuse the old address of a
@@ -158,7 +172,11 @@ impl SecurityNotificationMailer {
     }
 
     /// `sendEmailChanged($user, $previousEmail, $recipient)`.
-    fn send_email_changed(
+    ///
+    /// # Errors
+    ///
+    /// The mail cannot be made or sent.
+    pub fn send_email_changed(
         &self,
         user: &Object,
         previous: &str,

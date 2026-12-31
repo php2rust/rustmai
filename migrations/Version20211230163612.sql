@@ -1,0 +1,1 @@
+ALTER TABLE kimai2_invoices ADD comment LONGTEXT DEFAULT NULL;
