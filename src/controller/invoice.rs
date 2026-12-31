@@ -27,7 +27,7 @@ use super::{
     invoice_archive, invoice_file, invoice_template, redirect_to, redirect_to_route, render, url,
 };
 use crate::date_time_factory::{DateTimeFactory, end_of_month, start_of_month};
-use crate::doctrine::entity::{id, id_of, related, write};
+use crate::doctrine::entity::{id, id_of};
 use crate::doctrine::mapping::CUSTOMER;
 use crate::error::throwable;
 use crate::form::invoice::INVOICE_CUSTOMER_FORM;
@@ -345,13 +345,6 @@ fn create(
         return redirect_to_route(services, request, ROUTE);
     }
     with_model(services, request, customer, |model| {
-        let customer = &model.customer;
-        let template = related(customer, "invoiceTemplate").map_err(throwable)?;
-        if template.is_none() {
-            let template = Value::Object(model.template.clone());
-            write(customer, "invoiceTemplate", template).map_err(throwable)?;
-            services.database.store(customer).map_err(throwable)?;
-        }
         let invoice = invoice_file::create(services, request, model)?;
         flash(request, "success", UPDATE_SUCCESS)?;
         let id = id_of(&invoice).map_err(throwable)?;

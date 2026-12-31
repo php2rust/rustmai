@@ -35,12 +35,12 @@ use crate::user::User;
 const WORD: &str = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 /// The files of the stored invoices.
-pub(super) fn archive(services: &Services) -> Archive {
+pub(crate) fn archive(services: &Services) -> Archive {
     Archive::new(&services.config().data_dir)
 }
 
 /// The file of an invoice.
-pub(super) struct File {
+pub(crate) struct File {
     /// The name without the extension.
     name: String,
     renderer: Renderer,
@@ -57,6 +57,13 @@ impl File {
             Renderer::Workbook => "xlsx",
         };
         format!("{}.{extension}", self.name)
+    }
+
+    /// The name of the file, which a page does not have, and the content.
+    pub(crate) fn into_parts(self) -> (Option<String>, Vec<u8>) {
+        let name = self.stored_name();
+        let name = (self.renderer != Renderer::Html).then_some(name);
+        (name, self.content)
     }
 
     /// The answer that shows the file. The browser stores a Word document or
@@ -151,7 +158,7 @@ fn fill(
 }
 
 /// `renderInvoice($model, $dispatcher, true)`.
-pub(super) fn preview(
+pub(crate) fn preview(
     services: &Services,
     request: &RequestHandle,
     model: &Model<'_>,
@@ -190,8 +197,9 @@ fn entity(model: &Model<'_>, file: &str) -> Result<Object, Throwable> {
 }
 
 /// `createInvoice($model, $dispatcher)`: stores the file and the invoice, and
-/// marks the records as exported.
-pub(super) fn create(
+/// marks the records as exported. The template becomes that of the customer, if
+/// the customer has none.
+pub(crate) fn create(
     services: &Services,
     request: &RequestHandle,
     model: &Model<'_>,
@@ -209,6 +217,12 @@ pub(super) fn create(
     archive.store(&name, &file.content).map_err(throwable)?;
 
     let invoice = entity(model, &name)?;
+    let customer = &model.customer;
+    let own = related(customer, "invoiceTemplate").map_err(throwable)?;
+    if own.is_none() {
+        let template = Value::Object(model.template.clone());
+        write(customer, "invoiceTemplate", template).map_err(throwable)?;
+    }
     if let Err(error) = database.store(&invoice) {
         // Without the invoice, nobody can delete the file.
         archive.remove(&name).map_err(throwable)?;
@@ -221,7 +235,7 @@ pub(super) fn create(
 }
 
 /// `createModel($query)`: the invoice for one customer.
-pub(super) fn model<'a>(
+pub(crate) fn model<'a>(
     services: &'a Services,
     user: &User,
     query: &Query,

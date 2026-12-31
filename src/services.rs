@@ -197,9 +197,8 @@ impl Services {
             config.mailer_url.clone(),
             config.mailer_from.clone(),
         );
-        let has_trusted_host = !config.trusted_hosts.is_empty();
         let notifications =
-            SecurityNotificationMailer::new(mailer, Arc::clone(&router), has_trusted_host);
+            SecurityNotificationMailer::new(mailer, Arc::clone(&router), config.has_known_host());
         let notifications = Arc::new(notifications);
         database
             .listen_for_accounts(&notifications)

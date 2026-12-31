@@ -22,38 +22,33 @@ use crate::user::User;
 
 /// What a file shows.
 pub(super) struct PdfExport<'a> {
-    /// The name of the file without its extension.
-    pub name: String,
     pub shows_rates: bool,
     /// The end of the period.
     pub end: Option<DateTimeImmutable>,
     /// The variable `query`.
     pub query: Value,
     pub records: &'a [Timesheet],
-    /// If the browser shows the file or stores it.
-    pub disposition: &'a str,
 }
 
 impl PdfExport<'_> {
     /// `render($exportItems, $query)`.
-    pub(super) fn response(
+    pub(super) fn content(
         &self,
         services: &Services,
         request: &RequestHandle,
         user: &User,
         exporter: &Exporter,
-    ) -> Result<Response, Throwable> {
-        let content = match &exporter.kind {
-            Kind::Pdf(template) => self.document(services, request, user, template)?,
+    ) -> Result<Vec<u8>, Throwable> {
+        match &exporter.kind {
+            Kind::Pdf(template) => self.document(services, request, user, template),
             Kind::PdfTable(template, options) => self.table(
                 services,
                 request,
                 user,
                 (&exporter.title, template, options),
-            )?,
-            _ => return Err(message("the exporter makes no PDF file")),
-        };
-        pdf_response(content, &self.name, self.disposition)
+            ),
+            _ => Err(message("the exporter makes no PDF file")),
+        }
     }
 
     /// The variables with the records and their sums.

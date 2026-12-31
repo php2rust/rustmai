@@ -36,6 +36,14 @@ impl DateTimeFactory {
         }
     }
 
+    /// The factory for now in a time zone.
+    pub fn in_zone(zone: &DateTimeZone, starts_on_sunday: bool) -> Self {
+        Self::new(
+            DateTimeImmutable::now().set_timezone(zone),
+            starts_on_sunday,
+        )
+    }
+
     /// `createByUser($user)`.
     ///
     /// # Errors
@@ -44,10 +52,7 @@ impl DateTimeFactory {
     pub fn for_user(user: &User) -> Result<Self, Thrown> {
         let zone = DateTimeZone::new(user.timezone()).map_err(exception)?;
         let starts_on_sunday = user.first_day_of_week() == "sunday";
-        Ok(Self::new(
-            DateTimeImmutable::now().set_timezone(&zone),
-            starts_on_sunday,
-        ))
+        Ok(Self::in_zone(&zone, starts_on_sunday))
     }
 
     /// `createDateTime($text)`: a date that a text describes from now.

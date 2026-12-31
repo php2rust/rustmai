@@ -251,15 +251,15 @@ fn export(
         query: &query.records,
         view: query_view(None, &query.records),
         shows_rates: services.is_granted("view_rate_other_timesheet")?,
-        // Only a file that a user can make again is shown in the browser.
-        disposition: if query.marks_as_exported {
-            DISPOSITION_ATTACHMENT
-        } else {
-            DISPOSITION_INLINE
-        },
         page: Page::Sums,
     };
-    let response = export.response(services, request, &user, &exporter, records)?;
+    let document = export.document(services, request, &user, &exporter, records)?;
+    // Only a file that a user can make again is shown in the browser.
+    let response = document.response(if query.marks_as_exported {
+        DISPOSITION_ATTACHMENT
+    } else {
+        DISPOSITION_INLINE
+    })?;
     if query.marks_as_exported {
         timesheet::set_exported(&services.database, &ids).map_err(throwable)?;
     }

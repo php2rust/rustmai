@@ -11,7 +11,7 @@ use symfony_console::style::symfony_style::SymfonyStyle;
 use super::environment::Environment;
 use super::{
     ConsoleCommand, Definition, Result, SUCCESS, allow, argument, flag, has_flag, invalid, require,
-    text,
+    runtime, text,
 };
 use crate::doctrine::entity::read_text;
 use crate::user::entity::add_role;
@@ -92,7 +92,7 @@ impl ConsoleCommand for SetRole {
         }
         if role.is_none() && !is_super {
             let message = "Not enough arguments, pass a role or use --super.";
-            return Err(ConsoleError::Runtime(message.to_owned()));
+            return Err(runtime(message));
         }
         let environment = Environment::new()?;
         let user = environment.user(&argument(input, "username")?)?;

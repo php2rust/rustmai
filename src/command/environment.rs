@@ -10,7 +10,7 @@ use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_routing::request_context::RequestContext;
 
-use super::{Result, failure, invalid};
+use super::{Result, failure, invalid, runtime};
 use crate::config::Config;
 use crate::locales;
 use crate::repository::user::find_by_identifier;
@@ -27,9 +27,13 @@ pub struct Environment {
     pub request: RequestHandle,
 }
 
-/// The settings of the process.
+/// The settings of the process, with the address in `DEFAULT_URI`.
 pub fn config() -> Result<Config> {
-    Config::from_env().map_err(ConsoleError::Runtime)
+    let mut config = Config::from_env().map_err(runtime)?;
+    let uri = env::var("DEFAULT_URI").unwrap_or_default();
+    let uri = Some(uri).filter(|uri| !uri.is_empty());
+    config.default_uri = Some(uri.unwrap_or_else(|| DEFAULT_URI.to_owned()));
+    Ok(config)
 }
 
 impl Environment {
@@ -41,13 +45,12 @@ impl Environment {
     /// The settings are not valid, or the database does not answer.
     pub fn new() -> Result<Self> {
         let application = Application::new(config()?);
-        let application = application.map_err(|error| ConsoleError::Runtime(error.to_string()))?;
+        let application = application.map_err(runtime)?;
         let services = Services::new(Arc::new(application)).map_err(failure)?;
-        let uri = env::var("DEFAULT_URI").unwrap_or_default();
-        let uri = if uri.is_empty() { DEFAULT_URI } else { &uri };
+        let uri = services.config().default_uri.clone().unwrap_or_default();
         let context = RequestContext::from_uri(uri.as_bytes(), b"localhost", b"http", 80, 443);
         services.router.context().with_mut(|known| *known = context);
-        let request = Request::create(uri).map_err(|error| invalid(error.to_string()))?;
+        let request = Request::create(&uri).map_err(|error| invalid(error.to_string()))?;
         let request = RequestHandle::new(request);
         services.request_stack.push(request.clone());
         Ok(Self { services, request })

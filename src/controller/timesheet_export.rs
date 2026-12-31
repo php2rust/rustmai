@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::date::object::DateTime;
-use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpString, Thrown, Value, php_array};
 use php2rs_doctrine_orm::run_now::run_now;
 use symfony_http_foundation::binary_file_response::{self, FileArgument, TempFile};
 use symfony_http_foundation::header_utils::DISPOSITION_ATTACHMENT;
@@ -17,7 +17,7 @@ use symfony_security_core::user::UserRef;
 use symfony_security_core::user::user_interface::user_value;
 use symfony_translation_contracts::TranslatorInterface as _;
 
-use super::pdf_export::PdfExport;
+use super::pdf_export::{PdfExport, pdf_response};
 use super::search::handle_search;
 use super::timesheet::{Records, new_query, toolbar_form};
 use super::{deny_access_unless_granted, locale, redirect_to_route, render};
@@ -87,70 +87,105 @@ pub(super) fn export(
         view: query_view((!kind.is_team()).then_some(&account), &query),
         query: &query,
         shows_rates: services.is_granted(&kind.permission("view_rate"))?,
-        disposition: DISPOSITION_ATTACHMENT,
         page: Page::List,
     };
-    export.response(services, request, user, &exporter, records)
+    export
+        .document(services, request, user, &exporter, records)?
+        .response(DISPOSITION_ATTACHMENT)
 }
 
 /// The page that the browser prints.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Page {
+pub(crate) enum Page {
     /// Only the records.
     List,
     /// The records with the sums and the budgets.
     Sums,
 }
 
+/// The result of an export.
+pub(crate) enum Document {
+    /// A page that has no name.
+    Page(Response),
+    Pdf(String, Vec<u8>),
+    Spreadsheet(String, FileFormat, Vec<u8>),
+}
+
+impl Document {
+    /// The answer to a request. `disposition` tells if the browser shows a PDF
+    /// file or stores it.
+    pub(super) fn response(self, disposition: &str) -> Result<Response, Throwable> {
+        match self {
+            Self::Page(page) => Ok(page),
+            Self::Pdf(name, content) => pdf_response(content, &name, disposition),
+            Self::Spreadsheet(name, format, content) => {
+                let name = format!("{name}.{}", format.extension());
+                attachment(content, &name, format.content_type())
+            }
+        }
+    }
+
+    /// The name of the file, if it has one, and the content.
+    pub(crate) fn into_file(self) -> (Option<String>, Vec<u8>) {
+        match self {
+            Self::Page(page) => {
+                let content = page.get_content().map(PhpString::as_bytes);
+                (None, content.unwrap_or_default().to_vec())
+            }
+            Self::Pdf(name, content) => (Some(format!("{name}.pdf")), content),
+            Self::Spreadsheet(name, format, content) => {
+                (Some(format!("{name}.{}", format.extension())), content)
+            }
+        }
+    }
+}
+
 /// What each file format needs.
-pub(super) struct Export<'a> {
+pub(crate) struct Export<'a> {
     pub query: &'a TimesheetQuery,
     /// The search for a template.
     pub view: Value,
     pub shows_rates: bool,
-    /// If the browser shows a PDF file or stores it.
-    pub disposition: &'a str,
     pub page: Page,
 }
 
 impl Export<'_> {
     /// `render($exportItems, $query)`.
-    pub(super) fn response(
+    pub(crate) fn document(
         self,
         services: &Services,
         request: &RequestHandle,
         user: &User,
         exporter: &Exporter,
         records: Vec<Object>,
-    ) -> Result<Response, Throwable> {
+    ) -> Result<Document, Throwable> {
         if (&exporter.kind, self.page) == (&Kind::Print, Page::List) {
-            return print(services, request, self.view, records);
+            return print(services, request, self.view, records).map(Document::Page);
         }
         let records: Vec<_> = records.into_iter().map(Timesheet::from_object).collect();
         let name = file_name(services, self.query).map_err(throwable)?;
         if let Kind::Spreadsheet(format, template) = &exporter.kind {
             let columns = columns(&template.columns, self.shows_rates);
             let content = file(request, *format, template, columns, &records)?;
-            let name = format!("{name}.{}", format.extension());
-            return attachment(content, &name, format.content_type());
+            return Ok(Document::Spreadsheet(name, *format, content));
         }
         let document = PdfExport {
-            name,
             shows_rates: self.shows_rates,
             end: self.query.end.clone(),
             query: self.view,
             records: &records,
-            disposition: self.disposition,
         };
         if exporter.kind == Kind::Print {
-            return document.print(services, request, user);
+            let page = document.print(services, request, user)?;
+            return Ok(Document::Page(page));
         }
-        document.response(services, request, user, exporter)
+        let content = document.content(services, request, user, exporter)?;
+        Ok(Document::Pdf(name, content))
     }
 }
 
 /// The search for a template. Only the list of the own records has a user.
-pub(super) fn query_view(user: Option<&UserRef>, query: &TimesheetQuery) -> Value {
+pub(crate) fn query_view(user: Option<&UserRef>, query: &TimesheetQuery) -> Value {
     let user = user.map_or(Value::Null, user_value);
     let date =
         |date: &Option<DateTimeImmutable>| date.clone().map_or(Value::Null, DateTime::object);

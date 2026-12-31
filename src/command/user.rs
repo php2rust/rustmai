@@ -22,7 +22,7 @@ use super::environment::Environment;
 use super::information::cells;
 use super::{
     ConsoleCommand, Definition, FAILURE, Result, SUCCESS, allow, argument, failure, flag, has_flag,
-    require, text,
+    require, runtime, text,
 };
 use crate::doctrine::entity::{read, read_text, write};
 use crate::doctrine::mapping::USER;
@@ -326,7 +326,7 @@ impl LoginLink {
         let link = login_link::handler(services)
             .map_err(failure)?
             .create_login_link(&owner, None, None, &php_array![])
-            .map_err(|error| ConsoleError::Runtime(error.to_string()))?;
+            .map_err(runtime)?;
         Ok(link.get_url().to_owned())
     }
 }

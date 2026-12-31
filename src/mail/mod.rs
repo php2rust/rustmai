@@ -61,8 +61,26 @@ impl TwigEnvironment for MailTwig {
     clippy::needless_pass_by_value,
     reason = "`map_err` gives the error by value"
 )]
-fn exception(error: impl ToString) -> Thrown {
+pub(crate) fn exception(error: impl ToString) -> Thrown {
     Thrown::new("RuntimeException", error.to_string(), 0)
+}
+
+/// The exception of the mailer. Its code is that of the answer of the server.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "`map_err` gives the error by value"
+)]
+fn refusal(error: symfony_mailer::exception::Error) -> Thrown {
+    Thrown::new(error.class().name(), error.message(), error.code())
+}
+
+/// The exception for an address or another part of a mail that is not valid.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "`map_err` gives the error by value"
+)]
+fn invalid(error: Error) -> Thrown {
+    Thrown::new(error.class_name(), error.message(), 0)
 }
 
 impl KimaiMailer {
@@ -101,8 +119,8 @@ impl KimaiMailer {
             .add_subscriber(Arc::new(listener.map_err(exception)?))
             .map_err(exception)?;
         let transport = Transport::from_dsn(&self.dsn, Some(Arc::new(dispatcher)), None);
-        let mailer = Mailer::new(transport.map_err(exception)?);
-        mailer.send(&message.into(), None).map_err(exception)
+        let mailer = Mailer::new(transport.map_err(refusal)?);
+        mailer.send(&message.into(), None).map_err(refusal)
     }
 
     /// `sendToUser($user, $message)`. A user who is not enabled gets no mail.
@@ -133,8 +151,5 @@ impl KimaiMailer {
 ///
 /// The address is not valid.
 pub fn address_to(message: &mut Email, address: &str) -> Result<(), Thrown> {
-    message
-        .to([address])
-        .map(drop)
-        .map_err(|error: Error| exception(error))
+    message.to([address]).map(drop).map_err(invalid)
 }

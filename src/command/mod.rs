@@ -5,8 +5,13 @@
 //! caches of PHP are not ported.
 
 mod environment;
+mod export;
 mod information;
 mod install;
+mod invoice;
+mod mail;
+mod selection;
+mod timesheet;
 mod user;
 mod user_role;
 
@@ -20,6 +25,7 @@ use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::{OPTIONAL, REQUIRED};
 use symfony_console::input::input_option::{Shortcut, VALUE_NONE};
 use symfony_console::output::output::OutputInterface;
+use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_http_kernel::exception::Throwable;
 
 use crate::constants;
@@ -30,6 +36,50 @@ type Result<T> = std::result::Result<T, ConsoleError>;
 const SUCCESS: i64 = 0;
 /// `Command::FAILURE`.
 const FAILURE: i64 = 1;
+
+/// Why a command stops.
+enum Stop {
+    /// The input is not correct. The command shows the message.
+    Refused(String),
+    Failed(ConsoleError),
+}
+
+impl From<&str> for Stop {
+    fn from(message: &str) -> Self {
+        Self::Refused(message.to_owned())
+    }
+}
+
+impl From<ConsoleError> for Stop {
+    fn from(error: ConsoleError) -> Self {
+        Self::Failed(error)
+    }
+}
+
+impl From<Thrown> for Stop {
+    fn from(error: Thrown) -> Self {
+        Self::Failed(ConsoleError::Thrown(error))
+    }
+}
+
+impl From<Throwable> for Stop {
+    fn from(error: Throwable) -> Self {
+        Self::Failed(failure(error))
+    }
+}
+
+impl Stop {
+    /// Shows the message, and gives the exit code.
+    fn report(self, input: &Input, output: &mut dyn OutputInterface) -> Result<i64> {
+        match self {
+            Self::Refused(message) => {
+                SymfonyStyle::new(input, output)?.error(&[&message])?;
+                Ok(FAILURE)
+            }
+            Self::Failed(error) => Err(error),
+        }
+    }
+}
 
 /// The attribute `#[AsCommand]` of a command.
 struct Definition {
@@ -107,6 +157,10 @@ pub fn application() -> Result<Application> {
     let mut application = Application::new(constants::SOFTWARE, constants::VERSION);
     application.add_commands(vec![
         command(install::Install)?,
+        command(export::Create)?,
+        command(invoice::Create)?,
+        command(mail::Test)?,
+        command(timesheet::StopAll)?,
         command(information::Plugins)?,
         command(information::Version)?,
         command(user::Create)?,
@@ -121,13 +175,28 @@ pub fn application() -> Result<Application> {
     Ok(application)
 }
 
+/// `new \RuntimeException($message)`.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "`map_err` gives the error by value"
+)]
+fn runtime(message: impl ToString) -> ConsoleError {
+    ConsoleError::Thrown(Thrown::new("RuntimeException", message.to_string(), 0))
+}
+
+/// The exception of a service.
+fn exception(error: &Throwable) -> Thrown {
+    let thrown = error.downcast_ref::<Thrown>().cloned();
+    thrown.unwrap_or_else(|| Thrown::new("RuntimeException", error.to_string(), 0))
+}
+
 /// An error of a service as the error of a command.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "`map_err` gives the error by value"
 )]
 fn failure(error: Throwable) -> ConsoleError {
-    ConsoleError::Runtime(error.to_string())
+    ConsoleError::Thrown(exception(&error))
 }
 
 /// `new \InvalidArgumentException($message)`.
@@ -168,6 +237,39 @@ fn flag<'a>(command: &'a mut Command, name: &str, text: &str) -> Result<&'a mut 
         Value::Null,
         SuggestedValues::default(),
     )
+}
+
+/// Adds an option with a value. `mode` tells if the value can be absent, and if
+/// the option can be there again.
+fn value<'a>(
+    command: &'a mut Command,
+    name: &str,
+    mode: i64,
+    text: &str,
+) -> Result<&'a mut Command> {
+    let suggestions = SuggestedValues::default();
+    let default = Value::Null;
+    command.add_option(name, Shortcut::None, Some(mode), text, default, suggestions)
+}
+
+/// The value of an option.
+fn option(input: &Input, name: &str) -> Result<Option<String>> {
+    Ok(text(&input.get_option(name)?))
+}
+
+/// The value of an option that is not empty for PHP, which also refuses a
+/// zero.
+fn filled(input: &Input, name: &str) -> Result<Option<String>> {
+    let value = option(input, name)?;
+    Ok(value.filter(|value| !["", "0"].contains(&value.as_str())))
+}
+
+/// All values of an option.
+fn options(input: &Input, name: &str) -> Result<Vec<String>> {
+    Ok(match input.get_option(name)? {
+        Value::Array(values) => values.values().filter_map(text).collect(),
+        _ => Vec::new(),
+    })
 }
 
 /// The text of an argument or an option, or nothing for `null`.
