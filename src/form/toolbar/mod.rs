@@ -11,6 +11,7 @@ pub mod activity;
 pub mod calendar;
 pub mod customer;
 pub mod export;
+pub mod invoice;
 pub mod project;
 pub mod tag;
 pub mod team;

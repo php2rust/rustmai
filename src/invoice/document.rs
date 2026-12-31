@@ -134,3 +134,51 @@ pub fn all(directory: &Path) -> Vec<Document> {
 pub fn find(directory: &Path, id: &str) -> Option<Document> {
     all(directory).into_iter().find(|known| known.id() == id)
 }
+
+/// The name of a file that a user uploads.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DocumentName<'a> {
+    /// The name in the browser of the user.
+    original: &'a str,
+    extension: &'static str,
+}
+
+impl<'a> DocumentName<'a> {
+    /// The extensions that a renderer can use.
+    pub const EXTENSIONS: [&'static str; 2] = [".docx", ".xlsx"];
+    /// The largest number of characters without the extension.
+    pub const MAX_LENGTH: usize = 20;
+
+    /// The parts of a name, or `None` if it has another extension.
+    pub fn parse(original: &'a str) -> Option<Self> {
+        let mut extensions = Self::EXTENSIONS.into_iter();
+        let extension = extensions.find(|extension| original.ends_with(extension))?;
+        Some(Self {
+            original,
+            extension,
+        })
+    }
+
+    /// The name without its extension.
+    fn stem(&self) -> String {
+        self.original.replace(self.extension, "")
+    }
+
+    /// If the file can keep its name.
+    pub fn has_permitted_characters(&self) -> bool {
+        let is_permitted = |letter: char| letter.is_ascii_alphanumeric() || "_-".contains(letter);
+        self.stem().chars().all(is_permitted)
+    }
+
+    /// If the name has more characters than a template can store.
+    pub fn is_too_long(&self) -> bool {
+        self.stem().chars().count() > Self::MAX_LENGTH
+    }
+
+    /// The name of the stored file, or `None` if the name breaks a rule.
+    pub fn stored(&self) -> Option<String> {
+        let stem = self.stem().to_ascii_lowercase();
+        let is_valid = self.has_permitted_characters() && !self.is_too_long() && !stem.is_empty();
+        is_valid.then(|| format!("{stem}{}", self.extension))
+    }
+}

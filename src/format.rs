@@ -381,15 +381,21 @@ pub fn line_breaks(text: &[u8]) -> String {
 /// `src/Twig/Runtime/MarkdownExtension.php`, without Markdown: a comment in
 /// full as HTML, or the begin of a text that is already HTML.
 pub fn comment(content: &[u8], is_full: bool) -> Vec<u8> {
+    let content = shortened(content, is_full);
+    if is_full && !content.is_empty() {
+        return format!("<p>{}</p>", line_breaks(&content)).into_bytes();
+    }
+    content
+}
+
+/// The begin of a long comment with a mark, or the comment in full.
+pub fn shortened(content: &[u8], is_full: bool) -> Vec<u8> {
     // PHP takes "0" as empty.
     if matches!(content, b"" | b"0") {
         return Vec::new();
     }
-    if is_full {
-        return format!("<p>{}</p>", line_breaks(content)).into_bytes();
-    }
     let (limit, length) = SHORT_COMMENT;
-    if content.len() <= limit {
+    if is_full || content.len() <= limit {
         return content.to_vec();
     }
     let mut short = trim(&content[..length]).to_vec();

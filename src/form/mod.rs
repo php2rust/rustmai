@@ -10,6 +10,7 @@ pub mod entity;
 pub mod export_template;
 pub mod extensions;
 pub mod fields;
+pub mod invoice;
 pub mod label;
 pub mod multi_update;
 pub mod period;
@@ -34,6 +35,7 @@ pub mod user;
 pub mod user_access;
 pub mod user_edit;
 
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
@@ -80,6 +82,8 @@ pub struct FormContext {
     pub translator: RequestTranslator,
     pub csrf_tokens: CsrfTokenManagerRef,
     pub configuration: SystemConfiguration,
+    /// The directory with the documents for invoices that users uploaded.
+    pub invoice_documents: PathBuf,
     pub validator: Arc<RecursiveValidator>,
     /// The permissions for the records.
     pub rules: Arc<RuleContext>,
@@ -143,6 +147,7 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
         .add_types(system_configuration::types())
         .add_types(team::types())
         .add_types(export_template::types(context))
+        .add_types(invoice::types(context))
         .add_types(api::types())
         .add_type(Arc::new(tag::TagEditForm))
         .add_type(Arc::new(role::RoleType))
@@ -164,6 +169,10 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
             context,
         )))
         .add_type(Arc::new(toolbar::export::ExportToolbarForm::new(context)))
+        .add_type(Arc::new(toolbar::invoice::InvoiceToolbarForm::new(context)))
+        .add_type(Arc::new(toolbar::invoice::InvoiceArchiveToolbarForm::new(
+            context,
+        )))
         .add_type(Arc::new(toolbar::customer::CustomerToolbarForm::new(
             context,
         )))

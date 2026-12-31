@@ -6,6 +6,7 @@
 mod activity;
 pub mod api;
 mod customer;
+mod invoice;
 pub mod login_link;
 pub mod login_manager;
 pub mod permissions;

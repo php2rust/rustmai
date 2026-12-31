@@ -296,6 +296,14 @@ fn format_filters() -> Vec<TwigCallable> {
         format("time"),
         format("report_date"),
         format("desc2html").safe(&["html"]),
+        format("md2html").safe(&["html"]),
+        TwigCallable::filter("nl2str", None)
+            .rust(
+                "crate::twig::formats::nl2str",
+                vec![Parameter::required("input"), Parameter::required("newline")],
+            )
+            .pre_escape("html")
+            .safe(&["html"]),
         TwigCallable::filter("comment1line", None)
             .rust(
                 "crate::twig::formats::comment1line",

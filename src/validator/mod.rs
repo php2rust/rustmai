@@ -8,6 +8,7 @@ mod customer;
 mod details;
 pub mod export_template;
 mod hex_color;
+pub mod invoice;
 pub mod meta_field;
 pub mod password;
 mod project;
@@ -56,7 +57,7 @@ use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::id_of;
 use crate::doctrine::mapping::{
     ACCESS_TOKEN, ACTIVITY, ACTIVITY_RATE, CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_RATE,
-    EXPORT_TEMPLATE, PROJECT, PROJECT_COMMENT, PROJECT_RATE, ROLE, TAG, TEAM, TEAM_MEMBER,
+    EXPORT_TEMPLATE, INVOICE, INVOICE_TEMPLATE, PROJECT, PROJECT_COMMENT, PROJECT_RATE, ROLE, TAG, TEAM, TEAM_MEMBER,
     TIMESHEET, USER,
 };
 use crate::doctrine::registry::Registry;
@@ -207,6 +208,10 @@ impl LoaderInterface for Attributes {
             ROLE => return role::add_constraints(metadata).map(|()| true),
             ACCESS_TOKEN => return access_token::add_constraints(metadata).map(|()| true),
             EXPORT_TEMPLATE => return export_template::add_constraints(metadata).map(|()| true),
+            INVOICE => return invoice::add_constraints(metadata).map(|()| true),
+            INVOICE_TEMPLATE => {
+                return invoice::add_template_constraints(metadata).map(|()| true);
+            }
             CUSTOMER => return customer::add_constraints(metadata).map(|()| true),
             TEAM => return team::add_constraints(metadata).map(|()| true),
             TEAM_MEMBER => return team::add_member_constraints(metadata).map(|()| true),

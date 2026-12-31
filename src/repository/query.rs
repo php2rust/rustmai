@@ -129,7 +129,7 @@ impl BaseQuery {
 
     /// `countFilter()` for these fields: how many have another value than in
     /// `default`. The page is no filter.
-    fn count_filter(&self, default: &Self) -> i64 {
+    pub(super) fn count_filter(&self, default: &Self) -> i64 {
         count([
             self.page_size != default.page_size,
             self.order_by != default.order_by,

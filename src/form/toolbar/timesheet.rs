@@ -271,7 +271,7 @@ fn selected_teams(teams: &Value) -> Result<Vec<Team>, Error> {
 }
 
 /// The ids of stored entities.
-fn ids(entities: &[Object]) -> Result<Vec<i64>, Error> {
+pub(super) fn ids(entities: &[Object]) -> Result<Vec<i64>, Error> {
     let mut ids = Vec::new();
     for entity in entities {
         ids.extend(id_of(entity)?);

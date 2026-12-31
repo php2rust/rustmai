@@ -15,6 +15,7 @@ use super::activity::ActivityAccess;
 use super::api::ApiVoter;
 use super::customer::CustomerAccess;
 use super::permissions::{self, RolePermissionManager};
+use super::invoice::InvoiceAccess;
 use super::project::ProjectAccess;
 use super::team::TeamAccess;
 use super::timesheet::TimesheetAccess;
@@ -315,6 +316,7 @@ pub fn voters(
         Box::new(RuleVoter(ProjectAccess(Arc::clone(permissions)))),
         Box::new(RuleVoter(ActivityAccess(Arc::clone(permissions)))),
         Box::new(RuleVoter(TeamAccess(Arc::clone(permissions)))),
+        Box::new(RuleVoter(InvoiceAccess(Arc::clone(permissions)))),
         Box::new(RuleVoter(EntityListing(Arc::clone(permissions)))),
         Box::new(ApiVoter(Arc::clone(permissions))),
     ]
