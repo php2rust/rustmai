@@ -147,7 +147,21 @@ impl Router {
         parameters: PhpArray,
         reference_type: ReferenceType,
     ) -> Result<PhpString, Error> {
-        let context = self.context.with(RequestContext::clone);
+        self.generate_in(
+            self.context.with(RequestContext::clone),
+            name,
+            parameters,
+            reference_type,
+        )
+    }
+
+    fn generate_in(
+        &self,
+        context: RequestContext,
+        name: &[u8],
+        parameters: PhpArray,
+        reference_type: ReferenceType,
+    ) -> Result<PhpString, Error> {
         let mut generator = self
             .generator
             .lock()
@@ -156,14 +170,16 @@ impl Router {
         generator.generate(name, parameters, reference_type)
     }
 
-    /// The path of a route in a locale.
+    /// The path of a route in a locale. The path of a plugin can be without a locale.
     ///
     /// # Errors
     ///
     /// See [`Self::generate`].
     pub fn localized(&self, name: &str, locale: &str) -> Result<PhpString, Error> {
-        let parameters = std::iter::once(("_locale", Value::from(locale))).collect();
-        self.generate(name.as_bytes(), parameters, ReferenceType::AbsolutePath)
+        let mut context = self.context.with(RequestContext::clone);
+        context.set_parameter(b"_locale", locale.into());
+        let (name, path) = (name.as_bytes(), ReferenceType::AbsolutePath);
+        self.generate_in(context, name, PhpArray::new(), path)
     }
 
     /// A generator with the context as it is now, for the templates.

@@ -16,6 +16,7 @@ use crate::date_time_factory::{end_of_day, modify, start_of_day};
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{read, read_text, related, text};
 use crate::export::filename::{ascii, customer_name};
+use crate::plugin::plugins;
 use crate::repository::query::TimesheetQuery;
 use crate::timesheet::money::{RateCalculator, round_money};
 use crate::timesheet::record::Timesheet;
@@ -97,6 +98,9 @@ pub struct Model<'a> {
     /// The lines of the invoice.
     pub items: Vec<Item>,
     pub sums: Sums,
+    /// If the document shows no line for a tax of zero:
+    /// `InvoiceModel::setHideZeroTax()`.
+    pub hides_zero_tax: bool,
     number: OnceCell<String>,
 }
 
@@ -194,7 +198,7 @@ impl<'a> Model<'a> {
         complete_period(&mut query.records, &records)?;
         let date = query.date.clone();
         let format_language = read_text(&template, "language")?;
-        Ok(Self {
+        let mut model = Self {
             database,
             configuration,
             customer,
@@ -206,8 +210,13 @@ impl<'a> Model<'a> {
             records,
             items,
             sums,
+            hides_zero_tax: false,
             number: OnceCell::new(),
-        })
+        };
+        for plugin in plugins() {
+            plugin.change_invoice_sums(&mut model)?;
+        }
+        Ok(model)
     }
 
     /// `getCurrency()`.

@@ -28,6 +28,7 @@ use symfony_console::output::output::OutputInterface;
 use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_http_kernel::exception::Throwable;
 
+pub use self::information::cells;
 use crate::constants;
 use crate::plugin::plugins;
 
@@ -234,7 +235,11 @@ fn allow<'a>(
 }
 
 /// Adds an option without a value.
-fn flag<'a>(command: &'a mut Command, name: &str, text: &str) -> Result<&'a mut Command> {
+///
+/// # Errors
+///
+/// The command cannot have the option.
+pub fn flag<'a>(command: &'a mut Command, name: &str, text: &str) -> Result<&'a mut Command> {
     command.add_option(
         name,
         Shortcut::None,
@@ -247,7 +252,11 @@ fn flag<'a>(command: &'a mut Command, name: &str, text: &str) -> Result<&'a mut 
 
 /// Adds an option with a value. `mode` tells if the value can be absent, and if
 /// the option can be there again.
-fn value<'a>(
+///
+/// # Errors
+///
+/// The command cannot have the option.
+pub fn value<'a>(
     command: &'a mut Command,
     name: &str,
     mode: i64,
@@ -259,7 +268,11 @@ fn value<'a>(
 }
 
 /// The value of an option.
-fn option(input: &Input, name: &str) -> Result<Option<String>> {
+///
+/// # Errors
+///
+/// The command has no such option.
+pub fn option(input: &Input, name: &str) -> Result<Option<String>> {
     Ok(text(&input.get_option(name)?))
 }
 
@@ -289,6 +302,10 @@ fn argument(input: &Input, name: &str) -> Result<String> {
 }
 
 /// If an option without a value is given.
-fn has_flag(input: &Input, name: &str) -> Result<bool> {
+///
+/// # Errors
+///
+/// The command has no such option.
+pub fn has_flag(input: &Input, name: &str) -> Result<bool> {
     Ok(input.get_option(name)?.is_truthy())
 }

@@ -33,7 +33,7 @@ fn list(ids: &[i64]) -> Value {
 }
 
 /// The objects that a query finds.
-pub(crate) fn objects(builder: &QueryBuilder) -> Result<Vec<Object>, Thrown> {
+pub fn objects(builder: &QueryBuilder) -> Result<Vec<Object>, Thrown> {
     let result = run_now(builder.get_query()?.get_result(HYDRATE_OBJECT))?;
     let Value::Array(objects) = result else {
         return Ok(Vec::new());

@@ -4,7 +4,7 @@ use php2rs_compatibility_tools::date::object::{DateTime, date_of, thrown};
 use php2rs_compatibility_tools::date::{
     DateTimeImmutable, DateTimeZone, date_default_timezone_get,
 };
-use php2rs_compatibility_tools::value::ops::to_float;
+use php2rs_compatibility_tools::value::ops::{to_float, to_int};
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, datetime};
 use php2rs_doctrine_orm::object::{method, register_method};
 
@@ -267,6 +267,17 @@ pub fn last_login(entity: &Object, _: &str) -> Result<Value, Thrown> {
     Ok(date)
 }
 
+/// `getWorkHoursMonday()` and so on: the names and the preferences.
+const WORK_HOURS: [(&str, &str); 7] = [
+    ("getWorkHoursMonday", "work_monday"),
+    ("getWorkHoursTuesday", "work_tuesday"),
+    ("getWorkHoursWednesday", "work_wednesday"),
+    ("getWorkHoursThursday", "work_thursday"),
+    ("getWorkHoursFriday", "work_friday"),
+    ("getWorkHoursSaturday", "work_saturday"),
+    ("getWorkHoursSunday", "work_sunday"),
+];
+
 /// Declares the getters of a user that are more than a property.
 fn register_user() {
     let display_name = method(|this, _| user::display_name_of(this).map(Value::from));
@@ -292,6 +303,13 @@ fn register_user() {
     register_method(USER, "getTimezone", timezone);
     let language = method(|this, _| user::language_of(this).map(Value::from));
     register_method(USER, "getLanguage", language);
+    for (name, preference) in WORK_HOURS {
+        let seconds = method(move |this, _| {
+            let seconds = user::preference_of(this, preference)?.map(Value::from);
+            Ok(Value::Int(seconds.as_ref().map_or(0, to_int)))
+        });
+        register_method(USER, name, seconds);
+    }
     let teams = method(|this, _| {
         let teams = user::teams_of(this)?.into_iter().map(Value::Object);
         Ok(Value::Array(PhpArray::list(teams)))

@@ -54,6 +54,7 @@ use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 use symfony_security_http::authentication::authenticator_manager::AuthenticatorInterface;
 use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::exception::Error as ValidatorError;
+use symfony_validator::mapping::class_metadata::ClassMetadata;
 use twig::Error;
 use twig::loader::CompiledEntry;
 
@@ -230,6 +231,19 @@ pub struct ApiFirewall {
     pub authenticator: Arc<dyn AuthenticatorInterface>,
 }
 
+/// A class of `Entity/`, with a table of the plugin.
+pub struct EntityClass {
+    /// The name of the class in PHP.
+    pub class: &'static str,
+    /// The `#[ORM\...]` attributes, with [`crate::doctrine::mapping::property`].
+    pub mapping: fn(),
+    /// The methods for the forms and the templates, with
+    /// [`crate::doctrine::methods`].
+    pub methods: fn(),
+    /// The `#[Assert\...]` attributes.
+    pub rules: fn(&mut ClassMetadata) -> Result<(), ValidatorError>,
+}
+
 /// A plugin. Each method has an answer for a plugin that does not need it.
 pub trait Plugin: Send + Sync {
     /// The name and the version.
@@ -272,6 +286,11 @@ pub trait Plugin: Send + Sync {
     /// of the program.
     fn migrations(&self) -> Option<Migrations> {
         None
+    }
+
+    /// The classes of `Entity/`.
+    fn entities(&self) -> &'static [EntityClass] {
+        &[]
     }
 
     /// The console commands.
@@ -394,6 +413,15 @@ pub trait Plugin: Send + Sync {
     /// What the plugin reports.
     fn invoice_line_values(&self, _: &Model<'_>, _: &Item) -> Result<PhpArray, Thrown> {
         Ok(PhpArray::new())
+    }
+
+    /// Changes the lines and the sums of a new invoice.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn change_invoice_sums(&self, _: &mut Model<'_>) -> Result<(), Thrown> {
+        Ok(())
     }
 
     /// `InvoicePreRenderEvent`: before the program makes the file of an
@@ -570,6 +598,16 @@ pub trait Plugin: Send + Sync {
     /// `RoundingInterface`: more modes for the roundings in the settings.
     fn rounding_modes(&self) -> &'static [&'static dyn RoundingMode] {
         &[]
+    }
+
+    /// The minutes to which the duration of this record is rounded, in place of
+    /// the number in the settings. With 0, the duration is not rounded.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn duration_step(&self, _: &Timesheet) -> Result<Option<i64>, Thrown> {
+        Ok(None)
     }
 
     /// `TrackingModeInterface`: more ways to record the time.
@@ -795,6 +833,11 @@ pub fn install(plugins: Vec<Box<dyn Plugin>>) -> Result<(), String> {
     PLUGINS
         .set(plugins)
         .map_err(|_| "the plugins are installed already".to_owned())
+}
+
+/// The entities of all plugins.
+pub(crate) fn plugin_entities() -> impl Iterator<Item = &'static EntityClass> {
+    plugins().iter().flat_map(|plugin| plugin.entities())
 }
 
 /// `PluginManager::getPlugins()`.

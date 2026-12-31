@@ -76,11 +76,16 @@ fn query(
     Ok(builder)
 }
 
-/// A row of the result.
-pub(super) struct Row(PhpArray);
+/// A row of the result of a query.
+pub struct Row(PhpArray);
 
 impl Row {
-    pub(super) fn all(builder: &QueryBuilder) -> Result<Vec<Self>, Thrown> {
+    /// The rows that a query finds.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn all(builder: &QueryBuilder) -> Result<Vec<Self>, Thrown> {
         let rows = run_now(builder.get_query()?.get_result(HYDRATE_OBJECT))?;
         let Value::Array(rows) = rows else {
             return Ok(Vec::new());
@@ -89,11 +94,18 @@ impl Row {
         Ok(rows.cloned().map(Self).collect())
     }
 
-    pub(super) fn field(&self, name: &str) -> Value {
+    /// The value of a column.
+    pub fn field(&self, name: &str) -> Value {
         self.0.get(&Key::from(name)).cloned().unwrap_or_default()
     }
 
-    pub(super) fn number(&self, name: &str) -> i64 {
+    /// The value of a column as a text.
+    pub fn text(&self, name: &str) -> String {
+        text(&self.field(name)).unwrap_or_default()
+    }
+
+    /// The value of a column as an integer.
+    pub fn number(&self, name: &str) -> i64 {
         to_int(&self.field(name))
     }
 
@@ -176,9 +188,22 @@ pub fn by_work(
     database: &RequestDatabase,
     statistic: &StatisticQuery<'_>,
 ) -> Result<Vec<Work>, Thrown> {
-    let Some((_, user)) = statistic.users.first() else {
+    let users = by_user_and_work(database, statistic)?;
+    Ok(users.into_iter().next().unwrap_or_default())
+}
+
+/// The same for each user of the query.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn by_user_and_work(
+    database: &RequestDatabase,
+    statistic: &StatisticQuery<'_>,
+) -> Result<Vec<Vec<Work>>, Thrown> {
+    if statistic.users.is_empty() {
         return Ok(Vec::new());
-    };
+    }
     let date: &[_] = match statistic.unit {
         Unit::Day => &[("date", "DATE(t.date)")],
         Unit::Month => &[YEAR, MONTH],
@@ -188,8 +213,15 @@ pub fn by_work(
         .chain(&[PROJECT, ACTIVITY, USER])
         .copied()
         .collect();
-    let mut found: Vec<Work> = Vec::new();
+    let mut users: Vec<Vec<Work>> = statistic.users.iter().map(|_| Vec::new()).collect();
     for row in Row::all(&query(database, statistic, &columns)?)? {
+        let user = row.number("user");
+        let position = statistic.users.iter().position(|(id, _)| *id == user);
+        let Some((found, (_, user))) =
+            position.and_then(|index| users.get_mut(index).zip(statistic.users.get(index)))
+        else {
+            continue;
+        };
         let (project, activity) = (row.number("project"), row.number("activity"));
         let index = found.iter().position(|work| work.project == project);
         let index = index.unwrap_or_else(|| {
@@ -214,5 +246,5 @@ pub fn by_work(
             row.add_to(date);
         }
     }
-    Ok(found)
+    Ok(users)
 }

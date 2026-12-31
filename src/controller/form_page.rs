@@ -56,12 +56,16 @@ pub fn flash_error(request: &RequestHandle, reason: &str, key: &str) -> Result<(
     flash(request, "error", &text)
 }
 
-/// Shows a rule that the value of a field breaks. The page checks the rule.
+/// Shows a rule that the value of a field breaks. The page checks the rule. A field whose value the form cannot read
+/// has its own error, and it shows no rule.
 pub(super) fn add_rule(
     request: &RequestHandle,
     field: &FormRef,
     rule: &str,
 ) -> Result<(), Throwable> {
+    if !field.is_synchronized() {
+        return Ok(());
+    }
     let translator = RequestTranslator::new(locale(request));
     let text = translator.trans(
         Some(rule.as_bytes()),

@@ -66,6 +66,7 @@ the comparison in `plugins/NAME/compare/`.
 | `Resources/views/` | `templates`; `build.rs` compiles the directory `templates` |
 | `Resources/translations/` | `translations`; `build.rs` lists the directory `translations` |
 | `Migrations/` | `migrations`, as SQL files |
+| `Entity/` | `entities` |
 | `Command/` | `commands` |
 | `Widget/` | `widgets` |
 | `DashboardEvent` | `change_dashboard` |
@@ -84,6 +85,7 @@ the comparison in `plugins/NAME/compare/`.
 | `EventSubscriberInterface` for the events of Symfony (`kernel.request` and others) | `listeners`, with `kimai_rs::event_subscriber::listen` |
 | types of forms, `FormExtensionInterface` | `form_types`, `form_extensions` |
 | subscribers of the JMS serializer | `before_api_answer`, `change_api_answer` |
+| other lines or sums of an invoice | `change_invoice_sums` |
 | `CalculatorInterface`, `NumberGeneratorInterface` of invoices | `invoice_calculators`, `invoice_number_generators` |
 | `InvoiceModelHydrator`, `InvoiceItemHydrator` | `invoice_values`, `invoice_line_values` |
 | the documents of invoices, `InvoiceDocumentsEvent` | `invoice_documents`, `change_invoice_documents` |
@@ -99,7 +101,7 @@ the comparison in `plugins/NAME/compare/`.
 | `WorkingTimeMode` | `contract_modes` |
 | `WorkingTimeYearEvent`, `WorkingTimeYearSummaryEvent` | `change_working_times`, `year_summaries` |
 | `CalculatorInterface` of time records | `record_calculators` |
-| `RoundingInterface`, `TrackingModeInterface` | `rounding_modes`, `tracking_modes` |
+| `RoundingInterface`, `TrackingModeInterface` | `rounding_modes`, `duration_step`, `tracking_modes` |
 | `TimesheetConstraint`, `ProjectConstraint` | `check_record`, `check_project` |
 | `EmailEvent`, `UserEmailEvent`, `EmailSelfRegistrationEvent`, `EmailPasswordResetEvent` | `before_mail` |
 | `PermissionsEvent` | `change_permissions` |

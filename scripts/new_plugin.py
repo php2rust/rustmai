@@ -94,8 +94,9 @@ def main() -> int:
         (target / "LICENSE").write_text(text.format(authors=authors or repository), encoding="utf-8")
     for folder in resources:
         shutil.copytree(source / "Resources" / folder, target / {"views": "templates"}.get(folder, folder))
-    for file in target.glob("translations/*.xliff"):
-        file.rename(file.with_suffix(".xlf"))
+    for longer, shorter in ((".xliff", ".xlf"), (".yaml", ".yml")):
+        for file in target.glob(f"translations/*{longer}"):
+            file.rename(file.with_suffix(shorter))
     values = {
         "name": name,
         "library": name.replace("-", "_"),

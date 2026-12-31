@@ -169,7 +169,13 @@ impl Rule {
 
     fn change_duration(&self, record: &Timesheet, mode: &dyn RoundingMode) -> Result<(), Thrown> {
         let duration = record.duration()?.unwrap_or(0);
-        let rounded = mode.round(Part::Duration, duration, self.duration);
+        let mut step = self.duration;
+        for plugin in plugins() {
+            step = plugin
+                .duration_step(record)?
+                .map_or(step, |minutes| minutes * 60);
+        }
+        let rounded = mode.round(Part::Duration, duration, step);
         if rounded == duration {
             return Ok(());
         }

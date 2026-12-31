@@ -17,6 +17,7 @@ use super::project::{load, projects};
 use super::query::Viewer;
 use super::statistic::Row;
 use super::timesheet::add_permission_criteria_for_user;
+use crate::date_time_factory::in_utc;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::mapping::{ACTIVITY, CUSTOMER, PROJECT, TIMESHEET};
 use crate::reporting::statistic::Amounts;
@@ -280,8 +281,20 @@ pub fn work(
 #[derive(Debug, Clone, Copy)]
 pub enum Records<'a> {
     All,
+    /// Only those that have an end.
+    Ended,
     /// Only those that a user can see.
     VisibleTo(&'a Viewer),
+}
+
+/// The time of the records in a report.
+#[derive(Debug, Clone, Copy)]
+pub enum Time<'a> {
+    Always,
+    /// In the time zone of each record.
+    Year(i64),
+    /// The first and the last moment of the begin.
+    Between(&'a [DateTimeImmutable; 2]),
 }
 
 /// The sums of the records that have the same values.
@@ -306,7 +319,7 @@ fn select_amounts(builder: &mut QueryBuilder) -> Result<(), Thrown> {
 }
 
 /// The queries of `getProjectsDetails()`: the sums for each value of some
-/// expressions, for all years or only one.
+/// expressions.
 ///
 /// # Errors
 ///
@@ -316,7 +329,7 @@ pub fn sums<const N: usize>(
     project: i64,
     records: Records<'_>,
     columns: [&str; N],
-    year: Option<i64>,
+    time: Time<'_>,
 ) -> Result<Vec<Sum<N>>, Thrown> {
     let mut builder = database.manager()?.create_query_builder();
     select_amounts(&mut builder)?;
@@ -325,8 +338,14 @@ pub fn sums<const N: usize>(
         .and_where(vec!["t.project = :project".into()])?
         .set_parameter("project", project, None)
         .add_group_by(&["billable"])?;
-    if let Records::VisibleTo(viewer) = records {
-        add_permission_criteria_for_user(database, &mut builder, viewer)?;
+    match records {
+        Records::All => {}
+        Records::Ended => {
+            builder.and_where(vec!["t.end IS NOT NULL".into()])?;
+        }
+        Records::VisibleTo(viewer) => {
+            add_permission_criteria_for_user(database, &mut builder, viewer)?;
+        }
     }
     let names: [_; N] = array::from_fn(|index| format!("key{index}"));
     for (name, column) in names.iter().zip(columns) {
@@ -334,10 +353,19 @@ pub fn sums<const N: usize>(
             .add_select(vec![format!("{column} as {name}").into()])?
             .add_group_by(&[name.as_str()])?;
     }
-    if let Some(year) = year {
-        builder
-            .and_where(vec!["YEAR(t.date) = :year".into()])?
-            .set_parameter("year", year, None);
+    match time {
+        Time::Always => {}
+        Time::Year(year) => {
+            builder
+                .and_where(vec!["YEAR(t.date) = :year".into()])?
+                .set_parameter("year", year, None);
+        }
+        Time::Between([begin, end]) => {
+            builder
+                .and_where(vec!["t.begin BETWEEN :begin AND :end".into()])?
+                .set_parameter("begin", in_utc(begin)?, None)
+                .set_parameter("end", in_utc(end)?, None);
+        }
     }
     let rows = Row::all(&builder)?.into_iter();
     let rows = rows.map(|row| Sum {

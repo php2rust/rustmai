@@ -20,12 +20,17 @@ default-members = ["."]
 # What the plugins use.
 [workspace.dependencies]
 kimai-rs = { path = "." }
-plugin-build = { path = "plugin-build" }
 php2rs-compatibility-tools = { git = "https://github.com/php2rust/compatibility-tools", branch = "main" }
 php2rs-doctrine-orm = { git = "https://github.com/php2rust/doctrine--orm-rs", branch = "main" }
+php2rs-doctrine-persistence = { git = "https://github.com/php2rust/doctrine--persistence-rs", branch = "main" }
+plugin-build = { path = "plugin-build" }
 psr-cache = { package = "php2rs-php-fig-cache", git = "https://github.com/php2rust/php-fig--cache-rs", branch = "main" }
+rstest = "0.26"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
 symfony-cache = { package = "php2rs-rustfony-cache", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-console = { package = "php2rs-rustfony-console", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-doctrine-bridge = { package = "php2rs-rustfony-doctrine-bridge", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-form = { package = "php2rs-rustfony-form", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-http-client = { package = "php2rs-rustfony-http-client", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
@@ -34,17 +39,15 @@ symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", git = "https://
 symfony-mime = { package = "php2rs-rustfony-mime", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-options-resolver = { package = "php2rs-rustfony-options-resolver", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-security-core = { package = "php2rs-rustfony-security-core", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-security-csrf = { package = "php2rs-rustfony-security-csrf", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-security-http = { package = "php2rs-rustfony-security-http", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
-symfony-validator = { package = "php2rs-rustfony-validator", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony_twig_bridge = { package = "php2rs-rustfony-twig-bridge", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
-twig = { package = "php2rs-twigphp-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
-twig_string_extra = { package = "php2rs-twigphp-string-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
-rstest = "0.26"
-serde = { version = "1.0.228", features = ["derive"] }
-serde_json = { version = "1.0.154", features = ["preserve_order"] }
+symfony-validator = { package = "php2rs-rustfony-validator", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 tempfile = "3"
 tracing = "0.1.44"
+twig = { package = "php2rs-twigphp-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
+twig_string_extra = { package = "php2rs-twigphp-string-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
 
 # The Google Rust style guide, as lints: https://google.github.io/styleguide/rustguide.html
 # From php2rust/symfony--symfony-rs (MIT); the notes on hits are of that repository.
@@ -248,6 +251,14 @@ tower = { version = "0.5.3", features = ["util"] }
 
 [build-dependencies]
 plugin-build = { path = "plugin-build" }
+
+# Each plugin has a build script and links the ports. With all debug
+# information each of these programs has 450 MB, and the disk becomes full.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
 
 # Password checks run at cost 13; without optimization one takes seconds.
 [profile.dev.package.bcrypt]

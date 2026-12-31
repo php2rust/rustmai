@@ -40,9 +40,7 @@ fn lines(records: &[Timesheet]) -> Result<Vec<Line>, Thrown> {
         let begin = record.begin()?;
         let line = Line {
             description: record.description()?,
-            day: begin
-                .as_ref()
-                .map_or_default(|begin| begin.format("Y-m-d")),
+            day: begin.as_ref().map_or_default(|begin| begin.format("Y-m-d")),
             begin: begin.map_or(Value::Null, DateTime::object),
             duration: record.duration()?.unwrap_or_default(),
         };

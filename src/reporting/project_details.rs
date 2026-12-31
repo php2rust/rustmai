@@ -17,7 +17,7 @@ use crate::doctrine::entity::{id, read};
 use crate::doctrine::getters::project_date;
 use crate::doctrine::mapping::{ACTIVITY, USER};
 use crate::repository::find_by_ids;
-use crate::repository::project_report::{Records, Sum, sums};
+use crate::repository::project_report::{Records, Sum, Time, sums};
 use crate::repository::query::Viewer;
 use crate::twig::object::{Finder, view_object, view_object_with};
 
@@ -168,6 +168,50 @@ fn activity_values(sums: &[Sum<1>], activities: &Entities) -> Result<Value, Thro
     Ok(PhpArray::list(values).into())
 }
 
+/// The work in a project by activities, without the records that run: a list of
+/// `ActivityStatistic`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn work_by_activity(
+    database: &RequestDatabase,
+    project: i64,
+    time: Time<'_>,
+) -> Result<Value, Thrown> {
+    let work = sums(database, project, Records::Ended, [ACTIVITY_COLUMN], time)?;
+    let ids: Vec<_> = work.iter().map(|sum| sum.key[0]).collect();
+    activity_values(&work, &entities(database, ACTIVITY, &ids)?)
+}
+
+/// The seconds that a user worked in an activity.
+#[derive(Debug, Clone, Copy)]
+pub struct UserWork {
+    pub user: i64,
+    pub activity: i64,
+    pub duration: i64,
+}
+
+/// The work in a project by users and activities, without the records that run.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn work_by_user(
+    database: &RequestDatabase,
+    project: i64,
+    time: Time<'_>,
+) -> Result<Vec<UserWork>, Thrown> {
+    let columns = [USER_COLUMN, ACTIVITY_COLUMN];
+    let work = sums(database, project, Records::Ended, columns, time)?;
+    let work = work.iter().map(|sum| UserWork {
+        user: sum.key[0],
+        activity: sum.key[1],
+        duration: sum.amounts.duration,
+    });
+    Ok(work.collect())
+}
+
 /// The years of the users whose records can be shown one by one.
 struct UserYears {
     users: Entities,
@@ -275,6 +319,53 @@ fn planned_years(
     Ok(years)
 }
 
+/// The records of a project in a month.
+#[derive(Debug, Clone, Copy)]
+pub struct MonthlyWork {
+    pub year: i64,
+    pub month: i64,
+    /// The seconds that the customer pays for.
+    pub billable_duration: i64,
+}
+
+/// Adds the records of all users to the months of the project.
+fn add_months(
+    database: &RequestDatabase,
+    project: i64,
+    years: &mut BTreeMap<i64, Year>,
+) -> Result<(), Thrown> {
+    let columns = [YEAR_COLUMN, MONTH_COLUMN];
+    for sum in &sums(database, project, Records::All, columns, Time::Always)? {
+        let year = years.entry(sum.key[0]);
+        let year = year.or_insert_with(Year::with_all_months);
+        year.month(sum.key[1]).add(sum);
+    }
+    Ok(())
+}
+
+/// `getYears()` of the details of a project: its planned months and those with
+/// records.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn months(
+    database: &RequestDatabase,
+    project: &Object,
+    today: &DateTimeImmutable,
+) -> Result<Vec<MonthlyWork>, Thrown> {
+    let mut years = planned_years(project, today)?;
+    add_months(database, id(project)?, &mut years)?;
+    let months = years.iter().flat_map(|(year, months)| {
+        months.0.iter().map(|(month, totals)| MonthlyWork {
+            year: *year,
+            month: *month,
+            billable_duration: totals.billable.duration,
+        })
+    });
+    Ok(months.collect())
+}
+
 /// `ProjectDetailsQuery`.
 #[derive(Debug, Clone, Copy)]
 pub struct Query<'a> {
@@ -300,25 +391,19 @@ pub fn load(
     } = *query;
     let project_id = id(project)?;
     let visible = Records::VisibleTo(viewer);
-    let by_activity = |year| sums(database, project_id, visible, [ACTIVITY_COLUMN], year);
-    let work = by_activity(None)?;
+    let by_activity = |time| sums(database, project_id, visible, [ACTIVITY_COLUMN], time);
+    let work = by_activity(Time::Always)?;
     let ids: Vec<_> = work.iter().map(|sum| sum.key[0]).collect();
     let activities = entities(database, ACTIVITY, &ids)?;
     let columns = [YEAR_COLUMN, MONTH_COLUMN, USER_COLUMN];
-    let of_users = sums(database, project_id, visible, columns, None)?;
+    let of_users = sums(database, project_id, visible, columns, Time::Always)?;
     let users = UserYears::load(database, &of_users, can_see)?;
 
     let mut years = planned_years(project, query.today)?;
-    let columns = [YEAR_COLUMN, MONTH_COLUMN];
-    let months = sums(database, project_id, Records::All, columns, None)?;
-    for sum in &months {
-        let year = years.entry(sum.key[0]);
-        let year = year.or_insert_with(Year::with_all_months);
-        year.month(sum.key[1]).add(sum);
-    }
+    add_months(database, project_id, &mut years)?;
     let mut activities_of_years = BTreeMap::new();
     for year in years.keys() {
-        let values = activity_values(&by_activity(Some(*year))?, &activities)?;
+        let values = activity_values(&by_activity(Time::Year(*year))?, &activities)?;
         activities_of_years.insert(*year, values);
     }
     let years = years.iter().map(|(number, year)| year.value(*number));

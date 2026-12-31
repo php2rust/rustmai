@@ -61,6 +61,7 @@ use crate::doctrine::mapping::{
     TEAM, TEAM_MEMBER, TIMESHEET, USER,
 };
 use crate::doctrine::registry::Registry;
+use crate::plugin::plugin_entities;
 use crate::repository::query::Viewer;
 use crate::security::password_hashers;
 use crate::user::User;
@@ -232,7 +233,12 @@ impl LoaderInterface for Attributes {
             ACTIVITY_RATE => {
                 return details::add_rate_constraints(metadata, "activity").map(|()| true);
             }
-            _ => return Ok(false),
+            class => {
+                let Some(entity) = plugin_entities().find(|entity| entity.class == class) else {
+                    return Ok(false);
+                };
+                return (entity.rules)(metadata).map(|()| true);
+            }
         }
         metadata.add_constraint(TimesheetConstraint::new(timesheet::Scope::All))?;
         metadata.add_constraint(TimesheetConstraint::new(timesheet::Scope::Deactivated))?;

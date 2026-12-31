@@ -52,7 +52,7 @@ mod project_form;
 mod quick_entry;
 pub mod redirect;
 mod registration;
-mod reporting;
+pub mod reporting;
 mod saml;
 mod search;
 pub mod security;

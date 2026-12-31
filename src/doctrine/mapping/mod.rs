@@ -9,7 +9,7 @@ mod details;
 mod export_template;
 mod invoice;
 pub mod meta;
-mod property;
+pub mod property;
 mod role;
 mod team;
 mod timesheet;
@@ -21,6 +21,8 @@ use php2rs_doctrine_orm::mapping::driver::attribute_driver::Paths;
 use php2rs_doctrine_orm::mapping::register_orm_classes;
 use php2rs_doctrine_persistence::mapping::driver::ClassNames;
 use symfony_doctrine_bridge::entity_classes;
+
+use crate::plugin::plugin_entities;
 
 /// `App\Entity\User`.
 pub const USER: &str = "App\\Entity\\User";
@@ -112,6 +114,12 @@ const CLASSES: [&str; 27] = [
     EXPORT_TEMPLATE,
 ];
 
+/// The classes of the application and those of the plugins.
+fn classes() -> impl Iterator<Item = &'static str> {
+    let plugins = plugin_entities().map(|entity| entity.class);
+    CLASSES.into_iter().chain(plugins)
+}
+
 /// Declares the entities, one time for the process.
 pub fn register() {
     static DECLARED: Once = Once::new();
@@ -126,6 +134,9 @@ pub fn register() {
         access_token::declare();
         configuration::declare();
         export_template::declare();
+        for entity in plugin_entities() {
+            (entity.mapping)();
+        }
     });
 }
 
@@ -134,7 +145,7 @@ pub fn register() {
 pub fn declare_for_symfony() {
     static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
-        for class in CLASSES {
+        for class in classes() {
             entity_classes::declare(class);
         }
     });
@@ -142,5 +153,5 @@ pub fn declare_for_symfony() {
 
 /// The classes, in place of the directory `src/Entity`.
 pub fn paths() -> Paths {
-    Paths::Locator(Arc::new(ClassNames::new(CLASSES)))
+    Paths::Locator(Arc::new(ClassNames::new(classes())))
 }

@@ -192,7 +192,7 @@ pub fn factory(context: &Arc<FormContext>) -> Result<Arc<FormFactory>, Error> {
 }
 
 /// The option `query_builder`.
-fn query(
+pub fn query(
     context: &Arc<FormContext>,
     build: impl Fn(&FormContext) -> Result<QueryBuilder, Thrown> + Send + Sync + 'static,
 ) -> Value {

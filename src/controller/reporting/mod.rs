@@ -22,6 +22,7 @@ use symfony_http_kernel::controller_resolver::Class;
 use symfony_http_kernel::exception::Throwable;
 use symfony_translation_contracts::TranslatorInterface as _;
 
+pub use self::users::users;
 use super::entity_pages::signed_in;
 use super::page_setup::PageSetup;
 use super::timesheet_export::attachment;
@@ -149,17 +150,28 @@ impl Period {
     }
 }
 
+/// The first and the last moment of the month with a date, or of this month.
+/// As in the original, an object with the date then has the first day.
+///
+/// # Errors
+///
+/// The date is out of range.
+pub fn month(dates: &DateTimeFactory, date: &Value) -> Result<[DateTimeImmutable; 2], Thrown> {
+    let Range { begin, end } = Period::Month.range(dates, date)?;
+    Ok([begin, end])
+}
+
 struct Range {
     begin: DateTimeImmutable,
     end: DateTimeImmutable,
 }
 
 /// The data of the form above a report.
-pub(super) struct Values(Value);
+pub struct Values(Value);
 
 impl Values {
     /// The data of a form with other fields.
-    fn of(values: PhpArray) -> Self {
+    pub fn of(values: PhpArray) -> Self {
         Self(StdClass::object(values))
     }
 
@@ -173,7 +185,8 @@ impl Values {
         ])
     }
 
-    pub(super) fn get(&self, name: &str) -> Value {
+    /// The value of a field, or null.
+    pub fn get(&self, name: &str) -> Value {
         let values = self.0.as_object().map(|values| values.properties());
         let value = values.and_then(|values| values.get(&Key::from(name)).cloned());
         value.unwrap_or_default()
@@ -182,7 +195,11 @@ impl Values {
 
 /// `createFormForGetRequest($type, $values, $options)` with the query of the
 /// address. The options have the time zone and the first date.
-pub(super) fn sent_form(
+///
+/// # Errors
+///
+/// A type of the form does not exist, or the database reports something.
+pub fn sent_form(
     services: &Services,
     request: &RequestHandle,
     form: &str,
@@ -230,7 +247,11 @@ fn month_file(
 }
 
 /// The template as an XLSX file (`BinaryFileResponseWriter`).
-fn template_file(
+///
+/// # Errors
+///
+/// The template has an error.
+pub fn template_file(
     services: &Services,
     request: &RequestHandle,
     template: &str,

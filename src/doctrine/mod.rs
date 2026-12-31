@@ -4,7 +4,7 @@ pub mod entity;
 mod functions;
 pub mod getters;
 pub mod mapping;
-pub(crate) mod methods;
+pub mod methods;
 pub mod registry;
 mod security_notification;
 mod security_signature;
@@ -32,6 +32,7 @@ use self::security_notification::SecurityNotificationSubscriber;
 use self::security_signature::UserSecuritySignatureSubscriber;
 use crate::configuration::SystemConfiguration;
 use crate::mail::notification::SecurityNotificationMailer;
+use crate::plugin::plugin_entities;
 use crate::services::Services;
 use crate::timesheet::calculators::TimesheetSubscriber;
 use crate::timesheet::record;
@@ -82,6 +83,9 @@ impl Database {
         team::register();
         methods::register();
         crate::own_field::register();
+        for entity in plugin_entities() {
+            (entity.methods)();
+        }
         mapping::declare_for_symfony();
         let configuration = Configuration::new();
         let driver = AttributeDriver::new(mapping::paths(), true)?;
