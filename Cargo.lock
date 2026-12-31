@@ -6542,6 +6542,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-guidelines"
+version = "0.3.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-security-csrf",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+]
+
+[[package]]
 name = "rustmai-host-timezone"
 version = "1.0.0"
 dependencies = [
@@ -6627,6 +6643,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-oidc"
+version = "0.2.4"
+dependencies = [
+ "base64 0.22.1",
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-http-client",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-routing",
+ "php2rs-rustfony-security-core",
+ "php2rs-rustfony-security-http",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+ "rsa",
+ "sha2 0.11.3",
+ "tracing",
+]
+
+[[package]]
 name = "rustmai-personal-calendar-pref"
 version = "2.0.0"
 dependencies = [
@@ -6684,14 +6722,17 @@ dependencies = [
  "rustmai-favourite-timesheet-api",
  "rustmai-gitlab",
  "rustmai-grades-reviews",
+ "rustmai-guidelines",
  "rustmai-host-timezone",
  "rustmai-invoice-emailer",
  "rustmai-invoice-format-fixation",
  "rustmai-lockdown-per-user",
  "rustmai-login-alerts",
  "rustmai-loopback-auth",
+ "rustmai-oidc",
  "rustmai-personal-calendar-pref",
  "rustmai-personal-tasks",
+ "rustmai-pomodoro",
  "rustmai-project-context-report",
  "rustmai-quick-restart",
  "rustmai-recalculate-rates",
@@ -6714,6 +6755,25 @@ dependencies = [
  "rustmai-weekly-targets",
  "rustmai-whatsapp-reminders",
  "rustmai-working-time-span",
+]
+
+[[package]]
+name = "rustmai-pomodoro"
+version = "0.1.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-dbal",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-security-csrf",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-twig",
+ "plugin-build",
 ]
 
 [[package]]

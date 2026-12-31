@@ -1,0 +1,38 @@
+{
+  "kimai_oidc_start": {
+    "path": "/auth/oidc/start",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\OidcBundle\\Controller\\OidcController::start"
+    }
+  },
+  "kimai_oidc_callback": {
+    "path": "/auth/oidc/callback",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\OidcBundle\\Controller\\OidcController::callback"
+    }
+  },
+  "kimai_oidc_failed": {
+    "path": "/auth/oidc/failed",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\OidcBundle\\Controller\\OidcController::failed"
+    }
+  },
+  "kimai_oidc_script": {
+    "path": "/auth/oidc/login.js",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\OidcBundle\\Controller\\OidcController::script"
+    }
+  }
+}
