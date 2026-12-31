@@ -1,0 +1,8 @@
+[
+  {"name": "log ('2026-06-01', '10:00', '13:00')", "method": "POST", "path": "/kanban/task/901/log-time", "body": "date=2026-06-01&startTime=10%3A00&endTime=13%3A00"},
+  {"name": "log ('2026-06-01', '22:23', '01:40')", "method": "POST", "path": "/kanban/task/901/log-time", "body": "date=2026-06-01&startTime=22%3A23&endTime=01%3A40"},
+  {"name": "log ('2026-06-01', '10:00', '10:00')", "method": "POST", "path": "/kanban/task/901/log-time", "body": "date=2026-06-01&startTime=10%3A00&endTime=10%3A00"},
+  {"name": "task 901", "method": "GET", "path": "/kanban/task/901"},
+  {"name": "create", "method": "POST", "path": "/kanban/list/901/task/create", "body": "title=x"},
+  {"name": "update", "method": "POST", "path": "/kanban/task/901/update", "body": "dueDate=2026-01-01"}
+]

@@ -1,0 +1,12 @@
+[
+  {"name": "project worker", "method": "POST", "path": "/en/timer-bar/project", "page": "/en/about", "after": "data-timer-bar-form", "body": "name=New+project&customer=New+customer&_token={token}"},
+  {"name": "known project worker", "method": "POST", "path": "/en/timer-bar/project", "page": "/en/about", "after": "data-timer-bar-form", "body": "name=website&customer=%C3%85ngstr%C3%B6m+%26+S%C3%B6hne&_token={token}"},
+  {"name": "activity worker", "method": "POST", "path": "/en/timer-bar/activity", "page": "/en/about", "after": "data-timer-bar-form", "body": "name=New+activity&project=2&_token={token}"},
+  {"name": "known activity worker", "method": "POST", "path": "/en/timer-bar/activity", "page": "/en/about", "after": "data-timer-bar-form", "body": "name=programming&_token={token}"},
+  {"name": "project boss", "method": "POST", "path": "/en/timer-bar/project", "user": "boss", "page": "/en/about", "after": "data-timer-bar-form", "body": "name=New+project&customer=New+customer&_token={token}"},
+  {"name": "known project boss", "method": "POST", "path": "/en/timer-bar/project", "user": "boss", "page": "/en/about", "after": "data-timer-bar-form", "body": "name=website&customer=%C3%85ngstr%C3%B6m+%26+S%C3%B6hne&_token={token}"},
+  {"name": "activity boss", "method": "POST", "path": "/en/timer-bar/activity", "user": "boss", "page": "/en/about", "after": "data-timer-bar-form", "body": "name=New+activity&project=2&_token={token}"},
+  {"name": "known activity boss", "method": "POST", "path": "/en/timer-bar/activity", "user": "boss", "page": "/en/about", "after": "data-timer-bar-form", "body": "name=programming&_token={token}"},
+  {"name": "no name", "method": "POST", "path": "/en/timer-bar/project", "user": "boss", "page": "/en/about", "after": "data-timer-bar-form", "body": "_token={token}"},
+  {"name": "create wrong token", "method": "POST", "path": "/en/timer-bar/project", "user": "boss", "page": "/en/about", "after": "data-timer-bar-form", "body": "name=a&customer=b&_token=x"}
+]

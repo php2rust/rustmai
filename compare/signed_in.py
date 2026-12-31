@@ -62,6 +62,8 @@ NORMALIZERS = {
     "port": r"127\.0\.0\.1:\d+",
     # Symfony 8 writes the `Content-Language` header with a hyphen.
     "language": r"^zh[_-]Hant$",
+    # The number for the browser changes when a file of a plugin changes.
+    "file": r"(?<=[?;]v=)\d+(?=\")",
     "clock": r"\d\d:\d\d:\d\d GMT",
     "remember": COOKIE + r"=[^;]+; expires=[^;]+; Max-Age=\d+",
     "session": r"KIMAI_SESSION=[0-9a-f]+",

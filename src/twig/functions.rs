@@ -87,6 +87,8 @@ fn plugin_content(call: &Call<'_>, name: &str) -> Result<Value, Error> {
             user: extension.page.user.as_ref().and_then(User::of),
             locale: &extension.page.locale,
             configuration: &extension.configuration,
+            database: &extension.database,
+            permissions: &extension.permissions,
             data: &extension.data,
             route: extension.page.route.as_deref(),
             twig: call.env,

@@ -1,0 +1,132 @@
+{
+  "timer_bar_asset": {
+    "path": "/{_locale}/timer-bar/assets/{name}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\QuickTimerBarBundle\\Controller\\AssetController::asset",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "timer_bar_create_project": {
+    "path": "/{_locale}/timer-bar/project",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\QuickTimerBarBundle\\Controller\\QuickCreateController::project",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "timer_bar_create_activity": {
+    "path": "/{_locale}/timer-bar/activity",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\QuickTimerBarBundle\\Controller\\QuickCreateController::activity",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "timer_bar_start": {
+    "path": "/{_locale}/timer-bar/start",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\QuickTimerBarBundle\\Controller\\TimerBarController::start",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "timer_bar_update": {
+    "path": "/{_locale}/timer-bar/update",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\QuickTimerBarBundle\\Controller\\TimerBarController::update",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "timer_bar_finish": {
+    "path": "/{_locale}/timer-bar/finish",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\QuickTimerBarBundle\\Controller\\TimerBarController::finish",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "timer_bar_continue": {
+    "path": "/{_locale}/timer-bar/continue",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\QuickTimerBarBundle\\Controller\\TimerBarController::continueEntry",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "timer_bar_entry": {
+    "path": "/{_locale}/timer-bar/entry",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\QuickTimerBarBundle\\Controller\\TimerBarController::describeEntry",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "timer_bar_status": {
+    "path": "/{_locale}/timer-bar/status",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\QuickTimerBarBundle\\Controller\\TimerBarController::status",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "timer_bar_stop": {
+    "path": "/{_locale}/timer-bar/stop",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\QuickTimerBarBundle\\Controller\\TimerBarController::stop",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "inline_timesheet_edit_asset": {
+    "path": "/{_locale}/inline-timesheet-edit/assets/{name}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\InlineTimesheetEditBundle\\Controller\\AssetController::asset",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "inline_timesheet_edit_entries": {
+    "path": "/{_locale}/inline-timesheet-edit/entries",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\InlineTimesheetEditBundle\\Controller\\InlineEditController::entries",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "inline_timesheet_edit_options": {
+    "path": "/{_locale}/inline-timesheet-edit/options",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\InlineTimesheetEditBundle\\Controller\\InlineEditController::options",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "inline_timesheet_edit_create_project": {
+    "path": "/{_locale}/inline-timesheet-edit/project",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\InlineTimesheetEditBundle\\Controller\\InlineEditController::createProject",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "inline_timesheet_edit_create_activity": {
+    "path": "/{_locale}/inline-timesheet-edit/activity",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\InlineTimesheetEditBundle\\Controller\\InlineEditController::createActivity",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "inline_timesheet_edit_save": {
+    "path": "/{_locale}/inline-timesheet-edit/save",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\InlineTimesheetEditBundle\\Controller\\InlineEditController::save",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}

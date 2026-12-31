@@ -1,0 +1,11 @@
+[
+  {"name": "entries", "method": "GET", "path": "/en/inline-timesheet-edit/entries?ids=181,186"},
+  {"name": "date", "method": "POST", "path": "/en/inline-timesheet-edit/save", "page": "/en/timesheet/", "after": "inline-edit.js", "body": "timesheet=181&changes%5Bdate%5D=2026-05-01&_token={token}"},
+  {"name": "begin", "method": "POST", "path": "/en/inline-timesheet-edit/save", "page": "/en/timesheet/", "after": "inline-edit.js", "body": "timesheet=181&changes%5Bbegin%5D=8%3A00&_token={token}"},
+  {"name": "end", "method": "POST", "path": "/en/inline-timesheet-edit/save", "page": "/en/timesheet/", "after": "inline-edit.js", "body": "timesheet=181&changes%5Bend%5D=8%3A00&_token={token}"},
+  {"name": "duration", "method": "POST", "path": "/en/inline-timesheet-edit/save", "page": "/en/timesheet/", "after": "inline-edit.js", "body": "timesheet=181&changes%5Bduration%5D=30&_token={token}"},
+  {"name": "break", "method": "POST", "path": "/en/inline-timesheet-edit/save", "page": "/en/timesheet/", "after": "inline-edit.js", "body": "timesheet=181&changes%5Bbreak%5D=5&_token={token}"},
+  {"name": "description", "method": "POST", "path": "/en/inline-timesheet-edit/save", "page": "/en/timesheet/", "after": "inline-edit.js", "body": "timesheet=181&changes%5Bdescription%5D=x&_token={token}"},
+  {"name": "billable", "method": "POST", "path": "/en/inline-timesheet-edit/save", "page": "/en/timesheet/", "after": "inline-edit.js", "body": "timesheet=181&changes%5Bbillable%5D=1&_token={token}"},
+  {"name": "project", "method": "POST", "path": "/en/inline-timesheet-edit/save", "page": "/en/timesheet/", "after": "inline-edit.js", "body": "timesheet=181&changes%5Bproject%5D=2&_token={token}"}
+]

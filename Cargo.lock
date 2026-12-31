@@ -6884,6 +6884,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-inline-edit"
+version = "1.1.2"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-security-core",
+ "php2rs-rustfony-security-csrf",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+]
+
+[[package]]
 name = "rustmai-invoice-email"
 version = "0.3.0"
 dependencies = [
@@ -6927,6 +6946,20 @@ dependencies = [
  "kimai-rs",
  "php2rs-compatibility-tools",
  "php2rs-rustfony-validator",
+ "plugin-build",
+]
+
+[[package]]
+name = "rustmai-kanban"
+version = "1.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
  "plugin-build",
 ]
 
@@ -7168,9 +7201,11 @@ dependencies = [
  "rustmai-grades-reviews",
  "rustmai-guidelines",
  "rustmai-host-timezone",
+ "rustmai-inline-edit",
  "rustmai-invoice-email",
  "rustmai-invoice-emailer",
  "rustmai-invoice-format-fixation",
+ "rustmai-kanban",
  "rustmai-lockdown-per-user",
  "rustmai-login-alerts",
  "rustmai-loopback-auth",
@@ -7186,6 +7221,7 @@ dependencies = [
  "rustmai-pomodoro",
  "rustmai-project-context-report",
  "rustmai-quick-restart",
+ "rustmai-quick-timer-bar",
  "rustmai-recalculate-rates",
  "rustmai-recurring-timesheet",
  "rustmai-resizable-columns",
@@ -7259,6 +7295,24 @@ dependencies = [
  "php2rs-rustfony-twig-bridge",
  "php2rs-twigphp-twig",
  "plugin-build",
+]
+
+[[package]]
+name = "rustmai-quick-timer-bar"
+version = "1.2.3"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-security-csrf",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+ "rustmai-inline-edit",
 ]
 
 [[package]]

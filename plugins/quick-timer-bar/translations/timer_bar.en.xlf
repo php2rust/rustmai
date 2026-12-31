@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="en" datatype="plaintext" original="none">
+    <body>
+      <trans-unit id="timer_bar.placeholder" resname="timer_bar.placeholder">
+        <source>timer_bar.placeholder</source>
+        <target>What are you working on?</target>
+      </trans-unit>
+      <trans-unit id="timer_bar.project" resname="timer_bar.project">
+        <source>timer_bar.project</source>
+        <target>Project</target>
+      </trans-unit>
+      <trans-unit id="timer_bar.activity" resname="timer_bar.activity">
+        <source>timer_bar.activity</source>
+        <target>Activity</target>
+      </trans-unit>
+      <trans-unit id="timer_bar.start" resname="timer_bar.start">
+        <source>timer_bar.start</source>
+        <target>Start</target>
+      </trans-unit>
+      <trans-unit id="timer_bar.stop" resname="timer_bar.stop">
+        <source>timer_bar.stop</source>
+        <target>Stop</target>
+      </trans-unit>
+      <trans-unit id="timer_bar.tags" resname="timer_bar.tags">
+        <source>timer_bar.tags</source>
+        <target>Tags</target>
+      </trans-unit>
+      <trans-unit id="timer_bar.new_tags" resname="timer_bar.new_tags">
+        <source>timer_bar.new_tags</source>
+        <target>New tags, separated by commas</target>
+      </trans-unit>
+      <trans-unit id="timer_bar.billable" resname="timer_bar.billable">
+        <source>timer_bar.billable</source>
+        <target>Billable</target>
+      </trans-unit>
+      <trans-unit id="timer_bar.continue" resname="timer_bar.continue">
+        <source>timer_bar.continue</source>
+        <target>Continue now</target>
+      </trans-unit>
+      <trans-unit id="timer_bar.begin" resname="timer_bar.begin">
+        <source>timer_bar.begin</source>
+        <target>Start time</target>
+      </trans-unit>
+      <trans-unit id="timer_bar.end" resname="timer_bar.end">
+        <source>timer_bar.end</source>
+        <target>End time</target>
+      </trans-unit>
+      <trans-unit id="timer_bar.date" resname="timer_bar.date">
+        <source>timer_bar.date</source>
+        <target>Date</target>
+      </trans-unit>
+      <trans-unit id="timer_bar.add" resname="timer_bar.add">
+        <source>timer_bar.add</source>
+        <target>Add</target>
+      </trans-unit>
+      <trans-unit id="timer_bar.copy" resname="timer_bar.copy">
+        <source>timer_bar.copy</source>
+        <target>Fill in the quick start bar, to enter its date and times</target>
+      </trans-unit>
+      <trans-unit id="timer_bar.finish" resname="timer_bar.finish">
+        <source>timer_bar.finish</source>
+        <target>Save with this end time</target>
+      </trans-unit>
+      <trans-unit id="timer_bar.running_row" resname="timer_bar.running_row">
+        <source>timer_bar.running_row</source>
+        <target>Running now. Click to change it in the quick start bar</target>
+      </trans-unit>
+      <trans-unit id="timer_bar.mode_timer" resname="timer_bar.mode_timer">
+        <source>timer_bar.mode_timer</source>
+        <target>Timer mode: start now, stop later</target>
+      </trans-unit>
+      <trans-unit id="timer_bar.mode_manual" resname="timer_bar.mode_manual">
+        <source>timer_bar.mode_manual</source>
+        <target>Manual mode: enter a date, start and end time</target>
+      </trans-unit>
+      <trans-unit id="quick_create.new_project" resname="quick_create.new_project">
+        <source>quick_create.new_project</source>
+        <target>New project</target>
+      </trans-unit>
+      <trans-unit id="quick_create.new_activity" resname="quick_create.new_activity">
+        <source>quick_create.new_activity</source>
+        <target>New activity</target>
+      </trans-unit>
+      <trans-unit id="quick_create.project_name" resname="quick_create.project_name">
+        <source>quick_create.project_name</source>
+        <target>Project name</target>
+      </trans-unit>
+      <trans-unit id="quick_create.customer_name" resname="quick_create.customer_name">
+        <source>quick_create.customer_name</source>
+        <target>Customer, new or existing</target>
+      </trans-unit>
+      <trans-unit id="quick_create.activity_name" resname="quick_create.activity_name">
+        <source>quick_create.activity_name</source>
+        <target>Activity name</target>
+      </trans-unit>
+      <trans-unit id="quick_create.add" resname="quick_create.add">
+        <source>quick_create.add</source>
+        <target>Add</target>
+      </trans-unit>
+      <trans-unit id="quick_create.name_required" resname="quick_create.name_required">
+        <source>quick_create.name_required</source>
+        <target>Enter a name of at most 150 characters.</target>
+      </trans-unit>
+      <trans-unit id="quick_create.create_project" resname="quick_create.create_project">
+        <source>quick_create.create_project</source>
+        <target>You may not create projects.</target>
+      </trans-unit>
+      <trans-unit id="quick_create.create_customer" resname="quick_create.create_customer">
+        <source>quick_create.create_customer</source>
+        <target>This customer does not exist yet, and you may not create customers.</target>
+      </trans-unit>
+      <trans-unit id="quick_create.create_activity" resname="quick_create.create_activity">
+        <source>quick_create.create_activity</source>
+        <target>You may not create activities.</target>
+      </trans-unit>
+      <trans-unit id="quick_create.failed" resname="quick_create.failed">
+        <source>quick_create.failed</source>
+        <target>This could not be created. Reload the page and try again.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

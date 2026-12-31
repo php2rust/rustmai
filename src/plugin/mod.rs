@@ -94,6 +94,7 @@ use crate::page_actions::{Actions, Buttons};
 use crate::reporting::Report;
 use crate::repository::query::TimesheetQuery;
 use crate::routing::Router;
+use crate::security::permissions::RolePermissionManager;
 use crate::services::Services;
 use crate::system_setting::Section;
 use crate::timesheet::PluginMode;
@@ -217,6 +218,9 @@ pub struct PageView<'a> {
     pub user: Option<&'a User>,
     pub locale: &'a str,
     pub configuration: &'a SystemConfiguration,
+    pub database: &'a RequestDatabase,
+    /// What the roles permit. It also knows the teams of the user.
+    pub permissions: &'a RolePermissionManager,
     /// `DATA_DIR`.
     pub data: &'a Path,
     /// The name of the route.

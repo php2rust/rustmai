@@ -1,0 +1,11 @@
+[
+  {"name": "start now", "method": "POST", "path": "/en/timer-bar/start", "page": "/en/about", "after": "data-timer-bar-form", "body": "description=Work&project=1&activity=1&_token={token}", "next": "/en/about"},
+  {"name": "start begin", "method": "POST", "path": "/en/timer-bar/start", "page": "/en/about", "after": "data-timer-bar-form", "body": "description=Work&project=1&activity=1&begin_time=9%3A00&date=2026-06-02&_token={token}", "next": "/en/about"},
+  {"name": "start both", "method": "POST", "path": "/en/timer-bar/start", "page": "/en/about", "after": "data-timer-bar-form", "body": "description=Work&project=1&activity=1&begin_time=9%3A00&end_time=10%3A00&date=2026-06-02&_token={token}", "next": "/en/about"},
+  {"name": "update text", "method": "POST", "path": "/en/timer-bar/update", "page": "/en/about", "after": "data-timer-bar-form", "body": "timesheet=190&description=Changed&project=1&activity=1&_token={token}", "next": "/en/about"},
+  {"name": "stop text", "method": "POST", "path": "/en/timer-bar/stop", "page": "/en/about", "after": "data-timer-bar-form", "body": "timesheet=190&description=Changed&project=1&activity=1&_token={token}", "next": "/en/about"},
+  {"name": "finish text", "method": "POST", "path": "/en/timer-bar/finish", "page": "/en/about", "after": "data-timer-bar-form", "body": "timesheet=190&description=Changed&project=1&activity=1&_token={token}", "next": "/en/about"},
+  {"name": "update begin", "method": "POST", "path": "/en/timer-bar/update", "page": "/en/about", "after": "data-timer-bar-form", "body": "timesheet=190&description=Changed&project=1&activity=1&begin_time=9%3A00&end_time=10%3A00&date=2026-04-30&_token={token}", "next": "/en/about"},
+  {"name": "stop begin", "method": "POST", "path": "/en/timer-bar/stop", "page": "/en/about", "after": "data-timer-bar-form", "body": "timesheet=190&description=Changed&project=1&activity=1&begin_time=9%3A00&end_time=10%3A00&date=2026-04-30&_token={token}", "next": "/en/about"},
+  {"name": "finish begin", "method": "POST", "path": "/en/timer-bar/finish", "page": "/en/about", "after": "data-timer-bar-form", "body": "timesheet=190&description=Changed&project=1&activity=1&begin_time=9%3A00&end_time=10%3A00&date=2026-04-30&_token={token}", "next": "/en/about"}
+]

@@ -1,0 +1,17 @@
+{%- set domain = 'inline_timesheet_edit' -%}
+{%- set messages = {
+    'hint': 'inline_edit.hint'|trans({}, domain),
+    'invalidDate': 'inline_edit.invalid_date'|trans({}, domain),
+    'invalidTime': 'inline_edit.invalid_time'|trans({}, domain),
+    'invalidDuration': 'inline_edit.invalid_duration'|trans({}, domain),
+    'chooseActivity': 'inline_edit.choose_activity'|trans({}, domain),
+    'saveFailed': 'inline_edit.save_failed'|trans({}, domain),
+    'tagsPlaceholder': 'inline_edit.tags_placeholder'|trans({}, domain),
+    'newProject': 'quick_create.new_project'|trans({}, domain),
+    'newActivity': 'quick_create.new_activity'|trans({}, domain),
+    'projectName': 'quick_create.project_name'|trans({}, domain),
+    'customerName': 'quick_create.customer_name'|trans({}, domain),
+    'activityName': 'quick_create.activity_name'|trans({}, domain),
+    'add': 'quick_create.add'|trans({}, domain),
+} -%}
+<script type="module" src="{{ path('inline_timesheet_edit_asset', {'name': 'inline-edit.js', 'v': version}) }}" data-entries-url="{{ path('inline_timesheet_edit_entries') }}" data-options-url="{{ path('inline_timesheet_edit_options') }}" data-save-url="{{ path('inline_timesheet_edit_save') }}" data-create-project-url="{{ path('inline_timesheet_edit_create_project') }}" data-create-activity-url="{{ path('inline_timesheet_edit_create_activity') }}" data-token="{{ csrf_token('inline_timesheet_edit') }}" data-messages="{{ messages|json_encode }}"></script>

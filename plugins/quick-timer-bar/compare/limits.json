@@ -1,0 +1,5 @@
+[
+  {"name": "start second", "method": "POST", "path": "/en/timer-bar/start", "page": "/en/about", "after": "data-timer-bar-form", "body": "description=Work&project=1&activity=1&_token={token}", "next": "/en/about"},
+  {"name": "continue", "method": "POST", "path": "/en/timer-bar/continue", "page": "/en/about", "after": "data-timer-bar-form", "body": "timesheet=181&_token={token}", "next": "/en/about"},
+  {"name": "stop text", "method": "POST", "path": "/en/timer-bar/stop", "page": "/en/about", "after": "data-timer-bar-form", "body": "timesheet=190&description=Changed&project=1&activity=1&_token={token}", "next": "/en/about"}
+]

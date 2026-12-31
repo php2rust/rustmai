@@ -1,0 +1,6 @@
+# The rights that the plugin adds. Kimai ignores those that the plugin gives to
+# the other roles, because it has its own list of the sets for them.
+kimai:
+    permissions:
+        roles:
+            ROLE_SUPER_ADMIN: ['view_kanban', 'create_kanban', 'edit_kanban', 'delete_kanban']

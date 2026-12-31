@@ -1,0 +1,290 @@
+{
+  "kanban_projects": {
+    "path": "/kanban/",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\BoardController::projects"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_project_board": {
+    "path": "/kanban/project/{project}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\BoardController::projectBoard"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_project_list": {
+    "path": "/kanban/project/{project}/list",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\BoardController::projectList"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_list_create": {
+    "path": "/kanban/board/{board}/list/create",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\BoardController::createList"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_list_rename": {
+    "path": "/kanban/list/{list}/rename",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\BoardController::renameList"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_list_color": {
+    "path": "/kanban/list/{list}/color",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\BoardController::colorList"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_list_reorder": {
+    "path": "/kanban/list/{list}/reorder",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\BoardController::reorderList"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_list_delete": {
+    "path": "/kanban/list/{list}/delete",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\BoardController::deleteList"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_task_create": {
+    "path": "/kanban/list/{list}/task/create",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\TaskController::create"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_task_show": {
+    "path": "/kanban/task/{task}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\TaskController::show"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_task_update": {
+    "path": "/kanban/task/{task}/update",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\TaskController::update"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_task_move": {
+    "path": "/kanban/task/{task}/move",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\TaskController::move"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_task_start": {
+    "path": "/kanban/task/{task}/start",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\TaskController::start"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_task_pause": {
+    "path": "/kanban/task/{task}/pause",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\TaskController::pause"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_task_log_time": {
+    "path": "/kanban/task/{task}/log-time",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\TaskController::logTime"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_task_log_delete": {
+    "path": "/kanban/task/{task}/log/{timesheet}/delete",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\TaskController::deleteLog"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_task_delete": {
+    "path": "/kanban/task/{task}/delete",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\TaskController::delete"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_checklist_create": {
+    "path": "/kanban/task/{task}/checklist/create",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\TaskController::createChecklistItem"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_checklist_child_create": {
+    "path": "/kanban/checklist-item/{item}/child/create",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\TaskController::createChecklistChildItem"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_checklist_toggle": {
+    "path": "/kanban/checklist-item/{item}/toggle",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\TaskController::toggleChecklistItem"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_checklist_delete": {
+    "path": "/kanban/checklist-item/{item}/delete",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\TaskController::deleteChecklistItem"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_attachment_upload": {
+    "path": "/kanban/task/{task}/attachment/upload",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\TaskController::uploadAttachment"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_attachment_file": {
+    "path": "/kanban/attachment/{attachment}/file",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\TaskController::attachmentFile"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kanban_attachment_delete": {
+    "path": "/kanban/attachment/{attachment}/delete",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KanbanBundle\\Controller\\TaskController::deleteAttachment"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}

@@ -69,7 +69,6 @@ mod wizard;
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::input_bag::InputBag;
@@ -372,8 +371,9 @@ pub fn render(
 /// `$request->query->getInt($name)` of Symfony 6.4, which Kimai uses: a text
 /// that is not a number is 0. Symfony 8 refuses it.
 pub fn number_of(bag: &InputBag, name: &str) -> Result<i64, Throwable> {
-    let value = bag.get(name, Value::Null).map_err(throwable)?;
-    Ok(to_int(&value))
+    // It refuses a list, as Symfony 6.4 does.
+    bag.get(name, Value::Null).map_err(throwable)?;
+    Ok(bag.get_int(name, 0).unwrap_or_default())
 }
 
 /// `$request->request->getBoolean($name)` of Symfony 6.4: a text that is not a

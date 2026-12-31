@@ -1,0 +1,433 @@
+/* Quick start bar for Kimai. Builds on Kimai's Tabler theme and its colour variables. */
+
+/* Row directly below the top bar that holds the bar */
+.timer-bar-row
+{
+  padding-top: 1rem;
+}
+
+.timer-bar-row:empty
+{
+  display: none;
+}
+
+/* Keep the open tag menu above the sticky header of the entry table below the bar */
+.timer-bar
+{
+  position: relative;
+  z-index: 1025;
+}
+
+/* One row: description, project, activity, tags, billable, date and times, main button */
+.timer-bar-form
+{
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+
+.timer-bar-description
+{
+  flex: 1 1 16rem;
+  min-width: 8rem;
+  font-size: 1rem;
+}
+
+.timer-bar-project,
+.timer-bar-activity
+{
+  flex: 0 1 14rem;
+  min-width: 7rem;
+}
+
+.timer-bar-button
+{
+  flex: 0 0 auto;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+}
+
+/* Tag and billable toggles: quiet until something is chosen */
+.timer-bar-toggle
+{
+  position: relative;
+  flex: 0 0 auto;
+  color: var(--tblr-secondary);
+}
+
+.timer-bar-toggle.active,
+.timer-bar-toggle[aria-pressed="true"]
+{
+  color: var(--tblr-success);
+}
+
+.timer-bar-count
+{
+  position: absolute;
+  top: -0.4rem;
+  right: -0.4rem;
+}
+
+.timer-bar-tag-menu
+{
+  min-width: 14rem;
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+.timer-bar-tag-option
+{
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* "+" buttons next to the pickers: a small form for a new project or activity */
+.timer-bar-create
+{
+  flex: 0 0 auto;
+}
+
+.timer-bar-create-menu
+{
+  min-width: 16rem;
+  padding: 0.5rem;
+}
+
+.timer-bar-create-menu.show
+{
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Date, start time, and end time or the running clock */
+.timer-bar-times
+{
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.timer-bar-date
+{
+  width: 9.5rem;
+}
+
+.timer-bar-time
+{
+  width: 6.5rem;
+  text-align: center;
+}
+
+.timer-bar-elapsed
+{
+  min-width: 5.5rem;
+  margin-left: 0.25rem;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Colons of running clocks tick with the seconds: in the bar, the record lists and wherever
+   else Kimai shows a running duration */
+.timer-bar-colon
+{
+  animation: timer-bar-tick 1s linear infinite;
+}
+
+@keyframes timer-bar-tick
+{
+  0%,
+  50%
+  {
+    opacity: 1;
+  }
+
+  60%,
+  90%
+  {
+    opacity: 0.2;
+  }
+
+  100%
+  {
+    opacity: 1;
+  }
+}
+
+/* Clock that has not started yet, in timer mode */
+.timer-bar-idle-clock
+{
+  color: var(--tblr-secondary);
+}
+
+/* Running entry: the same fields, saved as they change, with its clock and stop button */
+.timer-bar-running
+{
+  border-left: 4px solid var(--tblr-success);
+}
+
+/* Timer and manual mode buttons, stacked like a switch */
+.timer-bar-modes
+{
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+}
+
+.timer-bar-mode
+{
+  min-height: 0;
+  padding: 0.15rem 0.35rem;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tblr-secondary);
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.timer-bar-mode[aria-pressed="true"]
+{
+  color: var(--tblr-primary);
+}
+
+/* The running record when there is one, otherwise the start form; in manual mode a copied
+   record shows the start form instead. Timer mode shows the clocks and the stop button,
+   manual mode the end times and the button that adds or saves with an end time. */
+.timer-bar-running:not([data-copying]) .timer-bar-form[data-state="idle"],
+.timer-bar[data-copying] .timer-bar-form[data-state="running"],
+.timer-bar[data-mode="timer"] [data-timer-bar-manual],
+.timer-bar[data-mode="manual"] [data-timer-bar-timer]
+{
+  display: none;
+}
+
+/* Groups the running entry's fields, so they turn read-only together, without changing the
+   layout */
+.timer-bar-fieldset
+{
+  display: contents;
+}
+
+/* Error when a change to the running entry could not be saved */
+.timer-bar-error
+{
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* Continue button in each "My times" row, next to Kimai's actions menu */
+.timer-bar-continue,
+.timer-bar-now
+{
+  margin-right: 0.25rem;
+  vertical-align: middle;
+}
+
+td:has(> .timer-bar-continue),
+td:has(> .timer-bar-now)
+{
+  white-space: nowrap;
+}
+
+/* Both row buttons are the same round button; the continue button is its inverse, a white
+   circle with a green play icon that lifts further on hover */
+.timer-bar-continue,
+.timer-bar-now
+{
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.btn.timer-bar-continue
+{
+  border-color: transparent;
+  background-color: var(--tblr-bg-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  color: var(--tblr-success);
+  transition: box-shadow 0.15s ease-out;
+}
+
+.btn.timer-bar-continue:hover,
+.btn.timer-bar-continue:focus-visible,
+.btn.timer-bar-continue:active
+{
+  border-color: transparent;
+  background-color: var(--tblr-bg-surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  color: var(--tblr-success);
+}
+
+/* The running record in the record lists: tinted, with the bar's green edge, and a pulsing
+   button in place of its row buttons. A click anywhere on it opens it in the bar. */
+.timer-bar-running-row
+{
+  cursor: pointer;
+}
+
+tr.timer-bar-running-row > td
+{
+  background-color: rgba(var(--tblr-success-rgb), 0.08);
+}
+
+tr.timer-bar-running-row > td:first-child
+{
+  position: relative;
+}
+
+tr.timer-bar-running-row > td:first-child::before
+{
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background-color: var(--tblr-success);
+}
+
+.timer-bar-now
+{
+  animation: timer-bar-pulse 1.6s ease-out infinite;
+}
+
+.timer-bar-now ~ *
+{
+  display: none;
+}
+
+@keyframes timer-bar-pulse
+{
+  0%
+  {
+    box-shadow: 0 0 0 0 rgba(var(--tblr-success-rgb), 0.6);
+  }
+
+  70%,
+  100%
+  {
+    box-shadow: 0 0 0 0.5rem rgba(var(--tblr-success-rgb), 0);
+  }
+}
+
+/* The bar lights up briefly when the running record's row sends the user there */
+.timer-bar-attention
+{
+  animation: timer-bar-attention 1.2s ease-out;
+}
+
+@keyframes timer-bar-attention
+{
+  0%
+  {
+    box-shadow: 0 0 0 0.25rem rgba(var(--tblr-success-rgb), 0.6);
+  }
+
+  100%
+  {
+    box-shadow: 0 0 0 0.25rem rgba(var(--tblr-success-rgb), 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce)
+{
+  .timer-bar-now,
+  .timer-bar-attention,
+  .timer-bar-colon
+  {
+    animation: none;
+  }
+
+  .btn.timer-bar-continue
+  {
+    transition: none;
+  }
+}
+
+.timer-bar-continue + .dropdown
+{
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* Kimai's own start button, while the bar takes its place. !important is needed to beat
+   the d-flex utility class on it. */
+.timer-bar-replaced
+{
+  display: none !important;
+}
+
+/* Up to large screens: description on its own line, the rest below it */
+@media (max-width: 1599.98px)
+{
+  .timer-bar-form
+  {
+    flex-wrap: wrap;
+  }
+
+  .timer-bar-description
+  {
+    flex-basis: 100%;
+  }
+
+  .timer-bar-project,
+  .timer-bar-activity
+  {
+    flex: 1 1 10rem;
+  }
+}
+
+/* Phones: pickers side by side, then date and times, then the buttons on the right */
+@media (max-width: 767.98px)
+{
+  .timer-bar-project,
+  .timer-bar-activity
+  {
+    flex: 1 1 calc(50% - 0.25rem);
+  }
+
+  .timer-bar-times
+  {
+    flex: 1 1 100%;
+    order: 1;
+    min-width: 0;
+  }
+
+  .timer-bar-times .timer-bar-date,
+  .timer-bar-times .timer-bar-time
+  {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  .timer-bar-tags,
+  .timer-bar-billable,
+  .timer-bar-modes,
+  .timer-bar-button
+  {
+    order: 2;
+  }
+
+  /* Both pickers and their "+" buttons on one line: two buttons and three gaps */
+  .timer-bar-project,
+  .timer-bar-activity
+  {
+    flex-basis: calc(50% - 3.25rem);
+  }
+
+  .timer-bar-tags
+  {
+    margin-left: auto;
+  }
+
+  .timer-bar-error
+  {
+    order: 3;
+  }
+}
