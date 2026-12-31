@@ -16,8 +16,8 @@ use symfony_form::{form_event, form_events};
 use symfony_options_resolver::OptionsResolver;
 
 use super::timesheet::{
-    INCLUDE_USER, add_entities, apply as apply_timesheet, first_fields, ids, people, selected,
-    state_fields, values,
+    INCLUDE_USER, add_entities, apply as apply_timesheet, fields_without_selection, first_fields,
+    ids, people, selected, state_fields, values,
 };
 use super::{
     CustomerChoice, ProjectDates, add_customers, add_page_and_order, apply_base, base_data,
@@ -63,7 +63,7 @@ impl FormTypeInterface for InvoiceToolbarForm {
         let add = |(name, class, options): (&str, _, _)| {
             builder.add(name.into(), Some(class), options).map(drop)
         };
-        first_fields().into_iter().try_for_each(add)?;
+        fields_without_selection().into_iter().try_for_each(add)?;
         if is_on(options, INCLUDE_USER) {
             people(&self.0)?.into_iter().try_for_each(add)?;
         }
@@ -76,7 +76,7 @@ impl FormTypeInterface for InvoiceToolbarForm {
 
         let context = Arc::clone(&self.0);
         let listener = form_event::listener(move |event| {
-            add_entities(&context, event, ProjectDates::Unlimited, None)
+            add_entities(&context, event, ProjectDates::Unlimited)
         });
         builder.add_event_listener(form_events::PRE_SUBMIT, listener, 0)
     }

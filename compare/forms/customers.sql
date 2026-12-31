@@ -10,6 +10,8 @@ VALUES (4, 'Unused', 1, 'DE', 'EUR', 'UTC', 0, 0, 1, 'en', '2026-01-05 08:00:00'
 UPDATE kimai2_customers SET number = '0007' WHERE id = 2;
 UPDATE kimai2_customers SET number = '0006', address = 'Old street 1\r\n12345 Town', color = '#123456', budget = 1000.5, time_budget = 5400,
   budget_type = 'month', invoice_template_id = 1, invoice_text = 'Text', language = 'de_AT', homepage = 'https://example.com' WHERE id = 3;
+-- The value of a plugin that is not there.
+INSERT INTO kimai2_customers_meta (customer_id, name, value, visible) VALUES (3, 'own', 'x', 1);
 INSERT IGNORE INTO kimai2_roles (name) VALUES ('ROLE_TEAMLEAD');
 INSERT INTO kimai2_roles_permissions (role_id, permission, allowed)
 SELECT r.id, p.name, 1 FROM kimai2_roles r, (

@@ -43,6 +43,7 @@ DELETE FROM kimai2_activities_meta;
 DELETE FROM kimai2_timesheet_meta;
 DELETE FROM kimai2_projects_meta;
 DELETE FROM kimai2_activities_meta;
+DELETE FROM kimai2_invoices;
 DELETE FROM kimai2_invoice_templates;
 UPDATE kimai2_customers SET name = ELT(id, 'Ångström & Söhne', 'Tokyo <Trading>', 'Hidden Ltd');
 UPDATE kimai2_projects SET name = ELT(id, 'Website', '東京 Office', 'Old project') WHERE id < 4;

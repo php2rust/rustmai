@@ -1,7 +1,104 @@
 //! `src/Utils/Markdown.php`: Markdown as HTML. The original uses the library
-//! Parsedown; here it is the crate `comrak`.
+//! Parsedown with the changes of `src/Utils/Parsedown.php`; here it is the
+//! crate `comrak` with the same changes.
 
-use comrak::{Options, markdown_to_html};
+use std::collections::HashSet;
+use std::fmt::Write;
+
+use comrak::html::ChildRendering;
+use comrak::nodes::{AstNode, NodeValue};
+use comrak::{Arena, Options, create_formatter, parse_document};
+
+create_formatter!(Formatter<HashSet<String>>, {
+    // A browser or the PDF writer would load an image from another server.
+    // So an image is only a link to it.
+    NodeValue::Image(ref link) => |context, node, entering| {
+        if entering {
+            let text = node.collect_text();
+            context.write_str("<a href=\"")?;
+            write_address(context, &link.url)?;
+            context.write_str("\" rel=\"noopener noreferrer\" target=\"_blank\">")?;
+            context.escape(if text.is_empty() { &link.url } else { &text })?;
+            context.write_str("</a>")?;
+            return Ok(ChildRendering::Skip);
+        }
+    },
+    NodeValue::Link(ref link) => |context, node, entering| {
+        if entering {
+            context.write_str("<a href=\"")?;
+            write_address(context, &link.url)?;
+            if !link.title.is_empty() {
+                context.write_str("\" title=\"")?;
+                context.escape(&link.title)?;
+            }
+            // Only an address without a mark opens a new window.
+            if node.collect_text() == link.url {
+                context.write_str("\" target=\"_blank")?;
+            }
+            context.write_str("\">")?;
+        } else {
+            context.write_str("</a>")?;
+        }
+    },
+    NodeValue::Heading(ref heading) => |context, node, entering| {
+        if entering {
+            let id = heading_id(node, &mut context.user);
+            context.cr()?;
+            write!(context, "<h{} id=\"{id}\">", heading.level)?;
+        } else {
+            writeln!(context, "</h{}>", heading.level)?;
+        }
+    },
+    NodeValue::HtmlBlock(ref block) => |context, entering| {
+        if entering {
+            context.cr()?;
+            context.write_str("<p>")?;
+            context.escape(block.literal.trim_end())?;
+            context.write_str("</p>\n")?;
+        }
+    },
+    NodeValue::Table(..) => |context, node, entering| {
+        if entering {
+            context.cr()?;
+            context.write_str("<table class=\"table table-striped table-vcenter\">\n")?;
+        } else {
+            // The first row is the head.
+            if node.children().count() > 1 {
+                context.cr()?;
+                context.write_str("</tbody>\n")?;
+            }
+            context.cr()?;
+            context.write_str("</table>\n")?;
+        }
+    },
+});
+
+/// The address of a link, if it is no script.
+fn write_address<T>(context: &mut comrak::html::Context<'_, '_, T>, url: &str) -> std::fmt::Result {
+    if comrak::html::dangerous_url(url) {
+        return Ok(());
+    }
+    context.escape_href(url)
+}
+
+/// `getIDfromText($text)`: the text as it is in an address, with a number if
+/// another title has the same one.
+fn heading_id<'a>(node: &'a AstNode<'a>, known: &mut HashSet<String>) -> String {
+    let text = node.collect_text().to_ascii_lowercase();
+    let text = text
+        .chars()
+        .filter(|letter| letter.is_ascii_alphanumeric() || matches!(letter, '-' | ' '));
+    let text: String = text
+        .map(|letter| if letter == ' ' { '-' } else { letter })
+        .collect();
+    let mut id = text.clone();
+    let mut number = 0;
+    while !known.insert(id.clone()) {
+        number += 1;
+        id = format!("{text}-{number}");
+    }
+    id
+}
 
 /// The options of both kinds: links without a mark, a line end is a break,
 /// and HTML in the text is only text.
@@ -29,7 +126,16 @@ pub fn without_headings(text: &str) -> String {
 }
 
 fn html(text: &str, options: &Options<'_>) -> String {
-    let html = markdown_to_html(text, options);
+    let arena = Arena::new();
+    let document = parse_document(&arena, text, options);
+    let mut html = String::new();
+    // A `String` takes each text.
+    drop(Formatter::format_document(
+        document,
+        options,
+        &mut html,
+        HashSet::new(),
+    ));
     html.trim_end_matches('\n').to_owned()
 }
 

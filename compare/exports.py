@@ -64,7 +64,7 @@ def workbook(body: bytes) -> list[str]:
             style = [cell.number_format, bool(cell.font.b), cell.font.sz, cell.font.name,
                      cell.fill.fgColor.rgb[2:] if cell.fill.fill_type else "", *borders,
                      bool(cell.alignment.shrink_to_fit), bool(cell.alignment.wrap_text),
-                     cell.alignment.horizontal, cell.alignment.vertical]
+                     cell.alignment.horizontal, cell.alignment.vertical or "bottom"]
             lines.append(f"{cell.coordinate} {cell.data_type} {value!r} {style}")
     return lines
 
@@ -128,7 +128,7 @@ def fetch(browser: Browser, path: str, fields: bytes | None = None) -> list[str]
     headers = [f"{name}: {answer.headers.get(name)}" for name in HEADERS]
     headers = [line.replace(browser.address, "") for line in headers]
     # The port names its files after itself.
-    headers = [re.sub("(?:kimai|rustmai)-(export|customers|projects|activities|users)", r"\1", line) for line in headers]
+    headers = [re.sub("(?:kimai|rustmai)-(export|customers|projects|activities|users|invoices)", r"\1", line) for line in headers]
     headers = [re.sub(r"_\d{14}\.", "_TIME.", line) for line in headers]
     body = answer.read()
     kind = answer.headers.get("Content-Type") or ""

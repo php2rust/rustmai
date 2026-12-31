@@ -12,7 +12,7 @@ use super::number::Context;
 use super::template::{Tax, taxes};
 use super::{calculator, number};
 use crate::configuration::SystemConfiguration;
-use crate::date_time_factory::modify;
+use crate::date_time_factory::{end_of_day, modify, start_of_day};
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{read, read_text, related, text};
 use crate::export::filename::{ascii, customer_name};
@@ -299,12 +299,14 @@ fn period_of(records: &[Timesheet]) -> Result<[Option<DateTimeImmutable>; 2], Th
 }
 
 /// `prepareModelQueryDates($model)`: a search without dates gets those of the
-/// records.
+/// records. As in all periods, the days are complete.
 fn complete_period(query: &mut TimesheetQuery, records: &[Timesheet]) -> Result<(), Thrown> {
     if query.begin.is_some() && query.end.is_some() {
         return Ok(());
     }
     let [first, last] = period_of(records)?;
+    let first = first.as_ref().map(start_of_day).transpose()?;
+    let last = last.as_ref().map(end_of_day).transpose()?;
     query.begin = query.begin.take().or(first);
     query.end = query.end.take().or(last);
     Ok(())

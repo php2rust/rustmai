@@ -8,7 +8,7 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::exception::Throwable;
 use symfony_security_csrf::csrf_token::CsrfToken;
 
-use super::flash;
+use super::form_page::flash_error;
 use crate::bookmark::{self, Bookmark, Kind};
 use crate::error::{message, throwable};
 use crate::repository::query::BaseQuery;
@@ -110,7 +110,7 @@ pub(super) fn handle_search(
             .is_token_valid(&token)
             .map_err(throwable)?
         {
-            flash(request, "error", "action.csrf.error")?;
+            flash_error(request, "", "action.csrf.error")?;
             return Ok(Some(Search::default()));
         }
     }

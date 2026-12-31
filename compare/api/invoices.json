@@ -1,0 +1,390 @@
+[
+ {
+  "name": "list",
+  "method": "GET",
+  "path": "/api/invoices",
+  "user": "boss"
+ },
+ {
+  "name": "list of a team lead",
+  "method": "GET",
+  "path": "/api/invoices",
+  "user": "lead"
+ },
+ {
+  "name": "list without the permission",
+  "method": "GET",
+  "path": "/api/invoices",
+  "user": "worker"
+ },
+ {
+  "name": "list without a session",
+  "method": "GET",
+  "path": "/api/invoices",
+  "user": "boss",
+  "session": "none"
+ },
+ {
+  "name": "list with a remember-me cookie",
+  "method": "GET",
+  "path": "/api/invoices",
+  "user": "boss",
+  "session": "remembered"
+ },
+ {
+  "name": "list page=2&size=2",
+  "method": "GET",
+  "path": "/api/invoices?page=2&size=2",
+  "user": "boss"
+ },
+ {
+  "name": "list page=9&size=2",
+  "method": "GET",
+  "path": "/api/invoices?page=9&size=2",
+  "user": "boss"
+ },
+ {
+  "name": "list size=0",
+  "method": "GET",
+  "path": "/api/invoices?size=0",
+  "user": "boss"
+ },
+ {
+  "name": "list size=x",
+  "method": "GET",
+  "path": "/api/invoices?size=x",
+  "user": "boss"
+ },
+ {
+  "name": "list begin=2026-04-01T00:00:00",
+  "method": "GET",
+  "path": "/api/invoices?begin=2026-04-01T00:00:00",
+  "user": "boss"
+ },
+ {
+  "name": "list begin=2026-04-01",
+  "method": "GET",
+  "path": "/api/invoices?begin=2026-04-01",
+  "user": "boss"
+ },
+ {
+  "name": "list end=2026-04-01T06:00:00",
+  "method": "GET",
+  "path": "/api/invoices?end=2026-04-01T06:00:00",
+  "user": "boss"
+ },
+ {
+  "name": "list begin=2026-03-31T00:00:00&end=2026-04-01T23:59:59",
+  "method": "GET",
+  "path": "/api/invoices?begin=2026-03-31T00:00:00&end=2026-04-01T23:59:59",
+  "user": "boss"
+ },
+ {
+  "name": "list customers[]=2",
+  "method": "GET",
+  "path": "/api/invoices?customers[]=2",
+  "user": "boss"
+ },
+ {
+  "name": "list customers[]=1&customers[]=2",
+  "method": "GET",
+  "path": "/api/invoices?customers[]=1&customers[]=2",
+  "user": "boss"
+ },
+ {
+  "name": "list customers[]=99",
+  "method": "GET",
+  "path": "/api/invoices?customers[]=99",
+  "user": "boss"
+ },
+ {
+  "name": "list customers[]=x",
+  "method": "GET",
+  "path": "/api/invoices?customers[]=x",
+  "user": "boss"
+ },
+ {
+  "name": "list customers=1",
+  "method": "GET",
+  "path": "/api/invoices?customers=1",
+  "user": "boss"
+ },
+ {
+  "name": "list status[]=paid&status[]=new",
+  "method": "GET",
+  "path": "/api/invoices?status[]=paid&status[]=new",
+  "user": "boss"
+ },
+ {
+  "name": "list status[]=x",
+  "method": "GET",
+  "path": "/api/invoices?status[]=x",
+  "user": "boss"
+ },
+ {
+  "name": "list status=paid",
+  "method": "GET",
+  "path": "/api/invoices?status=paid",
+  "user": "boss"
+ },
+ {
+  "name": "one",
+  "method": "GET",
+  "path": "/api/invoices/941",
+  "user": "boss"
+ },
+ {
+  "name": "one with a payment",
+  "method": "GET",
+  "path": "/api/invoices/943",
+  "user": "boss"
+ },
+ {
+  "name": "unknown",
+  "method": "GET",
+  "path": "/api/invoices/99",
+  "user": "boss"
+ },
+ {
+  "name": "one without the permission",
+  "method": "GET",
+  "path": "/api/invoices/941",
+  "user": "worker"
+ },
+ {
+  "name": "change",
+  "method": "PATCH",
+  "path": "/api/invoices/941",
+  "user": "boss",
+  "json": {
+   "comment": "New",
+   "status": "paid",
+   "paymentDate": "2026-05-06"
+  }
+ },
+ {
+  "name": "change only the text",
+  "method": "PATCH",
+  "path": "/api/invoices/943",
+  "user": "boss",
+  "json": {
+   "comment": "New"
+  }
+ },
+ {
+  "name": "remove the date",
+  "method": "PATCH",
+  "path": "/api/invoices/943",
+  "user": "boss",
+  "json": {
+   "paymentDate": null
+  }
+ },
+ {
+  "name": "empty date",
+  "method": "PATCH",
+  "path": "/api/invoices/943",
+  "user": "boss",
+  "json": {
+   "paymentDate": ""
+  }
+ },
+ {
+  "name": "unknown status",
+  "method": "PATCH",
+  "path": "/api/invoices/941",
+  "user": "boss",
+  "json": {
+   "status": "x"
+  }
+ },
+ {
+  "name": "date in another format",
+  "method": "PATCH",
+  "path": "/api/invoices/941",
+  "user": "boss",
+  "json": {
+   "paymentDate": "5/6/2026"
+  }
+ },
+ {
+  "name": "time in place of a date",
+  "method": "PATCH",
+  "path": "/api/invoices/941",
+  "user": "boss",
+  "json": {
+   "paymentDate": "2026-05-06T10:00:00"
+  }
+ },
+ {
+  "name": "other property",
+  "method": "PATCH",
+  "path": "/api/invoices/941",
+  "user": "boss",
+  "json": {
+   "total": 1
+  }
+ },
+ {
+  "name": "no property",
+  "method": "PATCH",
+  "path": "/api/invoices/941",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "change without the permission",
+  "method": "PATCH",
+  "path": "/api/invoices/941",
+  "user": "worker",
+  "json": {
+   "comment": "x"
+  }
+ },
+ {
+  "name": "change as a team lead",
+  "method": "PATCH",
+  "path": "/api/invoices/941",
+  "user": "lead",
+  "json": {
+   "comment": "x"
+  }
+ },
+ {
+  "name": "custom field that is not there",
+  "method": "PATCH",
+  "path": "/api/invoices/941/custom-fields",
+  "user": "boss",
+  "json": [
+   {
+    "name": "nope",
+    "value": "z"
+   }
+  ]
+ },
+ {
+  "name": "custom field without a value",
+  "method": "PATCH",
+  "path": "/api/invoices/941/custom-fields",
+  "user": "boss",
+  "json": [
+   {
+    "name": "own"
+   }
+  ]
+ },
+ {
+  "name": "custom field without a list",
+  "method": "PATCH",
+  "path": "/api/invoices/941/custom-fields",
+  "user": "boss",
+  "json": {
+   "name": "own",
+   "value": "z"
+  }
+ },
+ {
+  "name": "custom field with a wrong name",
+  "method": "PATCH",
+  "path": "/api/invoices/941/custom-fields",
+  "user": "boss",
+  "json": [
+   {
+    "name": 1,
+    "value": "z"
+   }
+  ]
+ },
+ {
+  "name": "no custom field",
+  "method": "PATCH",
+  "path": "/api/invoices/941/custom-fields",
+  "user": "boss",
+  "json": []
+ },
+ {
+  "name": "custom fields without the permission",
+  "method": "PATCH",
+  "path": "/api/invoices/941/custom-fields",
+  "user": "worker",
+  "json": []
+ },
+ {
+  "name": "file that is not there",
+  "method": "GET",
+  "path": "/api/invoices/941/download",
+  "user": "boss"
+ },
+ {
+  "name": "file without the permission",
+  "method": "GET",
+  "path": "/api/invoices/941/download",
+  "user": "worker"
+ },
+ {
+  "name": "delete",
+  "method": "DELETE",
+  "path": "/api/invoices/941",
+  "user": "boss"
+ },
+ {
+  "name": "delete as a team lead",
+  "method": "DELETE",
+  "path": "/api/invoices/941",
+  "user": "lead"
+ },
+ {
+  "name": "delete without the permission",
+  "method": "DELETE",
+  "path": "/api/invoices/941",
+  "user": "worker"
+ },
+ {
+  "name": "delete an unknown invoice",
+  "method": "DELETE",
+  "path": "/api/invoices/99",
+  "user": "boss"
+ },
+ {
+  "name": "delete an unknown document",
+  "method": "DELETE",
+  "path": "/api/invoices/documents/x",
+  "user": "boss"
+ },
+ {
+  "name": "delete a document of the program",
+  "method": "DELETE",
+  "path": "/api/invoices/documents/invoice",
+  "user": "boss"
+ },
+ {
+  "name": "delete a document as a team lead",
+  "method": "DELETE",
+  "path": "/api/invoices/documents/invoice",
+  "user": "lead"
+ },
+ {
+  "name": "delete a template",
+  "method": "DELETE",
+  "path": "/api/invoices/templates/931",
+  "user": "boss"
+ },
+ {
+  "name": "delete the template of a customer",
+  "method": "DELETE",
+  "path": "/api/invoices/templates/932",
+  "user": "boss"
+ },
+ {
+  "name": "delete an unknown template",
+  "method": "DELETE",
+  "path": "/api/invoices/templates/99",
+  "user": "boss"
+ },
+ {
+  "name": "delete a template as a team lead",
+  "method": "DELETE",
+  "path": "/api/invoices/templates/931",
+  "user": "lead"
+ }
+]

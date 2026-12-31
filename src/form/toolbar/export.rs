@@ -15,8 +15,8 @@ use symfony_form::{form_event, form_events};
 use symfony_options_resolver::OptionsResolver;
 
 use super::timesheet::{
-    INCLUDE_USER, add_entities, apply as apply_timesheet, first_fields, people, state_fields,
-    values,
+    INCLUDE_USER, add_entities, apply as apply_timesheet, fields_without_selection, people,
+    state_fields, values,
 };
 use super::{ProjectDates, set_toolbar_defaults};
 use crate::doctrine::entity::text;
@@ -57,13 +57,7 @@ impl FormTypeInterface for ExportToolbarForm {
         let add = |(name, class, options): (&str, _, _)| {
             builder.add(name.into(), Some(class), options).map(drop)
         };
-        // The browser does not select the only activity.
-        let attributes = php_array!["data-autoselect" => "false"];
-        let mut fields = first_fields();
-        if let Some((_, _, options)) = fields.iter_mut().find(|(name, ..)| *name == "activities") {
-            options.insert("attr", attributes.clone().into());
-        }
-        fields.into_iter().try_for_each(add)?;
+        fields_without_selection().into_iter().try_for_each(add)?;
         if is_on(options, INCLUDE_USER) {
             people(&self.0)?.into_iter().try_for_each(add)?;
         }
@@ -77,8 +71,7 @@ impl FormTypeInterface for ExportToolbarForm {
 
         let context = Arc::clone(&self.0);
         let listener = form_event::listener(move |event| {
-            let attributes = Some(attributes.clone());
-            add_entities(&context, event, ProjectDates::Unlimited, attributes)
+            add_entities(&context, event, ProjectDates::Unlimited)
         });
         builder.add_event_listener(form_events::PRE_SUBMIT, listener, 0)
     }

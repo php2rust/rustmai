@@ -8,10 +8,10 @@ use php2rs_compatibility_tools::value::Thrown;
 
 /// The documents of this program, by their file names.
 const BUILT_IN: [&str; 4] = [
-    "default.pdf.twig",
+    "timesheet.html.twig",
     "invoice.html.twig",
     "service-date.pdf.twig",
-    "timesheet.html.twig",
+    "default.pdf.twig",
 ];
 /// The directory of their templates.
 const TEMPLATE_DIRECTORY: &str = "invoice/renderer";

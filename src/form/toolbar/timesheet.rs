@@ -69,7 +69,6 @@ pub(super) fn add_entities(
     context: &Arc<FormContext>,
     event: &FormEvent,
     dates: ProjectDates,
-    activity_attributes: Option<PhpArray>,
 ) -> Result<(), Error> {
     let customers = CustomerChoice {
         projects: "projects",
@@ -90,12 +89,27 @@ pub(super) fn add_entities(
         "required" => false,
         "query_builder" => builder,
     ];
-    if let Some(attributes) = activity_attributes {
-        options.insert("attr", attributes.into());
+    if dates == ProjectDates::Unlimited {
+        options.insert("attr", no_selection().into());
     }
     event
         .get_form()
         .add("activities".into(), Some(ACTIVITY_TYPE), &options)
+}
+
+/// The attributes for the field of the activities, if the browser must not
+/// select the only activity.
+fn no_selection() -> PhpArray {
+    php_array!["data-autoselect" => "false"]
+}
+
+/// [`first_fields`] for a page on which the browser selects no activity.
+pub(super) fn fields_without_selection() -> [Field; 6] {
+    let mut fields = first_fields();
+    if let Some((_, _, options)) = fields.iter_mut().find(|(name, ..)| *name == "activities") {
+        options.insert("attr", no_selection().into());
+    }
+    fields
 }
 
 /// The fields for the users and for the teams, if there are some to select
@@ -188,9 +202,8 @@ impl FormTypeInterface for TimesheetToolbarForm {
         add_page_and_order(builder, columns.map(|name| (name, name)))?;
 
         let context = Arc::clone(&self.0);
-        let listener = form_event::listener(move |event| {
-            add_entities(&context, event, ProjectDates::Any, None)
-        });
+        let listener =
+            form_event::listener(move |event| add_entities(&context, event, ProjectDates::Any));
         builder.add_event_listener(form_events::PRE_SUBMIT, listener, 0)
     }
 

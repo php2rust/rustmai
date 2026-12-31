@@ -20,7 +20,7 @@ use symfony_security_core::exception::Error as SecurityError;
 use super::data_table::{Columns, DataTable, SortBy};
 use super::entity_export::entity_file;
 use super::entity_pages::{flash_thrown, now, signed_in};
-use super::form_page::{UPDATE_ERROR, UPDATE_SUCCESS, is_sent};
+use super::form_page::{UPDATE_ERROR, UPDATE_SUCCESS, flash_error, is_sent};
 use super::invoice::{CLASS, deny_access, has_token, page_setup};
 use super::search::{handle_search, query_object};
 use super::timesheet_form::find;
@@ -135,7 +135,7 @@ fn set_status(
 ) -> Result<Response, Throwable> {
     let invoice = granted(services, arguments, "edit_invoice")?;
     if !has_token(services, request, "invoice.status")? {
-        flash(request, "error", "action.csrf.error")?;
+        flash_error(request, "", "action.csrf.error")?;
         return redirect_to_route(services, request, ROUTE);
     }
     let status = arguments.get(2).and_then(Value::to_php_string);

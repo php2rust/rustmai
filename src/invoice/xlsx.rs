@@ -6,7 +6,7 @@
 use std::io::Cursor;
 
 use php2rs_compatibility_tools::value::{PhpArray, Thrown};
-use umya_spreadsheet::{Cell, Worksheet};
+use umya_spreadsheet::{Cell, Column, Style, Worksheet};
 
 use super::docx::{replaced, value};
 
@@ -51,6 +51,12 @@ pub fn render(
         add_rows(sheet, lines.len())?;
     }
     fill(sheet, values, lines);
+    // The library stores a width for each column with a cell. Then a program
+    // does not use its own default width.
+    sheet.column_dimensions_mut().retain(|column| {
+        let has_width = (column.width() - Column::default().width()).abs() > f64::EPSILON;
+        has_width || column.hidden() || column.style() != &Style::default()
+    });
     let end = title.floor_char_boundary(TITLE_LENGTH);
     let name = title[..end].replace(INVALID_IN_TITLE, " ");
     if !name.is_empty() {

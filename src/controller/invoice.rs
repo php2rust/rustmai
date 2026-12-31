@@ -5,7 +5,7 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::ops::to_int;
-use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
 use symfony_form::form_factory_interface::FormFactoryInterface;
 use symfony_form::form_interface::FormRef;
 use symfony_form::form_view::view_object as form_object;
@@ -94,7 +94,11 @@ pub(super) fn has_token(
 
 /// `flashUpdateException($exception)`.
 pub(super) fn flash_exception(request: &RequestHandle, error: &Throwable) -> Result<(), Throwable> {
-    flash_error(request, &error.to_string(), UPDATE_ERROR)
+    let text = error.downcast_ref::<Thrown>().map_or_else(
+        || error.to_string(),
+        |error| error.message.to_string_lossy().into_owned(),
+    );
+    flash_error(request, &text, UPDATE_ERROR)
 }
 
 /// `getDefaultQuery()`: the records of this month that are on no invoice.
@@ -320,7 +324,7 @@ fn preview(
     let token = CsrfToken::new("invoice.preview", Some(&token));
     let is_valid = services.csrf_tokens.is_token_valid(&token);
     if !is_valid.map_err(throwable)? {
-        flash(request, "error", "action.csrf.error")?;
+        flash_error(request, "", "action.csrf.error")?;
         return redirect_to_route(services, request, ROUTE);
     }
     with_model(services, request, customer, |model| {
@@ -337,7 +341,7 @@ fn create(
 ) -> Result<Response, Throwable> {
     let customer = customer(services, arguments)?;
     if !has_token(services, request, "invoice.create")? {
-        flash(request, "error", "action.csrf.error")?;
+        flash_error(request, "", "action.csrf.error")?;
         return redirect_to_route(services, request, ROUTE);
     }
     with_model(services, request, customer, |model| {

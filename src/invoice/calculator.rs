@@ -248,11 +248,16 @@ impl Calculator for Short {
     }
 }
 
-/// `getCalculator()`: all calculators.
+/// `getCalculator()`: all calculators, sorted by the names of their classes.
 pub fn calculators() -> impl Iterator<Item = &'static dyn Calculator> {
     let sums = SUMS.iter().map(|sum| -> &dyn Calculator { sum });
-    let others: [&dyn Calculator; 2] = [&Each, &Short];
-    others.into_iter().chain(sums)
+    let (before_each, others) = (sums.clone().take(4), sums.skip(4));
+    let (before_short, last) = (others.clone().take(4), others.skip(4));
+    before_each
+        .chain([&Each as &dyn Calculator])
+        .chain(before_short)
+        .chain([&Short as &dyn Calculator])
+        .chain(last)
 }
 
 /// `getCalculatorByName($name)`.
