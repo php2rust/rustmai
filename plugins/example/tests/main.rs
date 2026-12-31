@@ -8,6 +8,7 @@ use kimai_rs::own_field::{self, Location, Owner};
 use kimai_rs::plugin::{self, Metadata, Plugin};
 use kimai_rs::routing::routes;
 use kimai_rs::settings::{Settings, current};
+use kimai_rs::timesheet::rounding::{self, Part};
 use kimai_rs::twig::translator::RequestTranslator;
 use kimai_rs::user::preference::Field;
 use kimai_rs::widget::WidgetObject;
@@ -173,4 +174,46 @@ fn columns_of_own_fields(#[from(plugins)] (): (), #[case] owner: Owner, #[case] 
         .map(|field| own_field::name(field).unwrap())
         .collect();
     assert_eq!(names, expected);
+}
+
+/// The answers are those of `ShortRounding` in the bundle.
+#[rstest]
+#[case::begin(Part::Begin, 1000, 900, 1800)]
+#[case::exact_begin(Part::Begin, 1800, 900, 1800)]
+#[case::end(Part::End, 1000, 900, 900)]
+#[case::duration(Part::Duration, 1799, 900, 900)]
+#[case::no_step(Part::End, 1000, 0, 1000)]
+fn rounding_of_the_plugin(
+    #[from(plugins)] (): (),
+    #[case] part: Part,
+    #[case] seconds: i64,
+    #[case] step: i64,
+    #[case] expected: i64,
+) {
+    let mode = rounding::modes().find(|mode| mode.id() == "short");
+
+    assert_eq!(
+        mode.map(|mode| mode.round(part, seconds, step)),
+        Some(expected)
+    );
+}
+
+#[rstest]
+fn modes_of_the_plugin_come_last(#[from(plugins)] (): ()) {
+    assert_eq!(
+        rounding::modes().last().map(rounding::RoundingMode::id),
+        Some("short")
+    );
+}
+
+/// The break comes before the calculation of the duration, and the higher
+/// price after that of the rate.
+#[rstest]
+fn order_of_the_calculators() {
+    let priorities = Example
+        .record_calculators()
+        .iter()
+        .map(|added| added.priority());
+
+    assert_eq!(priorities.collect::<Vec<_>>(), [1000, 150]);
 }

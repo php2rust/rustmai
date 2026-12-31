@@ -357,9 +357,12 @@ fn column(name: &str) -> Option<Column> {
     }
 }
 
+/// Reads the value of a record for a column.
+type ReadRelated = fn(&Timesheet) -> Result<Cell, Thrown>;
+
 /// The column with this name, for an entity that belongs to the record.
 fn related_column(name: &str) -> Option<Column> {
-    let (title, width, cell): (_, _, fn(&Timesheet) -> Result<Cell, Thrown>) = match name {
+    let (title, width, cell): (_, _, ReadRelated) = match name {
         "user.alias" => ("alias", MEDIUM, |record| {
             let name = record.user()?.as_ref().map(user::display_name_of);
             Ok(name.transpose()?.into())

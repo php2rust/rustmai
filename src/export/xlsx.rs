@@ -94,7 +94,7 @@ fn write_totals(
     style: &Format,
 ) -> Result<(), XlsxError> {
     // A row without a value is not written.
-    if !table.columns.iter().any(|column| column.has_total()) {
+    if !table.columns.iter().any(super::columns::Column::has_total) {
         return Ok(());
     }
     let style = style.clone().set_bold().set_border_top(FormatBorder::Thin);

@@ -33,7 +33,7 @@ fn copies(fields: &[Object]) -> Result<PhpArray, Thrown> {
 impl Row {
     /// A row with a record for each day. The page also has a hidden
     /// `prototype`, from which a script makes more rows.
-    pub fn new(
+    pub fn value_of(
         user: &Object,
         project: Option<Object>,
         activity: Option<Object>,

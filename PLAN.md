@@ -73,8 +73,7 @@ is corrected in the repository of that port, not here.
 
 ## Not ported for plugins
 
-- `PermissionsEvent`, which changes the rows of the page of the permissions.
-- The parts in the lists below. `PLUGINS.md` has all that a plugin can do.
+`PLUGINS.md` has the list, and all that a plugin can do.
 
 ## Not ported in the timesheet list
 
@@ -122,8 +121,6 @@ the pages can end at another place.
   project that needs its own template puts it in
   `templates/app/invoice/renderer` and in `src/invoice/document.rs`.
 - OpenDocument files (`.ods`).
-- The calculators, number generators and values that plugins add. The traits
-  `Calculator` and `NumberGenerator` have the place for them.
 
 ## Different in the invoices
 
@@ -158,7 +155,7 @@ makes to Parsedown: an image is only a link, and HTML stays text.
 
 ## Not ported in the pages of a project or an activity
 
-- The boxes and attachments that plugins add.
+- The attachments that plugins add.
 
 ## Different in the form of a project
 
@@ -178,12 +175,7 @@ makes to Parsedown: an image is only a link, and HTML stays text.
 
 ## Not ported in the page of a customer
 
-- The boxes and the attachments that plugins add.
-
-## Not ported in the calendar
-
-- The calendars of Google (`calendar.google` in the configuration file) and
-  the events that plugins add. `src/calendar.rs` has the place for both.
+- The attachments that plugins add.
 
 ## Different in the quick entry
 
@@ -192,20 +184,9 @@ makes to Parsedown: an image is only a link, and HTML stays text.
   address.
 - Each new row has its own copy of the own fields of plugins. In Kimai, all
   new rows share them, so a value in one row is also in the others.
-
-## Not ported in the dashboard
-
-- The amounts that plugins add to the boxes about the revenue
-  (`RevenueStatisticEvent`). `Measure::value` in `src/widget/counter.rs` is the
-  place for them.
-
-## Not ported in the reports
-
-- The reports that plugins add, and their changes to the queries. `src/reporting/mod.rs`
-  and `query()` in `src/repository/statistic.rs` are the places for them.
-- The changes of plugins to the budgets of projects
-  (`ProjectBudgetStatisticEvent`). `src/reporting/project.rs` is the place for
-  them.
+- Each stored record of a row keeps the values of the own fields. Kimai gives
+  all records of a row the same objects, so only the last record gets the
+  values in the database, and the row is in two parts after it is stored.
 
 ## Different in the reports
 
@@ -232,8 +213,6 @@ makes to Parsedown: an image is only a link, and HTML stays text.
 ## Not ported in the mails
 
 - The logo in the mails, which belongs to Kimai.
-- The events before a mail goes out (`EmailSelfRegistrationEvent`,
-  `EmailPasswordResetEvent` and others), which only plugins use.
 
 ## Different in the sign-in with SAML
 

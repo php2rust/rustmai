@@ -157,10 +157,10 @@ fn index(
         return redirect_to_route(services, request, ROUTE);
     };
 
-    let limits = plugins()
+    let mut limits = plugins()
         .iter()
         .filter_map(|plugin| plugin.maximum_export_items());
-    let limit = limits.last().unwrap_or(i64::MAX);
+    let limit = limits.next_back().unwrap_or(i64::MAX);
     let performs = request.with(|request| request.query().has("performSearch"));
     let mut preview = Value::Null;
     let mut query = default.clone();

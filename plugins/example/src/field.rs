@@ -14,10 +14,6 @@ use symfony_validator::constraints::comparisons::GreaterThan;
 use symfony_validator::constraints::length::{Length, LengthOptions};
 use symfony_validator::exception::Error;
 
-fn thrown(error: Error) -> Thrown {
-    error.to_thrown()
-}
-
 /// A field with the label `example.…`.
 fn field(name: &'static str, class: &'static str, order: i64) -> OwnField {
     OwnField {
@@ -99,12 +95,12 @@ fn timesheet() -> Result<Vec<OwnField>, Error> {
 /// The fields of an entity.
 pub fn all(owner: Owner) -> Result<Vec<OwnField>, Thrown> {
     match owner {
-        Owner::Activity => activity().map_err(thrown),
+        Owner::Activity => activity().map_err(|error| error.to_thrown()),
         Owner::Customer => Ok(customer()),
         Owner::Invoice => Ok(vec![field("example_paper", YES_NO_TYPE, 0)]),
         Owner::InvoiceTemplate => Ok(vec![field("example_greeting", textarea_type::CLASS, 0)]),
-        Owner::Project => project().map_err(thrown),
-        Owner::Timesheet => timesheet().map_err(thrown),
+        Owner::Project => project().map_err(|error| error.to_thrown()),
+        Owner::Timesheet => timesheet().map_err(|error| error.to_thrown()),
     }
 }
 

@@ -244,8 +244,7 @@ fn add_field_value(form: &FormRef, field: &Object) -> Result<(), Error> {
         let Value::Array(rule) = ConstraintObject::list(&[rule]) else {
             return Ok(());
         };
-        let rules = constraints.values().chain(rule.values()).cloned();
-        constraints = PhpArray::list(rules.collect::<Vec<_>>());
+        constraints = PhpArray::list(constraints.values().chain(rule.values()).cloned());
     }
     let mut options = php_array![
         "label" => own_field::label(field)?,

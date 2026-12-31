@@ -61,6 +61,25 @@ without the permission of its author.
 | `ConfigureMainMenuEvent` | `change_menu` |
 | `PageActionsEvent` | `change_actions` |
 | `ThemeEvent` | `content` |
+| `CalculatorInterface`, `NumberGeneratorInterface` of invoices | `invoice_calculators`, `invoice_number_generators` |
+| `InvoiceModelHydrator`, `InvoiceItemHydrator` | `invoice_values`, `invoice_line_values` |
+| the documents of invoices, `InvoiceDocumentsEvent` | `invoice_documents`, `change_invoice_documents` |
+| `InvoicePreRenderEvent`, `InvoicePostRenderEvent` | `before_invoice`, `after_invoice` |
+| `CalendarConfigurationEvent`, `CalendarGoogleSourceEvent`, `CalendarSourceEvent` | `change_calendar_configuration`, `google_calendars`, `calendar_sources` |
+| `CalendarDragAndDropSourceEvent`, `RecentActivityEvent` | `change_drag_sources`, `change_recent_activities` |
+| `CustomerDetailControllerEvent`, `ProjectDetailControllerEvent`, `ActivityDetailControllerEvent`, `WorkContractDetailControllerEvent` | `boxes` |
+| `ReportingEvent` | `reports` |
+| `RevenueStatisticEvent`, `UserRevenueStatisticEvent` | `revenue` |
+| `CustomerStatisticEvent`, `ProjectStatisticEvent`, `ActivityStatisticEvent`, `ProjectBudgetStatisticEvent`, `ActivityBudgetStatisticEvent` | `change_statistics` |
+| `TimesheetStatisticsQueryEvent` | `change_statistics_query` |
+| `ExportItemsQueryEvent` | `maximum_export_items` |
+| `WorkingTimeMode` | `contract_modes` |
+| `WorkingTimeYearEvent`, `WorkingTimeYearSummaryEvent` | `change_working_times`, `year_summaries` |
+| `CalculatorInterface` of time records | `record_calculators` |
+| `RoundingInterface`, `TrackingModeInterface` | `rounding_modes`, `tracking_modes` |
+| `TimesheetConstraint`, `ProjectConstraint` | `check_record`, `check_project` |
+| `EmailEvent`, `UserEmailEvent`, `EmailSelfRegistrationEvent`, `EmailPasswordResetEvent` | `before_mail` |
+| `PermissionsEvent` | `change_permissions` |
 | the events of customers, projects, activities, teams, users, time records and invoices (`…CreatePreEvent`, `…UpdatePostEvent` and others) | `on_event`; `Event::name()` is the name of the class in Kimai |
 
 The routes of a plugin come before those of the application, as in Kimai. If
@@ -77,10 +96,14 @@ An error in `on_event` stops the change. A change of a record in an event with
 
 ## What is not in the interface yet
 
-- The calculators, number generators and documents of invoices, the reports,
-  the sources of the calendar, the events of the statistics and of the working
-  times, and the events before a mail.
-- `PermissionsEvent`, which changes the rows of the page of the permissions.
+- Lines of exports and invoices that are not time records
+  (`ExportRepositoryInterface`, `InvoiceItemRepositoryInterface`), such as
+  expenses, and own file formats for them.
+- `ThemeEventMenuStart` and `ThemeEventMenuEnd`.
+- `WorkingTimeYearsEvent`, `WorkingTimeQueryStatsEvent` and
+  `WorkingTimeQueryUsersStatsEvent`.
+- `WorkingTimeApproveMonthEvent` and `WorkingTimeUnlockMonthEvent`. The program
+  has no page that approves a month.
 
 ## Compare it with Kimai
 

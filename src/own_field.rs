@@ -95,6 +95,10 @@ pub enum Location {
 }
 
 /// The definition of an own field.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the two switches of `MetaTableTypeInterface`"
+)]
 pub struct OwnField {
     /// The name in the database: letters in lower case, digits and `_`.
     pub name: &'static str,

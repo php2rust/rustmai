@@ -229,10 +229,14 @@ the settings and more, so that each script also compares what a plugin gets.
    plugin itself are in `plugin/`:
 
    ```sh
-   EXAMPLE_PLUGIN=1 python3 compare/scenarios.py ../plugin/pages ../plugin/settings ../plugin/fields
-   EXAMPLE_PLUGIN=1 python3 compare/forms.py ../plugin/forms ../plugin/fields
+   EXAMPLE_PLUGIN=1 python3 compare/scenarios.py ../plugin/pages ../plugin/settings ../plugin/fields ../plugin/calendar ../plugin/statistics ../plugin/working_times ../plugin/modes
+   EXAMPLE_PLUGIN=1 python3 compare/forms.py ../plugin/forms ../plugin/fields ../plugin/records ../plugin/morning
    EXAMPLE_PLUGIN=1 python3 compare/api.py ../plugin/fields_api
    EXAMPLE_PLUGIN=1 python3 compare/exports.py ../plugin/fields_exports ../plugin/fields_print
+   EXAMPLE_PLUGIN=1 python3 compare/invoices.py plugin
    ```
+
+The case `another user` of `forms/quick_entry_stored` is different with the
+plugin, for the reason in `../PLAN.md` ("Different in the quick entry").
 
 Delete the bundle and its two tables before you compare without the plugin.

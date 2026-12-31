@@ -110,14 +110,15 @@ fn identifier(record: &Timesheet, fields: &[Object], counter: usize) -> Result<S
     };
     let mut identifier = format!("{}_{}", id(record.project()?)?, id(record.activity()?)?);
     if counter > 0 {
-        identifier.push_str(&format!("_{counter}"));
+        identifier.push('_');
+        identifier.push_str(&counter.to_string());
     }
     for field in fields {
         let name = own_field::name(field)?;
         let field = own_field::field(record.object(), &name)?;
         let value = field.as_ref().map(own_field::value).transpose()?;
         let value = value.as_ref().and_then(text).unwrap_or_default();
-        identifier.push_str(&format!("_{name}#{value}"));
+        identifier.extend(["_", &name, "#", &value]);
     }
     Ok(identifier)
 }
@@ -253,7 +254,7 @@ impl WeekPage<'_> {
         }
         let (project, activity) = (work.project.clone(), work.activity.clone());
         let owner = &self.owner;
-        Row::new(owner, project, activity, &records, &self.fields, false)
+        Row::value_of(owner, project, activity, &records, &self.fields, false)
     }
 
     /// A row in which the user can select the work.
@@ -263,7 +264,7 @@ impl WeekPage<'_> {
             .map(|day| self.empty_record(day, begin, None))
             .collect::<Result<_, _>>()?;
         let owner = &self.owner;
-        Row::new(owner, None, None, &records, &self.fields, is_prototype)
+        Row::value_of(owner, None, None, &records, &self.fields, is_prototype)
     }
 
     /// The rows of the form, and the hidden row for new ones. Without a

@@ -12,7 +12,6 @@
 -- /en/reporting/users/month
 -- /en/reporting/customer/monthly_projects/view
 -- /en/export/?performSearch=performSearch
--- /en/admin/customer/1/delete
 UPDATE kimai2_customers SET budget = 5000, time_budget = 360000 WHERE id = 1;
 UPDATE kimai2_projects SET budget = 5000, time_budget = 360000, budget_type = IF(id = 2, 'month', NULL) WHERE id IN (1, 2);
 UPDATE kimai2_activities SET budget = 500, time_budget = 36000, budget_type = 'month' WHERE id = 1;
