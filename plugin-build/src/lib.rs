@@ -159,7 +159,7 @@ fn environment() -> BuildResult<Environment> {
 /// A directory cannot be read.
 pub fn walk(root: &Path) -> BuildResult<Vec<PathBuf>> {
     let mut found = Vec::new();
-    let mut directories = vec![root.to_owned()];
+    let mut directories: Vec<_> = root.is_dir().then(|| root.to_owned()).into_iter().collect();
     while let Some(directory) = directories.pop() {
         for entry in fs::read_dir(directory)? {
             let entry = entry?;

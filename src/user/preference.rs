@@ -145,6 +145,21 @@ pub fn columns(location: Location) -> Result<Vec<Object>, Thrown> {
     Ok(columns)
 }
 
+/// Gives the preferences of a user the types of the columns. The type of a
+/// number, for example, makes a zero from an empty value.
+///
+/// # Errors
+///
+/// What the database reports.
+pub(crate) fn add_types(user: &Object, columns: &[Object]) -> Result<(), Thrown> {
+    for column in columns {
+        if let Some(preference) = preference(user, &read_text(column, "name")?)? {
+            write(&preference, "type", read(column, "type")?)?;
+        }
+    }
+    Ok(())
+}
+
 /// `setPreferences($preferences)`: takes the values, and never removes a
 /// preference.
 pub(super) fn merge(user: &Object, preferences: &[Object]) -> Result<(), Thrown> {
@@ -368,7 +383,7 @@ pub fn prepare_contract(user: &Object, right: Right) -> Result<(), Error> {
 /// `PrepareUserEvent($user)`: the user gets all preferences but those for the
 /// contract, and each one gets its field. `rates` is the permission
 /// `hourly-rate`, and `menu` gives the pages of the main menu without some
-/// items.
+/// items. `added` has the fields of the plugins.
 ///
 /// # Errors
 ///
@@ -378,18 +393,18 @@ pub fn prepare(
     user: &Object,
     rates: Right,
     menu: impl Fn(&[&str]) -> PhpArray,
+    added: Vec<Field>,
 ) -> Result<(), Error> {
     add_default_preferences(configuration, user)?;
+    for field in &added {
+        add_missing_preference(user, field.name, None)?;
+    }
 
     let can_edit_rates = rates == Right::Granted;
     let currency = can_edit_rates.then(|| configuration.default_currency());
     let rates = rate_fields(currency.as_deref())?;
     let others = look_fields()?.into_iter().chain(behaviour_fields(menu)?);
-    let mut fields: Vec<_> = rates.into_iter().chain(others).collect();
-    for plugin in plugins() {
-        fields.extend(plugin.preferences()?);
-    }
-    for field in fields {
+    for field in rates.into_iter().chain(others).chain(added) {
         let Some(preference) = preference(user, field.name)? else {
             continue;
         };

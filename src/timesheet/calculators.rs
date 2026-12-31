@@ -67,6 +67,13 @@ fn reset_rates(record: &Timesheet, changes: &PhpArray) -> Result<(), Thrown> {
     Ok(())
 }
 
+/// What a calculator can read.
+#[derive(Clone, Copy)]
+pub struct Calculation<'a> {
+    pub connection: &'a Connection,
+    pub configuration: &'a SystemConfiguration,
+}
+
 /// `CalculatorInterface`: a plugin that changes a record just before the
 /// database stores it.
 pub trait RecordCalculator: Sync {
@@ -78,7 +85,7 @@ pub trait RecordCalculator: Sync {
     /// What the plugin reports.
     fn calculate(
         &self,
-        connection: &Connection,
+        context: &Calculation<'_>,
         record: &Timesheet,
         changes: &PhpArray,
     ) -> Result<(), Thrown>;
@@ -101,6 +108,7 @@ pub enum Step {
 
 /// The listener for `onFlush`.
 pub struct TimesheetSubscriber {
+    configuration: SystemConfiguration,
     rounding: Rounding,
     calculator: RateCalculator,
 }
@@ -109,6 +117,7 @@ impl TimesheetSubscriber {
     /// The calculators of the settings.
     pub fn new(configuration: &SystemConfiguration) -> Self {
         Self {
+            configuration: configuration.clone(),
             rounding: Rounding::new(configuration),
             calculator: RateCalculator::new(configuration),
         }
@@ -128,9 +137,13 @@ impl TimesheetSubscriber {
         let mut added: Vec<_> = added.collect();
         added.sort_by_key(|calculator| calculator.priority());
         let mut added = added.into_iter().peekable();
+        let context = Calculation {
+            connection,
+            configuration: &self.configuration,
+        };
         for step in [Step::ResetRates, Step::Billable, Step::Duration, Step::Rate] {
             while let Some(first) = added.next_if(|added| added.priority() < step as i64) {
-                first.calculate(connection, record, changes)?;
+                first.calculate(&context, record, changes)?;
             }
             match step {
                 Step::ResetRates => reset_rates(record, changes)?,
@@ -139,7 +152,7 @@ impl TimesheetSubscriber {
                 Step::Rate => self.calculate_rate(connection, record)?,
             }
         }
-        added.try_for_each(|calculator| calculator.calculate(connection, record, changes))
+        added.try_for_each(|calculator| calculator.calculate(&context, record, changes))
     }
 
     /// `DurationCalculator`.

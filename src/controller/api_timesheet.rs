@@ -132,6 +132,16 @@ fn one_of_list(services: &Services, entity: &Object, write: Write) -> Result<Val
     write(&record, rates).map_err(throwable)
 }
 
+/// A record with all its details, for the API of a plugin. It has the rates
+/// only if the user can see them.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn expanded_record(services: &Services, record: &Timesheet) -> Result<Value, Throwable> {
+    one_of_list(services, record.object(), expanded_timesheet)
+}
+
 /// The records with all their details, as other controllers of the API give
 /// them.
 pub(super) fn render_expanded(

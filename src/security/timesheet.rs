@@ -1,6 +1,6 @@
 //! `src/Voter/TimesheetVoter.php`: what a user can do with a time record.
 
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use php2rs_compatibility_tools::date::object::{date_of, thrown};
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
@@ -9,6 +9,7 @@ use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 use super::permissions::RolePermissionManager;
 use super::teams;
 use super::voter::Rule;
+use crate::configuration::SystemConfiguration;
 use crate::doctrine::entity::{id, read, related};
 use crate::doctrine::getters::local_date;
 use crate::doctrine::mapping::TIMESHEET;
@@ -35,7 +36,10 @@ const ATTRIBUTES: [&str; 13] = [
 /// `TimesheetVoter`.
 pub(super) struct TimesheetAccess {
     pub(super) permissions: Arc<RolePermissionManager>,
-    pub(super) lockdown: Lockdown,
+    pub(super) configuration: SystemConfiguration,
+    /// A plugin can change the settings at the start of a request, so this
+    /// waits for the first question.
+    pub(super) lockdown: OnceLock<Lockdown>,
 }
 
 /// The current time of a user.
@@ -106,15 +110,16 @@ impl TimesheetAccess {
         {
             return Ok(false);
         }
-        if !self.lockdown.is_active()
-            || self.permissions.has(user, "lockdown_override_timesheet")?
-        {
+        let lockdown = self
+            .lockdown
+            .get_or_init(|| Lockdown::new(&self.configuration));
+        if !lockdown.is_active() || self.permissions.has(user, "lockdown_override_timesheet")? {
             return Ok(true);
         }
         let ignores_grace = self.permissions.has(user, "lockdown_grace_timesheet")?;
         let begin = local_date(record, "begin")?;
         let now = now(user)?;
-        Ok(begin.is_none_or(|begin| self.lockdown.is_editable(&begin, &now, ignores_grace)))
+        Ok(begin.is_none_or(|begin| lockdown.is_editable(&begin, &now, ignores_grace)))
     }
 
     /// The conditions of the record itself, without the role of the user.

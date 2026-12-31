@@ -45,6 +45,7 @@ of an older version of Kimai to the tables of version 2.78.0.
 | `LISTEN_ADDR` | the address of the server | `127.0.0.1:8002` |
 | `STATIC_DIR` | the directory of the logo and the built assets | `static` |
 | `DATA_DIR` | the directory for the files that the program makes, such as the invoices (`var/data` in Kimai) and the counts for the limits of the sign-in | `var/data` |
+| `LOG_DIR` | the directory for the log files of plugins (`var/log` in Kimai) | `var/log` |
 | `INVOICE_DOCUMENT_DIR` | the directory for the uploaded Word and Excel documents (`var/invoices` in Kimai) | `var/invoices` |
 | `MAILER_URL` | the mail server, such as `smtp://user:password@mail.example.com:587` | no mail goes out |
 | `MAILER_FROM` | the address that sends the mails | empty; set it with `MAILER_URL` |

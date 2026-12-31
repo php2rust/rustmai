@@ -7,7 +7,33 @@
 
 mod event;
 
+/// The translations that `build.rs` of a plugin listed with
+/// `plugin_build::plugin`: the static `TRANSLATIONS`.
+#[macro_export]
+macro_rules! plugin_translations {
+    () => {
+        /// The files of `translations/`.
+        static TRANSLATIONS: &[$crate::twig::translator::Messages] =
+            include!(concat!(env!("OUT_DIR"), "/translations.rs"));
+    };
+}
+
+/// The templates that `build.rs` of a plugin compiled with
+/// `plugin_build::plugin`: the module `templates`. The package needs the
+/// dependency `twig`.
+#[macro_export]
+macro_rules! plugin_templates {
+    () => {
+        /// What `build.rs` made of `templates/`.
+        #[expect(clippy::all, reason = "generated code")]
+        mod templates {
+            include!(concat!(env!("OUT_DIR"), "/templates.rs"));
+        }
+    };
+}
+
 use std::collections::BTreeMap;
+use std::path::Path;
 use std::sync::{Arc, OnceLock};
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
@@ -15,7 +41,10 @@ use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use symfony_console::ConsoleError;
 use symfony_console::application::SharedCommand;
+use symfony_event_dispatcher::EventDispatcherInterface;
+use symfony_form::form_type_interface::FormTypeInterface;
 use symfony_http_kernel::controller_resolver::Class;
+use symfony_http_kernel::exception::Throwable;
 use symfony_mime::Email;
 use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::exception::Error as ValidatorError;
@@ -27,6 +56,7 @@ use crate::budget::{self, Statistic};
 use crate::calendar::{CalendarSource, DragSource};
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::RequestDatabase;
+use crate::form::FormContext;
 use crate::invoice::calculator::Calculator;
 use crate::invoice::document::Document;
 use crate::invoice::item::Item;
@@ -147,6 +177,8 @@ pub struct PageView<'a> {
     pub user: Option<&'a User>,
     pub locale: &'a str,
     pub configuration: &'a SystemConfiguration,
+    /// `DATA_DIR`.
+    pub data: &'a Path,
     /// The name of the route.
     pub route: Option<&'a str>,
 }
@@ -233,12 +265,12 @@ pub trait Plugin: Send + Sync {
         &[]
     }
 
-    /// The fields of the preferences.
+    /// The fields of the preferences of a user, for the user who is signed in.
     ///
     /// # Errors
     ///
-    /// A rule is not valid.
-    fn preferences(&self) -> Result<Vec<Field>, ValidatorError> {
+    /// A rule is not valid, or a voter does not answer.
+    fn preferences(&self, _: &Services, _user: &Object) -> Result<Vec<Field>, Throwable> {
         Ok(Vec::new())
     }
 
@@ -574,6 +606,49 @@ pub trait Plugin: Send + Sync {
     /// The HTML cannot be made.
     fn content(&self, _: Place, _: &PageView<'_>) -> Result<String, Error> {
         Ok(String::new())
+    }
+
+    /// `Form/`: the types of the forms of the plugin.
+    fn form_types(&self, _: &Arc<FormContext>) -> Vec<Arc<dyn FormTypeInterface>> {
+        Vec::new()
+    }
+
+    /// `serializer.pre_serialize`: the API writes an entity. The plugin can
+    /// change the entity, which is not stored.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn before_api_answer(&self, _: &Object) -> Result<(), Thrown> {
+        Ok(())
+    }
+
+    /// `serializer.post_serialize`: changes the values that the API writes
+    /// for an entity.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn change_api_answer(&self, _: &Object, _: &mut PhpArray) -> Result<(), Thrown> {
+        Ok(())
+    }
+
+    /// Listeners for the events of Symfony, such as `kernel.request`,
+    /// `kernel.controller` or `LoginFailureEvent`. See [`listen`]. The method
+    /// runs for each request, one time for the pages and one time for the
+    /// sign-in with a token of the API, which has its own dispatcher.
+    ///
+    /// [`listen`]: crate::event_subscriber::listen
+    ///
+    /// # Errors
+    ///
+    /// The dispatcher refuses a listener.
+    fn listeners(
+        &self,
+        _: &Arc<Services>,
+        _: &dyn EventDispatcherInterface,
+    ) -> Result<(), Throwable> {
+        Ok(())
     }
 
     /// Something happens to a record. An error stops it.

@@ -111,11 +111,7 @@ pub(super) fn now(user: &User) -> Result<DateTimeImmutable, Throwable> {
 }
 
 /// `flashUpdateException()` and `flashDeleteException()`.
-pub(super) fn flash_thrown(
-    request: &RequestHandle,
-    error: &Thrown,
-    key: &str,
-) -> Result<(), Throwable> {
+pub fn flash_thrown(request: &RequestHandle, error: &Thrown, key: &str) -> Result<(), Throwable> {
     flash_error(request, &error.message.to_string_lossy(), key)
 }
 

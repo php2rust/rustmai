@@ -1,10 +1,13 @@
 //! `src/Event/`: what happens to a record, for the plugins.
 
+use std::sync::Arc;
+
 use php2rs_compatibility_tools::value::{Object, Thrown};
 
 use super::plugins;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::id_of;
+use crate::services::Services;
 
 /// What a record is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -67,6 +70,12 @@ pub struct Event<'a> {
 }
 
 impl Event<'_> {
+    /// The services of the request, such as the user who is signed in, the
+    /// settings and the request itself. A console command has none.
+    pub fn services(&self) -> Option<Arc<Services>> {
+        self.database.services()
+    }
+
     /// The name of the class in Kimai, without its namespace.
     pub fn name(&self) -> String {
         Self::class_name(self.kind, self.moment)

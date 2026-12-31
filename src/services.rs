@@ -187,6 +187,7 @@ impl Services {
             configuration: configuration.clone(),
             database: Arc::clone(&database),
             permissions: Arc::clone(&permissions),
+            data: application.config.data_dir.clone(),
             app: Arc::new(app),
             logout_urls: Arc::new(logout_urls),
             entrypoints: Arc::clone(&application.entrypoints),
@@ -278,13 +279,16 @@ impl Services {
     ///
     /// What the database or a plugin reports.
     pub fn prepare_preferences(&self, user: &User, place: Location) -> Result<(), Throwable> {
-        if preference::columns(place).map_err(throwable)?.is_empty() {
+        let columns = preference::columns(place).map_err(throwable)?;
+        if columns.is_empty() {
             return Ok(());
         }
         let manager = self.database.manager().map_err(throwable)?;
         let entity = run_now(manager.find(USER, Value::Int(user.id()))).map_err(throwable)?;
         entity.map_or(Ok(()), |entity| {
-            add_default_preferences(&self.configuration, &entity).map_err(throwable)
+            add_default_preferences(&self.configuration, &entity)
+                .and_then(|()| preference::add_types(&entity, &columns))
+                .map_err(throwable)
         })
     }
 

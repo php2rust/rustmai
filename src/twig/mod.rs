@@ -11,6 +11,7 @@ pub mod translator;
 use std::any::Any;
 use std::cell::RefCell;
 use std::collections::HashSet;
+use std::path::PathBuf;
 #[expect(
     clippy::disallowed_types,
     reason = "Twig shares its extensions and runtimes as Rc, as PHP shares them"
@@ -95,6 +96,8 @@ pub struct AppExtension {
     checker: Arc<AuthorizationChecker>,
     database: Arc<RequestDatabase>,
     permissions: Arc<RolePermissionManager>,
+    /// `DATA_DIR`.
+    data: PathBuf,
     entrypoints: Arc<Entrypoints>,
     router: Arc<Router>,
     /// The files that have a tag on the page.
@@ -225,6 +228,8 @@ pub struct Renderer {
     pub configuration: SystemConfiguration,
     pub database: Arc<RequestDatabase>,
     pub permissions: Arc<RolePermissionManager>,
+    /// `DATA_DIR`.
+    pub data: PathBuf,
     pub entrypoints: Arc<Entrypoints>,
     /// `app` in the templates.
     pub app: Arc<AppVariable>,
@@ -289,6 +294,7 @@ impl Renderer {
                 checker: Arc::clone(&self.checker),
                 database: Arc::clone(&self.database),
                 permissions: Arc::clone(&self.permissions),
+                data: self.data.clone(),
                 entrypoints: Arc::clone(&self.entrypoints),
                 router: Arc::clone(&self.router),
                 rendered: RefCell::default(),
