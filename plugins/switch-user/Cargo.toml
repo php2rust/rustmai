@@ -1,0 +1,32 @@
+[package]
+name = "rustmai-switch-user"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "User impersonation plugin for Kimai - switch to another user's perspective"
+homepage = "https://github.com/ralf1070/SwitchUserBundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "switch_user"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+symfony-event-dispatcher.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-security-core.workspace = true
+symfony-security-http.workspace = true
+symfony-translation-contracts.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

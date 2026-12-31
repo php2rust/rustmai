@@ -1,0 +1,11 @@
+{
+  "switch_user_list": {
+    "path": "/{_locale}/admin/switch-user",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\SwitchUserBundle\\Controller\\SwitchUserController::list",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  }
+}

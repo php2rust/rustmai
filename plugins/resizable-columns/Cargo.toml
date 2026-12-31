@@ -1,0 +1,21 @@
+[package]
+name = "rustmai-resizable-columns"
+version = "1.0.1"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Resizable columns in Kimai's lists: drag the edge of a column header, double-click it to reset; widths are remembered per list"
+homepage = "https://github.com/6801318d8d/ResizableColumnsBundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "resizable_columns"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+twig.workspace = true

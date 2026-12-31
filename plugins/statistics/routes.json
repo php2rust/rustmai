@@ -1,0 +1,9 @@
+{
+  "get_statistics": {
+    "path": "/api/statistics",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\StatisticsBundle\\Controller\\StatisticsController::getAction"
+    }
+  }
+}

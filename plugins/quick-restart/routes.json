@@ -1,0 +1,11 @@
+{
+  "quick_start": {
+    "path": "/{_locale}/quick-start",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\QuickRestartBundle\\Controller\\QuickStartController::index",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  }
+}
