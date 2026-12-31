@@ -284,7 +284,11 @@ fn filled(input: &Input, name: &str) -> Result<Option<String>> {
 }
 
 /// All values of an option.
-fn options(input: &Input, name: &str) -> Result<Vec<String>> {
+///
+/// # Errors
+///
+/// The command has no such option.
+pub fn options(input: &Input, name: &str) -> Result<Vec<String>> {
     Ok(match input.get_option(name)? {
         Value::Array(values) => values.values().filter_map(text).collect(),
         _ => Vec::new(),

@@ -65,6 +65,7 @@ impl TwigEnvironment for MailTwig {
             client: Client::Browser,
             format_locale: None,
             is_embedded: false,
+            query: PhpArray::new(),
         })
     }
 }
