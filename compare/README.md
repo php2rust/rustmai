@@ -117,7 +117,8 @@ bookmarks and the permissions, so use only a test database.
 and compares the answers, the next page and the rows of the database. It needs
 the same database and the same variables as `scenarios.py`, and three users
 with the names `worker` (role user), `lead` (role team lead) and `boss` (role
-super administrator). A file `NAME.sql` changes the settings for the
+super administrator), with mail addresses such as `worker@example.test`. A file
+`NAME.sql` changes the settings for the
 submissions in `NAME.json`:
 
 ```sh
