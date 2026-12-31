@@ -1,0 +1,380 @@
+[
+  {
+    "name": "create_activities",
+    "description": "Create one or more activities in a single call, optionally attached to a project. Names that already exist in the same scope are skipped rather than duplicated, so this is safe to repeat. Use it to set up the kinds of work you will track, such as Planning, Implementation and Bug Fixing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Activity names to create."
+        },
+        "project": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Project ID or name. Omit to create global activities usable with any project."
+        }
+      },
+      "required": [
+        "names"
+      ]
+    }
+  },
+  {
+    "name": "create_customer",
+    "description": "Create a new Kimai customer (client). Check list_customers first — Kimai allows duplicate customer names, so this will happily create a second \"Acme\" if one exists. To set up a customer, project and activities together, prefer setup_workspace.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Customer name."
+        },
+        "country": {
+          "type": "string",
+          "description": "Two-letter ISO country code, e.g. \"DE\". Defaults to the Kimai system setting."
+        },
+        "currency": {
+          "type": "string",
+          "description": "Three-letter ISO currency code, e.g. \"EUR\". Defaults to the Kimai system setting."
+        },
+        "timezone": {
+          "type": "string",
+          "description": "PHP timezone identifier, e.g. \"Europe/Berlin\". Defaults to the Kimai system setting."
+        }
+      },
+      "required": [
+        "name"
+      ]
+    }
+  },
+  {
+    "name": "create_project",
+    "description": "Create a new Kimai project under a customer. Project names are only unique within a customer, so the same name may legitimately exist under several customers. To set up a customer, project and activities together, prefer setup_workspace.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Project name."
+        },
+        "customer": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Customer ID or name that owns this project."
+        },
+        "order_number": {
+          "type": "string",
+          "description": "Optional order or reference number."
+        },
+        "start": {
+          "type": "string",
+          "description": "Optional project start date, YYYY-MM-DD."
+        },
+        "end": {
+          "type": "string",
+          "description": "Optional project end date, YYYY-MM-DD."
+        }
+      },
+      "required": [
+        "name",
+        "customer"
+      ]
+    }
+  },
+  {
+    "name": "get_active_timer",
+    "description": "Show your currently running timer, if any, including elapsed_minutes. Call this whenever you are unsure what is being tracked, before starting a new timer, or to check whether a timer was left running — an implausibly large elapsed_minutes means it was, and you should stop it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "name": "get_time_summary",
+    "description": "Total your tracked time over a date range, grouped by project, activity or day. Use this to answer \"how long did I spend on X\" rather than listing every entry. Running timers are included and counted up to now.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "description": "Start of the range, as YYYY-MM-DD or ISO-8601. Applied at whole-day granularity — any time-of-day is ignored."
+        },
+        "to": {
+          "type": "string",
+          "description": "End of the range, as YYYY-MM-DD or ISO-8601. Inclusive. Applied at whole-day granularity — any time-of-day is ignored."
+        },
+        "group_by": {
+          "type": "string",
+          "enum": [
+            "project",
+            "activity",
+            "day"
+          ],
+          "description": "How to group the totals."
+        },
+        "customer": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Customer ID or name."
+        },
+        "project": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Project ID or name."
+        },
+        "activity": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Activity ID or name."
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ]
+    }
+  },
+  {
+    "name": "list_activities",
+    "description": "List Kimai activities — the kind of work being done, such as Planning, Implementation or Bug Fixing. Pass \"project\" to see that project's activities. Activities with \"global\": true belong to no project and can be used with any project.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Project ID or name. Returns that project's activities plus global ones."
+        },
+        "term": {
+          "type": "string",
+          "description": "Filter activities whose name, number or comment contains this text — a match may not appear in the name shown."
+        },
+        "visible": {
+          "type": "boolean",
+          "description": "true (default) returns only active activities; false returns archived ones too."
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Maximum number of activities to return. Default 50."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "list_customers",
+    "description": "List Kimai customers (clients) visible to you. Use this to discover which customer to bill work against, or to check whether a customer already exists before creating one. Pass \"term\" to filter by a substring of the name, number, or another detail such as company, VAT ID or contact info.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "term": {
+          "type": "string",
+          "description": "Filter customers whose name, number, comment, company, VAT ID, contact, phone, email or address contains this text — a match may not appear in the name shown."
+        },
+        "visible": {
+          "type": "boolean",
+          "description": "true (default) returns only active customers; false returns archived ones too."
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Maximum number of customers to return. Default 50."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "list_projects",
+    "description": "List Kimai projects visible to you, optionally narrowed to one customer. Use this to find the project to bill time against, or to check whether a project already exists. Project names are not unique across customers, so pass \"customer\" when you know it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "customer": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Customer ID or name. Only projects of this customer are returned."
+        },
+        "term": {
+          "type": "string",
+          "description": "Filter projects whose name, number, comment or order number contains this text — a match may not appear in the name shown."
+        },
+        "visible": {
+          "type": "boolean",
+          "description": "true (default) returns only active projects; false returns archived ones too."
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Maximum number of projects to return. Default 50."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "list_timesheets",
+    "description": "List your own recorded time entries, newest first, optionally filtered by date range, customer, project or activity. Use this to answer questions about what was worked on and for how long. For totals rather than individual entries, use get_time_summary.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "description": "Earliest date, as YYYY-MM-DD or ISO-8601. Applied at whole-day granularity — any time-of-day is ignored."
+        },
+        "to": {
+          "type": "string",
+          "description": "Latest date, as YYYY-MM-DD or ISO-8601. Inclusive. Applied at whole-day granularity — any time-of-day is ignored."
+        },
+        "customer": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Customer ID or name."
+        },
+        "project": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Project ID or name."
+        },
+        "activity": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Activity ID or name."
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Maximum number of entries to return. Default 50."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "setup_workspace",
+    "description": "Prepare Kimai for tracking work on a codebase: find or create the customer, find or create the project under it, and ensure a set of activities exists. Idempotent and safe to call repeatedly — nothing is duplicated. Call this once when starting on a project that has no Kimai setup yet, then use start_timer. Without \"activities\" it creates Planning, Spec Writing, Implementation, Bug Fixing, Code Review and Research.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "customer": {
+          "type": "string",
+          "description": "Customer name. Created if it does not exist."
+        },
+        "project": {
+          "type": "string",
+          "description": "Project name. Created under that customer if it does not exist."
+        },
+        "activities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Activity names to ensure exist on the project. Omit for the default set."
+        }
+      },
+      "required": [
+        "customer",
+        "project"
+      ]
+    }
+  },
+  {
+    "name": "start_timer",
+    "description": "Start tracking time on a project and activity. This is also how you switch activity: Kimai stops a previously running entry only when the configured concurrent-timer limit requires it — call this again whenever the kind of work changes rather than stopping first. The response reports what was actually stopped under \"stopped\"; if a previous entry could not be stopped because the limit allows more than one concurrent timer, it is listed under \"still_running\" instead, so check that key rather than assuming the switch happened. Put a short factual note in \"description\" saying what you are doing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Project ID or name to bill against."
+        },
+        "activity": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Activity ID or name, e.g. \"Implementation\". Resolved within the project, plus global activities."
+        },
+        "description": {
+          "type": "string",
+          "description": "Short note describing the work."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Tag names. Tags that do not exist yet are created."
+        },
+        "begin": {
+          "type": "string",
+          "description": "Start time as ISO-8601. Defaults to now. Use only to correct a start you missed."
+        }
+      },
+      "required": [
+        "project",
+        "activity"
+      ]
+    }
+  },
+  {
+    "name": "stop_timer",
+    "description": "Stop the timer that is currently running. Call this when the work ends. To move to a different kind of work you do not need this — call start_timer again, which stops the current entry for you.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Timesheet entry ID. Omit to stop whatever is currently running."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "update_active_timer",
+    "description": "Refine the description or tags of the timer that is currently running, without stopping it. Both fields REPLACE what is there, they do not append. Use this when the work turns out to be different from what you first noted. This cannot change the project or activity — start_timer again for that.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "Replaces the current note."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Replaces the current tag set. Unknown tags are created."
+        }
+      },
+      "required": []
+    }
+  }
+]

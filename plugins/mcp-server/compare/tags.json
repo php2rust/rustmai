@@ -1,0 +1,5 @@
+[
+  {"name": "update", "method": "POST", "path": "/api/mcp", "user": "worker", "json": {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "update_active_timer", "arguments": {"description": "Changed ü", "tags": ["x", "remote"]}}}},
+  {"name": "update, tag with a comma", "method": "POST", "path": "/api/mcp", "user": "worker", "json": {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "update_active_timer", "arguments": {"tags": ["a,b"]}}}},
+  {"name": "update, long tag", "method": "POST", "path": "/api/mcp", "user": "worker", "json": {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "update_active_timer", "arguments": {"tags": ["ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt"]}}}}
+]
