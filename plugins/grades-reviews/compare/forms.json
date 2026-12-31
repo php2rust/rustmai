@@ -1,0 +1,8 @@
+[
+  {"name": "without a change", "user": "boss", "signs_in": true, "path": "/en/admin/system-config/edit/grades_reviews", "fields": {}, "form": "system_configuration_form_grades_reviews"},
+  {"name": "a business id with spaces", "user": "boss", "signs_in": true, "path": "/en/admin/system-config/edit/grades_reviews", "fields": {"[configuration][2][value]": "  0a1b2c3d-4e5f-6789-abcd-ef0123456789 "}, "form": "system_configuration_form_grades_reviews"},
+  {"name": "a wrong business id", "user": "boss", "signs_in": true, "path": "/en/admin/system-config/edit/grades_reviews", "fields": {"[configuration][2][value]": "abc"}, "form": "system_configuration_form_grades_reviews"},
+  {"name": "a key", "user": "boss", "signs_in": true, "path": "/en/admin/system-config/edit/grades_reviews", "fields": {"[configuration][0][value]": "1", "[configuration][1][value]": " secret ", "[configuration][2][value]": "0A1B2C3D-4E5F-6789-ABCD-EF0123456789", "[configuration][3][value]": "created"}, "form": "system_configuration_form_grades_reviews"},
+  {"name": "remove the key", "user": "boss", "signs_in": true, "path": "/en/admin/system-config/edit/grades_reviews", "fields": {"[configuration][1][value]": "None"}, "form": "system_configuration_form_grades_reviews"},
+  {"name": "an unknown moment", "user": "boss", "signs_in": true, "path": "/en/admin/system-config/edit/grades_reviews", "fields": {"[configuration][3][value]": "nonsense"}, "form": "system_configuration_form_grades_reviews"}
+]

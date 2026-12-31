@@ -1,0 +1,12 @@
+[
+  {"name": "a goal of a project", "user": "boss", "signs_in": true, "path": "/en/admin/project/1/edit", "fields": {"[metaFields][weekly_target][value]": "10:00"}, "form": "project_edit_form"},
+  {"name": "a limit of a project", "user": "boss", "signs_in": true, "path": "/en/admin/project/1/edit", "fields": {"[metaFields][weekly_target][value]": "1.5", "[metaFields][weekly_target_type][value]": "at_most"}, "form": "project_edit_form"},
+  {"name": "a wrong time", "user": "boss", "signs_in": true, "path": "/en/admin/project/1/edit", "fields": {"[metaFields][weekly_target][value]": "abc"}, "form": "project_edit_form"},
+  {"name": "an unknown kind", "user": "boss", "signs_in": true, "path": "/en/admin/project/1/edit", "fields": {"[metaFields][weekly_target][value]": "1:00", "[metaFields][weekly_target_type][value]": "nonsense"}, "form": "project_edit_form"},
+  {"name": "no kind", "user": "boss", "signs_in": true, "path": "/en/admin/project/1/edit", "fields": {"[metaFields][weekly_target][value]": "1:00", "[metaFields][weekly_target_type][value]": null}, "form": "project_edit_form"},
+  {"name": "a new project", "user": "boss", "signs_in": true, "path": "/en/admin/project/create", "fields": {"name": "With a target", "customer": "1", "[metaFields][weekly_target][value]": "2:30"}, "form": "project_edit_form"},
+  {"name": "a limit of a customer", "user": "boss", "signs_in": true, "path": "/en/admin/customer/1/edit", "fields": {"[metaFields][weekly_target][value]": "40:00", "[metaFields][weekly_target_type][value]": "at_most"}, "form": "customer_edit_form"},
+  {"name": "settings without a change", "user": "boss", "signs_in": true, "path": "/en/admin/system-config/edit/weekly_targets", "fields": {}, "form": "system_configuration_form_weekly_targets"},
+  {"name": "a format", "user": "boss", "signs_in": true, "path": "/en/admin/system-config/edit/weekly_targets", "fields": {"[configuration][0][value]": "mdy"}, "form": "system_configuration_form_weekly_targets"},
+  {"name": "an unknown format", "user": "boss", "signs_in": true, "path": "/en/admin/system-config/edit/weekly_targets", "fields": {"[configuration][0][value]": "nonsense"}, "form": "system_configuration_form_weekly_targets"}
+]

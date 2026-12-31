@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block page_title %}{{ isNew ? 'Nueva tarea personal' : 'Editar tarea personal' }}{% endblock %}
+{% block page_pretitle %}Mis Tareas y Backlog{% endblock %}
+
+{% block page_actions %}
+    <a href="{{ path('personal_tasks_index') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Volver
+    </a>
+{% endblock %}
+
+{% block main %}
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    {{ form_start(form) }}
+                        <div class="mb-3">
+                            {{ form_row(form.title) }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form_row(form.description) }}
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form_row(form.status) }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form_row(form.priority) }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form_row(form.project) }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form_row(form.activity) }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form_row(form.dueDate) }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form_row(form.estimatedMinutes) }}
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 mt-3">
+                            <a href="{{ path('personal_tasks_index') }}" class="btn btn-link text-muted">Cancelar</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i> {{ isNew ? 'Crear tarea' : 'Guardar cambios' }}
+                            </button>
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

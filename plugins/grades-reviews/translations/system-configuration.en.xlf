@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="en" datatype="plaintext" original="system-configuration.en.xlf">
+    <body>
+      <trans-unit id="grades_reviews" resname="grades_reviews">
+        <source>grades_reviews</source>
+        <target>Grades.com reviews</target>
+      </trans-unit>
+      <trans-unit id="grades_reviews.enabled" resname="grades_reviews.enabled">
+        <source>grades_reviews.enabled</source>
+        <target>Send a Grades.com review request to the customer</target>
+      </trans-unit>
+      <trans-unit id="grades_reviews.api_key" resname="grades_reviews.api_key">
+        <source>grades_reviews.api_key</source>
+        <target>Grades.com API key</target>
+      </trans-unit>
+      <trans-unit id="grades_reviews.api_key.help" resname="grades_reviews.api_key.help">
+        <source>grades_reviews.api_key.help</source>
+        <target>Create a key at my.grades.com/connect. The saved key is never shown again: leave the field empty to keep it, or type "none" to remove it.</target>
+      </trans-unit>
+      <trans-unit id="grades_reviews.business" resname="grades_reviews.business">
+        <source>grades_reviews.business</source>
+        <target>Grades.com business ID</target>
+      </trans-unit>
+      <trans-unit id="grades_reviews.business.help" resname="grades_reviews.business.help">
+        <source>grades_reviews.business.help</source>
+        <target>The business (location) that sends the request, for example 0a1b2c3d-4e5f-6789-abcd-ef0123456789. To list the businesses your key can read with their IDs, run: bin/console grades-reviews:businesses</target>
+      </trans-unit>
+      <trans-unit id="grades_reviews.trigger" resname="grades_reviews.trigger">
+        <source>grades_reviews.trigger</source>
+        <target>Send the request when</target>
+      </trans-unit>
+      <trans-unit id="grades_reviews.trigger.paid" resname="grades_reviews.trigger.paid">
+        <source>grades_reviews.trigger.paid</source>
+        <target>An invoice is marked as paid</target>
+      </trans-unit>
+      <trans-unit id="grades_reviews.trigger.created" resname="grades_reviews.trigger.created">
+        <source>grades_reviews.trigger.created</source>
+        <target>An invoice is created</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

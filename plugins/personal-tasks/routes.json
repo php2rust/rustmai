@@ -1,0 +1,40 @@
+{
+  "personal_tasks_index": {
+    "path": "/personal-tasks",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\PersonalTasksBundle\\Controller\\PersonalTaskController::index"
+    }
+  },
+  "personal_tasks_create": {
+    "path": "/personal-tasks/create",
+    "methods": ["GET", "POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\PersonalTasksBundle\\Controller\\PersonalTaskController::create"
+    }
+  },
+  "personal_tasks_edit": {
+    "path": "/personal-tasks/{id}/edit",
+    "methods": ["GET", "POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\PersonalTasksBundle\\Controller\\PersonalTaskController::edit"
+    },
+    "requirements": { "id": "\\d+" }
+  },
+  "personal_tasks_status": {
+    "path": "/personal-tasks/{id}/status/{status}",
+    "methods": ["POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\PersonalTasksBundle\\Controller\\PersonalTaskController::transition"
+    },
+    "requirements": { "id": "\\d+" }
+  },
+  "personal_tasks_delete": {
+    "path": "/personal-tasks/{id}/delete",
+    "methods": ["POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\PersonalTasksBundle\\Controller\\PersonalTaskController::delete"
+    },
+    "requirements": { "id": "\\d+" }
+  }
+}

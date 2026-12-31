@@ -1,0 +1,185 @@
+{% extends 'base.html.twig' %}
+
+{% block page_title %}Mis Tareas y Backlog{% endblock %}
+{% block page_pretitle %}Planificación personal{% endblock %}
+
+{% block page_actions %}
+    <a href="{{ path('personal_tasks_create') }}" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i> Nueva tarea
+    </a>
+{% endblock %}
+
+{% block main %}
+    {% set totalCount = (counts.backlog ?? 0) + (counts.todo ?? 0) + (counts.in_progress ?? 0) + (counts.done ?? 0) %}
+
+    <div class="card mb-3">
+        <div class="card-header">
+            <ul class="nav nav-tabs card-header-tabs">
+                <li class="nav-item">
+                    <a class="nav-link {{ currentStatus == '' ? 'active' : '' }}"
+                       href="{{ path('personal_tasks_index', {project: currentProject ?: null}) }}">
+                        Todas <span class="badge bg-secondary-lt ms-1">{{ totalCount }}</span>
+                    </a>
+                </li>
+                {% for key, label in statuses %}
+                    <li class="nav-item">
+                        <a class="nav-link {{ currentStatus == key ? 'active' : '' }}"
+                           href="{{ path('personal_tasks_index', {status: key, project: currentProject ?: null}) }}">
+                            {{ label }} <span class="badge bg-secondary-lt ms-1">{{ counts[key] ?? 0 }}</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="card-body py-2">
+            <form method="get" action="{{ path('personal_tasks_index') }}" class="row g-2 align-items-center">
+                {% if currentStatus != '' %}
+                    <input type="hidden" name="status" value="{{ currentStatus }}">
+                {% endif %}
+                <div class="col-auto">
+                    <label for="filter-project" class="col-form-label text-muted small">Proyecto:</label>
+                </div>
+                <div class="col-auto">
+                    <select id="filter-project" name="project" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">Todos los proyectos</option>
+                        {% for project in projects %}
+                            <option value="{{ project.id }}" {{ currentProject == project.id ? 'selected' : '' }}>
+                                {{ project.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% if currentStatus != '' or currentProject > 0 %}
+                    <div class="col-auto">
+                        <a href="{{ path('personal_tasks_index') }}" class="btn btn-sm btn-link text-muted">Limpiar filtros</a>
+                    </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        {% if tasks is empty %}
+            <div class="card-body text-center py-5 text-muted">
+                <p class="mb-2">No tienes tareas en esta vista.</p>
+                <a href="{{ path('personal_tasks_create', {status: currentStatus != '' ? currentStatus : 'todo'}) }}" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-plus me-1"></i> Crear primera tarea
+                </a>
+            </div>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Tarea</th>
+                            <th>Proyecto / Actividad</th>
+                            <th>Estado</th>
+                            <th>Prioridad</th>
+                            <th>Fecha límite</th>
+                            <th>Estimación</th>
+                            <th class="w-1 text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set today = "now"|date("Y-m-d") %}
+                        {% for task in tasks %}
+                            {% set isOverdue = task.dueDate is not null and task.status != 'done' and task.dueDate|date('Y-m-d') < today %}
+                            <tr class="{{ task.status == 'done' ? 'text-muted' : '' }}">
+                                <td>
+                                    <div class="fw-semibold {{ task.status == 'done' ? 'text-decoration-line-through' : '' }}">
+                                        {{ task.title }}
+                                    </div>
+                                    {% if task.description %}
+                                        <div class="text-muted small text-truncate" style="max-width: 360px;">
+                                            {{ task.description }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td class="small">
+                                    {% if task.project %}
+                                        <div>{{ task.project.name }}</div>
+                                    {% endif %}
+                                    {% if task.activity %}
+                                        <div class="text-muted">{{ task.activity.name }}</div>
+                                    {% endif %}
+                                    {% if not task.project and not task.activity %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% set statusClass = {
+                                        'backlog': 'bg-secondary-lt',
+                                        'todo': 'bg-yellow-lt',
+                                        'in_progress': 'bg-blue-lt',
+                                        'done': 'bg-green-lt'
+                                    }[task.status] ?? 'bg-secondary-lt' %}
+                                    <span class="badge {{ statusClass }}">{{ task.statusLabel }}</span>
+                                </td>
+                                <td>
+                                    {% set priorityClass = {
+                                        'low': 'bg-secondary-lt',
+                                        'normal': 'bg-azure-lt',
+                                        'high': 'bg-red-lt'
+                                    }[task.priority] ?? 'bg-azure-lt' %}
+                                    <span class="badge {{ priorityClass }}">{{ task.priorityLabel }}</span>
+                                </td>
+                                <td class="small {{ isOverdue ? 'text-danger fw-bold' : '' }}">
+                                    {% if task.dueDate %}
+                                        {{ task.dueDate|date('d/m/Y') }}
+                                        {% if isOverdue %}
+                                            <span class="badge bg-red-lt ms-1">Vencida</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small">
+                                    {{ task.formattedEstimate ?? '—' }}
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    {% set csrfToken = csrf_token('personal_task_action_' ~ task.id) %}
+
+                                    {% if task.status != 'in_progress' and task.status != 'done' %}
+                                        <form method="post"
+                                              action="{{ path('personal_tasks_status', {id: task.id, status: 'in_progress', filter_status: currentStatus, filter_project: currentProject}) }}"
+                                              class="d-inline">
+                                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary" title="Pasar a En progreso">
+                                                <i class="fas fa-play"></i>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+
+                                    {% if task.status != 'done' %}
+                                        <form method="post"
+                                              action="{{ path('personal_tasks_status', {id: task.id, status: 'done', filter_status: currentStatus, filter_project: currentProject}) }}"
+                                              class="d-inline">
+                                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-success" title="Marcar como completada">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+
+                                    <a href="{{ path('personal_tasks_edit', {id: task.id}) }}" class="btn btn-sm btn-outline-secondary" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+
+                                    <form method="post"
+                                          action="{{ path('personal_tasks_delete', {id: task.id}) }}"
+                                          class="d-inline"
+                                          onsubmit="return confirm('¿Eliminar esta tarea?');">
+                                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
