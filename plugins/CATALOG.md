@@ -94,7 +94,7 @@ State: empty (not started), "in progress", "ported" or "not ported" with the rea
 | [kimai-swiss-qr](https://github.com/eudo1111/kimai-swiss-qr) | eudo1111 | MIT | 1841 | Swiss QR Code generation for Kimai invoices | ported: [`swiss-qr`](swiss-qr) |
 | [SupportHoursBundle](https://github.com/moui/SupportHoursBundle) | moui | MIT | 1910 | Kimai plugin that reports support hours per customer, exports them to an Excel workbook and emails it monthly | ported: [`support-hours`](support-hours) |
 | [ClockInBundle](https://github.com/lduer/ClockInBundle) | lduer | MIT | 1926 | This Kimai 2 plugin provides additional features for a simpler ClockIn usage on mobile screens | not ported: it works only with Kimai 1 |
-| [KimaiExpensesCommunityBundle](https://github.com/schrauger/KimaiExpensesCommunityBundle) | schrauger | MIT (only in `composer.json`) | 1989 | Free self-hosted expense tracking plugin for Kimai | |
+| [KimaiExpensesCommunityBundle](https://github.com/schrauger/KimaiExpensesCommunityBundle) | schrauger | MIT (only in `composer.json`) | 1989 | Free self-hosted expense tracking plugin for Kimai | ported: [`expenses`](expenses) |
 | [kimai-odt-templates-bundle](https://github.com/FaliseDotCom/kimai-odt-templates-bundle) | FaliseDotCom | MIT | 2042 | Exports and invoices from OpenDocument text templates (.odt), made in LibreOffice Writer | |
 | [PeriodInsertBundle](https://github.com/lnNgyn1/PeriodInsertBundle) | lnNgyn1 | MIT | 2260 | A plugin for Kimai which generates entries for a given time-period | |
 | [kimai-google-calendar-plugin](https://github.com/vonbraunlabs/kimai-google-calendar-plugin) | vonbraunlabs | MIT | 2430 | Imports Google Calendar events and completed Google Tasks as timesheet records in Kimai | |

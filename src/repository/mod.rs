@@ -28,7 +28,8 @@ use crate::doctrine::entity::id_of;
 use crate::doctrine::mapping::TEAM;
 
 /// The ids as an array of PHP.
-fn list(ids: &[i64]) -> Value {
+#[must_use]
+pub fn list(ids: &[i64]) -> Value {
     Value::Array(PhpArray::list(ids.iter().copied().map(Value::Int)))
 }
 

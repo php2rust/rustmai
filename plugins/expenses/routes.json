@@ -1,0 +1,58 @@
+{
+  "kimai_expenses_community_category": {
+    "path": "/expenses/categories",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KimaiExpensesCommunityBundle\\Controller\\ExpenseCategoryController::index"
+    }
+  },
+  "kimai_expenses_community_category_create": {
+    "path": "/expenses/categories/create",
+    "methods": ["GET", "POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KimaiExpensesCommunityBundle\\Controller\\ExpenseCategoryController::create"
+    }
+  },
+  "kimai_expenses_community_category_edit": {
+    "path": "/expenses/categories/{id}/edit",
+    "methods": ["GET", "POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KimaiExpensesCommunityBundle\\Controller\\ExpenseCategoryController::edit"
+    }
+  },
+  "kimai_expenses_community_category_delete": {
+    "path": "/expenses/categories/{id}/delete",
+    "methods": ["POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KimaiExpensesCommunityBundle\\Controller\\ExpenseCategoryController::delete"
+    }
+  },
+  "kimai_expenses_community": {
+    "path": "/expenses",
+    "methods": ["GET"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KimaiExpensesCommunityBundle\\Controller\\ExpenseController::index"
+    }
+  },
+  "kimai_expenses_community_create": {
+    "path": "/expenses/create",
+    "methods": ["GET", "POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KimaiExpensesCommunityBundle\\Controller\\ExpenseController::create"
+    }
+  },
+  "kimai_expenses_community_edit": {
+    "path": "/expenses/{id}/edit",
+    "methods": ["GET", "POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KimaiExpensesCommunityBundle\\Controller\\ExpenseController::edit"
+    }
+  },
+  "kimai_expenses_community_delete": {
+    "path": "/expenses/{id}/delete",
+    "methods": ["POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\KimaiExpensesCommunityBundle\\Controller\\ExpenseController::delete"
+    }
+  }
+}
