@@ -334,13 +334,13 @@ impl RequestDatabase {
 /// # Errors
 ///
 /// What the database reports.
-pub fn execute(
-    manager: &EntityManager,
-    sql: &str,
-    parameters: &PhpArray,
-) -> Result<i64, Thrown> {
+pub fn execute(manager: &EntityManager, sql: &str, parameters: &PhpArray) -> Result<i64, Thrown> {
     let types = ParameterTypes::default();
-    poll_now(manager.get_connection().execute_statement(sql, parameters, &types))
-        .ok_or_else(|| exception("the connection is not synchronous"))?
-        .map_err(|error| from_dbal(&error))
+    poll_now(
+        manager
+            .get_connection()
+            .execute_statement(sql, parameters, &types),
+    )
+    .ok_or_else(|| exception("the connection is not synchronous"))?
+    .map_err(|error| from_dbal(&error))
 }

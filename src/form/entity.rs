@@ -13,8 +13,7 @@ use symfony_form::callable::Callable;
 use symfony_form::callback_transformer::CallbackTransformer;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::{
-    color_type,
-    choice_type, email_type, money_type, textarea_type, timezone_type,
+    choice_type, color_type, email_type, money_type, textarea_type, timezone_type,
 };
 use symfony_form::form_builder_interface::FormBuilderInterface;
 use symfony_form::form_interface::FormRef;

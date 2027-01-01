@@ -29,8 +29,8 @@ use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_http_kernel::exception::Throwable;
 
 pub use self::information::cells;
-use crate::error::exception;
 use crate::constants;
+use crate::error::exception;
 use crate::plugin::plugins;
 
 /// What a command gives, or why it fails.
