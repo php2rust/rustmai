@@ -1,0 +1,45 @@
+[package]
+name = "rustmai-forecast-import"
+version = "0.6.1"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "Import people's planning, time off and tentative work from Harvest Forecast into the Kimai Weekly Planner (PlannerBundle), so a team can leave Forecast without re-entering its plan."
+homepage = "https://github.com/Angrycreative/forecastapp-to-kimai-planner"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "forecast_import"
+
+[lints]
+workspace = true
+
+[dependencies]
+base64.workspace = true
+blake2 = "0.11"
+crypto_secretbox = "0.1.1"
+indexmap = "2.15.0"
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+php2rs-doctrine-orm.workspace = true
+planner = { package = "rustmai-planner", path = "../planner" }
+regex = "1"
+sha2.workspace = true
+symfony-console.workspace = true
+symfony-form.workspace = true
+symfony-http-client.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-options-resolver.workspace = true
+symfony-security-csrf.workspace = true
+symfony-string = { package = "php2rs-rustfony-string", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-translation-contracts.workspace = true
+symfony-validator.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+twig_string_extra.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

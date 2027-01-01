@@ -46,6 +46,7 @@ rustmai-easy-backup = { path = "../easy-backup" }
 rustmai-expenses = { path = "../expenses" }
 rustmai-fail2ban = { path = "../fail2ban" }
 rustmai-favourite-timesheet-api = { path = "../favourite-timesheet-api" }
+rustmai-forecast-import = { path = "../forecast-import" }
 rustmai-fortnox = { path = "../fortnox" }
 rustmai-gitlab = { path = "../gitlab" }
 rustmai-google-calendar = { path = "../google-calendar" }

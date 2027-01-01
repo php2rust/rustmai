@@ -33,14 +33,14 @@ use symfony_validator::exception::Error;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
 
 /// `PlannedActivity::class`.
-pub(crate) const PLANNED_ACTIVITY: &str = "KimaiPlugin\\PlannerBundle\\Entity\\PlannedActivity";
+pub const PLANNED_ACTIVITY: &str = "KimaiPlugin\\PlannerBundle\\Entity\\PlannedActivity";
 /// `Reservation::class`.
 pub(crate) const RESERVATION: &str = "KimaiPlugin\\PlannerBundle\\Entity\\Reservation";
 /// `CalendarFeedToken::class`.
 pub(crate) const FEED_TOKEN: &str = "KimaiPlugin\\PlannerBundle\\Entity\\CalendarFeedToken";
 
 /// The format of a day.
-pub(crate) const DAY: &str = "Y-m-d";
+pub const DAY: &str = "Y-m-d";
 const MOST_HOURS: f64 = 24.0;
 const DAYS_PER_WEEK: i64 = 7;
 
@@ -119,7 +119,7 @@ fn map_token() {
 }
 
 /// If a property with a yes or no is on.
-pub(crate) fn is_on(entity: &Object, property: &str) -> Result<bool, Thrown> {
+pub fn is_on(entity: &Object, property: &str) -> Result<bool, Thrown> {
     Ok(read(entity, property)?.is_truthy())
 }
 
@@ -163,7 +163,7 @@ fn reservation_methods() {
 }
 
 /// `trim($text)`.
-pub(crate) fn trim(text: &str) -> &str {
+pub fn trim(text: &str) -> &str {
     text.trim_matches([' ', '\t', '\n', '\r', '\0', '\u{b}'])
 }
 
@@ -173,7 +173,7 @@ pub(crate) fn is_project_work(activity: &Object) -> Result<bool, Thrown> {
 }
 
 /// `isTentative()`.
-pub(crate) fn is_tentative(activity: &Object) -> Result<bool, Thrown> {
+pub fn is_tentative(activity: &Object) -> Result<bool, Thrown> {
     Ok(is_on(activity, "tentative")? && is_project_work(activity)?)
 }
 
@@ -197,7 +197,7 @@ pub(crate) fn name_of(activity: &Object) -> Result<Option<String>, Thrown> {
 }
 
 /// `getColorSafe()`.
-pub(crate) fn color_of(activity: &Object) -> Result<String, Thrown> {
+pub fn color_of(activity: &Object) -> Result<String, Thrown> {
     if let Some(reservation) = related(activity, "reservation")? {
         return reservation_color(&reservation);
     }
@@ -212,22 +212,19 @@ pub(crate) fn date(activity: &Object, property: &str) -> Result<Option<DateTimeI
 }
 
 /// The two days of an activity, if it has both.
-pub(crate) fn dates(activity: &Object) -> Result<Option<[DateTimeImmutable; 2]>, Thrown> {
+pub fn dates(activity: &Object) -> Result<Option<[DateTimeImmutable; 2]>, Thrown> {
     Ok(date(activity, "begin")?
         .zip(date(activity, "end")?)
         .map(Into::into))
 }
 
 /// `new \DateTime($date->format('Y-m-d'))`.
-pub(crate) fn midnight(day: &str) -> Result<DateTimeImmutable, Thrown> {
+pub fn midnight(day: &str) -> Result<DateTimeImmutable, Thrown> {
     DateTimeImmutable::new(day, None).map_err(|error| thrown(&error))
 }
 
 /// The number of days from one day to another, which can be negative.
-pub(crate) fn days_between(
-    from: &DateTimeImmutable,
-    to: &DateTimeImmutable,
-) -> Result<i64, Thrown> {
+pub fn days_between(from: &DateTimeImmutable, to: &DateTimeImmutable) -> Result<i64, Thrown> {
     let day = |date: &DateTimeImmutable| kimai_rs::date_time_factory::utc_date(&date.format(DAY));
     let seconds = day(to)?.get_timestamp() - day(from)?.get_timestamp();
     Ok(seconds / 86400)
@@ -250,7 +247,7 @@ fn clear_project_work(activity: &Object) -> Result<(), Thrown> {
 }
 
 /// `setTentative($tentative)`.
-pub(crate) fn set_tentative(activity: &Object, tentative: bool) -> Result<(), Thrown> {
+pub fn set_tentative(activity: &Object, tentative: bool) -> Result<(), Thrown> {
     let tentative = tentative && is_project_work(activity)?;
     write(activity, "tentative", Value::Bool(tentative))
 }
@@ -270,7 +267,7 @@ const PLANNING: [&str; 10] = [
 ];
 
 /// `copyPlanningTo($target)`: all but the days and the series.
-pub(crate) fn copy_planning(activity: &Object, target: &Object) -> Result<(), Thrown> {
+pub fn copy_planning(activity: &Object, target: &Object) -> Result<(), Thrown> {
     for property in PLANNING {
         write(target, property, read(activity, property)?)?;
     }
@@ -278,11 +275,7 @@ pub(crate) fn copy_planning(activity: &Object, target: &Object) -> Result<(), Th
 }
 
 /// A date in the property of an entity.
-pub(crate) fn set_date(
-    activity: &Object,
-    property: &str,
-    date: &DateTimeImmutable,
-) -> Result<(), Thrown> {
+pub fn set_date(activity: &Object, property: &str, date: &DateTimeImmutable) -> Result<(), Thrown> {
     write(activity, property, DateTime::object(date.clone()))
 }
 
@@ -327,7 +320,7 @@ pub(crate) fn is_joinable(activity: &Object, next: &Object) -> Result<bool, Thro
 }
 
 /// `getHoursPerDay()`.
-pub(crate) fn hours_per_day(activity: &Object) -> Result<Option<f64>, Thrown> {
+pub fn hours_per_day(activity: &Object) -> Result<Option<f64>, Thrown> {
     let hours = read(activity, "hoursPerDay")?;
     Ok((!hours.is_null()).then(|| to_float(&hours)))
 }
@@ -366,7 +359,7 @@ fn activity_methods() {
 }
 
 /// `setTimeOff($timeOff)`: time off has no customer, project or reservation.
-pub(crate) fn set_time_off(activity: &Object, is_off: bool) -> Result<(), Thrown> {
+pub fn set_time_off(activity: &Object, is_off: bool) -> Result<(), Thrown> {
     write(activity, "timeOff", Value::Bool(is_off))?;
     if is_off {
         clear_project_work(activity)?;
@@ -377,10 +370,7 @@ pub(crate) fn set_time_off(activity: &Object, is_off: bool) -> Result<(), Thrown
 
 /// `setReservation($reservation)`: reserved time has no customer, project or
 /// color.
-pub(crate) fn set_reservation(
-    activity: &Object,
-    reservation: Option<&Object>,
-) -> Result<(), Thrown> {
+pub fn set_reservation(activity: &Object, reservation: Option<&Object>) -> Result<(), Thrown> {
     let value = reservation.cloned().map_or(Value::Null, Value::Object);
     write(activity, "reservation", value)?;
     if reservation.is_some() {
@@ -439,7 +429,7 @@ fn token_methods() {
 }
 
 /// `new PlannedActivity()`: from today to today.
-pub(crate) fn new_activity() -> Result<Object, Thrown> {
+pub fn new_activity() -> Result<Object, Thrown> {
     let activity = construct(PLANNED_ACTIVITY, &[])?;
     let today = midnight("today")?;
     set_date(&activity, "begin", &today)?;

@@ -5,11 +5,11 @@
 
 mod calendar;
 mod controller;
-mod entity;
+pub mod entity;
 mod form;
-mod holidays;
+pub mod holidays;
 mod query;
-mod repository;
+pub mod repository;
 mod service;
 mod settings;
 mod voter;

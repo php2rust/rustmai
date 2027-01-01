@@ -1,8 +1,5 @@
 //! `src/Form/Type/UserType.php` and `UserRoleType.php`: the select boxes with
 //! the users and with the roles.
-//!
-//! The option `include_disabled` is not ported, because no form of this port
-//! has it.
 
 use std::any::Any;
 use std::sync::Arc;
@@ -118,8 +115,14 @@ fn users(
     ignored: &Value,
     included: &Value,
     current: Option<Object>,
+    includes_disabled: bool,
 ) -> Result<Value, Thrown> {
-    let builder = choices::users(context.database.manager()?, &context.viewer)?;
+    let manager = context.database.manager()?;
+    let builder = if includes_disabled {
+        choices::all_users(manager, &context.viewer)?
+    } else {
+        choices::users(manager, &context.viewer)?
+    };
     let ignored = users_of(ignored)?;
     let mut selected = Vec::new();
     for user in objects(&builder)? {
@@ -172,7 +175,8 @@ impl FormTypeInterface for UserType {
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
         let context = Arc::clone(&self.0);
         let users = DefaultValue::lazy(move |options| {
-            let (ignored, included, includes_current) = (
+            let (includes_disabled, ignored, included, includes_current) = (
+                options.offset_get("include_disabled")?.is_truthy(),
                 options.offset_get("ignore_users")?,
                 options.offset_get("include_users")?,
                 options.offset_get("include_current_user_if_system_account")?,
@@ -183,7 +187,9 @@ impl FormTypeInterface for UserType {
                 Ok(None)
             };
             current
-                .and_then(|current| users(&context, &ignored, &included, current))
+                .and_then(|current| {
+                    users(&context, &ignored, &included, current, includes_disabled)
+                })
                 .map_err(|error| OptionsError::other(error.class, error.message))
         });
         set_defaults(
@@ -195,6 +201,7 @@ impl FormTypeInterface for UserType {
                 ("choice_attr", of_entity(attributes)),
                 ("choice_translation_domain", false.into()),
                 ("choices", users),
+                ("include_disabled", false.into()),
                 ("ignore_users", PhpArray::new().into()),
                 ("include_users", PhpArray::new().into()),
                 ("include_current_user_if_system_account", false.into()),

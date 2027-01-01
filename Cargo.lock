@@ -6466,6 +6466,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-approval"
+version = "2.5.1"
+dependencies = [
+ "kimai-rs",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+]
+
+[[package]]
 name = "rustmai-archive-timesheets-command"
 version = "2.0.1"
 dependencies = [
@@ -6826,6 +6836,36 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-http-foundation",
  "php2rs-rustfony-http-kernel",
+]
+
+[[package]]
+name = "rustmai-forecast-import"
+version = "0.6.1"
+dependencies = [
+ "base64 0.22.1",
+ "blake2",
+ "crypto_secretbox",
+ "indexmap",
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-client",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-security-csrf",
+ "php2rs-rustfony-string",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-string-extra",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+ "regex",
+ "rustmai-planner",
+ "sha2 0.11.3",
 ]
 
 [[package]]
@@ -7294,6 +7334,7 @@ dependencies = [
  "rustmai-expenses",
  "rustmai-fail2ban",
  "rustmai-favourite-timesheet-api",
+ "rustmai-forecast-import",
  "rustmai-fortnox",
  "rustmai-gitlab",
  "rustmai-google-calendar",

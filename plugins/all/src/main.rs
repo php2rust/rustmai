@@ -21,7 +21,9 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "api-jwt" => Box::new(api_jwt::ApiJwt),
         "api-user-permissions" => Box::new(api_user_permissions::ApiUserPermissions),
         "app-push" => Box::new(app_push::AppPush),
-        "archive-timesheets-command" => Box::new(archive_timesheets_command::ArchiveTimesheetsCommand),
+        "archive-timesheets-command" => {
+            Box::new(archive_timesheets_command::ArchiveTimesheetsCommand)
+        }
         "asyntai-chatbot" => Box::new(asyntai_chatbot::AsyntaiChatbot),
         "auto-profile" => Box::new(auto_profile::AutoProfile),
         "auto-refresh" => Box::new(auto_refresh::AutoRefresh),
@@ -44,6 +46,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "expenses" => Box::new(expenses::Expenses),
         "fail2ban" => Box::new(fail2ban::Fail2Ban),
         "favourite-timesheet-api" => Box::new(favourite_timesheet_api::FavouriteTimesheetApi),
+        "forecast-import" => Box::new(forecast_import::ForecastImport),
         "fortnox" => Box::new(fortnox::Fortnox),
         "gitlab" => Box::new(gitlab::GitLab),
         "google-calendar" => Box::new(google_calendar::GoogleCalendar),

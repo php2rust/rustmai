@@ -91,7 +91,7 @@ NORMALIZERS = {
     "manual": r"\.html(?:\?utm_source=kimai&amp;utm_medium=[\w-]+)?\"",
     # Symfony 8 connects a field with its error for screen readers.
     "field-error": r'<(?:input|select|textarea)[^>]*is-invalid[^>]*>|<div class="invalid-feedback d-block"[^>]*>',
-    "field-group": r' aria-(?:describedby="[^"]*_error\d+"|invalid="true")',
+    "field-group": r' aria-(?:describedby="(?:\w+_error\d+ ?)+"|invalid="true")| \w+_error\d+\b',
     # Symfony 8 hides the empty option of a required select box.
     "placeholder": r'<option value=""(?: hidden="hidden")?',
     "collapse": r"(?:collapse|accordion)_[0-9a-f]+",

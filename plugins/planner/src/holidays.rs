@@ -376,7 +376,7 @@ pub(crate) fn parse_observances(stored: &Value) -> Vec<String> {
 
 /// `PublicHoliday`.
 #[derive(Debug, Clone)]
-pub(crate) struct PublicHoliday {
+pub struct PublicHoliday {
     pub(crate) name: String,
     pub(crate) calendar: String,
     pub(crate) calendar_name: String,
@@ -406,11 +406,11 @@ impl PhpObject for PublicHoliday {
 }
 
 /// The holidays by their day.
-pub(crate) type Days = BTreeMap<String, Arc<PublicHoliday>>;
+pub type Days = BTreeMap<String, Arc<PublicHoliday>>;
 
 /// `YasumiHolidayProvider`: the holidays of the users, in the language of the
 /// page. A calendar is read only one time for a year.
-pub(crate) struct HolidayProvider<'a> {
+pub struct HolidayProvider<'a> {
     configuration: &'a SystemConfiguration,
     locale: &'a str,
     years: HashMap<(String, i64), Arc<Days>>,
@@ -423,7 +423,7 @@ fn normalized(code: &str) -> Option<String> {
 }
 
 impl<'a> HolidayProvider<'a> {
-    pub(crate) fn new(configuration: &'a SystemConfiguration, locale: &'a str) -> Self {
+    pub fn new(configuration: &'a SystemConfiguration, locale: &'a str) -> Self {
         Self {
             configuration,
             locale,
@@ -481,7 +481,7 @@ impl<'a> HolidayProvider<'a> {
     }
 
     /// `getHolidays($user, $begin, $end)`.
-    pub(crate) fn holidays(
+    pub fn holidays(
         &mut self,
         user: &User,
         [begin, end]: [&DateTimeImmutable; 2],

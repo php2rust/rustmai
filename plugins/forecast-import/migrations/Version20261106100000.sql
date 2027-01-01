@@ -1,0 +1,1 @@
+CREATE TABLE kimai2_forecast_import_token (id INT AUTO_INCREMENT NOT NULL, account_id VARCHAR(32) NOT NULL, encrypted LONGTEXT NOT NULL, saved_at DATETIME NOT NULL COMMENT '(DC2Type:datetime_immutable)', PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB;

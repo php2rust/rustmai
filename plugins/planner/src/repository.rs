@@ -395,7 +395,7 @@ pub(crate) fn tentative_of(
 }
 
 /// `findAllOrdered()`, or `findSelectable()` without those in the archive.
-pub(crate) fn reservations(
+pub fn reservations(
     database: &RequestDatabase,
     with_archived: bool,
 ) -> Result<Vec<Object>, Thrown> {

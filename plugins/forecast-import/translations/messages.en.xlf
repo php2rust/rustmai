@@ -1,0 +1,747 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+    <file source-language="en" target-language="en" datatype="plaintext" original="none">
+        <body>
+            <trans-unit id="forecast_import.title">
+                <source>forecast_import.title</source>
+                <target>Forecast import</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.intro">
+                <source>forecast_import.intro</source>
+                <target>Bring your team's plan over from Harvest Forecast. Read Forecast once, decide where its people and projects go in Kimai, check the preview, then import. You can run it again at any time: unchanged plans stay as they are, changed ones are updated and nothing is created twice.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.planner_missing">
+                <source>forecast_import.planner_missing</source>
+                <target>The Weekly Planner (PlannerBundle) is not installed. Install it before importing.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.step_connect">
+                <source>forecast_import.step_connect</source>
+                <target>Read Forecast</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.step_people">
+                <source>forecast_import.step_people</source>
+                <target>People</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.step_projects">
+                <source>forecast_import.step_projects</source>
+                <target>Projects</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.step_tentative">
+                <source>forecast_import.step_tentative</source>
+                <target>Tentative work</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.step_preview">
+                <source>forecast_import.step_preview</source>
+                <target>Preview and import</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.account_id">
+                <source>forecast_import.account_id</source>
+                <target>Forecast account ID</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.account_id_help">
+                <source>forecast_import.account_id_help</source>
+                <target>The number in your Forecast address: forecastapp.com/&lt;account ID&gt;/.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.account_id_invalid">
+                <source>forecast_import.account_id_invalid</source>
+                <target>The account ID is a number.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.token">
+                <source>forecast_import.token</source>
+                <target>Harvest personal access token</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.token_help">
+                <source>forecast_import.token_help</source>
+                <target>Create one at id.getharvest.com/developers. Tick "Remember" below to keep it, encrypted, for the next read.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.begin">
+                <source>forecast_import.begin</source>
+                <target>Import from</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.begin_help">
+                <source>forecast_import.begin_help</source>
+                <target>Planning before this date is not imported. Today is usually right.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.end">
+                <source>forecast_import.end</source>
+                <target>Import until</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.fetch">
+                <source>forecast_import.fetch</source>
+                <target>Read Forecast</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.fetch_again">
+                <source>forecast_import.fetch_again</source>
+                <target>Read Forecast again</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.last_fetch">
+                <source>forecast_import.last_fetch</source>
+                <target>Read %date%: %count% assignments between %begin% and %end%.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.mapped_of">
+                <source>forecast_import.mapped_of</source>
+                <target>%done% of %total% mapped</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.tags_chosen">
+                <source>forecast_import.tags_chosen</source>
+                <target>%count% tags</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.start_over">
+                <source>forecast_import.start_over</source>
+                <target>Start over</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.start_over_help">
+                <source>forecast_import.start_over_help</source>
+                <target>Removes the %count% plannings this import created. Plannings made in Kimai and your mapping decisions are kept.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.start_over_confirm">
+                <source>forecast_import.start_over_confirm</source>
+                <target>Yes, remove all %count% imported plannings</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.start_over_button">
+                <source>forecast_import.start_over_button</source>
+                <target>Remove imported plannings</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.people_intro">
+                <source>forecast_import.people_intro</source>
+                <target>People are matched to Kimai users by email address. Placeholders are skipped, because the planner plans people only, but you can give one to a user.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.projects_intro">
+                <source>forecast_import.projects_intro</source>
+                <target>Choose the Kimai customer, and optionally project, for each Forecast project. Suggestions compare customer and project names; strong ones are ticked already. Forecast's "Time Off" project becomes time off.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.next_projects">
+                <source>forecast_import.next_projects</source>
+                <target>Next: projects</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.next_tentative">
+                <source>forecast_import.next_tentative</source>
+                <target>Next: tentative work</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.forecast">
+                <source>forecast_import.forecast</source>
+                <target>Forecast</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.kimai">
+                <source>forecast_import.kimai</source>
+                <target>Kimai</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.assignments">
+                <source>forecast_import.assignments</source>
+                <target>Assignments</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.assignments_count">
+                <source>forecast_import.assignments_count</source>
+                <target>%count% assignments</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.placeholder">
+                <source>forecast_import.placeholder</source>
+                <target>Placeholder</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.archived">
+                <source>forecast_import.archived</source>
+                <target>Archived in Forecast</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.disabled">
+                <source>forecast_import.disabled</source>
+                <target>Inactive</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.unmapped">
+                <source>forecast_import.unmapped</source>
+                <target>Not mapped yet</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.time_off">
+                <source>forecast_import.time_off</source>
+                <target>Time off</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.skipped">
+                <source>forecast_import.skipped</source>
+                <target>Skipped</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.automatic">
+                <source>forecast_import.automatic</source>
+                <target>Automatic</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.automatic_help">
+                <source>forecast_import.automatic_help</source>
+                <target>Found by the import, not saved. Change it to decide yourself.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.change">
+                <source>forecast_import.change</source>
+                <target>Change</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.reset">
+                <source>forecast_import.reset</source>
+                <target>Undo my choice</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.suggestion">
+                <source>forecast_import.suggestion</source>
+                <target>Suggestion</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.score_help">
+                <source>forecast_import.score_help</source>
+                <target>How closely the names match</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.accept_help">
+                <source>forecast_import.accept_help</source>
+                <target>Tick the suggestions you agree with and accept them together.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.accept_selected">
+                <source>forecast_import.accept_selected</source>
+                <target>Accept ticked suggestions</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.accept_one">
+                <source>forecast_import.accept_one</source>
+                <target>Accept this suggestion</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.action">
+                <source>forecast_import.action</source>
+                <target>Import as</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.action_user">
+                <source>forecast_import.action_user</source>
+                <target>Planning for a Kimai user</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.action_skip_person">
+                <source>forecast_import.action_skip_person</source>
+                <target>Do not import their planning</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.action_work">
+                <source>forecast_import.action_work</source>
+                <target>Work for a customer</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.action_time_off">
+                <source>forecast_import.action_time_off</source>
+                <target>Time off</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.action_skip_project">
+                <source>forecast_import.action_skip_project</source>
+                <target>Do not import this project</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.choose_user">
+                <source>forecast_import.choose_user</source>
+                <target>Choose a user.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.action_reservation">
+                <source>forecast_import.action_reservation</source>
+                <target>Reserved time</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.reservation">
+                <source>forecast_import.reservation</source>
+                <target>Reserved time</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.reservation_help">
+                <source>forecast_import.reservation_help</source>
+                <target>Planned like project work, but for something that is not a customer or project. Set up under Administration &gt; Reserved time.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.comment_help">
+                <source>forecast_import.comment_help</source>
+                <target>Optional. Every planning imported from this Forecast project gets it as its comment, ahead of the Forecast notes you chose to bring along on the first step. Useful when it goes to a broad project such as an internal one.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.reserved_time">
+                <source>forecast_import.reserved_time</source>
+                <target>Reserved time</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.choose_reservation">
+                <source>forecast_import.choose_reservation</source>
+                <target>Choose the reserved time.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.problem.reservation_unsupported">
+                <source>forecast_import.problem.reservation_unsupported</source>
+                <target>Reserved time, which the installed planner cannot hold</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.choose_customer">
+                <source>forecast_import.choose_customer</source>
+                <target>Choose a customer.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.project_of_other_customer">
+                <source>forecast_import.project_of_other_customer</source>
+                <target>This project belongs to another customer.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.tentative_tags">
+                <source>forecast_import.tentative_tags</source>
+                <target>Tags that mean tentative</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.tentative_tags_help">
+                <source>forecast_import.tentative_tags_help</source>
+                <target>Forecast has no tentative flag. Assignments on projects with any of these tags are imported as tentative planning.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.tentative_unsupported">
+                <source>forecast_import.tentative_unsupported</source>
+                <target>The installed Weekly Planner has no tentative planning, so these assignments are imported as confirmed.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.no_tags">
+                <source>forecast_import.no_tags</source>
+                <target>None of the projects in this import have tags.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.save_and_preview">
+                <source>forecast_import.save_and_preview</source>
+                <target>Save and preview</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.preview_intro">
+                <source>forecast_import.preview_intro</source>
+                <target>This is what importing %begin% to %end% would do right now. Nothing has been written yet: check it, then import.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.result_created">
+                <source>forecast_import.result_created</source>
+                <target>New in the planner</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.result_updated">
+                <source>forecast_import.result_updated</source>
+                <target>Changed in Forecast</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.result_unchanged">
+                <source>forecast_import.result_unchanged</source>
+                <target>Already up to date</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.result_removed">
+                <source>forecast_import.result_removed</source>
+                <target>To remove</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.result_plannings">
+                <source>forecast_import.result_plannings</source>
+                <target>Plannings: %created% to create, %removed% to remove, %shortened% to shorten. %hours% planned hours in total.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.problems">
+                <source>forecast_import.problems</source>
+                <target>Worth checking</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.left_out">
+                <source>forecast_import.left_out</source>
+                <target>Left out</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.note">
+                <source>forecast_import.note</source>
+                <target>Note</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.problem.person_unmapped">
+                <source>forecast_import.problem.person_unmapped</source>
+                <target>People without a Kimai user</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.problem.placeholder_unmapped">
+                <source>forecast_import.problem.placeholder_unmapped</source>
+                <target>Placeholders without a Kimai user</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.problem.project_unmapped">
+                <source>forecast_import.problem.project_unmapped</source>
+                <target>Projects without a Kimai customer</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.problem.user_disabled">
+                <source>forecast_import.problem.user_disabled</source>
+                <target>Planned for inactive Kimai users</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.problem.time_off_unsupported">
+                <source>forecast_import.problem.time_off_unsupported</source>
+                <target>Time off, which the installed planner cannot hold</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.problem.tentative_unsupported">
+                <source>forecast_import.problem.tentative_unsupported</source>
+                <target>Tentative work, imported as confirmed</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.run_help">
+                <source>forecast_import.run_help</source>
+                <target>Plans already up to date, assignments left out and plannings made in Kimai are not touched.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.back_to_projects">
+                <source>forecast_import.back_to_projects</source>
+                <target>Back to projects</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.run">
+                <source>forecast_import.run</source>
+                <target>Import planning</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.steps">
+                <source>forecast_import.steps</source>
+                <target>Import steps</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.step_read_status">
+                <source>forecast_import.step_read_status</source>
+                <target>%count% assignments read</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.read_title">
+                <source>forecast_import.read_title</source>
+                <target>Read the plan from Forecast</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.read_safe">
+                <source>forecast_import.read_safe</source>
+                <target>Reading is safe. It copies Forecast's current plan into Kimai so you can review it in the next steps. Nothing in the Weekly Planner changes until you import in the last step.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.reading">
+                <source>forecast_import.reading</source>
+                <target>Reading Forecast. A year of planning takes a few seconds.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.read_result">
+                <source>forecast_import.read_result</source>
+                <target>What was read</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.nothing_read">
+                <source>forecast_import.nothing_read</source>
+                <target>Nothing has been read yet. Read Forecast to see its people, projects and planning here.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.read_just_now">
+                <source>forecast_import.read_just_now</source>
+                <target>Forecast was read. Nothing has been imported yet.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.read_when">
+                <source>forecast_import.read_when</source>
+                <target>Read %date%, planning from %begin% to %end%.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.people_with_planning">
+                <source>forecast_import.people_with_planning</source>
+                <target>People and placeholders with planning</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.projects_with_planning">
+                <source>forecast_import.projects_with_planning</source>
+                <target>Projects with planning</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.of_which_time_off">
+                <source>forecast_import.of_which_time_off</source>
+                <target>Of the assignments, time off</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.since_previous">
+                <source>forecast_import.since_previous</source>
+                <target>Since the previous read</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.diff_new">
+                <source>forecast_import.diff_new</source>
+                <target>%count% new</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.diff_changed">
+                <source>forecast_import.diff_changed</source>
+                <target>%count% changed</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.diff_gone">
+                <source>forecast_import.diff_gone</source>
+                <target>%count% gone from Forecast</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.diff_removed">
+                <source>forecast_import.diff_removed</source>
+                <target>%count% to remove</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.diff_unchanged">
+                <source>forecast_import.diff_unchanged</source>
+                <target>%count% unchanged</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.next_people">
+                <source>forecast_import.next_people</source>
+                <target>Next: people</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.fix_projects">
+                <source>forecast_import.fix_projects</source>
+                <target>Map projects</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.fix_people">
+                <source>forecast_import.fix_people</source>
+                <target>Map people</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.run_title">
+                <source>forecast_import.run_title</source>
+                <target>Import planning</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.run_summary">
+                <source>forecast_import.run_summary</source>
+                <target>Creates %created% plannings for %people% people and removes %removed% earlier imported ones.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.run_nothing">
+                <source>forecast_import.run_nothing</source>
+                <target>Nothing to import: the planner already matches what was read from Forecast. Read Forecast again to pick up its latest changes.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.importing">
+                <source>forecast_import.importing</source>
+                <target>Importing. This can take a moment for a large plan.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.imported_title">
+                <source>forecast_import.imported_title</source>
+                <target>Planning imported</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.imported_summary">
+                <source>forecast_import.imported_summary</source>
+                <target>%plannings% plannings created: %created% new assignments, %updated% changed, %removed% removed, %unchanged% already up to date.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.open_planner">
+                <source>forecast_import.open_planner</source>
+                <target>Open the Weekly Planner</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.per_person">
+                <source>forecast_import.per_person</source>
+                <target>Per person</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.hours_planned">
+                <source>forecast_import.hours_planned</source>
+                <target>%hours% h planned</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.what">
+                <source>forecast_import.what</source>
+                <target>What</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.when">
+                <source>forecast_import.when</source>
+                <target>When</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.hours_per_day">
+                <source>forecast_import.hours_per_day</source>
+                <target>Hours per day</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.whole_day">
+                <source>forecast_import.whole_day</source>
+                <target>Whole day</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.tentative">
+                <source>forecast_import.tentative</source>
+                <target>Tentative</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.parts">
+                <source>forecast_import.parts</source>
+                <target>In %count% parts, around days off</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.nothing_planned">
+                <source>forecast_import.nothing_planned</source>
+                <target>Nothing to import yet. Map people and projects first.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.status.created">
+                <source>forecast_import.status.created</source>
+                <target>New</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.status.updated">
+                <source>forecast_import.status.updated</source>
+                <target>Changed</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.status.removed">
+                <source>forecast_import.status.removed</source>
+                <target>Remove</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.status.unchanged">
+                <source>forecast_import.status.unchanged</source>
+                <target>Up to date</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.title">
+                <source>forecast_import.guide.title</source>
+                <target>How the import works</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.toggle">
+                <source>forecast_import.guide.toggle</source>
+                <target>Show or hide</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.intro">
+                <source>forecast_import.guide.intro</source>
+                <target>The import copies your team's plan from Harvest Forecast into the Weekly Planner, so nobody has to type the coming months in again. It works in five steps. Only the last one writes anything, and you can go back to any step at any time.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.read_title">
+                <source>forecast_import.guide.read_title</source>
+                <target>Read Forecast</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.read">
+                <source>forecast_import.guide.read</source>
+                <target>Enter your Forecast account ID and a Harvest personal access token. The import reads people, projects and planning for the dates you choose and keeps a copy for the next steps. Nothing is imported yet. The token is only kept if you tick "Remember", and then encrypted; clear it once you have finished importing.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.people_title">
+                <source>forecast_import.guide.people_title</source>
+                <target>People</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.people">
+                <source>forecast_import.guide.people</source>
+                <target>Each Forecast person is matched to the Kimai user with the same email address, marked "Automatic". Change any match, or choose not to import someone's planning. Placeholders are skipped, because the planner plans people, but you can give one to a user.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.projects_title">
+                <source>forecast_import.guide.projects_title</source>
+                <target>Projects</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.projects">
+                <source>forecast_import.guide.projects</source>
+                <target>Project names rarely match exactly between Forecast and Kimai, so the import suggests the closest Kimai project by comparing customer and project names. Strong suggestions are ticked: accept them in one go, then decide the rest. A Forecast project can go to a customer without a project, become time off, or be left out. Forecast's "Time Off" project becomes time off by itself.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.tentative_title">
+                <source>forecast_import.guide.tentative_title</source>
+                <target>Tentative work</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.tentative">
+                <source>forecast_import.guide.tentative</source>
+                <target>Forecast has no tentative flag. If you tag projects that are not signed yet, choose those tags here and their planning arrives as tentative planning.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.preview_title">
+                <source>forecast_import.guide.preview_title</source>
+                <target>Preview and import</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.preview">
+                <source>forecast_import.guide.preview</source>
+                <target>See exactly what the import would do, per person: what is new, what changed in Forecast, what will be removed and what is already up to date, plus anything left out and why. Nothing is written until you press "Import planning".</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.again_title">
+                <source>forecast_import.guide.again_title</source>
+                <target>Running it again</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.again">
+                <source>forecast_import.guide.again</source>
+                <target>Until you switch Forecast off, repeat it whenever Forecast changes: read Forecast again, map anything new, preview, import. Each planning remembers where it came from, so nothing is created twice and plans that did not change are left alone.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.expect_title">
+                <source>forecast_import.guide.expect_title</source>
+                <target>What to expect</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.expect_days">
+                <source>forecast_import.guide.expect_days</source>
+                <target>Forecast books working days only. Plannings are cut around each person's days off and public holidays, so a booking from Thursday to Tuesday arrives as Thursday to Friday and Monday to Tuesday.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.expect_hours">
+                <source>forecast_import.guide.expect_hours</source>
+                <target>Hours per day come straight from Forecast. Time off without hours becomes a whole day off.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.expect_time_off">
+                <source>forecast_import.guide.expect_time_off</source>
+                <target>Time off reduces a person's capacity in the planner instead of counting as planned work.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.expect_range">
+                <source>forecast_import.guide.expect_range</source>
+                <target>Only the dates you read are touched. Nothing before the start date is created or changed.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.expect_edits">
+                <source>forecast_import.guide.expect_edits</source>
+                <target>Changes made in Kimai to an imported planning stay until the same assignment changes in Forecast. Then Forecast wins, because it is still the source until you switch it off.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.expect_not">
+                <source>forecast_import.guide.expect_not</source>
+                <target>Milestones, budgets and roles in Forecast are not imported. "Start over" removes every imported planning if you want a clean slate; your mapping decisions are kept.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.range_changed">
+                <source>forecast_import.range_changed</source>
+                <target>The dates differ from the previous read, so only the days both reads cover are compared.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.problem.no_work_contract">
+                <source>forecast_import.problem.no_work_contract</source>
+                <target>No working days in the Kimai work contract, so Forecast's working days were used</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.status">
+                <source>forecast_import.status</source>
+                <target>Status</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.status_imported">
+                <source>forecast_import.status_imported</source>
+                <target>Mapped for import</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.status_time_off">
+                <source>forecast_import.status_time_off</source>
+                <target>Mapped as time off</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.status_skipped">
+                <source>forecast_import.status_skipped</source>
+                <target>Excluded from import</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.status_skipped_help">
+                <source>forecast_import.status_skipped_help</source>
+                <target>You chose not to import this. Change it to include it after all.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.status_skipped_default_help">
+                <source>forecast_import.status_skipped_default_help</source>
+                <target>Placeholders are not imported unless you give them to a user.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.status_left_out">
+                <source>forecast_import.status_left_out</source>
+                <target>Not mapped yet</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.status_left_out_help">
+                <source>forecast_import.status_left_out_help</source>
+                <target>Nothing is imported for this until you decide where it goes in Kimai. Whatever an earlier import created for it stays.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.skip_title">
+                <source>forecast_import.guide.skip_title</source>
+                <target>Choosing not to import</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.guide.skip">
+                <source>forecast_import.guide.skip</source>
+                <target>Choose "Do not import" for a person or a project and none of its Forecast planning is imported. If an earlier import already created plannings for it, the next import removes them, within the import dates. Plannings made in Kimai are never touched, and you can change your mind at any time: the next import brings the planning in again. Something not mapped yet is different: it is simply left out, and whatever an earlier import created for it stays.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.action_help_person">
+                <source>forecast_import.action_help_person</source>
+                <target>Not importing a person leaves out all of their Forecast planning, and the next import removes what an earlier one created for them.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.action_help_project">
+                <source>forecast_import.action_help_project</source>
+                <target>Not importing a project leaves out all of its Forecast planning, and the next import removes what an earlier one created for it.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.col_person">
+                <source>forecast_import.col_person</source>
+                <target>Person in Forecast</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.col_project">
+                <source>forecast_import.col_project</source>
+                <target>Project in Forecast</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.assignment_notes">
+                <source>forecast_import.assignment_notes</source>
+                <target>Bring assignment notes along</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.assignment_notes_help">
+                <source>forecast_import.assignment_notes_help</source>
+                <target>What was written on each Forecast assignment goes into the comment of its plannings.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.project_notes">
+                <source>forecast_import.project_notes</source>
+                <target>Bring project notes along</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.project_notes_help">
+                <source>forecast_import.project_notes_help</source>
+                <target>A Forecast project's own notes go into the comment of every planning imported from it. Changing either choice replaces the plannings it affects on the next import.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.col_notes">
+                <source>forecast_import.col_notes</source>
+                <target>Forecast notes</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.more_notes">
+                <source>forecast_import.more_notes</source>
+                <target>{1}and 1 more note|]1,Inf[and %count% more notes</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.col_planned">
+                <source>forecast_import.col_planned</source>
+                <target>Planned in Forecast</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.col_goes_to">
+                <source>forecast_import.col_goes_to</source>
+                <target>Goes to in Kimai</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.planned_hours">
+                <source>forecast_import.planned_hours</source>
+                <target>≈ %hours% h</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.planned_days">
+                <source>forecast_import.planned_days</source>
+                <target>{1} 1 whole day|]1,Inf[ %count% whole days</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.bookings">
+                <source>forecast_import.bookings</source>
+                <target>{1} 1 booking|]1,Inf[ %count% bookings</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.problem.for_everyone">
+                <source>forecast_import.problem.for_everyone</source>
+                <target>Days off Forecast gives everyone at once. They are not imported: set them as public holidays in the planner instead</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.token_help_saved">
+                <source>forecast_import.token_help_saved</source>
+                <target>A saved token is used when you leave this empty. Type a new one to replace it.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.remember_token">
+                <source>forecast_import.remember_token</source>
+                <target>Remember the token for the next read</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.remember_token_help">
+                <source>forecast_import.remember_token_help</source>
+                <target>Kept encrypted with this Kimai's secret key, and only after Forecast has accepted it. Clear it when you are done.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.token_needed">
+                <source>forecast_import.token_needed</source>
+                <target>Enter a token: none is saved for this account.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.token_saved_notice">
+                <source>forecast_import.token_saved_notice</source>
+                <target>A token for account %account% is saved, encrypted, since %date%.</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.clear_token">
+                <source>forecast_import.clear_token</source>
+                <target>Clear saved token</target>
+            </trans-unit>
+            <trans-unit id="forecast_import.clear_after_import">
+                <source>forecast_import.clear_after_import</source>
+                <target>A Harvest token is still saved. Clear it unless you plan to import again: a token in Kimai is a key to your Forecast account.</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

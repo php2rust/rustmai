@@ -1,0 +1,228 @@
+[
+  {
+    "name": "run",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/preview",
+    "action": "/en/admin/forecast-import/run",
+    "token": "(?s)action=\"/en/admin/forecast\\-import/run\".*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "read": "2026-04-20T10:15:30+00:00"
+    },
+    "then": "/en/admin/forecast-import/preview"
+  },
+  {
+    "name": "run: other data",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/preview",
+    "action": "/en/admin/forecast-import/run",
+    "token": "(?s)action=\"/en/admin/forecast\\-import/run\".*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "read": "x"
+    },
+    "then": "/en/admin/forecast-import/preview"
+  },
+  {
+    "name": "run: wrong token",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/preview",
+    "action": "/en/admin/forecast-import/run",
+    "token": "(?s)action=\"/en/admin/forecast\\-import/run\".*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "x",
+      "read": "2026-04-20T10:15:30+00:00"
+    },
+    "then": "/en/admin/forecast-import/preview"
+  },
+  {
+    "name": "remove all",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import",
+    "action": "/en/admin/forecast-import/remove",
+    "token": "(?s)action=\"/en/admin/forecast\\-import/remove\".*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "confirm": "1"
+    },
+    "then": "/en/admin/forecast-import"
+  },
+  {
+    "name": "remove all: not confirmed",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import",
+    "action": "/en/admin/forecast-import/remove",
+    "token": "(?s)action=\"/en/admin/forecast\\-import/remove\".*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "then": "/en/admin/forecast-import"
+  },
+  {
+    "name": "remove all: wrong token",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import",
+    "action": "/en/admin/forecast-import/remove",
+    "token": "(?s)action=\"/en/admin/forecast\\-import/remove\".*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "x",
+      "confirm": "1"
+    },
+    "then": "/en/admin/forecast-import"
+  },
+  {
+    "name": "token",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import",
+    "action": "/en/admin/forecast-import/token/clear",
+    "token": "(?s)action=\"/en/admin/forecast\\-import/token/clear\".*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "then": "/en/admin/forecast-import"
+  },
+  {
+    "name": "token: back to the preview",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import",
+    "action": "/en/admin/forecast-import/token/clear",
+    "token": "(?s)action=\"/en/admin/forecast\\-import/token/clear\".*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "back": "preview"
+    },
+    "then": "/en/admin/forecast-import/preview"
+  },
+  {
+    "name": "token: wrong",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import",
+    "action": "/en/admin/forecast-import/token/clear",
+    "token": "(?s)action=\"/en/admin/forecast\\-import/token/clear\".*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "x"
+    },
+    "then": "/en/admin/forecast-import"
+  },
+  {
+    "name": "reset person 13",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/people/person/13",
+    "action": "/en/admin/forecast-import/reset/person/13",
+    "token": "(?s)action=\"/en/admin/forecast\\-import/reset/person/13\".*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "then": "/en/admin/forecast-import/people/person/13"
+  },
+  {
+    "name": "reset placeholder 21",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/people/placeholder/21",
+    "action": "/en/admin/forecast-import/reset/placeholder/21",
+    "token": "(?s)action=\"/en/admin/forecast\\-import/reset/placeholder/21\".*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "then": "/en/admin/forecast-import/people/placeholder/21"
+  },
+  {
+    "name": "reset project 41",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/41",
+    "action": "/en/admin/forecast-import/reset/project/41",
+    "token": "(?s)action=\"/en/admin/forecast\\-import/reset/project/41\".*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "then": "/en/admin/forecast-import/projects/41"
+  },
+  {
+    "name": "reset project 42",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/42",
+    "action": "/en/admin/forecast-import/reset/project/42",
+    "token": "(?s)action=\"/en/admin/forecast\\-import/reset/project/42\".*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "then": "/en/admin/forecast-import/projects/42"
+  },
+  {
+    "name": "reset: wrong token",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/41",
+    "action": "/en/admin/forecast-import/reset/project/41",
+    "token": "(?s)action=\"/en/admin/forecast\\-import/reset/project/41\".*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "x"
+    },
+    "then": "/en/admin/forecast-import/projects/41"
+  },
+  {
+    "name": "accept: two",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects",
+    "action": "/en/admin/forecast-import/projects/accept",
+    "token": "(?s)action=\"/en/admin/forecast\\-import/projects/accept\".*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "projects[0]": "42",
+      "projects[1]": "45"
+    },
+    "then": "/en/admin/forecast-import/projects"
+  },
+  {
+    "name": "accept: nothing",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects",
+    "action": "/en/admin/forecast-import/projects/accept",
+    "token": "(?s)action=\"/en/admin/forecast\\-import/projects/accept\".*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "then": "/en/admin/forecast-import/projects"
+  },
+  {
+    "name": "accept: one with a target",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects",
+    "action": "/en/admin/forecast-import/projects/accept",
+    "token": "(?s)action=\"/en/admin/forecast\\-import/projects/accept\".*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "projects[0]": "41",
+      "projects[1]": "49"
+    },
+    "then": "/en/admin/forecast-import/projects"
+  },
+  {
+    "name": "accept: wrong token",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects",
+    "action": "/en/admin/forecast-import/projects/accept",
+    "token": "(?s)action=\"/en/admin/forecast\\-import/projects/accept\".*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "x"
+    },
+    "then": "/en/admin/forecast-import/projects"
+  }
+]

@@ -1,0 +1,79 @@
+[
+  {
+    "name": "help",
+    "command": [
+      "kimai:forecast-import",
+      "--help"
+    ]
+  },
+  {
+    "name": "import",
+    "command": [
+      "kimai:forecast-import"
+    ]
+  },
+  {
+    "name": "dry run",
+    "command": [
+      "kimai:forecast-import",
+      "--dry-run"
+    ]
+  },
+  {
+    "name": "suggestions",
+    "command": [
+      "kimai:forecast-import",
+      "--accept-suggestions"
+    ]
+  },
+  {
+    "name": "suggestions: dry run",
+    "command": [
+      "kimai:forecast-import",
+      "--accept-suggestions",
+      "--dry-run"
+    ]
+  },
+  {
+    "name": "notes",
+    "command": [
+      "kimai:forecast-import",
+      "--project-notes=on",
+      "--assignment-notes=off"
+    ]
+  },
+  {
+    "name": "notes: dry run",
+    "command": [
+      "kimai:forecast-import",
+      "--project-notes=on",
+      "--dry-run"
+    ]
+  },
+  {
+    "name": "notes: wrong",
+    "command": [
+      "kimai:forecast-import",
+      "--project-notes=yes"
+    ],
+    "exit": 1
+  },
+  {
+    "name": "fetch: no account",
+    "command": [
+      "kimai:forecast-import",
+      "--fetch"
+    ],
+    "exit": 1
+  },
+  {
+    "name": "fetch: wrong date",
+    "command": [
+      "kimai:forecast-import",
+      "--fetch",
+      "--account-id=1",
+      "--begin=x"
+    ],
+    "exit": 1
+  }
+]

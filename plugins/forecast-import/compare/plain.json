@@ -1,0 +1,36 @@
+[
+  {
+    "name": "first run",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/preview",
+    "action": "/en/admin/forecast-import/run",
+    "token": "(?s)action=\"/en/admin/forecast\\-import/run\".*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "read": "2026-04-20T10:15:30+00:00"
+    },
+    "then": "/en/admin/forecast-import/preview"
+  },
+  {
+    "name": "accept all",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects",
+    "action": "/en/admin/forecast-import/projects/accept",
+    "token": "(?s)action=\"/en/admin/forecast\\-import/projects/accept\".*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "projects[0]": "41",
+      "projects[1]": "42",
+      "projects[2]": "43",
+      "projects[3]": "44",
+      "projects[4]": "45",
+      "projects[5]": "46",
+      "projects[6]": "47",
+      "projects[7]": "48",
+      "projects[8]": "49"
+    },
+    "then": "/en/admin/forecast-import/projects"
+  }
+]

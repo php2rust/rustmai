@@ -1,0 +1,44 @@
+{% extends '@ForecastImport/_layout.html.twig' %}
+
+{% block heading %}{{ 'forecast_import.step_projects'|trans }}{% endblock %}
+{% block heading_actions %}
+    <a href="{{ path('forecast_import_tentative') }}" class="btn btn-primary">{{ 'forecast_import.next_tentative'|trans }}</a>
+{% endblock %}
+
+{% block content %}
+    <p class="text-secondary" style="max-width: 70ch">{{ 'forecast_import.projects_intro'|trans }}</p>
+    {% set suggested = rows|filter(r => r.target is null and r.suggestions is not empty) %}
+    <form method="post" action="{{ path('forecast_import_accept') }}" id="forecast-import-accept">
+        <input type="hidden" name="_token" value="{{ csrf_token('forecast_import_accept') }}">
+        <div class="card">
+            {% if suggested is not empty %}
+                <div class="card-header">
+                    <div class="text-secondary">{{ 'forecast_import.accept_help'|trans }}</div>
+                    <div class="card-actions">
+                        <button type="submit" class="btn btn-primary">{{ 'forecast_import.accept_selected'|trans }}</button>
+                    </div>
+                </div>
+            {% endif %}
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th class="w-1"><span class="visually-hidden">{{ 'forecast_import.accept_one'|trans }}</span></th>
+                            <th>{{ 'forecast_import.col_project'|trans }}</th>
+                            <th>{{ 'forecast_import.col_notes'|trans }}</th>
+                            <th>{{ 'forecast_import.col_planned'|trans }}</th>
+                            <th>{{ 'forecast_import.col_goes_to'|trans }}</th>
+                            <th>{{ 'forecast_import.status'|trans }}</th>
+                            <th class="w-1"><span class="visually-hidden">{{ 'forecast_import.change'|trans }}</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                            {{ include('@ForecastImport/_project_row.html.twig') }}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+{% endblock %}
