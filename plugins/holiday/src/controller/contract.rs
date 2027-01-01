@@ -224,16 +224,16 @@ fn create_booking(
     let page = Page::new(services, request, "create_booking_contract")?;
     let user = page.access.target(request)?.id();
     let store = page.store();
-    let data = empty(&["kind", "amount", "bookingDate", "comment"]);
+    let values = empty(&["kind", "amount", "bookingDate", "comment"]);
     let form = services
         .form_factory(request, &page.access.user)?
-        .create(BOOKING_FORM, data, PhpArray::new())
+        .create(BOOKING_FORM, values, PhpArray::new())
         .map_err(throwable)?;
     form.handle_request(&RequestObject::value(request.clone()))
         .map_err(throwable)?;
     if form.is_submitted() {
-        let data = form.get_data().map_err(throwable)?;
-        let date = day(&data, "bookingDate");
+        let values = form.get_data().map_err(throwable)?;
+        let date = day(&values, "bookingDate");
         let is_locked = date.as_deref().map(|date| store.is_locked(user, date));
         if is_locked.transpose().map_err(throwable)? == Some(true) {
             page.add_error(&form, Some("bookingDate"), "holiday.error.month_locked")?;
@@ -241,8 +241,8 @@ fn create_booking(
         if let Some(date) = date
             && form.is_valid().map_err(throwable)?
         {
-            let amount = to_float(&property(&data, "amount"));
-            let is_time = text(&property(&data, "kind")).as_deref() == Some(BOOKING_TIME);
+            let amount = to_float(&property(&values, "amount"));
+            let is_time = text(&property(&values, "kind")).as_deref() == Some(BOOKING_TIME);
             let target = Target::new(
                 WORKING_TIMES,
                 php_array!["year" => year_of(&date), "user" => user],
@@ -255,7 +255,7 @@ fn create_booking(
                     Amount::Days(amount)
                 },
                 date,
-                comment: text(&property(&data, "comment")).unwrap_or_default(),
+                comment: text(&property(&values, "comment")).unwrap_or_default(),
             };
             store
                 .add_booking(&booking, page.access.user.id())

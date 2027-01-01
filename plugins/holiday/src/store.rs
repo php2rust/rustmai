@@ -89,24 +89,24 @@ fn group(row: &PhpArray) -> Group {
 pub(crate) struct Store<'a>(pub(crate) &'a RequestDatabase);
 
 /// The values with one more at the end.
-fn followed(values: PhpArray, last: Value) -> PhpArray {
+fn followed(values: &PhpArray, last: Value) -> PhpArray {
     PhpArray::list(values.values().cloned().chain([last]))
 }
 
 impl Store<'_> {
-    fn absences(&self, condition: &str, values: &PhpArray) -> Result<Vec<Absence>, Thrown> {
+    fn absences(self, condition: &str, values: &PhpArray) -> Result<Vec<Absence>, Thrown> {
         let sql = format!(
             "SELECT * FROM kimai2_ext_holiday_absence WHERE {condition} ORDER BY start_date, id"
         );
         self.0.rows(&sql, values)?.iter().map(absence).collect()
     }
 
-    pub(crate) fn absence(&self, id: i64) -> Result<Option<Absence>, Thrown> {
+    pub(crate) fn absence(self, id: i64) -> Result<Option<Absence>, Thrown> {
         Ok(self.absences("id = ?", &php_array![id])?.pop())
     }
 
     /// `findBy(['id' => $ids], ['startDate' => 'ASC'])`.
-    pub(crate) fn absences_with(&self, ids: &[i64]) -> Result<Vec<Absence>, Thrown> {
+    pub(crate) fn absences_with(self, ids: &[i64]) -> Result<Vec<Absence>, Thrown> {
         if ids.is_empty() {
             return Ok(Vec::new());
         }
@@ -116,14 +116,14 @@ impl Store<'_> {
     }
 
     /// `findByUserAndYear($user, $year)`.
-    pub(crate) fn absences_of_year(&self, user: i64, year: i64) -> Result<Vec<Absence>, Thrown> {
+    pub(crate) fn absences_of_year(self, user: i64, year: i64) -> Result<Vec<Absence>, Thrown> {
         let [start, end] = range_of(year);
         let condition = "user_id = ? AND start_date <= ? AND end_date >= ?";
         self.absences(condition, &php_array![user, end, start])
     }
 
     /// `findApprovedBetween($user, $from, $to)`.
-    pub(crate) fn approved(&self, user: i64, from: &str, to: &str) -> Result<Vec<Absence>, Thrown> {
+    pub(crate) fn approved(self, user: i64, from: &str, to: &str) -> Result<Vec<Absence>, Thrown> {
         let condition = "user_id = ? AND status = ? AND start_date <= ? AND end_date >= ?";
         let values = php_array![user, Status::Approved.name(), to, from];
         self.absences(condition, &values)
@@ -131,7 +131,7 @@ impl Store<'_> {
 
     /// `findVisibleForUsersBetween($users, $from, $to)`.
     pub(crate) fn visible(
-        &self,
+        self,
         users: &[i64],
         from: &str,
         to: &str,
@@ -150,7 +150,7 @@ impl Store<'_> {
     }
 
     /// `findOverlapping()`: the user has another absence on one of the days.
-    pub(crate) fn overlaps(&self, absence: &Absence) -> Result<bool, Thrown> {
+    pub(crate) fn overlaps(self, absence: &Absence) -> Result<bool, Thrown> {
         let sql = "SELECT 1 FROM kimai2_ext_holiday_absence WHERE user_id = ? AND status != ? \
                    AND start_date <= ? AND end_date >= ? AND id != ? LIMIT 1";
         let rejected = Status::Rejected.name();
@@ -161,7 +161,7 @@ impl Store<'_> {
     }
 
     /// Stores an absence. A new one gets its id.
-    pub(crate) fn save(&self, absence: &mut Absence) -> Result<(), Thrown> {
+    pub(crate) fn save(self, absence: &mut Absence) -> Result<(), Thrown> {
         let values = php_array![
             absence.user,
             absence.kind.name(),
@@ -175,13 +175,13 @@ impl Store<'_> {
             or_null(absence.approved_at.as_deref()),
         ];
         if let Some(id) = absence.id {
-            let values = followed(values, id.into());
+            let values = followed(&values, id.into());
             let sql = "UPDATE kimai2_ext_holiday_absence SET user_id = ?, type = ?, status = ?, \
                        start_date = ?, end_date = ?, half_day = ?, duration = ?, comment = ?, \
                        approved_by_id = ?, approved_at = ? WHERE id = ?";
             return self.0.execute(sql, &values).map(drop);
         }
-        let values = followed(values, now()?);
+        let values = followed(&values, now()?);
         let sql = "INSERT INTO kimai2_ext_holiday_absence (user_id, type, status, start_date, \
                    end_date, half_day, duration, comment, approved_by_id, approved_at, \
                    created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -190,20 +190,20 @@ impl Store<'_> {
         Ok(())
     }
 
-    fn last_id(&self) -> Result<i64, Thrown> {
+    fn last_id(self) -> Result<i64, Thrown> {
         let rows = self
             .0
             .rows("SELECT LAST_INSERT_ID() AS id", &PhpArray::new())?;
         Ok(rows.first().map_or(0, |row| number(row, "id")))
     }
 
-    pub(crate) fn delete_absence(&self, id: i64) -> Result<(), Thrown> {
+    pub(crate) fn delete_absence(self, id: i64) -> Result<(), Thrown> {
         let sql = "DELETE FROM kimai2_ext_holiday_absence WHERE id = ?";
         self.0.execute(sql, &php_array![id]).map(drop)
     }
 
     /// `findAllOrdered()`.
-    pub(crate) fn groups(&self) -> Result<Vec<Group>, Thrown> {
+    pub(crate) fn groups(self) -> Result<Vec<Group>, Thrown> {
         let sql = "SELECT * FROM kimai2_ext_holiday_ph_group ORDER BY name, id";
         Ok(self
             .0
@@ -213,13 +213,13 @@ impl Store<'_> {
             .collect())
     }
 
-    pub(crate) fn group(&self, id: i64) -> Result<Option<Group>, Thrown> {
+    pub(crate) fn group(self, id: i64) -> Result<Option<Group>, Thrown> {
         let sql = "SELECT * FROM kimai2_ext_holiday_ph_group WHERE id = ?";
         Ok(self.0.rows(sql, &php_array![id])?.first().map(group))
     }
 
     /// Stores a group. A new one gets its id.
-    pub(crate) fn save_group(&self, group: &mut Group) -> Result<(), Thrown> {
+    pub(crate) fn save_group(self, group: &mut Group) -> Result<(), Thrown> {
         let values = php_array![
             group.name.as_str(),
             or_null(group.country.as_deref()),
@@ -228,7 +228,7 @@ impl Store<'_> {
             or_null(group.ics_from_year),
         ];
         if group.id > 0 {
-            let values = followed(values, group.id.into());
+            let values = followed(&values, group.id.into());
             let sql = "UPDATE kimai2_ext_holiday_ph_group SET name = ?, country = ?, region = ?, \
                        ics_url = ?, ics_from_year = ? WHERE id = ?";
             return self.0.execute(sql, &values).map(drop);
@@ -241,14 +241,14 @@ impl Store<'_> {
     }
 
     /// Deletes a group. The database deletes its holidays.
-    pub(crate) fn delete_group(&self, id: i64) -> Result<(), Thrown> {
+    pub(crate) fn delete_group(self, id: i64) -> Result<(), Thrown> {
         let sql = "DELETE FROM kimai2_ext_holiday_ph_group WHERE id = ?";
         self.0.execute(sql, &php_array![id]).map(drop)
     }
 
     /// `findByGroupBetween($group, $from, $to)`.
     pub(crate) fn holidays(
-        &self,
+        self,
         group: i64,
         from: &str,
         to: &str,
@@ -260,25 +260,25 @@ impl Store<'_> {
     }
 
     /// `findByGroupAndYear($group, $year)`.
-    pub(crate) fn holidays_of_year(&self, group: i64, year: i64) -> Result<Vec<Holiday>, Thrown> {
+    pub(crate) fn holidays_of_year(self, group: i64, year: i64) -> Result<Vec<Holiday>, Thrown> {
         let [start, end] = range_of(year);
         self.holidays(group, &start, &end)
     }
 
-    pub(crate) fn holiday(&self, id: i64) -> Result<Option<Holiday>, Thrown> {
+    pub(crate) fn holiday(self, id: i64) -> Result<Option<Holiday>, Thrown> {
         let sql = "SELECT * FROM kimai2_ext_holiday_public WHERE id = ?";
         Ok(self.0.rows(sql, &php_array![id])?.first().map(holiday))
     }
 
     /// Stores a holiday. A new one has the id 0.
-    pub(crate) fn save_holiday(&self, holiday: &Holiday) -> Result<(), Thrown> {
+    pub(crate) fn save_holiday(self, holiday: &Holiday) -> Result<(), Thrown> {
         let is_half_day = i64::from(holiday.is_half_day);
         let (date, name) = (holiday.date.as_str(), holiday.name.as_str());
         let values = php_array![holiday.group, date, name, is_half_day];
         if holiday.id > 0 {
             let sql = "UPDATE kimai2_ext_holiday_public SET holiday_group_id = ?, \
                        holiday_date = ?, name = ?, half_day = ? WHERE id = ?";
-            let values = followed(values, holiday.id.into());
+            let values = followed(&values, holiday.id.into());
             return self.0.execute(sql, &values).map(drop);
         }
         let sql = "INSERT INTO kimai2_ext_holiday_public (holiday_group_id, holiday_date, name, \
@@ -286,13 +286,13 @@ impl Store<'_> {
         self.0.execute(sql, &values).map(drop)
     }
 
-    pub(crate) fn delete_holiday(&self, id: i64) -> Result<(), Thrown> {
+    pub(crate) fn delete_holiday(self, id: i64) -> Result<(), Thrown> {
         let sql = "DELETE FROM kimai2_ext_holiday_public WHERE id = ?";
         self.0.execute(sql, &php_array![id]).map(drop)
     }
 
     /// `save($booking)`.
-    pub(crate) fn add_booking(&self, booking: &Booking, author: i64) -> Result<(), Thrown> {
+    pub(crate) fn add_booking(self, booking: &Booking, author: i64) -> Result<(), Thrown> {
         let (kind, seconds, days) = match booking.amount {
             Amount::Seconds(seconds) => (BOOKING_TIME, seconds, 0.0),
             Amount::Days(days) => (BOOKING_HOLIDAY, 0, days),
@@ -315,28 +315,28 @@ impl Store<'_> {
     }
 
     /// The first column of the only row.
-    fn single(&self, sql: &str, values: &PhpArray) -> Result<Value, Thrown> {
+    fn single(self, sql: &str, values: &PhpArray) -> Result<Value, Thrown> {
         let rows = self.0.rows(sql, values)?;
         let value = rows.first().and_then(|row| row.values().next().cloned());
         Ok(value.unwrap_or_default())
     }
 
     /// `sumHolidayDaysInYear($user, $year, $until)`.
-    pub(crate) fn booked_days(&self, user: i64, from: &str, to: &str) -> Result<f64, Thrown> {
+    pub(crate) fn booked_days(self, user: i64, from: &str, to: &str) -> Result<f64, Thrown> {
         let sql = "SELECT COALESCE(SUM(amount_days), 0) FROM kimai2_ext_holiday_booking \
                    WHERE user_id = ? AND kind = ? AND booking_date BETWEEN ? AND ?";
         let days = self.single(sql, &php_array![user, BOOKING_HOLIDAY, from, to])?;
         Ok(to_float(&days))
     }
 
-    pub(crate) fn has_bookings(&self, user: i64, from: &str, to: &str) -> Result<bool, Thrown> {
+    pub(crate) fn has_bookings(self, user: i64, from: &str, to: &str) -> Result<bool, Thrown> {
         let sql = "SELECT 1 FROM kimai2_ext_holiday_booking \
                    WHERE user_id = ? AND booking_date BETWEEN ? AND ? LIMIT 1";
         Ok(!self.0.rows(sql, &php_array![user, from, to])?.is_empty())
     }
 
     /// `getLocksMap($user, $year)`: if each month is locked.
-    pub(crate) fn locks(&self, user: i64, year: i64) -> Result<BTreeMap<i64, bool>, Thrown> {
+    pub(crate) fn locks(self, user: i64, year: i64) -> Result<BTreeMap<i64, bool>, Thrown> {
         let sql = "SELECT month FROM kimai2_ext_holiday_month_lock WHERE user_id = ? AND year = ?";
         let rows = self.0.rows(sql, &php_array![user, year])?;
         let mut locks: BTreeMap<i64, bool> = (1..=12).map(|month| (month, false)).collect();
@@ -345,7 +345,7 @@ impl Store<'_> {
     }
 
     /// `isDateLocked($user, $date)`, for the month of a date.
-    pub(crate) fn is_locked(&self, user: i64, day: &str) -> Result<bool, Thrown> {
+    pub(crate) fn is_locked(self, user: i64, day: &str) -> Result<bool, Thrown> {
         let month = day.get(5..7).and_then(|month| month.parse().ok());
         let locks = self.locks(user, crate::model::year_of(day))?;
         Ok(locks.get(&month.unwrap_or(0)).copied().unwrap_or_default())
@@ -353,7 +353,7 @@ impl Store<'_> {
 
     /// `lock()` of `MonthLockService`: locks the months of a year until `month`.
     pub(crate) fn lock(
-        &self,
+        self,
         user: i64,
         [year, month]: [i64; 2],
         author: i64,
@@ -369,7 +369,7 @@ impl Store<'_> {
     }
 
     /// `unlock()` of `MonthLockService`: opens the months of a year from `month`.
-    pub(crate) fn unlock(&self, user: i64, [year, month]: [i64; 2]) -> Result<(), Thrown> {
+    pub(crate) fn unlock(self, user: i64, [year, month]: [i64; 2]) -> Result<(), Thrown> {
         let sql = "DELETE FROM kimai2_ext_holiday_month_lock \
                    WHERE user_id = ? AND year = ? AND month >= ?";
         self.0
@@ -379,7 +379,7 @@ impl Store<'_> {
 
     /// `findSecondsByDay($user, $from, $to)`.
     pub(crate) fn worked(
-        &self,
+        self,
         user: i64,
         from: &str,
         to: &str,
@@ -395,19 +395,19 @@ impl Store<'_> {
     }
 
     /// `getToken($user)`.
-    pub(crate) fn token(&self, user: i64) -> Result<Option<String>, Thrown> {
+    pub(crate) fn token(self, user: i64) -> Result<Option<String>, Thrown> {
         let sql = "SELECT token FROM kimai2_ext_holiday_ics_token WHERE user_id = ?";
         Ok(text(&self.single(sql, &php_array![user])?))
     }
 
-    pub(crate) fn save_token(&self, user: i64, token: &str) -> Result<(), Thrown> {
+    pub(crate) fn save_token(self, user: i64, token: &str) -> Result<(), Thrown> {
         let sql = "INSERT INTO kimai2_ext_holiday_ics_token (user_id, token) VALUES (?, ?) \
                    ON DUPLICATE KEY UPDATE token = VALUES(token)";
         self.0.execute(sql, &php_array![user, token]).map(drop)
     }
 
     /// The user with a token.
-    pub(crate) fn user_of_token(&self, token: &str) -> Result<Option<i64>, Thrown> {
+    pub(crate) fn user_of_token(self, token: &str) -> Result<Option<i64>, Thrown> {
         let sql = "SELECT user_id FROM kimai2_ext_holiday_ics_token WHERE token = ?";
         let rows = self.0.rows(sql, &php_array![token])?;
         Ok(rows.first().map(|row| number(row, "user_id")))

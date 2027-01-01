@@ -154,13 +154,12 @@ fn rows(
         let shown = modify(monday, &format!("+{offset} days"))?;
         let day = key(&shown);
         let mut days = week.days.iter().rev();
-        let row = match days.find(|worked| key(&worked.input.begin) == day) {
-            Some(worked) => day_row(worked, &shown, tiers, engagement.has_pay())?,
-            None => {
-                let mut free_days = week.free_days.iter();
-                let free_day = free_days.find(|free| key(&free.date) == day);
-                empty_row(engagement, &shown, free_day, left_out.contains(&day))?
-            }
+        let row = if let Some(worked) = days.find(|worked| key(&worked.input.begin) == day) {
+            day_row(worked, &shown, tiers, engagement.has_pay())?
+        } else {
+            let mut free_days = week.free_days.iter();
+            let free_day = free_days.find(|free| key(&free.date) == day);
+            empty_row(engagement, &shown, free_day, left_out.contains(&day))?
         };
         rows.push(Value::from(row));
     }

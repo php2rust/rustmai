@@ -17,6 +17,7 @@ use symfony_form::form_factory_interface::FormFactoryInterface as _;
 use symfony_form::form_interface::FormRef;
 use symfony_form::form_view::view_object;
 use symfony_http_foundation::json_response::JsonResponse;
+use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::exception::Throwable;
@@ -213,7 +214,7 @@ impl<'a> Page<'a> {
         &self,
         action: Value,
         class: &str,
-        field: PhpArray,
+        field: &PhpArray,
         (name, selected): (&str, Value),
     ) -> Result<Value, Throwable> {
         let options = php_array![
@@ -228,7 +229,7 @@ impl<'a> Page<'a> {
             .form_factory(self.request, &self.access.user)?
             .create_named("", form_type::CLASS, data.into(), options)
             .map_err(throwable)?;
-        form.add(name.into(), Some(class), &field)
+        form.add(name.into(), Some(class), field)
             .map_err(throwable)?;
         let view = form.create_view(None).map_err(throwable)?;
         Ok(view_object(&view))
@@ -310,7 +311,7 @@ impl<'a> Page<'a> {
         target: Target,
         status: i64,
     ) -> Result<Response, Throwable> {
-        let is_script = self.request.with(|request| request.is_xml_http_request());
+        let is_script = self.request.with(Request::is_xml_http_request);
         if is_script || self.header("Accept").contains("application/json") {
             let mut data = php_array!["message" => message];
             if let Some(undo) = undo {

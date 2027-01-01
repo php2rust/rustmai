@@ -44,7 +44,7 @@ DIRECTORY = f"/tmp/compare-console-{os.getpid()}"
 URI = "https://time.example.com/kimai"
 # Lines that are different on purpose: the log, the options that each version of Symfony has, and the commands that are
 # not ported.
-OWN_LINES = re.compile(r"^(\[\d{4}-|\x1b?\[?\d*m?\d{4}-\d\d-\d\dT|\d\d:\d\d:\d\d CRITICAL|ERROR: Bad DOCTYPE)"
+OWN_LINES = re.compile(r"^(\[\d{4}-|\x1b?\[?\d*m?\d{4}-\d\d-\d\dT|\d\d:\d\d:\d\d (?:CRITICAL|WARNING)|ERROR: Bad DOCTYPE)"
                        r"|^\s+(--silent|-q, --quiet|-e, --env|--no-debug|--profile)"
                        r"|^\s+kimai:(reload|reset:|translations)")
 # An error in the log: of Kimai, with the values behind it, and of the port.
@@ -59,6 +59,8 @@ OUTPUT = [
     (re.compile(r"php /opt/kimai/bin/console|target/debug/kimai-rs"), "CONSOLE"),
     (re.compile(r"RFC (2822|5322)"), "RFC"),
     (re.compile(r"\(\d+\.\d\ds\)"), "(SECONDS)"),
+    (re.compile(r"\(\d+ bytes\)"), "(SIZE)"),
+    (re.compile(r"(?<=\d\d:\d\d:)\d\d(?= [+-]\d\d:\d\d)"), "SECONDS"),
     (re.compile(r"/\S*/(?=invoices/)|/tmp/compare-console-\d+(?=/)"), "/"),
     (re.compile(r"invoice_[0-9a-f]{13}"), "invoice_TIME"),
     (re.compile(r"(expires=)\d+(&hash=)[\w%.~+-]+"), r"\1TIME\2HASH"),

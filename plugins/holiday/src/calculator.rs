@@ -74,16 +74,16 @@ impl Calculator<'_> {
 
     /// One month of `calculateYear($user, $year)`.
     pub(crate) fn month(&self, year: i64, month: i64) -> Result<PhpArray, Thrown> {
-        let data = self.data(year)?;
+        let times = self.data(year)?;
         let first = utc_date(&format!("{year:04}-{month:02}-01"))?;
         let length: i64 = first.format("t").parse().unwrap_or_default();
         let mut days = PhpArray::new();
         let mut sum = Time::default();
         for day in 1..=length {
-            let date = utc_date(&format!("{year:04}-{month:02}-{day:02}"))?;
-            let (values, time) = self.day(&data, &date)?;
+            let current = utc_date(&format!("{year:04}-{month:02}-{day:02}"))?;
+            let (values, time) = self.day(&times, &current)?;
             sum.add(time);
-            days.insert(Key::from(date.format(DAY)), values.into());
+            days.insert(Key::from(current.format(DAY)), values.into());
         }
         let mut values = php_array!["month" => month, "days" => days];
         sum.write(&mut values);
@@ -91,10 +91,10 @@ impl Calculator<'_> {
     }
 
     /// `calculateDay()`. A day after today has no times.
-    fn day(&self, data: &Data, date: &DateTimeImmutable) -> Result<(PhpArray, Time), Thrown> {
+    fn day(&self, times: &Data, date: &DateTimeImmutable) -> Result<(PhpArray, Time), Thrown> {
         let key = date.format(DAY);
         let target = self.contract.expected(date);
-        let worked = data.worked.get(&key).copied().unwrap_or_default();
+        let worked = times.worked.get(&key).copied().unwrap_or_default();
         let mut time = Time {
             expected: target,
             actual: 0,
@@ -104,7 +104,7 @@ impl Calculator<'_> {
             Mode::Reduce => time.expected = (time.expected - seconds).max(0),
         };
         let mut absences = Vec::new();
-        for absence in &data.absences {
+        for absence in &times.absences {
             if !absence.covers(&key) || !self.contract.is_workday(date)? {
                 continue;
             }
@@ -112,19 +112,19 @@ impl Calculator<'_> {
                 "type" => absence.kind.name(),
                 "halfDay" => absence.is_half_day,
             ]);
-            let generated = absence.id.and_then(|id| data.generated.get(&id));
+            let generated = absence.id.and_then(|id| times.generated.get(&id));
             let has_record = generated.is_some_and(|days| days.contains_key(&key));
             if !has_record && absence.kind != Kind::TimeOff {
                 let seconds = self.contract.absence_seconds(absence, date, worked)?;
                 credit(&mut time, self.settings.mode(absence.kind), seconds);
             }
         }
-        let holiday = data.holidays.get(&key);
+        let holiday = times.holidays.get(&key);
         if holiday.is_some() && target > 0 {
             let seconds = self.contract.holiday_seconds(date)?;
             credit(&mut time, self.settings.public_holiday_mode(), seconds);
         }
-        time = if key > data.today {
+        time = if key > times.today {
             Time::default()
         } else {
             Time {

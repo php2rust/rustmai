@@ -50,7 +50,7 @@ pub(crate) struct Records<'a> {
 
 impl Records<'_> {
     /// `findAbsenceTimesheets()`. A record without the field is an old one.
-    fn find(&self, condition: &str, values: PhpArray) -> Result<Vec<Found>, Thrown> {
+    fn find(&self, condition: &str, values: &PhpArray) -> Result<Vec<Found>, Thrown> {
         let (project, activity) = self.settings.project_and_activity().unwrap_or((0, 0));
         let sql = format!(
             "SELECT t.id, t.exported, t.duration, t.description, m.value AS absence, \
@@ -83,7 +83,7 @@ impl Records<'_> {
     pub(crate) fn generated(&self, user: i64, from: &str, to: &str) -> Result<Generated, Thrown> {
         let condition = "t.user = ? AND t.date_tz BETWEEN ? AND ?";
         let mut generated = Generated::new();
-        for found in self.find(condition, php_array![user, from, to])? {
+        for found in self.find(condition, &php_array![user, from, to])? {
             let days = generated.entry(found.absence).or_default();
             *days.entry(found.day).or_default() += found.duration;
         }
@@ -101,7 +101,7 @@ impl Records<'_> {
         let Some(id) = absence.id else {
             return Ok(kept);
         };
-        for found in self.find("t.user = ?", php_array![absence.user])? {
+        for found in self.find("t.user = ?", &php_array![absence.user])? {
             if found.absence != id {
                 continue;
             }

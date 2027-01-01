@@ -36,7 +36,7 @@ TOKEN = re.compile(r'name="_token" value="([^"]+)"')
 # The random texts, and the seconds until the end of a token.
 RANDOM = [(re.compile(r"def50200[0-9a-f]{100,}"), "ENCRYPTED"), (re.compile(r"\b[0-9a-f]{80}\b"), "RANDOM80"),
           (re.compile(r"\b[0-9a-f]{48}\b"), "SECRET"), (re.compile(r"kimai_[0-9a-f]{24}\b"), "kimai_ID"),
-          (re.compile(r"\$2y\$12\$[./A-Za-z0-9]{53}"), "HASH"), (re.compile(r'"expires_in":3(600|59\d)\b'), '"expires_in":3600')]
+          (re.compile(r"\$2y\$12\$[./A-Za-z0-9]{53}"), "HASH"), (re.compile(r'(?<=expires_in)(\\?":)3(600|59\d)\b'), r"\g<1>3600")]
 TIME = re.compile(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d")
 HEADERS = ("content-type", "cache-control", "pragma", "www-authenticate", "location")
 
@@ -52,7 +52,8 @@ def from_start(text: str, start: datetime.datetime) -> str:
     def minutes(match: re.Match) -> str:
         time = datetime.datetime.fromisoformat(f"{match[0]}+00:00")
         steps = (time - start) // datetime.timedelta(minutes=5)
-        return f"+{steps * 5} min" if steps > 0 else match[0]
+        # The data of the test have a year that is far away.
+        return f"+{steps * 5} min" if 0 < steps and time.year < 9000 else match[0]
     return TIME.sub(minutes, text)
 
 

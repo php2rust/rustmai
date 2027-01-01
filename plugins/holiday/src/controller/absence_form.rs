@@ -49,8 +49,7 @@ fn form(page: &Page<'_>, absence: &Absence, action: Value) -> Result<FormRef, Th
 
 /// A date of a valid form.
 pub(super) fn day(data: &Value, name: &str) -> Option<String> {
-    let date = property(data, name);
-    Some(date_of(&date)?.format(DAY))
+    Some(date_of(&property(data, name))?.format(DAY))
 }
 
 /// The seconds of a number of hours.

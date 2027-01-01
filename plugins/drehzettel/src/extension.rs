@@ -42,6 +42,10 @@ const EXTRA_PAY: &str = "drehzettelExtraPay";
 pub(crate) struct RecordFields(pub(crate) Arc<FormContext>);
 
 /// The record of the form as it is before the user changes it.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each is the state of another field of the form"
+)]
 struct Shown {
     /// The record has no engagement, so the page hides the fields until the
     /// user selects one.
@@ -58,7 +62,7 @@ fn or_null<T: Into<Value>>(value: Option<T>) -> Value {
 
 impl Shown {
     /// `None` if the plugin has no fields for the record.
-    fn of(store: &Store<'_>, record: &Timesheet) -> Result<Option<Self>, Thrown> {
+    fn of(store: Store<'_>, record: &Timesheet) -> Result<Option<Self>, Thrown> {
         let engagement = store.active_for(record)?;
         if engagement.is_none() && record.id()?.is_some() {
             return Ok(None);
@@ -219,7 +223,7 @@ impl FormTypeExtensionInterface for RecordFields {
             return Ok(());
         };
         let record = Timesheet::from_object(record);
-        let Some(shown) = Shown::of(&Store(&self.0.database), &record)? else {
+        let Some(shown) = Shown::of(Store(&self.0.database), &record)? else {
             return Ok(());
         };
         if !shown.is_hidden && builder.has("break")? {
@@ -231,7 +235,7 @@ impl FormTypeExtensionInterface for RecordFields {
             let Value::Object(record) = event.get_data() else {
                 return Ok(());
             };
-            submitted(&event.get_form(), record, stored.clone())
+            submitted(event.get_form(), record, stored.clone())
         });
         builder.add_event_listener(form_events::POST_SUBMIT, listener, 0)
     }

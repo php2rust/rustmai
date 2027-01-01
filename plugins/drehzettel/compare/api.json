@@ -1,0 +1,1694 @@
+[
+ {
+  "name": "boss: ping",
+  "method": "GET",
+  "path": "/api/drehzettel/ping",
+  "user": "boss"
+ },
+ {
+  "name": "lead: ping",
+  "method": "GET",
+  "path": "/api/drehzettel/ping",
+  "user": "lead"
+ },
+ {
+  "name": "worker: ping",
+  "method": "GET",
+  "path": "/api/drehzettel/ping",
+  "user": "worker"
+ },
+ {
+  "name": "boss: status ",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status",
+  "user": "boss"
+ },
+ {
+  "name": "boss: status ?project=x",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=x",
+  "user": "boss"
+ },
+ {
+  "name": "boss: status ?project=99999",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=99999",
+  "user": "boss"
+ },
+ {
+  "name": "boss: status ?project=0",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=0",
+  "user": "boss"
+ },
+ {
+  "name": "boss: status ?project=1",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=1",
+  "user": "boss"
+ },
+ {
+  "name": "boss: status ?project=1&user=2&date=2026-02-03",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=1&user=2&date=2026-02-03",
+  "user": "boss"
+ },
+ {
+  "name": "lead: status ?project=1&user=2&date=2026-02-03",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=1&user=2&date=2026-02-03",
+  "user": "lead"
+ },
+ {
+  "name": "worker: status ?project=1&user=2&date=2026-02-03",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=1&user=2&date=2026-02-03",
+  "user": "worker"
+ },
+ {
+  "name": "boss: status ?project=1&user=2&date=2025-12-31",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=1&user=2&date=2025-12-31",
+  "user": "boss"
+ },
+ {
+  "name": "boss: status ?project=1&user=2&date=2024-12-31",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=1&user=2&date=2024-12-31",
+  "user": "boss"
+ },
+ {
+  "name": "boss: status ?project=1&user=x",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=1&user=x",
+  "user": "boss"
+ },
+ {
+  "name": "boss: status ?project=1&user=99999",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=1&user=99999",
+  "user": "boss"
+ },
+ {
+  "name": "boss: status ?project=1&date=x",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=1&date=x",
+  "user": "boss"
+ },
+ {
+  "name": "boss: status ?project=1&date=2026-02-30",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=1&date=2026-02-30",
+  "user": "boss"
+ },
+ {
+  "name": "boss: status ?project=1&date=2026-2-3",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=1&date=2026-2-3",
+  "user": "boss"
+ },
+ {
+  "name": "boss: status ?project=2&user=3&date=2026-02-03&activity=1",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=2&user=3&date=2026-02-03&activity=1",
+  "user": "boss"
+ },
+ {
+  "name": "boss: status ?project=2&user=3&date=2026-02-03&activity=2",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=2&user=3&date=2026-02-03&activity=2",
+  "user": "boss"
+ },
+ {
+  "name": "lead: status ?project=2&user=3&date=2026-02-03&activity=2",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=2&user=3&date=2026-02-03&activity=2",
+  "user": "lead"
+ },
+ {
+  "name": "worker: status ?project=2&user=3&date=2026-02-03&activity=2",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=2&user=3&date=2026-02-03&activity=2",
+  "user": "worker"
+ },
+ {
+  "name": "boss: status ?project=2&user=3&date=2026-02-03&activity=99",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=2&user=3&date=2026-02-03&activity=99",
+  "user": "boss"
+ },
+ {
+  "name": "boss: status ?project=2&user=3&date=2026-02-03&activity=x",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=2&user=3&date=2026-02-03&activity=x",
+  "user": "boss"
+ },
+ {
+  "name": "boss: status ?project=2&user=3&date=2026-04-01",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagement-status?project=2&user=3&date=2026-04-01",
+  "user": "boss"
+ },
+ {
+  "name": "boss: list ",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements",
+  "user": "boss"
+ },
+ {
+  "name": "lead: list ",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements",
+  "user": "lead"
+ },
+ {
+  "name": "worker: list ",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements",
+  "user": "worker"
+ },
+ {
+  "name": "boss: list ?user=2",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements?user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: list ?user=2&date=2026-02-03",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements?user=2&date=2026-02-03",
+  "user": "boss"
+ },
+ {
+  "name": "lead: list ?user=2&date=2026-02-03",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements?user=2&date=2026-02-03",
+  "user": "lead"
+ },
+ {
+  "name": "worker: list ?user=2&date=2026-02-03",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements?user=2&date=2026-02-03",
+  "user": "worker"
+ },
+ {
+  "name": "boss: list ?user=3&date=2026-02-03",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements?user=3&date=2026-02-03",
+  "user": "boss"
+ },
+ {
+  "name": "boss: list ?user=2&date=2025-07-01",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements?user=2&date=2025-07-01",
+  "user": "boss"
+ },
+ {
+  "name": "boss: list ?user=x",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements?user=x",
+  "user": "boss"
+ },
+ {
+  "name": "boss: list ?user=99999",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements?user=99999",
+  "user": "boss"
+ },
+ {
+  "name": "boss: list ?date=x",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements?date=x",
+  "user": "boss"
+ },
+ {
+  "name": "boss: azv 901",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/901/azv",
+  "user": "boss"
+ },
+ {
+  "name": "boss: azv 901?date=2026-02-10",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/901/azv?date=2026-02-10",
+  "user": "boss"
+ },
+ {
+  "name": "boss: azv 901?date=2026-01-15",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/901/azv?date=2026-01-15",
+  "user": "boss"
+ },
+ {
+  "name": "boss: azv 902",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/902/azv",
+  "user": "boss"
+ },
+ {
+  "name": "boss: azv 902?date=2026-02-10",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/902/azv?date=2026-02-10",
+  "user": "boss"
+ },
+ {
+  "name": "boss: azv 902?date=2026-01-15",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/902/azv?date=2026-01-15",
+  "user": "boss"
+ },
+ {
+  "name": "boss: azv 903",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/903/azv",
+  "user": "boss"
+ },
+ {
+  "name": "lead: azv 903",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/903/azv",
+  "user": "lead"
+ },
+ {
+  "name": "worker: azv 903",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/903/azv",
+  "user": "worker"
+ },
+ {
+  "name": "boss: azv 903?date=2026-02-10",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/903/azv?date=2026-02-10",
+  "user": "boss"
+ },
+ {
+  "name": "lead: azv 903?date=2026-02-10",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/903/azv?date=2026-02-10",
+  "user": "lead"
+ },
+ {
+  "name": "worker: azv 903?date=2026-02-10",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/903/azv?date=2026-02-10",
+  "user": "worker"
+ },
+ {
+  "name": "boss: azv 903?date=2026-01-15",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/903/azv?date=2026-01-15",
+  "user": "boss"
+ },
+ {
+  "name": "lead: azv 903?date=2026-01-15",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/903/azv?date=2026-01-15",
+  "user": "lead"
+ },
+ {
+  "name": "worker: azv 903?date=2026-01-15",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/903/azv?date=2026-01-15",
+  "user": "worker"
+ },
+ {
+  "name": "boss: azv 904",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/904/azv",
+  "user": "boss"
+ },
+ {
+  "name": "boss: azv 904?date=2026-02-10",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/904/azv?date=2026-02-10",
+  "user": "boss"
+ },
+ {
+  "name": "boss: azv 904?date=2026-01-15",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/904/azv?date=2026-01-15",
+  "user": "boss"
+ },
+ {
+  "name": "boss: azv 905",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/905/azv",
+  "user": "boss"
+ },
+ {
+  "name": "boss: azv 905?date=2026-02-10",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/905/azv?date=2026-02-10",
+  "user": "boss"
+ },
+ {
+  "name": "boss: azv 905?date=2026-01-15",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/905/azv?date=2026-01-15",
+  "user": "boss"
+ },
+ {
+  "name": "boss: azv 99999",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/99999/azv",
+  "user": "boss"
+ },
+ {
+  "name": "boss: azv 99999?date=2026-02-10",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/99999/azv?date=2026-02-10",
+  "user": "boss"
+ },
+ {
+  "name": "boss: azv 99999?date=2026-01-15",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/99999/azv?date=2026-01-15",
+  "user": "boss"
+ },
+ {
+  "name": "boss: azv wrong date",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/engagements/901/azv?date=10.02.2026",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-01",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-01/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: own summary 2026-02-01",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-01/summary?project=1",
+  "user": "boss"
+ },
+ {
+  "name": "boss: daily summary 2026-02-01",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-01/summary?project=2&user=3",
+  "user": "boss"
+ },
+ {
+  "name": "boss: reduced summary 2026-02-01",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-01/summary?project=2&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: day 2026-02-01",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/film-days/2026-02-01?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-02",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-02/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: own summary 2026-02-02",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-02/summary?project=1",
+  "user": "boss"
+ },
+ {
+  "name": "boss: daily summary 2026-02-02",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-02/summary?project=2&user=3",
+  "user": "boss"
+ },
+ {
+  "name": "boss: reduced summary 2026-02-02",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-02/summary?project=2&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: day 2026-02-02",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/film-days/2026-02-02?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-03",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-03/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: own summary 2026-02-03",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-03/summary?project=1",
+  "user": "boss"
+ },
+ {
+  "name": "boss: daily summary 2026-02-03",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-03/summary?project=2&user=3",
+  "user": "boss"
+ },
+ {
+  "name": "boss: reduced summary 2026-02-03",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-03/summary?project=2&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: day 2026-02-03",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-04",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-04/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: own summary 2026-02-04",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-04/summary?project=1",
+  "user": "boss"
+ },
+ {
+  "name": "boss: daily summary 2026-02-04",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-04/summary?project=2&user=3",
+  "user": "boss"
+ },
+ {
+  "name": "boss: reduced summary 2026-02-04",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-04/summary?project=2&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: day 2026-02-04",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/film-days/2026-02-04?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-05",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-05/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: own summary 2026-02-05",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-05/summary?project=1",
+  "user": "boss"
+ },
+ {
+  "name": "boss: daily summary 2026-02-05",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-05/summary?project=2&user=3",
+  "user": "boss"
+ },
+ {
+  "name": "boss: reduced summary 2026-02-05",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-05/summary?project=2&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: day 2026-02-05",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/film-days/2026-02-05?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-06",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-06/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: own summary 2026-02-06",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-06/summary?project=1",
+  "user": "boss"
+ },
+ {
+  "name": "boss: daily summary 2026-02-06",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-06/summary?project=2&user=3",
+  "user": "boss"
+ },
+ {
+  "name": "boss: reduced summary 2026-02-06",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-06/summary?project=2&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: day 2026-02-06",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/film-days/2026-02-06?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-07",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-07/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: own summary 2026-02-07",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-07/summary?project=1",
+  "user": "boss"
+ },
+ {
+  "name": "boss: daily summary 2026-02-07",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-07/summary?project=2&user=3",
+  "user": "boss"
+ },
+ {
+  "name": "boss: reduced summary 2026-02-07",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-07/summary?project=2&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: day 2026-02-07",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/film-days/2026-02-07?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-08",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-08/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: own summary 2026-02-08",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-08/summary?project=1",
+  "user": "boss"
+ },
+ {
+  "name": "boss: daily summary 2026-02-08",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-08/summary?project=2&user=3",
+  "user": "boss"
+ },
+ {
+  "name": "boss: reduced summary 2026-02-08",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-08/summary?project=2&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: day 2026-02-08",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/film-days/2026-02-08?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-09",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-09/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: own summary 2026-02-09",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-09/summary?project=1",
+  "user": "boss"
+ },
+ {
+  "name": "boss: daily summary 2026-02-09",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-09/summary?project=2&user=3",
+  "user": "boss"
+ },
+ {
+  "name": "boss: reduced summary 2026-02-09",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-09/summary?project=2&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: day 2026-02-09",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/film-days/2026-02-09?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-10",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-10/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-11",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-11/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-12",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-12/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-13",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-13/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-14",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-14/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-15",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-15/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-16",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-16/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-17",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-17/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-18",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-18/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-19",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-19/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-20",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-20/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-21",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-21/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-22",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-22/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-23",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-23/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-24",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-24/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-25",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-25/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-26",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-26/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-27",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-27/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-28",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-28/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: day 2026-02-30",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/film-days/2026-02-30?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-02-30",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-30/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: day 2026-13-01",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/film-days/2026-13-01?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 2026-13-01",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-13-01/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: day 26-02-03",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/film-days/26-02-03?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 26-02-03",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/26-02-03/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: day 0000-00-00",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/film-days/0000-00-00?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: summary 0000-00-00",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/0000-00-00/summary?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "worker: day of another",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=1",
+  "user": "worker"
+ },
+ {
+  "name": "lead: day of another",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=1",
+  "user": "lead"
+ },
+ {
+  "name": "boss: broken rules",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-03/summary?project=3&user=3",
+  "user": "boss"
+ },
+ {
+  "name": "lead: broken rules",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/days/2026-02-03/summary?project=3&user=3",
+  "user": "lead"
+ },
+ {
+  "name": "boss: broken rules, day",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=3&user=3",
+  "user": "boss"
+ },
+ {
+  "name": "boss: no engagement",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=3&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "lead: no engagement",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=3&user=2",
+  "user": "lead"
+ },
+ {
+  "name": "worker: no engagement",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=3&user=2",
+  "user": "worker"
+ },
+ {
+  "name": "boss: other activity",
+  "method": "GET",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=2&user=3&activity=1",
+  "user": "boss"
+ },
+ {
+  "name": "boss: put all",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "breakMinutes": 50,
+   "catering": true,
+   "category": "sunday",
+   "dayType": "travel",
+   "productionDay": 6,
+   "note": " A\r\nnote ",
+   "extraPayCents": 1234,
+   "shootingDayNumber": 77
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "lead: put all",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "lead",
+  "json": {
+   "breakMinutes": 50,
+   "catering": true,
+   "category": "sunday",
+   "dayType": "travel",
+   "productionDay": 6,
+   "note": " A\r\nnote ",
+   "extraPayCents": 1234,
+   "shootingDayNumber": 77
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "worker: put all",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "worker",
+  "json": {
+   "breakMinutes": 50,
+   "catering": true,
+   "category": "sunday",
+   "dayType": "travel",
+   "productionDay": 6,
+   "note": " A\r\nnote ",
+   "extraPayCents": 1234,
+   "shootingDayNumber": 77
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put all on a new day",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-10?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "breakMinutes": 50,
+   "catering": true,
+   "category": "sunday",
+   "dayType": "travel",
+   "productionDay": 6,
+   "note": " A\r\nnote ",
+   "extraPayCents": 1234,
+   "shootingDayNumber": 77
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-10?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put a day without entry",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-26?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "breakMinutes": 50,
+   "catering": true,
+   "category": "sunday",
+   "dayType": "travel",
+   "productionDay": 6,
+   "note": " A\r\nnote ",
+   "extraPayCents": 1234,
+   "shootingDayNumber": 77
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-26?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put all null",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "breakMinutes": null,
+   "catering": null,
+   "category": null,
+   "dayType": null,
+   "productionDay": null,
+   "note": null,
+   "extraPayCents": null,
+   "shootingDayNumber": null
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put nothing",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {},
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put unknown key",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "x": 1
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put breakMinutes 0 1",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "breakMinutes": 0
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put breakMinutes 720 3",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "breakMinutes": 720
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put breakMinutes 721 3",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "breakMinutes": 721
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put breakMinutes -1 2",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "breakMinutes": -1
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put breakMinutes \"45\" 2",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "breakMinutes": "45"
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put breakMinutes 45.0 4",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "breakMinutes": 45.0
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put breakMinutes 45.5 4",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "breakMinutes": 45.5
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put breakMinutes true 4",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "breakMinutes": true
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put catering false 5",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "catering": false
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put catering 1 1",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "catering": 1
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put catering 0 1",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "catering": 0
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put catering \"yes\" 3",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "catering": "yes"
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put catering \"no\" 2",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "catering": "no"
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put catering \"x\" 1",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "catering": "x"
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put catering null 4",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "catering": null
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put category \"workday\" 7",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "category": "workday"
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put category \"x\" 1",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "category": "x"
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put category \"\" 0",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "category": ""
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put category 1 1",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "category": 1
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put dayType \"workday\" 7",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "dayType": "workday"
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put dayType \"x\" 1",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "dayType": "x"
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put dayType null 4",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "dayType": null
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put productionDay 1 1",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "productionDay": 1
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put productionDay 7 1",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "productionDay": 7
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put productionDay 8 1",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "productionDay": 8
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put productionDay 0 1",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "productionDay": 0
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put productionDay \"2\" 1",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "productionDay": "2"
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put note \"\" 0",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "note": ""
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put note \"xxxxxxxxxxx 500",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put note \"xxxxxxxxxxx 501",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put note 5 1",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "note": 5
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put note [] 2",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "note": []
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put note \"äääääääääää 500",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "note": "ääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää"
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put note \"a\\n\\n\\nb\" 5",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "note": "a\n\n\nb"
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put extraPayCents 0 1",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "extraPayCents": 0
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put extraPayCents 10000000 8",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "extraPayCents": 10000000
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put extraPayCents 10000001 8",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "extraPayCents": 10000001
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put extraPayCents -5 2",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "extraPayCents": -5
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put extraPayCents 1.5 3",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "extraPayCents": 1.5
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put extraPayCents \"7\" 1",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "extraPayCents": "7"
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put shootingDayNumber 1 1",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "shootingDayNumber": 1
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put shootingDayNumber 999 3",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "shootingDayNumber": 999
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put shootingDayNumber 1000 4",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "shootingDayNumber": 1000
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put shootingDayNumber 0 1",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "shootingDayNumber": 0
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put shootingDayNumber \"3\" 1",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "shootingDayNumber": "3"
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put shootingDayNumber null 4",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "shootingDayNumber": null
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put note of an exported entry",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-05?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "note": "new"
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-05?project=1&user=2"
+  ]
+ },
+ {
+  "name": "lead: put note of an exported entry",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-05?project=1&user=2",
+  "user": "lead",
+  "json": {
+   "note": "new"
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-05?project=1&user=2"
+  ]
+ },
+ {
+  "name": "worker: put note of an exported entry",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-05?project=1&user=2",
+  "user": "worker",
+  "json": {
+   "note": "new"
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-05?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put same note of an exported entry",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-05?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "note": "",
+   "breakMinutes": 9
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-05?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put note of two entries",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-16?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "note": "one"
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-16?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put past midnight",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-12?project=1&user=2",
+  "user": "boss",
+  "json": {
+   "note": "night"
+  },
+  "after": [
+   "/api/drehzettel/v1/film-days/2026-02-12?project=1&user=2"
+  ]
+ },
+ {
+  "name": "boss: put body ",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "body": ""
+ },
+ {
+  "name": "boss: put body x",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "body": "x"
+ },
+ {
+  "name": "boss: put body 5",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "body": "5"
+ },
+ {
+  "name": "boss: put body null",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "body": "null"
+ },
+ {
+  "name": "boss: put body []",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "body": "[]"
+ },
+ {
+  "name": "boss: put body \"a\"",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "body": "\"a\""
+ },
+ {
+  "name": "boss: put body {\"note\":\"\\ud800\"}",
+  "method": "PUT",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss",
+  "body": "{\"note\":\"\\ud800\"}"
+ },
+ {
+  "name": "boss: delete",
+  "method": "DELETE",
+  "path": "/api/drehzettel/v1/film-days/2026-02-03?project=1&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: ping de",
+  "method": "GET",
+  "path": "/api/drehzettel/ping",
+  "user": "boss",
+  "headers": {
+   "Accept-Language": "de"
+  }
+ },
+ {
+  "name": "boss: ping nobody",
+  "method": "GET",
+  "path": "/api/drehzettel/ping",
+  "user": "boss",
+  "headers": {
+   "Authorization": null
+  }
+ }
+]

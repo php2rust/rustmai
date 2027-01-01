@@ -91,10 +91,10 @@ fn index(
     let form = form.map_err(throwable)?;
     form.handle_request(&RequestObject::value(request.clone()))
         .map_err(throwable)?;
-    let mut filter = filter::read(&form).map_err(throwable)?;
+    let filter = filter::read(&form).map_err(throwable)?;
 
     let database = &services.database;
-    let page = audit::search(database, &mut filter).map_err(throwable)?;
+    let page = audit::search(database, &filter).map_err(throwable)?;
     let (cutoff, days) = cutoff(services)?;
     let old = audit::count_older(database, &cutoff).map_err(throwable)?;
     let setup = PageSetup::new("MCP Audit Logs").with_actions("mcp_audit");

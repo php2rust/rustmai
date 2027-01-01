@@ -27,7 +27,7 @@ use crate::domain::azv::{AzvBalance, is_eligible};
 use crate::domain::compliance::{Warning, check};
 use crate::domain::day::DayResult;
 use crate::domain::fields::DayFields;
-use crate::domain::names::ComplianceIssue;
+use crate::domain::names::{ComplianceIssue, DayCategory};
 use crate::domain::patch::Patch;
 use crate::domain::period::Period;
 use crate::domain::rounding::Share;
@@ -68,6 +68,10 @@ struct Call<'a> {
     user: User,
 }
 
+#[expect(
+    clippy::redundant_closure_for_method_calls,
+    reason = "a method of `Call` is not general enough for all lifetimes of the request"
+)]
 pub(crate) fn class(services: &Arc<Services>) -> Class {
     let method = |name, parameters: Vec<Parameter>, body: Body| {
         action(services, CLASS, name, parameters, body)
@@ -237,7 +241,9 @@ impl Call<'_> {
 
     /// `requireUser($request)`: without a value, it is the signed-in user.
     fn owner(&self) -> Result<i64, ApiError> {
-        Ok(self.subject(USER_SUBJECT)?.unwrap_or(self.user.id()))
+        Ok(self
+            .subject(USER_SUBJECT)?
+            .unwrap_or_else(|| self.user.id()))
     }
 
     /// `assertCanQuery($user)`.
@@ -377,7 +383,7 @@ impl Call<'_> {
             "engagementId" => engagement.id,
             "breakMinutes" => or_null(fields.break_minutes),
             "catering" => fields.has_catering,
-            "category" => or_null(fields.category.map(|category| category.name())),
+            "category" => or_null(fields.category.map(DayCategory::name)),
             "note" => or_null(note),
             "dayType" => fields.kind.name(),
             "productionDay" => or_null(fields.production_day),
@@ -525,7 +531,7 @@ fn summary(week: &WeekResult, date: &str, warnings: &[Warning]) -> PhpArray {
         "category" => or_null(day.map(|day| day.input.category.name())),
         "categoryPercent" => or_null(surcharge.map(|surcharge| percent(surcharge.basis_points))),
         "categoryShares" => list(|day| &day.category_shares),
-        "waivedCategory" => or_null(waived.map(|category| category.name())),
+        "waivedCategory" => or_null(waived.map(DayCategory::name)),
         "dayNumber" => or_null(day.map(|day| day.number)),
         "shootingDayNumber" => or_null(day.and_then(|day| day.input.shooting_day)),
         "weeklyOvertimeMinutes" => week.pool,

@@ -9,7 +9,7 @@ use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_arr
 use crate::domain::day::PayTerms;
 use crate::domain::fields::DayFields;
 use crate::domain::mail::{MailSchedule, MailTemplate};
-use crate::domain::names::{MailStatus, MailTrigger, PayKind};
+use crate::domain::names::{MailStatus, MailTrigger};
 use crate::domain::pdf_options::PdfOptions;
 use crate::domain::rules::Ruleset;
 use crate::domain::units::{CURRENCY, DAY, key};

@@ -112,8 +112,8 @@ fn signature_size(signature: &Signature) -> Value {
     let Some(size) = size else {
         return Value::Null;
     };
-    let side = |pixels: usize| f64::from(u32::try_from(pixels).unwrap_or(u32::MAX));
-    let (width, height) = (side(size.width), side(size.height));
+    let length = |pixels: usize| f64::from(u32::try_from(pixels).unwrap_or(u32::MAX));
+    let (width, height) = (length(size.width), length(size.height));
     let scale = (SIGNATURE[0] / width).min(SIGNATURE[1] / height);
     php_array![
         "width" => round(width * scale, 2),
@@ -344,13 +344,12 @@ impl Builder<'_> {
         for date in self.days(shown)? {
             let name = key(&date);
             let mut worked = days.iter().rev();
-            let row = match worked.find(|day| key(&day.input.begin) == name) {
-                Some(day) => self.row(day)?,
-                None => {
-                    let mut free_days = free_days.iter();
-                    let free_day = free_days.find(|day| key(&day.date) == name);
-                    self.empty_row(&date, free_day.copied())?
-                }
+            let row = if let Some(day) = worked.find(|day| key(&day.input.begin) == name) {
+                self.row(day)?
+            } else {
+                let mut free_days = free_days.iter();
+                let free_day = free_days.find(|day| key(&day.date) == name);
+                self.empty_row(&date, free_day.copied())?
             };
             rows.push(Value::from(row));
         }
@@ -564,7 +563,7 @@ impl Film<'_> {
         } else {
             None
         };
-        let image = signature.as_ref().map(|signature| signature.data_uri());
+        let image = signature.as_ref().map(Signature::data_uri);
         let account = self.account(engagement, &end, None)?;
         let account = account.map(|account| builder.account_line(&account));
         let azv = self.azv(engagement, &end, &Drafts::new())?;

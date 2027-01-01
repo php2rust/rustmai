@@ -2,7 +2,7 @@
 //! `Controller/KpuFormSuccessTrait.php`: what the pages have in common.
 
 use kimai_rs::controller::entity_pages::redirect_after_create;
-use kimai_rs::controller::form_page::empty_response;
+use kimai_rs::controller::form_page::{empty_response, flash_error};
 use kimai_rs::controller::page_setup::PageSetup;
 use kimai_rs::controller::{
     access_denied, deny_access_unless_granted, flash, locale, redirect_to, render, signed_in, url,
@@ -104,7 +104,7 @@ fn setup(
 ) -> Result<Value, Throwable> {
     let mut title = translated(texts, "drehzettel.menu", &PhpArray::new())?;
     if let Some(part) = part.filter(|part| !part.is_empty()) {
-        title += &format!(" · {part}");
+        title = format!("{title} · {part}");
     }
     let setup = PageSetup::new(title).with_entity_actions(action, "index", payload);
     Ok(setup.with_help(HELP).value())
@@ -261,7 +261,7 @@ impl<'a> Page<'a> {
     }
 
     pub(crate) fn flash_error(&self, message: &str) -> Result<(), Throwable> {
-        flash(self.request, "error", message)
+        flash_error(self.request, "", message)
     }
 
     /// `addFlash('kpu_result', $message)`.

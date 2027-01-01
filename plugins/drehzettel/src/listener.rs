@@ -90,7 +90,7 @@ fn on_exception(services: &Services, event: &mut ExceptionEvent) -> Result<(), T
     if !event.is_main_request() || !is_invalid_rules(event.get_throwable()) {
         return Ok(());
     }
-    let request = event.get_request().clone();
+    let request = event.get_request();
     let id = if can_manage(services)? {
         request.with(|request| request.attributes().get("id", Value::Null))
     } else {
@@ -99,7 +99,7 @@ fn on_exception(services: &Services, event: &mut ExceptionEvent) -> Result<(), T
     let parameters = php_array!["engagement_id" => id];
     let response = page(
         services,
-        &request,
+        request,
         "drehzettel_invalid_rules",
         CONFLICT,
         parameters,
@@ -110,7 +110,7 @@ fn on_exception(services: &Services, event: &mut ExceptionEvent) -> Result<(), T
 
 /// `onController($event)`.
 fn on_controller(services: &Arc<Services>, event: &mut ControllerEvent) -> Result<(), Throwable> {
-    let request = event.get_request().clone();
+    let request = event.get_request();
     let route = request.with(|request| request.attributes().get("_route", Value::Null));
     let route = route.to_php_string().unwrap_or_default();
     let route = route.to_string_lossy();

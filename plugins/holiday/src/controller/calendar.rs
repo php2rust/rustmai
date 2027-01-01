@@ -389,7 +389,7 @@ impl<'a> Calendar<'a> {
         ];
         let action = self.link(&Value::Null, self.year, self.month)?;
         self.page
-            .choice_form(action, TEAM_TYPE, field, ("team", team.clone()))
+            .choice_form(action, TEAM_TYPE, &field, ("team", team.clone()))
     }
 
     /// `renderCalendar()`.

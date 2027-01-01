@@ -1,0 +1,106 @@
+[
+ {
+  "name": "by the admin",
+  "user": "boss",
+  "mails": 1,
+  "steps": [
+   {
+    "path": "/en/drehzettel/901/week/2026/6/mail",
+    "form": "mail",
+    "fields": {}
+   }
+  ]
+ },
+ {
+  "name": "by the worker",
+  "user": "worker",
+  "mails": 1,
+  "steps": [
+   {
+    "path": "/en/drehzettel/901/week/2026/6/mail",
+    "form": "mail",
+    "fields": {}
+   }
+  ]
+ },
+ {
+  "name": "own text",
+  "user": "boss",
+  "mails": 1,
+  "steps": [
+   {
+    "path": "/en/drehzettel/901/week/2026/6/mail",
+    "form": "mail",
+    "fields": {
+     "to": "other@example.test",
+     "subject": "Week %week% %name% %x%",
+     "body": "Hello <b>\n\n%project% %period%\nline\n\n\n%role% %customer%"
+    }
+   }
+  ]
+ },
+ {
+  "name": "German, own template",
+  "user": "boss",
+  "mails": 1,
+  "steps": [
+   {
+    "path": "/de/drehzettel/902/week/2026/6/mail",
+    "form": "mail",
+    "fields": {}
+   }
+  ]
+ },
+ {
+  "name": "new recipient",
+  "user": "worker",
+  "mails": 1,
+  "steps": [
+   {
+    "path": "/en/drehzettel/903/week/2026/2/mail",
+    "form": "mail",
+    "fields": {
+     "to": "a@example.test"
+    }
+   }
+  ]
+ },
+ {
+  "name": "own rules",
+  "user": "boss",
+  "mails": 1,
+  "steps": [
+   {
+    "path": "/en/drehzettel/904/week/2026/6/mail",
+    "form": "mail",
+    "fields": {}
+   }
+  ]
+ },
+ {
+  "name": "empty week",
+  "user": "boss",
+  "mails": 1,
+  "steps": [
+   {
+    "path": "/en/drehzettel/901/week/2026/19/mail",
+    "form": "mail",
+    "fields": {}
+   }
+  ]
+ },
+ {
+  "name": "wrong address",
+  "user": "boss",
+  "mails": 0,
+  "steps": [
+   {
+    "path": "/en/drehzettel/901/week/2026/6/mail",
+    "form": "mail",
+    "fields": {
+     "to": "x"
+    }
+   }
+  ]
+ }
+]

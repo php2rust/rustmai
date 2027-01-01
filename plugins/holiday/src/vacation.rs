@@ -76,13 +76,14 @@ impl Vacation<'_> {
         } else {
             None
         };
-        let mut expired = 0.0;
-        if let Some(until) = carried_until.as_deref().filter(|until| today > *until) {
+        let expired = if let Some(until) = carried_until.as_deref().filter(|until| today > *until) {
             let booked = self.store.booked_days(self.user, &start, until)?;
             let booked_off = (-booked).max(0.0);
             let taken = self.count(&absences, year, Some(until))?;
-            expired = (carried - taken - booked_off).max(0.0);
-        }
+            (carried - taken - booked_off).max(0.0)
+        } else {
+            0.0
+        };
         let booked = self.store.booked_days(self.user, &start, &end)?;
         Ok(Account {
             used: self.count(&absences, year, None)?,

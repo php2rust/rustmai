@@ -3,7 +3,6 @@
 
 use kimai_rs::date_time_factory::start_of_day;
 use php2rs_compatibility_tools::date::DateTimeImmutable;
-use php2rs_compatibility_tools::date::object::thrown;
 use php2rs_compatibility_tools::intl_format::NumberFormatter;
 use php2rs_compatibility_tools::value::Thrown;
 use php2rs_compatibility_tools::value::numeric::round;
@@ -114,6 +113,10 @@ pub(crate) fn domain_error(message: impl Into<String>) -> Thrown {
 }
 
 /// The error of a date or a number that has no text.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "`map_err` gives the error by value"
+)]
 pub(crate) fn refused(error: impl ToString) -> Thrown {
     Thrown::new("IntlException", error.to_string(), 0)
 }

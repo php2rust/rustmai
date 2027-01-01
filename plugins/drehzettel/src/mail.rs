@@ -54,7 +54,7 @@ pub(crate) fn values(
     let week = number(from, "W").to_string();
     let (is_month, year) = match period.kind {
         PeriodKind::Month => (true, from.format("Y")),
-        _ => (false, from.format("o")),
+        PeriodKind::Days => (false, from.format("o")),
     };
     let label = if is_month {
         month.clone()
@@ -147,9 +147,9 @@ pub(crate) fn send(
             .and_then(|message| message.text(Some(mail.body.as_str().into()), CHARSET))
             .and_then(|message| message.html(Some(html.as_str().into()), CHARSET))
             .and_then(|message| {
-                let content = sheet.content.clone();
+                let attached = sheet.content.clone();
                 message.attach(
-                    content,
+                    attached,
                     Some(sheet.name.as_bytes()),
                     Some("application/pdf"),
                 )

@@ -33,7 +33,7 @@ pub(crate) fn preset(key: &str) -> Option<Ruleset> {
 
 impl Store<'_> {
     /// `isCurrent()`: the database has all tables of this version.
-    pub(crate) fn is_current(&self) -> Result<bool, Thrown> {
+    pub(crate) fn is_current(self) -> Result<bool, Thrown> {
         let executed = self.migrations()?;
         let mut versions = MIGRATIONS.iter().map(|migration| migration.version);
         Ok(versions.all(|version| {
@@ -43,7 +43,7 @@ impl Store<'_> {
     }
 
     /// `keys()` with the names of the rules.
-    pub(crate) fn rule_names(&self) -> Result<Vec<(String, String)>, Thrown> {
+    pub(crate) fn rule_names(self) -> Result<Vec<(String, String)>, Thrown> {
         let presets = PRESETS.iter();
         let presets = presets.filter_map(|key| Some(((*key).to_owned(), preset(key)?.name)));
         let mut names: Vec<_> = presets.collect();
@@ -55,7 +55,7 @@ impl Store<'_> {
     }
 
     /// `get($key)` of the catalog: `None` if there are no such rules.
-    pub(crate) fn ruleset(&self, key: &str) -> Result<Option<Ruleset>, Thrown> {
+    pub(crate) fn ruleset(self, key: &str) -> Result<Option<Ruleset>, Thrown> {
         if let Some(rules) = preset(key) {
             return Ok(Some(rules));
         }
@@ -65,7 +65,7 @@ impl Store<'_> {
     }
 
     /// `save($engagement)`: it is an error if the days are not possible.
-    pub(crate) fn save_checked(&self, engagement: &mut Engagement) -> Result<(), Thrown> {
+    pub(crate) fn save_checked(self, engagement: &mut Engagement) -> Result<(), Thrown> {
         let from = engagement.valid_from.as_str();
         let to = engagement.valid_to.as_deref();
         if engagement.ends_before(from) {
@@ -85,7 +85,7 @@ impl Store<'_> {
 
     /// `activeFor($timesheet)` with the day of the record.
     pub(crate) fn active_for(
-        &self,
+        self,
         record: &Timesheet,
     ) -> Result<Option<(Engagement, String)>, Thrown> {
         let (Some(project), Some(user), Some(begin)) =
@@ -105,7 +105,7 @@ impl Store<'_> {
     }
 
     /// `save($user, $bytes)` of `SignatureService`.
-    pub(crate) fn save_picture(&self, user: i64, bytes: &[u8]) -> Result<(), Thrown> {
+    pub(crate) fn save_picture(self, user: i64, bytes: &[u8]) -> Result<(), Thrown> {
         if bytes.len() > MAX_SIGNATURE_BYTES {
             return Err(invalid_argument("Signature image is larger than 512 KB."));
         }

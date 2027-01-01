@@ -202,7 +202,7 @@ fn address() -> Result<Arc<dyn Constraint>, Error> {
 
 /// The same field with rules.
 pub(crate) fn with(mut options: PhpArray, rules: &[Arc<dyn Constraint>]) -> PhpArray {
-    options.insert("constraints", ConstraintObject::list(rules).into());
+    options.insert("constraints", ConstraintObject::list(rules));
     options
 }
 
@@ -249,7 +249,7 @@ fn engagement_options() -> Vec<(&'static str, Value)> {
         ("csrf_token_id", ENGAGEMENT_TOKEN.into()),
         (
             "constraints",
-            ConstraintObject::list(&[Arc::new(ends_after_start())]).into(),
+            ConstraintObject::list(&[Arc::new(ends_after_start())]),
         ),
     ]
 }
@@ -623,7 +623,7 @@ fn rules_before_night(has_name: bool) -> Result<Fields, Error> {
 fn rules_after_night() -> Result<Fields, Error> {
     let night = percent("drehzettel.rules.night_percent", true)?;
     let mut fields = owned(vec![("nightPercent", number_type::CLASS, night)]);
-    let bases = named(
+    let kinds = named(
         "drehzettel.rules.basis.",
         SurchargeBasis::ALL.iter().map(|basis| basis.name()),
     );
@@ -631,7 +631,7 @@ fn rules_after_night() -> Result<Fields, Error> {
         let name = category.name();
         let surcharge = percent(&format!("drehzettel.category.{name}"), false)?;
         fields.push((format!("{name}Percent"), number_type::CLASS, surcharge));
-        let basis = choice("drehzettel.rules.basis", bases.clone());
+        let basis = choice("drehzettel.rules.basis", kinds.clone());
         fields.push((format!("{name}Basis"), choice_type::CLASS, basis));
     }
     let travel_days = TravelDays::ALL.iter().map(|days| days.name());
@@ -723,7 +723,7 @@ impl FormTypeInterface for RulesForm {
         }
         add_all(builder, rules_after_night()?)?;
         let context = Arc::clone(&self.0);
-        let check = form_event::listener(move |event| check_tiers(&context, &event.get_form()));
+        let check = form_event::listener(move |event| check_tiers(&context, event.get_form()));
         builder.add_event_listener(form_events::POST_SUBMIT, check, 0)
     }
 

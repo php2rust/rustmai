@@ -104,7 +104,7 @@ fn absences(
         let is_requested = absence.status == Status::Requested;
         if is_requested {
             let status = page.text("holiday.absence.status.requested")?;
-            title += &format!(" ({status})");
+            title = format!("{title} ({status})");
         }
         let classes = is_requested.then_some(Value::from(REQUESTED));
         let ranges = contract.ranges(&absence).map_err(throwable)?;

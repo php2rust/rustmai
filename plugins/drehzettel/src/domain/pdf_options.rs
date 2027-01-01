@@ -1,7 +1,5 @@
 //! `Domain/PdfOptions.php`: the columns and parts of the PDF file.
 
-use php2rs_compatibility_tools::value::{PhpArray, Value};
-
 use super::names::PdfOption;
 
 /// `PdfOptions`.

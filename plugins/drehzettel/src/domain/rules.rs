@@ -362,10 +362,12 @@ impl<'a> Reader<'a> {
             seventh_day: self.optional_int("seventhDayBp")?,
             min_day: self.optional_int("minDayMinutes")?.unwrap_or(MIN_DAY),
             travel_days,
-            short_days: short_days.unwrap_or(if is_tv_ffs(&name) {
-                ShortDays::Minimum
-            } else {
-                ShortDays::Worked
+            short_days: short_days.unwrap_or_else(|| {
+                if is_tv_ffs(&name) {
+                    ShortDays::Minimum
+                } else {
+                    ShortDays::Worked
+                }
             }),
             name,
         };

@@ -260,17 +260,14 @@ fn count(builder: &QueryBuilder) -> Result<i64, Thrown> {
     Ok(to_int(&count))
 }
 
-/// `searchLogs($filter)` and `countLogs($filter)`. A page that does not exist
-/// becomes the first one.
-pub(crate) fn search(database: &RequestDatabase, filter: &mut Filter) -> Result<Page, Thrown> {
+/// `searchLogs($filter)` and `countLogs($filter)`. After the last page, the
+/// links show the last page, and there are no records.
+pub(crate) fn search(database: &RequestDatabase, filter: &Filter) -> Result<Page, Thrown> {
     let mut counter = logs(database, "COUNT(log.id)")?;
     filter.apply(&mut counter)?;
     let total = count(&counter)?;
-    let mut pagination = Pagination::new(total, filter.base.page_size, filter.base.page);
-    if pagination.page != filter.base.page {
-        filter.base.page = 1;
-        pagination.page = 1;
-    }
+    let pagination = Pagination::new(total, filter.base.page_size, filter.base.page);
+    let first = (filter.base.page - 1) * filter.base.page_size;
     let mut builder = logs(database, "log")?;
     for name in ["user", "client"] {
         builder.add_select(vec![name.into()])?.left_join(
@@ -285,7 +282,7 @@ pub(crate) fn search(database: &RequestDatabase, filter: &mut Filter) -> Result<
     builder
         .order_by(format!("log.{}", filter.base.order_by), order())?
         .add_order_by("log.id", order())?
-        .set_first_result(Some(pagination.offset()))
+        .set_first_result(Some(first))
         .set_max_results(Some(filter.base.page_size))?;
     filter.apply(&mut builder)?;
     Ok(Page {

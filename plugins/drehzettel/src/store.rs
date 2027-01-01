@@ -50,7 +50,7 @@ fn or_null<T: Into<Value>>(value: Option<T>) -> Value {
 }
 
 /// The values with one more at the end.
-fn followed(values: PhpArray, last: i64) -> PhpArray {
+fn followed(values: &PhpArray, last: i64) -> PhpArray {
     PhpArray::list(values.values().cloned().chain([last.into()]))
 }
 
@@ -162,23 +162,23 @@ pub(crate) enum Entries {
 pub(crate) struct Store<'a>(pub(crate) &'a RequestDatabase);
 
 impl Store<'_> {
-    fn last_id(&self) -> Result<i64, Thrown> {
+    fn last_id(self) -> Result<i64, Thrown> {
         let sql = "SELECT LAST_INSERT_ID() AS id";
         let rows = self.0.rows(sql, &PhpArray::new())?;
         Ok(rows.first().map_or(0, |row| number(row, "id")))
     }
 
-    pub(crate) fn entity(&self, class: &str, id: i64) -> Result<Option<Object>, Thrown> {
+    pub(crate) fn entity(self, class: &str, id: i64) -> Result<Option<Object>, Thrown> {
         run_now(self.0.manager()?.find(class, Value::Int(id)))
     }
 
     /// An entity that a foreign key names.
-    fn existing(&self, class: &str, id: i64) -> Result<Object, Thrown> {
+    fn existing(self, class: &str, id: i64) -> Result<Object, Thrown> {
         let missing = || domain_error(format!("{class} {id} does not exist."));
         self.entity(class, id)?.ok_or_else(missing)
     }
 
-    fn engagement_of(&self, row: &PhpArray) -> Result<Engagement, Thrown> {
+    fn engagement_of(self, row: &PhpArray) -> Result<Engagement, Thrown> {
         let user = User::from_entity(&self.existing(USER, number(row, "user_id"))?)?;
         let project = number(row, "project_id");
         let options = optional_array(row, "pdf_options")?;
@@ -210,29 +210,25 @@ impl Store<'_> {
         })
     }
 
-    fn engagements(&self, rest: &str, values: &PhpArray) -> Result<Vec<Engagement>, Thrown> {
+    fn engagements(self, rest: &str, values: &PhpArray) -> Result<Vec<Engagement>, Thrown> {
         let sql = format!("SELECT e.* FROM kimai2_ext_drehzettel_engagement e {rest}");
         let rows = self.0.rows(&sql, values)?;
         rows.iter().map(|row| self.engagement_of(row)).collect()
     }
 
-    pub(crate) fn engagement(&self, id: i64) -> Result<Option<Engagement>, Thrown> {
+    pub(crate) fn engagement(self, id: i64) -> Result<Option<Engagement>, Thrown> {
         Ok(self.engagements("WHERE e.id = ?", &php_array![id])?.pop())
     }
 
     /// `findForUserProject($user, $project)`.
-    pub(crate) fn engagements_in(
-        &self,
-        user: i64,
-        project: i64,
-    ) -> Result<Vec<Engagement>, Thrown> {
+    pub(crate) fn engagements_in(self, user: i64, project: i64) -> Result<Vec<Engagement>, Thrown> {
         let rest = "WHERE e.user_id = ? AND e.project_id = ? ORDER BY e.valid_from, e.id";
         self.engagements(rest, &php_array![user, project])
     }
 
     /// `findActive($user, $project, $date)`.
     pub(crate) fn active(
-        &self,
+        self,
         user: i64,
         project: i64,
         day: &str,
@@ -244,7 +240,7 @@ impl Store<'_> {
     }
 
     /// `findActiveForUser($user, $date)`.
-    pub(crate) fn active_of(&self, user: i64, day: &str) -> Result<Vec<Engagement>, Thrown> {
+    pub(crate) fn active_of(self, user: i64, day: &str) -> Result<Vec<Engagement>, Thrown> {
         let rest = "JOIN kimai2_projects p ON p.id = e.project_id WHERE e.user_id = ? \
                     AND e.valid_from <= ? AND (e.valid_to IS NULL OR e.valid_to >= ?) \
                     ORDER BY p.name";
@@ -252,24 +248,24 @@ impl Store<'_> {
     }
 
     /// `findForUser($user)`.
-    pub(crate) fn engagements_of(&self, user: i64) -> Result<Vec<Engagement>, Thrown> {
+    pub(crate) fn engagements_of(self, user: i64) -> Result<Vec<Engagement>, Thrown> {
         let rest = "WHERE e.user_id = ? ORDER BY e.valid_from DESC";
         self.engagements(rest, &php_array![user])
     }
 
     /// `countForUser($user) > 0`.
-    pub(crate) fn has_engagement(&self, user: i64) -> Result<bool, Thrown> {
+    pub(crate) fn has_engagement(self, user: i64) -> Result<bool, Thrown> {
         let sql = "SELECT 1 FROM kimai2_ext_drehzettel_engagement WHERE user_id = ? LIMIT 1";
         Ok(!self.0.rows(sql, &php_array![user])?.is_empty())
     }
 
     /// `findAllSorted()`.
-    pub(crate) fn all_engagements(&self) -> Result<Vec<Engagement>, Thrown> {
+    pub(crate) fn all_engagements(self) -> Result<Vec<Engagement>, Thrown> {
         self.engagements("ORDER BY e.valid_from DESC", &PhpArray::new())
     }
 
     /// Stores an engagement. A new one gets its id.
-    pub(crate) fn save_engagement(&self, engagement: &mut Engagement) -> Result<(), Thrown> {
+    pub(crate) fn save_engagement(self, engagement: &mut Engagement) -> Result<(), Thrown> {
         let activities = engagement.activity_ids.iter().copied().map(Value::from);
         let activities = (!engagement.activity_ids.is_empty())
             .then(|| json::encode(&PhpArray::list(activities).into()));
@@ -295,7 +291,7 @@ impl Store<'_> {
                        rules = ?, azv = ?, activity_ids = ? WHERE id = ?";
             return self
                 .0
-                .execute(sql, &followed(values, engagement.id))
+                .execute(sql, &followed(&values, engagement.id))
                 .map(drop);
         }
         let sql = "INSERT INTO kimai2_ext_drehzettel_engagement (user_id, project_id, role, \
@@ -308,13 +304,13 @@ impl Store<'_> {
     }
 
     /// Deletes an engagement. The database deletes what belongs to it.
-    pub(crate) fn delete_engagement(&self, id: i64) -> Result<(), Thrown> {
+    pub(crate) fn delete_engagement(self, id: i64) -> Result<(), Thrown> {
         let sql = "DELETE FROM kimai2_ext_drehzettel_engagement WHERE id = ?";
         self.0.execute(sql, &php_array![id]).map(drop)
     }
 
     /// `findOne($engagement, $date)`.
-    pub(crate) fn film_day(&self, engagement: i64, day: &str) -> Result<Option<FilmDay>, Thrown> {
+    pub(crate) fn film_day(self, engagement: i64, day: &str) -> Result<Option<FilmDay>, Thrown> {
         let sql =
             "SELECT * FROM kimai2_ext_drehzettel_day WHERE engagement_id = ? AND day_date = ?";
         let rows = self.0.rows(sql, &php_array![engagement, day])?;
@@ -323,7 +319,7 @@ impl Store<'_> {
 
     /// `findRange($engagement, $from, $to)`, by their days.
     pub(crate) fn film_days(
-        &self,
+        self,
         engagement: i64,
         from: &str,
         to: &str,
@@ -338,7 +334,7 @@ impl Store<'_> {
 
     /// Stores what a user told about a day.
     pub(crate) fn save_film_day(
-        &self,
+        self,
         engagement: i64,
         day: &str,
         fields: &DayFields,
@@ -356,7 +352,7 @@ impl Store<'_> {
             let sql = "UPDATE kimai2_ext_drehzettel_day SET break_minutes = ?, catering = ?, \
                        category = ?, day_type = ?, production_day = ?, extra_pay_cents = ?, \
                        shooting_day_number = ? WHERE id = ?";
-            return self.0.execute(sql, &followed(values, stored.id)).map(drop);
+            return self.0.execute(sql, &followed(&values, stored.id)).map(drop);
         }
         let sql = "INSERT INTO kimai2_ext_drehzettel_day (break_minutes, catering, category, \
                    day_type, production_day, extra_pay_cents, shooting_day_number, \
@@ -366,14 +362,14 @@ impl Store<'_> {
         self.0.execute(sql, &values).map(drop)
     }
 
-    pub(crate) fn delete_film_day(&self, id: i64) -> Result<(), Thrown> {
+    pub(crate) fn delete_film_day(self, id: i64) -> Result<(), Thrown> {
         let sql = "DELETE FROM kimai2_ext_drehzettel_day WHERE id = ?";
         self.0.execute(sql, &php_array![id]).map(drop)
     }
 
     /// `findRange($engagement, $from, $to)` of `AzvDayRepository`: the days.
     pub(crate) fn free_days(
-        &self,
+        self,
         engagement: i64,
         from: &str,
         to: &str,
@@ -385,20 +381,20 @@ impl Store<'_> {
     }
 
     /// Stores a free day, if it is not stored.
-    pub(crate) fn save_free_day(&self, engagement: i64, day: &str) -> Result<(), Thrown> {
+    pub(crate) fn save_free_day(self, engagement: i64, day: &str) -> Result<(), Thrown> {
         let sql = "INSERT IGNORE INTO kimai2_ext_drehzettel_azv_day (engagement_id, date) \
                    VALUES (?, ?)";
         self.0.execute(sql, &php_array![engagement, day]).map(drop)
     }
 
-    pub(crate) fn delete_free_day(&self, engagement: i64, day: &str) -> Result<(), Thrown> {
+    pub(crate) fn delete_free_day(self, engagement: i64, day: &str) -> Result<(), Thrown> {
         let sql = "DELETE FROM kimai2_ext_drehzettel_azv_day WHERE engagement_id = ? AND date = ?";
         self.0.execute(sql, &php_array![engagement, day]).map(drop)
     }
 
     /// The records that begin in a period.
     pub(crate) fn entries(
-        &self,
+        self,
         engagement: &Engagement,
         from: &DateTimeImmutable,
         to: &DateTimeImmutable,
@@ -432,37 +428,37 @@ impl Store<'_> {
     }
 
     /// `findAllSorted()` of `FilmRulesetRepository`.
-    pub(crate) fn rulesets(&self) -> Result<Vec<CustomRules>, Thrown> {
+    pub(crate) fn rulesets(self) -> Result<Vec<CustomRules>, Thrown> {
         let sql = "SELECT * FROM kimai2_ext_drehzettel_ruleset ORDER BY name";
         let rows = self.0.rows(sql, &PhpArray::new())?;
         rows.iter().map(custom_rules).collect()
     }
 
-    fn rules_by(&self, sql: &str, value: Value) -> Result<Option<CustomRules>, Thrown> {
+    fn rules_by(self, sql: &str, value: Value) -> Result<Option<CustomRules>, Thrown> {
         let rows = self.0.rows(sql, &php_array![value])?;
         rows.first().map(custom_rules).transpose()
     }
 
-    pub(crate) fn rules(&self, id: i64) -> Result<Option<CustomRules>, Thrown> {
+    pub(crate) fn rules(self, id: i64) -> Result<Option<CustomRules>, Thrown> {
         let sql = "SELECT * FROM kimai2_ext_drehzettel_ruleset WHERE id = ?";
         self.rules_by(sql, id.into())
     }
 
     /// `findByName($name)`.
-    pub(crate) fn rules_named(&self, name: &str) -> Result<Option<CustomRules>, Thrown> {
+    pub(crate) fn rules_named(self, name: &str) -> Result<Option<CustomRules>, Thrown> {
         let sql = "SELECT * FROM kimai2_ext_drehzettel_ruleset WHERE name = ?";
         self.rules_by(sql, name.into())
     }
 
     /// Stores rules. New ones get their id.
-    pub(crate) fn save_rules(&self, rules: &mut CustomRules) -> Result<(), Thrown> {
+    pub(crate) fn save_rules(self, rules: &mut CustomRules) -> Result<(), Thrown> {
         let values = php_array![
             rules.name.as_str(),
             json::encode(&rules.rules.clone().into())
         ];
         if rules.id > 0 {
             let sql = "UPDATE kimai2_ext_drehzettel_ruleset SET name = ?, rules = ? WHERE id = ?";
-            return self.0.execute(sql, &followed(values, rules.id)).map(drop);
+            return self.0.execute(sql, &followed(&values, rules.id)).map(drop);
         }
         let sql = "INSERT INTO kimai2_ext_drehzettel_ruleset (name, rules) VALUES (?, ?)";
         self.0.execute(sql, &values)?;
@@ -470,13 +466,13 @@ impl Store<'_> {
         Ok(())
     }
 
-    pub(crate) fn delete_rules(&self, id: i64) -> Result<(), Thrown> {
+    pub(crate) fn delete_rules(self, id: i64) -> Result<(), Thrown> {
         let sql = "DELETE FROM kimai2_ext_drehzettel_ruleset WHERE id = ?";
         self.0.execute(sql, &php_array![id]).map(drop)
     }
 
     /// `settingsFor($engagement)`: the stored settings, or new ones.
-    pub(crate) fn mail_settings(&self, engagement: i64) -> Result<MailSettings, Thrown> {
+    pub(crate) fn mail_settings(self, engagement: i64) -> Result<MailSettings, Thrown> {
         let sql = "SELECT * FROM kimai2_ext_drehzettel_mail_recipient WHERE engagement_id = ?";
         let rows = self.0.rows(sql, &php_array![engagement])?;
         Ok(rows.first().map_or_else(
@@ -489,14 +485,14 @@ impl Store<'_> {
     }
 
     /// `findScheduled()`.
-    pub(crate) fn scheduled_mails(&self) -> Result<Vec<MailSettings>, Thrown> {
+    pub(crate) fn scheduled_mails(self) -> Result<Vec<MailSettings>, Thrown> {
         let sql = "SELECT * FROM kimai2_ext_drehzettel_mail_recipient \
                    WHERE rhythm != ? AND email != '' ORDER BY id";
         let rows = self.0.rows(sql, &php_array![MailRhythm::Off.name()])?;
         Ok(rows.iter().map(mail_settings).collect())
     }
 
-    pub(crate) fn save_mail_settings(&self, settings: &MailSettings) -> Result<(), Thrown> {
+    pub(crate) fn save_mail_settings(self, settings: &MailSettings) -> Result<(), Thrown> {
         let template = settings.template.as_ref();
         let values = php_array![
             settings.email.as_str(),
@@ -512,19 +508,19 @@ impl Store<'_> {
                        body = ?, rhythm = ?, weekday = ?, hour = ?, last_slot = ? WHERE id = ?";
             return self
                 .0
-                .execute(sql, &followed(values, settings.id))
+                .execute(sql, &followed(&values, settings.id))
                 .map(drop);
         }
         let sql = "INSERT INTO kimai2_ext_drehzettel_mail_recipient (email, subject, body, \
                    rhythm, weekday, hour, last_slot, engagement_id) \
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-        let values = followed(values, settings.engagement);
+        let values = followed(&values, settings.engagement);
         self.0.execute(sql, &values).map(drop)
     }
 
     /// `claim($recipient, $slot)`: no other process handles this mail. It is
     /// false if another process has it already.
-    pub(crate) fn claim(&self, settings: &MailSettings, slot: &str) -> Result<bool, Thrown> {
+    pub(crate) fn claim(self, settings: &MailSettings, slot: &str) -> Result<bool, Thrown> {
         let sql = "UPDATE kimai2_ext_drehzettel_mail_recipient SET last_slot = ? \
                    WHERE id = ? AND (last_slot IS NULL OR last_slot = ?) \
                    AND NOT last_slot <=> ?";
@@ -536,7 +532,7 @@ impl Store<'_> {
     }
 
     /// `release($recipient, $previous)`.
-    pub(crate) fn release(&self, settings: &MailSettings) -> Result<(), Thrown> {
+    pub(crate) fn release(self, settings: &MailSettings) -> Result<(), Thrown> {
         let sql = "UPDATE kimai2_ext_drehzettel_mail_recipient SET last_slot = ? WHERE id = ?";
         let previous = or_null(settings.last_slot.as_deref());
         self.0
@@ -546,7 +542,7 @@ impl Store<'_> {
 
     /// `findForSlot($engagement, $slot)`.
     pub(crate) fn mail_for(
-        &self,
+        self,
         engagement: i64,
         slot: &str,
     ) -> Result<Option<LoggedMail>, Thrown> {
@@ -558,7 +554,7 @@ impl Store<'_> {
 
     /// `findLatest($engagement, $limit)`.
     pub(crate) fn latest_mails(
-        &self,
+        self,
         engagement: i64,
         limit: usize,
     ) -> Result<Vec<LoggedMail>, Thrown> {
@@ -570,7 +566,7 @@ impl Store<'_> {
         rows.iter().map(logged_mail).collect()
     }
 
-    pub(crate) fn save_mail(&self, mail: &LoggedMail) -> Result<(), Thrown> {
+    pub(crate) fn save_mail(self, mail: &LoggedMail) -> Result<(), Thrown> {
         let values = php_array![
             mail.engagement,
             mail.attempted_at.as_str(),
@@ -587,7 +583,7 @@ impl Store<'_> {
             let sql = "UPDATE kimai2_ext_drehzettel_mail_log SET engagement_id = ?, \
                        attempted_at = ?, slot = ?, mail_trigger = ?, status = ?, recipient = ?, \
                        period_from = ?, period_to = ?, attempts = ?, error = ? WHERE id = ?";
-            return self.0.execute(sql, &followed(values, mail.id)).map(drop);
+            return self.0.execute(sql, &followed(&values, mail.id)).map(drop);
         }
         let sql = "INSERT INTO kimai2_ext_drehzettel_mail_log (engagement_id, attempted_at, slot, \
                    mail_trigger, status, recipient, period_from, period_to, attempts, error) \
@@ -596,7 +592,7 @@ impl Store<'_> {
     }
 
     /// `findForUser($user)` of `SignatureRepository`.
-    pub(crate) fn signature(&self, user: i64) -> Result<Option<Signature>, Thrown> {
+    pub(crate) fn signature(self, user: i64) -> Result<Option<Signature>, Thrown> {
         let sql = "SELECT mime, data FROM kimai2_ext_drehzettel_signature WHERE user_id = ?";
         let rows = self.0.rows(sql, &php_array![user])?;
         Ok(rows.first().map(|row| Signature {
@@ -605,7 +601,7 @@ impl Store<'_> {
         }))
     }
 
-    pub(crate) fn save_signature(&self, user: i64, signature: &Signature) -> Result<(), Thrown> {
+    pub(crate) fn save_signature(self, user: i64, signature: &Signature) -> Result<(), Thrown> {
         let sql = "INSERT INTO kimai2_ext_drehzettel_signature (user_id, mime, data) \
                    VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE mime = VALUES(mime), \
                    data = VALUES(data)";
@@ -613,16 +609,18 @@ impl Store<'_> {
         self.0.execute(sql, &values).map(drop)
     }
 
-    pub(crate) fn delete_signature(&self, user: i64) -> Result<(), Thrown> {
+    pub(crate) fn delete_signature(self, user: i64) -> Result<(), Thrown> {
         let sql = "DELETE FROM kimai2_ext_drehzettel_signature WHERE user_id = ?";
         self.0.execute(sql, &php_array![user]).map(drop)
     }
 
     /// `executed()` of `MigrationRepository`: the versions, or none if the
     /// plugin was never installed.
-    pub(crate) fn migrations(&self) -> Result<Vec<String>, Thrown> {
+    pub(crate) fn migrations(self) -> Result<Vec<String>, Thrown> {
         let table = "bundle_migration_drehzettel";
-        let known = self.0.rows("SHOW TABLES LIKE ?", &php_array![table])?;
+        let sql = "SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() \
+                   AND table_name = ?";
+        let known = self.0.rows(sql, &php_array![table])?;
         if known.is_empty() {
             return Ok(Vec::new());
         }

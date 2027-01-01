@@ -45,8 +45,15 @@ fn failure(style: &mut SymfonyStyle<'_>, message: &str) -> Result<i64> {
     Ok(FAILURE)
 }
 
+/// The texts without the empty ones and without repeated ones.
 fn list<T: AsRef<str>>(texts: &[T]) -> Value {
-    PhpArray::list(texts.iter().map(|text| text.as_ref().into())).into()
+    let mut list: Vec<&str> = Vec::new();
+    for text in texts.iter().map(|text| trim(text.as_ref())) {
+        if !text.is_empty() && !list.contains(&text) {
+            list.push(text);
+        }
+    }
+    PhpArray::list(list.into_iter().map(Value::from)).into()
 }
 
 impl ConsoleCommand for CreateClient {

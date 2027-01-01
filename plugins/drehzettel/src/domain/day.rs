@@ -183,8 +183,9 @@ impl DayResult {
             category_surcharge: categories.whole,
             category_shares: categories.shares,
             waived_category: categories.waived,
-            day_count_share: Some(number)
-                .filter(|_| rules.counts_as_day(input.kind))
+            day_count_share: rules
+                .counts_as_day(input.kind)
+                .then_some(number)
                 .and_then(|number| day_count_share(number, paid, rules)),
             counted: if is_work { paid.min(limit) } else { paid },
             number,

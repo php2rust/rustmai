@@ -1,0 +1,208 @@
+[
+ {
+  "name": "client: public",
+  "command": [
+   "kimai:oauth:client:create",
+   "New <b>",
+   "--redirect-uri",
+   "https://client.example.com/cb",
+   "--id",
+   "new-client",
+   "--public"
+  ],
+  "exit": 0
+ },
+ {
+  "name": "client: public with scopes",
+  "command": [
+   "kimai:oauth:client:create",
+   " New ",
+   "--redirect-uri",
+   " https://client.example.com/cb ",
+   "--redirect-uri",
+   "",
+   "--redirect-uri",
+   "http://127.0.0.1:1234/",
+   "--id",
+   "  other_client ",
+   "--public",
+   "--scope",
+   "read",
+   "--scope",
+   " ",
+   "--scope",
+   "write"
+  ],
+  "exit": 0
+ },
+ {
+  "name": "client: empty name",
+  "command": [
+   "kimai:oauth:client:create",
+   "  ",
+   "--redirect-uri",
+   "https://client.example.com/cb"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "client: no address",
+  "command": [
+   "kimai:oauth:client:create",
+   "New",
+   "--public"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "client: only empty addresses",
+  "command": [
+   "kimai:oauth:client:create",
+   "New",
+   "--redirect-uri",
+   " ",
+   "--public"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "client: short id",
+  "command": [
+   "kimai:oauth:client:create",
+   "New",
+   "--redirect-uri",
+   "https://client.example.com/cb",
+   "--id",
+   "ab"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "client: wrong signs in the id",
+  "command": [
+   "kimai:oauth:client:create",
+   "New",
+   "--redirect-uri",
+   "https://client.example.com/cb",
+   "--id",
+   "a b.c"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "client: id in use",
+  "command": [
+   "kimai:oauth:client:create",
+   "New",
+   "--redirect-uri",
+   "https://client.example.com/cb",
+   "--id",
+   "pub_client"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "client: no name",
+  "command": [
+   "kimai:oauth:client:create"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "purge: dry run",
+  "command": [
+   "kimai:mcp:audit:purge",
+   "--dry-run"
+  ],
+  "exit": 0
+ },
+ {
+  "name": "purge: dry run, 1 day",
+  "command": [
+   "kimai:mcp:audit:purge",
+   "--dry-run",
+   "--days",
+   "1"
+  ],
+  "exit": 0
+ },
+ {
+  "name": "purge",
+  "command": [
+   "kimai:mcp:audit:purge"
+  ],
+  "exit": 0
+ },
+ {
+  "name": "purge: 7 days",
+  "command": [
+   "kimai:mcp:audit:purge",
+   "--days",
+   "7"
+  ],
+  "exit": 0
+ },
+ {
+  "name": "purge: '0' days",
+  "command": [
+   "kimai:mcp:audit:purge",
+   "--days",
+   "0"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "purge: '-1' days",
+  "command": [
+   "kimai:mcp:audit:purge",
+   "--days",
+   "-1"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "purge: 'x' days",
+  "command": [
+   "kimai:mcp:audit:purge",
+   "--days",
+   "x"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "purge: '99999999' days",
+  "command": [
+   "kimai:mcp:audit:purge",
+   "--days",
+   "99999999"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "purge: '1.5' days",
+  "command": [
+   "kimai:mcp:audit:purge",
+   "--days",
+   "1.5"
+  ],
+  "exit": 0
+ },
+ {
+  "name": "purge: '' days",
+  "command": [
+   "kimai:mcp:audit:purge",
+   "--days",
+   ""
+  ],
+  "exit": 1
+ },
+ {
+  "name": "keys: no directory",
+  "command": [
+   "kimai:mcp:oauth:generate-keys",
+   "--key-path",
+   "/proc/x/y"
+  ],
+  "exit": 1
+ }
+]

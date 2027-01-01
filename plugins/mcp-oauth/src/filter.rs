@@ -122,11 +122,14 @@ pub(crate) fn data() -> Value {
 /// the first values of the others, for which the original shows an error.
 pub(crate) fn read(form: &FormRef) -> Result<Filter, Error> {
     let mut base = BaseQuery::new(DEFAULT_COLUMN, Order::Descending);
-    let values = if form.is_submitted() {
-        valid_values(form)?
-    } else {
-        PhpArray::new()
-    };
+    let mut values = PhpArray::new();
+    if form.is_submitted() {
+        values = valid_values(form)?;
+        // The original also uses a text that is too short.
+        values.insert("searchTerm", form.get("searchTerm")?.get_data()?);
+        let order = option(&values, "order").to_php_string().unwrap_or_default();
+        values.insert("order", Value::from(order.to_string_lossy().to_uppercase()));
+    }
     apply_base(&values, &mut base);
     if !COLUMNS.contains(&base.order_by.as_str()) {
         DEFAULT_COLUMN.clone_into(&mut base.order_by);

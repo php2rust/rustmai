@@ -71,8 +71,8 @@ pub(crate) fn all() -> Vec<Arc<dyn FormTypeInterface>> {
         })
     };
     vec![
-        form(ABSENCE_FORM, absence),
-        form(BOOKING_FORM, booking),
+        form(ABSENCE_FORM, || Ok(absence())),
+        form(BOOKING_FORM, || Ok(booking())),
         form(GROUP_FORM, group),
         form(HOLIDAY_FORM, holiday),
         Arc::new(Form {
@@ -119,7 +119,7 @@ fn refused(error: &ValidatorError) -> Error {
 /// The same field, which the user must fill. The original stops with an error
 /// if a date is missing.
 fn required(mut options: PhpArray) -> PhpArray {
-    options.insert("constraints", ConstraintObject::list(&[filled()]).into());
+    options.insert("constraints", ConstraintObject::list(&[filled()]));
     options
 }
 
@@ -142,7 +142,7 @@ fn half_day(label: &str) -> PhpArray {
 }
 
 /// `AbsenceTypeForm`. The duration is a number of hours.
-fn absence() -> Result<Fields, Error> {
+fn absence() -> Fields {
     let kinds = php_array![
         "label" => "holiday.absence.type",
         "choices" => PhpArray::list(Kind::ALL.map(|kind| kind.name().into())),
@@ -161,7 +161,7 @@ fn absence() -> Result<Fields, Error> {
         "attr" => php_array!["min" => 0, "step" => 0.25],
     ];
     let comment = php_array!["label" => "holiday.absence.comment", "required" => false];
-    Ok(vec![
+    vec![
         ("type", choice_type::CLASS, required(kinds)),
         (
             "startDate",
@@ -180,11 +180,11 @@ fn absence() -> Result<Fields, Error> {
         ),
         ("duration", number_type::CLASS, duration),
         ("comment", textarea_type::CLASS, comment),
-    ])
+    ]
 }
 
 /// `ManualBookingType`.
-fn booking() -> Result<Fields, Error> {
+fn booking() -> Fields {
     let kinds = [BOOKING_TIME, BOOKING_HOLIDAY];
     let kinds = kinds.map(|kind| (format!("holiday.booking.kind.{kind}"), Value::from(kind)));
     let kind = php_array![
@@ -200,7 +200,7 @@ fn booking() -> Result<Fields, Error> {
         "label" => "holiday.booking.comment",
         "help" => "holiday.booking.immutable_hint",
     ];
-    Ok(vec![
+    vec![
         ("kind", choice_type::CLASS, kind),
         ("amount", number_type::CLASS, amount),
         (
@@ -209,7 +209,7 @@ fn booking() -> Result<Fields, Error> {
             required(day("holiday.booking.date")),
         ),
         ("comment", textarea_type::CLASS, comment),
-    ])
+    ]
 }
 
 fn filled() -> Arc<dyn Constraint> {
@@ -262,7 +262,7 @@ fn holiday() -> Result<Fields, Error> {
     let range = range.map_err(|error| refused(&error))?;
     let mut date = day("holiday.public_holiday.date");
     let rules: [Arc<dyn Constraint>; 2] = [filled(), Arc::new(range)];
-    date.insert("constraints", ConstraintObject::list(&rules).into());
+    date.insert("constraints", ConstraintObject::list(&rules));
     let label = "holiday.public_holiday.name";
     Ok(vec![
         ("date", DATE_PICKER_TYPE, date),

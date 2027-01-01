@@ -176,7 +176,7 @@ fn user_form(page: &Page<'_>, user: i64, year: i64) -> Result<Value, Throwable> 
     let user = crate::access::entity(page.services(), user).map_err(throwable)?;
     let user = user.map_or(Value::Null, Value::Object);
     let field = php_array!["label" => false, "required" => true];
-    page.choice_form(action, USER_TYPE, field, ("user", user))
+    page.choice_form(action, USER_TYPE, &field, ("user", user))
 }
 
 /// The links to the other years.
@@ -230,7 +230,7 @@ fn index(
     ];
     let title = page.trans("holiday.page.absence", &php_array!["%year%" => year])?;
     let setup = PageSetup::new(title)
-        .with_entity_actions("holiday_absences", "index", actions.into())
+        .with_entity_actions("holiday_absences", "index", actions)
         .with_help(HELP);
     let days = summary.days.into_iter();
     let days = days.map(|(id, days)| (Key::Int(id), days.into()));

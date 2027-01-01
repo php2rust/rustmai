@@ -97,13 +97,12 @@ fn decide(
 ) -> Result<Response, Throwable> {
     let page = Page::new(services, request, PERMISSION)?;
     page.check_token(TOKEN)?;
-    let absences = match ids {
-        Some(ids) => load(&page, ids)?,
-        None => {
-            let mut ids = sent(&page)?;
-            ids.retain(|id| *id > 0);
-            load(&page, &ids)?
-        }
+    let absences = if let Some(ids) = ids {
+        load(&page, ids)?
+    } else {
+        let mut ids = sent(&page)?;
+        ids.retain(|id| *id > 0);
+        load(&page, &ids)?
     };
     check(&page, &absences)?;
     let settings = Settings::load(&services.database).map_err(throwable)?;

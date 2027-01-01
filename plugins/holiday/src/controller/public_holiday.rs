@@ -134,7 +134,7 @@ impl<'a> Dialog<'a> {
     fn show(self, page: &Page<'_>, form: &FormRef) -> Result<Response, Throwable> {
         let mut title = page.text(self.title)?;
         if let Some(context) = self.context {
-            title += &format!(" · {context}");
+            title = format!("{title} · {context}");
         }
         let parameters = php_array![
             "page_setup" => setup(self.title, HELP),
