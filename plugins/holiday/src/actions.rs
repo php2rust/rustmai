@@ -1,7 +1,7 @@
 //! `EventSubscriber/Actions/`: the buttons of the pages and of the rows.
 
 use kimai_rs::date_time_factory::utc_date;
-use kimai_rs::doctrine::entity::{id_of, text};
+use kimai_rs::doctrine::entity::text;
 use kimai_rs::error::{exception, throwable};
 use kimai_rs::format::month_and_year;
 use kimai_rs::page_actions::{Actions, Buttons};
@@ -16,6 +16,7 @@ use twig::Error;
 
 use crate::access::Access;
 use crate::controller::{DECISION_TOKEN, HOLIDAY_TOKEN};
+use crate::locks::id_of;
 use crate::model::{Status, current_year};
 use crate::store::Store;
 
@@ -150,10 +151,10 @@ fn absence_row(buttons: &Buttons<'_>, actions: &mut Actions) -> Result<(), Error
 /// `ContractLinksSubscriber`: a menu in the page with the working times.
 fn contract_links(buttons: &Buttons<'_>, actions: &mut Actions) -> Result<(), Error> {
     let (context, payload) = (buttons.context, buttons.payload);
-    let Some(user) = payload.get(&Key::from("user")).and_then(Value::as_object) else {
+    let Some(user) = payload.get(&Key::from("user")) else {
         return Ok(());
     };
-    let user = user_parameter(buttons, id_of(user)?.unwrap_or_default());
+    let user = user_parameter(buttons, id_of(user)?);
     let date = match field(payload, "year") {
         Value::Object(year) => match year.call_method("getYear", &[]) {
             Some(date) => date_of(&date?),
@@ -176,11 +177,18 @@ fn contract_links(buttons: &Buttons<'_>, actions: &mut Actions) -> Result<(), Er
         actions.add_to_submenu(MENU, "holiday_booking", action);
     }
     if context.can("view_booking_contract")? {
-        let locale = context.locale.unwrap_or(context.texts);
-        let texts = RequestTranslator::new(locale.to_owned());
+        let locale = match (context.locale, context.database.services()) {
+            (Some(locale), _) => locale.to_owned(),
+            (None, Some(services)) => {
+                let access = Access::new(&services).map_err(|error| exception(&error))?;
+                access.user.locale().to_owned()
+            }
+            _ => context.texts.to_owned(),
+        };
+        let texts = RequestTranslator::new(locale.clone());
         for month in 1..=12 {
             let first = utc_date(&format!("{year:04}-{month:02}-01"))?;
-            let label = php_array!["%month%" => month_and_year(locale, &first)?];
+            let label = php_array!["%month%" => month_and_year(&locale, &first)?];
             let title = texts.trans(Some(b"holiday.pdf_month"), &label, Some("messages"), None)?;
             let values = php_array!["year" => year, "month" => month, "user" => user.clone()];
             let action = php_array![
@@ -209,10 +217,10 @@ fn contract_month(buttons: &Buttons<'_>, actions: &mut Actions) -> Result<(), Er
     let call = |method| month.call_method(method, &[]).transpose();
     let user = call("getUser")?.unwrap_or_default();
     let date = call("getMonth")?.as_ref().and_then(date_of);
-    let (Some(user), Some(date)) = (user.as_object(), date) else {
+    let Some(date) = date else {
         return Ok(());
     };
-    let user = id_of(user)?.unwrap_or_default();
+    let user = id_of(&user)?;
     let number = |format| date.format(format).parse::<i64>().unwrap_or_default();
     let (year, month) = (number("Y"), number("n"));
     let locks = Store(context.database).locks(user, year)?;

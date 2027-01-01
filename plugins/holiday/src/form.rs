@@ -55,6 +55,12 @@ struct Form {
     rules: fn() -> Vec<Arc<dyn Constraint>>,
 }
 
+/// The data of a form that starts empty.
+pub(crate) fn empty(names: &[&str]) -> Value {
+    let fields = names.iter().map(|name| (*name, Value::Null));
+    StdClass::object(fields.collect())
+}
+
 /// The form types of the plugin.
 pub(crate) fn all() -> Vec<Arc<dyn FormTypeInterface>> {
     let form = |class, fields| -> Arc<dyn FormTypeInterface> {

@@ -25,7 +25,7 @@ use super::{number, numbers, year};
 use crate::access::require;
 use crate::calculator::Calculator;
 use crate::contract::Contract;
-use crate::form::{BOOKING_FORM, property};
+use crate::form::{BOOKING_FORM, empty, property};
 use crate::model::{Amount, BOOKING_TIME, Booking, date_value, year_of};
 use crate::page::{After, Page, Target, form_view, setup};
 use crate::settings::Settings;
@@ -224,9 +224,10 @@ fn create_booking(
     let page = Page::new(services, request, "create_booking_contract")?;
     let user = page.access.target(request)?.id();
     let store = page.store();
+    let data = empty(&["kind", "amount", "bookingDate", "comment"]);
     let form = services
         .form_factory(request, &page.access.user)?
-        .create(BOOKING_FORM, Value::Null, PhpArray::new())
+        .create(BOOKING_FORM, data, PhpArray::new())
         .map_err(throwable)?;
     form.handle_request(&RequestObject::value(request.clone()))
         .map_err(throwable)?;

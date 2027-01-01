@@ -284,3 +284,13 @@ debug = false
 opt-level = 3
 [profile.dev.package.blowfish]
 opt-level = 3
+# The plugin `mcp-oauth` makes RSA keys of 4096 bits, and it derives a key for
+# each token.
+[profile.dev.package.crypto-bigint]
+opt-level = 3
+[profile.dev.package.crypto-primes]
+opt-level = 3
+[profile.dev.package.pbkdf2]
+opt-level = 3
+[profile.dev.package.sha2]
+opt-level = 3

@@ -1,0 +1,9 @@
+kimai:
+    permissions:
+        roles:
+            ROLE_USER:
+                - 'mcp_access'
+            ROLE_SUPER_ADMIN:
+                - 'oauth_client_manage'
+                - 'mcp_audit_view'
+                - 'mcp_audit_manage'

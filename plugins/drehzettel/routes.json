@@ -1,0 +1,408 @@
+{
+  "drehzettel_engagement_new": {
+    "path": "/{_locale}/drehzettel/engagement/new",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\EngagementController::new",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_engagement_edit": {
+    "path": "/{_locale}/drehzettel/engagement/{id}/edit",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\EngagementController::edit",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_engagement_rules": {
+    "path": "/{_locale}/drehzettel/engagement/{id}/rules",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\EngagementController::rules",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_engagement_delete": {
+    "path": "/{_locale}/drehzettel/engagement/{id}/delete",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\EngagementController::delete",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_week_mail": {
+    "path": "/{_locale}/drehzettel/{id}/week/{year}/{week}/mail",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\MailController::mail",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "year": "\\d+",
+      "week": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_mail_settings": {
+    "path": "/{_locale}/drehzettel/{id}/mail/settings",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\MailController::settings",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_overview": {
+    "path": "/{_locale}/drehzettel/",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\OverviewController::index",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_ruleset_list": {
+    "path": "/{_locale}/drehzettel/ruleset/",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\RulesetController::list",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_ruleset_view": {
+    "path": "/{_locale}/drehzettel/ruleset/view/{key}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\RulesetController::view",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_ruleset_new": {
+    "path": "/{_locale}/drehzettel/ruleset/new/{from}",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\RulesetController::new",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_ruleset_edit": {
+    "path": "/{_locale}/drehzettel/ruleset/{id}/edit",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\RulesetController::edit",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_ruleset_delete": {
+    "path": "/{_locale}/drehzettel/ruleset/{id}/delete",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\RulesetController::delete",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_signature": {
+    "path": "/{_locale}/drehzettel/signature/",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\SignatureController::edit",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_signature_delete": {
+    "path": "/{_locale}/drehzettel/signature/delete",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\SignatureController::delete",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_week": {
+    "path": "/{_locale}/drehzettel/{id}/week/{year}/{week}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "year": null,
+      "week": null,
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\WeekController::week",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "year": "\\d+",
+      "week": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_month": {
+    "path": "/{_locale}/drehzettel/{id}/month/{year}/{month}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "year": null,
+      "month": null,
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\WeekController::month",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "year": "\\d{4}",
+      "month": "0?[1-9]|1[0-2]",
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_week_save": {
+    "path": "/{_locale}/drehzettel/{id}/week/{year}/{week}/save",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\WeekController::save",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "year": "\\d+",
+      "week": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_week_azv": {
+    "path": "/{_locale}/drehzettel/{id}/week/{year}/{week}/azv",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\WeekController::azvDay",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "year": "\\d+",
+      "week": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_week_preview": {
+    "path": "/{_locale}/drehzettel/{id}/week/{year}/{week}/preview",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\WeekController::preview",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "year": "\\d+",
+      "week": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_week_pdf": {
+    "path": "/{_locale}/drehzettel/{id}/pdf/{year}/{week}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\WeekController::pdf",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "year": "\\d+",
+      "week": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_month_pdf": {
+    "path": "/{_locale}/drehzettel/{id}/pdf/month/{year}/{month}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\WeekController::monthPdf",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "year": "\\d+",
+      "month": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_api_ping": {
+    "path": "/api/drehzettel/ping",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\Api\\DrehzettelApiController::ping"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_api_engagement_status": {
+    "path": "/api/drehzettel/v1/engagement-status",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\Api\\DrehzettelApiController::engagementStatus"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_api_engagements": {
+    "path": "/api/drehzettel/v1/engagements",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\Api\\DrehzettelApiController::engagementList"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_api_engagement_azv": {
+    "path": "/api/drehzettel/v1/engagements/{id}/azv",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\Api\\DrehzettelApiController::engagementAzv"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_api_film_day_get": {
+    "path": "/api/drehzettel/v1/film-days/{date}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\Api\\DrehzettelApiController::filmDayGet"
+    },
+    "requirements": {
+      "date": "\\d{4}-\\d{2}-\\d{2}",
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_api_film_day_put": {
+    "path": "/api/drehzettel/v1/film-days/{date}",
+    "methods": [
+      "PUT"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\Api\\DrehzettelApiController::filmDayPut"
+    },
+    "requirements": {
+      "date": "\\d{4}-\\d{2}-\\d{2}",
+      "_locale": "%app_locales%"
+    }
+  },
+  "drehzettel_api_day_summary": {
+    "path": "/api/drehzettel/v1/days/{date}/summary",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\DrehzettelBundle\\Controller\\Api\\DrehzettelApiController::daySummary"
+    },
+    "requirements": {
+      "date": "\\d{4}-\\d{2}-\\d{2}",
+      "_locale": "%app_locales%"
+    }
+  }
+}

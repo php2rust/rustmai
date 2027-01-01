@@ -1,0 +1,126 @@
+{% extends 'base.html.twig' %}
+
+{% block main %}
+    <div class="row g-3 mb-3">
+        <div class="col-12">
+            <a class="btn btn-outline-primary" href="{{ path('mcp_admin_grants') }}">View Grants & Tokens</a>
+        </div>
+    </div>
+
+    {% if revealed_secret is not null %}
+        <div class="alert alert-warning" role="alert">
+            <h4 class="alert-title">Client secret (shown once)</h4>
+            <p class="mb-1"><strong>client_id:</strong> <code>{{ revealed_secret.client_id }}</code></p>
+            <p class="mb-0"><strong>client_secret:</strong> <code>{{ revealed_secret.client_secret }}</code></p>
+        </div>
+    {% endif %}
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3 class="card-title">Create OAuth client</h3>
+        </div>
+        <div class="card-body">
+            <form method="post" action="{{ path('mcp_admin_client_create') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('mcp_client_create') }}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="create_name">Name</label>
+                        <input class="form-control" id="create_name" type="text" name="name" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="create_client_id">Client ID (optional)</label>
+                        <input class="form-control" id="create_client_id" type="text" name="client_id" placeholder="kimai_xxx">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="create_redirect_uris">Redirect URIs (one per line)</label>
+                        <textarea class="form-control" id="create_redirect_uris" name="redirect_uris" rows="4" required></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="create_scopes">Allowed scopes (one per line)</label>
+                        <textarea class="form-control" id="create_scopes" name="allowed_scopes" rows="4"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-check">
+                            <input class="form-check-input" type="checkbox" name="is_confidential" value="1" checked>
+                            <span class="form-check-label">Confidential client (has client secret)</span>
+                        </label>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-primary" type="submit">Create client</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Registered OAuth clients</h3>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Client ID</th>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Redirect URIs</th>
+                    <th>Scopes</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for client in clients %}
+                    {% set update_form_id = 'mcp-client-update-' ~ client.id %}
+                    <tr>
+                        <td>{{ client.id }}</td>
+                        <td><code>{{ client.clientId }}</code></td>
+                        <td>
+                            <input class="form-control form-control-sm" type="text" name="name" value="{{ client.name }}" form="{{ update_form_id }}" required>
+                        </td>
+                        <td>
+                            <label class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" name="is_confidential" value="1" form="{{ update_form_id }}" {% if client.confidential %}checked{% endif %}>
+                                <span class="form-check-label">{{ client.confidential ? 'Confidential' : 'Public' }}</span>
+                            </label>
+                        </td>
+                        <td>
+                            <textarea class="form-control form-control-sm" name="redirect_uris" rows="3" form="{{ update_form_id }}" required>{{ client.redirectUris|join("\n") }}</textarea>
+                        </td>
+                        <td>
+                            <textarea class="form-control form-control-sm" name="allowed_scopes" rows="3" form="{{ update_form_id }}">{{ client.allowedScopes|join("\n") }}</textarea>
+                        </td>
+                        <td>
+                            <form id="{{ update_form_id }}" method="post" action="{{ path('mcp_admin_client_update', {'id': client.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('mcp_client_update_' ~ client.id) }}">
+                            </form>
+                            <button class="btn btn-sm btn-primary" type="submit" form="{{ update_form_id }}">Save</button>
+                            <div class="d-flex flex-wrap gap-1 mt-2">
+                                {% if client.confidential %}
+                                    <form method="post" action="{{ path('mcp_admin_client_rotate_secret', {'id': client.id}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('mcp_client_rotate_' ~ client.id) }}">
+                                        <button class="btn btn-sm btn-outline-secondary" type="submit">Rotate secret</button>
+                                    </form>
+                                {% endif %}
+                                <form method="post" action="{{ path('mcp_admin_client_revoke', {'id': client.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('mcp_client_revoke_' ~ client.id) }}">
+                                    <button class="btn btn-sm btn-outline-warning" type="submit">Revoke all</button>
+                                </form>
+                                <form method="post" action="{{ path('mcp_admin_client_delete', {'id': client.id}) }}" onsubmit="return confirm('Delete this client?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('mcp_client_delete_' ~ client.id) }}">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="7">No OAuth clients found.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

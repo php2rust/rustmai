@@ -4,7 +4,7 @@ use kimai_rs::date_time_factory::{modify, utc_date};
 use kimai_rs::doctrine::entity::text;
 use kimai_rs::services::Services;
 use kimai_rs::user::User;
-use kimai_rs::working_time::latest_approval;
+use kimai_rs::working_time::last_approved_day;
 use php2rs_compatibility_tools::value::Thrown;
 
 use crate::access::entity;
@@ -71,11 +71,8 @@ impl<'a> Approval<'a> {
     /// `assertRangeNotLocked($user, $start, $end)`.
     fn check_lock(&self, absence: &Absence) -> Result<(), Problem> {
         let locked = || Err(Problem::Refused("holiday.error.month_locked"));
-        let (database, configuration) = (&self.services.database, &self.services.configuration);
-        if let Some(user) = self.owner(absence)?
-            && let Some(until) = latest_approval(database, &user, Some(configuration))?
-            && absence.start <= until.format(DAY)
-        {
+        let approved = last_approved_day(&self.services.database, absence.user)?;
+        if approved.is_some_and(|day| absence.start <= day) {
             return locked();
         }
         let mut month = modify(&utc_date(&absence.start)?, "first day of this month")?;

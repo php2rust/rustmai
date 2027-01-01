@@ -458,7 +458,8 @@ pub(super) fn prepare_preferences(services: &Services, user: &Object) -> Result<
         let is_granted = services.is_granted_on(attribute, subject);
         is_granted.map_err(|error| Error::logic(error.to_string()))
     };
-    let menu = MainMenu::new(&Value::new_object(signed_in(services)?), &check);
+    let viewer = Value::new_object(signed_in(services)?);
+    let menu = MainMenu::new(&viewer, &services.database, &check);
     let menu = menu.map_err(|error| message(error.to_string()))?;
     let is_granted = |attribute: &str, subject: &Value| services.is_granted_on(attribute, subject);
     let rates = is_granted("hourly-rate", &Value::Object(user.clone()))?.into();

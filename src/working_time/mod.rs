@@ -30,14 +30,24 @@ fn first(rows: &[PhpArray], name: &str) -> Option<Value> {
     Some(row.get(&Key::from(name)).cloned().unwrap_or_default())
 }
 
-/// `getLatestApprovalDate($user)` of the repository.
-fn last_approved_day(database: &RequestDatabase, user: i64) -> Result<Option<String>, Thrown> {
+/// `getLatestApprovalDate($user)` of the repository: the last approved day as
+/// `Y-m-d`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn last_approved_day(database: &RequestDatabase, user: i64) -> Result<Option<String>, Thrown> {
     let days = database.rows(
         "SELECT MAX(DATE(date)) AS day FROM kimai2_working_times \
          WHERE user_id = ? AND approved_at IS NOT NULL",
         &php_array![user],
     )?;
-    let day = first(&days, "day").as_ref().and_then(text);
+    Ok(first(&days, "day").as_ref().and_then(text))
+}
+
+/// The last approved day in the format of the preference.
+fn latest_for_preference(database: &RequestDatabase, user: i64) -> Result<Option<String>, Thrown> {
+    let day = last_approved_day(database, user)?;
     Ok(day.map(|day| format!("{day} 00:00:00")))
 }
 
@@ -59,7 +69,7 @@ pub fn latest_approval(
     let date = if let Some(value) = first(&stored, "value") {
         text(&value)
     } else {
-        let date = last_approved_day(database, user.id())?;
+        let date = latest_for_preference(database, user.id())?;
         if let Some(entity) = run_now(database.manager()?.find(USER, user.id().into()))? {
             if let Some(configuration) = configuration {
                 add_default_preferences(configuration, &entity)?;

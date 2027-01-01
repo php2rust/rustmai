@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block main %}
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8 col-xl-7">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Authorize external connector</h3>
+                </div>
+                <div class="card-body">
+                    <p class="mb-3">
+                        <strong>{{ client.name }}</strong>
+                        (<code>{{ client.clientId }}</code>)
+                        wants to connect to your Kimai account.
+                    </p>
+
+                    <div class="mb-3">
+                        <div><strong>Signed in as:</strong> {{ user.displayName ?: user.userIdentifier }}</div>
+                        <div><strong>Redirect host:</strong> {{ redirect_uri_host ?: 'unknown' }}</div>
+                        <div><strong>MCP resource:</strong> <code>/mcp</code></div>
+                    </div>
+
+                    <div class="mb-4">
+                        <strong>Requested scope:</strong>
+                        {% if scope_tokens is empty %}
+                            <div class="text-body-secondary">No explicit scopes requested.</div>
+                        {% else %}
+                            <div class="d-flex flex-wrap gap-1 mt-2">
+                                {% for token in scope_tokens %}
+                                    <span class="badge bg-secondary-lt">{{ token }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <form method="post" action="{{ path('mcp_oauth_authorize') }}" class="d-flex flex-wrap gap-2">
+                        <input type="hidden" name="_token" value="{{ csrf_token('mcp_oauth_authorize') }}">
+                        <input type="hidden" name="client_id" value="{{ authorize_request.client_id }}">
+                        <input type="hidden" name="response_type" value="{{ authorize_request.response_type }}">
+                        <input type="hidden" name="redirect_uri" value="{{ authorize_request.redirect_uri }}">
+                        {% if authorize_request.state is not null %}
+                            <input type="hidden" name="state" value="{{ authorize_request.state }}">
+                        {% endif %}
+                        {% if authorize_request.scope is not empty %}
+                            <input type="hidden" name="scope" value="{{ authorize_request.scope }}">
+                        {% endif %}
+                        {% if authorize_request.code_challenge is not empty %}
+                            <input type="hidden" name="code_challenge" value="{{ authorize_request.code_challenge }}">
+                            <input type="hidden" name="code_challenge_method" value="{{ authorize_request.code_challenge_method }}">
+                        {% endif %}
+
+                        <button class="btn btn-primary" type="submit" name="decision" value="approve">Authorize</button>
+                        <button class="btn btn-outline-secondary" type="submit" name="decision" value="deny">Deny</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

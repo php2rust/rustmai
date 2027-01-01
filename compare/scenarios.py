@@ -111,7 +111,8 @@ class Browser:
         except urllib.error.HTTPError as error:
             answer = error
         target = (answer.headers.get("Location") or "").replace(self.address, "")
-        return answer.status, target, answer.read().decode(errors="replace")
+        page = answer.read().decode(errors="replace").replace(self.address, "")
+        return answer.status, target, page
 
 
 def plain(page: str) -> list[str]:

@@ -1,0 +1,189 @@
+{% extends 'base.html.twig' %}
+
+{% form_theme form 'form/search.html.twig' %}
+
+{% set filter_count = filter.countFilter() %}
+{% set has_results = pagination.getNbResults() > 0 %}
+{% set form_name = form.vars.full_name %}
+
+{% set sort_base = pagination_route_params %}
+{% set sort_base = sort_base|merge({(form_name ~ '[page]'): 1}) %}
+
+{% macro sort_link(column, label, filter, sort_base, form_name) %}
+    {% set is_active = filter.getOrderBy() == column %}
+    {% set current_order = filter.getOrder()|lower %}
+    {% set next_order = is_active and current_order == 'asc' ? 'DESC' : 'ASC' %}
+    {% set class = 'sortable sorting' %}
+    {% if is_active %}
+        {% set class = 'sortable sorting_' ~ current_order %}
+    {% endif %}
+    {% set params = sort_base|merge({
+        (form_name ~ '[orderBy]'): column,
+        (form_name ~ '[order]'): next_order,
+    }) %}
+    <th class="{{ class }}" aria-sort="{{ is_active ? (current_order == 'asc' ? 'ascending' : 'descending') : 'none' }}">
+        <a href="{{ path('mcp_admin_audit_index', params) }}" class="text-reset text-decoration-none">{{ label }}</a>
+    </th>
+{% endmacro %}
+
+{% import _self as sorters %}
+
+{% block status %}
+    {% from "macros/status.html.twig" import status_count %}
+    {{ status_count(pagination.getNbResults()) }}
+{% endblock %}
+
+{% block table_actions %}
+    <div class="btn-list">
+        {{ form_start(form, {'attr': {'class': 'searchform'}}) }}
+        <div class="input-group inline-search position-static flex-nowrap">
+            <button type="button"
+                    class="btn dropdown-toggle"
+                    data-bs-toggle="dropdown"
+                    data-bs-auto-close="false"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    id="mcp-audit-filter-btn"
+                    title="{{ 'search_filter'|trans }}">
+                {{ icon('filter', true) }}
+                {% if filter_count > 0 %}
+                    <span class="badge badge-notification bg-primary text-primary-fg ms-1 d-none d-sm-inline">{{ filter_count }}</span>
+                {% endif %}
+            </button>
+            <div class="dropdown-menu p-3 search-dropdown" data-popper-placement="bottom-start" aria-labelledby="mcp-audit-filter-btn" style="min-width: 24rem;">
+                {{ form_row(form.daterange) }}
+                {{ form_row(form.clients) }}
+                {{ form_row(form.users) }}
+                {{ form_row(form.tools) }}
+                {{ form_row(form.statuses) }}
+                {{ form_row(form.size) }}
+                {# hidden pagination/sort state needs to ride along with the form; render here so
+                   the form_widget(form.searchTerm) below is the only emission of that field. #}
+                {{ form_widget(form.page) }}
+                {{ form_widget(form.orderBy) }}
+                {{ form_widget(form.order) }}
+                <div class="row mt-3">
+                    <div class="col-12 d-flex justify-content-between gap-2">
+                        {% if filter_count > 0 %}
+                            <a href="{{ path('mcp_admin_audit_index') }}" class="btn btn-outline-secondary">{{ icon('cancel', true) }} {{ 'remove_filter'|trans }}</a>
+                        {% else %}
+                            <span></span>
+                        {% endif %}
+                        <button type="submit" class="btn btn-primary">{{ 'search'|trans }}</button>
+                    </div>
+                </div>
+            </div>
+            {{ form_widget(form.searchTerm, {'attr': {'class': 'form-control'}}) }}
+            <span class="input-group-text">
+                <button type="submit" class="btn btn-icon btn-sm btn-ghost-secondary p-1" data-toggle="tooltip" title="{{ 'search'|trans }}">
+                    {{ icon('search') }}
+                </button>
+                {% if filter_count > 0 %}
+                    <a class="btn btn-icon btn-sm btn-ghost-secondary p-1 text-orange" href="{{ path('mcp_admin_audit_index') }}" data-toggle="tooltip" title="{{ 'remove_filter'|trans }}">
+                        {{ icon('cancel') }}
+                    </a>
+                {% endif %}
+            </span>
+        </div>
+        {{ form_end(form) }}
+
+        {% if is_granted('mcp_audit_manage') and purgeable_count > 0 %}
+            <form method="post" action="{{ path('mcp_admin_audit_purge') }}"
+                  onsubmit="return confirm('Permanently delete {{ purgeable_count }} audit log entries?');"
+                  class="d-inline">
+                <input type="hidden" name="_token" value="{{ csrf_token('mcp_audit_purge') }}">
+                <button type="submit" class="btn btn-outline-danger" data-toggle="tooltip"
+                        title="Purge {{ purgeable_count }} entries older than {{ purge_cutoff|date('Y-m-d') }} (retention: {{ retention_days }} day{{ retention_days == 1 ? '' : 's' }})">
+                    {{ icon('trash', true) }}
+                    Purge ({{ purgeable_count }})
+                </button>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block main %}
+    {% if not has_results %}
+        <div class="card data_table">
+            <div class="card-body">
+                <p class="text-body-secondary mb-0">No audit log entries match the current filters.</p>
+            </div>
+        </div>
+    {% else %}
+        <div class="card data_table datatable_mcp_audit">
+            <div class="card-body p-0 table-responsive">
+                <div class="dataTables_wrapper form-inline">
+                    <table class="table table-hover dataTable" role="grid">
+                        <thead class="sticky-top">
+                            <tr>
+                                {{ sorters.sort_link('createdAt', 'date'|trans, filter, sort_base, form_name) }}
+                                <th>{{ 'user'|trans }}</th>
+                                <th>OAuth client</th>
+                                {{ sorters.sort_link('toolName', 'Tool', filter, sort_base, form_name) }}
+                                {{ sorters.sort_link('status', 'status'|trans, filter, sort_base, form_name) }}
+                                {{ sorters.sort_link('durationMs', 'Duration', filter, sort_base, form_name) }}
+                                <th>{{ 'ip'|trans }}</th>
+                                <th class="actions text-center" style="width: 3rem;"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in pagination %}
+                                <tr>
+                                    <td><code>{{ log.createdAt|date('Y-m-d H:i:s') }}</code></td>
+                                    <td>{{ log.user.displayName ?? log.user.userIdentifier }}</td>
+                                    <td>
+                                        {% if log.client %}
+                                            {{ log.client.name }} <small class="text-body-secondary">({{ log.client.clientId }})</small>
+                                        {% elseif log.clientLabel %}
+                                            <span class="text-body-secondary">{{ log.clientLabel }} (deleted)</span>
+                                        {% else %}
+                                            <span class="text-body-secondary">—</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><code>{{ log.toolName }}</code></td>
+                                    <td>
+                                        {% if log.status == 'success' %}
+                                            <span class="badge bg-success-lt">success</span>
+                                        {% elseif log.status == 'unauthorized' %}
+                                            <span class="badge bg-warning-lt">unauthorized</span>
+                                        {% else %}
+                                            <span class="badge bg-danger-lt">error</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">{{ log.durationMs is null ? '—' : log.durationMs ~ ' ms' }}</td>
+                                    <td><small class="text-body-secondary">{{ log.ip ?? '—' }}</small></td>
+                                    <td class="actions text-center" style="width: 3rem; white-space: nowrap;">
+                                        <a href="{{ path('mcp_admin_audit_show', {id: log.id}) }}"
+                                           class="link-secondary"
+                                           data-toggle="tooltip"
+                                           title="View details">
+                                            {{ icon('display', true) }}
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer d-flex align-items-center">
+                <p class="d-none d-sm-block m-0 text-body-secondary">
+                    {{ 'pagination'|trans({
+                        '%start%': pagination.getCurrentPageOffsetStart(),
+                        '%end%': pagination.getCurrentPageOffsetEnd(),
+                        '%total%': pagination.getNbResults(),
+                    }) }}
+                </p>
+                {{ pagination(pagination, {
+                    'routeName': 'mcp_admin_audit_index',
+                    'routeParams': pagination_route_params|merge({
+                        (form_name ~ '[orderBy]'): filter.getOrderBy(),
+                        (form_name ~ '[order]'): filter.getOrder(),
+                    }),
+                    'pageParameter': '[' ~ form_name ~ '][page]',
+                    'css_container_class': 'pagination m-0 ms-auto d-print-none',
+                }) }}
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

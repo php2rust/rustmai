@@ -42,6 +42,7 @@ rustmai-dash-news = { path = "../dash-news" }
 rustmai-deduction-time = { path = "../deduction-time" }
 rustmai-description-suggestions = { path = "../description-suggestions" }
 rustmai-dompdf-renderer = { path = "../dompdf-renderer" }
+rustmai-drehzettel = { path = "../drehzettel" }
 rustmai-duration-rounding = { path = "../duration-rounding" }
 rustmai-easy-backup = { path = "../easy-backup" }
 rustmai-expenses = { path = "../expenses" }
@@ -66,6 +67,7 @@ rustmai-lockdown-per-user = { path = "../lockdown-per-user" }
 rustmai-login-alerts = { path = "../login-alerts" }
 rustmai-loopback-auth = { path = "../loopback-auth" }
 rustmai-management-reports = { path = "../management-reports" }
+rustmai-mcp-oauth = { path = "../mcp-oauth" }
 rustmai-mcp-server = { path = "../mcp-server" }
 rustmai-missing-hours = { path = "../missing-hours" }
 rustmai-mobile-gps = { path = "../mobile-gps" }

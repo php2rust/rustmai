@@ -484,7 +484,8 @@
   "action": "/en/holiday/absence/902/delete",
   "plain_fields": {
    "_token": "{token}"
-  }
+  },
+  "denied": true
  },
  {
   "name": "delete 901 as worker",
@@ -495,7 +496,8 @@
   "action": "/en/holiday/absence/901/delete",
   "plain_fields": {
    "_token": "{token}"
-  }
+  },
+  "denied": true
  },
  {
   "name": "delete 912 as worker",
@@ -506,7 +508,8 @@
   "action": "/en/holiday/absence/912/delete",
   "plain_fields": {
    "_token": "{token}"
-  }
+  },
+  "denied": true
  },
  {
   "name": "approve 902 as boss",
@@ -539,7 +542,8 @@
   "action": "/en/holiday/absence/902/approve",
   "plain_fields": {
    "_token": "{token}"
-  }
+  },
+  "denied": true
  },
  {
   "name": "approve 901 as boss",
@@ -572,7 +576,8 @@
   "action": "/en/holiday/absence/911/approve",
   "plain_fields": {
    "_token": "{token}"
-  }
+  },
+  "denied": true
  },
  {
   "name": "approve 912 as lead",
@@ -594,7 +599,8 @@
   "action": "/en/holiday/absence/914/approve",
   "plain_fields": {
    "_token": "{token}"
-  }
+  },
+  "denied": true
  },
  {
   "name": "approve 915 as boss",
@@ -616,7 +622,8 @@
   "action": "/en/holiday/absence/99/approve",
   "plain_fields": {
    "_token": "{token}"
-  }
+  },
+  "denied": true
  },
  {
   "name": "reject 902 as boss",
@@ -649,7 +656,8 @@
   "action": "/en/holiday/absence/902/reject",
   "plain_fields": {
    "_token": "{token}"
-  }
+  },
+  "denied": true
  },
  {
   "name": "reject 901 as boss",
@@ -682,7 +690,8 @@
   "action": "/en/holiday/absence/911/reject",
   "plain_fields": {
    "_token": "{token}"
-  }
+  },
+  "denied": true
  },
  {
   "name": "reject 912 as lead",
@@ -704,7 +713,8 @@
   "action": "/en/holiday/absence/914/reject",
   "plain_fields": {
    "_token": "{token}"
-  }
+  },
+  "denied": true
  },
  {
   "name": "reject 915 as boss",
@@ -726,6 +736,7 @@
   "action": "/en/holiday/absence/99/reject",
   "plain_fields": {
    "_token": "{token}"
-  }
+  },
+  "denied": true
  }
 ]

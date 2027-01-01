@@ -94,6 +94,20 @@ const NO_WORKDAY: &str = "holiday-timesheet-non-workday-01";
 /// The plugin.
 pub struct Holiday;
 
+/// `HolidayBundleLookup` of other plugins: the day (`Y-m-d`) is a holiday of
+/// the group of the user.
+///
+/// # Errors
+///
+/// The database does not answer.
+pub fn is_holiday(database: &RequestDatabase, user: &User, day: &str) -> Result<bool, Thrown> {
+    let store = Store(database);
+    let Some(group) = contract::group_of(store, user)? else {
+        return Ok(false);
+    };
+    Ok(!store.holidays(group.id, day, day)?.is_empty())
+}
+
 impl Plugin for Holiday {
     fn metadata(&self) -> Metadata {
         Metadata {

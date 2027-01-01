@@ -1,19 +1,24 @@
 //! `Twig/MonthLockExtension.php`.
 
+use kimai_rs::doctrine::entity;
 use kimai_rs::twig::functions::services;
+use kimai_rs::user::User;
 use php2rs_compatibility_tools::value::ops::to_int;
-use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use twig::Error;
 use twig::runtime::Call;
 
 use crate::store::Store;
 
-/// The id of a user, who can be an entity or the signed-in user.
-fn id_of(user: &Value) -> Result<i64, Error> {
-    let id = user
-        .as_object()
-        .and_then(|user| user.call_method("getId", &[]));
-    Ok(id.transpose()?.as_ref().map_or(0, to_int))
+/// The id of a user, who can be an entity or a plain value.
+pub(crate) fn id_of(user: &Value) -> Result<i64, Thrown> {
+    let Some(user) = user.as_object() else {
+        return Ok(0);
+    };
+    if let Some(user) = user.downcast_ref::<User>() {
+        return Ok(user.id());
+    }
+    Ok(entity::id_of(user)?.unwrap_or_default())
 }
 
 /// `holiday_month_locks($user, $year)`: if the absences of each month are

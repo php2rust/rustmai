@@ -1,0 +1,2 @@
+CREATE TABLE kimai2_ext_drehzettel_azv_day (id INT AUTO_INCREMENT NOT NULL, engagement_id INT NOT NULL, date DATE NOT NULL COMMENT '(DC2Type:date_immutable)', UNIQUE INDEX uniq_drehzettel_azv_day (engagement_id, date), INDEX IDX_11B145F0D30F6F97 (engagement_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB;
+ALTER TABLE kimai2_ext_drehzettel_azv_day ADD CONSTRAINT FK_DREHZETTEL_AZV_DAY_ENGAGEMENT FOREIGN KEY (engagement_id) REFERENCES kimai2_ext_drehzettel_engagement (id) ON DELETE CASCADE;

@@ -120,7 +120,7 @@ State: empty (not started), "in progress", "ported" or "not ported" with the rea
 | [PlannerBundle](https://github.com/happiness/PlannerBundle) | happiness | AGPL-3.0 (only in `composer.json`) | 9522 | a lightweight weekly team capacity planner plugin for Kimai, inspired by tools like Forecastapp. It allows tea | ported: [`planner`](planner), with the holidays of [Yasumi](https://github.com/azuyalabs/yasumi) (MIT) as data |
 | [ChromeExtBundle](https://github.com/neontribe/ChromeExtBundle) | neontribe | MIT | 9630 |  | not ported: it works only with Kimai 1 |
 | [KimaiMcpBundle](https://github.com/simone-gasparini/KimaiMcpBundle) | simone-gasparini | AGPL-3.0 (only in `composer.json`) | 9861 | MCP + OAuth2 plugin for Kimai | |
-| [kimai-holiday-bundle](https://github.com/shrippen/kimai-holiday-bundle) | shrippen | GPL-3.0 | 10922 | Open-source Kimai plugin: working hours, overtime, vacations, sickness, PTO, public holidays (WorkContractBund | |
+| [kimai-holiday-bundle](https://github.com/shrippen/kimai-holiday-bundle) | shrippen | GPL-3.0 | 10922 | Open-source Kimai plugin: working hours, overtime, vacations, sickness, PTO, public holidays (WorkContractBund | ported: [`holiday`](holiday); the calendar data has the day that is stored, while the original shows the day before to users west of UTC; a form without a date gives a message, while the original stops with an error |
 | [kimai-drehzettel-bundle](https://github.com/shrippen/kimai-drehzettel-bundle) | shrippen | GPL-3.0 | 17453 | Kimai plugin: Drehzettel, film crew timesheets with TV FFS rules, weekly and monthly PDF | |
 
 ## Not possible or not useful

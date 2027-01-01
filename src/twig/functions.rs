@@ -324,7 +324,7 @@ pub fn tabler_menu(call: &Call<'_>, _: Vec<Value>) -> R {
         };
         let is_granted =
             |attribute: &str, subject: &Value| extension.is_granted(attribute, subject);
-        let mut menu = MainMenu::new(&user_value(user), &is_granted)?;
+        let mut menu = MainMenu::new(&user_value(user), &extension.database, &is_granted)?;
         let page = page_view(call, extension, &is_granted);
         for plugin in plugins() {
             for (identifier, badge) in plugin.menu_badges(&page)? {
@@ -428,7 +428,7 @@ pub fn user_shortcuts(call: &Call<'_>, arguments: Vec<Value>) -> R {
     with_extension(call, |extension| {
         let is_granted =
             |attribute: &str, subject: &Value| extension.is_granted(attribute, subject);
-        let menu = MainMenu::new(&arguments[0], &is_granted)?;
+        let menu = MainMenu::new(&arguments[0], &extension.database, &is_granted)?;
         let items = menu.shortcuts(favorites);
         Ok(Value::Array(PhpArray::list(
             items.into_iter().map(MenuItem::value),

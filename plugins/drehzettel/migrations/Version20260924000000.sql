@@ -1,0 +1,2 @@
+CREATE TABLE kimai2_ext_drehzettel_mail_recipient (id INT AUTO_INCREMENT NOT NULL, engagement_id INT NOT NULL, email VARCHAR(255) NOT NULL, UNIQUE INDEX uniq_drehzettel_mail_engagement (engagement_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB;
+ALTER TABLE kimai2_ext_drehzettel_mail_recipient ADD CONSTRAINT FK_DREHZETTEL_MAIL_ENGAGEMENT FOREIGN KEY (engagement_id) REFERENCES kimai2_ext_drehzettel_engagement (id) ON DELETE CASCADE;

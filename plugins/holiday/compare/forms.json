@@ -827,7 +827,8 @@
   "action": "/en/holiday/absence/reopen/approve",
   "plain_fields": {
    "_token": "{token}"
-  }
+  },
+  "denied": true
  },
  {
   "name": "reject 902 as boss",
@@ -860,7 +861,8 @@
   "action": "/en/holiday/absence/902/reject",
   "plain_fields": {
    "_token": "{token}"
-  }
+  },
+  "denied": true
  },
  {
   "name": "reject 901 as boss",
@@ -893,7 +895,8 @@
   "action": "/en/holiday/absence/911/reject",
   "plain_fields": {
    "_token": "{token}"
-  }
+  },
+  "denied": true
  },
  {
   "name": "reject 912 as lead",
@@ -915,7 +918,8 @@
   "action": "/en/holiday/absence/914/reject",
   "plain_fields": {
    "_token": "{token}"
-  }
+  },
+  "denied": true
  },
  {
   "name": "reject 915 as boss",
@@ -937,7 +941,8 @@
   "action": "/en/holiday/absence/99/reject",
   "plain_fields": {
    "_token": "{token}"
-  }
+  },
+  "denied": true
  },
  {
   "name": "reject many: two as boss",
@@ -989,7 +994,8 @@
    "_token": "{token}",
    "ids[0]": "902",
    "ids[1]": "914"
-  }
+  },
+  "denied": true
  },
  {
   "name": "reject many: with an approved one as boss",
@@ -1026,7 +1032,8 @@
   "action": "/en/holiday/absence/reject",
   "plain_fields": {
    "_token": "{token}"
-  }
+  },
+  "denied": true
  },
  {
   "name": "reject many: none as lead",
@@ -1037,7 +1044,8 @@
   "action": "/en/holiday/absence/reject",
   "plain_fields": {
    "_token": "{token}"
-  }
+  },
+  "denied": true
  },
  {
   "name": "reject many: unknown as boss",
@@ -1050,7 +1058,8 @@
    "_token": "{token}",
    "ids[0]": "902",
    "ids[1]": "7777"
-  }
+  },
+  "denied": true
  },
  {
   "name": "reject many: unknown as lead",
@@ -1063,7 +1072,8 @@
    "_token": "{token}",
    "ids[0]": "902",
    "ids[1]": "7777"
-  }
+  },
+  "denied": true
  },
  {
   "name": "reject many: text as boss",
@@ -1075,7 +1085,8 @@
   "plain_fields": {
    "_token": "{token}",
    "ids[0]": "x"
-  }
+  },
+  "denied": true
  },
  {
   "name": "reject many: text as lead",
@@ -1087,7 +1098,8 @@
   "plain_fields": {
    "_token": "{token}",
    "ids[0]": "x"
-  }
+  },
+  "denied": true
  },
  {
   "name": "reject many: double as boss",
@@ -1148,7 +1160,8 @@
   "action": "/en/holiday/absence/reopen/reject",
   "plain_fields": {
    "_token": "{token}"
-  }
+  },
+  "denied": true
  },
  {
   "name": "approve with a wrong token",
@@ -1159,7 +1172,8 @@
   "action": "/en/holiday/absence/902/approve",
   "plain_fields": {
    "_token": "x"
-  }
+  },
+  "denied": true
  },
  {
   "name": "booking: time",

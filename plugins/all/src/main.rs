@@ -22,7 +22,9 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "api-user-permissions" => Box::new(api_user_permissions::ApiUserPermissions),
         "app-push" => Box::new(app_push::AppPush),
         "approval" => Box::new(approval::Approval),
-        "archive-timesheets-command" => Box::new(archive_timesheets_command::ArchiveTimesheetsCommand),
+        "archive-timesheets-command" => {
+            Box::new(archive_timesheets_command::ArchiveTimesheetsCommand)
+        }
         "asyntai-chatbot" => Box::new(asyntai_chatbot::AsyntaiChatbot),
         "auto-profile" => Box::new(auto_profile::AutoProfile),
         "auto-refresh" => Box::new(auto_refresh::AutoRefresh),
@@ -40,6 +42,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "deduction-time" => Box::new(deduction_time::DeductionTime),
         "description-suggestions" => Box::new(description_suggestions::DescriptionSuggestions),
         "dompdf-renderer" => Box::new(dompdf_renderer::DompdfRenderer),
+        "drehzettel" => Box::new(drehzettel::Drehzettel),
         "duration-rounding" => Box::new(duration_rounding::GlorpenDuration),
         "easy-backup" => Box::new(easy_backup::EasyBackup),
         "expenses" => Box::new(expenses::Expenses),
@@ -64,6 +67,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "login-alerts" => Box::new(login_alerts::LoginAlerts),
         "loopback-auth" => Box::new(loopback_auth::LoopbackAuth),
         "management-reports" => Box::new(management_reports::ManagementReports),
+        "mcp-oauth" => Box::new(mcp_oauth::Mcp),
         "mcp-server" => Box::new(mcp_server::Mcp),
         "missing-hours" => Box::new(missing_hours::MissingHours),
         "mobile-gps" => Box::new(mobile_gps::KimaiMobileGPSInfo),

@@ -1,0 +1,8 @@
+Generates an RSA 4096 keypair used by the MCP OAuth authorization server to sign tokens.
+
+The command writes:
+  <info><dir>/private.key</info> — RSA private key (file mode 0600)
+  <info><dir>/public.key</info>  — RSA public key  (file mode 0644)
+
+It refuses to overwrite existing files unless <info>--force</info> is given. The plugin never
+auto-generates these keys; run this command once after installation.

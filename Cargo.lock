@@ -5643,6 +5643,7 @@ dependencies = [
  "aes-gcm",
  "cbc",
  "der",
+ "getrandom 0.4.4",
  "pbkdf2",
  "rand_core 0.10.1",
  "scrypt",
@@ -5657,6 +5658,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "451913da69c775a56034ea8d9003d27ee8948e12443eae7c038ba100a4f21cb7"
 dependencies = [
  "der",
+ "getrandom 0.4.4",
  "pkcs5",
  "rand_core 0.10.1",
  "spki",
@@ -6771,6 +6773,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-drehzettel"
+version = "0.4.0"
+dependencies = [
+ "base64 0.22.1",
+ "imagesize 0.14.0",
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-php-fig-cache",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-event-dispatcher",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-mime",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-routing",
+ "php2rs-rustfony-security-core",
+ "php2rs-rustfony-security-csrf",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+ "rustmai-holiday",
+ "serde_json",
+ "tracing",
+]
+
+[[package]]
 name = "rustmai-duration-rounding"
 version = "2.0.0"
 dependencies = [
@@ -7199,6 +7231,43 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-mcp-oauth"
+version = "1.0.0"
+dependencies = [
+ "aes",
+ "base64 0.22.1",
+ "ctr",
+ "getrandom 0.4.4",
+ "hmac",
+ "kimai-rs",
+ "pbkdf2",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-doctrine-bridge",
+ "php2rs-rustfony-event-dispatcher",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-password-hasher",
+ "php2rs-rustfony-security-core",
+ "php2rs-rustfony-security-http",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-twig",
+ "pkcs8",
+ "plugin-build",
+ "regex",
+ "rsa",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "tempfile",
+ "tracing",
+]
+
+[[package]]
 name = "rustmai-mcp-server"
 version = "1.0.0"
 dependencies = [
@@ -7396,6 +7465,7 @@ dependencies = [
  "rustmai-deduction-time",
  "rustmai-description-suggestions",
  "rustmai-dompdf-renderer",
+ "rustmai-drehzettel",
  "rustmai-duration-rounding",
  "rustmai-easy-backup",
  "rustmai-expenses",
@@ -7420,6 +7490,7 @@ dependencies = [
  "rustmai-login-alerts",
  "rustmai-loopback-auth",
  "rustmai-management-reports",
+ "rustmai-mcp-oauth",
  "rustmai-mcp-server",
  "rustmai-missing-hours",
  "rustmai-mobile-gps",

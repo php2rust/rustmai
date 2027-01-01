@@ -19,7 +19,7 @@ use symfony_http_kernel::exception::Throwable;
 use super::absence_form::day;
 use super::{id, numbers, year};
 use crate::access::not_found;
-use crate::form::{GROUP_FORM, HOLIDAY_FORM, IMPORT_FORM, property};
+use crate::form::{GROUP_FORM, HOLIDAY_FORM, IMPORT_FORM, empty, property};
 use crate::importer::{CUSTOM, Importer, Source};
 use crate::model::{Group, Holiday, current_year, date_value, today, year_of};
 use crate::page::{After, Page, RELOAD, Target, form_view, setup};
@@ -290,7 +290,7 @@ fn import(
     let year = page.year()?;
     let action = php_array!["id" => group.id, "year" => year];
     let action = page.url("holiday_public_holiday_import", action)?;
-    let form = page.form(IMPORT_FORM, Value::Null, action)?;
+    let form = page.form(IMPORT_FORM, empty(&["source", "customUrl", "year"]), action)?;
     if is_sent(request, &form)? {
         let data = form.get_data().map_err(throwable)?;
         let source = text(&property(&data, "source")).unwrap_or_default();

@@ -1,0 +1,992 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="de" datatype="plaintext" original="DrehzettelBundle">
+    <body>
+      <trans-unit id="dz.pdf.title" resname="drehzettel.pdf.title">
+        <source>drehzettel.pdf.title</source>
+        <target>Arbeitszeitnachweis</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.period" resname="drehzettel.pdf.period">
+        <source>drehzettel.pdf.period</source>
+        <target>Zeitraum:</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.name_line" resname="drehzettel.pdf.name_line">
+        <source>drehzettel.pdf.name_line</source>
+        <target>Name: %value%</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.project_line" resname="drehzettel.pdf.project_line">
+        <source>drehzettel.pdf.project_line</source>
+        <target>Projekt: %value%</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.role_line" resname="drehzettel.pdf.role_line">
+        <source>drehzettel.pdf.role_line</source>
+        <target>Funktion: %value%</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.name" resname="drehzettel.pdf.name">
+        <source>drehzettel.pdf.name</source>
+        <target>Name</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.project" resname="drehzettel.pdf.project">
+        <source>drehzettel.pdf.project</source>
+        <target>Projekt</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.role" resname="drehzettel.pdf.role">
+        <source>drehzettel.pdf.role</source>
+        <target>Funktion</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.date" resname="drehzettel.pdf.date">
+        <source>drehzettel.pdf.date</source>
+        <target>Datum</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.begin" resname="drehzettel.pdf.begin">
+        <source>drehzettel.pdf.begin</source>
+        <target>Beginn</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.end" resname="drehzettel.pdf.end">
+        <source>drehzettel.pdf.end</source>
+        <target>Ende</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.break" resname="drehzettel.pdf.break">
+        <source>drehzettel.pdf.break</source>
+        <target>Pause</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.work" resname="drehzettel.pdf.work">
+        <source>drehzettel.pdf.work</source>
+        <target>Arbeitszeit</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.night" resname="drehzettel.pdf.night">
+        <source>drehzettel.pdf.night</source>
+        <target>Nachtarbeit</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.under" resname="drehzettel.pdf.under">
+        <source>drehzettel.pdf.under</source>
+        <target>Unterstunden</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.catering" resname="drehzettel.pdf.catering">
+        <source>drehzettel.pdf.catering</source>
+        <target>Catering</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.day_type" resname="drehzettel.pdf.day_type">
+        <source>drehzettel.pdf.day_type</source>
+        <target>Tagestyp</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.pay" resname="drehzettel.pdf.pay">
+        <source>drehzettel.pdf.pay</source>
+        <target>Gage</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.notes" resname="drehzettel.pdf.notes">
+        <source>drehzettel.pdf.notes</source>
+        <target>Anmerkungen</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.production" resname="drehzettel.pdf.production">
+        <source>drehzettel.pdf.production</source>
+        <target>Produktionsleitung</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.crew" resname="drehzettel.pdf.crew">
+        <source>drehzettel.pdf.crew</source>
+        <target>Filmschaffende/r</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.total" resname="drehzettel.pdf.total">
+        <source>drehzettel.pdf.total</source>
+        <target>Gesamt</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.week" resname="drehzettel.pdf.week">
+        <source>drehzettel.pdf.week</source>
+        <target>Woche</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.yes" resname="drehzettel.pdf.yes">
+        <source>drehzettel.pdf.yes</source>
+        <target>Ja</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.no" resname="drehzettel.pdf.no">
+        <source>drehzettel.pdf.no</source>
+        <target>Nein</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.weekly_overtime" resname="drehzettel.pdf.weekly_overtime">
+        <source>drehzettel.pdf.weekly_overtime</source>
+        <target>Wochenüberstunden: %parts%</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.weekly_part" resname="drehzettel.pdf.weekly_part">
+        <source>drehzettel.pdf.weekly_part</source>
+        <target>%time% zu %percent%</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.rounding" resname="drehzettel.pdf.rounding">
+        <source>drehzettel.pdf.rounding</source>
+        <target>Rundung: Arbeitszeit %work%, Zuschläge %surcharge%.</target>
+      </trans-unit>
+      <trans-unit id="dz.rounding.exact" resname="drehzettel.rounding.exact">
+        <source>drehzettel.rounding.exact</source>
+        <target>minutengenau</target>
+      </trans-unit>
+      <trans-unit id="dz.rounding.rule" resname="drehzettel.rounding.rule">
+        <source>drehzettel.rounding.rule</source>
+        <target>%unit% (%mode%)</target>
+      </trans-unit>
+      <trans-unit id="dz.rounding.unit.1" resname="drehzettel.rounding.unit.1">
+        <source>drehzettel.rounding.unit.1</source>
+        <target>1 Min.</target>
+      </trans-unit>
+      <trans-unit id="dz.rounding.unit.15" resname="drehzettel.rounding.unit.15">
+        <source>drehzettel.rounding.unit.15</source>
+        <target>15 Min.</target>
+      </trans-unit>
+      <trans-unit id="dz.rounding.unit.30" resname="drehzettel.rounding.unit.30">
+        <source>drehzettel.rounding.unit.30</source>
+        <target>30 Min.</target>
+      </trans-unit>
+      <trans-unit id="dz.rounding.unit.60" resname="drehzettel.rounding.unit.60">
+        <source>drehzettel.rounding.unit.60</source>
+        <target>1 Std.</target>
+      </trans-unit>
+      <trans-unit id="dz.rounding.mode.up" resname="drehzettel.rounding.mode.up">
+        <source>drehzettel.rounding.mode.up</source>
+        <target>aufgerundet</target>
+      </trans-unit>
+      <trans-unit id="dz.rounding.mode.down" resname="drehzettel.rounding.mode.down">
+        <source>drehzettel.rounding.mode.down</source>
+        <target>abgerundet</target>
+      </trans-unit>
+      <trans-unit id="dz.rounding.mode.nearest" resname="drehzettel.rounding.mode.nearest">
+        <source>drehzettel.rounding.mode.nearest</source>
+        <target>kaufmännisch</target>
+      </trans-unit>
+      <trans-unit id="dz.day_type.title" resname="drehzettel.day_type.title">
+        <source>drehzettel.day_type.title</source>
+        <target>Tagestyp</target>
+      </trans-unit>
+      <trans-unit id="dz.day_type.workday" resname="drehzettel.day_type.workday">
+        <source>drehzettel.day_type.workday</source>
+        <target>Arbeitstag</target>
+      </trans-unit>
+      <trans-unit id="dz.day_type.travel" resname="drehzettel.day_type.travel">
+        <source>drehzettel.day_type.travel</source>
+        <target>Reisetag</target>
+      </trans-unit>
+      <trans-unit id="dz.menu" resname="drehzettel.menu">
+        <source>drehzettel.menu</source>
+        <target>Drehzettel</target>
+      </trans-unit>
+      <trans-unit id="dz.overview.empty" resname="drehzettel.overview.empty">
+        <source>drehzettel.overview.empty</source>
+        <target>Noch keine Engagements.</target>
+      </trans-unit>
+      <trans-unit id="dz.user" resname="drehzettel.user">
+        <source>drehzettel.user</source>
+        <target>Benutzer</target>
+      </trans-unit>
+      <trans-unit id="dz.project" resname="drehzettel.project">
+        <source>drehzettel.project</source>
+        <target>Projekt</target>
+      </trans-unit>
+      <trans-unit id="dz.role" resname="drehzettel.role">
+        <source>drehzettel.role</source>
+        <target>Funktion</target>
+      </trans-unit>
+      <trans-unit id="dz.ruleset" resname="drehzettel.ruleset">
+        <source>drehzettel.ruleset</source>
+        <target>Regelwerk</target>
+      </trans-unit>
+      <trans-unit id="dz.valid_from" resname="drehzettel.valid_from">
+        <source>drehzettel.valid_from</source>
+        <target>Gültig ab</target>
+      </trans-unit>
+      <trans-unit id="dz.valid_to" resname="drehzettel.valid_to">
+        <source>drehzettel.valid_to</source>
+        <target>Gültig bis</target>
+      </trans-unit>
+      <trans-unit id="dz.valid_to_help" resname="drehzettel.valid_to_help">
+        <source>drehzettel.valid_to_help</source>
+        <target>Leer bedeutet unbefristet.</target>
+      </trans-unit>
+      <trans-unit id="dz.open" resname="drehzettel.open">
+        <source>drehzettel.open</source>
+        <target>Woche öffnen</target>
+      </trans-unit>
+      <trans-unit id="dz.signature" resname="drehzettel.signature">
+        <source>drehzettel.signature</source>
+        <target>Unterschrift</target>
+      </trans-unit>
+      <trans-unit id="dz.signature.help" resname="drehzettel.signature.help">
+        <source>drehzettel.signature.help</source>
+        <target>Einmal hinterlegt, auf jedem Arbeitszeitnachweis, den du unterschreibst.</target>
+      </trans-unit>
+      <trans-unit id="dz.signature.stored" resname="drehzettel.signature.stored">
+        <source>drehzettel.signature.stored</source>
+        <target>Hinterlegte Unterschrift</target>
+      </trans-unit>
+      <trans-unit id="dz.signature.file_help" resname="drehzettel.signature.file_help">
+        <source>drehzettel.signature.file_help</source>
+        <target>PNG oder JPEG, bis 512 KB.</target>
+      </trans-unit>
+      <trans-unit id="dz.rulesets" resname="drehzettel.rulesets">
+        <source>drehzettel.rulesets</source>
+        <target>Regelwerke</target>
+      </trans-unit>
+      <trans-unit id="dz.ruleset.builtin" resname="drehzettel.ruleset.builtin">
+        <source>drehzettel.ruleset.builtin</source>
+        <target>Eingebaut</target>
+      </trans-unit>
+      <trans-unit id="dz.ruleset.custom" resname="drehzettel.ruleset.custom">
+        <source>drehzettel.ruleset.custom</source>
+        <target>Eigene</target>
+      </trans-unit>
+      <trans-unit id="dz.ruleset.copy" resname="drehzettel.ruleset.copy">
+        <source>drehzettel.ruleset.copy</source>
+        <target>Kopieren</target>
+      </trans-unit>
+      <trans-unit id="dz.ruleset.new" resname="drehzettel.ruleset.new">
+        <source>drehzettel.ruleset.new</source>
+        <target>Neues Regelwerk</target>
+      </trans-unit>
+      <trans-unit id="dz.ruleset.name" resname="drehzettel.ruleset.name">
+        <source>drehzettel.ruleset.name</source>
+        <target>Name</target>
+      </trans-unit>
+      <trans-unit id="dz.engagement.new" resname="drehzettel.engagement.new">
+        <source>drehzettel.engagement.new</source>
+        <target>Neues Engagement</target>
+      </trans-unit>
+      <trans-unit id="dz.pay_kind" resname="drehzettel.pay_kind">
+        <source>drehzettel.pay_kind</source>
+        <target>Vergütungsart</target>
+      </trans-unit>
+      <trans-unit id="dz.pay_kind.weekly" resname="drehzettel.pay_kind.weekly">
+        <source>drehzettel.pay_kind.weekly</source>
+        <target>Wochengage</target>
+      </trans-unit>
+      <trans-unit id="dz.pay_kind.daily" resname="drehzettel.pay_kind.daily">
+        <source>drehzettel.pay_kind.daily</source>
+        <target>Tagesgage</target>
+      </trans-unit>
+      <trans-unit id="dz.gage" resname="drehzettel.gage">
+        <source>drehzettel.gage</source>
+        <target>Gage</target>
+      </trans-unit>
+      <trans-unit id="dz.catering_deduction" resname="drehzettel.catering_deduction">
+        <source>drehzettel.catering_deduction</source>
+        <target>Catering-Abzug</target>
+      </trans-unit>
+      <trans-unit id="dz.catering_default" resname="drehzettel.catering_default">
+        <source>drehzettel.catering_default</source>
+        <target>Catering standardmäßig an</target>
+      </trans-unit>
+      <trans-unit id="dz.catering_default_help" resname="drehzettel.catering_default_help">
+        <source>drehzettel.catering_default_help</source>
+        <target>Neue Drehtage starten mit eingeschaltetem Catering. Bereits gespeicherte Tage behalten ihren Wert.</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.edit" resname="drehzettel.rules.edit">
+        <source>drehzettel.rules.edit</source>
+        <target>Regeln bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.break" resname="drehzettel.rules.break">
+        <source>drehzettel.rules.break</source>
+        <target>Pause</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.default_break" resname="drehzettel.rules.default_break">
+        <source>drehzettel.rules.default_break</source>
+        <target>Standard-Pause (Min.)</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.break_rule" resname="drehzettel.rules.break_rule">
+        <source>drehzettel.rules.break_rule</source>
+        <target>Pausenregel</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.break_rule.deduct_all" resname="drehzettel.rules.break_rule.deduct_all">
+        <source>drehzettel.rules.break_rule.deduct_all</source>
+        <target>Ganze Pause abziehen</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.break_rule.excess_counts_as_work" resname="drehzettel.rules.break_rule.excess_counts_as_work">
+        <source>drehzettel.rules.break_rule.excess_counts_as_work</source>
+        <target>Überschuss zählt als Arbeit</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.free_break" resname="drehzettel.rules.free_break">
+        <source>drehzettel.rules.free_break</source>
+        <target>Unbezahlt bis (Min.)</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.rounding" resname="drehzettel.rules.rounding">
+        <source>drehzettel.rules.rounding</source>
+        <target>Rundung</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.work_rounding" resname="drehzettel.rules.work_rounding">
+        <source>drehzettel.rules.work_rounding</source>
+        <target>Arbeitszeit</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.surcharge_rounding" resname="drehzettel.rules.surcharge_rounding">
+        <source>drehzettel.rules.surcharge_rounding</source>
+        <target>Zuschläge</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.daily_tiers" resname="drehzettel.rules.daily_tiers">
+        <source>drehzettel.rules.daily_tiers</source>
+        <target>Tägliche Überstundenstufen</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.weekly_tiers" resname="drehzettel.rules.weekly_tiers">
+        <source>drehzettel.rules.weekly_tiers</source>
+        <target>Wöchentliche Überstundenstufen</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.weekly_gage_hours" resname="drehzettel.rules.weekly_gage_hours">
+        <source>drehzettel.rules.weekly_gage_hours</source>
+        <target>Wochengage-Stunden</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.daily_gage_hours" resname="drehzettel.rules.daily_gage_hours">
+        <source>drehzettel.rules.daily_gage_hours</source>
+        <target>Tagesgage-Stunden</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.min_day_hours" resname="drehzettel.rules.min_day_hours">
+        <source>drehzettel.rules.min_day_hours</source>
+        <target>Mindest-Tagesstunden</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.night" resname="drehzettel.rules.night">
+        <source>drehzettel.rules.night</source>
+        <target>Nachtarbeit</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.night_from" resname="drehzettel.rules.night_from">
+        <source>drehzettel.rules.night_from</source>
+        <target>Von</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.night_to" resname="drehzettel.rules.night_to">
+        <source>drehzettel.rules.night_to</source>
+        <target>Bis</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.night_percent" resname="drehzettel.rules.night_percent">
+        <source>drehzettel.rules.night_percent</source>
+        <target>Zuschlag %</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.category" resname="drehzettel.rules.category">
+        <source>drehzettel.rules.category</source>
+        <target>Samstag, Sonntag, Feiertag</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.basis" resname="drehzettel.rules.basis">
+        <source>drehzettel.rules.basis</source>
+        <target>Basis</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.basis.hourly" resname="drehzettel.rules.basis.hourly">
+        <source>drehzettel.rules.basis.hourly</source>
+        <target>Stundensatz</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.basis.day_rate" resname="drehzettel.rules.basis.day_rate">
+        <source>drehzettel.rules.basis.day_rate</source>
+        <target>Tagessatz</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.week_count" resname="drehzettel.rules.week_count">
+        <source>drehzettel.rules.week_count</source>
+        <target>6. und 7. Tag</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.week_count_help" resname="drehzettel.rules.week_count_help">
+        <source>drehzettel.rules.week_count_help</source>
+        <target>Leer lässt den Tag in die Wochenüberstunden einfließen.</target>
+      </trans-unit>
+      <trans-unit id="dz.week.no_entry" resname="drehzettel.week.no_entry">
+        <source>drehzettel.week.no_entry</source>
+        <target>Kein Zeiteintrag</target>
+      </trans-unit>
+      <trans-unit id="dz.note" resname="drehzettel.note">
+        <source>drehzettel.note</source>
+        <target>Anmerkung</target>
+      </trans-unit>
+      <trans-unit id="dz.category.title" resname="drehzettel.category.title">
+        <source>drehzettel.category.title</source>
+        <target>Kategorie</target>
+      </trans-unit>
+      <trans-unit id="dz.category.auto" resname="drehzettel.category.auto">
+        <source>drehzettel.category.auto</source>
+        <target>Automatisch (Wochentag)</target>
+      </trans-unit>
+      <trans-unit id="dz.category.workday" resname="drehzettel.category.workday">
+        <source>drehzettel.category.workday</source>
+        <target>Werktag</target>
+      </trans-unit>
+      <trans-unit id="dz.category.saturday" resname="drehzettel.category.saturday">
+        <source>drehzettel.category.saturday</source>
+        <target>Samstag</target>
+      </trans-unit>
+      <trans-unit id="dz.category.sunday" resname="drehzettel.category.sunday">
+        <source>drehzettel.category.sunday</source>
+        <target>Sonntag</target>
+      </trans-unit>
+      <trans-unit id="dz.category.holiday" resname="drehzettel.category.holiday">
+        <source>drehzettel.category.holiday</source>
+        <target>Feiertag</target>
+      </trans-unit>
+      <trans-unit id="dz.catering.title" resname="drehzettel.catering.title">
+        <source>drehzettel.catering.title</source>
+        <target>Catering</target>
+      </trans-unit>
+      <trans-unit id="dz.compliance.title" resname="drehzettel.compliance.title">
+        <source>drehzettel.compliance.title</source>
+        <target>Hinweise zu Arbeitszeit und Zuschlägen</target>
+      </trans-unit>
+      <trans-unit id="dz.compliance.daily_max" resname="drehzettel.compliance.daily_max">
+        <source>drehzettel.compliance.daily_max</source>
+        <target>%date%: %measured% übersteigen die tägliche Höchstarbeitszeit von %limit%.</target>
+      </trans-unit>
+      <trans-unit id="dz.compliance.weekly_max" resname="drehzettel.compliance.weekly_max">
+        <source>drehzettel.compliance.weekly_max</source>
+        <target>Woche ab %date%: %measured% übersteigen die wöchentliche Höchstarbeitszeit von %limit%.</target>
+      </trans-unit>
+      <trans-unit id="dz.compliance.rest_time" resname="drehzettel.compliance.rest_time">
+        <source>drehzettel.compliance.rest_time</source>
+        <target>%date%: nur %measured% Ruhezeit vor diesem Tag, nötig sind %limit%.</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.to" resname="drehzettel.mail.to">
+        <source>drehzettel.mail.to</source>
+        <target>Empfänger</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.surcharge" resname="drehzettel.rules.surcharge">
+        <source>drehzettel.rules.surcharge</source>
+        <target>Zuschlag</target>
+      </trans-unit>
+      <trans-unit id="dz.form.film_day" resname="drehzettel.form.film_day">
+        <source>drehzettel.form.film_day</source>
+        <target>Drehtag</target>
+      </trans-unit>
+      <trans-unit id="dz.contract.day" resname="drehzettel.contract.day">
+        <source>drehzettel.contract.day</source>
+        <target>Drehzetteltag</target>
+      </trans-unit>
+      <trans-unit id="dz.form.detected" resname="drehzettel.form.detected">
+        <source>drehzettel.form.detected</source>
+        <target>Drehtag erkannt — Regelwerk „%ruleset%“. Die Drehzettel-Felder erscheinen nach dem Speichern beim Bearbeiten dieses Eintrags.</target>
+      </trans-unit>
+      <trans-unit id="dz.form.detected_shown" resname="drehzettel.form.detected_shown">
+        <source>drehzettel.form.detected_shown</source>
+        <target>Drehtag erkannt — Regelwerk „%ruleset%“. Die Drehzettel-Felder sind unten sichtbar.</target>
+      </trans-unit>
+      <trans-unit id="dz.category.auto_short" resname="drehzettel.category.auto_short">
+        <source>drehzettel.category.auto_short</source>
+        <target>Automatisch</target>
+      </trans-unit>
+      <trans-unit id="dz.week.break_default" resname="drehzettel.week.break_default">
+        <source>drehzettel.week.break_default</source>
+        <target>Standard, nicht gespeichert</target>
+      </trans-unit>
+      <trans-unit id="dz.activities" resname="drehzettel.activities">
+        <source>drehzettel.activities</source>
+        <target>Tätigkeiten (Kimai)</target>
+      </trans-unit>
+      <trans-unit id="dz.activities_help" resname="drehzettel.activities_help">
+        <source>drehzettel.activities_help</source>
+        <target>Welche Kimai-Tätigkeiten auf diesem Projekt als Drehzeit zählen. Nichts ankreuzen zählt jede Tätigkeit (bisheriges Verhalten). Eine Auswahl – z. B. „Set“ – hält andere Tätigkeiten, etwa eine private „Anfahrt“, aus Drehtag-Erkennung, Tagessumme und Bezahlung heraus.</target>
+      </trans-unit>
+      <trans-unit id="dz.role_help" resname="drehzettel.role_help">
+        <source>drehzettel.role_help</source>
+        <target>Die Aufgabe am Set, z. B. Oberbeleuchter/in.</target>
+      </trans-unit>
+      <trans-unit id="dz.overview.empty_own" resname="drehzettel.overview.empty_own">
+        <source>drehzettel.overview.empty_own</source>
+        <target>Du hast noch kein Engagement. Die Produktion trägt dich für einen Film ein.</target>
+      </trans-unit>
+      <trans-unit id="dz.engagement.edit" resname="drehzettel.engagement.edit">
+        <source>drehzettel.engagement.edit</source>
+        <target>Engagement bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="dz.engagement.overlap" resname="drehzettel.engagement.overlap">
+        <source>drehzettel.engagement.overlap</source>
+        <target>Überschneidet sich mit einem anderen Engagement dieses Benutzers im Projekt. Zeitraum anpassen.</target>
+      </trans-unit>
+      <trans-unit id="dz.engagement.delete_warning" resname="drehzettel.engagement.delete_warning">
+        <source>drehzettel.engagement.delete_warning</source>
+        <target>Löscht das Engagement und seine Drehtag-Daten (Pausen, Catering, Anmerkungen). Zeiteinträge bleiben erhalten.</target>
+      </trans-unit>
+      <trans-unit id="dz.action.week_pdf" resname="drehzettel.action.week_pdf">
+        <source>drehzettel.action.week_pdf</source>
+        <target>Wochen-PDF</target>
+      </trans-unit>
+      <trans-unit id="dz.action.month_pdf" resname="drehzettel.action.month_pdf">
+        <source>drehzettel.action.month_pdf</source>
+        <target>Monats-PDF</target>
+      </trans-unit>
+      <trans-unit id="dz.action.mail" resname="drehzettel.action.mail">
+        <source>drehzettel.action.mail</source>
+        <target>Wochen-PDF mailen</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.title" resname="drehzettel.mail.title">
+        <source>drehzettel.mail.title</source>
+        <target>Wochen-PDF mailen</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.send" resname="drehzettel.mail.send">
+        <source>drehzettel.mail.send</source>
+        <target>Senden</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.sent" resname="drehzettel.mail.sent">
+        <source>drehzettel.mail.sent</source>
+        <target>Wochen-PDF an %address% gesendet.</target>
+      </trans-unit>
+      <trans-unit id="dz.update_pending.title" resname="drehzettel.update_pending.title">
+        <source>drehzettel.update_pending.title</source>
+        <target>Datenbank-Update fehlt</target>
+      </trans-unit>
+      <trans-unit id="dz.update_pending" resname="drehzettel.update_pending">
+        <source>drehzettel.update_pending</source>
+        <target>Drehzettel wurde aktualisiert, die Datenbank aber noch nicht. Bis dahin sind die Drehzettel-Seiten und der automatische Mailversand pausiert. Ein Administrator muss einmal auf dem Server ausführen:</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.failed" resname="drehzettel.mail.failed">
+        <source>drehzettel.mail.failed</source>
+        <target>Die Mail konnte nicht gesendet werden. Mail-Einstellungen von Kimai prüfen oder später erneut versuchen.</target>
+      </trans-unit>
+      <trans-unit id="dz.week.details" resname="drehzettel.week.details">
+        <source>drehzettel.week.details</source>
+        <target>Tag</target>
+      </trans-unit>
+      <trans-unit id="dz.week.break_minutes" resname="drehzettel.week.break_minutes">
+        <source>drehzettel.week.break_minutes</source>
+        <target>Min. Pause</target>
+      </trans-unit>
+      <trans-unit id="dz.week.catering_days" resname="drehzettel.week.catering_days">
+        <source>drehzettel.week.catering_days</source>
+        <target>%count% × Catering</target>
+      </trans-unit>
+      <trans-unit id="dz.week.preview_failed" resname="drehzettel.week.preview_failed">
+        <source>drehzettel.week.preview_failed</source>
+        <target>Die Vorschau konnte nicht berechnet werden. Eingaben prüfen oder speichern.</target>
+      </trans-unit>
+      <trans-unit id="dz.compliance.short.daily_max" resname="drehzettel.compliance.short.daily_max">
+        <source>drehzettel.compliance.short.daily_max</source>
+        <target>Tageshöchstzeit</target>
+      </trans-unit>
+      <trans-unit id="dz.compliance.short.weekly_max" resname="drehzettel.compliance.short.weekly_max">
+        <source>drehzettel.compliance.short.weekly_max</source>
+        <target>Wochenhöchstzeit</target>
+      </trans-unit>
+      <trans-unit id="dz.compliance.short.rest_time" resname="drehzettel.compliance.short.rest_time">
+        <source>drehzettel.compliance.short.rest_time</source>
+        <target>Ruhezeit</target>
+      </trans-unit>
+      <trans-unit id="dz.week.under_warning" resname="drehzettel.week.under_warning">
+        <source>drehzettel.week.under_warning</source>
+        <target>%measured% fehlen zur Mindestarbeitszeit des Tages.</target>
+      </trans-unit>
+      <trans-unit id="dz.ruleset.copy_name" resname="drehzettel.ruleset.copy_name">
+        <source>drehzettel.ruleset.copy_name</source>
+        <target>%name% Kopie</target>
+      </trans-unit>
+      <trans-unit id="dz.ruleset.name_taken" resname="drehzettel.ruleset.name_taken">
+        <source>drehzettel.ruleset.name_taken</source>
+        <target>Dieser Name ist schon vergeben. Anderen Namen wählen.</target>
+      </trans-unit>
+      <trans-unit id="dz.ruleset.based_on" resname="drehzettel.ruleset.based_on">
+        <source>drehzettel.ruleset.based_on</source>
+        <target>Basiert auf %name%</target>
+      </trans-unit>
+      <trans-unit id="dz.ruleset.kind" resname="drehzettel.ruleset.kind">
+        <source>drehzettel.ruleset.kind</source>
+        <target>Art</target>
+      </trans-unit>
+      <trans-unit id="dz.ruleset.delete_warning" resname="drehzettel.ruleset.delete_warning">
+        <source>drehzettel.ruleset.delete_warning</source>
+        <target>Engagements behalten ihre eigene Kopie der Regeln.</target>
+      </trans-unit>
+      <trans-unit id="dz.ruleset.read_only" resname="drehzettel.ruleset.read_only">
+        <source>drehzettel.ruleset.read_only</source>
+        <target>Eingebautes Regelwerk, nur lesbar. Kopiere es, um es anzupassen.</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.invalid" resname="drehzettel.rules.invalid">
+        <source>drehzettel.rules.invalid</source>
+        <target>Die Regeln konnten nicht gespeichert werden. Werte prüfen.</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.rounding_mode" resname="drehzettel.rules.rounding_mode">
+        <source>drehzettel.rules.rounding_mode</source>
+        <target>Rundungsart</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.after_hours" resname="drehzettel.rules.after_hours">
+        <source>drehzettel.rules.after_hours</source>
+        <target>Stufe %tier% ab (Std.)</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.empty_unused" resname="drehzettel.rules.empty_unused">
+        <source>drehzettel.rules.empty_unused</source>
+        <target>Leer: nicht genutzt</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.sixth_day" resname="drehzettel.rules.sixth_day">
+        <source>drehzettel.rules.sixth_day</source>
+        <target>6. Tag der Woche</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.seventh_day" resname="drehzettel.rules.seventh_day">
+        <source>drehzettel.rules.seventh_day</source>
+        <target>7. Tag der Woche</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.break_help" resname="drehzettel.rules.break_help">
+        <source>drehzettel.rules.break_help</source>
+        <target>Pause, die gilt, wenn ein Eintrag keine hat, und wie längere Pausen zählen.</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.rounding_help" resname="drehzettel.rules.rounding_help">
+        <source>drehzettel.rules.rounding_help</source>
+        <target>Erst die Arbeitszeit runden, dann jeden Zuschlagsanteil einzeln.</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.daily_help" resname="drehzettel.rules.daily_help">
+        <source>drehzettel.rules.daily_help</source>
+        <target>Ab wie vielen Stunden am Tag welcher Zuschlag greift.</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.weekly_help" resname="drehzettel.rules.weekly_help">
+        <source>drehzettel.rules.weekly_help</source>
+        <target>Ab wie vielen Stunden in der Woche welcher Zuschlag greift.</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.night_help" resname="drehzettel.rules.night_help">
+        <source>drehzettel.rules.night_help</source>
+        <target>Zeitfenster und Zuschlag für Nachtarbeit.</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.category_help" resname="drehzettel.rules.category_help">
+        <source>drehzettel.rules.category_help</source>
+        <target>Zuschlag und Berechnungsbasis je Tageskategorie.</target>
+      </trans-unit>
+      <trans-unit id="dz.signature.file" resname="drehzettel.signature.file">
+        <source>drehzettel.signature.file</source>
+        <target>Bilddatei</target>
+      </trans-unit>
+      <trans-unit id="dz.signature.upload" resname="drehzettel.signature.upload">
+        <source>drehzettel.signature.upload</source>
+        <target>Hochladen</target>
+      </trans-unit>
+      <trans-unit id="dz.signature.invalid_content" resname="drehzettel.signature.invalid_content">
+        <source>drehzettel.signature.invalid_content</source>
+        <target>Die Datei ist kein PNG- oder JPEG-Bild. Andere Datei wählen.</target>
+      </trans-unit>
+      <trans-unit id="dz.signature.delete_warning" resname="drehzettel.signature.delete_warning">
+        <source>drehzettel.signature.delete_warning</source>
+        <target>Arbeitszeitnachweise zeigen deine Unterschrift dann nicht mehr.</target>
+      </trans-unit>
+      <trans-unit id="dz.permission_section" resname="drehzettel.permission_section">
+        <source>drehzettel.permission_section</source>
+        <target>Drehzettel</target>
+      </trans-unit>
+      <trans-unit id="dz.extra_pay.title" resname="drehzettel.extra_pay.title">
+        <source>drehzettel.extra_pay.title</source>
+        <target>Zusatzgage/Spesen</target>
+      </trans-unit>
+      <trans-unit id="dz.extra_pay.short" resname="drehzettel.extra_pay.short">
+        <source>drehzettel.extra_pay.short</source>
+        <target>Zusatz</target>
+      </trans-unit>
+      <trans-unit id="dz.pdf.extra_pay" resname="drehzettel.pdf.extra_pay">
+        <source>drehzettel.pdf.extra_pay</source>
+        <target>inkl. %amount% Zusatz</target>
+      </trans-unit>
+      <trans-unit id="dz.production_day.title" resname="drehzettel.production_day.title">
+        <source>drehzettel.production_day.title</source>
+        <target>Zuschlagstag (1–7, leer = automatisch)</target>
+      </trans-unit>
+      <trans-unit id="dz.shooting_day.title" resname="drehzettel.shooting_day.title">
+        <source>drehzettel.shooting_day.title</source>
+        <target>Drehtag der Produktion</target>
+      </trans-unit>
+      <trans-unit id="dz.shooting_day.label" resname="drehzettel.shooting_day.label">
+        <source>drehzettel.shooting_day.label</source>
+        <target>Drehtag %number%</target>
+      </trans-unit>
+      <trans-unit id="dz.production_day.label" resname="drehzettel.production_day.label">
+        <source>drehzettel.production_day.label</source>
+        <target>Tag %number% der Woche</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.short" resname="drehzettel.azv.short">
+        <source>drehzettel.azv.short</source>
+        <target>AZV</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.title" resname="drehzettel.azv.title">
+        <source>drehzettel.azv.title</source>
+        <target>AZV-Guthaben nach TV FFS TZ 6 bis heute, genommene AZV-Tage abgezogen</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.days" resname="drehzettel.azv.days">
+        <source>drehzettel.azv.days</source>
+        <target>{0}kein AZV-Tag|{1}1 AZV-Tag|]1,Inf[%count% AZV-Tage</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.eligible" resname="drehzettel.azv.eligible">
+        <source>drehzettel.azv.eligible</source>
+        <target>AZV nach TZ 6 (Crew hinter der Kamera, keine High-Frequency-Serie)</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.eligible_help" resname="drehzettel.azv.eligible_help">
+        <source>drehzettel.azv.eligible_help</source>
+        <target>Voreinstellung: an bei den Regelwerken TV FFS 2024 mit Beginn ab 01.05.2025 (TZ 6.7). 2,5 h nach 5 Drehtagen, dann 0,5 h je Drehtag, je 20 Drehtage; 10 h = ein AZV-Tag. Reisetage zählen nicht.</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.pdf_line" resname="drehzettel.azv.pdf_line">
+        <source>drehzettel.azv.pdf_line</source>
+        <target>AZV-Guthaben (TV FFS TZ 6) bis %date%: %hours% h aus %shooting% Drehtag(en), entspricht %days% à 10 h.</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.travel_days" resname="drehzettel.rules.travel_days">
+        <source>drehzettel.rules.travel_days</source>
+        <target>Reisetage beim 6./7. Tag und bei Wochenmehrarbeit</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.travel_days_help" resname="drehzettel.rules.travel_days_help">
+        <source>drehzettel.rules.travel_days_help</source>
+        <target>TV FFS TZ 12.1: Reisezeit wird wie normale Arbeitszeit ohne Zuschläge vergütet, ein Reisetag ist daher kein Arbeitstag für den 6./7. Tag und die Wochenmehrarbeit. Mitzählen ist eine abweichende Vereinbarung.</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.travel_days.excluded" resname="drehzettel.rules.travel_days.excluded">
+        <source>drehzettel.rules.travel_days.excluded</source>
+        <target>Zählen nicht (Tarif, TZ 12.1)</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.travel_days.counted" resname="drehzettel.rules.travel_days.counted">
+        <source>drehzettel.rules.travel_days.counted</source>
+        <target>Zählen als Arbeitstage</target>
+      </trans-unit>
+      <trans-unit id="dz.compliance.staggered_shoot" resname="drehzettel.compliance.staggered_shoot">
+        <source>drehzettel.compliance.staggered_shoot</source>
+        <target>%date%: kein Sonn-/Feiertagszuschlag, versetzter Dreh (TV FFS TZ 5.6.3: Sonntag oder Hl. Drei Könige, Fronleichnam, Mariä Himmelfahrt, Allerheiligen als 1. bis 5. Produktionstag der Kalenderwoche). Nach dem Wortlaut angewendet, auch in einer Woche mit weniger als 5 Drehtagen; im Zweifel mit der Produktion klären. Der bezahlte Ruhetag (TZ 5.6.2) bleibt.</target>
+      </trans-unit>
+      <trans-unit id="dz.compliance.night_cutoff" resname="drehzettel.compliance.night_cutoff">
+        <source>drehzettel.compliance.night_cutoff</source>
+        <target>%date%: Der Nachtdreh reicht %measured% in den Folgetag, über 4 Uhr (%limit%) hinaus. TV FFS TZ 5.2.4 sagt nur, dass bei Arbeitsende bis 4 Uhr kein neuer Arbeitstag beginnt; gerechnet wird ein Arbeitstag (PA-FAQ: kein zweiter Tag). Im Zweifel mit der Produktion klären.</target>
+      </trans-unit>
+      <trans-unit id="dz.compliance.short.staggered_shoot" resname="drehzettel.compliance.short.staggered_shoot">
+        <source>drehzettel.compliance.short.staggered_shoot</source>
+        <target>Versetzter Dreh</target>
+      </trans-unit>
+      <trans-unit id="dz.compliance.short.night_cutoff" resname="drehzettel.compliance.short.night_cutoff">
+        <source>drehzettel.compliance.short.night_cutoff</source>
+        <target>Nachtdreh nach 4 Uhr</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.subject" resname="drehzettel.mail.subject">
+        <source>drehzettel.mail.subject</source>
+        <target>Betreff</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.body" resname="drehzettel.mail.body">
+        <source>drehzettel.mail.body</source>
+        <target>Text</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.dialog_help" resname="drehzettel.mail.dialog_help">
+        <source>drehzettel.mail.dialog_help</source>
+        <target>Aus der Vorlage vorausgefüllt, frei änderbar. Platzhalter wie {period} werden beim Senden ersetzt.</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.settings" resname="drehzettel.mail.settings">
+        <source>drehzettel.mail.settings</source>
+        <target>Mailvorlage und automatischer Versand</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.settings_link" resname="drehzettel.mail.settings_link">
+        <source>drehzettel.mail.settings_link</source>
+        <target>Vorlage bearbeiten, automatischen Versand einstellen …</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.settings_saved" resname="drehzettel.mail.settings_saved">
+        <source>drehzettel.mail.settings_saved</source>
+        <target>Mail-Einstellungen gespeichert.</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.rhythm" resname="drehzettel.mail.rhythm">
+        <source>drehzettel.mail.rhythm</source>
+        <target>Automatisch senden</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.rhythm.off" resname="drehzettel.mail.rhythm.off">
+        <source>drehzettel.mail.rhythm.off</source>
+        <target>Nie</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.rhythm.weekly" resname="drehzettel.mail.rhythm.weekly">
+        <source>drehzettel.mail.rhythm.weekly</source>
+        <target>Jede Woche</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.rhythm.monthly" resname="drehzettel.mail.rhythm.monthly">
+        <source>drehzettel.mail.rhythm.monthly</source>
+        <target>Jeden Monat (am 1.)</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.rhythm_help" resname="drehzettel.mail.rhythm_help">
+        <source>drehzettel.mail.rhythm_help</source>
+        <target>Wöchentlich: die Woche des Vortags (Montag früh = letzte Woche). Monatlich: der Vormonat. Ohne Dreh- und AZV-Tage wird nichts gesendet.</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.weekday" resname="drehzettel.mail.weekday">
+        <source>drehzettel.mail.weekday</source>
+        <target>Wochentag (wöchentlich)</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.hour" resname="drehzettel.mail.hour">
+        <source>drehzettel.mail.hour</source>
+        <target>Uhrzeit</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.template_help" resname="drehzettel.mail.template_help">
+        <source>drehzettel.mail.template_help</source>
+        <target>Leer: Standardtext. Platzhalter: %placeholders%</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.to_required" resname="drehzettel.mail.to_required">
+        <source>drehzettel.mail.to_required</source>
+        <target>Für den automatischen Versand fehlt der Empfänger.</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.log" resname="drehzettel.mail.log">
+        <source>drehzettel.mail.log</source>
+        <target>Versandprotokoll</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.log.help" resname="drehzettel.mail.log.help">
+        <source>drehzettel.mail.log.help</source>
+        <target>„Gesendet“ heißt: vom Mailserver angenommen.</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.log.empty" resname="drehzettel.mail.log.empty">
+        <source>drehzettel.mail.log.empty</source>
+        <target>Noch keine Mail versendet.</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.log.at" resname="drehzettel.mail.log.at">
+        <source>drehzettel.mail.log.at</source>
+        <target>Zeitpunkt</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.log.period" resname="drehzettel.mail.log.period">
+        <source>drehzettel.mail.log.period</source>
+        <target>Zeitraum</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.log.trigger" resname="drehzettel.mail.log.trigger">
+        <source>drehzettel.mail.log.trigger</source>
+        <target>Art</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.log.trigger.automatic" resname="drehzettel.mail.log.trigger.automatic">
+        <source>drehzettel.mail.log.trigger.automatic</source>
+        <target>Automatisch</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.log.trigger.manual" resname="drehzettel.mail.log.trigger.manual">
+        <source>drehzettel.mail.log.trigger.manual</source>
+        <target>Von Hand</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.log.status" resname="drehzettel.mail.log.status">
+        <source>drehzettel.mail.log.status</source>
+        <target>Ergebnis</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.log.skipped" resname="drehzettel.mail.log.skipped">
+        <source>drehzettel.mail.log.skipped</source>
+        <target>Keine Einträge im Zeitraum, darum keine Mail.</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.log.failed" resname="drehzettel.mail.log.failed">
+        <source>drehzettel.mail.log.failed</source>
+        <target>Der Grund steht im Kimai-Log.</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.log.attempts" resname="drehzettel.mail.log.attempts">
+        <source>drehzettel.mail.log.attempts</source>
+        <target>(%count% Versuche)</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.next" resname="drehzettel.mail.next">
+        <source>drehzettel.mail.next</source>
+        <target>Nächster Versand: %date% (%period%).</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.period_week" resname="drehzettel.mail.period_week">
+        <source>drehzettel.mail.period_week</source>
+        <target>KW %week%/%year%</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.default_subject" resname="drehzettel.mail.default_subject">
+        <source>drehzettel.mail.default_subject</source>
+        <target>Stundenzettel {period} – {project}</target>
+      </trans-unit>
+      <trans-unit id="dz.mail.default_body" resname="drehzettel.mail.default_body">
+        <source>drehzettel.mail.default_body</source>
+        <target>Hallo,
+
+anbei mein Stundenzettel für {period} ({from} – {to}), Projekt {project}.
+
+Viele Grüße
+{name}</target>
+      </trans-unit>
+      <trans-unit id="dz.month.week" resname="drehzettel.month.week">
+        <source>drehzettel.month.week</source>
+        <target>Woche</target>
+      </trans-unit>
+      <trans-unit id="dz.month.days" resname="drehzettel.month.days">
+        <source>drehzettel.month.days</source>
+        <target>Tage</target>
+      </trans-unit>
+      <trans-unit id="dz.month.weekly" resname="drehzettel.month.weekly">
+        <source>drehzettel.month.weekly</source>
+        <target>Wochenmehrarbeit</target>
+      </trans-unit>
+      <trans-unit id="dz.month.empty" resname="drehzettel.month.empty">
+        <source>drehzettel.month.empty</source>
+        <target>Keine Drehtage in diesem Monat.</target>
+      </trans-unit>
+      <trans-unit id="dz.month.split" resname="drehzettel.month.split">
+        <source>drehzettel.month.split</source>
+        <target>Eine Woche über den Monatswechsel steht in beiden Monaten, jeweils mit den Tagen, die dazugehören. Ihre Wochenmehrarbeit und die Gage dafür zählen im Monat des letzten Arbeitstags.</target>
+      </trans-unit>
+      <trans-unit id="dz.totals.title" resname="drehzettel.totals.title">
+        <source>drehzettel.totals.title</source>
+        <target>Bis zum Ende dieser Woche oder des Engagements</target>
+      </trans-unit>
+      <trans-unit id="dz.week.break_default_short" resname="drehzettel.week.break_default_short">
+        <source>drehzettel.week.break_default_short</source>
+        <target>Standard</target>
+      </trans-unit>
+      <trans-unit id="dz.week.left_out" resname="drehzettel.week.left_out">
+        <source>drehzettel.week.left_out</source>
+        <target>Kein Drehtag</target>
+      </trans-unit>
+      <trans-unit id="dz.week.left_out_help" resname="drehzettel.week.left_out_help">
+        <source>drehzettel.week.left_out_help</source>
+        <target>Zählt nicht: „Drehtag“ ist im Zeiteintrag aus.</target>
+      </trans-unit>
+      <trans-unit id="dz.settings.update_check" resname="drehzettel.settings.update_check">
+        <source>drehzettel.settings.update_check</source>
+        <target>Nach Updates suchen</target>
+      </trans-unit>
+      <trans-unit id="dz.settings.update_check_help" resname="drehzettel.settings.update_check_help">
+        <source>drehzettel.settings.update_check_help</source>
+        <target>Zeigt System-Admins in der Übersicht einen Hinweis, wenn es eine neuere Version gibt. Dafür ruft ihr Browser https://shrippen.github.io/versions.json ab und merkt sich die Antwort einen Tag.</target>
+      </trans-unit>
+      <trans-unit id="dz.week.filled" resname="drehzettel.week.filled">
+        <source>drehzettel.week.filled</source>
+        <target>Auf die volle Wochengage aufgefüllt: %time% h, %amount%</target>
+      </trans-unit>
+      <trans-unit id="dz.week.filled_help" resname="drehzettel.week.filled_help">
+        <source>drehzettel.week.filled_help</source>
+        <target>Die Wochengage deckt eine Woche mit fünf Arbeits- oder Reisetagen ab, auch mit weniger Stunden (TV FFS TZ 5.3.1).</target>
+      </trans-unit>
+      <trans-unit id="dz.account.short" resname="drehzettel.account.short">
+        <source>drehzettel.account.short</source>
+        <target>Zeitkonto</target>
+      </trans-unit>
+      <trans-unit id="dz.account.title" resname="drehzettel.account.title">
+        <source>drehzettel.account.title</source>
+        <target>TV FFS, Anlage Zeitkonto: Stunden über 50 je Woche (verminderte Gage: 40) und Mehrarbeitszuschläge als Zeit. Ändert die Gage nicht.</target>
+      </trans-unit>
+      <trans-unit id="dz.account.week_line" resname="drehzettel.account.week_line">
+        <source>drehzettel.account.week_line</source>
+        <target>Zeitkonto: %balance%, davon %week% aus dieser Woche.</target>
+      </trans-unit>
+      <trans-unit id="dz.account.pdf_line" resname="drehzettel.account.pdf_line">
+        <source>drehzettel.account.pdf_line</source>
+        <target>Zeitkonto (TV FFS, Anlage Zeitkonto) bis %date%: %balance%.</target>
+      </trans-unit>
+      <trans-unit id="dz.account.included" resname="drehzettel.account.included">
+        <source>drehzettel.account.included</source>
+        <target>In der Gage enthalten.</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.day" resname="drehzettel.azv.day">
+        <source>drehzettel.azv.day</source>
+        <target>AZV-Tag</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.day_help" resname="drehzettel.azv.day_help">
+        <source>drehzettel.azv.day_help</source>
+        <target>Freier, bezahlter Tag (TV FFS TZ 6.3): 1/5 der Wochengage, 10 h weniger Guthaben</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.give_back" resname="drehzettel.azv.give_back">
+        <source>drehzettel.azv.give_back</source>
+        <target>Zurücknehmen</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.ahead" resname="drehzettel.azv.ahead">
+        <source>drehzettel.azv.ahead</source>
+        <target>Vorgriff</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.pdf_line_taken" resname="drehzettel.azv.pdf_line_taken">
+        <source>drehzettel.azv.pdf_line_taken</source>
+        <target>AZV-Guthaben (TV FFS TZ 6) bis %date%: %left% h. Verdient %hours% h aus %shooting% Drehtag(en), genommen %days%.</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.short_days" resname="drehzettel.rules.short_days">
+        <source>drehzettel.rules.short_days</source>
+        <target>Kürzere Tage als die Mindest-Tagesstunden</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.short_days_help" resname="drehzettel.rules.short_days_help">
+        <source>drehzettel.rules.short_days_help</source>
+        <target>TV FFS TZ 5.2.4: Ein angefangener Arbeitstag wird mit mindestens 8 Stunden berechnet, für Gage und Mehrarbeit.</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.short_days.minimum" resname="drehzettel.rules.short_days.minimum">
+        <source>drehzettel.rules.short_days.minimum</source>
+        <target>Mindest-Tagesstunden bezahlen (Tarif, TZ 5.2.4)</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.short_days.worked" resname="drehzettel.rules.short_days.worked">
+        <source>drehzettel.rules.short_days.worked</source>
+        <target>Gearbeitete Zeit bezahlen</target>
+      </trans-unit>
+      <trans-unit id="dz.week.short_counted" resname="drehzettel.week.short_counted">
+        <source>drehzettel.week.short_counted</source>
+        <target>Kurze Tage zählen mit den Mindest-Tagesstunden (TV FFS TZ 5.2.4): %time% h mehr</target>
+      </trans-unit>
+      <trans-unit id="dz.note.locked" resname="drehzettel.note.locked">
+        <source>drehzettel.note.locked</source>
+        <target>Gesperrt: Kimai lässt diesen Eintrag nicht mehr ändern (exportiert, Sperrzeitraum oder gesperrtes Projekt).</target>
+      </trans-unit>
+      <trans-unit id="dz.note.refused" resname="drehzettel.note.refused">
+        <source>drehzettel.note.refused</source>
+        <target>Notiz nicht gespeichert: Kimai lässt den Eintrag nicht mehr ändern.</target>
+      </trans-unit>
+      <trans-unit id="dz.invalid_rules.title" resname="drehzettel.invalid_rules.title">
+        <source>drehzettel.invalid_rules.title</source>
+        <target>Mit diesen Regeln lässt sich nicht rechnen</target>
+      </trans-unit>
+      <trans-unit id="dz.invalid_rules" resname="drehzettel.invalid_rules">
+        <source>drehzettel.invalid_rules</source>
+        <target>In den Regeln dieses Engagements steht die Gage für 0 Stunden, es gibt also keinen Stundensatz. Wochengage-Stunden oder Tagesgage-Stunden in den Regeln eintragen.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

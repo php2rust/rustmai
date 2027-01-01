@@ -1,0 +1,1097 @@
+[
+  {
+    "name": "create a public client",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "New",
+      "client_id": "new_client",
+      "redirect_uris": "https://a.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "create: no token",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "name": "New",
+      "client_id": "new_client",
+      "redirect_uris": "https://a.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "create: wrong token",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "x",
+      "name": "New",
+      "client_id": "new_client",
+      "redirect_uris": "https://a.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "create: no name",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "",
+      "client_id": "new_client",
+      "redirect_uris": "https://a.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "create: only spaces as name",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "  ",
+      "client_id": "new_client",
+      "redirect_uris": "https://a.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "create: without the field name",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "client_id": "new_client",
+      "redirect_uris": "https://a.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "create: name with spaces",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": " New <b> ",
+      "client_id": "new_client",
+      "redirect_uris": "https://a.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "create: short id",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "New",
+      "client_id": "ab",
+      "redirect_uris": "https://a.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "create: long id",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "New",
+      "client_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "redirect_uris": "https://a.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "create: longest id",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "New",
+      "client_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "redirect_uris": "https://a.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "create: id with a space",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "New",
+      "client_id": "a b c",
+      "redirect_uris": "https://a.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "create: id with spaces around",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "New",
+      "client_id": " new-1 ",
+      "redirect_uris": "https://a.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "create: id exists",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "New",
+      "client_id": "pub_client",
+      "redirect_uris": "https://a.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "create: id exists in capitals",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "New",
+      "client_id": "PUB_CLIENT",
+      "redirect_uris": "https://a.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "create: no address",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "New",
+      "client_id": "new_client",
+      "redirect_uris": ""
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "create: empty lines as addresses",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "New",
+      "client_id": "new_client",
+      "redirect_uris": " \r\n\r\n "
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "create: more addresses",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "New",
+      "client_id": "new_client",
+      "redirect_uris": "https://a.example.com/cb\r\n https://b.example.com/ü \n\nhttps://a.example.com/cb\rcustom:/x"
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "create: scopes",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "New",
+      "client_id": "new_client",
+      "redirect_uris": "https://a.example.com/cb",
+      "allowed_scopes": "read\r\nwrite\r\nread"
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "create: not confidential",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "New",
+      "client_id": "new_client",
+      "redirect_uris": "https://a.example.com/cb",
+      "is_confidential": "0"
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "create: long name",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "client_id": "new_client",
+      "redirect_uris": "https://a.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "create: unknown field",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/create\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "New",
+      "client_id": "new_client",
+      "redirect_uris": "https://a.example.com/cb",
+      "more": "1"
+    },
+    "action": "/admin/oauth/clients/create"
+  },
+  {
+    "name": "update 1: all",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/1/update\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "Changed",
+      "redirect_uris": "https://c.example.com/cb",
+      "allowed_scopes": "a\nb"
+    },
+    "action": "/admin/oauth/clients/1/update"
+  },
+  {
+    "name": "update 1: no token",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/1/update\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "name": "Changed",
+      "redirect_uris": "https://c.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/1/update"
+  },
+  {
+    "name": "update 1: no name",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/1/update\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": " ",
+      "redirect_uris": "https://c.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/1/update"
+  },
+  {
+    "name": "update 1: no address",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/1/update\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "Changed",
+      "redirect_uris": ""
+    },
+    "action": "/admin/oauth/clients/1/update"
+  },
+  {
+    "name": "update 1: without scopes",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/1/update\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "Changed",
+      "redirect_uris": "https://c.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/1/update"
+  },
+  {
+    "name": "update 2: stays confidential",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/2/update\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "Changed",
+      "redirect_uris": "https://c.example.com/cb",
+      "is_confidential": "1"
+    },
+    "action": "/admin/oauth/clients/2/update"
+  },
+  {
+    "name": "update 2: becomes public",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/2/update\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "Changed",
+      "redirect_uris": "https://c.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/2/update"
+  },
+  {
+    "name": "update 2: token of another client",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "clients/1/update\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "Changed",
+      "redirect_uris": "https://c.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/2/update"
+  },
+  {
+    "name": "update 999: unknown client",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "name": "Changed",
+      "redirect_uris": "https://c.example.com/cb"
+    },
+    "action": "/admin/oauth/clients/999/update",
+    "denied": true
+  },
+  {
+    "name": "revoke 1",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/1/revoke\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/clients/1/revoke"
+  },
+  {
+    "name": "revoke 1: wrong token",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/1/revoke\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "x"
+    },
+    "action": "/admin/oauth/clients/1/revoke"
+  },
+  {
+    "name": "delete 1",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/1/delete\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/clients/1/delete"
+  },
+  {
+    "name": "delete 1: wrong token",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/1/delete\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "x"
+    },
+    "action": "/admin/oauth/clients/1/delete"
+  },
+  {
+    "name": "revoke 2",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/2/revoke\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/clients/2/revoke"
+  },
+  {
+    "name": "revoke 2: wrong token",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/2/revoke\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "x"
+    },
+    "action": "/admin/oauth/clients/2/revoke"
+  },
+  {
+    "name": "delete 2",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/2/delete\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/clients/2/delete"
+  },
+  {
+    "name": "delete 2: wrong token",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "action=\"/admin/oauth/clients/2/delete\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "x"
+    },
+    "action": "/admin/oauth/clients/2/delete"
+  },
+  {
+    "name": "rotate-secret 1",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/clients/1/rotate-secret"
+  },
+  {
+    "name": "rotate-secret 1: wrong token",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "x"
+    },
+    "action": "/admin/oauth/clients/1/rotate-secret"
+  },
+  {
+    "name": "rotate-secret: unknown client",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/clients/999/rotate-secret",
+    "denied": true
+  },
+  {
+    "name": "revoke: unknown client",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/clients/999/revoke",
+    "denied": true
+  },
+  {
+    "name": "delete: unknown client",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth",
+    "token": "name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/clients/999/delete",
+    "denied": true
+  },
+  {
+    "name": "authorization-codes 1: revoke",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/authorization-codes/1/revoke\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/authorization-codes/1/revoke"
+  },
+  {
+    "name": "authorization-codes 2: revoke",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/authorization-codes/2/revoke\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/authorization-codes/2/revoke"
+  },
+  {
+    "name": "authorization-codes 3: revoke",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/authorization-codes/3/revoke\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/authorization-codes/3/revoke"
+  },
+  {
+    "name": "authorization-codes 4: revoke",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/authorization-codes/4/revoke\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/authorization-codes/4/revoke"
+  },
+  {
+    "name": "authorization-codes: wrong token",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/authorization-codes/1/revoke\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "x"
+    },
+    "action": "/admin/oauth/authorization-codes/1/revoke"
+  },
+  {
+    "name": "authorization-codes: unknown",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/authorization-codes/999/revoke",
+    "denied": true
+  },
+  {
+    "name": "refresh-tokens 1: revoke",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/refresh-tokens/1/revoke\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/refresh-tokens/1/revoke"
+  },
+  {
+    "name": "refresh-tokens 2: revoke",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/refresh-tokens/2/revoke\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/refresh-tokens/2/revoke"
+  },
+  {
+    "name": "refresh-tokens 3: revoke",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/refresh-tokens/3/revoke\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/refresh-tokens/3/revoke"
+  },
+  {
+    "name": "refresh-tokens 4: revoke",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/refresh-tokens/4/revoke\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/refresh-tokens/4/revoke"
+  },
+  {
+    "name": "refresh-tokens: wrong token",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/refresh-tokens/1/revoke\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "x"
+    },
+    "action": "/admin/oauth/refresh-tokens/1/revoke"
+  },
+  {
+    "name": "refresh-tokens: unknown",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/refresh-tokens/999/revoke",
+    "denied": true
+  },
+  {
+    "name": "access-tokens 1: revoke",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/access-tokens/1/revoke\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/access-tokens/1/revoke"
+  },
+  {
+    "name": "access-tokens 2: revoke",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/access-tokens/2/revoke\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/access-tokens/2/revoke"
+  },
+  {
+    "name": "access-tokens 6: revoke",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/access-tokens/6/revoke\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/access-tokens/6/revoke"
+  },
+  {
+    "name": "access-tokens: wrong token",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/access-tokens/1/revoke\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "x"
+    },
+    "action": "/admin/oauth/access-tokens/1/revoke"
+  },
+  {
+    "name": "access-tokens: unknown",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/access-tokens/999/revoke"
+  },
+  {
+    "name": "cleanup: all",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/grants/cleanup\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/oauth/grants/cleanup"
+  },
+  {
+    "name": "cleanup: client 1",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/grants/cleanup\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "client": "1"
+    },
+    "action": "/admin/oauth/grants/cleanup"
+  },
+  {
+    "name": "cleanup: client 2",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/grants/cleanup\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "client": "2"
+    },
+    "action": "/admin/oauth/grants/cleanup"
+  },
+  {
+    "name": "cleanup: unknown client",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/grants/cleanup\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "client": "999"
+    },
+    "action": "/admin/oauth/grants/cleanup"
+  },
+  {
+    "name": "cleanup: client is a text",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/grants/cleanup\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "client": "x"
+    },
+    "action": "/admin/oauth/grants/cleanup"
+  },
+  {
+    "name": "cleanup: negative client",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/grants/cleanup\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "client": "-1"
+    },
+    "action": "/admin/oauth/grants/cleanup"
+  },
+  {
+    "name": "cleanup: wrong token",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/oauth/grants",
+    "token": "action=\"/admin/oauth/grants/cleanup\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "x"
+    },
+    "action": "/admin/oauth/grants/cleanup"
+  },
+  {
+    "name": "purge",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/mcp/audit",
+    "token": "action=\"/admin/mcp/audit/purge\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}"
+    },
+    "action": "/admin/mcp/audit/purge"
+  },
+  {
+    "name": "purge: wrong token",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/admin/mcp/audit",
+    "token": "action=\"/admin/mcp/audit/purge\"[\\s\\S]*?name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "x"
+    },
+    "action": "/admin/mcp/audit/purge"
+  },
+  {
+    "name": "consent: deny",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/oauth/authorize?client_id=pub_client&response_type=code&redirect_uri=https%3A%2F%2Fclient.example.com%2Fcb&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&state=s%201&scope=a+b",
+    "token": "name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "client_id": "pub_client",
+      "response_type": "code",
+      "redirect_uri": "https://client.example.com/cb",
+      "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+      "code_challenge_method": "S256",
+      "decision": "deny",
+      "state": "s 1",
+      "scope": "a b"
+    },
+    "action": "/oauth/authorize"
+  },
+  {
+    "name": "consent: deny without a state",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/oauth/authorize?client_id=pub_client&response_type=code&redirect_uri=https%3A%2F%2Fclient.example.com%2Fcb&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256",
+    "token": "name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "client_id": "pub_client",
+      "response_type": "code",
+      "redirect_uri": "https://client.example.com/cb",
+      "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+      "code_challenge_method": "S256",
+      "decision": "deny"
+    },
+    "action": "/oauth/authorize"
+  },
+  {
+    "name": "consent: no decision",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/oauth/authorize?client_id=pub_client&response_type=code&redirect_uri=https%3A%2F%2Fclient.example.com%2Fcb&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&state=s%201&scope=a+b",
+    "token": "name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "client_id": "pub_client",
+      "response_type": "code",
+      "redirect_uri": "https://client.example.com/cb",
+      "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+      "code_challenge_method": "S256"
+    },
+    "action": "/oauth/authorize"
+  },
+  {
+    "name": "consent: unknown decision",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/oauth/authorize?client_id=pub_client&response_type=code&redirect_uri=https%3A%2F%2Fclient.example.com%2Fcb&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&state=s%201&scope=a+b",
+    "token": "name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "client_id": "pub_client",
+      "response_type": "code",
+      "redirect_uri": "https://client.example.com/cb",
+      "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+      "code_challenge_method": "S256",
+      "decision": "x"
+    },
+    "action": "/oauth/authorize"
+  },
+  {
+    "name": "consent: wrong token",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/oauth/authorize?client_id=pub_client&response_type=code&redirect_uri=https%3A%2F%2Fclient.example.com%2Fcb&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&state=s%201&scope=a+b",
+    "token": "name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "x",
+      "client_id": "pub_client",
+      "response_type": "code",
+      "redirect_uri": "https://client.example.com/cb",
+      "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+      "code_challenge_method": "S256",
+      "decision": "approve"
+    },
+    "action": "/oauth/authorize"
+  },
+  {
+    "name": "consent: other method",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/oauth/authorize?client_id=pub_client&response_type=code&redirect_uri=https%3A%2F%2Fclient.example.com%2Fcb&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&state=s%201&scope=a+b",
+    "token": "name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "client_id": "pub_client",
+      "response_type": "code",
+      "redirect_uri": "https://client.example.com/cb",
+      "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+      "code_challenge_method": "plain",
+      "decision": "approve"
+    },
+    "action": "/oauth/authorize"
+  },
+  {
+    "name": "consent: no challenge",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/oauth/authorize?client_id=pub_client&response_type=code&redirect_uri=https%3A%2F%2Fclient.example.com%2Fcb&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&state=s%201&scope=a+b",
+    "token": "name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "client_id": "pub_client",
+      "response_type": "code",
+      "redirect_uri": "https://client.example.com/cb",
+      "decision": "approve"
+    },
+    "action": "/oauth/authorize"
+  },
+  {
+    "name": "consent: other address",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/oauth/authorize?client_id=pub_client&response_type=code&redirect_uri=https%3A%2F%2Fclient.example.com%2Fcb&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&state=s%201&scope=a+b",
+    "token": "name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "client_id": "pub_client",
+      "response_type": "code",
+      "redirect_uri": "https://evil.example.com/",
+      "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+      "code_challenge_method": "S256",
+      "decision": "approve"
+    },
+    "action": "/oauth/authorize"
+  },
+  {
+    "name": "consent: unknown client",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/oauth/authorize?client_id=pub_client&response_type=code&redirect_uri=https%3A%2F%2Fclient.example.com%2Fcb&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&state=s%201&scope=a+b",
+    "token": "name=\"_token\" value=\"([^\"]+)\"",
+    "plain_fields": {
+      "_token": "{token}",
+      "client_id": "nope",
+      "response_type": "code",
+      "redirect_uri": "https://client.example.com/cb",
+      "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+      "code_challenge_method": "S256",
+      "decision": "approve"
+    },
+    "action": "/oauth/authorize"
+  },
+  {
+    "name": "setting: 30",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/system-config/",
+    "form": "system_configuration_form_mcp",
+    "fields": {
+      "[configuration][0][value]": "30"
+    }
+  },
+  {
+    "name": "setting: 0",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/system-config/",
+    "form": "system_configuration_form_mcp",
+    "fields": {
+      "[configuration][0][value]": "0"
+    }
+  },
+  {
+    "name": "setting: 1",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/system-config/",
+    "form": "system_configuration_form_mcp",
+    "fields": {
+      "[configuration][0][value]": "1"
+    }
+  },
+  {
+    "name": "setting: 3650",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/system-config/",
+    "form": "system_configuration_form_mcp",
+    "fields": {
+      "[configuration][0][value]": "3650"
+    }
+  },
+  {
+    "name": "setting: 3651",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/system-config/",
+    "form": "system_configuration_form_mcp",
+    "fields": {
+      "[configuration][0][value]": "3651"
+    }
+  },
+  {
+    "name": "setting: ",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/system-config/",
+    "form": "system_configuration_form_mcp",
+    "fields": {
+      "[configuration][0][value]": ""
+    }
+  },
+  {
+    "name": "setting: x",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/system-config/",
+    "form": "system_configuration_form_mcp",
+    "fields": {
+      "[configuration][0][value]": "x"
+    }
+  },
+  {
+    "name": "setting: -5",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/system-config/",
+    "form": "system_configuration_form_mcp",
+    "fields": {
+      "[configuration][0][value]": "-5"
+    }
+  },
+  {
+    "name": "setting: 30.5",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/system-config/",
+    "form": "system_configuration_form_mcp",
+    "fields": {
+      "[configuration][0][value]": "30.5"
+    }
+  }
+]

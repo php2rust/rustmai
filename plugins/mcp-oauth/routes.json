@@ -1,0 +1,282 @@
+{
+  "mcp_admin_audit_index": {
+    "path": "/admin/mcp/audit",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\AdminMcpAuditController::indexAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_admin_audit_show": {
+    "path": "/admin/mcp/audit/{id}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\AdminMcpAuditController::showAction"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_admin_audit_purge": {
+    "path": "/admin/mcp/audit/purge",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\AdminMcpAuditController::purgeAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_admin_index": {
+    "path": "/admin/oauth",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\AdminOAuthController::indexAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_admin_grants": {
+    "path": "/admin/oauth/grants",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\AdminOAuthController::grantsAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_admin_grants_cleanup": {
+    "path": "/admin/oauth/grants/cleanup",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\AdminOAuthController::cleanupGrantsAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_admin_client_create": {
+    "path": "/admin/oauth/clients/create",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\AdminOAuthController::createClientAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_admin_client_update": {
+    "path": "/admin/oauth/clients/{id}/update",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\AdminOAuthController::updateClientAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_admin_client_rotate_secret": {
+    "path": "/admin/oauth/clients/{id}/rotate-secret",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\AdminOAuthController::rotateSecretAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_admin_client_revoke": {
+    "path": "/admin/oauth/clients/{id}/revoke",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\AdminOAuthController::revokeClientAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_admin_client_delete": {
+    "path": "/admin/oauth/clients/{id}/delete",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\AdminOAuthController::deleteClientAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_admin_code_revoke": {
+    "path": "/admin/oauth/authorization-codes/{id}/revoke",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\AdminOAuthController::revokeAuthorizationCodeAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_admin_refresh_revoke": {
+    "path": "/admin/oauth/refresh-tokens/{id}/revoke",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\AdminOAuthController::revokeRefreshTokenAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_admin_access_revoke": {
+    "path": "/admin/oauth/access-tokens/{id}/revoke",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\AdminOAuthController::revokeAccessTokenAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_endpoint": {
+    "path": "/mcp",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_format": "json",
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\McpController::mcpAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_endpoint_get": {
+    "path": "/mcp",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_format": "json",
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\McpController::mcpGetAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_oauth_discovery": {
+    "path": "/.well-known/oauth-authorization-server",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\OAuthController::discoveryAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_oauth_discovery_oauth": {
+    "path": "/oauth/.well-known/oauth-authorization-server",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\OAuthController::discoveryAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_oauth_resource_discovery_root": {
+    "path": "/.well-known/oauth-protected-resource",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\OAuthController::resourceDiscoveryAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_oauth_resource_discovery_path": {
+    "path": "/.well-known/oauth-protected-resource/mcp",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\OAuthController::resourceDiscoveryAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_oauth_resource_discovery_mcp": {
+    "path": "/mcp/.well-known/oauth-protected-resource",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\OAuthController::resourceDiscoveryAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_oauth_authorize": {
+    "path": "/oauth/authorize",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\OAuthController::authorizeAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "mcp_oauth_token": {
+    "path": "/oauth/token",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\McpBundle\\Controller\\OAuthController::tokenAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}
