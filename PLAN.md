@@ -155,10 +155,6 @@ makes to Parsedown: an image is only a link, and HTML stays text.
 
 - A text such as `#N/A` is a text. Kimai writes it as the error of a formula.
 
-## Not ported in the pages of a project or an activity
-
-- The attachments that plugins add.
-
 ## Different in the form of a project
 
 - An empty name gives the message of the validator. Kimai answers with status
@@ -174,10 +170,6 @@ makes to Parsedown: an image is only a link, and HTML stays text.
   the page with the error still offers the customers and projects of this team.
   Kimai offers those of the other teams, because the user in its memory has
   left the team already. Nothing is stored in either program.
-
-## Not ported in the page of a customer
-
-- The attachments that plugins add.
 
 ## Different in the quick entry
 
@@ -257,14 +249,12 @@ makes to Parsedown: an image is only a link, and HTML stays text.
 - Symfony 8 has other options for each command than Symfony 6.4, such as
   `--silent`. `--env`, `--no-debug` and `--profile` do not exist here.
 
-## Not ported in the API
-
-- The old tokens (`X-AUTH-USER` and `X-AUTH-TOKEN`), which Kimai removes in a
-  later version. Such a request gets the answer for a wrong token.
-- The API documentation (`/api/doc`).
-
 ## Different in the API
 
+- The page with the documentation (`/api/doc`) has the document that Kimai
+  2.78.0 makes, which is a file here. Addresses of plugins are not in it.
+- Kimai 2.78.0 refuses the old tokens (`X-AUTH-USER` and `X-AUTH-TOKEN`) and
+  writes a line in the log. The port refuses them too, without the line.
 - `GET /api/version` has the version of Kimai, but the name of this program in
   the notice about the authors.
 - Kimai answers with status 500 when a client gives a project or an activity an

@@ -263,3 +263,11 @@ Some plugins do not run in Kimai 2.78 as they are.
 ## Without a plugin
 
 Delete the bundle and its two tables before you compare without the plugin.
+
+## Many records
+
+`large.sql` makes the data of a large company: 200 users, 500 customers, 2000
+projects and 400000 records. `large.py --load` loads it in a scratch database
+and compares the pages that the file names, with the time that each server
+needs for a page. Nothing removes the data, so make the database again after
+it. Use a release build of the program to compare the times.

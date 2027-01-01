@@ -34,6 +34,10 @@ Recherche en Informatique et en Automatique, Keio University). All Rights
 Reserved. W3C Software License,
 http://www.w3.org/Consortium/Legal/copyright-software-19980720).
 
+The page with the documentation of the API (templates/app/api) is a copy of a
+template of nelmio/api-doc-bundle (MIT, Copyright (c) 2016 Nelmio, see
+licenses/nelmio-api-doc-MIT.txt).
+
 The styles of the mails (templates/app/emails/css/emails.css) are a copy of
 Foundation for Emails 2.5.1 (MIT, Copyright (c) 2017 Foundation, inc., see
 licenses/foundation-emails-MIT.txt).

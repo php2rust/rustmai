@@ -65,9 +65,11 @@ impl DateTimeFactory {
         if text.is_empty() {
             return Ok(self.now.clone());
         }
-        // `modify()` keeps the time and the zone, also when the text has a date.
+        // `modify()` keeps the time and the zone, also when the text has a date
+        // or a zone, such as the letter of a military zone.
         let parts = date_parse(text);
-        if parts.year.is_some() && parts.month.is_some() && parts.day.is_some() {
+        let has_date = parts.year.is_some() && parts.month.is_some() && parts.day.is_some();
+        if has_date || parts.zone.is_some() {
             return DateTimeImmutable::new(text, Some(&self.now.get_timezone())).map_err(exception);
         }
         self.now.modify(text).map_err(exception)

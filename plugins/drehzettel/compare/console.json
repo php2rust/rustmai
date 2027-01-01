@@ -7,7 +7,8 @@
   "exit": 0,
   "lines": {
    "mails": 10
-  }
+  },
+  "sql": "UPDATE kimai2_ext_drehzettel_mail_recipient SET last_slot = NULL"
  },
  {
   "name": "week",

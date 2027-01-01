@@ -98,6 +98,11 @@ here is %project% %week%.
 
 Bye', 'monthly', 3, 18, NULL),
   (903, 904, 'boss@example.test', NULL, NULL, 'off', 5, 0, NULL);
+-- The automatic mails of this week and this month are already sent.
+UPDATE kimai2_ext_drehzettel_mail_recipient SET last_slot = CONCAT(DATE(UTC_TIMESTAMP() - INTERVAL 7 HOUR)
+  - INTERVAL WEEKDAY(UTC_TIMESTAMP() - INTERVAL 7 HOUR) DAY, 'T07:00:00+00:00') WHERE id = 901;
+UPDATE kimai2_ext_drehzettel_mail_recipient
+  SET last_slot = DATE_FORMAT(UTC_TIMESTAMP() - INTERVAL 18 HOUR, '%Y-%m-01T18:00:00+00:00') WHERE id = 902;
 INSERT INTO kimai2_ext_drehzettel_mail_log (id, engagement_id, attempted_at, slot, mail_trigger, status, recipient, period_from, period_to, attempts, error) VALUES
   (901, 901, '2026-02-09T07:00:12+00:00', '2026-02-09T07:00:00+00:00', 'automatic', 'sent', 'office@example.test', '2026-02-02', '2026-02-08', 1, NULL),
   (902, 901, '2026-02-16T08:00:12+00:00', '2026-02-16T07:00:00+00:00', 'automatic', 'failed', 'office@example.test', '2026-02-09', '2026-02-15', 3, 'Connection <refused>'),
@@ -111,6 +116,6 @@ INSERT INTO kimai2_ext_drehzettel_engagement (id, user_id, project_id, role, pay
 INSERT INTO kimai2_timesheet (id, user, project_id, activity_id, start_time, end_time, duration, rate, timezone, billable, category, date_tz) VALUES
   (990, 3, 3, 1, '2026-02-03 08:00:00', '2026-02-03 20:00:00', 43200, 0, 'UTC', 1, 'work', '2026-02-03');
 INSERT INTO kimai2_timesheet (id, user, project_id, activity_id, start_time, end_time, duration, rate, timezone, billable, category, date_tz)
-  SELECT 990 + n, 2, 1, 1, CONCAT(d, ' 08:00:00'), CONCAT(d, ' 20:15:00'), 44100, 0, 'UTC', 1, 'work', d FROM (
+  SELECT 995 + n, 2, 1, 1, CONCAT(d, ' 08:00:00'), CONCAT(d, ' 20:15:00'), 44100, 0, 'UTC', 1, 'work', d FROM (
     SELECT 0 AS n, DATE(UTC_TIMESTAMP() - INTERVAL 7 HOUR) - INTERVAL WEEKDAY(UTC_TIMESTAMP() - INTERVAL 7 HOUR) + 6 DAY AS d
     UNION SELECT 1, DATE(UTC_TIMESTAMP() - INTERVAL 7 HOUR) - INTERVAL WEEKDAY(UTC_TIMESTAMP() - INTERVAL 7 HOUR) + 4 DAY) AS days;

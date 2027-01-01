@@ -62,7 +62,8 @@ TODAY = time.strftime("%m/%d/%Y", time.gmtime())
 # These columns have a time or a random value, and `ACCOUNTS` has them.
 RANDOM_ROWS = [re.compile(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d(?=\t\d\t(?:now|\d{4}))"),
                re.compile(r"(?<=__pw_reset_link__\t)[0-9a-f]{64}"),
-               re.compile(r"(?<=email_sent_date\t)[\dT:-]{19}")]
+               re.compile(r"(?<=email_sent_date\t)[\dT:-]{19}"),
+               re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}(?=\+00:00)")]
 LINK = re.compile(r'href="(http[^"]+)"')
 # The random or signed parts of a link.
 SECRETS = [(re.compile(r"(/register/confirm/)[\w-]+"), r"\1TOKEN"), (re.compile(r"\b(hash=)[\w%.~+-]+"), r"\1HASH"),

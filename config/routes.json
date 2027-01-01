@@ -2177,7 +2177,7 @@
    "GET"
   ],
   "defaults": {
-   "_controller": "nelmio_api_doc.controller.stoplight"
+   "_controller": "App\\Controller\\ApiDocumentationController::stoplight"
   },
   "requirements": {
    "_locale": "ar|bg|ca|cs|da|de|de_CH|el|en|eo|es|eu|fa|fi|fo|fr|he|hr|hu|id|it|ja|ko|nb_NO|nl|pa|pl|pt|pt_BR|ro|ru|sk|sl|sr|sv|ta|tr|uk|vi|zh_CN|zh_Hant|zh_Hant_TW"

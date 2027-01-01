@@ -247,12 +247,7 @@ impl Store<'_> {
     }
 
     /// `findByGroupBetween($group, $from, $to)`.
-    pub(crate) fn holidays(
-        self,
-        group: i64,
-        from: &str,
-        to: &str,
-    ) -> Result<Vec<Holiday>, Thrown> {
+    pub(crate) fn holidays(self, group: i64, from: &str, to: &str) -> Result<Vec<Holiday>, Thrown> {
         let sql = "SELECT * FROM kimai2_ext_holiday_public WHERE holiday_group_id = ? \
                    AND holiday_date BETWEEN ? AND ? ORDER BY holiday_date, id";
         let rows = self.0.rows(sql, &php_array![group, from, to])?;

@@ -11,6 +11,7 @@ use kimai_rs::plugin::Plugin;
 const VARIABLE: &str = "RUSTMAI_PLUGINS";
 
 /// The plugin with a name.
+#[expect(clippy::too_many_lines, reason = "one arm for each plugin")]
 fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
     Some(match name {
         "aak-saml" => Box::new(aak_saml::AakSaml),
