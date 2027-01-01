@@ -1,0 +1,543 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+    <file source-language="en" target-language="en" datatype="plaintext" original="none">
+        <body>
+            <trans-unit id="planner.title">
+                <source>planner.title</source>
+                <target>Weekly Planner</target>
+            </trans-unit>
+            <trans-unit id="planner.planned_activity">
+                <source>planner.planned_activity</source>
+                <target>Planned Activity</target>
+            </trans-unit>
+            <trans-unit id="planner.hours_per_day">
+                <source>planner.hours_per_day</source>
+                <target>Hours per day</target>
+            </trans-unit>
+            <trans-unit id="planner.capacity">
+                <source>planner.capacity</source>
+                <target>Capacity</target>
+            </trans-unit>
+            <trans-unit id="planner.over_allocated">
+                <source>planner.over_allocated</source>
+                <target>Over-allocated</target>
+            </trans-unit>
+            <trans-unit id="planner.under_allocated">
+                <source>planner.under_allocated</source>
+                <target>Under-allocated</target>
+            </trans-unit>
+            <trans-unit id="planner.actual_hours">
+                <source>planner.actual_hours</source>
+                <target>Actual</target>
+            </trans-unit>
+            <trans-unit id="planner.planed_hours">
+                <source>planner.planed_hours</source>
+                <target>Planed</target>
+            </trans-unit>
+            <trans-unit id="planner.expected_hours">
+                <source>planner.expected_hours</source>
+                <target>Expected</target>
+            </trans-unit>
+            <trans-unit id="planner.previous_week">
+                <source>planner.previous_week</source>
+                <target>Previous week</target>
+            </trans-unit>
+            <trans-unit id="planner.next_week">
+                <source>planner.next_week</source>
+                <target>Next week</target>
+            </trans-unit>
+            <trans-unit id="planner.previous_period">
+                <source>planner.previous_period</source>
+                <target>Previous %count% weeks</target>
+            </trans-unit>
+            <trans-unit id="planner.next_period">
+                <source>planner.next_period</source>
+                <target>Next %count% weeks</target>
+            </trans-unit>
+            <trans-unit id="planner.this_week">
+                <source>planner.this_week</source>
+                <target>This week</target>
+            </trans-unit>
+            <trans-unit id="planner.week_header">
+                <source>planner.week_header</source>
+                <target>W. %week%</target>
+            </trans-unit>
+            <trans-unit id="planner.weeks">
+                <source>planner.weeks</source>
+                <target>Number of weeks shown</target>
+            </trans-unit>
+            <trans-unit id="planner.weeks_option">
+                <source>planner.weeks_option</source>
+                <target>%count% w</target>
+            </trans-unit>
+            <trans-unit id="planner.toggle_all">
+                <source>planner.toggle_all</source>
+                <target>Toggle all</target>
+            </trans-unit>
+            <trans-unit id="planner.create_entry">
+                <source>planner.create_entry</source>
+                <target>Create planned activity</target>
+            </trans-unit>
+            <trans-unit id="planner.edit_entry">
+                <source>planner.edit_entry</source>
+                <target>Edit planned activity</target>
+            </trans-unit>
+            <trans-unit id="planner.move_error">
+                <source>planner.move_error</source>
+                <target>The planned activity could not be moved.</target>
+            </trans-unit>
+            <trans-unit id="planner.day_off_question">
+                <source>planner.day_off_question</source>
+                <target>%name% doesn't usually work on this day. Plan work anyway?</target>
+            </trans-unit>
+            <trans-unit id="planner.days_off_question">
+                <source>planner.days_off_question</source>
+                <target>%name% doesn't usually work on these days. Plan work anyway?</target>
+            </trans-unit>
+            <trans-unit id="planner.add_activity">
+                <source>planner.add_activity</source>
+                <target>Plan activity for this day</target>
+            </trans-unit>
+            <trans-unit id="planner.add_project">
+                <source>planner.add_project</source>
+                <target>Add project</target>
+            </trans-unit>
+            <trans-unit id="planner.add_another_project">
+                <source>planner.add_another_project</source>
+                <target>Add another project</target>
+            </trans-unit>
+            <trans-unit id="planner.split_here">
+                <source>planner.split_here</source>
+                <target>Split here</target>
+            </trans-unit>
+            <trans-unit id="planner.join_here">
+                <source>planner.join_here</source>
+                <target>Join</target>
+            </trans-unit>
+            <trans-unit id="planner.planned_twice">
+                <source>planner.planned_twice</source>
+                <target>This project is planned more than once on this day.</target>
+            </trans-unit>
+            <trans-unit id="planner.recurrent_weeks">
+                <source>planner.recurrent_weeks</source>
+                <target>Recurring weeks</target>
+            </trans-unit>
+            <trans-unit id="label.title">
+                <source>label.title</source>
+                <target>Title</target>
+            </trans-unit>
+            <trans-unit id="label.begin">
+                <source>label.begin</source>
+                <target>Start date</target>
+            </trans-unit>
+            <trans-unit id="label.end">
+                <source>label.end</source>
+                <target>End date</target>
+            </trans-unit>
+            <trans-unit id="label.comment">
+                <source>label.comment</source>
+                <target>Comment</target>
+            </trans-unit>
+            <trans-unit id="label.color">
+                <source>label.color</source>
+                <target>Color</target>
+            </trans-unit>
+            <trans-unit id="label.user">
+                <source>label.user</source>
+                <target>User</target>
+            </trans-unit>
+            <trans-unit id="label.hours_per_day">
+                <source>label.hours_per_day</source>
+                <target>Hours per day</target>
+            </trans-unit>
+            <trans-unit id="label.recurrent_weeks">
+                <source>label.recurrent_weeks</source>
+                <target>Recurring weeks</target>
+            </trans-unit>
+            <trans-unit id="begin">
+                <source>begin</source>
+                <target>Start date</target>
+            </trans-unit>
+            <trans-unit id="end">
+                <source>end</source>
+                <target>End date</target>
+            </trans-unit>
+            <trans-unit id="title">
+                <source>title</source>
+                <target>Title</target>
+            </trans-unit>
+            <trans-unit id="comment">
+                <source>comment</source>
+                <target>Comment</target>
+            </trans-unit>
+            <trans-unit id="action.delete">
+                <source>action.delete</source>
+                <target>Delete</target>
+            </trans-unit>
+            <trans-unit id="planner.delete_entry">
+                <source>planner.delete_entry</source>
+                <target>Delete planned activity</target>
+            </trans-unit>
+            <trans-unit id="planner.delete_recurring_prompt">
+                <source>planner.delete_recurring_prompt</source>
+                <target>This planned activity is part of a recurring series. Do you want to delete just this instance or all future instances?</target>
+            </trans-unit>
+            <trans-unit id="planner.delete_single">
+                <source>planner.delete_single</source>
+                <target>Just this instance</target>
+            </trans-unit>
+            <trans-unit id="planner.delete_future">
+                <source>planner.delete_future</source>
+                <target>All future instances</target>
+            </trans-unit>
+            <trans-unit id="planner.delete_all">
+                <source>planner.delete_all</source>
+                <target>All future instances</target>
+            </trans-unit>
+            <trans-unit id="planner.edit_recurring_prompt">
+                <source>planner.edit_recurring_prompt</source>
+                <target>This planned activity is part of a recurring series. Do you want to edit just this instance or all future instances?</target>
+            </trans-unit>
+            <trans-unit id="planner.edit_single">
+                <source>planner.edit_single</source>
+                <target>Just this instance</target>
+            </trans-unit>
+            <trans-unit id="planner.edit_future">
+                <source>planner.edit_future</source>
+                <target>All future instances</target>
+            </trans-unit>
+            <trans-unit id="planner.toggle_activities">
+                <source>planner.toggle_activities</source>
+                <target>Expand/collapse activities</target>
+            </trans-unit>
+            <trans-unit id="planner.time_off">
+                <source>planner.time_off</source>
+                <target>Time off</target>
+            </trans-unit>
+            <trans-unit id="planner.time_off_help">
+                <source>planner.time_off_help</source>
+                <target>Not available for planning. Leave the hours empty for the whole day.</target>
+            </trans-unit>
+            <trans-unit id="planner.whole_day">
+                <source>planner.whole_day</source>
+                <target>Whole day</target>
+            </trans-unit>
+            <trans-unit id="planner.suggestions">
+                <source>planner.suggestions</source>
+                <target>Frequently used</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar.button">
+                <source>planner.calendar.button</source>
+                <target>Calendar feed</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar.title">
+                <source>planner.calendar.title</source>
+                <target>Calendar feed</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar.name">
+                <source>planner.calendar.name</source>
+                <target>Planner: %name%</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar.intro">
+                <source>planner.calendar.intro</source>
+                <target>Subscribe to your planned work in Google Calendar, Outlook or Apple Calendar, so it shows next to your meetings. Your calendar app refreshes it by itself, usually within a few hours.</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar.copy">
+                <source>planner.calendar.copy</source>
+                <target>Copy</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar.copied">
+                <source>planner.calendar.copied</source>
+                <target>Copied</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar.secret">
+                <source>planner.calendar.secret</source>
+                <target>Anyone with this address can see your planning. If you shared it by mistake, renew it: the old address stops working.</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar.howto">
+                <source>planner.calendar.howto</source>
+                <target>Adding it to your calendar</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar.howto_google">
+                <source>planner.calendar.howto_google</source>
+                <target>Google Calendar: next to &quot;Other calendars&quot;, click + and choose &quot;From URL&quot;.</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar.howto_outlook">
+                <source>planner.calendar.howto_outlook</source>
+                <target>Outlook: choose &quot;Add calendar&quot;, then &quot;Subscribe from web&quot;.</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar.howto_apple">
+                <source>planner.calendar.howto_apple</source>
+                <target>Apple Calendar: choose File, then &quot;New Calendar Subscription&quot;.</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar.create">
+                <source>planner.calendar.create</source>
+                <target>Create calendar address</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar.renew">
+                <source>planner.calendar.renew</source>
+                <target>Renew address</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar.renew_confirm">
+                <source>planner.calendar.renew_confirm</source>
+                <target>The current address stops working, and calendars using it need the new one. Renew it?</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar.remove">
+                <source>planner.calendar.remove</source>
+                <target>Switch off</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar.remove_confirm">
+                <source>planner.calendar.remove_confirm</source>
+                <target>The current address stops working. Switch off the calendar feed?</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar.shown_once">
+                <source>planner.calendar.shown_once</source>
+                <target>Copy this address now. It is stored hashed and won't be shown again: if you lose it, renew it and subscribe again.</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar.hidden">
+                <source>planner.calendar.hidden</source>
+                <target>Your calendar feed is active. Its address is stored hashed, so it can't be shown again: renew it to get a new one, then subscribe again with that.</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar.include_comments">
+                <source>planner.calendar.include_comments</source>
+                <target>Include notes in my feed</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar_feed.comments">
+                <source>planner.calendar_feed.comments</source>
+                <target>Notes in calendar feeds</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar_feed.comments_help">
+                <source>planner.calendar_feed.comments_help</source>
+                <target>Notes often hold details meant for colleagues only. A calendar feed hands everything in it to whichever calendar service each person subscribes from, such as Google or Microsoft.</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar_feed.comments_exclude">
+                <source>planner.calendar_feed.comments_exclude</source>
+                <target>Leave out</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar_feed.comments_include">
+                <source>planner.calendar_feed.comments_include</source>
+                <target>Include</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar_feed.comments_user">
+                <source>planner.calendar_feed.comments_user</source>
+                <target>Let people choose for their own feed</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar_feed.comments_user_help">
+                <source>planner.calendar_feed.comments_user_help</source>
+                <target>Each person can then switch notes on or off for their own feed, starting from the choice above.</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar_feed.hash">
+                <source>planner.calendar_feed.hash</source>
+                <target>Store feed addresses hashed</target>
+            </trans-unit>
+            <trans-unit id="planner.calendar_feed.hash_help">
+                <source>planner.calendar_feed.hash_help</source>
+                <target>A leaked database backup then reveals no working feed address. An address is shown only once, right after it is created: whoever loses theirs renews it and subscribes again. Existing addresses are hashed the next time a calendar fetches them.</target>
+            </trans-unit>
+            <trans-unit id="planner.tentative">
+                <source>planner.tentative</source>
+                <target>Tentative</target>
+            </trans-unit>
+            <trans-unit id="planner.tentative_help">
+                <source>planner.tentative_help</source>
+                <target>Not confirmed yet, such as a deal that isn't signed. Shown faded and counted apart from the confirmed capacity.</target>
+            </trans-unit>
+            <trans-unit id="planner.tentative_hours">
+                <source>planner.tentative_hours</source>
+                <target>+ %hours% hrs tentative</target>
+            </trans-unit>
+            <trans-unit id="planner.planning_filter">
+                <source>planner.planning_filter</source>
+                <target>Planning</target>
+            </trans-unit>
+            <trans-unit id="planner.planning_all">
+                <source>planner.planning_all</source>
+                <target>All</target>
+            </trans-unit>
+            <trans-unit id="planner.planning_confirmed">
+                <source>planner.planning_confirmed</source>
+                <target>Confirmed only</target>
+            </trans-unit>
+            <trans-unit id="planner.planning_tentative">
+                <source>planner.planning_tentative</source>
+                <target>Tentative only</target>
+            </trans-unit>
+            <trans-unit id="planner.confirm_tentative">
+                <source>planner.confirm_tentative</source>
+                <target>Confirm all for this project</target>
+            </trans-unit>
+            <trans-unit id="planner.confirm_tentative_submit">
+                <source>planner.confirm_tentative_submit</source>
+                <target>Confirm</target>
+            </trans-unit>
+            <trans-unit id="planner.confirm_tentative_question">
+                <source>planner.confirm_tentative_question</source>
+                <target>Confirm all tentative planning for %project%?</target>
+            </trans-unit>
+            <trans-unit id="planner.confirm_tentative_count">
+                <source>planner.confirm_tentative_count</source>
+                <target>Planned activities: %count%</target>
+            </trans-unit>
+            <trans-unit id="planner.confirm_tentative_users">
+                <source>planner.confirm_tentative_users</source>
+                <target>Number of people: %count%</target>
+            </trans-unit>
+            <trans-unit id="planner.confirm_tentative_period">
+                <source>planner.confirm_tentative_period</source>
+                <target>Period: %begin% to %end%</target>
+            </trans-unit>
+            <trans-unit id="planner.confirm_tentative_scope">
+                <source>planner.confirm_tentative_scope</source>
+                <target>Only planning that ends today or later is confirmed, past planning stays as it was.</target>
+            </trans-unit>
+            <trans-unit id="planner.confirm_tentative_skipped">
+                <source>planner.confirm_tentative_skipped</source>
+                <target>Tentative planned activities of people you can't edit stay tentative: %count%</target>
+            </trans-unit>
+            <trans-unit id="planner.confirm_tentative_none">
+                <source>planner.confirm_tentative_none</source>
+                <target>%project% has no tentative planning from today onwards that you can confirm.</target>
+            </trans-unit>
+            <trans-unit id="planner.order_name">
+                <source>planner.order_name</source>
+                <target>Name</target>
+            </trans-unit>
+            <trans-unit id="planner.order_free_hours">
+                <source>planner.order_free_hours</source>
+                <target>Most free hours</target>
+            </trans-unit>
+            <trans-unit id="planner.tentative_hours_short">
+                <source>planner.tentative_hours_short</source>
+                <target>%hours%h tentative</target>
+            </trans-unit>
+            <trans-unit id="planner.free_hours">
+                <source>planner.free_hours</source>
+                <target>%hours%h free</target>
+            </trans-unit>
+            <trans-unit id="planner.over_hours">
+                <source>planner.over_hours</source>
+                <target>%hours%h over</target>
+            </trans-unit>
+            <trans-unit id="planner.day_hours">
+                <source>planner.day_hours</source>
+                <target>%planned% of %expected% hrs planned, %actual% hrs logged</target>
+            </trans-unit>
+            <trans-unit id="planner.week_hours">
+                <source>planner.week_hours</source>
+                <target>%planned%/%expected% hrs (%actual% hrs)</target>
+            </trans-unit>
+            <trans-unit id="planner.holidays.calendar">
+                <source>planner.holidays.calendar</source>
+                <target>Public holiday calendar</target>
+            </trans-unit>
+            <trans-unit id="planner.holidays.calendar_help">
+                <source>planner.holidays.calendar_help</source>
+                <target>Everyone follows this calendar unless their own preferences pick another. Public holidays count as days off in the planner.</target>
+            </trans-unit>
+            <trans-unit id="planner.holidays.observances">
+                <source>planner.holidays.observances</source>
+                <target>Also days off</target>
+            </trans-unit>
+            <trans-unit id="planner.holidays.observances_help">
+                <source>planner.holidays.observances_help</source>
+                <target>Days that are not public holidays but that your organisation has off, such as Christmas Eve. A ticked day applies to every calendar that has it.</target>
+            </trans-unit>
+            <trans-unit id="planner.holidays.none">
+                <source>planner.holidays.none</source>
+                <target>No public holidays</target>
+            </trans-unit>
+            <trans-unit id="planner.holidays.organisation_default">
+                <source>planner.holidays.organisation_default</source>
+                <target>Organisation default</target>
+            </trans-unit>
+            <trans-unit id="planner.holidays.preference_help">
+                <source>planner.holidays.preference_help</source>
+                <target>The public holidays this user has off in the planner, if they differ from the organisation's.</target>
+            </trans-unit>
+            <trans-unit id="planner_holiday_calendar">
+                <source>planner_holiday_calendar</source>
+                <target>Public holidays</target>
+            </trans-unit>
+            <trans-unit id="planner.day_time_off">
+                <source>planner.day_time_off</source>
+                <target>Time off: %hours% hrs</target>
+            </trans-unit>
+            <trans-unit id="planner.days_off_not_counted">
+                <source>planner.days_off_not_counted</source>
+                <target>days off not counted</target>
+            </trans-unit>
+            <trans-unit id="planner.reservation">
+                <source>planner.reservation</source>
+                <target>Reserved time</target>
+            </trans-unit>
+            <trans-unit id="planner.reservation_help">
+                <source>planner.reservation_help</source>
+                <target>Time held for something that is not a customer or project. Leave empty to plan a customer or project.</target>
+            </trans-unit>
+            <trans-unit id="planner.reservations">
+                <source>planner.reservations</source>
+                <target>Reserved time</target>
+            </trans-unit>
+            <trans-unit id="planner.reservation.create">
+                <source>planner.reservation.create</source>
+                <target>New reservation</target>
+            </trans-unit>
+            <trans-unit id="planner.reservation.intro">
+                <source>planner.reservation.intro</source>
+                <target>Reserved time holds hours in someone's planning for something that is not a customer or project, such as a daily buffer or tech leading. It is planned and counted like project work, but nobody can log time to it. The rows are shown in the planner in this order.</target>
+            </trans-unit>
+            <trans-unit id="planner.reservation.none">
+                <source>planner.reservation.none</source>
+                <target>No reserved time yet.</target>
+            </trans-unit>
+            <trans-unit id="planner.reservation.plannings">
+                <source>planner.reservation.plannings</source>
+                <target>Plannings</target>
+            </trans-unit>
+            <trans-unit id="planner.reservation.active">
+                <source>planner.reservation.active</source>
+                <target>Active</target>
+            </trans-unit>
+            <trans-unit id="planner.reservation.archived">
+                <source>planner.reservation.archived</source>
+                <target>Archived</target>
+            </trans-unit>
+            <trans-unit id="planner.reservation.archived_help">
+                <source>planner.reservation.archived_help</source>
+                <target>Not offered for new planning. Its existing plannings stay in the planner and keep counting.</target>
+            </trans-unit>
+            <trans-unit id="planner.reservation.archive">
+                <source>planner.reservation.archive</source>
+                <target>Archive</target>
+            </trans-unit>
+            <trans-unit id="planner.reservation.archive_help">
+                <source>planner.reservation.archive_help</source>
+                <target>Stops offering it for new planning. Its %count% plannings stay in the planner and keep counting, so remove or shorten them to free the time.</target>
+            </trans-unit>
+            <trans-unit id="planner.reservation.restore">
+                <source>planner.reservation.restore</source>
+                <target>Restore</target>
+            </trans-unit>
+            <trans-unit id="planner.reservation.restore_help">
+                <source>planner.reservation.restore_help</source>
+                <target>Offers it for new planning again.</target>
+            </trans-unit>
+            <trans-unit id="planner.reservation.move_up">
+                <source>planner.reservation.move_up</source>
+                <target>Move up</target>
+            </trans-unit>
+            <trans-unit id="planner.reservation.move_down">
+                <source>planner.reservation.move_down</source>
+                <target>Move down</target>
+            </trans-unit>
+            <trans-unit id="planner.reservation.name_help">
+                <source>planner.reservation.name_help</source>
+                <target>Shown in the planner. Renaming it keeps every planning.</target>
+            </trans-unit>
+            <trans-unit id="planner.reservation.delete_in_use">
+                <source>planner.reservation.delete_in_use</source>
+                <target>Plannings use this reservation, so it can only be archived.</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

@@ -70,6 +70,7 @@ rustmai-oidc = { path = "../oidc" }
 rustmai-period-insert = { path = "../period-insert" }
 rustmai-personal-calendar-pref = { path = "../personal-calendar-pref" }
 rustmai-personal-tasks = { path = "../personal-tasks" }
+rustmai-planner = { path = "../planner" }
 rustmai-pomodoro = { path = "../pomodoro" }
 rustmai-project-context-report = { path = "../project-context-report" }
 rustmai-quick-restart = { path = "../quick-restart" }

@@ -114,7 +114,11 @@ pub(super) fn fields_without_selection() -> [Field; 6] {
 
 /// The fields for the users and for the teams, if there are some to select
 /// (`ToolbarHelper::cleanupForm()`).
-pub(super) fn people(context: &FormContext) -> Result<Vec<Field>, Error> {
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn people(context: &FormContext) -> Result<Vec<Field>, Error> {
     let manager = context.database.manager()?;
     let many = |label| php_array!["label" => label, "multiple" => true, "required" => false];
     let mut fields = Vec::new();
@@ -128,7 +132,7 @@ pub(super) fn people(context: &FormContext) -> Result<Vec<Field>, Error> {
 }
 
 /// The name, the type and the options of a field.
-pub(super) type Field = (&'static str, &'static str, PhpArray);
+pub type Field = (&'static str, &'static str, PhpArray);
 
 /// The first fields. The three empty ones only keep the position in the form.
 pub(super) fn first_fields() -> [Field; 6] {

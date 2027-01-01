@@ -29,7 +29,7 @@ use crate::controller::timesheet_export::{Export, Page, query_view};
 use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::entity::id;
 use crate::doctrine::mapping::{CUSTOMER, PROJECT, TEAM, USER};
-use crate::export::{Exporter, renderers};
+use crate::export::{Exporter, check_number, renderers};
 use crate::form::toolbar::timesheet::selection_of;
 use crate::locales;
 use crate::mail::{address_to, exception};
@@ -199,6 +199,7 @@ impl Create {
         }
 
         let records = timesheet::find_all(&services.database, &query)?;
+        check_number(records.len())?;
         if records.is_empty() {
             SymfonyStyle::new(input, output)?.success(&["No entries found, skipping"])?;
             return Ok(SUCCESS);

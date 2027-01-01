@@ -10,14 +10,21 @@ use crate::doctrine::entity::text;
 
 /// `HexColor`.
 #[derive(Debug, Clone, PartialEq)]
-pub(super) struct HexColor {
+pub struct HexColor {
     base: ConstraintBase,
+}
+
+impl Default for HexColor {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl HexColor {
     pub(super) const CLASS: &str = "App\\Validator\\Constraints\\HexColor";
 
-    pub(super) fn new() -> Self {
+    /// The constraint without options.
+    pub fn new() -> Self {
         Self {
             base: ConstraintBase::new(None, Value::Null),
         }

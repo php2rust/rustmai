@@ -374,6 +374,19 @@ impl Services {
         validator::validator(rules, Arc::new(translator)).map_err(throwable)
     }
 
+    /// The validator for the entities of a plugin, for the signed-in user.
+    ///
+    /// # Errors
+    ///
+    /// The database does not answer.
+    pub fn entity_validator(
+        &self,
+        request: &RequestHandle,
+        user: &User,
+    ) -> Result<Arc<RecursiveValidator>, Throwable> {
+        Self::validator(request, &self.rules(user)?)
+    }
+
     /// What the rules for the records of a user need.
     fn rules(&self, user: &User) -> Result<Arc<RuleContext>, Throwable> {
         Ok(Arc::new(RuleContext {

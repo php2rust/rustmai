@@ -49,6 +49,7 @@ use std::sync::{Arc, OnceLock};
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
+use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use serde_json::{Map, Value as Json};
 use symfony_console::ConsoleError;
@@ -97,6 +98,7 @@ use crate::repository::project_report::Period;
 use crate::repository::query::TimesheetQuery;
 use crate::routing::Router;
 use crate::security::permissions::RolePermissionManager;
+pub use crate::security::voter::OwnVoter;
 use crate::services::Services;
 use crate::system_setting::Section;
 use crate::timesheet::PluginMode;
@@ -997,6 +999,21 @@ pub trait Plugin: Send + Sync {
         _: &Arc<Services>,
         _: &dyn EventDispatcherInterface,
     ) -> Result<(), Throwable> {
+        Ok(())
+    }
+
+    /// Decides what a user can do with the entities of this plugin.
+    fn voters(&self) -> &'static [&'static dyn OwnVoter] {
+        &[]
+    }
+
+    /// `postPersist` and `postUpdate` of `Configuration`: a setting has
+    /// another value now.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn setting_stored(&self, _: &EntityManager, _name: &str, _: &Value) -> Result<(), Thrown> {
         Ok(())
     }
 

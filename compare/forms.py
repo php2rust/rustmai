@@ -19,7 +19,9 @@ not reach its form or its action, and `settings` for one that changes the
 settings, which Kimai also keeps in its cache. The script reports each other submission that
 ends at a closed page, because two equal refusals say nothing about the form.
 In place of a form, `json` has the values
-that a script sends to `action` with the token of the page. The text
+that a script sends to `action` with the token of the page. A page without a
+form can have a token for its script: `token` is the expression that finds it, and
+`plain_fields` and `action` have it as `{token}`. The text
 `{password:worker}` in a field stands for the password of this account. See
 `scenarios.py` for the variables; `SHOW=1` also prints the errors and the new
 rows of Kimai, and `MORE_TABLES` has the tables of plugins. Use only a test database.
@@ -269,6 +271,16 @@ def send(browser: Browser, submission: dict, page) -> list[tuple[int, str, str]]
         action = submission["action"].replace("{super_admin}", role[1] if role else "0")
         answer = request(browser, action, body, {"Content-Type": "application/json", **headers})
         return [(*answer[:2], TOKEN.sub('"token":"..."', answer[2]))]
+    if "token" in submission:
+        # The script or a link of the page sends this token.
+        token = re.search(submission["token"], page[2])
+        if token is None:
+            return [(page[0], page[1] or NO_FORM, page[2])]
+        fields = [(name, value.replace("{token}", token[1])) for name, value in submission["plain_fields"].items()]
+        answers = [request(browser, submission["action"].replace("{token}", token[1]), fields, headers)]
+        if answers[0][1].startswith("/"):
+            answers.append(request(browser, answers[0][1], None, {}))
+        return answers
     form = Fields(submission.get("form", FORM))
     form.feed(page[2])
     if form.action is None:

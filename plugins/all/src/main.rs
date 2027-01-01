@@ -68,6 +68,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "period-insert" => Box::new(period_insert::PeriodInsert),
         "personal-calendar-pref" => Box::new(personal_calendar_pref::PersonalCalendarPref),
         "personal-tasks" => Box::new(personal_tasks::PersonalTasks),
+        "planner" => Box::new(planner::Planner),
         "pomodoro" => Box::new(pomodoro::Pomodoro),
         "project-context-report" => Box::new(project_context_report::ProjectContextReport),
         "quick-restart" => Box::new(quick_restart::QuickRestart),

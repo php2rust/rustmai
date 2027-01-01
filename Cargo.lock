@@ -7233,6 +7233,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-planner"
+version = "2.3.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-doctrine-bridge",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-intl",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-routing",
+ "php2rs-rustfony-security-csrf",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-string-extra",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "rustmai-plugins"
 version = "0.1.0"
 dependencies = [
@@ -7293,6 +7318,7 @@ dependencies = [
  "rustmai-period-insert",
  "rustmai-personal-calendar-pref",
  "rustmai-personal-tasks",
+ "rustmai-planner",
  "rustmai-pomodoro",
  "rustmai-project-context-report",
  "rustmai-quick-restart",

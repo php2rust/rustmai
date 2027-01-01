@@ -4,7 +4,7 @@ use std::borrow::Cow;
 use std::iter;
 use std::sync::{Arc, OnceLock};
 
-use php2rs_compatibility_tools::value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::authorization::voter::voter::{self, Voter};
@@ -21,6 +21,7 @@ use super::team::TeamAccess;
 use super::timesheet::TimesheetAccess;
 use crate::configuration::SystemConfiguration;
 use crate::doctrine::mapping::USER;
+use crate::plugin::plugins;
 use crate::timesheet::TrackingMode;
 use crate::user::User;
 
@@ -294,8 +295,68 @@ impl Rule for EntityListing {
     }
 }
 
-/// The voters of the application.
+/// A voter of a plugin, for the entities of the plugin.
+pub trait OwnVoter: Sync {
+    /// The class of the entities.
+    fn class(&self) -> &'static str;
+
+    /// The attributes that the voter knows.
+    fn attributes(&self) -> &'static [&'static str];
+
+    /// `voteOnAttribute($attribute, $subject, $token)`.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    fn vote(
+        &self,
+        attribute: &str,
+        subject: &Object,
+        user: &User,
+        permissions: &RolePermissionManager,
+    ) -> Result<bool, Thrown>;
+}
+
+/// The voter of a plugin with the permissions of the request.
+struct PluginAccess {
+    voter: &'static dyn OwnVoter,
+    permissions: Arc<RolePermissionManager>,
+}
+
+impl Rule for PluginAccess {
+    const CLASS: &str = "KimaiPlugin\\Voter";
+
+    fn supports(&self, attribute: &str, subject: &Value) -> bool {
+        let subject = subject.as_object();
+        subject.is_some_and(|subject| subject.instance_of(self.voter.class()))
+            && self.voter.attributes().contains(&attribute)
+    }
+
+    fn vote(&self, attribute: &str, subject: &Value, user: &User) -> Result<bool, Thrown> {
+        subject.as_object().map_or(Ok(false), |subject| {
+            let permissions = &self.permissions;
+            self.voter.vote(attribute, subject, user, permissions)
+        })
+    }
+}
+
+/// The voters of the application and of the plugins.
 pub fn voters(
+    permissions: &Arc<RolePermissionManager>,
+    configuration: &SystemConfiguration,
+) -> Vec<Box<dyn VoterInterface>> {
+    let mut voters = own_voters(permissions, configuration);
+    for voter in plugins().iter().flat_map(|plugin| plugin.voters()) {
+        voters.push(Box::new(RuleVoter(PluginAccess {
+            voter: *voter,
+            permissions: Arc::clone(permissions),
+        })));
+    }
+    voters
+}
+
+/// The voters of the application.
+fn own_voters(
     permissions: &Arc<RolePermissionManager>,
     configuration: &SystemConfiguration,
 ) -> Vec<Box<dyn VoterInterface>> {
