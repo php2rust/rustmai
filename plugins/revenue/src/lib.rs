@@ -144,6 +144,10 @@ impl Plugin for Revenue {
         Ok(())
     }
 
+    fn menu_priority(&self) -> i32 {
+        90
+    }
+
     fn own_fields(
         &self,
         _: &FieldContext<'_>,

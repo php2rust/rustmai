@@ -21,6 +21,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "api-jwt" => Box::new(api_jwt::ApiJwt),
         "api-user-permissions" => Box::new(api_user_permissions::ApiUserPermissions),
         "app-push" => Box::new(app_push::AppPush),
+        "approval" => Box::new(approval::Approval),
         "archive-timesheets-command" => {
             Box::new(archive_timesheets_command::ArchiveTimesheetsCommand)
         }
@@ -45,6 +46,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "easy-backup" => Box::new(easy_backup::EasyBackup),
         "expenses" => Box::new(expenses::Expenses),
         "fail2ban" => Box::new(fail2ban::Fail2Ban),
+        "farbfaecher" => Box::new(farbfaecher::Farbfaecher),
         "favourite-timesheet-api" => Box::new(favourite_timesheet_api::FavouriteTimesheetApi),
         "forecast-import" => Box::new(forecast_import::ForecastImport),
         "fortnox" => Box::new(fortnox::Fortnox),

@@ -145,4 +145,8 @@ impl Plugin for ForecastImport {
         }
         Ok(())
     }
+
+    fn menu_priority(&self) -> i32 {
+        90
+    }
 }

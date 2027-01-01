@@ -1,0 +1,4 @@
+ALTER TABLE kimai2_ext_approval_history DROP FOREIGN KEY FK_A8341CE3FE65F000;
+ALTER TABLE kimai2_ext_approval_history DROP FOREIGN KEY FK_A8341CE36BF700BD;
+ALTER TABLE kimai2_ext_approval_history ADD CONSTRAINT FK_A9341CE3FE65F000 FOREIGN KEY (approval_id) REFERENCES kimai2_ext_approval (id) ON DELETE CASCADE;
+ALTER TABLE kimai2_ext_approval_history ADD CONSTRAINT FK_A9341CE36BF700BD FOREIGN KEY (status_id) REFERENCES kimai2_ext_approval_status (id) ON DELETE CASCADE;

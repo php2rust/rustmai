@@ -118,6 +118,10 @@ impl Plugin for WsTimesheet {
         Ok(())
     }
 
+    fn menu_priority(&self) -> i32 {
+        90
+    }
+
     /// `onWeeklyTimes($event)`: the same person and date.
     fn change_actions(&self, buttons: &Buttons<'_>, actions: &mut Actions) -> Result<(), Error> {
         let context = buttons.context;

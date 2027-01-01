@@ -170,4 +170,8 @@ impl Plugin for Absences {
         menu.main.push(section);
         Ok(())
     }
+
+    fn menu_priority(&self) -> i32 {
+        90
+    }
 }

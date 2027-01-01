@@ -149,6 +149,10 @@ impl Plugin for Happiness {
         fields::of_project(Settings(context.configuration)).map_err(kimai_rs::mail::exception)
     }
 
+    fn own_fields_priority(&self) -> i32 {
+        190
+    }
+
     fn reports_priority(&self) -> i32 {
         100
     }
@@ -190,6 +194,10 @@ impl Plugin for Happiness {
                 .add(page.with_child_routes(&[BALANCE_OF_PROJECT]));
         }
         Ok(())
+    }
+
+    fn menu_priority(&self) -> i32 {
+        90
     }
 
     /// `onJavascript($event)`: the fields for the hours are only there when the

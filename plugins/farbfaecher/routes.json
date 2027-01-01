@@ -1,0 +1,120 @@
+{
+  "farbfaecher": {
+    "path": "/{_locale}/admin/farbfaecher",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\FarbfaecherBundle\\Controller\\FarbfaecherController::index",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "farbfaecher_plan": {
+    "path": "/{_locale}/admin/farbfaecher/plan",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\FarbfaecherBundle\\Controller\\FarbfaecherController::plan",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "farbfaecher_export": {
+    "path": "/{_locale}/admin/farbfaecher/export",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\FarbfaecherBundle\\Controller\\FarbfaecherController::export",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "farbfaecher_import": {
+    "path": "/{_locale}/admin/farbfaecher/import",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\FarbfaecherBundle\\Controller\\FarbfaecherController::import",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "farbfaecher_history": {
+    "path": "/{_locale}/admin/farbfaecher/history/{backup}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\FarbfaecherBundle\\Controller\\FarbfaecherController::history",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "farbfaecher_apply": {
+    "path": "/{_locale}/admin/farbfaecher/apply/{plan}",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\FarbfaecherBundle\\Controller\\FarbfaecherController::apply",
+      "_locale": "en"
+    },
+    "requirements": {
+      "plan": "[0-9a-f]{12}",
+      "_locale": "%app_locales%"
+    }
+  },
+  "farbfaecher_undo": {
+    "path": "/{_locale}/admin/farbfaecher/undo/{backup}",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\FarbfaecherBundle\\Controller\\FarbfaecherController::undo",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "farbfaecher_restore": {
+    "path": "/{_locale}/admin/farbfaecher/restore/{backup}",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\FarbfaecherBundle\\Controller\\FarbfaecherController::restore",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "farbfaecher_suggest": {
+    "path": "/{_locale}/admin/farbfaecher/suggest",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\FarbfaecherBundle\\Controller\\FarbfaecherController::suggest",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}

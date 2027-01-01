@@ -3,6 +3,7 @@
 //! `UserDetailsSubscriber.php`.
 
 use std::borrow::Cow;
+use std::cmp::Reverse;
 
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use twig::Error;
@@ -196,7 +197,9 @@ impl MainMenu {
     /// What the checker or a plugin reports.
     pub fn new(user: &Value, is_granted: Checker<'_, Error>) -> Result<Self, Error> {
         let mut menu = Self::without_plugins(user, is_granted)?;
-        for plugin in plugins() {
+        let mut listeners: Vec<_> = plugins().iter().collect();
+        listeners.sort_by_key(|plugin| Reverse(plugin.menu_priority()));
+        for plugin in listeners {
             plugin.change_menu(&mut menu, is_granted)?;
         }
         Ok(menu)

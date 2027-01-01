@@ -1,0 +1,5 @@
+kimai:
+    permissions:
+        roles:
+            ROLE_SUPER_ADMIN: ['farbfaecher']
+            ROLE_ADMIN: ['farbfaecher']

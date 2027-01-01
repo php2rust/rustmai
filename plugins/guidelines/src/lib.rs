@@ -149,6 +149,10 @@ impl Plugin for Guidelines {
         Ok(())
     }
 
+    fn menu_priority(&self) -> i32 {
+        90
+    }
+
     fn check_record(
         &self,
         rules: &RuleContext,

@@ -131,6 +131,10 @@ impl Plugin for RemoteWork {
         Ok(())
     }
 
+    fn menu_priority(&self) -> i32 {
+        90
+    }
+
     fn change_actions(&self, buttons: &Buttons<'_>, actions: &mut Actions) -> Result<(), Error> {
         buttons::add(buttons, actions)
     }

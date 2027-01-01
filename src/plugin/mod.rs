@@ -445,6 +445,13 @@ pub trait Plugin: Send + Sync {
         Ok(Vec::new())
     }
 
+    /// The priority of the listener for [`Plugin::own_fields`]: a plugin with a
+    /// larger number comes first, and equal numbers keep the order of the
+    /// plugins. Most of the plugins for Kimai have this one.
+    fn own_fields_priority(&self) -> i32 {
+        200
+    }
+
     /// `CustomerMetaDisplayEvent`, `TimesheetMetaDisplayEvent` and others: the
     /// own fields that a list has as columns.
     ///
@@ -842,6 +849,13 @@ pub trait Plugin: Send + Sync {
     /// What a voter reports.
     fn change_menu(&self, _: &mut MainMenu, _: Checker<'_, Error>) -> Result<(), Error> {
         Ok(())
+    }
+
+    /// The priority of the listener for `ConfigureMainMenuEvent`: a plugin
+    /// with a higher one changes the menu first. Most plugins for Kimai use
+    /// this number.
+    fn menu_priority(&self) -> i32 {
+        100
     }
 
     /// `UserDetailsEvent`: changes the links in the menu of the account.

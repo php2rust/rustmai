@@ -128,9 +128,11 @@ fn plugin_content(call: &Call<'_>, name: &str) -> Result<Value, Error> {
 /// `trigger($eventName)`: the event with the HTML that plugins add.
 pub fn trigger(call: &Call<'_>, arguments: Vec<Value>) -> R {
     let content = plugin_content(call, &text(&arguments, 0))?;
+    let payload = arguments.get(1).filter(|payload| !payload.is_null());
+    let payload = payload.cloned().unwrap_or_else(|| PhpArray::new().into());
     Ok(view_object(
         "App\\Event\\ThemeEvent",
-        [("getContent", content)],
+        [("getContent", content), ("getPayload", payload)],
     ))
 }
 

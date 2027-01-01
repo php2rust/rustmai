@@ -58,6 +58,7 @@ OUTPUT = [
     (re.compile(r"Rustmai, based on Kimai"), "Kimai"),
     (re.compile(r"php /opt/kimai/bin/console|target/debug/kimai-rs"), "CONSOLE"),
     (re.compile(r"RFC (2822|5322)"), "RFC"),
+    (re.compile(r"\(\d+\.\d\ds\)"), "(SECONDS)"),
     (re.compile(r"/\S*/(?=invoices/)|/tmp/compare-console-\d+(?=/)"), "/"),
     (re.compile(r"invoice_[0-9a-f]{13}"), "invoice_TIME"),
     (re.compile(r"(expires=)\d+(&hash=)[\w%.~+-]+"), r"\1TIME\2HASH"),

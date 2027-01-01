@@ -138,7 +138,7 @@ FORM = "timesheet_edit_form"
 # The status that the port has for a page of a later phase.
 NOT_PORTED = 501
 # The time of a record that starts now.
-NOW = re.compile(f'(data-since="{datetime.datetime.now(datetime.UTC):%Y-%m-%d}T)[0-9:]{{8}}')
+NOW = re.compile(f'(data-since="{datetime.datetime.now(datetime.UTC):%Y-%m-%d}T|<td>{datetime.datetime.now(datetime.UTC):%d.%m.%Y} [0-9:]{{5}}:)[0-9:]{{2,8}}')
 
 # A token in an answer for a script.
 TOKEN = re.compile(r'"token":"[^"]+"')

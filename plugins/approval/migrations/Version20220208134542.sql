@@ -1,0 +1,7 @@
+CREATE TABLE kimai2_ext_approval (id INT AUTO_INCREMENT NOT NULL, user_id INT NOT NULL, start_date DATE NOT NULL, end_date DATE NOT NULL, expected_duration INT NOT NULL, creation_date DATETIME NOT NULL COMMENT '(DC2Type:datetime)', INDEX IDX_775C89B0A76ED395 (user_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB;
+CREATE TABLE kimai2_ext_approval_history (id INT AUTO_INCREMENT NOT NULL, approval_id INT NOT NULL, user_id INT NOT NULL, status_id INT NOT NULL, date DATETIME NOT NULL COMMENT '(DC2Type:datetime)', INDEX IDX_A8341CE3FE65F000 (approval_id), INDEX IDX_A8341CE3A76ED395 (user_id), INDEX IDX_A8341CE36BF700BD (status_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB;
+CREATE TABLE kimai2_ext_approval_status (id INT AUTO_INCREMENT NOT NULL, name VARCHAR(255) NOT NULL, PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB;
+ALTER TABLE kimai2_ext_approval ADD CONSTRAINT FK_775C89B0A76ED395 FOREIGN KEY (user_id) REFERENCES kimai2_users (id) ON DELETE CASCADE;
+ALTER TABLE kimai2_ext_approval_history ADD CONSTRAINT FK_A8341CE3FE65F000 FOREIGN KEY (approval_id) REFERENCES kimai2_ext_approval (id);
+ALTER TABLE kimai2_ext_approval_history ADD CONSTRAINT FK_A8341CE3A76ED395 FOREIGN KEY (user_id) REFERENCES kimai2_users (id) ON DELETE CASCADE;
+ALTER TABLE kimai2_ext_approval_history ADD CONSTRAINT FK_A8341CE36BF700BD FOREIGN KEY (status_id) REFERENCES kimai2_ext_approval_status (id);

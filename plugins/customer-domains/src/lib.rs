@@ -169,6 +169,10 @@ impl Plugin for CustomerDomains {
         Ok(())
     }
 
+    fn menu_priority(&self) -> i32 {
+        90
+    }
+
     /// `onPage($event)`.
     fn boxes(&self, page: &DetailsPage<'_>) -> Vec<&'static str> {
         match page {

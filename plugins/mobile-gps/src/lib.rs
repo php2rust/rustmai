@@ -138,6 +138,10 @@ impl Plugin for KimaiMobileGPSInfo {
         ])
     }
 
+    fn content_priority(&self) -> i32 {
+        100
+    }
+
     /// `GeofenceAdminThemeSubscriber` and `GpsMapThemeSubscriber`.
     fn content(&self, place: Place, page: &PageView<'_>) -> Result<String, twig::Error> {
         let parts = match place {

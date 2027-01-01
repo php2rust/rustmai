@@ -6470,9 +6470,19 @@ name = "rustmai-approval"
 version = "2.5.1"
 dependencies = [
  "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-routing",
+ "php2rs-rustfony-translation-contracts",
  "php2rs-rustfony-twig-bridge",
  "php2rs-twigphp-twig",
  "plugin-build",
+ "tracing",
 ]
 
 [[package]]
@@ -6829,6 +6839,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-farbfaecher"
+version = "0.1.0"
+dependencies = [
+ "indexmap",
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-routing",
+ "php2rs-rustfony-security-core",
+ "php2rs-rustfony-security-csrf",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-rustfony-yaml",
+ "php2rs-twigphp-intl-extra",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+ "serde",
+ "serde_json",
+ "tracing",
+]
+
+[[package]]
 name = "rustmai-favourite-timesheet-api"
 version = "0.1.0"
 dependencies = [
@@ -6978,6 +7016,16 @@ dependencies = [
  "rstest",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "rustmai-holiday"
+version = "1.1.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
+ "plugin-build",
 ]
 
 [[package]]
@@ -7311,6 +7359,7 @@ dependencies = [
  "rustmai-api-jwt",
  "rustmai-api-user-permissions",
  "rustmai-app-push",
+ "rustmai-approval",
  "rustmai-archive-timesheets-command",
  "rustmai-asyntai-chatbot",
  "rustmai-auto-profile",
@@ -7333,6 +7382,7 @@ dependencies = [
  "rustmai-easy-backup",
  "rustmai-expenses",
  "rustmai-fail2ban",
+ "rustmai-farbfaecher",
  "rustmai-favourite-timesheet-api",
  "rustmai-forecast-import",
  "rustmai-fortnox",

@@ -23,6 +23,7 @@ rustmai-ai-assistant = { path = "../ai-assistant" }
 rustmai-api-jwt = { path = "../api-jwt" }
 rustmai-api-user-permissions = { path = "../api-user-permissions" }
 rustmai-app-push = { path = "../app-push" }
+rustmai-approval = { path = "../approval" }
 rustmai-archive-timesheets-command = { path = "../archive-timesheets-command" }
 rustmai-asyntai-chatbot = { path = "../asyntai-chatbot" }
 rustmai-auto-profile = { path = "../auto-profile" }
@@ -45,6 +46,7 @@ rustmai-duration-rounding = { path = "../duration-rounding" }
 rustmai-easy-backup = { path = "../easy-backup" }
 rustmai-expenses = { path = "../expenses" }
 rustmai-fail2ban = { path = "../fail2ban" }
+rustmai-farbfaecher = { path = "../farbfaecher" }
 rustmai-favourite-timesheet-api = { path = "../favourite-timesheet-api" }
 rustmai-forecast-import = { path = "../forecast-import" }
 rustmai-fortnox = { path = "../fortnox" }

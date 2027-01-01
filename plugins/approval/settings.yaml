@@ -1,0 +1,5 @@
+kimai:
+    permissions:
+        roles:
+            ROLE_TEAMLEAD: ['view_team_approval']
+            ROLE_SUPER_ADMIN: ['view_team_approval', 'view_all_approval']
