@@ -196,6 +196,12 @@ impl Actions {
         self.items.insert(name, Value::Array(action));
     }
 
+    /// `getActions()[$key]`.
+    #[must_use]
+    pub fn get(&self, name: &str) -> Option<&Value> {
+        self.items.get(&Key::from(name))
+    }
+
     /// `removeAction($key)`.
     pub fn remove(&mut self, name: &str) {
         self.items.remove(&Key::from(name));

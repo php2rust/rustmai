@@ -7022,10 +7022,28 @@ dependencies = [
 name = "rustmai-holiday"
 version = "1.1.0"
 dependencies = [
+ "encoding_rs",
  "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-client",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-mime",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-routing",
+ "php2rs-rustfony-security-core",
+ "php2rs-rustfony-security-csrf",
+ "php2rs-rustfony-translation-contracts",
  "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
  "php2rs-twigphp-twig",
  "plugin-build",
+ "serde",
+ "serde_json",
+ "tracing",
 ]
 
 [[package]]
@@ -7391,6 +7409,7 @@ dependencies = [
  "rustmai-grades-reviews",
  "rustmai-guidelines",
  "rustmai-happiness",
+ "rustmai-holiday",
  "rustmai-host-timezone",
  "rustmai-inline-edit",
  "rustmai-invoice-email",

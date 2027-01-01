@@ -583,8 +583,12 @@ pub trait Plugin: Send + Sync {
     }
 
     /// `CalendarSourceEvent`: more calendars.
-    fn calendar_sources(&self, _: &User) -> Vec<CalendarSource> {
-        Vec::new()
+    ///
+    /// # Errors
+    ///
+    /// A route does not exist, or a voter does not answer.
+    fn calendar_sources(&self, _: &Services, _: &User) -> Result<Vec<CalendarSource>, Throwable> {
+        Ok(Vec::new())
     }
 
     /// `CalendarDragAndDropSourceEvent`: changes the boxes with entries that

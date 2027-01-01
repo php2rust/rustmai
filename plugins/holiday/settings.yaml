@@ -1,0 +1,39 @@
+kimai:
+    permissions:
+        roles:
+            ROLE_SUPER_ADMIN: &administrator
+                - hours_own_profile
+                - hours_other_profile
+                - contract_other_profile
+                - view_booking_contract
+                - create_booking_contract
+                - approve_times_contract
+                - unlock_times_contract
+                - workdays_override_timesheet
+                - absence
+                - edit_own_absence
+                - edit_other_absence
+                - delete_own_absence
+                - delete_other_absence
+                - view_team_absence
+                - view_other_absence
+                - approve_own_absence
+                - approve_other_absence
+                - approval_other_absence
+                - edit_public_holidays
+            ROLE_ADMIN: *administrator
+            ROLE_TEAMLEAD:
+                - hours_own_profile
+                - hours_other_profile
+                - view_booking_contract
+                - absence
+                - edit_own_absence
+                - delete_own_absence
+                - view_team_absence
+                - view_other_absence
+                - approve_other_absence
+            ROLE_USER:
+                - hours_own_profile
+                - absence
+                - edit_own_absence
+                - delete_own_absence

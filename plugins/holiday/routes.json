@@ -1,0 +1,600 @@
+{
+  "holiday_absence_calendar": {
+    "path": "/{_locale}/holiday/absence-calendar/{year}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "year": null,
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\AbsenceCalendarController::index",
+      "_locale": "en"
+    },
+    "requirements": {
+      "year": "\\d{4}",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_absence_calendar_month": {
+    "path": "/{_locale}/holiday/absence-calendar/{year}/{month}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\AbsenceCalendarController::month",
+      "_locale": "en"
+    },
+    "requirements": {
+      "year": "\\d{4}",
+      "month": "\\d{1,2}",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_absence": {
+    "path": "/{_locale}/holiday/absence/{year}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "year": null,
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\AbsenceController::index",
+      "_locale": "en"
+    },
+    "requirements": {
+      "year": "\\d{4}",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_absence_create": {
+    "path": "/{_locale}/holiday/absence/create",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\AbsenceController::create",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_absence_edit": {
+    "path": "/{_locale}/holiday/absence/{id}/edit",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\AbsenceController::edit",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_absence_ics": {
+    "path": "/{_locale}/holiday/absence/ics",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\AbsenceController::ics",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_absence_ics_regenerate": {
+    "path": "/{_locale}/holiday/absence/ics/regenerate",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\AbsenceController::regenerateIcs",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_absence_bulk_approve": {
+    "path": "/{_locale}/holiday/absence/approve",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\AbsenceController::bulkApprove",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_absence_bulk_reject": {
+    "path": "/{_locale}/holiday/absence/reject",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\AbsenceController::bulkReject",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_absence_reopen": {
+    "path": "/{_locale}/holiday/absence/reopen/{action}",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\AbsenceController::reopen",
+      "_locale": "en"
+    },
+    "requirements": {
+      "action": "[a-f0-9]{16}",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_absence_approve": {
+    "path": "/{_locale}/holiday/absence/{id}/approve",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\AbsenceController::approve",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_absence_reject": {
+    "path": "/{_locale}/holiday/absence/{id}/reject",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\AbsenceController::reject",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_absence_delete": {
+    "path": "/{_locale}/holiday/absence/{id}/delete",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\AbsenceController::delete",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_absence_export": {
+    "path": "/{_locale}/holiday/absence/{year}/export",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\AbsenceController::export",
+      "_locale": "en"
+    },
+    "requirements": {
+      "year": "\\d{4}",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_calendar_absences": {
+    "path": "/{_locale}/holiday/calendar/absences",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\CalendarFeedController::absences",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_calendar_public_holidays": {
+    "path": "/{_locale}/holiday/calendar/public-holidays",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\CalendarFeedController::publicHolidays",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_working_times": {
+    "path": "/{_locale}/holiday/working-times/{year}",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "year": null,
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\ContractController::workingTimes",
+      "_locale": "en"
+    },
+    "requirements": {
+      "year": "\\d{4}",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_contract_edit": {
+    "path": "/{_locale}/holiday/contract/edit",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\ContractController::editContract",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_month_lock": {
+    "path": "/{_locale}/holiday/working-times/{year}/{month}/lock",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\ContractController::lockMonth",
+      "_locale": "en"
+    },
+    "requirements": {
+      "year": "\\d{4}",
+      "month": "\\d{1,2}",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_month_unlock": {
+    "path": "/{_locale}/holiday/working-times/{year}/{month}/unlock",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\ContractController::unlockMonth",
+      "_locale": "en"
+    },
+    "requirements": {
+      "year": "\\d{4}",
+      "month": "\\d{1,2}",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_month_pdf": {
+    "path": "/{_locale}/holiday/working-times/{year}/{month}/pdf",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\ContractController::monthPdf",
+      "_locale": "en"
+    },
+    "requirements": {
+      "year": "\\d{4}",
+      "month": "\\d{1,2}",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_booking_create": {
+    "path": "/{_locale}/holiday/booking/create",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\ContractController::createBooking",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_public_holidays": {
+    "path": "/{_locale}/holiday/public-holidays/{year}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "year": null,
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\PublicHolidayController::index",
+      "_locale": "en"
+    },
+    "requirements": {
+      "year": "\\d{4}",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_public_holiday_group_create": {
+    "path": "/{_locale}/holiday/public-holidays/group/create",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\PublicHolidayController::createGroup",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_public_holiday_group_edit": {
+    "path": "/{_locale}/holiday/public-holidays/group/{id}/edit",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\PublicHolidayController::editGroup",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_public_holiday_create": {
+    "path": "/{_locale}/holiday/public-holidays/group/{id}/holiday/create",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\PublicHolidayController::createHoliday",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_public_holiday_import": {
+    "path": "/{_locale}/holiday/public-holidays/group/{id}/import",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\PublicHolidayController::import",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_public_holiday_group_sync": {
+    "path": "/{_locale}/holiday/public-holidays/group/{id}/sync",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\PublicHolidayController::syncGroup",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_public_holiday_edit": {
+    "path": "/{_locale}/holiday/public-holidays/holiday/{id}/edit",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\PublicHolidayController::editHoliday",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_public_holiday_delete": {
+    "path": "/{_locale}/holiday/public-holidays/holiday/{id}/delete",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\PublicHolidayController::deleteHoliday",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_public_holiday_group_delete": {
+    "path": "/{_locale}/holiday/public-holidays/group/{id}/delete",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Controller\\PublicHolidayController::deleteGroup",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "api_holiday_absence_types": {
+    "path": "/api/holiday/absences/types",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\API\\AbsenceApiController::types"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "api_holiday_absences": {
+    "path": "/api/holiday/absences",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\API\\AbsenceApiController::list"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "api_holiday_absences_create": {
+    "path": "/api/holiday/absences",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\API\\AbsenceApiController::create"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "api_holiday_absence_update": {
+    "path": "/api/holiday/absences/{id}",
+    "methods": [
+      "PATCH"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\API\\AbsenceApiController::update"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "api_holiday_absence_delete": {
+    "path": "/api/holiday/absences/{id}",
+    "methods": [
+      "DELETE"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\API\\AbsenceApiController::delete"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "api_holiday_absence_request": {
+    "path": "/api/holiday/absences/{id}/request",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\API\\AbsenceApiController::requestApproval"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "api_holiday_absence_approve": {
+    "path": "/api/holiday/absences/{id}/approve",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\API\\AbsenceApiController::approve"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "api_holiday_absence_reject": {
+    "path": "/api/holiday/absences/{id}/reject",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\API\\AbsenceApiController::reject"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "api_holiday_public_holidays": {
+    "path": "/api/holiday/public-holidays",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\API\\AbsenceApiController::publicHolidays"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "api_holiday_public_holidays_calendar": {
+    "path": "/api/holiday/public-holidays/calendar",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\API\\AbsenceApiController::publicHolidaysCalendar"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_user_ics": {
+    "path": "/holiday/ics/{token}.ics",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Ics\\UserIcsController::feed"
+    },
+    "requirements": {
+      "token": "[a-f0-9]{48}",
+      "_locale": "%app_locales%"
+    }
+  },
+  "holiday_user_ics_plain": {
+    "path": "/holiday/ics/{token}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HolidayBundle\\Ics\\UserIcsController::feed"
+    },
+    "requirements": {
+      "token": "[a-f0-9]{48}",
+      "_locale": "%app_locales%"
+    }
+  }
+}

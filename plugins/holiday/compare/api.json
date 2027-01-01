@@ -1,0 +1,2074 @@
+[
+ {
+  "name": "boss: types",
+  "method": "GET",
+  "path": "/api/holiday/absences/types",
+  "user": "boss"
+ },
+ {
+  "name": "boss: list",
+  "method": "GET",
+  "path": "/api/holiday/absences",
+  "user": "boss"
+ },
+ {
+  "name": "boss: list?year=2026",
+  "method": "GET",
+  "path": "/api/holiday/absences?year=2026",
+  "user": "boss"
+ },
+ {
+  "name": "boss: list?year=2026&user=2",
+  "method": "GET",
+  "path": "/api/holiday/absences?year=2026&user=2",
+  "user": "boss"
+ },
+ {
+  "name": "boss: list?year=2026&user=3",
+  "method": "GET",
+  "path": "/api/holiday/absences?year=2026&user=3",
+  "user": "boss"
+ },
+ {
+  "name": "boss: list?year=2026&user=983",
+  "method": "GET",
+  "path": "/api/holiday/absences?year=2026&user=983",
+  "user": "boss"
+ },
+ {
+  "name": "boss: list?year=2026&user=99",
+  "method": "GET",
+  "path": "/api/holiday/absences?year=2026&user=99",
+  "user": "boss"
+ },
+ {
+  "name": "boss: list?year=x",
+  "method": "GET",
+  "path": "/api/holiday/absences?year=x",
+  "user": "boss"
+ },
+ {
+  "name": "boss: list?user=x",
+  "method": "GET",
+  "path": "/api/holiday/absences?user=x",
+  "user": "boss"
+ },
+ {
+  "name": "boss: public holidays",
+  "method": "GET",
+  "path": "/api/holiday/public-holidays",
+  "user": "boss"
+ },
+ {
+  "name": "boss: calendar",
+  "method": "GET",
+  "path": "/api/holiday/public-holidays/calendar",
+  "user": "boss"
+ },
+ {
+  "name": "boss: public holidays?year=2026",
+  "method": "GET",
+  "path": "/api/holiday/public-holidays?year=2026",
+  "user": "boss"
+ },
+ {
+  "name": "boss: calendar?year=2026",
+  "method": "GET",
+  "path": "/api/holiday/public-holidays/calendar?year=2026",
+  "user": "boss"
+ },
+ {
+  "name": "boss: public holidays?year=1",
+  "method": "GET",
+  "path": "/api/holiday/public-holidays?year=1",
+  "user": "boss"
+ },
+ {
+  "name": "boss: calendar?year=1",
+  "method": "GET",
+  "path": "/api/holiday/public-holidays/calendar?year=1",
+  "user": "boss"
+ },
+ {
+  "name": "boss: request 901",
+  "method": "POST",
+  "path": "/api/holiday/absences/901/request",
+  "user": "boss"
+ },
+ {
+  "name": "boss: approve 901",
+  "method": "POST",
+  "path": "/api/holiday/absences/901/approve",
+  "user": "boss"
+ },
+ {
+  "name": "boss: reject 901",
+  "method": "POST",
+  "path": "/api/holiday/absences/901/reject",
+  "user": "boss"
+ },
+ {
+  "name": "boss: delete 901",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/901",
+  "user": "boss"
+ },
+ {
+  "name": "boss: patch 901",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/901",
+  "user": "boss",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "boss: request 902",
+  "method": "POST",
+  "path": "/api/holiday/absences/902/request",
+  "user": "boss"
+ },
+ {
+  "name": "boss: approve 902",
+  "method": "POST",
+  "path": "/api/holiday/absences/902/approve",
+  "user": "boss"
+ },
+ {
+  "name": "boss: reject 902",
+  "method": "POST",
+  "path": "/api/holiday/absences/902/reject",
+  "user": "boss"
+ },
+ {
+  "name": "boss: delete 902",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/902",
+  "user": "boss"
+ },
+ {
+  "name": "boss: patch 902",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/902",
+  "user": "boss",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "boss: request 903",
+  "method": "POST",
+  "path": "/api/holiday/absences/903/request",
+  "user": "boss"
+ },
+ {
+  "name": "boss: approve 903",
+  "method": "POST",
+  "path": "/api/holiday/absences/903/approve",
+  "user": "boss"
+ },
+ {
+  "name": "boss: reject 903",
+  "method": "POST",
+  "path": "/api/holiday/absences/903/reject",
+  "user": "boss"
+ },
+ {
+  "name": "boss: delete 903",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/903",
+  "user": "boss"
+ },
+ {
+  "name": "boss: patch 903",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/903",
+  "user": "boss",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "boss: request 904",
+  "method": "POST",
+  "path": "/api/holiday/absences/904/request",
+  "user": "boss"
+ },
+ {
+  "name": "boss: approve 904",
+  "method": "POST",
+  "path": "/api/holiday/absences/904/approve",
+  "user": "boss"
+ },
+ {
+  "name": "boss: reject 904",
+  "method": "POST",
+  "path": "/api/holiday/absences/904/reject",
+  "user": "boss"
+ },
+ {
+  "name": "boss: delete 904",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/904",
+  "user": "boss"
+ },
+ {
+  "name": "boss: patch 904",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/904",
+  "user": "boss",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "boss: request 906",
+  "method": "POST",
+  "path": "/api/holiday/absences/906/request",
+  "user": "boss"
+ },
+ {
+  "name": "boss: approve 906",
+  "method": "POST",
+  "path": "/api/holiday/absences/906/approve",
+  "user": "boss"
+ },
+ {
+  "name": "boss: reject 906",
+  "method": "POST",
+  "path": "/api/holiday/absences/906/reject",
+  "user": "boss"
+ },
+ {
+  "name": "boss: delete 906",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/906",
+  "user": "boss"
+ },
+ {
+  "name": "boss: patch 906",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/906",
+  "user": "boss",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "boss: request 909",
+  "method": "POST",
+  "path": "/api/holiday/absences/909/request",
+  "user": "boss"
+ },
+ {
+  "name": "boss: approve 909",
+  "method": "POST",
+  "path": "/api/holiday/absences/909/approve",
+  "user": "boss"
+ },
+ {
+  "name": "boss: reject 909",
+  "method": "POST",
+  "path": "/api/holiday/absences/909/reject",
+  "user": "boss"
+ },
+ {
+  "name": "boss: delete 909",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/909",
+  "user": "boss"
+ },
+ {
+  "name": "boss: patch 909",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/909",
+  "user": "boss",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "boss: request 911",
+  "method": "POST",
+  "path": "/api/holiday/absences/911/request",
+  "user": "boss"
+ },
+ {
+  "name": "boss: approve 911",
+  "method": "POST",
+  "path": "/api/holiday/absences/911/approve",
+  "user": "boss"
+ },
+ {
+  "name": "boss: reject 911",
+  "method": "POST",
+  "path": "/api/holiday/absences/911/reject",
+  "user": "boss"
+ },
+ {
+  "name": "boss: delete 911",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/911",
+  "user": "boss"
+ },
+ {
+  "name": "boss: patch 911",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/911",
+  "user": "boss",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "boss: request 912",
+  "method": "POST",
+  "path": "/api/holiday/absences/912/request",
+  "user": "boss"
+ },
+ {
+  "name": "boss: approve 912",
+  "method": "POST",
+  "path": "/api/holiday/absences/912/approve",
+  "user": "boss"
+ },
+ {
+  "name": "boss: reject 912",
+  "method": "POST",
+  "path": "/api/holiday/absences/912/reject",
+  "user": "boss"
+ },
+ {
+  "name": "boss: delete 912",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/912",
+  "user": "boss"
+ },
+ {
+  "name": "boss: patch 912",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/912",
+  "user": "boss",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "boss: request 914",
+  "method": "POST",
+  "path": "/api/holiday/absences/914/request",
+  "user": "boss"
+ },
+ {
+  "name": "boss: approve 914",
+  "method": "POST",
+  "path": "/api/holiday/absences/914/approve",
+  "user": "boss"
+ },
+ {
+  "name": "boss: reject 914",
+  "method": "POST",
+  "path": "/api/holiday/absences/914/reject",
+  "user": "boss"
+ },
+ {
+  "name": "boss: delete 914",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/914",
+  "user": "boss"
+ },
+ {
+  "name": "boss: patch 914",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/914",
+  "user": "boss",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "boss: request 915",
+  "method": "POST",
+  "path": "/api/holiday/absences/915/request",
+  "user": "boss"
+ },
+ {
+  "name": "boss: approve 915",
+  "method": "POST",
+  "path": "/api/holiday/absences/915/approve",
+  "user": "boss"
+ },
+ {
+  "name": "boss: reject 915",
+  "method": "POST",
+  "path": "/api/holiday/absences/915/reject",
+  "user": "boss"
+ },
+ {
+  "name": "boss: delete 915",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/915",
+  "user": "boss"
+ },
+ {
+  "name": "boss: patch 915",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/915",
+  "user": "boss",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "boss: request 99",
+  "method": "POST",
+  "path": "/api/holiday/absences/99/request",
+  "user": "boss"
+ },
+ {
+  "name": "boss: approve 99",
+  "method": "POST",
+  "path": "/api/holiday/absences/99/approve",
+  "user": "boss"
+ },
+ {
+  "name": "boss: reject 99",
+  "method": "POST",
+  "path": "/api/holiday/absences/99/reject",
+  "user": "boss"
+ },
+ {
+  "name": "boss: delete 99",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/99",
+  "user": "boss"
+ },
+ {
+  "name": "boss: patch 99",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/99",
+  "user": "boss",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "worker: types",
+  "method": "GET",
+  "path": "/api/holiday/absences/types",
+  "user": "worker"
+ },
+ {
+  "name": "worker: list",
+  "method": "GET",
+  "path": "/api/holiday/absences",
+  "user": "worker"
+ },
+ {
+  "name": "worker: list?year=2026",
+  "method": "GET",
+  "path": "/api/holiday/absences?year=2026",
+  "user": "worker"
+ },
+ {
+  "name": "worker: list?year=2026&user=2",
+  "method": "GET",
+  "path": "/api/holiday/absences?year=2026&user=2",
+  "user": "worker"
+ },
+ {
+  "name": "worker: list?year=2026&user=3",
+  "method": "GET",
+  "path": "/api/holiday/absences?year=2026&user=3",
+  "user": "worker"
+ },
+ {
+  "name": "worker: list?year=2026&user=983",
+  "method": "GET",
+  "path": "/api/holiday/absences?year=2026&user=983",
+  "user": "worker"
+ },
+ {
+  "name": "worker: list?year=2026&user=99",
+  "method": "GET",
+  "path": "/api/holiday/absences?year=2026&user=99",
+  "user": "worker"
+ },
+ {
+  "name": "worker: list?year=x",
+  "method": "GET",
+  "path": "/api/holiday/absences?year=x",
+  "user": "worker"
+ },
+ {
+  "name": "worker: list?user=x",
+  "method": "GET",
+  "path": "/api/holiday/absences?user=x",
+  "user": "worker"
+ },
+ {
+  "name": "worker: public holidays",
+  "method": "GET",
+  "path": "/api/holiday/public-holidays",
+  "user": "worker"
+ },
+ {
+  "name": "worker: calendar",
+  "method": "GET",
+  "path": "/api/holiday/public-holidays/calendar",
+  "user": "worker"
+ },
+ {
+  "name": "worker: public holidays?year=2026",
+  "method": "GET",
+  "path": "/api/holiday/public-holidays?year=2026",
+  "user": "worker"
+ },
+ {
+  "name": "worker: calendar?year=2026",
+  "method": "GET",
+  "path": "/api/holiday/public-holidays/calendar?year=2026",
+  "user": "worker"
+ },
+ {
+  "name": "worker: public holidays?year=1",
+  "method": "GET",
+  "path": "/api/holiday/public-holidays?year=1",
+  "user": "worker"
+ },
+ {
+  "name": "worker: calendar?year=1",
+  "method": "GET",
+  "path": "/api/holiday/public-holidays/calendar?year=1",
+  "user": "worker"
+ },
+ {
+  "name": "worker: request 901",
+  "method": "POST",
+  "path": "/api/holiday/absences/901/request",
+  "user": "worker"
+ },
+ {
+  "name": "worker: approve 901",
+  "method": "POST",
+  "path": "/api/holiday/absences/901/approve",
+  "user": "worker"
+ },
+ {
+  "name": "worker: reject 901",
+  "method": "POST",
+  "path": "/api/holiday/absences/901/reject",
+  "user": "worker"
+ },
+ {
+  "name": "worker: delete 901",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/901",
+  "user": "worker"
+ },
+ {
+  "name": "worker: patch 901",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/901",
+  "user": "worker",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "worker: request 902",
+  "method": "POST",
+  "path": "/api/holiday/absences/902/request",
+  "user": "worker"
+ },
+ {
+  "name": "worker: approve 902",
+  "method": "POST",
+  "path": "/api/holiday/absences/902/approve",
+  "user": "worker"
+ },
+ {
+  "name": "worker: reject 902",
+  "method": "POST",
+  "path": "/api/holiday/absences/902/reject",
+  "user": "worker"
+ },
+ {
+  "name": "worker: delete 902",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/902",
+  "user": "worker"
+ },
+ {
+  "name": "worker: patch 902",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/902",
+  "user": "worker",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "worker: request 903",
+  "method": "POST",
+  "path": "/api/holiday/absences/903/request",
+  "user": "worker"
+ },
+ {
+  "name": "worker: approve 903",
+  "method": "POST",
+  "path": "/api/holiday/absences/903/approve",
+  "user": "worker"
+ },
+ {
+  "name": "worker: reject 903",
+  "method": "POST",
+  "path": "/api/holiday/absences/903/reject",
+  "user": "worker"
+ },
+ {
+  "name": "worker: delete 903",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/903",
+  "user": "worker"
+ },
+ {
+  "name": "worker: patch 903",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/903",
+  "user": "worker",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "worker: request 904",
+  "method": "POST",
+  "path": "/api/holiday/absences/904/request",
+  "user": "worker"
+ },
+ {
+  "name": "worker: approve 904",
+  "method": "POST",
+  "path": "/api/holiday/absences/904/approve",
+  "user": "worker"
+ },
+ {
+  "name": "worker: reject 904",
+  "method": "POST",
+  "path": "/api/holiday/absences/904/reject",
+  "user": "worker"
+ },
+ {
+  "name": "worker: delete 904",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/904",
+  "user": "worker"
+ },
+ {
+  "name": "worker: patch 904",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/904",
+  "user": "worker",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "worker: request 906",
+  "method": "POST",
+  "path": "/api/holiday/absences/906/request",
+  "user": "worker"
+ },
+ {
+  "name": "worker: approve 906",
+  "method": "POST",
+  "path": "/api/holiday/absences/906/approve",
+  "user": "worker"
+ },
+ {
+  "name": "worker: reject 906",
+  "method": "POST",
+  "path": "/api/holiday/absences/906/reject",
+  "user": "worker"
+ },
+ {
+  "name": "worker: delete 906",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/906",
+  "user": "worker"
+ },
+ {
+  "name": "worker: patch 906",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/906",
+  "user": "worker",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "worker: request 909",
+  "method": "POST",
+  "path": "/api/holiday/absences/909/request",
+  "user": "worker"
+ },
+ {
+  "name": "worker: approve 909",
+  "method": "POST",
+  "path": "/api/holiday/absences/909/approve",
+  "user": "worker"
+ },
+ {
+  "name": "worker: reject 909",
+  "method": "POST",
+  "path": "/api/holiday/absences/909/reject",
+  "user": "worker"
+ },
+ {
+  "name": "worker: delete 909",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/909",
+  "user": "worker"
+ },
+ {
+  "name": "worker: patch 909",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/909",
+  "user": "worker",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "worker: request 911",
+  "method": "POST",
+  "path": "/api/holiday/absences/911/request",
+  "user": "worker"
+ },
+ {
+  "name": "worker: approve 911",
+  "method": "POST",
+  "path": "/api/holiday/absences/911/approve",
+  "user": "worker"
+ },
+ {
+  "name": "worker: reject 911",
+  "method": "POST",
+  "path": "/api/holiday/absences/911/reject",
+  "user": "worker"
+ },
+ {
+  "name": "worker: delete 911",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/911",
+  "user": "worker"
+ },
+ {
+  "name": "worker: patch 911",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/911",
+  "user": "worker",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "worker: request 912",
+  "method": "POST",
+  "path": "/api/holiday/absences/912/request",
+  "user": "worker"
+ },
+ {
+  "name": "worker: approve 912",
+  "method": "POST",
+  "path": "/api/holiday/absences/912/approve",
+  "user": "worker"
+ },
+ {
+  "name": "worker: reject 912",
+  "method": "POST",
+  "path": "/api/holiday/absences/912/reject",
+  "user": "worker"
+ },
+ {
+  "name": "worker: delete 912",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/912",
+  "user": "worker"
+ },
+ {
+  "name": "worker: patch 912",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/912",
+  "user": "worker",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "worker: request 914",
+  "method": "POST",
+  "path": "/api/holiday/absences/914/request",
+  "user": "worker"
+ },
+ {
+  "name": "worker: approve 914",
+  "method": "POST",
+  "path": "/api/holiday/absences/914/approve",
+  "user": "worker"
+ },
+ {
+  "name": "worker: reject 914",
+  "method": "POST",
+  "path": "/api/holiday/absences/914/reject",
+  "user": "worker"
+ },
+ {
+  "name": "worker: delete 914",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/914",
+  "user": "worker"
+ },
+ {
+  "name": "worker: patch 914",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/914",
+  "user": "worker",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "worker: request 915",
+  "method": "POST",
+  "path": "/api/holiday/absences/915/request",
+  "user": "worker"
+ },
+ {
+  "name": "worker: approve 915",
+  "method": "POST",
+  "path": "/api/holiday/absences/915/approve",
+  "user": "worker"
+ },
+ {
+  "name": "worker: reject 915",
+  "method": "POST",
+  "path": "/api/holiday/absences/915/reject",
+  "user": "worker"
+ },
+ {
+  "name": "worker: delete 915",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/915",
+  "user": "worker"
+ },
+ {
+  "name": "worker: patch 915",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/915",
+  "user": "worker",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "worker: request 99",
+  "method": "POST",
+  "path": "/api/holiday/absences/99/request",
+  "user": "worker"
+ },
+ {
+  "name": "worker: approve 99",
+  "method": "POST",
+  "path": "/api/holiday/absences/99/approve",
+  "user": "worker"
+ },
+ {
+  "name": "worker: reject 99",
+  "method": "POST",
+  "path": "/api/holiday/absences/99/reject",
+  "user": "worker"
+ },
+ {
+  "name": "worker: delete 99",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/99",
+  "user": "worker"
+ },
+ {
+  "name": "worker: patch 99",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/99",
+  "user": "worker",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "lead: types",
+  "method": "GET",
+  "path": "/api/holiday/absences/types",
+  "user": "lead"
+ },
+ {
+  "name": "lead: list",
+  "method": "GET",
+  "path": "/api/holiday/absences",
+  "user": "lead"
+ },
+ {
+  "name": "lead: list?year=2026",
+  "method": "GET",
+  "path": "/api/holiday/absences?year=2026",
+  "user": "lead"
+ },
+ {
+  "name": "lead: list?year=2026&user=2",
+  "method": "GET",
+  "path": "/api/holiday/absences?year=2026&user=2",
+  "user": "lead"
+ },
+ {
+  "name": "lead: list?year=2026&user=3",
+  "method": "GET",
+  "path": "/api/holiday/absences?year=2026&user=3",
+  "user": "lead"
+ },
+ {
+  "name": "lead: list?year=2026&user=983",
+  "method": "GET",
+  "path": "/api/holiday/absences?year=2026&user=983",
+  "user": "lead"
+ },
+ {
+  "name": "lead: list?year=2026&user=99",
+  "method": "GET",
+  "path": "/api/holiday/absences?year=2026&user=99",
+  "user": "lead"
+ },
+ {
+  "name": "lead: list?year=x",
+  "method": "GET",
+  "path": "/api/holiday/absences?year=x",
+  "user": "lead"
+ },
+ {
+  "name": "lead: list?user=x",
+  "method": "GET",
+  "path": "/api/holiday/absences?user=x",
+  "user": "lead"
+ },
+ {
+  "name": "lead: public holidays",
+  "method": "GET",
+  "path": "/api/holiday/public-holidays",
+  "user": "lead"
+ },
+ {
+  "name": "lead: calendar",
+  "method": "GET",
+  "path": "/api/holiday/public-holidays/calendar",
+  "user": "lead"
+ },
+ {
+  "name": "lead: public holidays?year=2026",
+  "method": "GET",
+  "path": "/api/holiday/public-holidays?year=2026",
+  "user": "lead"
+ },
+ {
+  "name": "lead: calendar?year=2026",
+  "method": "GET",
+  "path": "/api/holiday/public-holidays/calendar?year=2026",
+  "user": "lead"
+ },
+ {
+  "name": "lead: public holidays?year=1",
+  "method": "GET",
+  "path": "/api/holiday/public-holidays?year=1",
+  "user": "lead"
+ },
+ {
+  "name": "lead: calendar?year=1",
+  "method": "GET",
+  "path": "/api/holiday/public-holidays/calendar?year=1",
+  "user": "lead"
+ },
+ {
+  "name": "lead: request 901",
+  "method": "POST",
+  "path": "/api/holiday/absences/901/request",
+  "user": "lead"
+ },
+ {
+  "name": "lead: approve 901",
+  "method": "POST",
+  "path": "/api/holiday/absences/901/approve",
+  "user": "lead"
+ },
+ {
+  "name": "lead: reject 901",
+  "method": "POST",
+  "path": "/api/holiday/absences/901/reject",
+  "user": "lead"
+ },
+ {
+  "name": "lead: delete 901",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/901",
+  "user": "lead"
+ },
+ {
+  "name": "lead: patch 901",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/901",
+  "user": "lead",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "lead: request 902",
+  "method": "POST",
+  "path": "/api/holiday/absences/902/request",
+  "user": "lead"
+ },
+ {
+  "name": "lead: approve 902",
+  "method": "POST",
+  "path": "/api/holiday/absences/902/approve",
+  "user": "lead"
+ },
+ {
+  "name": "lead: reject 902",
+  "method": "POST",
+  "path": "/api/holiday/absences/902/reject",
+  "user": "lead"
+ },
+ {
+  "name": "lead: delete 902",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/902",
+  "user": "lead"
+ },
+ {
+  "name": "lead: patch 902",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/902",
+  "user": "lead",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "lead: request 903",
+  "method": "POST",
+  "path": "/api/holiday/absences/903/request",
+  "user": "lead"
+ },
+ {
+  "name": "lead: approve 903",
+  "method": "POST",
+  "path": "/api/holiday/absences/903/approve",
+  "user": "lead"
+ },
+ {
+  "name": "lead: reject 903",
+  "method": "POST",
+  "path": "/api/holiday/absences/903/reject",
+  "user": "lead"
+ },
+ {
+  "name": "lead: delete 903",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/903",
+  "user": "lead"
+ },
+ {
+  "name": "lead: patch 903",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/903",
+  "user": "lead",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "lead: request 904",
+  "method": "POST",
+  "path": "/api/holiday/absences/904/request",
+  "user": "lead"
+ },
+ {
+  "name": "lead: approve 904",
+  "method": "POST",
+  "path": "/api/holiday/absences/904/approve",
+  "user": "lead"
+ },
+ {
+  "name": "lead: reject 904",
+  "method": "POST",
+  "path": "/api/holiday/absences/904/reject",
+  "user": "lead"
+ },
+ {
+  "name": "lead: delete 904",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/904",
+  "user": "lead"
+ },
+ {
+  "name": "lead: patch 904",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/904",
+  "user": "lead",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "lead: request 906",
+  "method": "POST",
+  "path": "/api/holiday/absences/906/request",
+  "user": "lead"
+ },
+ {
+  "name": "lead: approve 906",
+  "method": "POST",
+  "path": "/api/holiday/absences/906/approve",
+  "user": "lead"
+ },
+ {
+  "name": "lead: reject 906",
+  "method": "POST",
+  "path": "/api/holiday/absences/906/reject",
+  "user": "lead"
+ },
+ {
+  "name": "lead: delete 906",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/906",
+  "user": "lead"
+ },
+ {
+  "name": "lead: patch 906",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/906",
+  "user": "lead",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "lead: request 909",
+  "method": "POST",
+  "path": "/api/holiday/absences/909/request",
+  "user": "lead"
+ },
+ {
+  "name": "lead: approve 909",
+  "method": "POST",
+  "path": "/api/holiday/absences/909/approve",
+  "user": "lead"
+ },
+ {
+  "name": "lead: reject 909",
+  "method": "POST",
+  "path": "/api/holiday/absences/909/reject",
+  "user": "lead"
+ },
+ {
+  "name": "lead: delete 909",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/909",
+  "user": "lead"
+ },
+ {
+  "name": "lead: patch 909",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/909",
+  "user": "lead",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "lead: request 911",
+  "method": "POST",
+  "path": "/api/holiday/absences/911/request",
+  "user": "lead"
+ },
+ {
+  "name": "lead: approve 911",
+  "method": "POST",
+  "path": "/api/holiday/absences/911/approve",
+  "user": "lead"
+ },
+ {
+  "name": "lead: reject 911",
+  "method": "POST",
+  "path": "/api/holiday/absences/911/reject",
+  "user": "lead"
+ },
+ {
+  "name": "lead: delete 911",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/911",
+  "user": "lead"
+ },
+ {
+  "name": "lead: patch 911",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/911",
+  "user": "lead",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "lead: request 912",
+  "method": "POST",
+  "path": "/api/holiday/absences/912/request",
+  "user": "lead"
+ },
+ {
+  "name": "lead: approve 912",
+  "method": "POST",
+  "path": "/api/holiday/absences/912/approve",
+  "user": "lead"
+ },
+ {
+  "name": "lead: reject 912",
+  "method": "POST",
+  "path": "/api/holiday/absences/912/reject",
+  "user": "lead"
+ },
+ {
+  "name": "lead: delete 912",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/912",
+  "user": "lead"
+ },
+ {
+  "name": "lead: patch 912",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/912",
+  "user": "lead",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "lead: request 914",
+  "method": "POST",
+  "path": "/api/holiday/absences/914/request",
+  "user": "lead"
+ },
+ {
+  "name": "lead: approve 914",
+  "method": "POST",
+  "path": "/api/holiday/absences/914/approve",
+  "user": "lead"
+ },
+ {
+  "name": "lead: reject 914",
+  "method": "POST",
+  "path": "/api/holiday/absences/914/reject",
+  "user": "lead"
+ },
+ {
+  "name": "lead: delete 914",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/914",
+  "user": "lead"
+ },
+ {
+  "name": "lead: patch 914",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/914",
+  "user": "lead",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "lead: request 915",
+  "method": "POST",
+  "path": "/api/holiday/absences/915/request",
+  "user": "lead"
+ },
+ {
+  "name": "lead: approve 915",
+  "method": "POST",
+  "path": "/api/holiday/absences/915/approve",
+  "user": "lead"
+ },
+ {
+  "name": "lead: reject 915",
+  "method": "POST",
+  "path": "/api/holiday/absences/915/reject",
+  "user": "lead"
+ },
+ {
+  "name": "lead: delete 915",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/915",
+  "user": "lead"
+ },
+ {
+  "name": "lead: patch 915",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/915",
+  "user": "lead",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "lead: request 99",
+  "method": "POST",
+  "path": "/api/holiday/absences/99/request",
+  "user": "lead"
+ },
+ {
+  "name": "lead: approve 99",
+  "method": "POST",
+  "path": "/api/holiday/absences/99/approve",
+  "user": "lead"
+ },
+ {
+  "name": "lead: reject 99",
+  "method": "POST",
+  "path": "/api/holiday/absences/99/reject",
+  "user": "lead"
+ },
+ {
+  "name": "lead: delete 99",
+  "method": "DELETE",
+  "path": "/api/holiday/absences/99",
+  "user": "lead"
+ },
+ {
+  "name": "lead: patch 99",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/99",
+  "user": "lead",
+  "json": {
+   "comment": "Changed"
+  }
+ },
+ {
+  "name": "worker: create vacation",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19"
+  }
+ },
+ {
+  "name": "worker: create one day",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "startDate": "2026-08-17"
+  }
+ },
+ {
+  "name": "worker: create nothing",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {}
+ },
+ {
+  "name": "worker: create sickness",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "sickness",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "comment": "Flu"
+  }
+ },
+ {
+  "name": "worker: create half day",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": null,
+   "halfDay": true
+  }
+ },
+ {
+  "name": "worker: create half day as text",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-17",
+   "halfDay": "yes"
+  }
+ },
+ {
+  "name": "worker: create half day wrong",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "halfDay": "maybe"
+  }
+ },
+ {
+  "name": "worker: create hours",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "time_off",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "duration": 3600
+  }
+ },
+ {
+  "name": "worker: create hours as text",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "duration": "3600"
+  }
+ },
+ {
+  "name": "worker: create hours as float",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "duration": 3600.7
+  }
+ },
+ {
+  "name": "worker: create hours wrong",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "duration": "x"
+  }
+ },
+ {
+  "name": "worker: create hours list",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "duration": [
+    1
+   ]
+  }
+ },
+ {
+  "name": "worker: create hours null",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "duration": null
+  }
+ },
+ {
+  "name": "worker: create wrong type",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "x",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19"
+  }
+ },
+ {
+  "name": "worker: create type number",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": 1,
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19"
+  }
+ },
+ {
+  "name": "worker: create wrong date",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-02-30",
+   "endDate": "2026-08-19"
+  }
+ },
+ {
+  "name": "worker: create date with time",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17T00:00:00",
+   "endDate": "2026-08-19"
+  }
+ },
+ {
+  "name": "worker: create date number",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": 20260817,
+   "endDate": "2026-08-19"
+  }
+ },
+ {
+  "name": "worker: create comment number",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "comment": 1
+  }
+ },
+ {
+  "name": "worker: create comment null",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "comment": null
+  }
+ },
+ {
+  "name": "worker: create end before start",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-01"
+  }
+ },
+ {
+  "name": "worker: create overlap",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-06-10",
+   "endDate": "2026-08-19"
+  }
+ },
+ {
+  "name": "worker: create locked",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-02-16",
+   "endDate": "2026-02-16"
+  }
+ },
+ {
+  "name": "worker: create weekend",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-22",
+   "endDate": "2026-08-23"
+  }
+ },
+ {
+  "name": "worker: create for lead",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "user": 3
+  }
+ },
+ {
+  "name": "worker: create for itself",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "user": 2
+  }
+ },
+ {
+  "name": "worker: create user as text",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "user": "x"
+  }
+ },
+ {
+  "name": "worker: create user null",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "user": null
+  }
+ },
+ {
+  "name": "worker: create user zero",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "user": 0
+  }
+ },
+ {
+  "name": "worker: create list",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "json": [
+   1
+  ]
+ },
+ {
+  "name": "boss: create for worker",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "boss",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "user": 2
+  }
+ },
+ {
+  "name": "lead: create for worker",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "lead",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "user": 2
+  }
+ },
+ {
+  "name": "boss: create for zoe",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "boss",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "user": 983
+  }
+ },
+ {
+  "name": "lead: create for zoe",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "lead",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "user": 983
+  }
+ },
+ {
+  "name": "boss: create for unknown",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "boss",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "user": 99
+  }
+ },
+ {
+  "name": "lead: create for unknown",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "lead",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19",
+   "user": 99
+  }
+ },
+ {
+  "name": "boss: create for itself",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "boss",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19"
+  }
+ },
+ {
+  "name": "lead: create for itself",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "lead",
+  "json": {
+   "type": "vacation",
+   "startDate": "2026-08-17",
+   "endDate": "2026-08-19"
+  }
+ },
+ {
+  "name": "worker: create with broken",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": "{\"type\""
+ },
+ {
+  "name": "worker: change with broken",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/902",
+  "user": "worker",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": "{\"type\""
+ },
+ {
+  "name": "worker: create with text",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": "\"x\""
+ },
+ {
+  "name": "worker: change with text",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/902",
+  "user": "worker",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": "\"x\""
+ },
+ {
+  "name": "worker: create with empty",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": ""
+ },
+ {
+  "name": "worker: change with empty",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/902",
+  "user": "worker",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": ""
+ },
+ {
+  "name": "worker: create with null",
+  "method": "POST",
+  "path": "/api/holiday/absences",
+  "user": "worker",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": "null"
+ },
+ {
+  "name": "worker: change with null",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/902",
+  "user": "worker",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": "null"
+ },
+ {
+  "name": "worker: change 902 nothing",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/902",
+  "user": "worker",
+  "json": {}
+ },
+ {
+  "name": "boss: change 901 nothing",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/901",
+  "user": "boss",
+  "json": {}
+ },
+ {
+  "name": "worker: change 902 unknown field",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/902",
+  "user": "worker",
+  "json": {
+   "x": 1
+  }
+ },
+ {
+  "name": "boss: change 901 unknown field",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/901",
+  "user": "boss",
+  "json": {
+   "x": 1
+  }
+ },
+ {
+  "name": "worker: change 902 only null",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/902",
+  "user": "worker",
+  "json": {
+   "type": null
+  }
+ },
+ {
+  "name": "boss: change 901 only null",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/901",
+  "user": "boss",
+  "json": {
+   "type": null
+  }
+ },
+ {
+  "name": "worker: change 902 comment null",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/902",
+  "user": "worker",
+  "json": {
+   "comment": null
+  }
+ },
+ {
+  "name": "boss: change 901 comment null",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/901",
+  "user": "boss",
+  "json": {
+   "comment": null
+  }
+ },
+ {
+  "name": "worker: change 902 dates",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/902",
+  "user": "worker",
+  "json": {
+   "startDate": "2026-07-07",
+   "endDate": "2026-07-09"
+  }
+ },
+ {
+  "name": "boss: change 901 dates",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/901",
+  "user": "boss",
+  "json": {
+   "startDate": "2026-07-07",
+   "endDate": "2026-07-09"
+  }
+ },
+ {
+  "name": "worker: change 902 start after end",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/902",
+  "user": "worker",
+  "json": {
+   "startDate": "2026-07-10"
+  }
+ },
+ {
+  "name": "boss: change 901 start after end",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/901",
+  "user": "boss",
+  "json": {
+   "startDate": "2026-07-10"
+  }
+ },
+ {
+  "name": "worker: change 902 type",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/902",
+  "user": "worker",
+  "json": {
+   "type": "sickness"
+  }
+ },
+ {
+  "name": "boss: change 901 type",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/901",
+  "user": "boss",
+  "json": {
+   "type": "sickness"
+  }
+ },
+ {
+  "name": "worker: change 902 hours",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/902",
+  "user": "worker",
+  "json": {
+   "duration": 1800
+  }
+ },
+ {
+  "name": "boss: change 901 hours",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/901",
+  "user": "boss",
+  "json": {
+   "duration": 1800
+  }
+ },
+ {
+  "name": "worker: change 902 half day",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/902",
+  "user": "worker",
+  "json": {
+   "halfDay": true,
+   "endDate": "2026-07-06"
+  }
+ },
+ {
+  "name": "boss: change 901 half day",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/901",
+  "user": "boss",
+  "json": {
+   "halfDay": true,
+   "endDate": "2026-07-06"
+  }
+ },
+ {
+  "name": "worker: change 902 overlap",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/902",
+  "user": "worker",
+  "json": {
+   "startDate": "2026-06-01"
+  }
+ },
+ {
+  "name": "boss: change 901 overlap",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/901",
+  "user": "boss",
+  "json": {
+   "startDate": "2026-06-01"
+  }
+ },
+ {
+  "name": "worker: change 902 wrong type",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/902",
+  "user": "worker",
+  "json": {
+   "type": "y"
+  }
+ },
+ {
+  "name": "boss: change 901 wrong type",
+  "method": "PATCH",
+  "path": "/api/holiday/absences/901",
+  "user": "boss",
+  "json": {
+   "type": "y"
+  }
+ }
+]

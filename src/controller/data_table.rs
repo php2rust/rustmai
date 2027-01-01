@@ -60,6 +60,15 @@ pub struct Columns {
     all: PhpArray,
     /// The user cannot choose the columns.
     is_fixed: bool,
+    titles: Titles,
+}
+
+/// What the titles do when the rows move.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+enum Titles {
+    #[default]
+    Sticky,
+    Loose,
 }
 
 /// The result of a method that has no arguments.
@@ -78,7 +87,7 @@ impl Columns {
         ];
         Self {
             all: php_array!["id" => select],
-            is_fixed: false,
+            ..Self::default()
         }
     }
 
@@ -86,6 +95,13 @@ impl Columns {
     #[must_use]
     pub fn fixed(mut self) -> Self {
         self.is_fixed = true;
+        self
+    }
+
+    /// `setSticky(false)`: the titles do not stay at the top.
+    #[must_use]
+    pub fn with_loose_titles(mut self) -> Self {
+        self.titles = Titles::Loose;
         self
     }
 
@@ -221,7 +237,10 @@ impl PhpObject for DataTable {
             }
             "getPaginationRoute" => self.pagination_route.map_or(Value::Null, Value::from),
             "getOptions" => {
-                let mut options = php_array!["columnConfig" => false, "sticky" => true];
+                let mut options = php_array![
+                    "columnConfig" => false,
+                    "sticky" => self.columns.titles == Titles::Sticky,
+                ];
                 if !self.reload_events.is_empty() {
                     options.insert("reload", self.reload_events.into());
                 }

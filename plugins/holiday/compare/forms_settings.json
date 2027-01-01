@@ -1,0 +1,731 @@
+[
+ {
+  "name": "absence: vacation",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "8/17/2026",
+   "endDate": "8/19/2026"
+  }
+ },
+ {
+  "name": "absence: sickness",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "sickness",
+   "startDate": "8/17/2026",
+   "endDate": "8/19/2026",
+   "comment": "Flu"
+  }
+ },
+ {
+  "name": "absence: sickness of a relative",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "sickness_relative",
+   "startDate": "8/17/2026",
+   "endDate": "8/17/2026",
+   "halfDay": "1"
+  }
+ },
+ {
+  "name": "absence: time off with hours",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "time_off",
+   "startDate": "8/17/2026",
+   "endDate": "8/17/2026",
+   "duration": "1.25"
+  }
+ },
+ {
+  "name": "absence: other",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "other",
+   "startDate": "8/17/2026",
+   "endDate": "8/19/2026",
+   "comment": "<b>x</b>"
+  }
+ },
+ {
+  "name": "absence: half day vacation",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "8/17/2026",
+   "endDate": "8/17/2026",
+   "halfDay": "1"
+  }
+ },
+ {
+  "name": "absence: half day of two days",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "8/17/2026",
+   "endDate": "8/19/2026",
+   "halfDay": "1"
+  }
+ },
+ {
+  "name": "absence: end before start",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "8/17/2026",
+   "endDate": "8/16/2026"
+  }
+ },
+ {
+  "name": "absence: overlap",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "6/13/2026",
+   "endDate": "6/15/2026"
+  }
+ },
+ {
+  "name": "absence: same day as rejected",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "8/3/2026",
+   "endDate": "8/3/2026"
+  }
+ },
+ {
+  "name": "absence: no workday",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "8/22/2026",
+   "endDate": "8/23/2026"
+  }
+ },
+ {
+  "name": "absence: locked month",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "2/16/2026",
+   "endDate": "2/16/2026"
+  }
+ },
+ {
+  "name": "absence: negative hours",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "8/17/2026",
+   "endDate": "8/19/2026",
+   "duration": "-1"
+  }
+ },
+ {
+  "name": "absence: many hours",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "8/17/2026",
+   "endDate": "8/17/2026",
+   "duration": "30"
+  }
+ },
+ {
+  "name": "absence: hours as text",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "8/17/2026",
+   "endDate": "8/19/2026",
+   "duration": "x"
+  }
+ },
+ {
+  "name": "absence: bad date",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "x",
+   "endDate": "8/19/2026"
+  }
+ },
+ {
+  "name": "absence: two years",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "12/20/2027",
+   "endDate": "1/10/2028"
+  }
+ },
+ {
+  "name": "absence: more than the account",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "8/10/2027",
+   "endDate": "12/17/2027"
+  }
+ },
+ {
+  "name": "absence: very long",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "8/10/2027",
+   "endDate": "12/17/2029"
+  }
+ },
+ {
+  "name": "absence: long comment",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "8/17/2026",
+   "endDate": "8/19/2026",
+   "comment": "ääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää"
+  }
+ },
+ {
+  "name": "absence: boss for worker",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create?user=2",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "8/17/2026",
+   "endDate": "8/19/2026"
+  }
+ },
+ {
+  "name": "absence: boss for anna without a group",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create?user=981",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "other",
+   "startDate": "8/17/2026",
+   "endDate": "8/19/2026"
+  }
+ },
+ {
+  "name": "absence: boss own",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "8/17/2026",
+   "endDate": "8/19/2026"
+  }
+ },
+ {
+  "name": "absence: lead own",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "8/17/2026",
+   "endDate": "8/17/2026"
+  }
+ },
+ {
+  "name": "absence: lead before the contract",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/en/holiday/absence/create",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "3/2/2026",
+   "endDate": "3/2/2026"
+  }
+ },
+ {
+  "name": "edit: requested",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/902/edit",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "7/7/2026",
+   "endDate": "7/9/2026",
+   "comment": "Later"
+  }
+ },
+ {
+  "name": "edit: approved by the owner",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/901/edit",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "6/2/2026",
+   "endDate": "6/3/2026"
+  }
+ },
+ {
+  "name": "edit: to sickness",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/902/edit",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "sickness",
+   "startDate": "7/6/2026",
+   "endDate": "7/8/2026"
+  }
+ },
+ {
+  "name": "edit: rejected",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/904/edit",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "8/3/2026",
+   "endDate": "8/4/2026"
+  }
+ },
+ {
+  "name": "edit: sickness to vacation",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/903/edit",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "3/24/2026",
+   "endDate": "3/24/2026",
+   "halfDay": null
+  }
+ },
+ {
+  "name": "edit: unchanged",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/906/edit",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "time_off",
+   "startDate": "9/7/2026",
+   "endDate": "9/7/2026"
+  }
+ },
+ {
+  "name": "edit: boss changes the approved one",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/holiday/absence/901/edit",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "6/2/2026",
+   "endDate": "6/3/2026"
+  }
+ },
+ {
+  "name": "edit: remove the hours",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/907/edit",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "time_off",
+   "startDate": "9/14/2026",
+   "endDate": "9/15/2026",
+   "duration": ""
+  }
+ },
+ {
+  "name": "edit: overlap",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/902/edit",
+  "form": "absence_type_form",
+  "fields": {
+   "type": "vacation",
+   "startDate": "6/3/2026",
+   "endDate": "6/3/2026"
+  }
+ },
+ {
+  "name": "delete 902",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/902/delete",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "delete 901",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/901/delete",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "delete 904",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/904/delete",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "delete 906",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/906/delete",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "delete 912",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/912/delete",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "delete 902 as worker",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/902/delete",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "delete 901 as worker",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/901/delete",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "delete 912 as worker",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/912/delete",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "approve 902 as boss",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/902/approve",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "approve 902 as lead",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/902/approve",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "approve 902 as worker",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/902/approve",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "approve 901 as boss",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/901/approve",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "approve 909 as boss",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/909/approve",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "approve 911 as lead",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/911/approve",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "approve 912 as lead",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/912/approve",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "approve 914 as lead",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/914/approve",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "approve 915 as boss",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/915/approve",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "approve 99 as boss",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/99/approve",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "reject 902 as boss",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/902/reject",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "reject 902 as lead",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/902/reject",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "reject 902 as worker",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/902/reject",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "reject 901 as boss",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/901/reject",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "reject 909 as boss",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/909/reject",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "reject 911 as lead",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/911/reject",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "reject 912 as lead",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/912/reject",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "reject 914 as lead",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/914/reject",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "reject 915 as boss",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/915/reject",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ },
+ {
+  "name": "reject 99 as boss",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/holiday/absence/2026?user=2",
+  "token": "data-kpu-token=\"([^\"]+)\"",
+  "action": "/en/holiday/absence/99/reject",
+  "plain_fields": {
+   "_token": "{token}"
+  }
+ }
+]

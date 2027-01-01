@@ -13,6 +13,8 @@ use php2rs_compatibility_tools::date::{
     DateTimeImmutable, DateTimeZone, date_default_timezone_get,
 };
 use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_EMAIL, filter_var};
+use php2rs_compatibility_tools::value::numeric::is_numeric;
+use php2rs_compatibility_tools::value::ops::to_float;
 use php2rs_compatibility_tools::value::{
     Key, Object, PhpArray, PhpObject, Thrown, Value, php_array,
 };
@@ -185,6 +187,14 @@ fn preference_objects(entity: &Object) -> Result<Vec<(String, Object)>, Thrown> 
         }
     }
     Ok(preferences)
+}
+
+/// `getFormattedHoliday($holidays)`: a number of days as a multiple of 0.5.
+pub(crate) fn half_days(days: &str) -> f64 {
+    if !is_numeric(days.as_bytes()) {
+        return 0.0;
+    }
+    (to_float(&days.into()) * 2.0).round() / 2.0
 }
 
 /// `getPreferenceValue($name)` of a `User` entity; `None` for one that is not
@@ -508,6 +518,12 @@ impl User {
         self.id
     }
 
+    /// `getEmail()`.
+    #[must_use]
+    pub fn email(&self) -> &str {
+        &self.email
+    }
+
     /// `getUserIdentifier()`.
     pub fn username(&self) -> &str {
         &self.username
@@ -639,6 +655,11 @@ impl User {
         let mut preferences = self.preferences.iter();
         let found = preferences.find(|(name, _)| name == entity::WORK_CONTRACT_TYPE);
         found.map_or(NONE, |(_, value)| value.as_deref().unwrap_or_default())
+    }
+
+    /// `getHolidaysPerYear()`: the vacation days of a year.
+    pub fn holidays_per_year(&self) -> f64 {
+        half_days(self.preference("holidays").unwrap_or_default())
     }
 
     /// `getPreferenceDate($name)`: midnight of a day in the time zone of the

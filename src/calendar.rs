@@ -2,6 +2,7 @@
 
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
+use symfony_http_kernel::exception::Throwable;
 
 use crate::color;
 use crate::configuration::SystemConfiguration;
@@ -10,6 +11,7 @@ use crate::doctrine::entity::{id_of, items, read, read_text, related, text};
 use crate::plugin::plugins;
 use crate::repository::query::Viewer;
 use crate::repository::timesheet::{find_by_ids, recent_activity_ids};
+use crate::services::Services;
 use crate::twig::object::view_object;
 use crate::user::User;
 
@@ -131,11 +133,17 @@ pub fn google(configuration: &SystemConfiguration, user: &User) -> Value {
 }
 
 /// `getSources($user)`: the other calendars, which only plugins have.
-pub fn sources(user: &User) -> PhpArray {
-    let sources = plugins()
-        .iter()
-        .flat_map(|plugin| plugin.calendar_sources(user));
-    PhpArray::list(sources.map(CalendarSource::view))
+///
+/// # Errors
+///
+/// What a plugin reports.
+pub fn sources(services: &Services, user: &User) -> Result<PhpArray, Throwable> {
+    let mut sources = Vec::new();
+    for plugin in plugins() {
+        sources.extend(plugin.calendar_sources(services, user)?);
+    }
+    let sources = sources.into_iter().map(CalendarSource::view);
+    Ok(PhpArray::list(sources))
 }
 
 /// `DragAndDropEntry`: something that the user can drag into the calendar.

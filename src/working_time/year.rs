@@ -153,13 +153,14 @@ impl Month {
 
     /// The object for the template. `getExpectedTime()` has the time until
     /// the given moment.
-    fn value(&self, until: &DateTimeImmutable) -> Value {
+    fn value(&self, user: &Value, until: &DateTimeImmutable) -> Value {
         let mut times = self.days.iter().map(|day| &day.time);
         let approval = times.find_map(|time| time.approval.as_ref());
         let date = self.days.first().map(|day| day.date.clone());
         view_object(
             "App\\WorkingTime\\Model\\Month",
             [
+                ("getUser", user.clone()),
                 ("getMonth", date.map_or(Value::Null, DateTime::object)),
                 (
                     "getDays",
@@ -320,7 +321,7 @@ impl Year {
 
     /// The object for the template, with the times until the given moment.
     pub fn value(&self, user: &Value, until: &DateTimeImmutable) -> Value {
-        let months = self.months.iter().map(|month| month.value(until));
+        let months = self.months.iter().map(|month| month.value(user, until));
         view_object(
             "App\\WorkingTime\\Model\\Year",
             [

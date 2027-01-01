@@ -1,0 +1,843 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="en" datatype="plaintext" original="HolidayBundle">
+    <body>
+      <trans-unit id="h000" resname="holiday.menu.absence_calendar">
+        <source>holiday.menu.absence_calendar</source>
+        <target>Absence calendar</target>
+      </trans-unit>
+      <trans-unit id="h001" resname="holiday.menu.public_holidays">
+        <source>holiday.menu.public_holidays</source>
+        <target>Public holidays</target>
+      </trans-unit>
+      <trans-unit id="h002" resname="holiday.contract.vacation_days">
+        <source>holiday.contract.vacation_days</source>
+        <target>Vacation days per year</target>
+      </trans-unit>
+      <trans-unit id="h003" resname="holiday.contract.vacation_days_help">
+        <source>holiday.contract.vacation_days_help</source>
+        <target>Annual vacation entitlement (Urlaubskonto) for this user.</target>
+      </trans-unit>
+      <trans-unit id="h004" resname="holiday.contract.public_holiday_group_help">
+        <source>holiday.contract.public_holiday_group_help</source>
+        <target>Public holidays from this group are applied to working-time calculations. Create groups under Administration → Public holidays.</target>
+      </trans-unit>
+      <trans-unit id="h005" resname="holiday.contract.start_date">
+        <source>holiday.contract.start_date</source>
+        <target>Contract start</target>
+      </trans-unit>
+      <trans-unit id="h006" resname="holiday.contract.end_date">
+        <source>holiday.contract.end_date</source>
+        <target>Contract end</target>
+      </trans-unit>
+      <trans-unit id="h007" resname="holiday.contract.public_holiday_group">
+        <source>holiday.contract.public_holiday_group</source>
+        <target>Public holiday group</target>
+      </trans-unit>
+      <trans-unit id="h008" resname="holiday.absence.edit">
+        <source>holiday.absence.edit</source>
+        <target>Edit absence</target>
+      </trans-unit>
+      <trans-unit id="h009" resname="holiday.absence.edit.help">
+        <source>holiday.absence.edit.help</source>
+        <target>Saving changes resets approval. Types that require approval must be approved again.</target>
+      </trans-unit>
+      <trans-unit id="h010" resname="holiday.absence.ics.title">
+        <source>holiday.absence.ics.title</source>
+        <target>Personal calendar (ICS)</target>
+      </trans-unit>
+      <trans-unit id="h011" resname="holiday.absence.ics.open">
+        <source>holiday.absence.ics.open</source>
+        <target>Open</target>
+      </trans-unit>
+      <trans-unit id="h012" resname="holiday.absence.ics.regenerate">
+        <source>holiday.absence.ics.regenerate</source>
+        <target>Regenerate link</target>
+      </trans-unit>
+      <trans-unit id="h013" resname="holiday.absence.ics.calendar_name">
+        <source>holiday.absence.ics.calendar_name</source>
+        <target>Absences &amp; public holidays</target>
+      </trans-unit>
+      <trans-unit id="h014" resname="holiday.absence.empty">
+        <source>holiday.absence.empty</source>
+        <target>No absences</target>
+      </trans-unit>
+      <trans-unit id="h015" resname="holiday.absence.type">
+        <source>holiday.absence.type</source>
+        <target>Type</target>
+      </trans-unit>
+      <trans-unit id="h016" resname="holiday.absence.status">
+        <source>holiday.absence.status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="h017" resname="holiday.absence.start">
+        <source>holiday.absence.start</source>
+        <target>Start</target>
+      </trans-unit>
+      <trans-unit id="h018" resname="holiday.absence.end">
+        <source>holiday.absence.end</source>
+        <target>End</target>
+      </trans-unit>
+      <trans-unit id="h019" resname="holiday.absence.half_day">
+        <source>holiday.absence.half_day</source>
+        <target>Half day</target>
+      </trans-unit>
+      <trans-unit id="h020" resname="holiday.absence.days">
+        <source>holiday.absence.days</source>
+        <target>Days</target>
+      </trans-unit>
+      <trans-unit id="h021" resname="holiday.absence.duration">
+        <source>holiday.absence.duration</source>
+        <target>Duration (hours)</target>
+      </trans-unit>
+      <trans-unit id="h022" resname="holiday.absence.duration_help">
+        <source>holiday.absence.duration_help</source>
+        <target>Optional. Hours for “Other” absences (e.g. 4 for half a day). Leave empty to use the contractual day length.</target>
+      </trans-unit>
+      <trans-unit id="h023" resname="holiday.absence.comment">
+        <source>holiday.absence.comment</source>
+        <target>Comment</target>
+      </trans-unit>
+      <trans-unit id="h024" resname="holiday.absence.type.vacation">
+        <source>holiday.absence.type.vacation</source>
+        <target>Vacation</target>
+      </trans-unit>
+      <trans-unit id="h025" resname="holiday.absence.type.sickness">
+        <source>holiday.absence.type.sickness</source>
+        <target>Sickness</target>
+      </trans-unit>
+      <trans-unit id="h026" resname="holiday.absence.type.sickness_relative">
+        <source>holiday.absence.type.sickness_relative</source>
+        <target>Sickness of a relative</target>
+      </trans-unit>
+      <trans-unit id="h027" resname="holiday.absence.type.other">
+        <source>holiday.absence.type.other</source>
+        <target>Other</target>
+      </trans-unit>
+      <trans-unit id="h028" resname="holiday.absence.status.new">
+        <source>holiday.absence.status.new</source>
+        <target>New</target>
+      </trans-unit>
+      <trans-unit id="h029" resname="holiday.absence.status.requested">
+        <source>holiday.absence.status.requested</source>
+        <target>Requested</target>
+      </trans-unit>
+      <trans-unit id="h030" resname="holiday.absence.status.approved">
+        <source>holiday.absence.status.approved</source>
+        <target>Approved</target>
+      </trans-unit>
+      <trans-unit id="h031" resname="holiday.absence.status.rejected">
+        <source>holiday.absence.status.rejected</source>
+        <target>Rejected</target>
+      </trans-unit>
+      <trans-unit id="h032" resname="holiday.booking.create">
+        <source>holiday.booking.create</source>
+        <target>Manual booking</target>
+      </trans-unit>
+      <trans-unit id="h033" resname="holiday.booking.kind">
+        <source>holiday.booking.kind</source>
+        <target>Kind</target>
+      </trans-unit>
+      <trans-unit id="h034" resname="holiday.booking.kind.time">
+        <source>holiday.booking.kind.time</source>
+        <target>Working time</target>
+      </trans-unit>
+      <trans-unit id="h035" resname="holiday.booking.kind.holiday">
+        <source>holiday.booking.kind.holiday</source>
+        <target>Vacation days</target>
+      </trans-unit>
+      <trans-unit id="h036" resname="holiday.booking.amount">
+        <source>holiday.booking.amount</source>
+        <target>Amount</target>
+      </trans-unit>
+      <trans-unit id="h037" resname="holiday.booking.amount_help">
+        <source>holiday.booking.amount_help</source>
+        <target>Hours (for working time) or days (for vacation). Use negative values to subtract.</target>
+      </trans-unit>
+      <trans-unit id="h038" resname="holiday.booking.date">
+        <source>holiday.booking.date</source>
+        <target>Date</target>
+      </trans-unit>
+      <trans-unit id="h039" resname="holiday.booking.comment">
+        <source>holiday.booking.comment</source>
+        <target>Comment</target>
+      </trans-unit>
+      <trans-unit id="h040" resname="holiday.booking.immutable_hint">
+        <source>holiday.booking.immutable_hint</source>
+        <target>Manual bookings cannot be edited or deleted. Create an opposite booking to correct mistakes.</target>
+      </trans-unit>
+      <trans-unit id="h041" resname="holiday.public_holiday.groups">
+        <source>holiday.public_holiday.groups</source>
+        <target>Groups</target>
+      </trans-unit>
+      <trans-unit id="h042" resname="holiday.public_holiday.create_group">
+        <source>holiday.public_holiday.create_group</source>
+        <target>Create group</target>
+      </trans-unit>
+      <trans-unit id="h178" resname="holiday.public_holiday.edit_group">
+        <source>holiday.public_holiday.edit_group</source>
+        <target>Edit group</target>
+      </trans-unit>
+      <trans-unit id="h043" resname="holiday.public_holiday.create_group_first">
+        <source>holiday.public_holiday.create_group_first</source>
+        <target>Create a public holiday group first.</target>
+      </trans-unit>
+      <trans-unit id="h044" resname="holiday.public_holiday.group_name">
+        <source>holiday.public_holiday.group_name</source>
+        <target>Group name</target>
+      </trans-unit>
+      <trans-unit id="h045" resname="holiday.public_holiday.country">
+        <source>holiday.public_holiday.country</source>
+        <target>Country</target>
+      </trans-unit>
+      <trans-unit id="h046" resname="holiday.public_holiday.region">
+        <source>holiday.public_holiday.region</source>
+        <target>Region</target>
+      </trans-unit>
+      <trans-unit id="h047" resname="holiday.public_holiday.region_help">
+        <source>holiday.public_holiday.region_help</source>
+        <target>Optional subdivision, e.g. BY for Bavaria (stored as DE-BY). Leave empty for nationwide holidays only.</target>
+      </trans-unit>
+      <trans-unit id="h048" resname="holiday.public_holiday.year">
+        <source>holiday.public_holiday.year</source>
+        <target>From year</target>
+      </trans-unit>
+      <trans-unit id="h049" resname="holiday.public_holiday.year_help">
+        <source>holiday.public_holiday.year_help</source>
+        <target>Import every holiday on or after 1 January of this year, including future years already published in the ICS feed. The feed URL is saved on the group; use Sync (or the console command) later to pull newly published years without reconfiguring.</target>
+      </trans-unit>
+      <trans-unit id="h050" resname="holiday.public_holiday.import">
+        <source>holiday.public_holiday.import</source>
+        <target>Import holidays</target>
+      </trans-unit>
+      <trans-unit id="h051" resname="holiday.public_holiday.create">
+        <source>holiday.public_holiday.create</source>
+        <target>Add holiday</target>
+      </trans-unit>
+      <trans-unit id="h177" resname="holiday.public_holiday.edit">
+        <source>holiday.public_holiday.edit</source>
+        <target>Edit holiday</target>
+      </trans-unit>
+      <trans-unit id="h052" resname="holiday.public_holiday.date">
+        <source>holiday.public_holiday.date</source>
+        <target>Date</target>
+      </trans-unit>
+      <trans-unit id="h053" resname="holiday.public_holiday.name">
+        <source>holiday.public_holiday.name</source>
+        <target>Name</target>
+      </trans-unit>
+      <trans-unit id="h054" resname="holiday.public_holiday.half_day">
+        <source>holiday.public_holiday.half_day</source>
+        <target>Half day</target>
+      </trans-unit>
+      <trans-unit id="h055" resname="holiday.public_holiday.sync">
+        <source>holiday.public_holiday.sync</source>
+        <target>Sync from ICS</target>
+      </trans-unit>
+      <trans-unit id="h056" resname="holiday.settings_section">
+        <source>holiday.settings_section</source>
+        <target>Working Hours &amp; Holidays</target>
+      </trans-unit>
+      <trans-unit id="h057" resname="holiday.calculation_modes_section">
+        <source>holiday.calculation_modes_section</source>
+        <target>Calculation modes (expected time)</target>
+      </trans-unit>
+      <trans-unit id="h058" resname="holiday.calculation_modes_help">
+        <source>holiday.calculation_modes_help</source>
+        <target>Compensate expected time: the absence counts as worked time, so the overtime balance stays even (optional auto timesheets if project/activity are set). Reduce expected time: the day’s expected hours are lowered instead — no compensatory booking, the balance does not improve from the absence.</target>
+      </trans-unit>
+      <trans-unit id="h059" resname="holiday.permission_section">
+        <source>holiday.permission_section</source>
+        <target>Working Hours &amp; Holidays</target>
+      </trans-unit>
+      <trans-unit id="h060" resname="holiday.absence_comment_required">
+        <source>holiday.absence_comment_required</source>
+        <target>Absence: Comment is a mandatory field</target>
+      </trans-unit>
+      <trans-unit id="h061" resname="holiday.allow_half_day_vacation">
+        <source>holiday.allow_half_day_vacation</source>
+        <target>Allow half days for holidays</target>
+      </trans-unit>
+      <trans-unit id="h062" resname="holiday.restrict_timesheets_to_workdays">
+        <source>holiday.restrict_timesheets_to_workdays</source>
+        <target>Limit timesheets to working days</target>
+      </trans-unit>
+      <trans-unit id="h063" resname="holiday.absence_project_id">
+        <source>holiday.absence_project_id</source>
+        <target>Project ID for auto absence timesheets</target>
+      </trans-unit>
+      <trans-unit id="h064" resname="holiday.absence_activity_id">
+        <source>holiday.absence_activity_id</source>
+        <target>Activity ID for auto absence timesheets</target>
+      </trans-unit>
+      <trans-unit id="h175" resname="holiday.update_check">
+        <source>holiday.update_check</source>
+        <target>Check for updates</target>
+      </trans-unit>
+      <trans-unit id="h176" resname="holiday.update_check.help">
+        <source>holiday.update_check.help</source>
+        <target>The browser of users with the “plugins” permission fetches https://shrippen.github.io/versions.json at most once a day, without parameters (without a connection again on the next visit). The absence page shows a hint if there is a newer version. Nothing is downloaded or installed.</target>
+      </trans-unit>
+      <trans-unit id="h065" resname="holiday.calculation_mode_vacation">
+        <source>holiday.calculation_mode_vacation</source>
+        <target>Calculation mode: Vacation</target>
+      </trans-unit>
+      <trans-unit id="h066" resname="holiday.calculation_mode_sickness">
+        <source>holiday.calculation_mode_sickness</source>
+        <target>Calculation mode: Sickness</target>
+      </trans-unit>
+      <trans-unit id="h067" resname="holiday.calculation_mode_sickness_relative">
+        <source>holiday.calculation_mode_sickness_relative</source>
+        <target>Calculation mode: Sickness of a relative</target>
+      </trans-unit>
+      <trans-unit id="h068" resname="holiday.calculation_mode_other">
+        <source>holiday.calculation_mode_other</source>
+        <target>Calculation mode: Other</target>
+      </trans-unit>
+      <trans-unit id="h069" resname="holiday.calculation_mode_public_holiday">
+        <source>holiday.calculation_mode_public_holiday</source>
+        <target>Calculation mode: Public holiday</target>
+      </trans-unit>
+      <trans-unit id="h070" resname="holiday.calc_mode.compensate">
+        <source>holiday.calc_mode.compensate</source>
+        <target>Compensate expected time</target>
+      </trans-unit>
+      <trans-unit id="h071" resname="holiday.calc_mode.reduce">
+        <source>holiday.calc_mode.reduce</source>
+        <target>Reduce expected time</target>
+      </trans-unit>
+      <trans-unit id="h072" resname="holiday.mail.requested.subject">
+        <source>holiday.mail.requested.subject</source>
+        <target>Absence requested</target>
+      </trans-unit>
+      <trans-unit id="h073" resname="holiday.mail.requested.body">
+        <source>holiday.mail.requested.body</source>
+        <target>User: %user%
+Type: %type%
+From: %start%
+To: %end%
+Comment: %comment%
+Action: requested
+View absence: %url%</target>
+      </trans-unit>
+      <trans-unit id="h074" resname="holiday.mail.approved.subject">
+        <source>holiday.mail.approved.subject</source>
+        <target>Absence approved</target>
+      </trans-unit>
+      <trans-unit id="h075" resname="holiday.mail.approved.body">
+        <source>holiday.mail.approved.body</source>
+        <target>Your %type% absence from %start% to %end% was approved.
+View absence: %url%</target>
+      </trans-unit>
+      <trans-unit id="h076" resname="holiday.mail.rejected.subject">
+        <source>holiday.mail.rejected.subject</source>
+        <target>Absence rejected</target>
+      </trans-unit>
+      <trans-unit id="h077" resname="holiday.mail.rejected.body">
+        <source>holiday.mail.rejected.body</source>
+        <target>Your %type% absence from %start% to %end% was rejected.
+View absence: %url%</target>
+      </trans-unit>
+      <trans-unit id="h078" resname="holiday.public_holiday.country_help">
+        <source>holiday.public_holiday.country_help</source>
+        <target>ISO country code preferred, e.g. DE (max. 64 characters).</target>
+      </trans-unit>
+      <trans-unit id="h079" resname="holiday.public_holiday.ics_source">
+        <source>holiday.public_holiday.ics_source</source>
+        <target>Holiday calendar</target>
+      </trans-unit>
+      <trans-unit id="h080" resname="holiday.public_holiday.ics_source_help">
+        <source>holiday.public_holiday.ics_source_help</source>
+        <target>Germany: nationwide or per Bundesland (ics.tools). Other countries: Google holiday calendars. Or choose Custom ICS URL.</target>
+      </trans-unit>
+      <trans-unit id="h081" resname="holiday.public_holiday.ics_url">
+        <source>holiday.public_holiday.ics_url</source>
+        <target>Custom ICS URL</target>
+      </trans-unit>
+      <trans-unit id="h082" resname="holiday.public_holiday.ics_url_help">
+        <source>holiday.public_holiday.ics_url_help</source>
+        <target>HTTPS link to an .ics file (used when “Custom ICS URL” is selected). The URL is stored for later syncs.</target>
+      </trans-unit>
+      <trans-unit id="h083" resname="holiday.public_holiday.ics.custom">
+        <source>holiday.public_holiday.ics.custom</source>
+        <target>Custom ICS URL</target>
+      </trans-unit>
+      <trans-unit id="h084" resname="holiday.public_holiday.ics.de_bundesweit">
+        <source>holiday.public_holiday.ics.de_bundesweit</source>
+        <target>Germany — nationwide only</target>
+      </trans-unit>
+      <trans-unit id="h085" resname="holiday.public_holiday.ics.de_alle">
+        <source>holiday.public_holiday.ics.de_alle</source>
+        <target>Germany — all regions combined</target>
+      </trans-unit>
+      <trans-unit id="h086" resname="holiday.public_holiday.ics.de_bw">
+        <source>holiday.public_holiday.ics.de_bw</source>
+        <target>Germany — Baden-Württemberg</target>
+      </trans-unit>
+      <trans-unit id="h087" resname="holiday.public_holiday.ics.de_by">
+        <source>holiday.public_holiday.ics.de_by</source>
+        <target>Germany — Bavaria</target>
+      </trans-unit>
+      <trans-unit id="h088" resname="holiday.public_holiday.ics.de_be">
+        <source>holiday.public_holiday.ics.de_be</source>
+        <target>Germany — Berlin</target>
+      </trans-unit>
+      <trans-unit id="h089" resname="holiday.public_holiday.ics.de_bb">
+        <source>holiday.public_holiday.ics.de_bb</source>
+        <target>Germany — Brandenburg</target>
+      </trans-unit>
+      <trans-unit id="h090" resname="holiday.public_holiday.ics.de_hb">
+        <source>holiday.public_holiday.ics.de_hb</source>
+        <target>Germany — Bremen</target>
+      </trans-unit>
+      <trans-unit id="h091" resname="holiday.public_holiday.ics.de_hh">
+        <source>holiday.public_holiday.ics.de_hh</source>
+        <target>Germany — Hamburg</target>
+      </trans-unit>
+      <trans-unit id="h092" resname="holiday.public_holiday.ics.de_he">
+        <source>holiday.public_holiday.ics.de_he</source>
+        <target>Germany — Hesse</target>
+      </trans-unit>
+      <trans-unit id="h093" resname="holiday.public_holiday.ics.de_mv">
+        <source>holiday.public_holiday.ics.de_mv</source>
+        <target>Germany — Mecklenburg-Vorpommern</target>
+      </trans-unit>
+      <trans-unit id="h094" resname="holiday.public_holiday.ics.de_ni">
+        <source>holiday.public_holiday.ics.de_ni</source>
+        <target>Germany — Lower Saxony</target>
+      </trans-unit>
+      <trans-unit id="h095" resname="holiday.public_holiday.ics.de_nw">
+        <source>holiday.public_holiday.ics.de_nw</source>
+        <target>Germany — North Rhine-Westphalia</target>
+      </trans-unit>
+      <trans-unit id="h096" resname="holiday.public_holiday.ics.de_rp">
+        <source>holiday.public_holiday.ics.de_rp</source>
+        <target>Germany — Rhineland-Palatinate</target>
+      </trans-unit>
+      <trans-unit id="h097" resname="holiday.public_holiday.ics.de_sl">
+        <source>holiday.public_holiday.ics.de_sl</source>
+        <target>Germany — Saarland</target>
+      </trans-unit>
+      <trans-unit id="h098" resname="holiday.public_holiday.ics.de_sn">
+        <source>holiday.public_holiday.ics.de_sn</source>
+        <target>Germany — Saxony</target>
+      </trans-unit>
+      <trans-unit id="h099" resname="holiday.public_holiday.ics.de_st">
+        <source>holiday.public_holiday.ics.de_st</source>
+        <target>Germany — Saxony-Anhalt</target>
+      </trans-unit>
+      <trans-unit id="h100" resname="holiday.public_holiday.ics.de_sh">
+        <source>holiday.public_holiday.ics.de_sh</source>
+        <target>Germany — Schleswig-Holstein</target>
+      </trans-unit>
+      <trans-unit id="h101" resname="holiday.public_holiday.ics.de_th">
+        <source>holiday.public_holiday.ics.de_th</source>
+        <target>Germany — Thuringia</target>
+      </trans-unit>
+      <trans-unit id="h102" resname="holiday.public_holiday.ics.at">
+        <source>holiday.public_holiday.ics.at</source>
+        <target>Austria (English names)</target>
+      </trans-unit>
+      <trans-unit id="h103" resname="holiday.public_holiday.ics.at_de">
+        <source>holiday.public_holiday.ics.at_de</source>
+        <target>Austria (German names)</target>
+      </trans-unit>
+      <trans-unit id="h104" resname="holiday.public_holiday.ics.ch">
+        <source>holiday.public_holiday.ics.ch</source>
+        <target>Switzerland (English names)</target>
+      </trans-unit>
+      <trans-unit id="h105" resname="holiday.public_holiday.ics.ch_de">
+        <source>holiday.public_holiday.ics.ch_de</source>
+        <target>Switzerland (German names)</target>
+      </trans-unit>
+      <trans-unit id="h106" resname="holiday.public_holiday.ics.fr">
+        <source>holiday.public_holiday.ics.fr</source>
+        <target>France</target>
+      </trans-unit>
+      <trans-unit id="h107" resname="holiday.public_holiday.ics.nl">
+        <source>holiday.public_holiday.ics.nl</source>
+        <target>Netherlands</target>
+      </trans-unit>
+      <trans-unit id="h108" resname="holiday.public_holiday.ics.be">
+        <source>holiday.public_holiday.ics.be</source>
+        <target>Belgium</target>
+      </trans-unit>
+      <trans-unit id="h109" resname="holiday.public_holiday.ics.lu">
+        <source>holiday.public_holiday.ics.lu</source>
+        <target>Luxembourg</target>
+      </trans-unit>
+      <trans-unit id="h110" resname="holiday.public_holiday.ics.gb">
+        <source>holiday.public_holiday.ics.gb</source>
+        <target>United Kingdom</target>
+      </trans-unit>
+      <trans-unit id="h111" resname="holiday.public_holiday.ics.ie">
+        <source>holiday.public_holiday.ics.ie</source>
+        <target>Ireland</target>
+      </trans-unit>
+      <trans-unit id="h112" resname="holiday.public_holiday.ics.it">
+        <source>holiday.public_holiday.ics.it</source>
+        <target>Italy</target>
+      </trans-unit>
+      <trans-unit id="h113" resname="holiday.public_holiday.ics.es">
+        <source>holiday.public_holiday.ics.es</source>
+        <target>Spain</target>
+      </trans-unit>
+      <trans-unit id="h114" resname="holiday.public_holiday.ics.pt">
+        <source>holiday.public_holiday.ics.pt</source>
+        <target>Portugal</target>
+      </trans-unit>
+      <trans-unit id="h115" resname="holiday.public_holiday.ics.pl">
+        <source>holiday.public_holiday.ics.pl</source>
+        <target>Poland</target>
+      </trans-unit>
+      <trans-unit id="h116" resname="holiday.public_holiday.ics.cz">
+        <source>holiday.public_holiday.ics.cz</source>
+        <target>Czech Republic</target>
+      </trans-unit>
+      <trans-unit id="h117" resname="holiday.public_holiday.ics.hu">
+        <source>holiday.public_holiday.ics.hu</source>
+        <target>Hungary</target>
+      </trans-unit>
+      <trans-unit id="h118" resname="holiday.public_holiday.ics.ro">
+        <source>holiday.public_holiday.ics.ro</source>
+        <target>Romania</target>
+      </trans-unit>
+      <trans-unit id="h119" resname="holiday.public_holiday.ics.gr">
+        <source>holiday.public_holiday.ics.gr</source>
+        <target>Greece</target>
+      </trans-unit>
+      <trans-unit id="h120" resname="holiday.public_holiday.ics.tr">
+        <source>holiday.public_holiday.ics.tr</source>
+        <target>Turkey</target>
+      </trans-unit>
+      <trans-unit id="h121" resname="holiday.public_holiday.ics.se">
+        <source>holiday.public_holiday.ics.se</source>
+        <target>Sweden</target>
+      </trans-unit>
+      <trans-unit id="h122" resname="holiday.public_holiday.ics.no">
+        <source>holiday.public_holiday.ics.no</source>
+        <target>Norway</target>
+      </trans-unit>
+      <trans-unit id="h123" resname="holiday.public_holiday.ics.dk">
+        <source>holiday.public_holiday.ics.dk</source>
+        <target>Denmark</target>
+      </trans-unit>
+      <trans-unit id="h124" resname="holiday.public_holiday.ics.fi">
+        <source>holiday.public_holiday.ics.fi</source>
+        <target>Finland</target>
+      </trans-unit>
+      <trans-unit id="h125" resname="holiday.public_holiday.ics.us">
+        <source>holiday.public_holiday.ics.us</source>
+        <target>United States</target>
+      </trans-unit>
+      <trans-unit id="h126" resname="holiday.public_holiday.ics.ca">
+        <source>holiday.public_holiday.ics.ca</source>
+        <target>Canada</target>
+      </trans-unit>
+      <trans-unit id="h127" resname="holiday.public_holiday.ics.mx">
+        <source>holiday.public_holiday.ics.mx</source>
+        <target>Mexico</target>
+      </trans-unit>
+      <trans-unit id="h128" resname="holiday.public_holiday.ics.br">
+        <source>holiday.public_holiday.ics.br</source>
+        <target>Brazil</target>
+      </trans-unit>
+      <trans-unit id="h129" resname="holiday.public_holiday.ics.au">
+        <source>holiday.public_holiday.ics.au</source>
+        <target>Australia</target>
+      </trans-unit>
+      <trans-unit id="h130" resname="holiday.public_holiday.ics.nz">
+        <source>holiday.public_holiday.ics.nz</source>
+        <target>New Zealand</target>
+      </trans-unit>
+      <trans-unit id="h131" resname="holiday.public_holiday.ics.jp">
+        <source>holiday.public_holiday.ics.jp</source>
+        <target>Japan</target>
+      </trans-unit>
+      <trans-unit id="h132" resname="holiday.public_holiday.ics.kr">
+        <source>holiday.public_holiday.ics.kr</source>
+        <target>South Korea</target>
+      </trans-unit>
+      <trans-unit id="h133" resname="holiday.public_holiday.ics.cn">
+        <source>holiday.public_holiday.ics.cn</source>
+        <target>China</target>
+      </trans-unit>
+      <trans-unit id="h134" resname="holiday.public_holiday.ics.in">
+        <source>holiday.public_holiday.ics.in</source>
+        <target>India</target>
+      </trans-unit>
+      <trans-unit id="h135" resname="holiday.public_holiday.ics.il">
+        <source>holiday.public_holiday.ics.il</source>
+        <target>Jewish holidays</target>
+      </trans-unit>
+      <trans-unit id="h136" resname="holiday.public_holiday.ics.za">
+        <source>holiday.public_holiday.ics.za</source>
+        <target>South Africa</target>
+      </trans-unit>
+      <trans-unit id="h137" resname="holiday.menu.absence">
+        <source>holiday.menu.absence</source>
+        <target>Absences</target>
+      </trans-unit>
+      <trans-unit id="h138" resname="holiday.absence.type.time_off">
+        <source>holiday.absence.type.time_off</source>
+        <target>Time off in lieu</target>
+      </trans-unit>
+      <trans-unit id="h139" resname="holiday.absence.ics.help">
+        <source>holiday.absence.ics.help</source>
+        <target>Subscribe in Outlook, Google Calendar or Apple Calendar. The feed includes public holidays, approved vacation, sickness (including relatives), time off in lieu and other approved absences. Weekends are omitted.</target>
+      </trans-unit>
+      <trans-unit id="h140" resname="holiday.absence.ics.regenerate_confirm">
+        <source>holiday.absence.ics.regenerate_confirm</source>
+        <target>A new link makes the current one invalid. Existing subscriptions stop working and must be set up again with the new link.</target>
+      </trans-unit>
+      <trans-unit id="h141" resname="holiday.absence.ics.url">
+        <source>holiday.absence.ics.url</source>
+        <target>Calendar link</target>
+      </trans-unit>
+      <trans-unit id="h142" resname="holiday.absence.ics.not_created">
+        <source>holiday.absence.ics.not_created</source>
+        <target>No calendar link yet. It is created when the user opens their absences.</target>
+      </trans-unit>
+      <trans-unit id="h143" resname="holiday.absence.ics.copied">
+        <source>holiday.absence.ics.copied</source>
+        <target>Link copied.</target>
+      </trans-unit>
+      <trans-unit id="h144" resname="holiday.absence.create">
+        <source>holiday.absence.create</source>
+        <target>Create absence</target>
+      </trans-unit>
+      <trans-unit id="h145" resname="holiday.absence.delete">
+        <source>holiday.absence.delete</source>
+        <target>Delete absence</target>
+      </trans-unit>
+      <trans-unit id="h146" resname="holiday.absence.delete_message">
+        <source>holiday.absence.delete_message</source>
+        <target>The absence is deleted. Timesheets created for it are removed, exported ones are kept.</target>
+      </trans-unit>
+      <trans-unit id="h147" resname="holiday.absence.period">
+        <source>holiday.absence.period</source>
+        <target>Period</target>
+      </trans-unit>
+      <trans-unit id="h148" resname="holiday.absence.empty_year">
+        <source>holiday.absence.empty_year</source>
+        <target>No absences in %year%.</target>
+      </trans-unit>
+      <trans-unit id="h149" resname="holiday.page.absence">
+        <source>holiday.page.absence</source>
+        <target>Absences · %year%</target>
+      </trans-unit>
+      <trans-unit id="h150" resname="holiday.page.absence_calendar">
+        <source>holiday.page.absence_calendar</source>
+        <target>Absence calendar · %period%</target>
+      </trans-unit>
+      <trans-unit id="h151" resname="holiday.page.public_holidays">
+        <source>holiday.page.public_holidays</source>
+        <target>Public holidays · %year%</target>
+      </trans-unit>
+      <trans-unit id="h152" resname="holiday.kpi.vacation_taken">
+        <source>holiday.kpi.vacation_taken</source>
+        <target>Vacation taken</target>
+      </trans-unit>
+      <trans-unit id="h153" resname="holiday.kpi.vacation_requested">
+        <source>holiday.kpi.vacation_requested</source>
+        <target>Vacation requested</target>
+      </trans-unit>
+      <trans-unit id="h154" resname="holiday.kpi.sick_days">
+        <source>holiday.kpi.sick_days</source>
+        <target>Sick days</target>
+      </trans-unit>
+      <trans-unit id="h155" resname="holiday.kpi.vacation_left">
+        <source>holiday.kpi.vacation_left</source>
+        <target>Vacation left</target>
+      </trans-unit>
+      <trans-unit id="h156" resname="holiday.kpi.of_entitlement">
+        <source>holiday.kpi.of_entitlement</source>
+        <target>of %days% days</target>
+      </trans-unit>
+      <trans-unit id="h157" resname="holiday.absence.bulk.approved">
+        <source>holiday.absence.bulk.approved</source>
+        <target>{0}No absence approved.|{1}1 absence approved.|]1,Inf[%count% absences approved.</target>
+      </trans-unit>
+      <trans-unit id="h158" resname="holiday.absence.bulk.rejected">
+        <source>holiday.absence.bulk.rejected</source>
+        <target>{0}No absence rejected.|{1}1 absence rejected.|]1,Inf[%count% absences rejected.</target>
+      </trans-unit>
+      <trans-unit id="h159" resname="holiday.absence.bulk.reopened">
+        <source>holiday.absence.bulk.reopened</source>
+        <target>{0}No absence changed.|{1}1 absence is requested again.|]1,Inf[%count% absences are requested again.</target>
+      </trans-unit>
+      <trans-unit id="h160" resname="holiday.absence.bulk.skipped">
+        <source>holiday.absence.bulk.skipped</source>
+        <target>%count% skipped: not requested or month locked.</target>
+      </trans-unit>
+      <trans-unit id="h161" resname="holiday.absence.bulk.none">
+        <source>holiday.absence.bulk.none</source>
+        <target>Nothing changed. Only requested absences in open months can be approved or rejected.</target>
+      </trans-unit>
+      <trans-unit id="h163" resname="holiday.calendar.all_teams">
+        <source>holiday.calendar.all_teams</source>
+        <target>All teams</target>
+      </trans-unit>
+      <trans-unit id="h164" resname="holiday.calendar.no_users">
+        <source>holiday.calendar.no_users</source>
+        <target>No users in this selection.</target>
+      </trans-unit>
+      <trans-unit id="h165" resname="holiday.public_holiday.subscribed">
+        <source>holiday.public_holiday.subscribed</source>
+        <target>Subscribed to an ICS feed</target>
+      </trans-unit>
+      <trans-unit id="h166" resname="holiday.public_holiday.delete_message">
+        <source>holiday.public_holiday.delete_message</source>
+        <target>The public holiday is removed from this group.</target>
+      </trans-unit>
+      <trans-unit id="h167" resname="holiday.public_holiday.delete_group_message">
+        <source>holiday.public_holiday.delete_group_message</source>
+        <target>The group and all its public holidays are deleted. Users assigned to it no longer get public holidays.</target>
+      </trans-unit>
+      <trans-unit id="h168" resname="holiday.public_holiday.empty">
+        <source>holiday.public_holiday.empty</source>
+        <target>No public holidays in %year%.</target>
+      </trans-unit>
+      <trans-unit id="h169" resname="holiday.import_success">
+        <source>holiday.import_success</source>
+        <target>{0}No new public holidays found from %year% on.|{1}1 public holiday imported from %year% on.|]1,Inf[%count% public holidays imported from %year% on.</target>
+      </trans-unit>
+      <trans-unit id="h170" resname="holiday.sync_success">
+        <source>holiday.sync_success</source>
+        <target>{0}No new public holidays in the ICS feed.|{1}1 new public holiday added from the ICS feed.|]1,Inf[%count% new public holidays added from the ICS feed.</target>
+      </trans-unit>
+      <trans-unit id="h171" resname="holiday.pdf_month">
+        <source>holiday.pdf_month</source>
+        <target>Month PDF %month%</target>
+      </trans-unit>
+      <trans-unit id="h180" resname="holiday.month_lock.lock">
+        <source>holiday.month_lock.lock</source>
+        <target>Lock absences and bookings</target>
+      </trans-unit>
+      <trans-unit id="h181" resname="holiday.month_lock.unlock">
+        <source>holiday.month_lock.unlock</source>
+        <target>Unlock absences and bookings</target>
+      </trans-unit>
+      <trans-unit id="h182" resname="holiday.month_lock.locked">
+        <source>holiday.month_lock.locked</source>
+        <target>Absences and bookings locked</target>
+      </trans-unit>
+      <trans-unit id="h183" resname="holiday.month_lock.lock_message">
+        <source>holiday.month_lock.lock_message</source>
+        <target>Locks this and all earlier months of the year: absences in them can no longer be created, changed, approved, rejected or deleted, and manual bookings no longer added. Timesheets stay editable; unlike Kimai's month approval, the lock does not freeze target and actual hours.</target>
+      </trans-unit>
+      <trans-unit id="h184" resname="holiday.month_lock.unlock_message">
+        <source>holiday.month_lock.unlock_message</source>
+        <target>Unlocks this and all later months of the year: absences in them can be changed and manual bookings added again. Absences in months approved in Kimai stay locked.</target>
+      </trans-unit>
+      <trans-unit id="h190" resname="holiday.report.delta">
+        <source>holiday.report.delta</source>
+        <target>Difference</target>
+      </trans-unit>
+      <trans-unit id="h191" resname="holiday.report.note">
+        <source>holiday.report.note</source>
+        <target>Note</target>
+      </trans-unit>
+      <trans-unit id="h172" resname="holiday.absence.undo.expired">
+        <source>holiday.absence.undo.expired</source>
+        <target>Undo is no longer possible: it only works for 15 minutes, in the same session and for your own action.</target>
+      </trans-unit>
+      <trans-unit id="h173" resname="holiday.absence.undo.changed">
+        <source>holiday.absence.undo.changed</source>
+        <target>Nothing reset: the absences were changed since or the month is locked.</target>
+      </trans-unit>
+      <trans-unit id="h174" resname="holiday.absence.undo.skipped">
+        <source>holiday.absence.undo.skipped</source>
+        <target>%count% not reset: changed since or month locked.</target>
+      </trans-unit>
+      <trans-unit id="h200" resname="holiday.carry_over_section">
+        <source>holiday.carry_over_section</source>
+        <target>Carry over vacation</target>
+      </trans-unit>
+      <trans-unit id="h201" resname="holiday.carry_over_from_year">
+        <source>holiday.carry_over_from_year</source>
+        <target>Carry over from year</target>
+      </trans-unit>
+      <trans-unit id="h202" resname="holiday.carry_over_from_year_help">
+        <source>holiday.carry_over_from_year_help</source>
+        <target>Vacation left in this and every later year counts on in the next one. Empty: nothing is carried over. A year without a booking, absence or timesheet carries nothing. Balance leftover vacation booked by hand first, or it counts twice.</target>
+      </trans-unit>
+      <trans-unit id="h203" resname="holiday.carry_over_max_days">
+        <source>holiday.carry_over_max_days</source>
+        <target>Maximum days carried over</target>
+      </trans-unit>
+      <trans-unit id="h204" resname="holiday.carry_over_max_days_help">
+        <source>holiday.carry_over_max_days_help</source>
+        <target>Empty: no limit.</target>
+      </trans-unit>
+      <trans-unit id="h205" resname="holiday.carry_over_until_month">
+        <source>holiday.carry_over_until_month</source>
+        <target>Carried days are valid until the end of</target>
+      </trans-unit>
+      <trans-unit id="h206" resname="holiday.carry_over.never">
+        <source>holiday.carry_over.never</source>
+        <target>no limit</target>
+      </trans-unit>
+      <trans-unit id="h207" resname="holiday.carry_over.until">
+        <source>holiday.carry_over.until</source>
+        <target>Includes %days% vacation days left from %year%, to be taken by %date%.</target>
+      </trans-unit>
+      <trans-unit id="h208" resname="holiday.carry_over.expired">
+        <source>holiday.carry_over.expired</source>
+        <target>%days% vacation days left from %year% expired on %date%.</target>
+      </trans-unit>
+      <trans-unit id="h209" resname="holiday.carry_over.kept">
+        <source>holiday.carry_over.kept</source>
+        <target>Includes %days% vacation days left from %year%.</target>
+      </trans-unit>
+      <trans-unit id="h210" resname="holiday.carry_over.month_1">
+        <source>holiday.carry_over.month_1</source>
+        <target>January</target>
+      </trans-unit>
+      <trans-unit id="h211" resname="holiday.carry_over.month_2">
+        <source>holiday.carry_over.month_2</source>
+        <target>February</target>
+      </trans-unit>
+      <trans-unit id="h212" resname="holiday.carry_over.month_3">
+        <source>holiday.carry_over.month_3</source>
+        <target>March</target>
+      </trans-unit>
+      <trans-unit id="h213" resname="holiday.carry_over.month_4">
+        <source>holiday.carry_over.month_4</source>
+        <target>April</target>
+      </trans-unit>
+      <trans-unit id="h214" resname="holiday.carry_over.month_5">
+        <source>holiday.carry_over.month_5</source>
+        <target>May</target>
+      </trans-unit>
+      <trans-unit id="h215" resname="holiday.carry_over.month_6">
+        <source>holiday.carry_over.month_6</source>
+        <target>June</target>
+      </trans-unit>
+      <trans-unit id="h216" resname="holiday.carry_over.month_7">
+        <source>holiday.carry_over.month_7</source>
+        <target>July</target>
+      </trans-unit>
+      <trans-unit id="h217" resname="holiday.carry_over.month_8">
+        <source>holiday.carry_over.month_8</source>
+        <target>August</target>
+      </trans-unit>
+      <trans-unit id="h218" resname="holiday.carry_over.month_9">
+        <source>holiday.carry_over.month_9</source>
+        <target>September</target>
+      </trans-unit>
+      <trans-unit id="h219" resname="holiday.carry_over.month_10">
+        <source>holiday.carry_over.month_10</source>
+        <target>October</target>
+      </trans-unit>
+      <trans-unit id="h220" resname="holiday.carry_over.month_11">
+        <source>holiday.carry_over.month_11</source>
+        <target>November</target>
+      </trans-unit>
+      <trans-unit id="h221" resname="holiday.carry_over.month_12">
+        <source>holiday.carry_over.month_12</source>
+        <target>December</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

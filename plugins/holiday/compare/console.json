@@ -1,0 +1,10 @@
+[
+ {
+  "name": "sync",
+  "command": [
+   "kimai:bundle:holiday:sync-ics"
+  ],
+  "exit": 1,
+  "sql": "SELECT COUNT(*) FROM kimai2_ext_holiday_public"
+ }
+]

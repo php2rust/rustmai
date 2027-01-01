@@ -22,9 +22,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "api-user-permissions" => Box::new(api_user_permissions::ApiUserPermissions),
         "app-push" => Box::new(app_push::AppPush),
         "approval" => Box::new(approval::Approval),
-        "archive-timesheets-command" => {
-            Box::new(archive_timesheets_command::ArchiveTimesheetsCommand)
-        }
+        "archive-timesheets-command" => Box::new(archive_timesheets_command::ArchiveTimesheetsCommand),
         "asyntai-chatbot" => Box::new(asyntai_chatbot::AsyntaiChatbot),
         "auto-profile" => Box::new(auto_profile::AutoProfile),
         "auto-refresh" => Box::new(auto_refresh::AutoRefresh),
@@ -55,6 +53,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "grades-reviews" => Box::new(grades_reviews::GradesReviews),
         "guidelines" => Box::new(guidelines::Guidelines),
         "happiness" => Box::new(happiness::Happiness),
+        "holiday" => Box::new(holiday::Holiday),
         "host-timezone" => Box::new(host_timezone::HostTimezone),
         "inline-edit" => Box::new(inline_edit::InlineTimesheetEdit),
         "invoice-email" => Box::new(invoice_email::InvoiceEmail),
