@@ -207,6 +207,12 @@ fn filled(body: &str, values: &PhpArray, lines: &[PhpArray]) -> String {
     "<w:tr><w:p><w:t>${entry.description}</w:t></w:p></w:tr>",
     "<w:tr><w:p><w:t>One</w:t></w:p></w:tr><w:tr><w:p><w:t>Two</w:t></w:p></w:tr>"
 )]
+// PhpWord numbers the names of a row, so a name without a value shows its number.
+#[case::names_in_a_row(
+    "<w:tr><w:p><w:t>${entry.row}${x}${z}${z:5}</w:t></w:p></w:tr>",
+    "<w:tr><w:p><w:t>${entry.row#1}1 &lt; 2${z#1}${z#1:5}</w:t></w:p></w:tr>\
+     <w:tr><w:p><w:t>${entry.row#2}1 &lt; 2${z#2}${z#2:5}</w:t></w:p></w:tr>"
+)]
 fn word_document(#[case] body: &str, #[case] expected: &str) {
     let values = php_array!["x" => "1 < 2", "y" => "a\nb"];
     let lines = ["One", "Two"].map(|text| php_array!["entry.description" => text]);

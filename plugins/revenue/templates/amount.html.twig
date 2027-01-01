@@ -1,0 +1,19 @@
+{# View theme of the meta fields paid_amount and open_amount: formats the value with the currency of the invoice #}
+{% if field.value is not null and field.value != '' %}
+    {{ (field.value + 0)|money(entity.currency) }}
+    {% if field.name == 'write_off_amount' and entity.metaField('write_off_date').value ?? null %}<span class="text-body-secondary">({{ entity.metaField('write_off_date').value|date_short }})</span>{% endif %}
+{% endif %}
+{% if field.name == 'paid_amount' and entity.paymentDate is not null and (entity.total >= 0 or (entity.metaField('correction_of').value ?? '') == '') and (field.value|default('') == '' or field.value + 0 == 0) %}
+    <span class="badge bg-danger text-white" title="{{ 'revenue.faulty_title'|trans({}, 'messages') }}">{{ 'revenue.faulty_badge'|trans({}, 'messages') }}</span>
+{% endif %}
+{% if field.name == 'paid_amount' and entity.total > 0 and field.value|default('') != '' and (field.value - entity.total)|round(2) > 0 %}
+    <span class="badge bg-warning text-white">{{ 'invoice_payment.overpaid_badge'|trans({'%amount%': (field.value - entity.total)|round(2)|money(entity.currency)}, 'messages') }}</span>
+{% endif %}
+{% if field.name == 'paid_amount' and entity.metaField('write_off_date').value ?? null and (entity.metaField('write_off_amount').value ?? 0) + 0 > 0 %}
+    <span class="badge bg-secondary text-white">{{ 'invoice_payment.write_off_badge'|trans({'%amount%': (entity.metaField('write_off_amount').value + 0)|money(entity.currency)}, 'messages') }}</span>
+{% endif %}
+{# Korrektur: was nicht zurückgezahlt wird, ist mit dem offenen Betrag der korrigierten Rechnung verrechnet #}
+{% if field.name == 'paid_amount' and entity.total < 0 and not entity.canceled and (entity.metaField('correction_of').value ?? '') != '' %}
+    {% set offset = ((entity.metaField('paid_amount').value ?? 0) + (entity.metaField('open_amount').value ?? 0) - entity.total)|round(2) %}
+    {% if offset > 0 %}<span class="badge bg-secondary text-white">{{ 'invoice_payment.offset_badge'|trans({'%amount%': offset|money(entity.currency)}, 'messages') }}</span>{% endif %}
+{% endif %}

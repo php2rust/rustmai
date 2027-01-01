@@ -1,0 +1,3 @@
+CREATE TABLE kimai2_shared_reports_excluded_projects (shared_report_id INT NOT NULL, project_id INT NOT NULL, INDEX IDX_shared_report_exprj_report (shared_report_id), INDEX IDX_shared_report_exprj_project (project_id), PRIMARY KEY(shared_report_id, project_id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB;
+ALTER TABLE kimai2_shared_reports_excluded_projects ADD CONSTRAINT FK_srep_exprj_report FOREIGN KEY (shared_report_id) REFERENCES kimai2_shared_reports (id) ON DELETE CASCADE;
+ALTER TABLE kimai2_shared_reports_excluded_projects ADD CONSTRAINT FK_srep_exprj_project FOREIGN KEY (project_id) REFERENCES kimai2_projects (id) ON DELETE CASCADE;

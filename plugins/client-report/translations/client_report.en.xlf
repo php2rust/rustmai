@@ -1,0 +1,519 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="en" datatype="plaintext" original="client_report.en.xlf">
+    <body>
+      <trans-unit id="menu.title">
+        <source>menu.title</source>
+        <target>Client reports</target>
+      </trans-unit>
+      <trans-unit id="export.share_button">
+        <source>export.share_button</source>
+        <target>Share with the client</target>
+      </trans-unit>
+      <trans-unit id="index.heading">
+        <source>index.heading</source>
+        <target>Reports shared with clients</target>
+      </trans-unit>
+      <trans-unit id="index.new_link">
+        <source>index.new_link</source>
+        <target>New link</target>
+      </trans-unit>
+      <trans-unit id="index.empty">
+        <source>index.empty</source>
+        <target>No links yet. "New link" creates an address the client opens without logging in.</target>
+      </trans-unit>
+      <trans-unit id="index.col.scope">
+        <source>index.col.scope</source>
+        <target>Scope</target>
+      </trans-unit>
+      <trans-unit id="index.col.period">
+        <source>index.col.period</source>
+        <target>Period</target>
+      </trans-unit>
+      <trans-unit id="index.col.link">
+        <source>index.col.link</source>
+        <target>Link</target>
+      </trans-unit>
+      <trans-unit id="index.col.views">
+        <source>index.col.views</source>
+        <target>Views</target>
+      </trans-unit>
+      <trans-unit id="index.col.status">
+        <source>index.col.status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="index.all_projects">
+        <source>index.all_projects</source>
+        <target>all projects</target>
+      </trans-unit>
+      <trans-unit id="index.excluded_projects">
+        <source>index.excluded_projects</source>
+        <target>without</target>
+      </trans-unit>
+      <trans-unit id="index.billable_only">
+        <source>index.billable_only</source>
+        <target>billable only</target>
+      </trans-unit>
+      <trans-unit id="index.click_to_copy">
+        <source>index.click_to_copy</source>
+        <target>click to copy</target>
+      </trans-unit>
+      <trans-unit id="index.status.revoked">
+        <source>index.status.revoked</source>
+        <target>revoked</target>
+      </trans-unit>
+      <trans-unit id="index.status.expired">
+        <source>index.status.expired</source>
+        <target>expired</target>
+      </trans-unit>
+      <trans-unit id="index.status.active">
+        <source>index.status.active</source>
+        <target>active</target>
+      </trans-unit>
+      <trans-unit id="index.expires_on">
+        <source>index.expires_on</source>
+        <target>until %date%</target>
+      </trans-unit>
+      <trans-unit id="index.action.open">
+        <source>index.action.open</source>
+        <target>Open</target>
+      </trans-unit>
+      <trans-unit id="index.action.restore">
+        <source>index.action.restore</source>
+        <target>Restore</target>
+      </trans-unit>
+      <trans-unit id="index.action.revoke">
+        <source>index.action.revoke</source>
+        <target>Revoke</target>
+      </trans-unit>
+      <trans-unit id="index.action.delete">
+        <source>index.action.delete</source>
+        <target>Delete</target>
+      </trans-unit>
+      <trans-unit id="index.confirm_delete">
+        <source>index.confirm_delete</source>
+        <target>Delete this link for good?</target>
+      </trans-unit>
+      <trans-unit id="edit.heading">
+        <source>edit.heading</source>
+        <target>New report link</target>
+      </trans-unit>
+      <trans-unit id="edit.submit">
+        <source>edit.submit</source>
+        <target>Create link</target>
+      </trans-unit>
+      <trans-unit id="edit.cancel">
+        <source>edit.cancel</source>
+        <target>Cancel</target>
+      </trans-unit>
+      <trans-unit id="form.project">
+        <source>form.project</source>
+        <target>Project</target>
+      </trans-unit>
+      <trans-unit id="form.project.help">
+        <source>form.project.help</source>
+        <target>Pick a project or a customer. The project wins if you set both.</target>
+      </trans-unit>
+      <trans-unit id="form.customer">
+        <source>form.customer</source>
+        <target>Customer (all projects)</target>
+      </trans-unit>
+      <trans-unit id="form.date_start">
+        <source>form.date_start</source>
+        <target>From</target>
+      </trans-unit>
+      <trans-unit id="form.date_end">
+        <source>form.date_end</source>
+        <target>To</target>
+      </trans-unit>
+      <trans-unit id="form.users">
+        <source>form.users</source>
+        <target>Only these people (optional)</target>
+      </trans-unit>
+      <trans-unit id="form.users.help">
+        <source>form.users.help</source>
+        <target>Empty = everyone who worked in this period.</target>
+      </trans-unit>
+      <trans-unit id="form.activities">
+        <source>form.activities</source>
+        <target>Only these types of work (optional)</target>
+      </trans-unit>
+      <trans-unit id="form.activities.help">
+        <source>form.activities.help</source>
+        <target>Empty = all of them.</target>
+      </trans-unit>
+      <trans-unit id="form.excluded_projects">
+        <source>form.excluded_projects</source>
+        <target>Leave out these projects (optional)</target>
+      </trans-unit>
+      <trans-unit id="form.excluded_projects.help">
+        <source>form.excluded_projects.help</source>
+        <target>For a customer-wide report: hours of these projects are neither listed nor counted, e.g. a fixed-price project invoiced separately.</target>
+      </trans-unit>
+      <trans-unit id="form.tags">
+        <source>form.tags</source>
+        <target>Only these tags (optional)</target>
+      </trans-unit>
+      <trans-unit id="form.tags.help">
+        <source>form.tags.help</source>
+        <target>Empty = tags do not matter.</target>
+      </trans-unit>
+      <trans-unit id="form.locale">
+        <source>form.locale</source>
+        <target>Report language</target>
+      </trans-unit>
+      <trans-unit id="form.show_non_billable">
+        <source>form.show_non_billable</source>
+        <target>Also show non-billable entries</target>
+      </trans-unit>
+      <trans-unit id="form.show_non_billable.help">
+        <source>form.show_non_billable.help</source>
+        <target>The summary counts both either way, so the client sees "66 of 87 hours billable". Untick to keep only billable entries in the table.</target>
+      </trans-unit>
+      <trans-unit id="form.title">
+        <source>form.title</source>
+        <target>Title (optional)</target>
+      </trans-unit>
+      <trans-unit id="form.title.help">
+        <source>form.title.help</source>
+        <target>Page heading. Empty = customer and project name.</target>
+      </trans-unit>
+      <trans-unit id="form.expires_at">
+        <source>form.expires_at</source>
+        <target>Expires (optional)</target>
+      </trans-unit>
+      <trans-unit id="form.expires_at.help">
+        <source>form.expires_at.help</source>
+        <target>The link stops working after this day. Empty = never expires.</target>
+      </trans-unit>
+      <trans-unit id="error.no_scope">
+        <source>error.no_scope</source>
+        <target>Pick a project or a customer.</target>
+      </trans-unit>
+      <trans-unit id="error.end_before_start">
+        <source>error.end_before_start</source>
+        <target>The end date is before the start date.</target>
+      </trans-unit>
+      <trans-unit id="flash.created">
+        <source>flash.created</source>
+        <target>Report link created.</target>
+      </trans-unit>
+      <trans-unit id="flash.revoked">
+        <source>flash.revoked</source>
+        <target>Link revoked.</target>
+      </trans-unit>
+      <trans-unit id="flash.restored">
+        <source>flash.restored</source>
+        <target>Link works again.</target>
+      </trans-unit>
+      <trans-unit id="flash.deleted">
+        <source>flash.deleted</source>
+        <target>Link deleted.</target>
+      </trans-unit>
+      <trans-unit id="mail.subject">
+        <source>mail.subject</source>
+        <target>Client opened the report: %scope% (%period%)</target>
+      </trans-unit>
+      <trans-unit id="mail.intro">
+        <source>mail.intro</source>
+        <target>The client has opened the report for the first time.</target>
+      </trans-unit>
+      <trans-unit id="mail.scope">
+        <source>mail.scope</source>
+        <target>Scope</target>
+      </trans-unit>
+      <trans-unit id="mail.period">
+        <source>mail.period</source>
+        <target>Period</target>
+      </trans-unit>
+      <trans-unit id="mail.link">
+        <source>mail.link</source>
+        <target>Link</target>
+      </trans-unit>
+      <trans-unit id="mail.footer">
+        <source>mail.footer</source>
+        <target>This message is sent on the first view only. Later views show up in the counter: Reporting &gt; Client reports.</target>
+      </trans-unit>
+      <trans-unit id="menu.work_report">
+        <source>menu.work_report</source>
+        <target>Work report</target>
+      </trans-unit>
+      <trans-unit id="error.no_dates">
+        <source>error.no_dates</source>
+        <target>Both dates are required.</target>
+      </trans-unit>
+      <trans-unit id="work.heading">
+        <source>work.heading</source>
+        <target>Work report</target>
+      </trans-unit>
+      <trans-unit id="work.period.today">
+        <source>work.period.today</source>
+        <target>Today</target>
+      </trans-unit>
+      <trans-unit id="work.period.yesterday">
+        <source>work.period.yesterday</source>
+        <target>Yesterday</target>
+      </trans-unit>
+      <trans-unit id="work.period.this_week">
+        <source>work.period.this_week</source>
+        <target>This week</target>
+      </trans-unit>
+      <trans-unit id="work.period.last_week">
+        <source>work.period.last_week</source>
+        <target>Last week</target>
+      </trans-unit>
+      <trans-unit id="work.period.this_month">
+        <source>work.period.this_month</source>
+        <target>This month</target>
+      </trans-unit>
+      <trans-unit id="work.period.last_month">
+        <source>work.period.last_month</source>
+        <target>Last month</target>
+      </trans-unit>
+      <trans-unit id="work.period.this_year">
+        <source>work.period.this_year</source>
+        <target>This year</target>
+      </trans-unit>
+      <trans-unit id="work.period.last_year">
+        <source>work.period.last_year</source>
+        <target>Last year</target>
+      </trans-unit>
+      <trans-unit id="work.filter.begin">
+        <source>work.filter.begin</source>
+        <target>From</target>
+      </trans-unit>
+      <trans-unit id="work.filter.end">
+        <source>work.filter.end</source>
+        <target>To</target>
+      </trans-unit>
+      <trans-unit id="work.filter.users">
+        <source>work.filter.users</source>
+        <target>People</target>
+      </trans-unit>
+      <trans-unit id="work.filter.everyone">
+        <source>work.filter.everyone</source>
+        <target>Everyone</target>
+      </trans-unit>
+      <trans-unit id="work.filter.disabled">
+        <source>work.filter.disabled</source>
+        <target>inactive</target>
+      </trans-unit>
+      <trans-unit id="work.filter.teams">
+        <source>work.filter.teams</source>
+        <target>Teams</target>
+      </trans-unit>
+      <trans-unit id="work.filter.customers">
+        <source>work.filter.customers</source>
+        <target>Customers</target>
+      </trans-unit>
+      <trans-unit id="work.filter.projects">
+        <source>work.filter.projects</source>
+        <target>Projects</target>
+      </trans-unit>
+      <trans-unit id="work.filter.activities">
+        <source>work.filter.activities</source>
+        <target>Types of work</target>
+      </trans-unit>
+      <trans-unit id="work.filter.tags">
+        <source>work.filter.tags</source>
+        <target>Tags</target>
+      </trans-unit>
+      <trans-unit id="work.filter.billable">
+        <source>work.filter.billable</source>
+        <target>Billable</target>
+      </trans-unit>
+      <trans-unit id="work.filter.billable.all">
+        <source>work.filter.billable.all</source>
+        <target>All entries</target>
+      </trans-unit>
+      <trans-unit id="work.filter.billable.yes">
+        <source>work.filter.billable.yes</source>
+        <target>Billable only</target>
+      </trans-unit>
+      <trans-unit id="work.filter.billable.no">
+        <source>work.filter.billable.no</source>
+        <target>Non-billable only</target>
+      </trans-unit>
+      <trans-unit id="work.filter.submit">
+        <source>work.filter.submit</source>
+        <target>Show</target>
+      </trans-unit>
+      <trans-unit id="work.filter.pdf">
+        <source>work.filter.pdf</source>
+        <target>Download PDF</target>
+      </trans-unit>
+      <trans-unit id="work.filter.reset">
+        <source>work.filter.reset</source>
+        <target>Reset</target>
+      </trans-unit>
+      <trans-unit id="work.kpi.total">
+        <source>work.kpi.total</source>
+        <target>Total</target>
+      </trans-unit>
+      <trans-unit id="work.kpi.billable">
+        <source>work.kpi.billable</source>
+        <target>Billable</target>
+      </trans-unit>
+      <trans-unit id="work.kpi.non_billable">
+        <source>work.kpi.non_billable</source>
+        <target>Non-billable</target>
+      </trans-unit>
+      <trans-unit id="work.kpi.entries">
+        <source>work.kpi.entries</source>
+        <target>Entries</target>
+      </trans-unit>
+      <trans-unit id="work.kpi.people">
+        <source>work.kpi.people</source>
+        <target>People</target>
+      </trans-unit>
+      <trans-unit id="work.kpi.days">
+        <source>work.kpi.days</source>
+        <target>Days with time</target>
+      </trans-unit>
+      <trans-unit id="work.kpi.of_days">
+        <source>work.kpi.of_days</source>
+        <target>of %days% in the period</target>
+      </trans-unit>
+      <trans-unit id="work.kpi.warnings">
+        <source>work.kpi.warnings</source>
+        <target>Warnings</target>
+      </trans-unit>
+      <trans-unit id="work.kpi.running">
+        <source>work.kpi.running</source>
+        <target>%count% running, not counted</target>
+      </trans-unit>
+      <trans-unit id="work.grid.heading">
+        <source>work.grid.heading</source>
+        <target>People and days</target>
+      </trans-unit>
+      <trans-unit id="work.grid.person">
+        <source>work.grid.person</source>
+        <target>Person</target>
+      </trans-unit>
+      <trans-unit id="work.grid.total">
+        <source>work.grid.total</source>
+        <target>Total</target>
+      </trans-unit>
+      <trans-unit id="work.grid.too_long">
+        <source>work.grid.too_long</source>
+        <target>The period is longer than 31 days, so the day-by-day grid is hidden. Totals per person are above.</target>
+      </trans-unit>
+      <trans-unit id="work.projects.heading">
+        <source>work.projects.heading</source>
+        <target>Projects</target>
+      </trans-unit>
+      <trans-unit id="work.activities.heading">
+        <source>work.activities.heading</source>
+        <target>Types of work</target>
+      </trans-unit>
+      <trans-unit id="work.col.project">
+        <source>work.col.project</source>
+        <target>Project</target>
+      </trans-unit>
+      <trans-unit id="work.col.people">
+        <source>work.col.people</source>
+        <target>People</target>
+      </trans-unit>
+      <trans-unit id="work.col.hours">
+        <source>work.col.hours</source>
+        <target>Hours</target>
+      </trans-unit>
+      <trans-unit id="work.col.share">
+        <source>work.col.share</source>
+        <target>Share</target>
+      </trans-unit>
+      <trans-unit id="work.col.time">
+        <source>work.col.time</source>
+        <target>Time</target>
+      </trans-unit>
+      <trans-unit id="work.col.activity">
+        <source>work.col.activity</source>
+        <target>Type of work</target>
+      </trans-unit>
+      <trans-unit id="work.col.description">
+        <source>work.col.description</source>
+        <target>Description</target>
+      </trans-unit>
+      <trans-unit id="work.col.duration">
+        <source>work.col.duration</source>
+        <target>Duration</target>
+      </trans-unit>
+      <trans-unit id="work.no_description">
+        <source>work.no_description</source>
+        <target>No description</target>
+      </trans-unit>
+      <trans-unit id="work.non_billable">
+        <source>work.non_billable</source>
+        <target>non-billable</target>
+      </trans-unit>
+      <trans-unit id="work.empty">
+        <source>work.empty</source>
+        <target>No time was tracked in this period for the selected filters.</target>
+      </trans-unit>
+      <trans-unit id="work.footer">
+        <source>work.footer</source>
+        <target>Times in %tz%. An entry counts on the day it begins. Running entries are not part of any total. Generated %date%.</target>
+      </trans-unit>
+      <trans-unit id="work.warnings.heading">
+        <source>work.warnings.heading</source>
+        <target>Worth checking</target>
+      </trans-unit>
+      <trans-unit id="work.warnings.since">
+        <source>work.warnings.since</source>
+        <target>since</target>
+      </trans-unit>
+      <trans-unit id="work.warnings.overlap_by">
+        <source>work.warnings.overlap_by</source>
+        <target>overlap</target>
+      </trans-unit>
+      <trans-unit id="work.warnings.running">
+        <source>work.warnings.running</source>
+        <target>Running entries</target>
+      </trans-unit>
+      <trans-unit id="work.warnings.running.help">
+        <source>work.warnings.running.help</source>
+        <target>Still running, so they are not part of the totals yet.</target>
+      </trans-unit>
+      <trans-unit id="work.warnings.missingDescription">
+        <source>work.warnings.missingDescription</source>
+        <target>Without description</target>
+      </trans-unit>
+      <trans-unit id="work.warnings.missingDescription.help">
+        <source>work.warnings.missingDescription.help</source>
+        <target>Counted in the totals, but nobody will know what the time was spent on.</target>
+      </trans-unit>
+      <trans-unit id="work.warnings.overlaps">
+        <source>work.warnings.overlaps</source>
+        <target>Overlapping entries</target>
+      </trans-unit>
+      <trans-unit id="work.warnings.overlaps.help">
+        <source>work.warnings.overlaps.help</source>
+        <target>The same person tracked two things at the same time. Both entries are counted in full.</target>
+      </trans-unit>
+      <trans-unit id="work.warnings.longEntries">
+        <source>work.warnings.longEntries</source>
+        <target>Entries over 10 hours</target>
+      </trans-unit>
+      <trans-unit id="work.warnings.longEntries.help">
+        <source>work.warnings.longEntries.help</source>
+        <target>Often a timer that was left running.</target>
+      </trans-unit>
+      <trans-unit id="work.warnings.longDays">
+        <source>work.warnings.longDays</source>
+        <target>Days over 12 hours</target>
+      </trans-unit>
+      <trans-unit id="work.warnings.longDays.help">
+        <source>work.warnings.longDays.help</source>
+        <target>Total for one person on one day.</target>
+      </trans-unit>
+      <trans-unit id="work.warnings.crossMidnight">
+        <source>work.warnings.crossMidnight</source>
+        <target>Entries past midnight</target>
+      </trans-unit>
+      <trans-unit id="work.warnings.crossMidnight.help">
+        <source>work.warnings.crossMidnight.help</source>
+        <target>Counted in full on the day they began.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

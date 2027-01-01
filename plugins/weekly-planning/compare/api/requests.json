@@ -1,0 +1,14 @@
+[
+ {
+  "name": "save with GET",
+  "user": "boss",
+  "method": "GET",
+  "path": "/en/weekly-planning/save"
+ },
+ {
+  "name": "status with GET",
+  "user": "boss",
+  "method": "GET",
+  "path": "/en/weekly-planning/status"
+ }
+]

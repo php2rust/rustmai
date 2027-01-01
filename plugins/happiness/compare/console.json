@@ -2,7 +2,7 @@
   {"name": "help", "command": ["happiness:retainer:book", "--help"]},
   {"name": "not today", "command": ["happiness:retainer:book", "--month=2026-05"]},
   {"name": "disabled", "command": ["happiness:retainer:book"], "sql": "INSERT INTO kimai2_configuration (name, value) VALUES ('happiness.retainer.enabled', '') ON DUPLICATE KEY UPDATE value = VALUES(value);\n"},
-  {"name": "wrong month", "command": ["happiness:retainer:book", "--force", "--month=x"]},
+  {"name": "wrong month", "command": ["happiness:retainer:book", "--force", "--month=x"], "exit": 2},
   {"name": "month 13", "command": ["happiness:retainer:book", "--force", "--month=2026-13"]},
   {"name": "dry run", "command": ["happiness:retainer:book", "--force", "--month=2026-05", "--dry-run"]},
   {"name": "book", "command": ["happiness:retainer:book", "--force", "--month=2026-05"]},

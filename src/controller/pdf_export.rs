@@ -10,7 +10,7 @@ use symfony_http_foundation::response::Response;
 use symfony_http_kernel::exception::Throwable;
 
 use super::entity_pages::list;
-use super::{Locales, locale, render, render_view, render_view_in};
+use super::{Locales, locale, render, render_view, render_with};
 use crate::date_time_factory::DateTimeFactory;
 use crate::error::{message, throwable};
 use crate::export::columns::{Source, columns};
@@ -140,7 +140,7 @@ impl PdfExport<'_> {
         let texts = formats.clone().unwrap_or_else(|| locale(request));
         let locales = Locales { texts, formats };
         let name = "export/renderer.pdf.twig";
-        let html = render_view_in(services, request, locales, name, parameters)?;
+        let html = render_with(services, request, locales, name, parameters)?;
         convert(&html, &table::paper(options))
     }
 }

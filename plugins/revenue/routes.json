@@ -1,0 +1,15 @@
+{
+  "invoice_revenue": {
+    "path": "/{_locale}/invoice/revenue",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\RevenueBundle\\Controller\\RevenueController::index",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}

@@ -116,3 +116,31 @@ fn a_long_text_keeps_all_lines(#[case] name: &str) {
     let missing = lines.filter(|line| !words.contains(&line.as_str()));
     assert_eq!(missing.collect::<Vec<_>>(), [""; 0]);
 }
+
+/// `fulgur` does not know `text-transform`; mPDF does.
+#[rstest]
+#[case::upper("h2 { text-transform: uppercase }", "ÄRA <em>of</em>", "ÄRA OF")]
+#[case::inherited("body { text-transform: uppercase }", "days", "DAYS")]
+#[case::lower("h2 { text-transform: lowercase }", "DAYS", "days")]
+#[case::words("h2 { text-transform: capitalize }", "two days", "Two Days")]
+#[case::inner(
+    "h2 { text-transform: uppercase } em { text-transform: none }",
+    "a <em>b</em> c",
+    "A b C"
+)]
+#[case::block_in_a_cell(
+    "div, span { text-transform: uppercase }",
+    "<table><tr><td><div>a</div><span>b</span></td></tr></table>",
+    "a B"
+)]
+#[case::cell(
+    "td { text-transform: uppercase }",
+    "<table><tr><td><div>a</div></td></tr></table>",
+    "A"
+)]
+fn letters_of_a_style(#[case] style: &str, #[case] text: &str, #[case] shown: &str) {
+    let html =
+        format!("<html><head><style>{style}</style></head><body><h2>{text}</h2></body></html>");
+    let text = file(&html, &Options::default()).extract_text(&[1]).unwrap();
+    assert_eq!(text.split_whitespace().collect::<Vec<_>>().join(" "), shown);
+}

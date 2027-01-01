@@ -6360,6 +6360,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-abrechnung"
+version = "1.1.1"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-security-csrf",
+ "php2rs-rustfony-translation",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+ "tracing",
+]
+
+[[package]]
 name = "rustmai-absences"
 version = "0.2.0"
 dependencies = [
@@ -6531,6 +6553,31 @@ dependencies = [
  "roxmltree 0.21.3",
  "serde",
  "serde_json",
+ "tracing",
+]
+
+[[package]]
+name = "rustmai-client-report"
+version = "1.3.1"
+dependencies = [
+ "base64 0.22.1",
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-doctrine-bridge",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-mime",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-routing",
+ "php2rs-rustfony-security-csrf",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-intl-extra",
+ "php2rs-twigphp-twig",
+ "plugin-build",
  "tracing",
 ]
 
@@ -7192,6 +7239,7 @@ dependencies = [
  "kimai-rs",
  "rstest",
  "rustmai-aak-saml",
+ "rustmai-abrechnung",
  "rustmai-absences",
  "rustmai-activity-icon",
  "rustmai-ai-assistant",
@@ -7204,6 +7252,7 @@ dependencies = [
  "rustmai-auto-refresh",
  "rustmai-automatic-breaks",
  "rustmai-caldav-sync",
+ "rustmai-client-report",
  "rustmai-compact-week-report",
  "rustmai-contracts",
  "rustmai-custom-css",
@@ -7252,12 +7301,14 @@ dependencies = [
  "rustmai-recurring-timesheet",
  "rustmai-remote-work",
  "rustmai-resizable-columns",
+ "rustmai-revenue",
  "rustmai-running-balance",
  "rustmai-security-headers",
  "rustmai-simple-accounting",
  "rustmai-slovak",
  "rustmai-small-business-rule",
  "rustmai-statistics",
+ "rustmai-stripe-connector",
  "rustmai-support-hours",
  "rustmai-swiss-qr",
  "rustmai-switch-user",
@@ -7269,6 +7320,7 @@ dependencies = [
  "rustmai-user-preference",
  "rustmai-weekend-tracking",
  "rustmai-weekly-overview",
+ "rustmai-weekly-planning",
  "rustmai-weekly-targets",
  "rustmai-whatsapp-reminders",
  "rustmai-working-time-lock",
@@ -7402,6 +7454,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmai-revenue"
+version = "1.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-string-extra",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+ "serde",
+ "serde_json",
+ "unicode-normalization",
+]
+
+[[package]]
 name = "rustmai-running-balance"
 version = "0.1.0"
 dependencies = [
@@ -7476,6 +7551,20 @@ dependencies = [
  "php2rs-doctrine-orm",
  "php2rs-rustfony-http-foundation",
  "php2rs-rustfony-http-kernel",
+]
+
+[[package]]
+name = "rustmai-stripe-connector"
+version = "1.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-http-client",
+ "serde_json",
+ "sha2 0.11.3",
+ "tracing",
 ]
 
 [[package]]
@@ -7617,6 +7706,25 @@ dependencies = [
  "php2rs-doctrine-orm",
  "php2rs-rustfony-http-foundation",
  "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+]
+
+[[package]]
+name = "rustmai-weekly-planning"
+version = "0.3.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-routing",
+ "php2rs-rustfony-security-csrf",
+ "php2rs-rustfony-translation",
+ "php2rs-rustfony-translation-contracts",
  "php2rs-rustfony-twig-bridge",
  "php2rs-twigphp-twig",
  "plugin-build",

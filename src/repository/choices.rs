@@ -20,7 +20,11 @@ pub const BOOLEAN: &str = "boolean";
 
 /// `getPermissionCriteria()`: each of these entities has no team, or a team
 /// of the user. The names are the aliases in the query.
-pub(super) fn add_permissions(
+///
+/// # Errors
+///
+/// A condition is not valid.
+pub fn add_permissions(
     builder: &mut QueryBuilder,
     viewer: &Viewer,
     entities: &[&str],

@@ -5,7 +5,7 @@ use std::cell::OnceCell;
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::ops::to_int;
-use php2rs_compatibility_tools::value::{Object, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use php2rs_doctrine_orm::object::construct;
 
 use super::entry::Entry;
@@ -103,7 +103,19 @@ pub struct Model<'a> {
     /// If the document shows no line for a tax of zero:
     /// `InvoiceModel::setHideZeroTax()`.
     pub hides_zero_tax: bool,
+    pub purpose: Purpose,
+    /// What a plugin keeps for its own values: `InvoiceModel::setOption()`.
+    pub options: PhpArray,
     number: OnceCell<String>,
+}
+
+/// Why the program makes the file of an invoice.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Purpose {
+    #[default]
+    Store,
+    /// `InvoiceModel::setPreview(true)`: only to show it in the browser.
+    Preview,
 }
 
 /// An error in the template that the user can correct.
@@ -213,6 +225,8 @@ impl<'a> Model<'a> {
             items,
             sums,
             hides_zero_tax: false,
+            purpose: Purpose::default(),
+            options: PhpArray::new(),
             number: OnceCell::new(),
         };
         for plugin in plugins() {

@@ -61,6 +61,7 @@ tracing = "0.1.44"
 twig = { package = "php2rs-twigphp-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
 twig_string_extra = { package = "php2rs-twigphp-string-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
 zip = { version = "9.10.1", default-features = false, features = ["deflate"] }
+unicode-normalization = "0.1.25"
 
 # The Google Rust style guide, as lints: https://google.github.io/styleguide/rustguide.html
 # From php2rust/symfony--symfony-rs (MIT); the notes on hits are of that repository.

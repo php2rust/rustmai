@@ -171,6 +171,7 @@ fn owner(environment: &Environment, name: &str) -> Result<Option<Object>, Thrown
     let mut builder = repository.create_query_builder("u", None)?;
     builder
         .r#where(vec![Value::from("u.username = :username")])?
+        .or_where(vec!["u.email = :username".into()])?
         .set_parameter("username", name, None);
     let users = run_now(builder.get_query()?.get_result(HYDRATE_OBJECT))?;
     let Some(user) = objects(&users).into_iter().next() else {

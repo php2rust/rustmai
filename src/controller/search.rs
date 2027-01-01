@@ -43,20 +43,30 @@ pub fn query_object(
     filters: i64,
     search: &Search,
 ) -> Value {
+    query_object_with(class, query, filters, search, [])
+}
+
+/// The same for a template that reads more of the query. `more` has the
+/// methods with their results.
+pub fn query_object_with<const N: usize>(
+    class: &'static str,
+    query: &BaseQuery,
+    filters: i64,
+    search: &Search,
+    more: [(&'static str, Value); N],
+) -> Value {
     let bookmark = search.bookmark.as_ref().map_or(Value::Null, |bookmark| {
         let name = Value::from(bookmark.name.as_str());
         view_object("App\\Entity\\Bookmark", [("getName", name)])
     });
-    view_object(
-        class,
-        [
-            ("getOrderBy", Value::from(query.order_by.as_str())),
-            ("getOrder", Value::from(query.order.keyword())),
-            ("countFilter", Value::Int(filters)),
-            ("getBookmark", bookmark),
-            ("isBookmarkSearch", Value::Bool(search.is_bookmark)),
-        ],
-    )
+    let usual = [
+        ("getOrderBy", Value::from(query.order_by.as_str())),
+        ("getOrder", Value::from(query.order.keyword())),
+        ("countFilter", Value::Int(filters)),
+        ("getBookmark", bookmark),
+        ("isBookmarkSearch", Value::Bool(search.is_bookmark)),
+    ];
+    view_object(class, usual.into_iter().chain(more))
 }
 
 /// Removes the values that are no field of the form.
@@ -70,10 +80,10 @@ fn known_fields(form: &FormRef, values: &PhpArray) -> PhpArray {
 }
 
 /// The values of the form as JSON.
-fn content(form: &FormRef) -> Result<String, Throwable> {
+fn content(form: &FormRef, hidden: &[&str]) -> Result<String, Throwable> {
     let mut values = PhpArray::new();
     for (name, field) in form.all() {
-        if !NOT_STORED.contains(&name.as_str()) {
+        if !NOT_STORED.contains(&name.as_str()) && !hidden.contains(&name.as_str()) {
             values.insert(name.as_str(), field.get_view_data().map_err(throwable)?);
         }
     }
@@ -97,6 +107,22 @@ pub fn handle_search(
     user: &User,
     form: &FormRef,
     name: &str,
+) -> Result<Option<Search>, Throwable> {
+    handle_search_without(services, request, user, form, name, &[])
+}
+
+/// The same, with the names of fields that the default search does not store.
+///
+/// # Errors
+///
+/// See [`handle_search`].
+pub fn handle_search_without(
+    services: &Services,
+    request: &RequestHandle,
+    user: &User,
+    form: &FormRef,
+    name: &str,
+    hidden: &[&str],
 ) -> Result<Option<Search>, Throwable> {
     let parameters = request.with(|request| request.query().all().clone());
     let has = |name: &str| parameters.contains_key(&Key::from(name));
@@ -145,7 +171,7 @@ pub fn handle_search(
         .map_err(throwable)?;
 
     if has(STORE) && form.is_valid().map_err(throwable)? {
-        let content = content(form)?;
+        let content = content(form, hidden)?;
         bookmark::save(&services.database, user.id(), Kind::Search, name, &content)
             .map_err(throwable)?;
         return Ok(None);

@@ -1,0 +1,22 @@
+[
+ {
+  "name": "help",
+  "command": [
+   "kimai:weekly-planning:add-widget",
+   "--help"
+  ]
+ },
+ {
+  "name": "add the box",
+  "command": [
+   "kimai:weekly-planning:add-widget"
+  ]
+ },
+ {
+  "name": "add the box and save",
+  "command": [
+   "kimai:weekly-planning:add-widget",
+   "--apply"
+  ]
+ }
+]

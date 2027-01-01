@@ -96,6 +96,11 @@ impl Day {
         !self.addons.is_empty()
     }
 
+    /// The seconds of all addons.
+    pub fn addon_time(&self) -> i64 {
+        self.addons.iter().map(|addon| addon.duration).sum()
+    }
+
     /// `addAddon($addon)`. The time of an approved day stays.
     pub fn add_addon(&mut self, addon: DayAddon) {
         if !self.is_locked() {

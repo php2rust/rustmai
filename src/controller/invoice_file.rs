@@ -16,7 +16,7 @@ use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
 use super::pdf_export::{convert, pdf_response};
 use super::timesheet_export::attachment;
 use super::timesheet_form::find;
-use super::{Locales, render_view_in};
+use super::{Locales, render_with};
 use crate::doctrine::entity::{id, read, read_text, related, write};
 use crate::doctrine::mapping::{INVOICE, USER};
 use crate::error::{message, throwable};
@@ -154,8 +154,7 @@ fn fill(
                 "invoice" => values,
                 "entries" => PhpArray::list(lines.into_iter().map(Value::Array)),
             ];
-            let html =
-                render_view_in(services, request, locales, &document.template(), parameters)?;
+            let html = render_with(services, request, locales, &document.template(), parameters)?;
             if renderer == Renderer::Html {
                 html
             } else {

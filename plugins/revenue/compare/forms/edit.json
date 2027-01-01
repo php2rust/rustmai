@@ -1,0 +1,955 @@
+[
+ {
+  "name": "R-01 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801"
+ },
+ {
+  "name": "R-02 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9802"
+ },
+ {
+  "name": "R-03 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9803"
+ },
+ {
+  "name": "R-04 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9804"
+ },
+ {
+  "name": "R-05 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9805"
+ },
+ {
+  "name": "R-06 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9806"
+ },
+ {
+  "name": "R-07 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9807"
+ },
+ {
+  "name": "R-08 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9808"
+ },
+ {
+  "name": "R-09 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9809"
+ },
+ {
+  "name": "R-10 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9810"
+ },
+ {
+  "name": "R-11 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9811"
+ },
+ {
+  "name": "R-12 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9812"
+ },
+ {
+  "name": "R-13 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9813"
+ },
+ {
+  "name": "R-14 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9814"
+ },
+ {
+  "name": "R-15 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9815"
+ },
+ {
+  "name": "R-16 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9816"
+ },
+ {
+  "name": "R-17 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9817"
+ },
+ {
+  "name": "R-18 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9818"
+ },
+ {
+  "name": "R-19 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9819"
+ },
+ {
+  "name": "R-20 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9820"
+ },
+ {
+  "name": "R-21 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9821"
+ },
+ {
+  "name": "R-22 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9822"
+ },
+ {
+  "name": "R-23 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9823"
+ },
+ {
+  "name": "R-24 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9824"
+ },
+ {
+  "name": "R-25 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9825"
+ },
+ {
+  "name": "R-26 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9826"
+ },
+ {
+  "name": "R-27 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9827"
+ },
+ {
+  "name": "R-28 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9828"
+ },
+ {
+  "name": "R-29 without a change",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9829"
+ },
+ {
+  "name": "paid at once",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "paid",
+   "[payments][0][date]": "2026-10-01",
+   "[payments][0][amount]": "1190"
+  }
+ },
+ {
+  "name": "paid in two parts",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "paid",
+   "[payments][0][date]": "2026-10-05",
+   "[payments][0][amount]": "190.50",
+   "[payments][1][date]": "2026-10-01",
+   "[payments][1][amount]": "999.50"
+  }
+ },
+ {
+  "name": "paid, but a rest",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "paid",
+   "[payments][0][date]": "2026-10-05",
+   "[payments][0][amount]": "190.50"
+  }
+ },
+ {
+  "name": "paid without a payment",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "paid"
+  }
+ },
+ {
+  "name": "partial",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "partial",
+   "[payments][0][date]": "2026-10-05",
+   "[payments][0][amount]": "190.00"
+  }
+ },
+ {
+  "name": "partial without a payment",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "partial"
+  }
+ },
+ {
+  "name": "partial with all",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "partial",
+   "[payments][0][date]": "2026-10-05",
+   "[payments][0][amount]": "1190"
+  }
+ },
+ {
+  "name": "partial without a date",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "partial",
+   "[payments][0][date]": "",
+   "[payments][0][amount]": "100"
+  }
+ },
+ {
+  "name": "partial without an amount",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "partial",
+   "[payments][0][date]": "2026-10-05",
+   "[payments][0][amount]": ""
+  }
+ },
+ {
+  "name": "partial with zero",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "partial",
+   "[payments][0][date]": "2026-10-05",
+   "[payments][0][amount]": "0"
+  }
+ },
+ {
+  "name": "wrong date",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "partial",
+   "[payments][0][date]": "x",
+   "[payments][0][amount]": "100"
+  }
+ },
+ {
+  "name": "wrong amount",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "partial",
+   "[payments][0][date]": "2026-10-05",
+   "[payments][0][amount]": "1.2.3"
+  }
+ },
+ {
+  "name": "amounts in German",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/de/invoice/edit/9801",
+  "fields": {
+   "[status]": "partial",
+   "[payments][0][date]": "2026-10-05",
+   "[payments][0][amount]": "1.100,5 €",
+   "[payments][1][date]": "2026-10-06",
+   "[payments][1][amount]": "10,5"
+  }
+ },
+ {
+  "name": "amounts in English",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "partial",
+   "[payments][0][date]": "2026-10-05",
+   "[payments][0][amount]": "1,100.5",
+   "[payments][1][date]": "2026-10-06",
+   "[payments][1][amount]": " 10 "
+  }
+ },
+ {
+  "name": "overpaid without a reason",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "paid",
+   "[comment]": "",
+   "[payments][0][date]": "2026-10-05",
+   "[payments][0][amount]": "1200"
+  }
+ },
+ {
+  "name": "overpaid with the old text",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "paid",
+   "[payments][0][date]": "2026-10-05",
+   "[payments][0][amount]": "1200"
+  }
+ },
+ {
+  "name": "overpaid with a reason",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "paid",
+   "[comment]": "Interest",
+   "[payments][0][date]": "2026-10-05",
+   "[payments][0][amount]": "1200"
+  }
+ },
+ {
+  "name": "pending",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "pending"
+  }
+ },
+ {
+  "name": "pending with a payment",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "pending",
+   "[payments][0][date]": "2026-10-05",
+   "[payments][0][amount]": "10"
+  }
+ },
+ {
+  "name": "canceled",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "canceled"
+  }
+ },
+ {
+  "name": "canceled with a payment",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "canceled",
+   "[payments][0][date]": "2026-10-05",
+   "[payments][0][amount]": "10"
+  }
+ },
+ {
+  "name": "canceled with all payments",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "canceled",
+   "[payments][0][date]": "2026-10-05",
+   "[payments][0][amount]": "1190"
+  }
+ },
+ {
+  "name": "written off without a reason",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "written_off"
+  }
+ },
+ {
+  "name": "written off",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "written_off",
+   "[comment]": "Insolvent",
+   "[writeOffDate]": "2026-11-05"
+  }
+ },
+ {
+  "name": "written off without a date",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "written_off",
+   "[comment]": "Insolvent",
+   "[writeOffDate]": ""
+  }
+ },
+ {
+  "name": "written off with a wrong date",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "written_off",
+   "[comment]": "Insolvent",
+   "[writeOffDate]": "x"
+  }
+ },
+ {
+  "name": "written off after a payment",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "written_off",
+   "[comment]": "Insolvent",
+   "[writeOffDate]": "2026-11-05",
+   "[payments][0][date]": "2026-10-05",
+   "[payments][0][amount]": "10"
+  }
+ },
+ {
+  "name": "written off and canceled after a payment",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "written_off",
+   "[comment]": "x",
+   "[writeOffDate]": "2026-11-05",
+   "[writeOffStatus]": "canceled",
+   "[payments][0][date]": "2026-10-05",
+   "[payments][0][amount]": "10"
+  }
+ },
+ {
+  "name": "nothing to write off",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "written_off",
+   "[comment]": "x",
+   "[payments][0][date]": "2026-10-05",
+   "[payments][0][amount]": "1190"
+  }
+ },
+ {
+  "name": "unknown status",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9801",
+  "fields": {
+   "[status]": "x"
+  }
+ },
+ {
+  "name": "paid by mistake",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9803",
+  "fields": {
+   "[status]": "pending"
+  }
+ },
+ {
+  "name": "paid by mistake, then new",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9803",
+  "fields": {
+   "[status]": "new"
+  }
+ },
+ {
+  "name": "another date and pending",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9803",
+  "fields": {
+   "[status]": "pending",
+   "[payments][0][date]": "2026-09-21",
+   "[payments][0][amount]": "1190"
+  }
+ },
+ {
+  "name": "another date",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9803",
+  "fields": {
+   "[payments][0][date]": "2026-09-21",
+   "[payments][0][amount]": "1190"
+  }
+ },
+ {
+  "name": "paid, now partial",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9803",
+  "fields": {
+   "[status]": "partial",
+   "[payments][0][date]": "2026-09-20",
+   "[payments][0][amount]": "1000"
+  }
+ },
+ {
+  "name": "the rest",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9804",
+  "fields": {
+   "[status]": "paid",
+   "[payments][0][date]": "2026-09-10",
+   "[payments][0][amount]": "100",
+   "[payments][1][date]": "2026-10-11",
+   "[payments][1][amount]": "200",
+   "[payments][2][date]": "2026-11-01",
+   "[payments][2][amount]": "700"
+  }
+ },
+ {
+  "name": "one payment less",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9804",
+  "fields": {
+   "[payments][0][date]": "2026-09-10",
+   "[payments][0][amount]": "100",
+   "[payments][1][date]": "",
+   "[payments][1][amount]": ""
+  }
+ },
+ {
+  "name": "no payment",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9804",
+  "fields": {
+   "[status]": "pending",
+   "[payments][0][date]": "",
+   "[payments][0][amount]": "",
+   "[payments][1][date]": "",
+   "[payments][1][amount]": ""
+  }
+ },
+ {
+  "name": "write the rest off",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9804",
+  "fields": {
+   "[status]": "written_off",
+   "[comment]": "Gone",
+   "[writeOffDate]": "2026-12-01"
+  }
+ },
+ {
+  "name": "open again with payments",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9806",
+  "fields": {
+   "[status]": "pending"
+  }
+ },
+ {
+  "name": "less interest",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9807",
+  "fields": {
+   "[payments][0][date]": "2026-09-30",
+   "[payments][0][amount]": "100",
+   "[payments][1][date]": "2026-10-01",
+   "[payments][1][amount]": "5"
+  }
+ },
+ {
+  "name": "written off, but paid",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9810",
+  "fields": {
+   "[status]": "paid",
+   "[payments][0][date]": "2026-12-01",
+   "[payments][0][amount]": "119"
+  }
+ },
+ {
+  "name": "written off, now pending",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9810",
+  "fields": {
+   "[status]": "pending"
+  }
+ },
+ {
+  "name": "written off, now canceled",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9811",
+  "fields": {
+   "[status]": "canceled"
+  }
+ },
+ {
+  "name": "written off on another day",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9811",
+  "fields": {
+   "[writeOffDate]": "2026-11-03"
+  }
+ },
+ {
+  "name": "original, now pending",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9812",
+  "fields": {
+   "[status]": "pending"
+  }
+ },
+ {
+  "name": "the lower amount",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9814",
+  "fields": {
+   "[status]": "paid",
+   "[payments][0][date]": "2026-10-20",
+   "[payments][0][amount]": "476"
+  }
+ },
+ {
+  "name": "all of the amount",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9814",
+  "fields": {
+   "[status]": "paid",
+   "[payments][0][date]": "2026-10-20",
+   "[payments][0][amount]": "595"
+  }
+ },
+ {
+  "name": "partial",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9814",
+  "fields": {
+   "[status]": "partial",
+   "[payments][0][date]": "2026-10-20",
+   "[payments][0][amount]": "76"
+  }
+ },
+ {
+  "name": "correction is paid",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9813",
+  "fields": {
+   "[status]": "paid",
+   "[paymentDate]": "10/20/2026"
+  }
+ },
+ {
+  "name": "correction without an original",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9813",
+  "fields": {
+   "[correctionOf]": ""
+  }
+ },
+ {
+  "name": "another original",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9813",
+  "fields": {
+   "[correctionOf]": "9803"
+  }
+ },
+ {
+  "name": "correction is a credit note",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9813",
+  "fields": {
+   "[correctionOf]": "credit"
+  }
+ },
+ {
+  "name": "original with the lower amount",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9821",
+  "fields": {
+   "[correctionOf]": "9808"
+  }
+ },
+ {
+  "name": "original of another customer",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9821",
+  "fields": {
+   "[correctionOf]": "9816"
+  }
+ },
+ {
+  "name": "credit note",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9821",
+  "fields": {
+   "[correctionOf]": "credit",
+   "[status]": "paid",
+   "[paymentDate]": "10/20/2026"
+  }
+ },
+ {
+  "name": "original that is paid partly",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9821",
+  "fields": {
+   "[correctionOf]": "9804"
+  }
+ },
+ {
+  "name": "original that is written off",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9821",
+  "fields": {
+   "[correctionOf]": "9811"
+  }
+ },
+ {
+  "name": "partial status of a correction",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9821",
+  "fields": {
+   "[status]": "partial"
+  }
+ },
+ {
+  "name": "credit note gets an original",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9822",
+  "fields": {
+   "[correctionOf]": "9802"
+  }
+ },
+ {
+  "name": "correction is canceled",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9820",
+  "fields": {
+   "[status]": "canceled"
+  }
+ },
+ {
+  "name": "undated, now pending",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9824",
+  "fields": {
+   "[status]": "pending"
+  }
+ },
+ {
+  "name": "undated, now with a date",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9824",
+  "fields": {
+   "[payments][0][date]": "2026-09-30",
+   "[payments][0][amount]": "60"
+  }
+ },
+ {
+  "name": "old partial payment in two parts",
+  "user": "boss",
+  "signs_in": true,
+  "form": "invoice_edit_form",
+  "path": "/en/invoice/edit/9825",
+  "fields": {
+   "[payments][0][date]": "2026-09-21",
+   "[payments][0][amount]": "50",
+   "[payments][1][date]": "2026-09-22",
+   "[payments][1][amount]": "50"
+  }
+ },
+ {
+  "name": "setting",
+  "user": "boss",
+  "signs_in": true,
+  "form": "system_configuration_form_invoice",
+  "path": "/en/admin/system-config/edit/invoice",
+  "fields": {
+   "[configuration][2][value]": "1"
+  }
+ }
+]

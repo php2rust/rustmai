@@ -4,7 +4,10 @@
 //! The original replaces text in the XML of the file. Here, the parts of the
 //! document are read as XML, so a value cannot damage the file.
 
+use std::borrow::Cow;
+
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
+use quick_xml::escape::unescape;
 use quick_xml::events::{BytesEnd, BytesStart, BytesText, Event};
 use quick_xml::{Reader, Writer};
 
@@ -52,11 +55,11 @@ pub fn render(
         };
         join_names(&mut events);
         let mut pictures = Pictures::new(pictures);
-        events = pictures.fill(events);
+        events = fill(pictures.fill(events), values);
         if name == MAIN_PART {
             events = repeat_row(events, lines);
         }
-        package.set_part(&name, fill(events, values))?;
+        package.set_part(&name, events)?;
         pictures.store(&mut package, &name)?;
     }
     package.finish()
@@ -101,10 +104,13 @@ pub(super) fn ends(event: &Event<'_>, name: &str) -> bool {
     matches!(event, Event::End(end) if end.name().as_ref() == name)
 }
 
-/// The text of an event.
+/// The text of an event. A text that has its values already can have `&lt;`.
 fn text_of(event: &Event<'_>) -> Option<String> {
     match event {
-        Event::Text(text) => Some(text.to_string()),
+        Event::Text(text) => {
+            let text = text.to_string();
+            Some(unescape(&text).map_or_else(|_| text.clone(), Cow::into_owned))
+        }
         _ => None,
     }
 }
@@ -253,11 +259,43 @@ fn repeat_row(events: Events, lines: &[PhpArray]) -> Events {
         }
     }
     let mut result = events[..start].to_vec();
-    for line in lines {
-        result.extend(fill(events[start..=end].to_vec(), line));
+    for (number, line) in (1..).zip(lines) {
+        let row = events[start..=end]
+            .iter()
+            .map(|event| numbered(event, number))
+            .collect();
+        let values = line.iter().filter_map(|(name, value)| {
+            let Key::Str(name) = name else { return None };
+            let name = String::from_utf8_lossy(name.as_bytes());
+            Some((format!("{name}#{number}"), value.clone()))
+        });
+        result.extend(fill(row, &values.collect()));
     }
     result.extend_from_slice(&events[end + 1..]);
     result
+}
+
+/// `indexClonedVariables()`: the names in the text with the number of the row,
+/// before an option such as `:100x50`. A name without a value shows it.
+fn numbered<'a>(event: &Event<'a>, number: usize) -> Event<'a> {
+    let Some(text) = text_of(event).filter(|text| text.contains("${")) else {
+        return event.clone();
+    };
+    let number = number.to_string();
+    let mut result = String::new();
+    let mut rest = text.as_str();
+    while let Some((before, name)) = rest.split_once("${") {
+        let Some((name, after)) = name.split_once('}') else {
+            break;
+        };
+        let (name, option) = name.split_at(name.find(':').unwrap_or(name.len()));
+        for part in [before, "${", name, "#", &number, option, "}"] {
+            result.push_str(part);
+        }
+        rest = after;
+    }
+    result.push_str(rest);
+    text_event(&result)
 }
 
 /// `setValue()`: puts the values in the place of their names. A line end

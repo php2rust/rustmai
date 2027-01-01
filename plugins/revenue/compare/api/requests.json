@@ -1,0 +1,227 @@
+[
+ {
+  "name": "mark as new",
+  "method": "POST",
+  "user": "boss",
+  "path": "/en/invoice/change-status/9803/new",
+  "page": "/en/invoice/show",
+  "after": "id=\"status-token",
+  "body": "_token={token}",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "next": "/en/invoice/show"
+ },
+ {
+  "name": "pending",
+  "method": "POST",
+  "user": "boss",
+  "path": "/en/invoice/change-status/9803/pending",
+  "page": "/en/invoice/show",
+  "after": "id=\"status-token",
+  "body": "_token={token}",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "next": "/en/invoice/show"
+ },
+ {
+  "name": "paid",
+  "method": "POST",
+  "user": "boss",
+  "path": "/en/invoice/change-status/9801/paid",
+  "page": "/en/invoice/show",
+  "after": "id=\"status-token",
+  "body": "_token={token}",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "next": "/en/invoice/show"
+ },
+ {
+  "name": "paid after a part",
+  "method": "POST",
+  "user": "boss",
+  "path": "/en/invoice/change-status/9804/paid",
+  "page": "/en/invoice/show",
+  "after": "id=\"status-token",
+  "body": "_token={token}",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "next": "/en/invoice/show"
+ },
+ {
+  "name": "cancel",
+  "method": "POST",
+  "user": "boss",
+  "path": "/en/invoice/change-status/9804/canceled",
+  "page": "/en/invoice/show",
+  "after": "id=\"status-token",
+  "body": "_token={token}",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "next": "/en/invoice/show"
+ },
+ {
+  "name": "cancel an original",
+  "method": "POST",
+  "user": "boss",
+  "path": "/en/invoice/change-status/9812/canceled",
+  "page": "/en/invoice/show",
+  "after": "id=\"status-token",
+  "body": "_token={token}",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "next": "/en/invoice/show"
+ },
+ {
+  "name": "correction is paid",
+  "method": "POST",
+  "user": "boss",
+  "path": "/en/invoice/change-status/9813/paid",
+  "page": "/en/invoice/show",
+  "after": "id=\"status-token",
+  "body": "_token={token}",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "next": "/en/invoice/show"
+ },
+ {
+  "name": "correction is new",
+  "method": "POST",
+  "user": "boss",
+  "path": "/en/invoice/change-status/9819/new",
+  "page": "/en/invoice/show",
+  "after": "id=\"status-token",
+  "body": "_token={token}",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "next": "/en/invoice/show"
+ },
+ {
+  "name": "pending again",
+  "method": "POST",
+  "user": "boss",
+  "path": "/en/invoice/change-status/9806/pending",
+  "page": "/en/invoice/show",
+  "after": "id=\"status-token",
+  "body": "_token={token}",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "next": "/en/invoice/show"
+ },
+ {
+  "name": "written off is paid",
+  "method": "POST",
+  "user": "boss",
+  "path": "/en/invoice/change-status/9810/paid",
+  "page": "/en/invoice/show",
+  "after": "id=\"status-token",
+  "body": "_token={token}",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "next": "/en/invoice/show"
+ },
+ {
+  "name": "written off is new",
+  "method": "POST",
+  "user": "boss",
+  "path": "/en/invoice/change-status/9811/new",
+  "page": "/en/invoice/show",
+  "after": "id=\"status-token",
+  "body": "_token={token}",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "next": "/en/invoice/show"
+ },
+ {
+  "name": "delete an original",
+  "method": "DELETE",
+  "user": "boss",
+  "path": "/api/invoices/9812",
+  "next": "/en/invoice/show"
+ },
+ {
+  "name": "delete a correction",
+  "method": "DELETE",
+  "user": "boss",
+  "path": "/api/invoices/9819",
+  "next": "/en/invoice/show"
+ },
+ {
+  "name": "delete the only correction",
+  "method": "DELETE",
+  "user": "boss",
+  "path": "/api/invoices/9815",
+  "next": "/en/invoice/show"
+ },
+ {
+  "name": "delete an invoice",
+  "method": "DELETE",
+  "user": "boss",
+  "path": "/api/invoices/9801",
+  "next": "/en/invoice/show"
+ },
+ {
+  "name": "API: comment",
+  "method": "PATCH",
+  "user": "boss",
+  "path": "/api/invoices/9804",
+  "json": {
+   "comment": "New"
+  }
+ },
+ {
+  "name": "API: paid",
+  "method": "PATCH",
+  "user": "boss",
+  "path": "/api/invoices/9801",
+  "json": {
+   "status": "paid",
+   "payments": [
+    {
+     "date": "2026-10-01",
+     "amount": 1190
+    }
+   ]
+  }
+ },
+ {
+  "name": "API: partial",
+  "method": "PATCH",
+  "user": "boss",
+  "path": "/api/invoices/9801",
+  "json": {
+   "status": "partial",
+   "payments": [
+    {
+     "date": "2026-10-01",
+     "amount": 100
+    }
+   ]
+  }
+ },
+ {
+  "name": "API: status only",
+  "method": "PATCH",
+  "user": "boss",
+  "path": "/api/invoices/9802",
+  "json": {
+   "status": "paid"
+  }
+ },
+ {
+  "name": "API: invoice",
+  "method": "GET",
+  "user": "boss",
+  "path": "/api/invoices/9804"
+ }
+]

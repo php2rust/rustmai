@@ -1,0 +1,55 @@
+{
+  "abrechnung_index": {
+    "path": "/{_locale}/abrechnung",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AbrechnungBundle\\Controller\\AbrechnungController::index",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "abrechnung_csv": {
+    "path": "/{_locale}/abrechnung/csv",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AbrechnungBundle\\Controller\\AbrechnungController::csv",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "abrechnung_mark": {
+    "path": "/{_locale}/abrechnung/mark",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AbrechnungBundle\\Controller\\AbrechnungController::mark",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "abrechnung_undo": {
+    "path": "/{_locale}/abrechnung/undo/{undo}",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\AbrechnungBundle\\Controller\\AbrechnungController::undo",
+      "_locale": "en"
+    },
+    "requirements": {
+      "undo": "[a-f0-9]{32}",
+      "_locale": "%app_locales%"
+    }
+  }
+}

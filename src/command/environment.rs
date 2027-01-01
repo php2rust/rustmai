@@ -23,7 +23,7 @@ const DEFAULT_URI: &str = "http://localhost";
 
 /// The services of the application, without a client.
 pub struct Environment {
-    pub services: Services,
+    pub services: Arc<Services>,
     pub request: RequestHandle,
 }
 
@@ -53,6 +53,8 @@ impl Environment {
         let request = Request::create(&uri).map_err(|error| invalid(error.to_string()))?;
         let request = RequestHandle::new(request);
         services.request_stack.push(request.clone());
+        let services = Arc::new(services);
+        services.database.set_services(&services);
         Ok(Self { services, request })
     }
 

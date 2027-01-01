@@ -7,6 +7,7 @@
 //! The program never opens a file or an address that the HTML names. An image
 //! must be in the HTML as `data:`.
 
+mod letters;
 mod markup;
 mod overlay;
 
@@ -225,6 +226,9 @@ impl Printer<'_> {
 /// The HTML has no text, or no font for it is installed.
 pub fn convert(source: &str, options: &Options) -> Result<Vec<u8>, Thrown> {
     let mut markup = Markup::new(source).map_err(failure)?;
+    if source.contains(letters::PROPERTY) {
+        letters::transform(&mut markup);
+    }
     let size = options.size();
     let margins = options.margins;
     let edge = margins.side * POINTS;

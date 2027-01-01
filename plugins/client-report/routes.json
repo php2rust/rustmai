@@ -1,0 +1,220 @@
+{
+  "client_report_share": {
+    "path": "/share/{token}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ClientReportBundle\\Controller\\ShareController::show"
+    },
+    "requirements": {
+      "token": "[0-9a-f]{32}",
+      "_locale": "%app_locales%"
+    }
+  },
+  "client_report_share_pdf": {
+    "path": "/share/{token}/pdf",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ClientReportBundle\\Controller\\ShareController::pdf"
+    },
+    "requirements": {
+      "token": "[0-9a-f]{32}",
+      "_locale": "%app_locales%"
+    }
+  },
+  "client_report_index": {
+    "path": "/{_locale}/client-report/",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ClientReportBundle\\Controller\\SharedReportController::index",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "client_report_create": {
+    "path": "/{_locale}/client-report/create",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ClientReportBundle\\Controller\\SharedReportController::create",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "client_report_revoke": {
+    "path": "/{_locale}/client-report/{id}/revoke/{csrfToken}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ClientReportBundle\\Controller\\SharedReportController::revoke",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "client_report_restore": {
+    "path": "/{_locale}/client-report/{id}/restore/{csrfToken}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ClientReportBundle\\Controller\\SharedReportController::restore",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "client_report_delete": {
+    "path": "/{_locale}/client-report/{id}/delete/{csrfToken}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ClientReportBundle\\Controller\\SharedReportController::delete",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "work_report": {
+    "path": "/{_locale}/work-report/",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ClientReportBundle\\Controller\\WorkReportController::index",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "work_report_pdf": {
+    "path": "/{_locale}/work-report/pdf",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ClientReportBundle\\Controller\\WorkReportController::pdf",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "client_report_api_list": {
+    "path": "/api/client-reports",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ClientReportBundle\\Controller\\Api\\ClientReportApiController::list"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "client_report_api_create": {
+    "path": "/api/client-reports",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ClientReportBundle\\Controller\\Api\\ClientReportApiController::create"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "client_report_api_get": {
+    "path": "/api/client-reports/{id}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ClientReportBundle\\Controller\\Api\\ClientReportApiController::get"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "client_report_api_data": {
+    "path": "/api/client-reports/{id}/data",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ClientReportBundle\\Controller\\Api\\ClientReportApiController::data"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "client_report_api_delete": {
+    "path": "/api/client-reports/{id}",
+    "methods": [
+      "DELETE"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ClientReportBundle\\Controller\\Api\\ClientReportApiController::delete"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "client_report_api_restore": {
+    "path": "/api/client-reports/{id}/restore",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ClientReportBundle\\Controller\\Api\\ClientReportApiController::restore"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "client_report_api_work_report": {
+    "path": "/api/work-report",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ClientReportBundle\\Controller\\Api\\WorkReportApiController::report"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "client_report_api_work_report_pdf": {
+    "path": "/api/work-report/pdf",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ClientReportBundle\\Controller\\Api\\WorkReportApiController::pdf"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}

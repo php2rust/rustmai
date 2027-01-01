@@ -231,7 +231,7 @@ impl RequestDatabase {
         self.services.get_or_init(|| Arc::downgrade(services));
     }
 
-    /// The services of the request. A console command has none.
+    /// The services of the request or of the console command.
     pub fn services(&self) -> Option<Arc<Services>> {
         self.services.get().and_then(Weak::upgrade)
     }

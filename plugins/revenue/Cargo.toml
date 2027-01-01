@@ -1,0 +1,38 @@
+[package]
+name = "rustmai-revenue"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Record partial payments, write-offs and corrections for invoices and evaluate your revenue by date of payment."
+homepage = "https://github.com/BeckeBauer/RevenueBundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "revenue"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+php2rs-doctrine-orm.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+symfony-console.workspace = true
+symfony-form.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-options-resolver.workspace = true
+symfony-translation-contracts.workspace = true
+symfony-validator.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+twig_string_extra.workspace = true
+unicode-normalization.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

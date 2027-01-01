@@ -27,7 +27,7 @@ use super::object::view_object;
 use super::translator::RequestTranslator;
 use crate::export::format::{hours, sanitize};
 use crate::json::{self, Document};
-use crate::menu::{self, MainMenu, MenuItem};
+use crate::menu::{self, Checker, MainMenu, MenuItem};
 use crate::plugin::{PageView, Place, plugins};
 use crate::services::Services;
 use crate::timesheet::favorite;
@@ -85,6 +85,26 @@ pub fn get_title(_: &Call<'_>, _: Vec<Value>) -> R {
     Ok(Value::from(constants::SOFTWARE))
 }
 
+/// The page for a plugin.
+fn page_view<'a>(
+    call: &'a Call<'_>,
+    extension: &'a AppExtension,
+    is_granted: Checker<'a, Error>,
+) -> PageView<'a> {
+    PageView {
+        router: &extension.router,
+        is_granted,
+        user: extension.page.user.as_ref().and_then(User::of),
+        locale: &extension.page.locale,
+        configuration: &extension.configuration,
+        database: &extension.database,
+        permissions: &extension.permissions,
+        data: &extension.data,
+        route: extension.page.route.as_deref(),
+        twig: call.env,
+    }
+}
+
 /// The HTML that the plugins have for a place.
 fn plugin_content(call: &Call<'_>, name: &str) -> Result<Value, Error> {
     let Some(place) = Place::named(name) else {
@@ -93,18 +113,7 @@ fn plugin_content(call: &Call<'_>, name: &str) -> Result<Value, Error> {
     with_extension(call, |extension| {
         let is_granted =
             |attribute: &str, subject: &Value| extension.is_granted(attribute, subject);
-        let page = PageView {
-            router: &extension.router,
-            is_granted: &is_granted,
-            user: extension.page.user.as_ref().and_then(User::of),
-            locale: &extension.page.locale,
-            configuration: &extension.configuration,
-            database: &extension.database,
-            permissions: &extension.permissions,
-            data: &extension.data,
-            route: extension.page.route.as_deref(),
-            twig: call.env,
-        };
+        let page = page_view(call, extension, &is_granted);
         let mut plugins: Vec<_> = plugins().iter().collect();
         plugins.sort_by_key(|plugin| Reverse(plugin.content_priority()));
         let mut content = String::new();
@@ -312,7 +321,15 @@ pub fn tabler_menu(call: &Call<'_>, _: Vec<Value>) -> R {
         };
         let is_granted =
             |attribute: &str, subject: &Value| extension.is_granted(attribute, subject);
-        let menu = MainMenu::new(&user_value(user), &is_granted)?;
+        let mut menu = MainMenu::new(&user_value(user), &is_granted)?;
+        let page = page_view(call, extension, &is_granted);
+        for plugin in plugins() {
+            for (identifier, badge) in plugin.menu_badges(&page)? {
+                if let Some(item) = menu.item(identifier) {
+                    item.set_badge(badge);
+                }
+            }
+        }
         let items = menu.into_items(extension.page.route.as_deref());
         Ok(Value::Array(PhpArray::list(
             items.iter().map(MenuItem::value),

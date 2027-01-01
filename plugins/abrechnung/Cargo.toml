@@ -1,0 +1,37 @@
+[package]
+name = "rustmai-abrechnung"
+version = "1.1.1"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+description = "Kimai plugin: Billing overview for billable, unfinished-export timesheets grouped by customer"
+homepage = "https://github.com/shrippen/kimai-abrechnung-bundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "abrechnung"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+php2rs-doctrine-orm.workspace = true
+symfony-console.workspace = true
+symfony-form.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-options-resolver.workspace = true
+symfony-security-csrf.workspace = true
+symfony-translation.workspace = true
+symfony-translation-contracts.workspace = true
+symfony-validator.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+tracing.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

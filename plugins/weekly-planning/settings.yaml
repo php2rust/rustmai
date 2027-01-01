@@ -1,0 +1,7 @@
+# The right that the plugin adds.
+kimai:
+    permissions:
+        roles:
+            ROLE_TEAMLEAD: ['weekly_planning']
+            ROLE_ADMIN: ['weekly_planning']
+            ROLE_SUPER_ADMIN: ['weekly_planning']
