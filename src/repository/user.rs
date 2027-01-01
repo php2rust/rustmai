@@ -8,7 +8,7 @@ use php2rs_doctrine_orm::run_now::run_now;
 use super::choices::BOOLEAN;
 use super::query::{UserQuery, Viewer};
 use super::search::{Configuration, MetaFields, add_search_term};
-use super::{details, list, load, objects, team};
+use super::{details, list, loader, objects, team};
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::id;
 use crate::doctrine::mapping::{TIMESHEET, USER, USER_PREFERENCE};
@@ -88,21 +88,6 @@ pub fn find_for_report(
     objects(&builder)
 }
 
-/// Loads the preferences and the teams of the users (`UserLoader`).
-fn load_details(manager: &EntityManager, users: &[Object]) -> Result<(), Thrown> {
-    load(
-        manager,
-        USER,
-        users,
-        &[("entity.preferences", "preferences")],
-    )?;
-    let joins = [
-        ("entity.memberships", "memberships"),
-        ("memberships.team", "team"),
-    ];
-    load(manager, USER, users, &joins)
-}
-
 /// The users, by their names.
 fn by_name(manager: &EntityManager) -> Result<QueryBuilder, Thrown> {
     let mut builder = manager.create_query_builder();
@@ -149,7 +134,7 @@ pub fn find_enabled(manager: &EntityManager) -> Result<Vec<Object>, Thrown> {
     let mut builder = by_name(manager)?;
     add_enabled(&mut builder, true)?;
     let users = objects(&builder)?;
-    load_details(manager, &users)?;
+    loader::users(manager, &users)?;
     Ok(users)
 }
 
@@ -218,7 +203,7 @@ fn query_builder(manager: &EntityManager, query: &UserQuery) -> Result<QueryBuil
 /// What the database reports.
 pub fn find_all(manager: &EntityManager, query: &UserQuery) -> Result<Vec<Object>, Thrown> {
     let users = objects(&query_builder(manager, query)?)?;
-    load_details(manager, &users)?;
+    loader::users(manager, &users)?;
     Ok(users)
 }
 
@@ -256,7 +241,7 @@ pub fn find(manager: &EntityManager, query: &UserQuery) -> Result<Page, Thrown> 
     let build = || query_builder(manager, query);
     details::page("u.id", build, base.page_size, base.page, |builder| {
         let users = objects(&builder)?;
-        load_details(manager, &users)?;
+        loader::users(manager, &users)?;
         Ok(users)
     })
 }

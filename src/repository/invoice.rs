@@ -10,7 +10,7 @@ use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use super::choices::{add_permissions, invoice_templates};
 use super::query::{BaseQuery, Order, Viewer};
 use super::search::{self, MetaFields, add_search_term};
-use super::{details, list, objects};
+use super::{details, list, loader, objects};
 use crate::doctrine::mapping::{INVOICE, INVOICE_META, INVOICE_TEMPLATE};
 use crate::pagination::Page;
 
@@ -144,8 +144,15 @@ pub fn find(manager: &EntityManager, query: &InvoiceArchiveQuery) -> Result<Page
     let base = &query.base;
     let build = || query_builder(manager, query);
     details::page("i.id", build, base.page_size, base.page, |builder| {
-        objects(&builder)
+        load(manager, &builder)
     })
+}
+
+/// The invoices that a query finds, with what the lists show of them.
+fn load(manager: &EntityManager, builder: &QueryBuilder) -> Result<Vec<Object>, Thrown> {
+    let invoices = objects(builder)?;
+    loader::invoices(manager, &invoices)?;
+    Ok(invoices)
 }
 
 /// `getInvoicesForQuery($query)`: all invoices, not only those of a page.
@@ -157,7 +164,7 @@ pub fn find_all(
     manager: &EntityManager,
     query: &InvoiceArchiveQuery,
 ) -> Result<Vec<Object>, Thrown> {
-    objects(&query_builder(manager, query)?)
+    load(manager, &query_builder(manager, query)?)
 }
 
 /// `InvoiceTemplateRepository::hasTemplate()`.

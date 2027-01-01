@@ -263,7 +263,7 @@ pub fn projects(
     let mut builder = manager.create_query_builder();
     let expr = builder.expr();
     builder
-        .select(vec![Value::from("p")])?
+        .select(vec![Value::from("p"), Value::from("c")])?
         .from(PROJECT, "p", None)?
         .left_join("p.customer", "c", None, None, None)?
         .add_order_by("c.name", Some("ASC".into()))?
@@ -275,7 +275,6 @@ pub fn projects(
         expr.eq("c.visible", ":customer_visible").into(),
     ])?;
     if let Some(day) = day {
-        builder.add_select(vec![Value::from("c")])?;
         add_period(&mut builder, &main, Some(day), Some(day))?;
     }
     if !customers.is_empty() {
