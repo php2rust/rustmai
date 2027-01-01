@@ -61,7 +61,7 @@ pub(super) fn page(context: &Context<'_>, payload: &PhpArray) -> Result<Actions,
             "class" => "api-link",
             "attr" => attributes(url, "POST", "update", None),
             "title" => widget.title(),
-            "translation_domain" => "messages",
+            "translation_domain" => widget.domain(),
         ];
         children.insert(widget.id(), add.into());
     }

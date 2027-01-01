@@ -237,6 +237,7 @@ pub fn work(
     manager: &EntityManager,
     projects: &[i64],
     dates: Dates<'_>,
+    period: &Period,
 ) -> Result<Vec<Work>, Thrown> {
     let mut builder = manager.create_query_builder();
     let expr = builder.expr();
@@ -248,6 +249,7 @@ pub fn work(
         .and_where(vec![expr.r#in("t.project", ":project")?.into()])?
         .group_by(&["t.project"])?
         .set_parameter("project", list(projects), None);
+    period.add_to(&mut builder)?;
     let mut set = |name, date: &DateTimeImmutable| {
         builder.set_parameter(name, DateTime::object(date.clone()), None);
     };
@@ -285,6 +287,38 @@ pub enum Records<'a> {
     Ended,
     /// Only those that a user can see.
     VisibleTo(&'a Viewer),
+}
+
+/// The first and the last day of the records, as `Y-m-d`.
+#[derive(Debug, Clone, Default)]
+pub struct Period {
+    pub first: Option<String>,
+    pub last: Option<String>,
+}
+
+impl Period {
+    /// Adds the days to a query about the records `t`.
+    fn add_to(&self, builder: &mut QueryBuilder) -> Result<(), Thrown> {
+        for (day, name, condition) in [
+            (&self.first, "first_day", "t.date >= :first_day"),
+            (&self.last, "last_day", "t.date <= :last_day"),
+        ] {
+            if let Some(day) = day {
+                builder
+                    .and_where(vec![condition.into()])?
+                    .set_parameter(name, day.as_str(), None);
+            }
+        }
+        Ok(())
+    }
+
+    /// A part of the period is in a year.
+    pub fn overlaps(&self, year: i64) -> bool {
+        let year = format!("{year:04}");
+        let of = |day: &Option<String>| day.as_ref().map(|day| day.chars().take(4).collect());
+        let (first, last): (Option<String>, Option<String>) = (of(&self.first), of(&self.last));
+        first.is_none_or(|first| first <= year) && last.is_none_or(|last| last >= year)
+    }
 }
 
 /// The time of the records in a report.
@@ -326,7 +360,7 @@ fn select_amounts(builder: &mut QueryBuilder) -> Result<(), Thrown> {
 /// What the database reports.
 pub fn sums<const N: usize>(
     database: &RequestDatabase,
-    project: i64,
+    (project, period): (i64, &Period),
     records: Records<'_>,
     columns: [&str; N],
     time: Time<'_>,
@@ -338,6 +372,7 @@ pub fn sums<const N: usize>(
         .and_where(vec!["t.project = :project".into()])?
         .set_parameter("project", project, None)
         .add_group_by(&["billable"])?;
+    period.add_to(&mut builder)?;
     match records {
         Records::All => {}
         Records::Ended => {

@@ -11,6 +11,7 @@ use std::cmp::Reverse;
 use std::sync::{Arc, LazyLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
 use php2rs_compatibility_tools::value::random::random_bytes;
 use php2rs_compatibility_tools::value::url::bin2hex;
@@ -648,7 +649,13 @@ pub fn date_format(_: &Call<'_>, arguments: Vec<Value>) -> R {
             let formatted = date.call_method("format", &[format]);
             Ok(formatted.ok_or_else(|| Error::logic("date_format() needs a date."))??)
         }
-        Some(_) => Err(Error::logic("date_format() of a text is not ported.")),
+        Some(_) => {
+            let date = text(&arguments, 0);
+            let date = (!date.is_empty()).then(|| DateTimeImmutable::new(&date, None));
+            let date = date.and_then(Result::ok);
+            let formatted = date.map(|date| date.format(&text(&arguments, 1)));
+            Ok(Value::from(formatted.unwrap_or_default()))
+        }
     }
 }
 

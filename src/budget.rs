@@ -13,6 +13,7 @@ use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{id, read};
 use crate::doctrine::getters::is_monthly_budget;
 use crate::plugin::plugins;
+use crate::repository::project_report::Period;
 use crate::twig::object::view_object;
 
 /// An entity that can have a budget.
@@ -90,7 +91,18 @@ impl Statistic {
         database: &RequestDatabase,
         owner: Owner,
         ids: &[i64],
+        dates: &(Option<DateTimeImmutable>, Option<DateTimeImmutable>),
+    ) -> Result<BTreeMap<i64, Self>, Thrown> {
+        Self::load_days(database, owner, ids, dates, &Period::default())
+    }
+
+    /// The same for the records of some days.
+    fn load_days(
+        database: &RequestDatabase,
+        owner: Owner,
+        ids: &[i64],
         (begin, end): &(Option<DateTimeImmutable>, Option<DateTimeImmutable>),
+        days: &Period,
     ) -> Result<BTreeMap<i64, Self>, Thrown> {
         let mut statistics: BTreeMap<_, _> = ids.iter().map(|id| (*id, Self::default())).collect();
         if ids.is_empty() {
@@ -113,6 +125,15 @@ impl Statistic {
             if let Some(date) = date {
                 sql.push_str(condition);
                 parameters.push(in_utc(date)?);
+            }
+        }
+        for (day, condition) in [
+            (&days.first, " AND t.date_tz >= ?"),
+            (&days.last, " AND t.date_tz <= ?"),
+        ] {
+            if let Some(day) = day {
+                sql.push_str(condition);
+                parameters.push(day.as_str().into());
             }
         }
         sql.push_str(" GROUP BY id, t.billable, t.exported");
@@ -186,6 +207,21 @@ impl Budget {
         entities: &[Object],
         today: &DateTimeImmutable,
     ) -> Result<Vec<(i64, Self)>, Thrown> {
+        Self::load_days(database, owner, entities, today, &Period::default())
+    }
+
+    /// The same for the records of some days.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn load_days(
+        database: &RequestDatabase,
+        owner: Owner,
+        entities: &[Object],
+        today: &DateTimeImmutable,
+        days: &Period,
+    ) -> Result<Vec<(i64, Self)>, Thrown> {
         let mut budgets = Vec::new();
         let (mut all, mut monthly, mut unlimited) = (Vec::new(), Vec::new(), Vec::new());
         for entity in entities {
@@ -205,7 +241,7 @@ impl Budget {
                 },
             ));
         }
-        let load = |ids: &[i64], dates| Statistic::load_all(database, owner, ids, &dates);
+        let load = |ids: &[i64], dates| Statistic::load_days(database, owner, ids, &dates, days);
         let totals = load(&all, (None, None))?;
         let month = (Some(start_of_month(today)?), Some(end_of_month(today)?));
         let mut periods = load(&monthly, month)?;

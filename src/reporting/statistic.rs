@@ -122,11 +122,25 @@ impl Statistic {
         dates.find(|entry| entry.date.format(format) == key)
     }
 
-    /// Adds the dates of another statistic of the same period.
-    pub fn add(&mut self, other: &Self) {
-        for (date, other) in self.dates.iter_mut().zip(&other.dates) {
-            date.total.add(other.total);
+    /// Adds the dates of another statistic of the same period, and returns what
+    /// it added. Days can be added to months.
+    pub fn add(&mut self, other: &Self) -> Vec<Amounts> {
+        let mut added = Vec::new();
+        if self.unit == other.unit {
+            for (date, other) in self.dates.iter_mut().zip(&other.dates) {
+                date.total.add(other.total);
+                added.push(other.total);
+            }
+            return added;
         }
+        let format = self.unit.format();
+        for other in &other.dates {
+            if let Some(date) = self.at(&other.date.format(format)) {
+                date.total.add(other.total);
+                added.push(other.total);
+            }
+        }
+        added
     }
 
     /// `getYears()`.

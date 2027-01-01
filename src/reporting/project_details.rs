@@ -17,7 +17,7 @@ use crate::doctrine::entity::{id, read};
 use crate::doctrine::getters::project_date;
 use crate::doctrine::mapping::{ACTIVITY, USER};
 use crate::repository::find_by_ids;
-use crate::repository::project_report::{Records, Sum, Time, sums};
+use crate::repository::project_report::{Period, Records, Sum, Time, sums};
 use crate::repository::query::Viewer;
 use crate::twig::object::{Finder, view_object, view_object_with};
 
@@ -179,7 +179,9 @@ pub fn work_by_activity(
     project: i64,
     time: Time<'_>,
 ) -> Result<Value, Thrown> {
-    let work = sums(database, project, Records::Ended, [ACTIVITY_COLUMN], time)?;
+    let all = Period::default();
+    let columns = [ACTIVITY_COLUMN];
+    let work = sums(database, (project, &all), Records::Ended, columns, time)?;
     let ids: Vec<_> = work.iter().map(|sum| sum.key[0]).collect();
     activity_values(&work, &entities(database, ACTIVITY, &ids)?)
 }
@@ -203,7 +205,8 @@ pub fn work_by_user(
     time: Time<'_>,
 ) -> Result<Vec<UserWork>, Thrown> {
     let columns = [USER_COLUMN, ACTIVITY_COLUMN];
-    let work = sums(database, project, Records::Ended, columns, time)?;
+    let all = Period::default();
+    let work = sums(database, (project, &all), Records::Ended, columns, time)?;
     let work = work.iter().map(|sum| UserWork {
         user: sum.key[0],
         activity: sum.key[1],
@@ -331,7 +334,7 @@ pub struct MonthlyWork {
 /// Adds the records of all users to the months of the project.
 fn add_months(
     database: &RequestDatabase,
-    project: i64,
+    project: (i64, &Period),
     years: &mut BTreeMap<i64, Year>,
 ) -> Result<(), Thrown> {
     let columns = [YEAR_COLUMN, MONTH_COLUMN];
@@ -355,7 +358,7 @@ pub fn months(
     today: &DateTimeImmutable,
 ) -> Result<Vec<MonthlyWork>, Thrown> {
     let mut years = planned_years(project, today)?;
-    add_months(database, id(project)?, &mut years)?;
+    add_months(database, (id(project)?, &Period::default()), &mut years)?;
     let months = years.iter().flat_map(|(year, months)| {
         months.0.iter().map(|(month, totals)| MonthlyWork {
             year: *year,
@@ -373,6 +376,8 @@ pub struct Query<'a> {
     pub viewer: &'a Viewer,
     pub today: &'a DateTimeImmutable,
     pub budget: &'a Budget,
+    /// The records that count, except for the budget.
+    pub period: &'a Period,
 }
 
 /// What the page with the details of a project shows. `can_see` tells if a
@@ -389,7 +394,7 @@ pub fn load(
     let Query {
         project, viewer, ..
     } = *query;
-    let project_id = id(project)?;
+    let project_id = (id(project)?, query.period);
     let visible = Records::VisibleTo(viewer);
     let by_activity = |time| sums(database, project_id, visible, [ACTIVITY_COLUMN], time);
     let work = by_activity(Time::Always)?;
@@ -406,7 +411,9 @@ pub fn load(
         let values = activity_values(&by_activity(Time::Year(*year))?, &activities)?;
         activities_of_years.insert(*year, values);
     }
-    let years = years.iter().map(|(number, year)| year.value(*number));
+    let years = years.iter();
+    let years = years.filter(|(number, _)| query.period.overlaps(**number));
+    let years = years.map(|(number, year)| year.value(*number));
     let none = Value::from(PhpArray::new());
     Ok(view_object_with(
         "App\\Reporting\\ProjectDetails\\ProjectDetailsModel",

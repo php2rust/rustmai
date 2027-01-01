@@ -1,0 +1,33 @@
+[package]
+name = "rustmai-reporting-graphs"
+version = "1.8.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Reporting extras for Kimai: quarterly reports, a summary report with charts, and charts and detail links on the weekly, monthly, quarterly and yearly user reports"
+homepage = "https://github.com/FaliseDotCom/kimai-reporting-graphs-bundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "reporting_graphs"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+rustmai-inline-edit = { path = "../inline-edit" }
+symfony-form.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-options-resolver.workspace = true
+symfony-security-core.workspace = true
+symfony-translation-contracts.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

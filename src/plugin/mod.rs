@@ -54,6 +54,7 @@ use serde_json::{Map, Value as Json};
 use symfony_console::ConsoleError;
 use symfony_console::application::SharedCommand;
 use symfony_event_dispatcher::EventDispatcherInterface;
+use symfony_form::form_interface::FormRef;
 use symfony_form::form_type_extension_interface::FormTypeExtensionRef;
 use symfony_form::form_type_interface::FormTypeInterface;
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
@@ -92,6 +93,7 @@ use crate::migrations::Migrations;
 use crate::own_field::{self, FieldContext, OwnField, Owner};
 use crate::page_actions::{Actions, Buttons};
 use crate::reporting::Report;
+use crate::repository::project_report::Period;
 use crate::repository::query::TimesheetQuery;
 use crate::routing::Router;
 use crate::security::permissions::RolePermissionManager;
@@ -106,7 +108,7 @@ use crate::twig::translator::Messages;
 use crate::user::User;
 use crate::user::preference::Field;
 use crate::validator::RuleContext;
-use crate::widget::Widget;
+use crate::widget::{self, Widget};
 use crate::widget::dashboard::Usual;
 use crate::wizard::Step;
 use crate::working_time::mode::WorkingTimeMode;
@@ -372,6 +374,16 @@ pub trait Plugin: Send + Sync {
         Vec::new()
     }
 
+    /// `setOption($name, $value)`: first values for the options of a box, also
+    /// one of the program. The options that the user stored replace them.
+    ///
+    /// # Errors
+    ///
+    /// A voter does not answer.
+    fn widget_options(&self, _: &widget::Context<'_>, _id: &str) -> Result<PhpArray, Thrown> {
+        Ok(PhpArray::new())
+    }
+
     /// `DashboardEvent`: changes the boxes of a user who selected none.
     fn change_dashboard(&self, _user: i64, _boxes: &mut Usual) {}
 
@@ -603,6 +615,30 @@ pub trait Plugin: Send + Sync {
     /// `ReportingEvent`: more reports.
     fn reports(&self) -> &'static [Report] {
         &[]
+    }
+
+    /// The priority of the listener for `ReportingEvent`: a plugin with a
+    /// higher one adds its reports first.
+    fn reports_priority(&self) -> i32 {
+        0
+    }
+
+    /// Changes the order of the reports that the user can see, or removes some.
+    fn change_reports(&self, _: &mut Vec<Report>) {}
+
+    /// The days of the records that the report about a project sums up. The
+    /// plugin adds a field to the form, which the user sent.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn project_period(
+        &self,
+        _: &Services,
+        _form: &FormRef,
+        _project: &Value,
+    ) -> Result<Option<Period>, Throwable> {
+        Ok(None)
     }
 
     /// `RevenueStatisticEvent`, and `UserRevenueStatisticEvent` with the id of

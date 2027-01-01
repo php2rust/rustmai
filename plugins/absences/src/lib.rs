@@ -116,6 +116,10 @@ impl Plugin for Absences {
         })
     }
 
+    fn reports_priority(&self) -> i32 {
+        100
+    }
+
     fn reports(&self) -> &'static [Report] {
         &[REPORT]
     }

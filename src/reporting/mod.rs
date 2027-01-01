@@ -6,6 +6,8 @@ pub mod project_details;
 pub mod statistic;
 pub mod user;
 
+use std::cmp::Reverse;
+
 use php2rs_compatibility_tools::value::{PhpArray, php_array};
 
 use crate::plugin::plugins;
@@ -65,8 +67,7 @@ const REPORTS: [Report; 11] = [
 ];
 
 /// `getAvailableReports($user)`: the reports for the template, also those of the
-/// plugins, for which
-/// `is_granted` gives the permission.
+/// plugins, for which `is_granted` gives the permission.
 ///
 /// # Errors
 ///
@@ -74,22 +75,30 @@ const REPORTS: [Report; 11] = [
 pub fn available<E>(
     is_granted: impl Fn(&str, Option<&str>) -> Result<bool, E>,
 ) -> Result<PhpArray, E> {
-    let mut available = Vec::new();
-    let added = plugins().iter().flat_map(|plugin| plugin.reports());
+    let mut available: Vec<Report> = Vec::new();
+    let mut listeners: Vec<_> = plugins().iter().collect();
+    listeners.sort_by_key(|plugin| Reverse(plugin.reports_priority()));
+    let added = listeners.iter().flat_map(|plugin| plugin.reports());
     for report in REPORTS.iter().chain(added) {
         let mut is_available = true;
         for (permission, subject) in report.permissions {
             is_available = is_available && is_granted(permission, *subject)?;
         }
         if is_available {
-            let values = php_array![
-                "route" => report.route,
-                "label" => report.label,
-                "reportIcon" => report.icon,
-                "translationDomain" => report.domain,
-            ];
-            available.push(values.into());
+            available.push(*report);
         }
     }
+    for plugin in plugins() {
+        plugin.change_reports(&mut available);
+    }
+    let available = available.iter().map(|report| {
+        let values = php_array![
+            "route" => report.route,
+            "label" => report.label,
+            "reportIcon" => report.icon,
+            "translationDomain" => report.domain,
+        ];
+        values.into()
+    });
     Ok(PhpArray::list(available))
 }

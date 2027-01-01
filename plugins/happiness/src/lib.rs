@@ -149,6 +149,10 @@ impl Plugin for Happiness {
         fields::of_project(Settings(context.configuration)).map_err(kimai_rs::mail::exception)
     }
 
+    fn reports_priority(&self) -> i32 {
+        100
+    }
+
     fn reports(&self) -> &'static [Report] {
         &REPORTS
     }

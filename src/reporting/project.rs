@@ -10,7 +10,7 @@ use crate::budget::{Budget, Owner, Statistic};
 use crate::date_time_factory::{DateTimeFactory, modify, start_of_day};
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{id, related, text};
-use crate::repository::project_report::{Dates, work};
+use crate::repository::project_report::{Dates, Period, work};
 use crate::twig::object::view_object;
 
 /// `getBudgetStatisticModelForProjectsByDateRange($projects, $begin, $end, $end)`.
@@ -57,13 +57,28 @@ impl ProjectView {
         dates: &DateTimeFactory,
         projects: &[Object],
     ) -> Result<Vec<Self>, Thrown> {
+        Self::load_days(database, dates, projects, &Period::default())
+    }
+
+    /// The same for the records of some days.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn load_days(
+        database: &RequestDatabase,
+        dates: &DateTimeFactory,
+        projects: &[Object],
+        days: &Period,
+    ) -> Result<Vec<Self>, Thrown> {
         let today = dates.date("now")?;
         let week = [dates.start_of_week(&today)?, dates.end_of_week(&today)?];
         let month = [
             modify(&week[0], "first day of this month")?,
             modify(&week[0], "last day of this month")?,
         ];
-        let views = Budget::load_all(database, Owner::Project, projects, &today)?.into_iter();
+        let views = Budget::load_days(database, Owner::Project, projects, &today, days)?;
+        let views = views.into_iter();
         let mut views: Vec<_> = views
             .map(|(id, budget)| {
                 let view = Self {
@@ -78,7 +93,7 @@ impl ProjectView {
             .collect();
         let ids: Vec<_> = views.iter().map(|(id, _)| *id).collect();
         let mut add = |period, add: fn(&mut Self) -> &mut i64| {
-            for work in work(database.manager()?, &ids, period)? {
+            for work in work(database.manager()?, &ids, period, days)? {
                 if let Some((_, view)) = views.iter_mut().find(|(id, _)| *id == work.project) {
                     *add(view) = work.duration;
                 }
@@ -92,7 +107,7 @@ impl ProjectView {
         add(Dates::Between(&month[0], &month[1]), |view| {
             &mut view.duration_month
         })?;
-        for work in work(database.manager()?, &ids, Dates::All)? {
+        for work in work(database.manager()?, &ids, Dates::All, days)? {
             let view = views.iter_mut().find(|(id, _)| *id == work.project);
             if let (Some((_, view)), Some(day)) = (view, text(&work.last_day)) {
                 view.last_record = DateTime::object(start_of_day(&dates.date(&day)?)?);

@@ -12,6 +12,9 @@ use super::entity::{COLUMN_SPACE, SHEET_NAME, number_in, shown_number, width};
 /// The text that an empty cell has in a template.
 const NO_BREAK_SPACE: &str = "\u{a0}";
 
+/// The width of a column without a text.
+const EMPTY_WIDTH: f64 = 9.140_625;
+
 /// A cell of the table.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Cell {
@@ -24,6 +27,11 @@ impl Cell {
     #[must_use]
     pub fn number(&self) -> Option<f64> {
         number_in(&self.text)
+    }
+
+    /// The cell has no text.
+    fn is_empty(&self) -> bool {
+        self.text.trim().is_empty()
     }
 
     /// The text has a line break.
@@ -106,9 +114,13 @@ pub fn rows(html: &str) -> Result<Vec<Vec<Cell>>, String> {
 pub fn file(rows: &[Vec<Cell>]) -> Result<Vec<u8>, XlsxError> {
     let mut workbook = Workbook::new();
     let sheet = workbook.add_worksheet().set_name(SHEET_NAME)?;
-    let mut widths: Vec<f64> = Vec::new();
+    // The reader makes no cells without a text, so the sheet ends at the last
+    // column with one.
+    let last_text = |cells: &Vec<Cell>| cells.iter().rposition(|cell| !cell.is_empty());
+    let columns = rows.iter().filter_map(last_text).max();
+    let mut widths = vec![0.0_f64; columns.map_or(0, |last| last + 1)];
     for (index, cells) in (0..).zip(rows) {
-        for (column, cell) in cells.iter().enumerate() {
+        for (column, cell) in cells.iter().take(widths.len()).enumerate() {
             let number = ColNum::try_from(column).map_err(|_| XlsxError::RowColumnLimitError)?;
             let mut style = Format::new();
             if index > 0 {
@@ -122,10 +134,7 @@ pub fn file(rows: &[Vec<Cell>]) -> Result<Vec<u8>, XlsxError> {
             if cell.is_wrapped() {
                 style = style.set_text_wrap();
             }
-            if widths.len() <= column {
-                widths.push(0.0);
-            }
-            if cell.text.trim().is_empty() {
+            if cell.is_empty() {
                 sheet.write_blank(index, number, &style)?;
                 continue;
             }
@@ -140,9 +149,8 @@ pub fn file(rows: &[Vec<Cell>]) -> Result<Vec<u8>, XlsxError> {
         }
     }
     for (column, width) in (0..).zip(&widths) {
-        if *width > 0.0 {
-            sheet.set_column_width(column, width - COLUMN_SPACE)?;
-        }
+        let width = if *width > 0.0 { *width } else { EMPTY_WIDTH };
+        sheet.set_column_width(column, width - COLUMN_SPACE)?;
     }
     let last = ColNum::try_from(widths.len().max(1) - 1);
     let last = last.map_err(|_| XlsxError::RowColumnLimitError)?;
