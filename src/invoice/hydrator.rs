@@ -225,16 +225,16 @@ impl Model<'_> {
         owner: Owner,
     ) -> Result<(), Thrown> {
         let (mut ids, mut entities) = (Vec::new(), Vec::new());
-        for record in &self.records {
+        for entry in &self.entries {
             let entity = match owner {
-                Owner::Activity => record.activity()?,
-                _ => record.project()?,
+                Owner::Activity => &entry.activity,
+                _ => &entry.project,
             };
             if let Some(entity) = entity {
-                let id = id_of(&entity)?;
+                let id = id_of(entity)?;
                 if !ids.contains(&id) {
                     ids.push(id);
-                    entities.push(entity);
+                    entities.push(entity.clone());
                 }
             }
         }
@@ -318,7 +318,7 @@ impl Model<'_> {
             values.insert(format!("invoice.{name}_nc"), money);
             values.insert(format!("invoice.{name}_plain"), amount.into());
         }
-        for (name, date) in ["first", "last"].into_iter().zip(self.period()?) {
+        for (name, date) in ["first", "last"].into_iter().zip(self.period()) {
             values.insert(format!("invoice.{name}"), formatter.date(&date)?);
             let process = date.format(DATE_PROCESS_FORMAT);
             values.insert(format!("invoice.{name}_process"), process.into());

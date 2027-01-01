@@ -1,0 +1,23 @@
+[
+  {"name":"the text of the plugin","start":"2026-10","until":"2026-10","hours":8.0,"logged":{"2026-10":23400},"replaced":{"2026-10":-5.5},"text":"","lines":["Retainer för oktober: 8 tim enligt överenskommelse.","Timsaldo från förra månaden: -5,5 tim","Nedlagd tid för månaden: 6,5 tim","Timsaldo efter nedlagd tid: -4 tim","","Se bifogad tidsrapport"]},
+  {"name":"a balance of the month before","start":"2026-09","until":"2026-10","hours":40.0,"logged":{"2026-10":126000},"replaced":{"2026-09":62.0},"text":"","lines":["Retainer för oktober: 40 tim enligt överenskommelse.","Timsaldo från förra månaden: 102 tim","Nedlagd tid för månaden: 35 tim","Timsaldo efter nedlagd tid: 107 tim","","Se bifogad tidsrapport"]},
+  {"name":"a text of a person","start":"2026-11","until":"2027-02","hours":10.25,"logged":{"2026-12":1,"2027-01":45017},"replaced":{"2027-02":3.333},"text":"A {closing}\r\nB {month}|{hours}|{logged}|{opening}|{adjustment}|{closing}|","lines":["A 13,58","B februari|10,25|0|3,33|-14,91|13,58|"]},
+  {"name":"line ends around the text","start":"2026-01","until":"2026-01","hours":0.0,"logged":{},"replaced":{},"text":"\r\n\n  one\rtwo\n\nthree \n ","lines":["  one","two","","three"]},
+  {"name":"only spaces","start":"2026-05","until":"2026-05","hours":1.0,"logged":{},"replaced":{},"text":" \t\n ","lines":["Retainer för maj: 1 tim enligt överenskommelse.","Timsaldo från förra månaden: 0 tim","Nedlagd tid för månaden: 0 tim","Timsaldo efter nedlagd tid: 1 tim","","Se bifogad tidsrapport"]},
+  {"name":"less than nothing","start":"2026-06","until":"2026-07","hours":2.0,"logged":{"2026-06":18014},"replaced":{},"text":"{month}|{hours}|{logged}|{opening}|{adjustment}|{closing}|","lines":["juli|2|0|-3|0|-1|"]},
+  {"name":"a very small number","start":"2026-08","until":"2026-08","hours":0.004,"logged":{"2026-08":18},"replaced":{"2026-08":-0.001},"text":"{month}|{hours}|{logged}|{opening}|{adjustment}|{closing}|","lines":["augusti|0|0,01|0|0|0|"]},
+  {"name":"a large number","start":"2025-01","until":"2026-12","hours":1234.5,"logged":{},"replaced":{},"text":"{month}|{hours}|{logged}|{opening}|{adjustment}|{closing}|","lines":["december|1234,5|0|28393,5|0|29628|"]},
+  {"name":"a name in a name","start":"2026-03","until":"2026-03","hours":5.0,"logged":{},"replaced":{},"text":"{{hours}} {hours {month}} {MONTH}","lines":["{5} {hours mars} {MONTH}"]},
+  {"name":"month 01","start":"2026-01","until":"2026-01","hours":1.5,"logged":{},"replaced":{},"text":"{month}","lines":["januari"]},
+  {"name":"month 02","start":"2026-02","until":"2026-02","hours":1.5,"logged":{},"replaced":{},"text":"{month}","lines":["februari"]},
+  {"name":"month 03","start":"2026-03","until":"2026-03","hours":1.5,"logged":{},"replaced":{},"text":"{month}","lines":["mars"]},
+  {"name":"month 04","start":"2026-04","until":"2026-04","hours":1.5,"logged":{},"replaced":{},"text":"{month}","lines":["april"]},
+  {"name":"month 05","start":"2026-05","until":"2026-05","hours":1.5,"logged":{},"replaced":{},"text":"{month}","lines":["maj"]},
+  {"name":"month 06","start":"2026-06","until":"2026-06","hours":1.5,"logged":{},"replaced":{},"text":"{month}","lines":["juni"]},
+  {"name":"month 07","start":"2026-07","until":"2026-07","hours":1.5,"logged":{},"replaced":{},"text":"{month}","lines":["juli"]},
+  {"name":"month 08","start":"2026-08","until":"2026-08","hours":1.5,"logged":{},"replaced":{},"text":"{month}","lines":["augusti"]},
+  {"name":"month 09","start":"2026-09","until":"2026-09","hours":1.5,"logged":{},"replaced":{},"text":"{month}","lines":["september"]},
+  {"name":"month 10","start":"2026-10","until":"2026-10","hours":1.5,"logged":{},"replaced":{},"text":"{month}","lines":["oktober"]},
+  {"name":"month 11","start":"2026-11","until":"2026-11","hours":1.5,"logged":{},"replaced":{},"text":"{month}","lines":["november"]},
+  {"name":"month 12","start":"2026-12","until":"2026-12","hours":1.5,"logged":{},"replaced":{},"text":"{month}","lines":["december"]}
+]

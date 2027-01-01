@@ -1,0 +1,109 @@
+[
+ {
+  "name": "delete own",
+  "user": "worker",
+  "method": "GET",
+  "path": "/en/remote-work/delete/902",
+  "next": "/en/remote-work/?date=2026-01-01"
+ },
+ {
+  "name": "delete of another user",
+  "user": "worker",
+  "method": "GET",
+  "path": "/en/remote-work/delete/911",
+  "next": "/en/remote-work/?date=2026-01-01"
+ },
+ {
+  "name": "delete by the boss",
+  "user": "boss",
+  "method": "GET",
+  "path": "/en/remote-work/delete/902",
+  "next": "/en/remote-work/?date=2026-01-01"
+ },
+ {
+  "name": "delete by the lead",
+  "user": "lead",
+  "method": "GET",
+  "path": "/en/remote-work/delete/902",
+  "next": "/en/remote-work/?date=2026-01-01"
+ },
+ {
+  "name": "delete an unknown one",
+  "user": "boss",
+  "method": "GET",
+  "path": "/en/remote-work/delete/999",
+  "next": "/en/remote-work/?date=2026-01-01"
+ },
+ {
+  "name": "delete with a post",
+  "user": "worker",
+  "method": "POST",
+  "path": "/en/remote-work/delete/902",
+  "next": "/en/remote-work/?date=2026-01-01",
+  "body": "",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  }
+ },
+ {
+  "name": "sync with a wrong token",
+  "user": "boss",
+  "method": "POST",
+  "path": "/en/remote-work/sync/2026/3/2",
+  "next": "/en/remote-work/?date=2026-01-01",
+  "body": "_token=x",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  }
+ },
+ {
+  "name": "sync of an unknown user",
+  "user": "boss",
+  "method": "POST",
+  "path": "/en/remote-work/sync/2026/3/999",
+  "body": "_token=x",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  }
+ },
+ {
+  "name": "sync of another user",
+  "user": "worker",
+  "method": "POST",
+  "path": "/en/remote-work/sync/2026/3/1",
+  "body": "_token=x",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  }
+ },
+ {
+  "name": "sync of an empty month",
+  "user": "boss",
+  "method": "POST",
+  "path": "/en/remote-work/sync/2026/7/1",
+  "next": "/en/remote-work/?date=2026-01-01",
+  "page": "/en/remote-work/?date=2026-01-01",
+  "after": "remote-work/sync",
+  "body": "_token={token}",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  }
+ },
+ {
+  "name": "a batch action with GET",
+  "user": "boss",
+  "method": "GET",
+  "path": "/en/remote-work/2026-01-01/2/batch-approve"
+ },
+ {
+  "name": "a new day by a script",
+  "user": "worker",
+  "method": "POST",
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "body": "remote_work_form[date]=6/1/2026&remote_work_form[comment]=x",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded",
+   "X-Requested-With": "Kimai"
+  }
+ }
+]

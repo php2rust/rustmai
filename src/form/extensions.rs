@@ -102,13 +102,15 @@ impl FormTypeExtensionInterface for HelpTranslationDomainExtension {
 /// field with yes or no as each value that is true.
 ///
 /// PHP finds the forms by the interface `ApiFormInterface`. Here they are in
-/// the list [`API_FORMS`].
+/// the list [`API_FORMS`] and in those of the plugins.
 #[derive(Debug)]
 struct ApiFormExtension;
 
 impl FormTypeExtensionInterface for ApiFormExtension {
     fn get_extended_types(&self) -> Vec<String> {
-        API_FORMS.map(str::to_owned).into()
+        let plugins = plugins().iter().flat_map(|plugin| plugin.api_forms());
+        let forms = API_FORMS.iter().chain(plugins);
+        forms.map(|&class| class.to_owned()).collect()
     }
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {

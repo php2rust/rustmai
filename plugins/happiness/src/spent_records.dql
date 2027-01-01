@@ -1,0 +1,8 @@
+SELECT t, a, u
+FROM App\Entity\Timesheet t
+LEFT JOIN t.activity a
+LEFT JOIN t.user u
+WHERE t.end IS NOT NULL
+    AND t.billable = true
+    AND t.project = :project
+ORDER BY t.begin ASC, t.id ASC

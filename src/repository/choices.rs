@@ -16,7 +16,7 @@ use crate::doctrine::entity::read;
 use crate::doctrine::mapping::{ACTIVITY, CUSTOMER, INVOICE_TEMPLATE, PROJECT, TAG, TEAM, USER};
 
 /// The type of a parameter that is `true` or `false`.
-pub(super) const BOOLEAN: &str = "boolean";
+pub const BOOLEAN: &str = "boolean";
 
 /// `getPermissionCriteria()`: each of these entities has no team, or a team
 /// of the user. The names are the aliases in the query.
@@ -292,6 +292,8 @@ pub fn projects(
 pub enum ActivityScope<'a> {
     /// Only the activities that have no project.
     Global,
+    /// The activities that have no project, and those of all visible projects.
+    All,
     /// The activities of these projects.
     Projects {
         ids: &'a [i64],
@@ -323,7 +325,7 @@ pub fn activities(
         .set_parameter("visible", true, Some(BOOLEAN.into()));
     let is_global = || Value::from(expr.is_null("a.project"));
     // A selected activity can have a project, whose teams count too.
-    let has_project = matches!(scope, ActivityScope::Projects { .. }) || !selected.is_empty();
+    let has_project = !matches!(scope, ActivityScope::Global) || !selected.is_empty();
     if has_project {
         builder
             .add_select(vec![Value::from("p")])?
@@ -333,7 +335,16 @@ pub fn activities(
     }
 
     let mut main = expr.and_x(vec![expr.eq("a.visible", ":visible").into()])?;
+    if !matches!(scope, ActivityScope::Global) {
+        let is_visible = expr.and_x(vec![
+            expr.eq("p.visible", ":is_visible").into(),
+            expr.eq("c.visible", ":is_visible").into(),
+        ])?;
+        main.add(expr.or_x(vec![is_global(), is_visible.into()])?)?;
+        builder.set_parameter("is_visible", true, Some(BOOLEAN.into()));
+    }
     match scope {
+        ActivityScope::All => {}
         ActivityScope::Global => {
             main.add(is_global())?;
         }
@@ -341,19 +352,12 @@ pub fn activities(
             ids,
             includes_global,
         } => {
-            let is_visible = expr.and_x(vec![
-                expr.eq("p.visible", ":is_visible").into(),
-                expr.eq("c.visible", ":is_visible").into(),
-            ])?;
-            main.add(expr.or_x(vec![is_global(), is_visible.into()])?)?;
             let of_projects = expr.or_x(vec![expr.r#in("a.project", ":project")?.into()])?;
             if includes_global {
                 of_projects.add(is_global())?;
             }
             main.add(of_projects)?;
-            builder
-                .set_parameter("is_visible", true, Some(BOOLEAN.into()))
-                .set_parameter("project", list(ids), None);
+            builder.set_parameter("project", list(ids), None);
         }
     }
     if let Some(ignored) = ignored {

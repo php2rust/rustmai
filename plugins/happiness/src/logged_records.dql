@@ -1,0 +1,10 @@
+SELECT t, a, u
+FROM App\Entity\Timesheet t
+JOIN t.activity a
+JOIN t.user u
+WHERE t.project = :project
+    AND LOWER(a.name) <> :excluded
+    AND t.end IS NOT NULL
+    AND t.date >= :from
+    AND t.date < :until
+ORDER BY t.begin ASC, t.id ASC

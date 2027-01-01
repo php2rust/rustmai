@@ -1,0 +1,103 @@
+<!-- Leaflet.js CSS for GPS Map -->
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""><style type="text/css">
+/* GPS Map Container Styles */
+.gps-map-container {
+    margin: 15px 0;
+    border: 1px solid var(--tblr-border-color, #dee2e6);
+    border-radius: var(--tblr-border-radius, 4px);
+    overflow: hidden;
+    background: var(--tblr-bg-surface, #fff);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.gps-map-header {
+    background: var(--tblr-bg-surface-secondary, #f8f9fa);
+    padding: 8px 12px;
+    font-weight: 500;
+    font-size: 0.875rem;
+    border-bottom: 1px solid var(--tblr-border-color, #dee2e6);
+    color: var(--tblr-body-color, #212529);
+}
+
+.gps-map-header i {
+    margin-right: 6px;
+    color: var(--tblr-primary, #206bc4);
+}
+
+.gps-map {
+    height: 300px;
+    width: 100%;
+}
+
+/* Responsive: Smaller map on mobile */
+@media (max-width: 768px) {
+    .gps-map {
+        height: 200px;
+    }
+}
+
+/* Empty State */
+.gps-map-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--tblr-muted, #6c757d);
+}
+
+.gps-map-empty i {
+    display: block;
+    font-size: 2rem;
+    margin-bottom: 10px;
+    opacity: 0.5;
+}
+
+/* Custom Marker Styles */
+.gps-marker {
+    background: transparent;
+    border: none;
+}
+
+.gps-marker i {
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+/* Map Wrapper for loading overlay positioning */
+.gps-map-wrapper {
+    position: relative;
+}
+
+/* Loading Indicator - positioned over map */
+.gps-map-loading {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--tblr-bg-surface, #fff);
+    z-index: 1000;
+    transition: opacity 0.2s ease-out;
+}
+
+.gps-map-loading.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.gps-map-spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--tblr-border-color, #dee2e6);
+    border-top-color: var(--tblr-primary, #206bc4);
+    border-radius: 50%;
+    animation: gps-spin 0.8s linear infinite;
+}
+
+@keyframes gps-spin {
+    to { transform: rotate(360deg); }
+}
+</style>

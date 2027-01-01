@@ -10,9 +10,9 @@ mod api_actions;
 mod api_entity;
 mod api_entity_details;
 mod api_entity_lists;
-mod api_form;
+pub mod api_form;
 mod api_invoice;
-mod api_list;
+pub mod api_list;
 mod api_status;
 mod api_tag;
 mod api_team;
@@ -25,9 +25,9 @@ mod customer;
 mod customer_details;
 mod customer_form;
 mod dashboard;
-mod data_table;
+pub mod data_table;
 mod doctor;
-mod entity_export;
+pub mod entity_export;
 pub mod entity_pages;
 pub mod error;
 mod export;
@@ -54,7 +54,7 @@ pub mod redirect;
 mod registration;
 pub mod reporting;
 mod saml;
-mod search;
+pub mod search;
 pub mod security;
 mod system_configuration;
 mod tag;
@@ -69,7 +69,6 @@ mod wizard;
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::input_bag::InputBag;
@@ -90,6 +89,7 @@ pub use self::entity_pages::signed_in;
 pub use self::invoice::has_token;
 pub use self::invoice_file::send_file;
 pub use self::timesheet_export::attachment;
+pub use self::timesheet_form::find;
 use crate::error::{message, throwable};
 use crate::plugin::plugins;
 use crate::services::Services;
@@ -197,6 +197,12 @@ pub fn action(
     )
 }
 
+/// `createAccessDeniedException($message)`. A user whom only a remember-me
+/// cookie signed in goes to the sign-in form, as with a refused permission.
+pub fn access_denied(message: &str) -> Throwable {
+    throwable(SecurityError::access_denied(message))
+}
+
 /// `denyAccessUnlessGranted($attribute)`, and the attribute `IsGranted`.
 pub fn deny_access_unless_granted(services: &Services, attribute: &str) -> Result<(), Throwable> {
     deny_access_unless_granted_on(services, attribute, &Value::Null)
@@ -212,7 +218,7 @@ pub fn deny_access_unless_granted_on(
         return Ok(());
     }
     let message = format!("Access Denied by #[IsGranted(\"{attribute}\")] on controller");
-    Err(throwable(SecurityError::access_denied(message)))
+    Err(access_denied(&message))
 }
 
 /// `addFlash($type, $message)`: a message for the next page. The template
@@ -371,8 +377,9 @@ pub fn render(
 /// `$request->query->getInt($name)` of Symfony 6.4, which Kimai uses: a text
 /// that is not a number is 0. Symfony 8 refuses it.
 pub fn number_of(bag: &InputBag, name: &str) -> Result<i64, Throwable> {
-    let value = bag.get(name, Value::Null).map_err(throwable)?;
-    Ok(to_int(&value))
+    // It refuses a list, as Symfony 6.4 does.
+    bag.get(name, Value::Null).map_err(throwable)?;
+    Ok(bag.get_int(name, 0).unwrap_or_default())
 }
 
 /// `$request->request->getBoolean($name)` of Symfony 6.4: a text that is not a

@@ -182,6 +182,8 @@ pub struct Field {
     pub class: &'static str,
     pub options: PhpArray,
     pub constraints: Vec<Arc<dyn Constraint>>,
+    /// If the form shows the field.
+    pub is_enabled: bool,
 }
 
 /// If the signed-in user can change a part of the preferences.
@@ -234,6 +236,7 @@ fn rate_fields(currency: Option<&str>) -> Result<[Field; 2], Error> {
             class: money_type::CLASS,
             options,
             constraints: vec![Arc::new(range)],
+            is_enabled: true,
         })
     };
     let mut internal = field("internal_rate", 101, "internalRate")?;
@@ -283,6 +286,7 @@ fn look_fields() -> Result<Vec<Field>, Error> {
         class,
         options: PhpArray::new(),
         constraints: required_value(constraint),
+        is_enabled: true,
     });
     Ok(fields.collect())
 }
@@ -303,6 +307,7 @@ fn behaviour_fields(menu: impl Fn(&[&str]) -> PhpArray) -> Result<Vec<Field>, Er
         class: YES_NO_TYPE,
         options: PhpArray::new(),
         constraints: Vec::new(),
+        is_enabled: true,
     };
     let favorites = php_array![
         "required" => false,
@@ -317,6 +322,7 @@ fn behaviour_fields(menu: impl Fn(&[&str]) -> PhpArray) -> Result<Vec<Field>, Er
             class: CALENDAR_VIEW_TYPE,
             options: PhpArray::new(),
             constraints: required_value(one_of(CALENDAR_VIEWS.map(|(_, value)| value))),
+            is_enabled: true,
         },
         Field {
             name: "login_initial_view",
@@ -325,6 +331,7 @@ fn behaviour_fields(menu: impl Fn(&[&str]) -> PhpArray) -> Result<Vec<Field>, Er
             class: INITIAL_VIEW_TYPE,
             options: php_array!["choices" => menu(&[])],
             constraints: required_value(length()?),
+            is_enabled: true,
         },
         Field {
             name: "favorite_routes",
@@ -333,6 +340,7 @@ fn behaviour_fields(menu: impl Fn(&[&str]) -> PhpArray) -> Result<Vec<Field>, Er
             class: FAVORITE_MENU_TYPE,
             options: favorites,
             constraints: vec![length()?],
+            is_enabled: true,
         },
         switch("daily_stats", "behaviour", 800),
         switch("export_decimal", "behaviour", 900),
@@ -408,7 +416,7 @@ pub fn prepare(
         let Some(preference) = preference(user, field.name)? else {
             continue;
         };
-        let is_enabled = field.section != "rate" || can_edit_rates;
+        let is_enabled = field.is_enabled && (field.section != "rate" || can_edit_rates);
         let constraints = ConstraintObject::list(&field.constraints);
         for (property, value) in [
             ("type", field.class.into()),

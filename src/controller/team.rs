@@ -120,7 +120,7 @@ fn list(
     let manager = services.database.manager().map_err(throwable)?;
     let result = repository::team::find(manager, &query).map_err(throwable)?;
     let table = DataTable {
-        name: "admin_teams",
+        name: "admin_teams".into(),
         query: query_object(
             "App\\Repository\\Query\\TeamQuery",
             &query.base,

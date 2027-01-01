@@ -65,6 +65,7 @@ the comparison in `plugins/NAME/compare/`.
 | `Resources/config/routes.yaml` | `routes`, as JSON |
 | `Controller/` | `controllers` |
 | `Resources/views/` | `templates`; `build.rs` compiles the directory `templates` |
+| a template of Kimai that the plugin replaces with its own | the same path below `templates/overrides/`, such as `templates/overrides/timesheet/index.html.twig` |
 | `getFunctions()` of a Twig extension | `plugin_build::plugin_with_functions` in `build.rs`, in place of `plugin` |
 | `twig.form_themes` that `prepend()` adds | `form_themes` |
 | `Resources/translations/` | `translations`; `build.rs` lists the directory `translations` |
@@ -84,15 +85,20 @@ the comparison in `plugins/NAME/compare/`.
 | `WizardEvent` | `wizard_steps` |
 | `ConfigureMainMenuEvent` | `change_menu` |
 | `PageActionsEvent` | `change_actions` |
-| `ThemeEvent` | `content` |
+| a compiler pass for `tabler_bundle.icons` | `icons` |
+| `ThemeEvent` | `content`, and `content_priority` for the priority of the listener |
 | `UserDetailsEvent` | `change_user_links` |
 | `EventSubscriberInterface` for the events of Symfony (`kernel.request` and others) | `listeners`, with `kimai_rs::event_subscriber::listen` |
 | types of forms, `FormExtensionInterface` | `form_types`, `form_extensions` |
+| the validators of own constraints (`ConstraintValidator`) | `validators` |
+| a form with `ApiFormInterface` | `form_types`, and its class in `api_forms` |
 | subscribers of the JMS serializer | `before_api_answer`, `change_api_answer` |
 | other lines or sums of an invoice | `change_invoice_sums` |
+| `InvoiceItemRepositoryInterface`: other records that an invoice bills, and `setExported()` for them | `invoice_entries`, `export_invoice_entries` |
 | `CalculatorInterface`, `NumberGeneratorInterface` of invoices | `invoice_calculators`, `invoice_number_generators` |
 | `InvoiceModelHydrator`, `InvoiceItemHydrator` | `invoice_values`, `invoice_line_values` |
 | `RendererInterface` of invoices, to put a picture in a Word document or a workbook | `invoice_pictures` |
+| `RendererInterface` of invoices, for another type of document | `invoice_renderers` |
 | the documents of invoices, `InvoiceDocumentsEvent` | `invoice_documents`, `change_invoice_documents` |
 | `InvoicePreRenderEvent`, `InvoicePostRenderEvent` | `before_invoice`, `after_invoice` |
 | `CalendarConfigurationEvent`, `CalendarGoogleSourceEvent`, `CalendarSourceEvent` | `change_calendar_configuration`, `google_calendars`, `calendar_sources` |
@@ -115,6 +121,7 @@ the comparison in `plugins/NAME/compare/`.
 | `RendererInterface` and `ExportRendererInterface` of exports | `timesheet_exporters`, `exporters` |
 | `AuthenticatorInterface` of the firewall for the pages | `authenticators` |
 | a firewall for the API in `security.yaml` | `api_firewalls` |
+| `TimeReportSummaryEvent` of FortnoxBundle | `time_report_lines` |
 | the events of customers, projects, activities, teams, users, time records and invoices (`…CreatePreEvent`, `…UpdatePostEvent` and others) | `on_event`; `Event::name()` is the name of the class in Kimai |
 
 The routes of a plugin come before those of the application, as in Kimai. If
@@ -134,6 +141,13 @@ program as another user.
 the event. `SystemConfiguration::replace()` changes a setting for one request.
 `PageView::path()`, `is_granted()` and `script_value()` are the functions
 `path()`, `is_granted()` and the filter `json_encode|raw` of a template.
+`PageView::database` and `PageView::permissions` are for a `content` that needs
+records. `kimai_rs::twig::functions::services()` gives the services to a Twig
+function of a plugin.
+
+A migration is a file with one SQL statement for each line. If a step depends on
+the data, use `Migration::with_changes()`.
+
 `plugin_build::plugin("Name")` in `build.rs` prepares the texts and the
 templates, and the macros `kimai_rs::plugin_translations!()` and
 `kimai_rs::plugin_templates!()` give them to the crate.

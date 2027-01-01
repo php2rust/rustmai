@@ -26,6 +26,7 @@ use crate::doctrine::mapping::{
 };
 use crate::doctrine::methods::{entity, getter};
 use crate::form::fields::YES_NO_TYPE;
+use crate::menu::Checker;
 use crate::plugin::plugins;
 use crate::timesheet::record::Timesheet;
 
@@ -233,17 +234,24 @@ pub fn add(entity: &Object, field: &OwnField) -> Result<(), Thrown> {
     Owner::of(entity).map_or(Ok(()), |owner| set_field(entity, &field.object(owner)?))
 }
 
+/// What a plugin can ask before it gives fields to an entity.
+pub struct FieldContext<'a> {
+    pub configuration: &'a SystemConfiguration,
+    /// Answers if the signed-in user has a right.
+    pub is_granted: Checker<'a, Thrown>,
+}
+
 /// `loadMetaFields($entity)`: the plugins define their fields for an entity.
 ///
 /// # Errors
 ///
 /// What a plugin or the database reports.
-pub fn load(configuration: &SystemConfiguration, entity: &Object) -> Result<(), Thrown> {
+pub fn load(context: &FieldContext<'_>, entity: &Object) -> Result<(), Thrown> {
     let Some(owner) = Owner::of(entity) else {
         return Ok(());
     };
     for plugin in plugins() {
-        for field in plugin.own_fields(configuration, owner, entity)? {
+        for field in plugin.own_fields(context, owner, entity)? {
             set_field(entity, &field.object(owner)?)?;
         }
     }

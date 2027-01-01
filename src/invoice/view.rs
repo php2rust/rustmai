@@ -7,6 +7,7 @@ use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::ops::to_float;
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 
+use super::entry::Entry;
 use super::item::Item;
 use super::model::{Model, Query, TaxRow, optional};
 use crate::doctrine::entity::read;
@@ -87,7 +88,7 @@ fn calculator(model: &Model<'_>) -> Result<Value, Thrown> {
 ///
 /// What the generator of the number or the database reports.
 pub fn view(model: &Model<'_>) -> Result<Value, Thrown> {
-    let [start, end] = model.period()?;
+    let [start, end] = model.period();
     let period = view_object(
         "App\\Invoice\\InvoicePeriod",
         [
@@ -95,12 +96,12 @@ pub fn view(model: &Model<'_>) -> Result<Value, Thrown> {
             ("getEnd", date(Some(&end))),
         ],
     );
-    let records = model.records.iter().map(|record| record.object().clone());
+    let records = model.entries.iter().map(Entry::value);
     Ok(view_object(
         "App\\Invoice\\InvoiceModel",
         [
             ("getQuery", query(&model.query)),
-            ("getEntries", entities(&records.collect::<Vec<_>>())),
+            ("getEntries", PhpArray::list(records).into()),
             ("getInvoicePeriod", period),
             ("getTemplate", Value::Object(model.template.clone())),
             ("getCustomer", Value::Object(model.customer.clone())),

@@ -94,22 +94,22 @@ State: empty (not started), "in progress", "ported" or "not ported" with the rea
 | [kimai-swiss-qr](https://github.com/eudo1111/kimai-swiss-qr) | eudo1111 | MIT | 1841 | Swiss QR Code generation for Kimai invoices | ported: [`swiss-qr`](swiss-qr) |
 | [SupportHoursBundle](https://github.com/moui/SupportHoursBundle) | moui | MIT | 1910 | Kimai plugin that reports support hours per customer, exports them to an Excel workbook and emails it monthly | ported: [`support-hours`](support-hours) |
 | [ClockInBundle](https://github.com/lduer/ClockInBundle) | lduer | MIT | 1926 | This Kimai 2 plugin provides additional features for a simpler ClockIn usage on mobile screens | not ported: it works only with Kimai 1 |
-| [KimaiExpensesCommunityBundle](https://github.com/schrauger/KimaiExpensesCommunityBundle) | schrauger | MIT (only in `composer.json`) | 1989 | Free self-hosted expense tracking plugin for Kimai | |
-| [kimai-odt-templates-bundle](https://github.com/FaliseDotCom/kimai-odt-templates-bundle) | FaliseDotCom | MIT | 2042 | Exports and invoices from OpenDocument text templates (.odt), made in LibreOffice Writer | |
-| [PeriodInsertBundle](https://github.com/lnNgyn1/PeriodInsertBundle) | lnNgyn1 | MIT | 2260 | A plugin for Kimai which generates entries for a given time-period | |
-| [kimai-google-calendar-plugin](https://github.com/vonbraunlabs/kimai-google-calendar-plugin) | vonbraunlabs | MIT | 2430 | Imports Google Calendar events and completed Google Tasks as timesheet records in Kimai | |
-| [kimai-plugin-mcp-server](https://github.com/mcbyte-it/kimai-plugin-mcp-server) | mcbyte-it | AGPL-3.0 | 2485 | Model Context Protocol server plugin for Kimai | |
-| [kimai-mobile-gps-info-bundle](https://github.com/cloudrizon/kimai-mobile-gps-info-bundle) | cloudrizon | MIT | 2548 | GPS location tracking for Kimai timesheet entries from mobile clients | |
-| [kimai-contracts](https://github.com/mranner/kimai-contracts) | mranner | BSD-2-Clause | 2579 | Kimai plugin: recurring customer contracts (hosting, domains, licenses) with purchase prices per license, read | |
-| [CustomerPortalBundle](https://github.com/Keleo/CustomerPortalBundle) | Keleo | MIT | 2669 | Share timesheets and statistics via URLs | |
-| [AbsencesBundle](https://github.com/moui/AbsencesBundle) | moui | MIT | 2747 | Company holiday calendar and per-person absences (full or partial days) for Kimai, fed into Kimai's working ti | |
-| [kimai-inline-timesheet-edit-bundle](https://github.com/FaliseDotCom/kimai-inline-timesheet-edit-bundle) | FaliseDotCom | MIT | 3434 | Edit your own Kimai records directly in the record list: click a record, Tab between its fields and press Ente | |
-| [RemoteWorkBundle](https://github.com/kevinpapst/RemoteWorkBundle) | kevinpapst | MIT | 3489 | Remote Work plugin for Kimai - track homeoffice and business trips | |
-| [kimai-kanban-bundle](https://github.com/mattheusrocha2/kimai-kanban-bundle) | mattheusrocha2 | MIT | 3641 | Kanban board and task lists (Trello-style, with checklists and native Kimai time tracking) for Kimai | |
-| [HappinessBundle](https://github.com/happiness/HappinessBundle) | happiness | MIT (only in `composer.json`) | 3668 | Customizes various aspects of Kimai | |
+| [KimaiExpensesCommunityBundle](https://github.com/schrauger/KimaiExpensesCommunityBundle) | schrauger | MIT (only in `composer.json`) | 1989 | Free self-hosted expense tracking plugin for Kimai | ported: [`expenses`](expenses) |
+| [kimai-odt-templates-bundle](https://github.com/FaliseDotCom/kimai-odt-templates-bundle) | FaliseDotCom | MIT | 2042 | Exports and invoices from OpenDocument text templates (.odt), made in LibreOffice Writer | ported: [`odt-templates`](odt-templates) |
+| [PeriodInsertBundle](https://github.com/lnNgyn1/PeriodInsertBundle) | lnNgyn1 | MIT | 2260 | A plugin for Kimai which generates entries for a given time-period | ported: [`period-insert`](period-insert) |
+| [kimai-google-calendar-plugin](https://github.com/vonbraunlabs/kimai-google-calendar-plugin) | vonbraunlabs | MIT | 2430 | Imports Google Calendar events and completed Google Tasks as timesheet records in Kimai | ported: [`google-calendar`](google-calendar) |
+| [kimai-plugin-mcp-server](https://github.com/mcbyte-it/kimai-plugin-mcp-server) | mcbyte-it | AGPL-3.0 | 2485 | Model Context Protocol server plugin for Kimai | ported: [`mcp-server`](mcp-server) |
+| [kimai-mobile-gps-info-bundle](https://github.com/cloudrizon/kimai-mobile-gps-info-bundle) | cloudrizon | MIT | 2548 | GPS location tracking for Kimai timesheet entries from mobile clients | ported: [`mobile-gps`](mobile-gps) |
+| [kimai-contracts](https://github.com/mranner/kimai-contracts) | mranner | BSD-2-Clause | 2579 | Kimai plugin: recurring customer contracts (hosting, domains, licenses) with purchase prices per license, read | ported: [`contracts`](contracts) |
+| [CustomerPortalBundle](https://github.com/Keleo/CustomerPortalBundle) | Keleo | MIT | 2669 | Share timesheets and statistics via URLs | ported: [`customer-portal`](customer-portal) |
+| [AbsencesBundle](https://github.com/moui/AbsencesBundle) | moui | MIT | 2747 | Company holiday calendar and per-person absences (full or partial days) for Kimai, fed into Kimai's working ti | ported: [`absences`](absences) |
+| [kimai-inline-timesheet-edit-bundle](https://github.com/FaliseDotCom/kimai-inline-timesheet-edit-bundle) | FaliseDotCom | MIT | 3434 | Edit your own Kimai records directly in the record list: click a record, Tab between its fields and press Ente | ported: [`inline-edit`](inline-edit) |
+| [RemoteWorkBundle](https://github.com/kevinpapst/RemoteWorkBundle) | kevinpapst | MIT | 3489 | Remote Work plugin for Kimai - track homeoffice and business trips | ported: [`remote-work`](remote-work) |
+| [kimai-kanban-bundle](https://github.com/mattheusrocha2/kimai-kanban-bundle) | mattheusrocha2 | MIT | 3641 | Kanban board and task lists (Trello-style, with checklists and native Kimai time tracking) for Kimai | ported: [`kanban`](kanban) |
+| [HappinessBundle](https://github.com/happiness/HappinessBundle) | happiness | MIT (only in `composer.json`) | 3668 | Customizes various aspects of Kimai | ported: [`happiness`](happiness) |
 | [WeeklyPlanningBundle](https://github.com/moui/WeeklyPlanningBundle) | moui | MIT | 3934 | Weekly capacity planning for Kimai: per-person project allocations, assignment rollups with budget forecasts,  | |
 | [RevenueBundle](https://github.com/BeckeBauer/RevenueBundle) | BeckeBauer | MIT | 4301 | Record partial payments, write-offs and corrections for invoices and evaluate your revenue by date of payment | |
-| [kimai-quick-timer-bar-bundle](https://github.com/FaliseDotCom/kimai-quick-timer-bar-bundle) | FaliseDotCom | MIT | 4418 | Quick start bar for Kimai: type what you are working on, pick a project and press start | |
+| [kimai-quick-timer-bar-bundle](https://github.com/FaliseDotCom/kimai-quick-timer-bar-bundle) | FaliseDotCom | MIT | 4418 | Quick start bar for Kimai: type what you are working on, pick a project and press start | ported: [`quick-timer-bar`](quick-timer-bar) |
 | [kimai-client-report](https://github.com/websystemspl/kimai-client-report) | websystemspl | MIT | 4569 | Share a time report with a client under a public link (web page or PDF), plus an internal work report for the  | |
 | [kimai-stripe-connector](https://github.com/wesley-dean/kimai-stripe-connector) | wesley-dean | CC0-1.0 | 5120 | Kimai plugin for Stripe Payment Links and conservative payment reconciliation | |
 | [kimai-abrechnung-bundle](https://github.com/shrippen/kimai-abrechnung-bundle) | shrippen | GPL-3.0 | 5550 | Kimai plugin: Billing overview for billable, unfinished-export timesheets grouped by customer | |
@@ -157,3 +157,5 @@ plugin in Kimai 2.78, with these exceptions:
 - `simple-accounting`: the port needs the right `view_invoice` and refuses a
   request from another site.
 - `grades-reviews`: the port has its own `User-Agent`.
+- `mcp-server`: after a tool replaced the tags of a record, the original gives
+  them as an object with numbers as names. The port always gives a list.

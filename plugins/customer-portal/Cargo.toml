@@ -1,0 +1,37 @@
+[package]
+name = "rustmai-customer-portal"
+version = "4.7.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Share timesheets and statistics via URLs"
+homepage = "https://www.kimai.org/store/customer-portal.html"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "customer_portal"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+php2rs-doctrine-dbal.workspace = true
+php2rs-doctrine-orm.workspace = true
+symfony-doctrine-bridge.workspace = true
+symfony-form.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-options-resolver.workspace = true
+symfony-password-hasher.workspace = true
+symfony-security-core.workspace = true
+symfony-validator.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+twig_intl_extra.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

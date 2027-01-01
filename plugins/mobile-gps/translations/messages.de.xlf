@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+    <file source-language="en" target-language="de" datatype="plaintext" original="messages.de.xlf">
+        <body>
+            <trans-unit id="gps.tracking" resname="gps.tracking">
+                <source>gps.tracking</source>
+                <target>GPS-Tracking</target>
+            </trans-unit>
+            <trans-unit id="gps.tracking_enabled" resname="gps.tracking_enabled">
+                <source>gps.tracking_enabled</source>
+                <target>GPS-Tracking aktivieren</target>
+            </trans-unit>
+            <trans-unit id="gps.tracking_enabled.help" resname="gps.tracking_enabled.help">
+                <source>gps.tracking_enabled.help</source>
+                <target>GPS-Standortverfolgung für Zeiterfassungseinträge aktivieren (globale Einstellung)</target>
+            </trans-unit>
+            <trans-unit id="gps.user_tracking_enabled" resname="gps.user_tracking_enabled">
+                <source>gps.user_tracking_enabled</source>
+                <target>GPS-Tracking aktiviert</target>
+            </trans-unit>
+            <trans-unit id="gps.user_tracking_enabled.help" resname="gps.user_tracking_enabled.help">
+                <source>gps.user_tracking_enabled.help</source>
+                <target>GPS-Tracking für diesen Benutzer erlauben (erfordert aktivierte globale Einstellung)</target>
+            </trans-unit>
+            <trans-unit id="gps_edit_user_preference" resname="gps_edit_user_preference">
+                <source>gps_edit_user_preference</source>
+                <target>GPS-Tracking-Einstellung für Benutzer bearbeiten</target>
+            </trans-unit>
+            <trans-unit id="gps_view_data" resname="gps_view_data">
+                <source>gps_view_data</source>
+                <target>GPS-Standortdaten anzeigen</target>
+            </trans-unit>
+            <trans-unit id="gps_edit_data" resname="gps_edit_data">
+                <source>gps_edit_data</source>
+                <target>GPS-Standortdaten bearbeiten</target>
+            </trans-unit>
+            <trans-unit id="gps.start_location" resname="gps.start_location">
+                <source>gps.start_location</source>
+                <target>GPS-Startposition</target>
+            </trans-unit>
+            <trans-unit id="gps.stop_location" resname="gps.stop_location">
+                <source>gps.stop_location</source>
+                <target>GPS-Stoppposition</target>
+            </trans-unit>
+            <trans-unit id="gps.coordinate_format_invalid" resname="gps.coordinate_format_invalid">
+                <source>gps.coordinate_format_invalid</source>
+                <target>Ungültiges GPS-Format. Erwartet: "Breitengrad,Längengrad"</target>
+            </trans-unit>
+            <trans-unit id="gps.map.title" resname="gps.map.title">
+                <source>gps.map.title</source>
+                <target>GPS-Standortkarte</target>
+            </trans-unit>
+            <trans-unit id="gps.map.start_marker" resname="gps.map.start_marker">
+                <source>gps.map.start_marker</source>
+                <target>Startposition</target>
+            </trans-unit>
+            <trans-unit id="gps.map.stop_marker" resname="gps.map.stop_marker">
+                <source>gps.map.stop_marker</source>
+                <target>Stoppposition</target>
+            </trans-unit>
+            <trans-unit id="gps.map.no_data" resname="gps.map.no_data">
+                <source>gps.map.no_data</source>
+                <target>Keine GPS-Daten verfügbar</target>
+            </trans-unit>
+            <trans-unit id="gps.map.load_error" resname="gps.map.load_error">
+                <source>gps.map.load_error</source>
+                <target>Karte konnte nicht geladen werden</target>
+            </trans-unit>
+            <trans-unit id="gps.user_tracking.help.explanation" resname="gps.user_tracking.help.explanation">
+                <source>gps.user_tracking.help.explanation</source>
+                <target>GPS-Tracking erfordert sowohl die globale als auch die Benutzereinstellung aktiviert.</target>
+            </trans-unit>
+            <trans-unit id="gps.user_tracking.effective_status" resname="gps.user_tracking.effective_status">
+                <source>gps.user_tracking.effective_status</source>
+                <target>Effektiver Status</target>
+            </trans-unit>
+            <trans-unit id="gps.user_tracking.status.active" resname="gps.user_tracking.status.active">
+                <source>gps.user_tracking.status.active</source>
+                <target>Aktiv</target>
+            </trans-unit>
+            <trans-unit id="gps.user_tracking.status.inactive" resname="gps.user_tracking.status.inactive">
+                <source>gps.user_tracking.status.inactive</source>
+                <target>Inaktiv</target>
+            </trans-unit>
+            <trans-unit id="gps.user_tracking.status.global_disabled" resname="gps.user_tracking.status.global_disabled">
+                <source>gps.user_tracking.status.global_disabled</source>
+                <target>(globales Tracking ist deaktiviert)</target>
+            </trans-unit>
+            <trans-unit id="gps.geofence_enabled" resname="gps.geofence_enabled">
+                <source>gps.geofence_enabled</source>
+                <target>Geofence-Grenze aktivieren</target>
+            </trans-unit>
+            <trans-unit id="gps.geofence_enabled.help" resname="gps.geofence_enabled.help">
+                <source>gps.geofence_enabled.help</source>
+                <target>Arbeitsplatzgrenze aktivieren, um Benutzer zu benachrichtigen, wenn sie sich ausserhalb des definierten Bereichs befinden</target>
+            </trans-unit>
+            <trans-unit id="gps.geofence_center_lat" resname="gps.geofence_center_lat">
+                <source>gps.geofence_center_lat</source>
+                <target>Breitengrad (Zentrum)</target>
+            </trans-unit>
+            <trans-unit id="gps.geofence_center_lat.help" resname="gps.geofence_center_lat.help">
+                <source>gps.geofence_center_lat.help</source>
+                <target>Breitengrad des Geofence-Mittelpunkts in Dezimalgrad (-90 bis 90)</target>
+            </trans-unit>
+            <trans-unit id="gps.geofence_center_lng" resname="gps.geofence_center_lng">
+                <source>gps.geofence_center_lng</source>
+                <target>Laengengrad (Zentrum)</target>
+            </trans-unit>
+            <trans-unit id="gps.geofence_center_lng.help" resname="gps.geofence_center_lng.help">
+                <source>gps.geofence_center_lng.help</source>
+                <target>Laengengrad des Geofence-Mittelpunkts in Dezimalgrad (-180 bis 180)</target>
+            </trans-unit>
+            <trans-unit id="gps.geofence_radius" resname="gps.geofence_radius">
+                <source>gps.geofence_radius</source>
+                <target>Radius (Meter)</target>
+            </trans-unit>
+            <trans-unit id="gps.geofence_radius.help" resname="gps.geofence_radius.help">
+                <source>gps.geofence_radius.help</source>
+                <target>Grenzradius um den Mittelpunkt in Metern (10-1000)</target>
+            </trans-unit>
+            <trans-unit id="gps.geofence_notify_after" resname="gps.geofence_notify_after">
+                <source>gps.geofence_notify_after</source>
+                <target>Benachrichtigen nach (Minuten)</target>
+            </trans-unit>
+            <trans-unit id="gps.geofence_notify_after.help" resname="gps.geofence_notify_after.help">
+                <source>gps.geofence_notify_after.help</source>
+                <target>Minuten, die der Benutzer innerhalb der Grenze bleiben muss, bevor die Benachrichtigung ausgeloest wird (0=sofort, max 60)</target>
+            </trans-unit>
+            <trans-unit id="gps.geofence_restrict_mobile_tracking" resname="gps.geofence_restrict_mobile_tracking">
+                <source>gps.geofence_restrict_mobile_tracking</source>
+                <target>Mobile Zeiterfassung einschraenken</target>
+            </trans-unit>
+            <trans-unit id="gps.geofence_restrict_mobile_tracking.help" resname="gps.geofence_restrict_mobile_tracking.help">
+                <source>gps.geofence_restrict_mobile_tracking.help</source>
+                <target>Verhindern, dass mobile Benutzer die Zeiterfassung ausserhalb der Geofence-Grenze starten</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

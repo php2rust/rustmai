@@ -28,16 +28,16 @@ const JSON_DEPTH: usize = 512;
 
 /// The search that gives the list.
 #[derive(Debug, Default)]
-pub(super) struct Search {
+pub struct Search {
     /// The default search of the user, which the page can delete.
-    pub(super) bookmark: Option<Bookmark>,
+    pub bookmark: Option<Bookmark>,
     /// The list is that of the default search.
-    pub(super) is_bookmark: bool,
+    pub is_bookmark: bool,
 }
 
 /// The query as the templates read it. `filters` is the number of filters
 /// (`countFilter()`).
-pub(super) fn query_object(
+pub fn query_object(
     class: &'static str,
     query: &BaseQuery,
     filters: i64,
@@ -91,7 +91,7 @@ fn content(form: &FormRef) -> Result<String, Throwable> {
 /// # Errors
 ///
 /// A parameter is not valid, or what the form and the database report.
-pub(super) fn handle_search(
+pub fn handle_search(
     services: &Services,
     request: &RequestHandle,
     user: &User,

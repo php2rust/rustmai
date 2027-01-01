@@ -98,6 +98,7 @@ impl Plugin for PersonalCalendarPref {
                     Arc::new(not_blank),
                     Arc::new(SettingRule::new(SettingFormat::Time)),
                 ],
+                is_enabled: true,
             });
         }
         Ok(fields)

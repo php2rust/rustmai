@@ -20,7 +20,6 @@ use crate::doctrine::entity::id_of;
 use crate::doctrine::mapping::CUSTOMER;
 use crate::error::throwable;
 use crate::form::project::PROJECT_EDIT_FORM;
-use crate::own_field;
 use crate::services::Services;
 
 /// `createEditForm($project, $currency)`.
@@ -97,7 +96,7 @@ pub(super) fn edit(
     arguments: &[Value],
 ) -> Result<Response, Throwable> {
     let project = PAGES.granted(services, arguments, "edit")?;
-    own_field::load(&services.configuration, &project).map_err(throwable)?;
+    services.load_own_fields(&project)?;
     let form = edit_form(services, request, &project)?;
     if is_sent(request, &form)? {
         let service = services.project_service(request, &signed_in(services)?)?;

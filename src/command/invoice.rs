@@ -27,11 +27,10 @@ use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::entity::{id, read_text, related};
 use crate::doctrine::mapping::{CUSTOMER, INVOICE_TEMPLATE, PROJECT};
 use crate::error::throwable;
+use crate::invoice::entry;
 use crate::invoice::model::Query;
 use crate::repository::query::{Order, State, TimesheetQuery};
-use crate::repository::timesheet;
 use crate::search_term::SearchTerm;
-use crate::timesheet::record::Timesheet;
 use crate::user::User;
 
 type Outcome<T> = std::result::Result<T, Stop>;
@@ -134,10 +133,10 @@ fn active(
     query: &Query,
     subject: Subject,
 ) -> std::result::Result<Vec<Object>, Thrown> {
-    let records = timesheet::find_all(&environment.services.database, &query.records)?;
+    let entries = entry::find_all(&environment.services.database, &query.records)?;
     let (mut known, mut entities) = (Vec::new(), Vec::new());
-    for record in records {
-        let project = Timesheet::from_object(record).project()?;
+    for entry in entries {
+        let project = entry.project;
         let entity = match (subject, project) {
             (Subject::Customer, Some(project)) => related(&project, "customer")?,
             (_, project) => project,
@@ -267,7 +266,7 @@ impl Job {
     ) -> std::result::Result<Option<Vec<Cell>>, Throwable> {
         let (services, request) = (&self.environment.services, &self.environment.request);
         let mut model = model(services, &self.user, query, customer)?;
-        if model.records.is_empty() {
+        if model.entries.is_empty() {
             return Ok(None);
         }
         if let Some(files) = &self.preview {

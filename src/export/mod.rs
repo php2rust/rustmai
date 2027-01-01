@@ -14,7 +14,9 @@ pub mod summary;
 pub mod template;
 pub mod xlsx;
 
-use std::fmt;
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::{env, fmt, iter};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use serde_json::{Map, Value as Json};
@@ -24,13 +26,14 @@ use symfony_http_kernel::exception::Throwable;
 
 pub use self::cell::Cell;
 use self::columns::Column;
+use crate::controller::timesheet_export::file_name;
 use crate::doctrine::RequestDatabase;
 use crate::plugin::{Plugin, plugins};
 use crate::repository::query::TimesheetQuery;
 use crate::services::Services;
 use crate::timesheet::record::Timesheet;
 use crate::user::User;
-use crate::{json, locales};
+use crate::{json, locales, settings};
 
 /// A file that a spreadsheet program can read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -111,14 +114,43 @@ pub struct OwnExport<'a> {
     pub records: &'a [Timesheet],
 }
 
+impl OwnExport<'_> {
+    /// `ExportFilename`: the name of the file without its extension.
+    ///
+    /// # Errors
+    ///
+    /// What the database reports.
+    pub fn file_name(&self) -> Result<String, Thrown> {
+        file_name(self.services, self.query)
+    }
+}
+
+/// The directory for the documents when `EXPORT_DOCUMENT_DIR` is not set.
+const DEFAULT_DOCUMENT_DIRECTORY: &str = "var/export";
+
+/// The directories with the documents for exports, from which plugins can make
+/// files. The first ones are those of the settings, and the last one is for
+/// uploads.
+pub fn document_directories() -> Vec<PathBuf> {
+    let settings = settings::current();
+    let directories = settings.map_or(&[][..], |settings| &settings.export_documents);
+    let uploads = env::var_os("EXPORT_DOCUMENT_DIR").filter(|directory| !directory.is_empty());
+    let uploads = uploads.map_or_else(|| DEFAULT_DOCUMENT_DIRECTORY.into(), PathBuf::from);
+    directories
+        .iter()
+        .cloned()
+        .chain(iter::once(uploads))
+        .collect()
+}
+
 /// `TimesheetExportInterface` and `ExportRendererInterface`: a format that a
 /// plugin makes.
-pub trait OwnExporter: Sync {
+pub trait OwnExporter: Send + Sync {
     /// `getId()`.
-    fn id(&self) -> &'static str;
+    fn id(&self) -> String;
 
     /// `getTitle()`.
-    fn title(&self) -> &'static str;
+    fn title(&self) -> String;
 
     /// `getType()`: the group of the buttons, such as `html` or `pdf`.
     fn group(&self) -> &'static str;
@@ -132,8 +164,8 @@ pub trait OwnExporter: Sync {
 }
 
 /// The format of a plugin in [`Kind`].
-#[derive(Clone, Copy)]
-pub struct OwnKind(pub &'static dyn OwnExporter);
+#[derive(Clone)]
+pub struct OwnKind(pub Arc<dyn OwnExporter>);
 
 impl fmt::Debug for OwnKind {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -253,12 +285,12 @@ fn spreadsheet(format: FileFormat) -> Result<Exporter, Thrown> {
 
 /// The formats of the plugins.
 fn own(
-    formats: impl Fn(&dyn Plugin) -> &'static [&'static dyn OwnExporter],
+    formats: impl Fn(&dyn Plugin) -> Vec<Arc<dyn OwnExporter>>,
 ) -> impl Iterator<Item = Exporter> {
     let formats = plugins().iter().flat_map(move |plugin| formats(&**plugin));
     formats.map(|format| Exporter {
-        title: format.title().to_owned(),
-        ..Exporter::built_in(format.id(), Kind::Own(OwnKind(*format)))
+        title: format.title(),
+        ..Exporter::built_in(&format.id(), Kind::Own(OwnKind(format)))
     })
 }
 

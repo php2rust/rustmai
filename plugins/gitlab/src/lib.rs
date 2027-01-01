@@ -9,7 +9,7 @@ use kimai_rs::configuration::SystemConfiguration;
 use kimai_rs::doctrine::RequestDatabase;
 use kimai_rs::doctrine::entity::{related, text};
 use kimai_rs::http_client;
-use kimai_rs::own_field::{self, OwnField, Owner};
+use kimai_rs::own_field::{self, FieldContext, OwnField, Owner};
 use kimai_rs::plugin::{Event, Kind, Metadata, Moment, Plugin};
 use kimai_rs::system_setting::{Section, Setting};
 use kimai_rs::twig::translator::Messages;
@@ -155,7 +155,7 @@ impl Plugin for GitLab {
 
     fn own_fields(
         &self,
-        configuration: &SystemConfiguration,
+        context: &FieldContext<'_>,
         owner: Owner,
         _: &Object,
     ) -> Result<Vec<OwnField>, Thrown> {
@@ -164,7 +164,7 @@ impl Plugin for GitLab {
             Owner::Timesheet => (ISSUE, "GitLab issue ID"),
             _ => return Ok(Vec::new()),
         };
-        if !configuration.find(TOKEN).is_truthy() {
+        if !context.configuration.find(TOKEN).is_truthy() {
             return Ok(Vec::new());
         }
         Ok(vec![OwnField {

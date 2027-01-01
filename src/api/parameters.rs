@@ -24,6 +24,8 @@ pub enum Rule {
     DateTime,
     /// The same, or `Y-m-d`.
     DateOrDateTime,
+    /// `\d{4}-\d{2}-\d{2}`.
+    Day,
 }
 
 impl Rule {
@@ -38,6 +40,13 @@ impl Rule {
             Self::Digits => is_number(),
             Self::DigitsOr(word) => line == word || is_number(),
             Self::OneOf(words) => words.contains(&line),
+            Self::Day => {
+                let parts = line.split('-').map(|part| {
+                    let is_number = part.chars().all(char::is_numeric);
+                    is_number.then(|| part.chars().count())
+                });
+                parts.eq([Some(4), Some(2), Some(2)])
+            }
             Self::DateTime => is_date(text, DATE_FORMAT),
             Self::DateOrDateTime => is_date(text, DATE_FORMAT) || is_date(text, "Y-m-d"),
         }

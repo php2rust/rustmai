@@ -4,8 +4,7 @@
 
 use std::sync::Arc;
 
-use kimai_rs::configuration::SystemConfiguration;
-use kimai_rs::own_field::{Location, OwnField, Owner};
+use kimai_rs::own_field::{FieldContext, Location, OwnField, Owner};
 use kimai_rs::plugin::{Metadata, Plugin};
 use php2rs_compatibility_tools::value::{Object, Thrown, php_array};
 use symfony_form::extension::core::types::text_type;
@@ -37,7 +36,7 @@ impl Plugin for CustomFields {
 
     fn own_fields(
         &self,
-        _: &SystemConfiguration,
+        _: &FieldContext<'_>,
         owner: Owner,
         _: &Object,
     ) -> Result<Vec<OwnField>, Thrown> {

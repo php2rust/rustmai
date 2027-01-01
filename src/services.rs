@@ -40,7 +40,7 @@ use crate::form::{self, FormContext, PERMISSIONS};
 use crate::kernel::LateKernel;
 use crate::mail::KimaiMailer;
 use crate::mail::notification::SecurityNotificationMailer;
-use crate::own_field::Location;
+use crate::own_field::{self, FieldContext, Location};
 use crate::project::duplication::ProjectDuplicationService;
 use crate::project::service::ProjectService;
 use crate::repository::query::Viewer;
@@ -53,7 +53,7 @@ use crate::trusted_hosts::trust;
 use crate::twig::Renderer;
 use crate::twig::encore::Entrypoints;
 use crate::twig::translator::RequestTranslator;
-use crate::user::service::{UserService, add_default_preferences};
+use crate::user::service::{UserService, add_default_preferences, show_rates};
 use crate::user::{User, preference};
 use crate::validator::RuleContext;
 use crate::validator::meta_field::MetaFieldValidator;
@@ -292,6 +292,28 @@ impl Services {
         })
     }
 
+    /// `PrepareUserEvent` for the user of the request: the entity gets the
+    /// preferences that are not stored. It does not show those with the rates
+    /// if the user cannot change them.
+    ///
+    /// # Errors
+    ///
+    /// What the database or a voter reports.
+    pub fn prepare_user(&self) -> Result<(), Throwable> {
+        let Some(user) = self.current_user()? else {
+            return Ok(());
+        };
+        let manager = self.database.manager().map_err(throwable)?;
+        let entity = run_now(manager.find(USER, Value::Int(user.id()))).map_err(throwable)?;
+        let Some(entity) = entity else {
+            return Ok(());
+        };
+        let has_rates = self.is_granted_on("hourly-rate", &Value::Object(entity.clone()))?;
+        add_default_preferences(&self.configuration, &entity)
+            .and_then(|()| show_rates(&entity, has_rates))
+            .map_err(throwable)
+    }
+
     /// The user with the teams.
     ///
     /// # Errors
@@ -518,6 +540,25 @@ impl Services {
         self.checker
             .is_granted(&Value::from(attribute), subject, None)
             .map_err(throwable)
+    }
+
+    /// `loadMetaFields($entity)`: gives an entity the fields of the plugins.
+    ///
+    /// # Errors
+    ///
+    /// What a plugin or the database reports.
+    pub fn load_own_fields(&self, entity: &Object) -> Result<(), Throwable> {
+        let is_granted = |attribute: &str, subject: &Value| {
+            let answer = self
+                .checker
+                .is_granted(&Value::from(attribute), subject, None);
+            answer.map_err(|error| error.to_thrown())
+        };
+        let context = FieldContext {
+            configuration: &self.configuration,
+            is_granted: &is_granted,
+        };
+        own_field::load(&context, entity).map_err(throwable)
     }
 }
 

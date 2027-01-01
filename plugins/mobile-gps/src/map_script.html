@@ -1,0 +1,346 @@
+<!-- Leaflet.js for GPS Map -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script><script type="text/javascript">
+(function() {
+    'use strict';
+
+    // Reason: Track if map is already initialized to prevent duplicates
+    var mapInitialized = false;
+
+    /**
+     * Initialize GPS maps when DOM is ready AND watch for modals.
+     * Kimai loads edit forms in Bootstrap modals via AJAX, so we need
+     * to detect when GPS fields appear dynamically.
+     */
+    document.addEventListener('DOMContentLoaded', function() {
+        // Try immediately (for non-modal pages)
+        tryInitGpsMaps();
+
+        // Reason: Watch for Kimai's modal forms loaded via AJAX
+        // Use MutationObserver to detect when GPS fields are added to DOM
+        var observer = new MutationObserver(function(mutations) {
+            for (var i = 0; i < mutations.length; i++) {
+                var mutation = mutations[i];
+                if (mutation.addedNodes.length > 0) {
+                    // Reason: Check if any added node contains GPS fields
+                    for (var j = 0; j < mutation.addedNodes.length; j++) {
+                        var node = mutation.addedNodes[j];
+                        if (node.nodeType === 1) { // Element node
+                            if (node.querySelector &&
+                                (node.querySelector('input[name*="[gps_start_location]"]') ||
+                                 node.querySelector('input[name*="[gps_stop_location]"]'))) {
+                                // Reason: Reset flag when modal closes and reopens
+                                mapInitialized = false;
+                                setTimeout(tryInitGpsMaps, 100);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+
+        // Reason: Also listen for Bootstrap modal events (Kimai uses Bootstrap)
+        document.addEventListener('shown.bs.modal', function(e) {
+            mapInitialized = false;
+            setTimeout(tryInitGpsMaps, 100);
+        });
+    });
+
+    /**
+     * Try to initialize GPS maps if fields are present.
+     * Guards against multiple initializations.
+     */
+    function tryInitGpsMaps() {
+        if (mapInitialized) {
+            return;
+        }
+
+        var fields = findGpsFields();
+        if (!fields.startField && !fields.stopField) {
+            return;
+        }
+
+        // Reason: Check if map container already exists (prevent duplicates)
+        var existingContainer = document.querySelector('.gps-map-container');
+        if (existingContainer) {
+            return;
+        }
+
+        mapInitialized = true;
+        initGpsMaps();
+    }
+
+    /**
+     * Main entry point for GPS map initialization.
+     * Detects GPS fields and renders map if data is available.
+     * Uses retry mechanism to wait for Kimai to populate form values via AJAX.
+     */
+    function initGpsMaps() {
+        var fields = findGpsFields();
+
+        // Reason: Only proceed if we found at least one GPS field
+        if (!fields.startField && !fields.stopField) {
+            return;
+        }
+
+        // Reason: Create map container first so user sees loading spinner
+        var lastField = fields.stopField || fields.startField;
+        var container = createMapContainer(lastField);
+
+        // Reason: Try to render map with retry mechanism for AJAX-populated values
+        tryRenderMap(container, fields, 0);
+    }
+
+    /**
+     * Attempt to render map, retrying if values not yet populated.
+     * Kimai populates form field values via AJAX after modal loads,
+     * so we need to wait and retry until values are available.
+     *
+     * @param {HTMLElement} container - The map container element
+     * @param {Object} fields - Object with startField and stopField elements
+     * @param {number} attempt - Current retry attempt (0-4, max 5 attempts)
+     */
+    function tryRenderMap(container, fields, attempt) {
+        var startCoords = parseCoordinates(fields.startField ? fields.startField.value : '');
+        var stopCoords = parseCoordinates(fields.stopField ? fields.stopField.value : '');
+
+        // Reason: If we have valid coordinates, render the map immediately
+        if (startCoords || stopCoords) {
+            renderMap(container, startCoords, stopCoords);
+            return;
+        }
+
+        // Reason: Retry with exponential backoff (100, 200, 400, 800, 1600ms)
+        // Total wait time: ~3.1 seconds before giving up
+        if (attempt < 5) {
+            var delay = 100 * Math.pow(2, attempt);
+            setTimeout(function() {
+                tryRenderMap(container, fields, attempt + 1);
+            }, delay);
+            return;
+        }
+
+        // Reason: After 5 attempts, show empty state (truly no GPS data)
+        showEmptyState(container);
+    }
+
+    /**
+     * Find GPS input fields in the form.
+     * Kimai renders meta fields with names like: timesheet[metaFields][gps_start_location][value]
+     * The field name contains the meta field name but ends with [value].
+     *
+     * @returns {Object} Object with startField and stopField elements (or null)
+     */
+    function findGpsFields() {
+        return {
+            startField: document.querySelector('input[name*="[gps_start_location]"]'),
+            stopField: document.querySelector('input[name*="[gps_stop_location]"]')
+        };
+    }
+
+    /**
+     * Parse GPS coordinates from "lat,lng" string format.
+     *
+     * @param {string} value - Coordinate string (e.g., "52.5162748,13.3774573")
+     * @returns {Object|null} Object with lat/lng properties or null if invalid
+     */
+    function parseCoordinates(value) {
+        if (!value || !value.trim()) {
+            return null;
+        }
+
+        var parts = value.split(',');
+        if (parts.length !== 2) {
+            return null;
+        }
+
+        var lat = parseFloat(parts[0].trim());
+        var lng = parseFloat(parts[1].trim());
+
+        if (isNaN(lat) || isNaN(lng)) {
+            return null;
+        }
+
+        return { lat: lat, lng: lng };
+    }
+
+    /**
+     * Create the map container div and insert it after the GPS fields.
+     *
+     * @param {HTMLElement} afterElement - Element to insert after
+     * @returns {HTMLElement} The created container element
+     */
+    function createMapContainer(afterElement) {
+        var container = document.createElement('div');
+        container.className = 'gps-map-container';
+        container.innerHTML =
+            '<div class="gps-map-header">' +
+                '<i class="fas fa-map-marker-alt"></i> GPS Location Map' +
+            '</div>' +
+            '<div class="gps-map-wrapper">' +
+                '<div class="gps-map-loading">' +
+                    '<div class="gps-map-spinner"></div>' +
+                '</div>' +
+                '<div id="gps-map-display" class="gps-map"></div>' +
+            '</div>' +
+            '<div class="gps-map-empty" style="display:none;">' +
+                '<i class="fas fa-map-marked-alt"></i>' +
+                '<span>No GPS data available</span>' +
+            '</div>';
+
+        // Reason: Find the form group (mb-3) container to insert after
+        var formGroup = afterElement.closest('.mb-3');
+        if (formGroup && formGroup.parentNode) {
+            formGroup.parentNode.insertBefore(container, formGroup.nextSibling);
+        } else {
+            // Fallback: insert after the element's parent
+            afterElement.parentNode.insertBefore(container, afterElement.parentNode.nextSibling);
+        }
+
+        return container;
+    }
+
+    /**
+     * Show the empty state message when no GPS data is available.
+     *
+     * @param {HTMLElement} container - The map container element
+     */
+    function showEmptyState(container) {
+        var wrapperDiv = container.querySelector('.gps-map-wrapper');
+        var emptyDiv = container.querySelector('.gps-map-empty');
+
+        if (wrapperDiv) {
+            wrapperDiv.style.display = 'none';
+        }
+        if (emptyDiv) {
+            emptyDiv.style.display = 'block';
+        }
+    }
+
+    /**
+     * Hide loading indicator to reveal the map underneath.
+     *
+     * @param {HTMLElement} container - The map container element
+     */
+    function hideLoading(container) {
+        var loadingDiv = container.querySelector('.gps-map-loading');
+        if (loadingDiv) {
+            loadingDiv.classList.add('hidden');
+        }
+    }
+
+    /**
+     * Render the Leaflet map with GPS markers.
+     *
+     * @param {HTMLElement} container - The map container element
+     * @param {Object|null} startCoords - Start location coordinates
+     * @param {Object|null} stopCoords - Stop location coordinates
+     */
+    function renderMap(container, startCoords, stopCoords) {
+        var mapDiv = container.querySelector('#gps-map-display');
+        if (!mapDiv) {
+            return;
+        }
+
+        // Reason: Check if Leaflet is available
+        if (typeof L === 'undefined') {
+            console.error('GPS Map: Leaflet.js not loaded');
+            showEmptyState(container);
+            return;
+        }
+
+        try {
+            // Reason: Initialize map with a default center (will be adjusted by fitBounds)
+            var defaultCenter = startCoords || stopCoords;
+            var map = L.map(mapDiv).setView([defaultCenter.lat, defaultCenter.lng], 15);
+
+            // Reason: Add OpenStreetMap tile layer (free, no API key required)
+            var tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+                maxZoom: 19
+            }).addTo(map);
+
+            // Reason: Hide loading indicator when first tile loads
+            tileLayer.once('load', function() {
+                hideLoading(container);
+            });
+
+            // Reason: Fallback timeout if tiles fail to load (3 seconds)
+            setTimeout(function() {
+                hideLoading(container);
+            }, 3000);
+
+            var markers = [];
+
+            // Reason: Add start marker (green) if coordinates exist
+            if (startCoords) {
+                var startMarker = L.marker([startCoords.lat, startCoords.lng], {
+                    icon: createMarkerIcon('#28a745')
+                }).addTo(map);
+                startMarker.bindPopup('<strong>Start Location</strong>');
+                markers.push(startMarker);
+            }
+
+            // Reason: Add stop marker (red) if coordinates exist
+            if (stopCoords) {
+                var stopMarker = L.marker([stopCoords.lat, stopCoords.lng], {
+                    icon: createMarkerIcon('#dc3545')
+                }).addTo(map);
+                stopMarker.bindPopup('<strong>Stop Location</strong>');
+                markers.push(stopMarker);
+            }
+
+            // Reason: Fit map bounds to show all markers with padding
+            fitMapBounds(map, markers);
+
+        } catch (e) {
+            console.error('GPS Map: Error initializing map', e);
+            showEmptyState(container);
+        }
+    }
+
+    /**
+     * Create a custom marker icon using Font Awesome.
+     *
+     * @param {string} color - CSS color value (e.g., '#28a745')
+     * @returns {L.DivIcon} Leaflet divIcon with Font Awesome marker
+     */
+    function createMarkerIcon(color) {
+        return L.divIcon({
+            className: 'gps-marker',
+            html: '<i class="fas fa-map-marker-alt" style="color:' + color + ';font-size:28px;"></i>',
+            iconSize: [28, 28],
+            iconAnchor: [14, 28],
+            popupAnchor: [0, -28]
+        });
+    }
+
+    /**
+     * Fit the map bounds to show all markers.
+     *
+     * @param {L.Map} map - The Leaflet map instance
+     * @param {Array} markers - Array of Leaflet markers
+     */
+    function fitMapBounds(map, markers) {
+        if (markers.length === 0) {
+            return;
+        }
+
+        if (markers.length === 1) {
+            // Reason: Single marker - center on it with appropriate zoom
+            map.setView(markers[0].getLatLng(), 15);
+        } else {
+            // Reason: Multiple markers - fit bounds with padding
+            var group = L.featureGroup(markers);
+            map.fitBounds(group.getBounds().pad(0.1));
+        }
+    }
+})();
+</script>

@@ -125,7 +125,6 @@ impl TimesheetAccess {
     /// The conditions of the record itself, without the role of the user.
     fn is_possible(&self, attribute: &str, user: &User, record: &Object) -> Result<bool, Thrown> {
         let is_running = read(record, "end")?.is_null();
-        let begin = local_date(record, "begin")?;
         match attribute {
             "create" => {
                 if !self.check_both(user, record, true)? {
@@ -164,6 +163,9 @@ impl TimesheetAccess {
             "stop" => {}
             _ => return Ok(true),
         }
+        // Only here: the first call gives the dates the time zone that the
+        // record has now, and a service can change it later.
+        let begin = local_date(record, "begin")?;
         Ok(!is_project_locked(record, begin.as_ref())?)
     }
 }

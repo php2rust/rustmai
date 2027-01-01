@@ -66,8 +66,19 @@ pub struct Changes {
     warnings: Vec<String>,
 }
 
+impl Changes {
+    /// These statements after the ones of the file.
+    pub fn new(statements: impl IntoIterator<Item = &'static str>) -> Self {
+        let statements = statements.into_iter();
+        Self {
+            after: statements.map(|sql| Statement::new(sql, [])).collect(),
+            ..Self::default()
+        }
+    }
+}
+
 /// Reads the tables and gives the statements for their rows.
-type ReadChanges = fn(&Connection) -> Result<Changes, Thrown>;
+pub type ReadChanges = fn(&Connection) -> Result<Changes, Thrown>;
 
 /// The migrations of Kimai or of a plugin.
 #[derive(Clone, Copy)]
@@ -104,6 +115,13 @@ impl Migration {
             mysql: None,
             data: None,
         }
+    }
+
+    /// The same migration with statements that depend on the database.
+    #[must_use]
+    pub const fn with_changes(mut self, read: ReadChanges) -> Self {
+        self.data = Some(read);
+        self
     }
 
     /// The name in the table with the executed migrations.

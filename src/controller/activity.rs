@@ -174,7 +174,7 @@ fn index(
     let fields =
         own_field::columns(own_field::Owner::Activity, Location::List).map_err(throwable)?;
     let table = DataTable {
-        name: "activity_admin",
+        name: "activity_admin".into(),
         query: query_object(
             "App\\Repository\\Query\\ActivityQuery",
             &query.base,

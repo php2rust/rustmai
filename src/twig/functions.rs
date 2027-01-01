@@ -7,10 +7,13 @@
     reason = "the signature that a Twig callable has"
 )]
 
-use std::sync::LazyLock;
+use std::cmp::Reverse;
+use std::sync::{Arc, LazyLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
+use php2rs_compatibility_tools::value::random::random_bytes;
+use php2rs_compatibility_tools::value::url::bin2hex;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
 use symfony_security_core::user::UserInterface;
 use symfony_security_core::user::user_interface::user_value;
@@ -26,10 +29,14 @@ use crate::export::format::{hours, sanitize};
 use crate::json::{self, Document};
 use crate::menu::{self, MainMenu, MenuItem};
 use crate::plugin::{PageView, Place, plugins};
+use crate::services::Services;
 use crate::timesheet::favorite;
 use crate::user::User;
 use crate::widget::WidgetObject;
 use crate::{color, constants, format, locales, page_actions, qr_code, theme, timesheet};
+
+/// The bytes for red, green and blue.
+const COLOR_BYTES: i64 = 3;
 
 /// `tabler.icons` of `config/packages/tabler.yaml`; `-` is `_` in a name.
 static ICONS: Document = LazyLock::new(|| json::object(include_str!("../../config/icons.json")));
@@ -45,6 +52,16 @@ pub(super) fn with_extension<T>(
         .and_then(|any| any.downcast_ref::<AppExtension>())
         .ok_or_else(|| Error::logic("The application's Twig extension is not registered."))?;
     read(extension)
+}
+
+/// The services of the request, for a function of a plugin.
+///
+/// # Errors
+///
+/// The page has no request.
+pub fn services(call: &Call<'_>) -> Result<Arc<Services>, Error> {
+    let services = with_extension(call, |extension| Ok(extension.database.services()))?;
+    services.ok_or_else(|| Error::logic("There is no request."))
 }
 
 /// A string argument; an argument that is missing is an empty string.
@@ -82,12 +99,16 @@ fn plugin_content(call: &Call<'_>, name: &str) -> Result<Value, Error> {
             user: extension.page.user.as_ref().and_then(User::of),
             locale: &extension.page.locale,
             configuration: &extension.configuration,
+            database: &extension.database,
+            permissions: &extension.permissions,
             data: &extension.data,
             route: extension.page.route.as_deref(),
             twig: call.env,
         };
+        let mut plugins: Vec<_> = plugins().iter().collect();
+        plugins.sort_by_key(|plugin| Reverse(plugin.content_priority()));
         let mut content = String::new();
-        for plugin in plugins() {
+        for plugin in plugins {
             content.push_str(&plugin.content(place, &page)?);
         }
         Ok(Value::from(content))
@@ -148,11 +169,15 @@ fn icon(arguments: &[Value]) -> String {
     } else {
         ""
     };
-    let class = ICONS
-        .as_ref()
-        .ok()
-        .and_then(|icons| icons.get(&name.replace('-', "_")))
-        .and_then(serde_json::Value::as_str)
+    let alias = name.replace('-', "_");
+    let of_plugin = plugins()
+        .iter()
+        .flat_map(|plugin| plugin.icons())
+        .find(|(icon, _)| *icon == alias);
+    let of_program = || ICONS.as_ref().ok()?.get(&alias)?.as_str();
+    let class = of_plugin
+        .map(|(_, class)| *class)
+        .or_else(of_program)
         .map(str::to_owned);
     let class = class.unwrap_or_else(|| match arguments.get(2) {
         None | Some(Value::Null) => name,
@@ -477,6 +502,16 @@ pub fn javascript_configurations(call: &Call<'_>, arguments: Vec<Value>) -> R {
 
 /// `ThemeJavascriptTranslationsEvent`: the name in the scripts, the message
 /// and its domain.
+/// `random_color($input)`: always the same color for a text.
+pub fn random_color(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    if arguments.first().is_some_and(|input| !input.is_null()) {
+        return Ok(color::for_text(&text(&arguments, 0)).into());
+    }
+    let mut color = b"#".to_vec();
+    color.extend(bin2hex(&random_bytes(COLOR_BYTES)?));
+    Ok(PhpString::from(color).into())
+}
+
 const JAVASCRIPT_TRANSLATIONS: [(&str, &str, &str); 17] = [
     ("confirm", "confirm", "messages"),
     ("cancel", "cancel", "messages"),

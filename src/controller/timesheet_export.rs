@@ -230,7 +230,7 @@ fn print(
 
 /// The name of the file. It has the name of the customer, of the project and of
 /// the user if the search has only one.
-fn file_name(services: &Services, query: &TimesheetQuery) -> Result<String, Thrown> {
+pub(crate) fn file_name(services: &Services, query: &TimesheetQuery) -> Result<String, Thrown> {
     let manager = services.database.manager()?;
     let only = |class, ids: &[i64]| -> Result<Option<Object>, Thrown> {
         let [id] = ids else {

@@ -1,6 +1,7 @@
 //! `src/Activity/ActivityService.php`: creates and changes activities.
 
 use std::sync::Arc;
+use std::sync::atomic::AtomicI64;
 
 use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 use php2rs_doctrine_orm::object::construct;
@@ -10,21 +11,27 @@ use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::write;
 use crate::doctrine::mapping::ACTIVITY;
+use crate::number_generator;
 use crate::plugin::{Kind, Moment, Subject};
 use crate::repository::activity as repository;
 use crate::validator::{RuleContext, SaveError, check};
-use crate::{number_generator, own_field};
 
 /// `ActivityService`.
 pub struct ActivityService {
     rules: Arc<RuleContext>,
     validator: Arc<RecursiveValidator>,
+    /// `$generatedNumbers`.
+    generated: AtomicI64,
 }
 
 impl ActivityService {
     /// The service with the rules for the user of a request.
     pub const fn new(rules: Arc<RuleContext>, validator: Arc<RecursiveValidator>) -> Self {
-        Self { rules, validator }
+        Self {
+            rules,
+            validator,
+            generated: AtomicI64::new(0),
+        }
     }
 
     /// `createNewActivity($project)`: an activity with the next number. It is
@@ -41,7 +48,7 @@ impl ActivityService {
         if let Some(project) = project {
             write(&activity, "project", Value::Object(project.clone()))?;
         }
-        own_field::load(&self.rules.configuration, &activity)?;
+        self.rules.load_own_fields(&activity)?;
         Subject::new(&self.rules.database, Kind::Activity, &activity).notify(Moment::Create)?;
         Ok(activity)
     }
@@ -55,6 +62,7 @@ impl ActivityService {
             &format,
             "ac",
             &today,
+            &self.generated,
             || repository::count(manager),
             |number| Ok(!repository::ids_with_number(manager, number)?.is_empty()),
         )

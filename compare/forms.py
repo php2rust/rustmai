@@ -126,12 +126,12 @@ if os.environ.get("EXAMPLE_PLUGIN"):
     TABLES.append("kimai2_ext_example")
     ROWS += "SELECT id, name, records, other FROM kimai2_ext_example ORDER BY id;"
 for table in filter(None, os.environ.get("MORE_TABLES", "").split(",")):
-    # The tables of other plugins, which must have a generated id.
+    # The tables of other plugins.
     TABLES.append(table)
     columns = [line.split("\t")[:2] for line in sql(f"SHOW COLUMNS FROM {table};").splitlines()[1:]]
     ROWS += "SELECT " + ", ".join(
         f"IF(TIMESTAMPDIFF(MINUTE, `{column}`, UTC_TIMESTAMP()) IN (0, 1), 'now', `{column}`) AS `{column}`"
-        if kind == "datetime" else f"`{column}`" for column, kind in columns) + f" FROM {table} ORDER BY id;"
+        if kind == "datetime" else f"`{column}`" for column, kind in columns) + f" FROM {table} ORDER BY 1, 2;"
 FORM = "timesheet_edit_form"
 # The status that the port has for a page of a later phase.
 NOT_PORTED = 501

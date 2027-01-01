@@ -1,0 +1,7 @@
+[
+  {"name": "entries", "method": "GET", "path": "/en/inline-timesheet-edit/entries?ids=181"},
+  {"name": "options", "method": "GET", "path": "/en/inline-timesheet-edit/options"},
+  {"name": "save", "method": "POST", "path": "/en/inline-timesheet-edit/save", "body": "timesheet=181"},
+  {"name": "project", "method": "POST", "path": "/en/inline-timesheet-edit/project", "body": "name=x"},
+  {"name": "activity", "method": "POST", "path": "/en/inline-timesheet-edit/activity", "body": "name=x"}
+]

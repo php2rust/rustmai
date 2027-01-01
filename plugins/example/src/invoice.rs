@@ -3,10 +3,10 @@
 use kimai_rs::doctrine::entity::{id_of, read, read_text};
 use kimai_rs::invoice::calculator::{Calculator, sum};
 use kimai_rs::invoice::document::Document;
+use kimai_rs::invoice::entry::Entry;
 use kimai_rs::invoice::item::Item;
 use kimai_rs::invoice::model::Model;
 use kimai_rs::invoice::number::{Context, NumberGenerator};
-use kimai_rs::timesheet::record::Timesheet;
 use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array};
 
 use crate::event_log;
@@ -23,10 +23,10 @@ impl Calculator for CategoryCalculator {
         "example"
     }
 
-    fn lines(&self, records: &[Timesheet]) -> Result<Vec<Item>, Thrown> {
-        let category = |record: &Timesheet| read_text(record.object(), "category");
-        sum(records, category, |item, record| {
-            item.description = Some(category(record)?);
+    fn lines(&self, entries: &[Entry]) -> Result<Vec<Item>, Thrown> {
+        let category = |entry: &Entry| Ok(entry.category.clone());
+        sum(entries, category, |item, entry| {
+            item.description = Some(entry.category.clone());
             Ok(())
         })
     }
@@ -56,7 +56,7 @@ pub(crate) fn document() -> Document {
 
 /// The number of the records.
 fn count(model: &Model<'_>) -> i64 {
-    i64::try_from(model.records.len()).unwrap_or(i64::MAX)
+    i64::try_from(model.entries.len()).unwrap_or(i64::MAX)
 }
 
 pub(crate) fn values(model: &Model<'_>) -> Result<PhpArray, Thrown> {

@@ -1,0 +1,7 @@
+[
+  {"name": "start with a free place", "method": "POST", "path": "/api/mcp", "user": "worker", "json": {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "start_timer", "arguments": {"project": "Website", "activity": "Programming"}}}},
+  {"name": "start without a free place", "method": "POST", "path": "/api/mcp", "user": "lead", "json": {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "start_timer", "arguments": {"project": "Website", "activity": "Programming"}}}},
+  {"name": "active timers", "method": "POST", "path": "/api/mcp", "user": "lead", "json": {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "get_active_timer", "arguments": {}}}},
+  {"name": "stop the newest one", "method": "POST", "path": "/api/mcp", "user": "lead", "json": {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "stop_timer", "arguments": {}}}},
+  {"name": "update the newest one", "method": "POST", "path": "/api/mcp", "user": "lead", "json": {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "update_active_timer", "arguments": {"description": "new"}}}}
+]

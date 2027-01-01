@@ -10,13 +10,18 @@ use zip::{ZipArchive, ZipWriter};
 use super::docx::{Events, exception, read, write};
 
 /// The files of a document. Those that do not change stay as they are.
-pub(super) struct Package<'a> {
+pub struct Package<'a> {
     source: ZipArchive<Cursor<&'a [u8]>>,
     changed: BTreeMap<String, Vec<u8>>,
 }
 
 impl<'a> Package<'a> {
-    pub(super) fn open(document: &'a [u8]) -> Result<Self, Thrown> {
+    /// Opens the file.
+    ///
+    /// # Errors
+    ///
+    /// It is no ZIP file.
+    pub fn open(document: &'a [u8]) -> Result<Self, Thrown> {
         Ok(Self {
             source: ZipArchive::new(Cursor::new(document)).map_err(exception)?,
             changed: BTreeMap::new(),
@@ -32,15 +37,24 @@ impl<'a> Package<'a> {
         names.collect()
     }
 
-    /// The XML of a file of the original document.
-    pub(super) fn part(&mut self, name: &str) -> Result<Option<Events>, Thrown> {
+    /// The text of a file of the original document.
+    ///
+    /// # Errors
+    ///
+    /// The file is damaged, or it is no text.
+    pub fn text(&mut self, name: &str) -> Result<Option<String>, Thrown> {
         let Some(index) = self.source.index_for_name(name) else {
             return Ok(None);
         };
-        let mut xml = String::new();
+        let mut text = String::new();
         let mut file = self.source.by_index(index).map_err(exception)?;
-        file.read_to_string(&mut xml).map_err(exception)?;
-        read(&xml).map(Some)
+        file.read_to_string(&mut text).map_err(exception)?;
+        Ok(Some(text))
+    }
+
+    /// The XML of a file of the original document.
+    pub(super) fn part(&mut self, name: &str) -> Result<Option<Events>, Thrown> {
+        self.text(name)?.map(|xml| read(&xml)).transpose()
     }
 
     /// Puts another XML in a file, or adds the file.
@@ -49,12 +63,17 @@ impl<'a> Package<'a> {
         Ok(())
     }
 
-    pub(super) fn set(&mut self, name: &str, content: Vec<u8>) {
+    /// Puts another content in a file, or adds the file.
+    pub fn set(&mut self, name: &str, content: Vec<u8>) {
         self.changed.insert(name.to_owned(), content);
     }
 
     /// The document with the changed and the new files.
-    pub(super) fn finish(mut self) -> Result<Vec<u8>, Thrown> {
+    ///
+    /// # Errors
+    ///
+    /// The original document is damaged.
+    pub fn finish(mut self) -> Result<Vec<u8>, Thrown> {
         let mut target = ZipWriter::new(Cursor::new(Vec::new()));
         for index in 0..self.source.len() {
             let file = self.source.by_index_raw(index).map_err(exception)?;

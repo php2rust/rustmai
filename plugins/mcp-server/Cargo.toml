@@ -1,0 +1,27 @@
+[package]
+name = "rustmai-mcp-server"
+version = "1.0.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "Model Context Protocol server plugin for Kimai"
+homepage = "https://github.com/mcbyte-it/kimai-plugin-mcp-server"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "mcp_server"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+php2rs-doctrine-orm.workspace = true
+symfony-event-dispatcher.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-validator.workspace = true
+tracing.workspace = true

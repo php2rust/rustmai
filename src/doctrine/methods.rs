@@ -28,7 +28,7 @@ pub fn setter(class: &str, name: &str, property: &'static str) {
 /// The error of PHP for the first argument of a method that has another type.
 /// Its call frame tells the property accessor that this method refused the
 /// value.
-pub(crate) fn argument_error(
+pub fn argument_error(
     class: &str,
     method: &str,
     parameter: &str,
@@ -44,7 +44,7 @@ pub(crate) fn argument_error(
 }
 
 /// The text of an argument that cannot be `null`.
-pub(crate) fn required_text(
+pub fn required_text(
     value: &Value,
     class: &str,
     method: &str,

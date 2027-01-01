@@ -79,6 +79,10 @@ pub fn plugin(namespace: &str) -> BuildResult<()> {
     plugin_with_functions(namespace, Vec::new())
 }
 
+/// The directory with the templates that a plugin has in place of those of the
+/// application. The rest of the path is the name of the template.
+const OVERRIDES: &str = "overrides/";
+
 /// [`plugin`] for templates that call functions of the plugin. The path of the
 /// Rust function begins with `crate::`.
 ///
@@ -90,7 +94,10 @@ pub fn plugin_with_functions(namespace: &str, functions: Vec<TwigCallable>) -> B
     println!("cargo::rerun-if-changed=templates");
     println!("cargo::rerun-if-changed=translations");
     println!("cargo::rerun-if-changed=public");
-    let names = |path: &str| vec![format!("@{namespace}/{path}")];
+    let names = |path: &str| {
+        let core = path.strip_prefix(OVERRIDES);
+        vec![core.map_or_else(|| format!("@{namespace}/{path}"), str::to_owned)]
+    };
     write_templates(Path::new("templates"), names, functions)?;
     let messages = messages(&walk(Path::new("translations"))?)?;
     write("translations.rs", &format!("{messages}\n"))?;

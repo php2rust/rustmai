@@ -1,0 +1,11 @@
+{
+  "period_insert": {
+    "path": "/{_locale}/period_insert",
+    "methods": ["GET", "POST"],
+    "defaults": {
+      "_controller": "KimaiPlugin\\PeriodInsertBundle\\Controller\\PeriodInsertController::indexAction",
+      "_locale": "en"
+    },
+    "requirements": { "_locale": "%app_locales%" }
+  }
+}

@@ -1,0 +1,20 @@
+[
+  {"name": "entries worker", "method": "GET", "path": "/en/inline-timesheet-edit/entries?ids=181,182,183,184,190,191,186,186,99999,0,x,-5,205,911"},
+  {"name": "options worker", "method": "GET", "path": "/en/inline-timesheet-edit/options"},
+  {"name": "entries lead", "method": "GET", "path": "/en/inline-timesheet-edit/entries?ids=181,182,183,184,190,191,186,186,99999,0,x,-5,205,911", "user": "lead"},
+  {"name": "options lead", "method": "GET", "path": "/en/inline-timesheet-edit/options", "user": "lead"},
+  {"name": "entries boss", "method": "GET", "path": "/en/inline-timesheet-edit/entries?ids=181,182,183,184,190,191,186,186,99999,0,x,-5,205,911", "user": "boss"},
+  {"name": "options boss", "method": "GET", "path": "/en/inline-timesheet-edit/options", "user": "boss"},
+  {"name": "no ids", "method": "GET", "path": "/en/inline-timesheet-edit/entries"},
+  {"name": "empty ids", "method": "GET", "path": "/en/inline-timesheet-edit/entries?ids="},
+  {"name": "ids as a list", "method": "GET", "path": "/en/inline-timesheet-edit/entries?ids[]=181"},
+  {"name": "ids with blanks", "method": "GET", "path": "/en/inline-timesheet-edit/entries?ids=%20181%20,%20186abc,1.8e2,+187"},
+  {"name": "other language", "method": "GET", "path": "/de/inline-timesheet-edit/options"},
+  {"name": "without a session", "method": "GET", "path": "/en/inline-timesheet-edit/entries?ids=181", "session": "none"},
+  {"name": "with a cookie", "method": "GET", "path": "/en/inline-timesheet-edit/entries?ids=181", "session": "remembered"},
+  {"name": "options without a session", "method": "GET", "path": "/en/inline-timesheet-edit/options", "session": "none"},
+  {"name": "wrong method", "method": "GET", "path": "/en/inline-timesheet-edit/save"},
+  {"name": "wrong method 2", "method": "POST", "path": "/en/inline-timesheet-edit/entries"},
+  {"name": "unknown file", "method": "GET", "path": "/en/inline-timesheet-edit/assets/other.js"},
+  {"name": "file without a session", "method": "GET", "path": "/en/inline-timesheet-edit/assets/inline-edit.js", "session": "none"}
+]

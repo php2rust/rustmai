@@ -55,6 +55,8 @@ pub struct Settings {
     /// `%kimai.invoice.documents%`: more directories with documents, which the
     /// program only reads.
     pub invoice_documents: Vec<PathBuf>,
+    /// `kimai.export.documents`: more directories with documents for exports.
+    pub export_documents: Vec<PathBuf>,
     /// The parts of the file that belong to a plugin, by their names. See
     /// [`Plugin::own_part`].
     pub parts: Parts,
@@ -329,6 +331,11 @@ impl Settings {
             complete_ldap(ldap);
         }
         let mut invoice_documents = Vec::new();
+        let export = part(&settings, "export");
+        let export = export.and_then(|export| export.get(&Key::from("documents")));
+        let export_documents = export.and_then(Value::as_array);
+        let export_documents =
+            export_documents.map_or_default(|names| texts(names).map(PathBuf::from).collect());
         if let Some(invoice) = part_mut(&mut settings, "invoice") {
             let documents = invoice.remove(&Key::from("documents"));
             let documents = documents.as_ref().and_then(Value::as_array);
@@ -351,6 +358,7 @@ impl Settings {
             rates,
             rounding,
             invoice_documents,
+            export_documents,
             parts,
         })
     }

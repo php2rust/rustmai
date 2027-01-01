@@ -8,6 +8,8 @@
 //! to the wrong record, or stops, when an earlier record in the list was added to
 //! another one. Here each duration goes to the record with the same description.
 
+use std::sync::Arc;
+
 use kimai_rs::controller::render;
 use kimai_rs::error::throwable;
 use kimai_rs::export::{OwnExport, OwnExporter};
@@ -61,12 +63,12 @@ fn lines(records: &[Timesheet]) -> Result<Vec<Line>, Thrown> {
 struct TimesheetIdRenderer;
 
 impl OwnExporter for TimesheetIdRenderer {
-    fn id(&self) -> &'static str {
-        "ggsa"
+    fn id(&self) -> String {
+        "ggsa".to_owned()
     }
 
-    fn title(&self) -> &'static str {
-        "GGSA"
+    fn title(&self) -> String {
+        "GGSA".to_owned()
     }
 
     fn group(&self) -> &'static str {
@@ -109,7 +111,7 @@ impl Plugin for Codality {
         templates::TEMPLATES
     }
 
-    fn timesheet_exporters(&self) -> &'static [&'static dyn OwnExporter] {
-        &[&TimesheetIdRenderer]
+    fn timesheet_exporters(&self) -> Vec<Arc<dyn OwnExporter>> {
+        vec![Arc::new(TimesheetIdRenderer)]
     }
 }

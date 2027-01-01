@@ -16,9 +16,8 @@ mod watch;
 use std::sync::Arc;
 
 use kimai_rs::command::command;
-use kimai_rs::configuration::SystemConfiguration;
 use kimai_rs::menu::{Checker, MainMenu, MenuItem};
-use kimai_rs::own_field::{OwnField, Owner};
+use kimai_rs::own_field::{FieldContext, OwnField, Owner};
 use kimai_rs::plugin::{DetailsPage, Metadata, Plugin};
 use kimai_rs::services::Services;
 use kimai_rs::system_setting::{Section, Setting};
@@ -136,7 +135,7 @@ impl Plugin for CustomerDomains {
     /// `onFields($event)`.
     fn own_fields(
         &self,
-        _: &SystemConfiguration,
+        _: &FieldContext<'_>,
         owner: Owner,
         _: &Object,
     ) -> Result<Vec<OwnField>, Thrown> {

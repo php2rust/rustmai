@@ -5,22 +5,18 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{Value, php_array};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
-use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller_resolver::Class;
 use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
-use symfony_rate_limiter::rate_limiter_factory::RateLimiterFactory;
-use symfony_rate_limiter::rate_limiter_factory_interface::RateLimiterFactoryInterface as _;
 use symfony_security_core::user::user_interface::UserRef;
 use symfony_security_csrf::csrf_token::CsrfToken;
 use symfony_security_http::login_link::login_link_handler::LoginLinkHandlerInterface as _;
 
 use super::{Body, action, redirect_to_route, render};
-use crate::cache;
 use crate::error::throwable;
 use crate::repository::user::find_by_identifier;
-use crate::security::login_link;
+use crate::security::{client_limiter, login_link};
 use crate::services::Services;
 use crate::user::User;
 use crate::user::entity::{
@@ -77,19 +73,8 @@ fn request_reset(
 
 /// `$resetPasswordLimiter->create($request->getClientIp())->consume()`.
 fn is_accepted(services: &Services, request: &RequestHandle) -> Result<bool, Throwable> {
-    let config = php_array![
-        "id" => "reset_password",
-        "policy" => "fixed_window",
-        "limit" => MAX_REQUESTS,
-        "interval" => "1 hour",
-    ];
-    let storage = cache::limits(&services.config().data_dir)?;
-    let factory = RateLimiterFactory::new(&config, storage).map_err(throwable)?;
-    let address = request
-        .with_mut(Request::get_client_ip)
-        .map_err(throwable)?;
-    let address = address.map(|address| address.to_string_lossy().into_owned());
-    let limiter = factory.create(address.as_deref()).map_err(throwable)?;
+    let data = &services.config().data_dir;
+    let limiter = client_limiter(data, "reset_password", MAX_REQUESTS, Some(request))?;
     let limit = limiter.consume(1).map_err(throwable)?;
     Ok(limit.is_accepted())
 }

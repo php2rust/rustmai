@@ -219,7 +219,7 @@ fn index(
     let fields =
         own_field::columns(own_field::Owner::Customer, Location::List).map_err(throwable)?;
     let table = DataTable {
-        name: "customer_admin",
+        name: "customer_admin".into(),
         query: query_object(
             "App\\Repository\\Query\\CustomerQuery",
             &query.base,

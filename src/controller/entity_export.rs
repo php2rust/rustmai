@@ -18,7 +18,11 @@ use crate::services::Services;
 use crate::twig::translator::RequestTranslator;
 
 /// The file with these entities. `name` is a part of its name.
-pub(super) fn entity_file(
+///
+/// # Errors
+///
+/// What a voter or the workbook reports.
+pub fn entity_file(
     services: &Services,
     request: &RequestHandle,
     columns: &[Column],

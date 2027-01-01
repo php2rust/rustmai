@@ -1,0 +1,84 @@
+{
+  "happiness_active_projects": {
+    "path": "/{_locale}/reporting/active-projects",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HappinessBundle\\Controller\\ActiveProjectsController",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "happiness_active_projects_spent": {
+    "path": "/{_locale}/reporting/active-projects/{id}/spent",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HappinessBundle\\Controller\\ActiveProjectsController::spent",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "happiness_report": {
+    "path": "/{_locale}/reporting/happiness",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HappinessBundle\\Controller\\HappinessReportController",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "happiness_retainer_balance": {
+    "path": "/{_locale}/admin/retainer-balance",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HappinessBundle\\Controller\\RetainerBalanceController::index",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "happiness_retainer_balance_project": {
+    "path": "/{_locale}/admin/retainer-balance/{id}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HappinessBundle\\Controller\\RetainerBalanceController::project",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "happiness_retainer_balance_adjust": {
+    "path": "/{_locale}/admin/retainer-balance/{id}/adjust",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\HappinessBundle\\Controller\\RetainerBalanceController::adjust",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  }
+}

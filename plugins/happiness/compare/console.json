@@ -1,0 +1,21 @@
+[
+  {"name": "help", "command": ["happiness:retainer:book", "--help"]},
+  {"name": "not today", "command": ["happiness:retainer:book", "--month=2026-05"]},
+  {"name": "disabled", "command": ["happiness:retainer:book"], "sql": "INSERT INTO kimai2_configuration (name, value) VALUES ('happiness.retainer.enabled', '') ON DUPLICATE KEY UPDATE value = VALUES(value);\n"},
+  {"name": "wrong month", "command": ["happiness:retainer:book", "--force", "--month=x"]},
+  {"name": "month 13", "command": ["happiness:retainer:book", "--force", "--month=2026-13"]},
+  {"name": "dry run", "command": ["happiness:retainer:book", "--force", "--month=2026-05", "--dry-run"]},
+  {"name": "book", "command": ["happiness:retainer:book", "--force", "--month=2026-05"]},
+  {"name": "month with a booking", "command": ["happiness:retainer:book", "--force", "--month=2026-04"]},
+  {"name": "no user", "command": ["happiness:retainer:book", "--force"], "exit": 1, "sql": "INSERT INTO kimai2_configuration (name, value) VALUES ('happiness.retainer.user', 'nobody') ON DUPLICATE KEY UPDATE value = VALUES(value);\n"},
+  {"name": "disabled user", "command": ["happiness:retainer:book", "--force"], "exit": 1, "sql": "UPDATE kimai2_users SET enabled = 0 WHERE id = 3;"},
+  {"name": "no activity", "command": ["happiness:retainer:book", "--force"], "exit": 1, "sql": "INSERT INTO kimai2_configuration (name, value) VALUES ('happiness.retainer.activity_id', '-1') ON DUPLICATE KEY UPDATE value = VALUES(value);\n"},
+  {"name": "other activity", "command": ["happiness:retainer:book", "--force", "--month=2026-05"], "sql": "INSERT INTO kimai2_configuration (name, value) VALUES ('happiness.retainer.activity_id', '902') ON DUPLICATE KEY UPDATE value = VALUES(value);\n"},
+  {"name": "activity of a project", "command": ["happiness:retainer:book", "--force", "--month=2026-05"], "sql": "INSERT INTO kimai2_configuration (name, value) VALUES ('happiness.retainer.activity_id', '2') ON DUPLICATE KEY UPDATE value = VALUES(value);\n"},
+  {"name": "no projects", "command": ["happiness:retainer:book", "--force"], "sql": "UPDATE kimai2_projects_meta SET value = '0' WHERE name = 'happiness_monthly_planning';"},
+  {"name": "locked", "command": ["happiness:retainer:book", "--force", "--month=2026-05"], "exit": 1, "sql": "INSERT INTO kimai2_configuration (name, value) VALUES ('timesheet.rules.lockdown_period_start', 'first day of last month'), ('timesheet.rules.lockdown_period_end', 'last day of last month'), ('timesheet.rules.allow_future_times', '0');"},
+  {"name": "no permission", "command": ["happiness:retainer:book", "--force", "--month=2026-05"], "exit": 1, "sql": "INSERT IGNORE INTO kimai2_roles (name) VALUES ('ROLE_TEAMLEAD'), ('ROLE_USER'); INSERT INTO kimai2_roles_permissions (role_id, permission, allowed) SELECT id, 'create_own_timesheet', 0 FROM kimai2_roles;"},
+  {"name": "last day", "command": ["happiness:retainer:book", "--force", "--month=2026-02"], "sql": "INSERT INTO kimai2_configuration (name, value) VALUES ('happiness.retainer.day_of_month', '31') ON DUPLICATE KEY UPDATE value = VALUES(value);\nINSERT INTO kimai2_configuration (name, value) VALUES ('happiness.retainer.hours', '1.255') ON DUPLICATE KEY UPDATE value = VALUES(value);\nINSERT INTO kimai2_configuration (name, value) VALUES ('happiness.retainer.description', 'Text') ON DUPLICATE KEY UPDATE value = VALUES(value);\n"},
+  {"name": "day of the settings", "command": ["happiness:retainer:book", "--month=2026-05"], "sql": "INSERT INTO kimai2_configuration (name, value) VALUES ('happiness.retainer.day_of_month', '') ON DUPLICATE KEY UPDATE value = VALUES(value);\nUPDATE kimai2_configuration SET value = DAY(UTC_DATE()) WHERE name = 'happiness.retainer.day_of_month';"},
+  {"name": "empty month", "command": ["happiness:retainer:book", "--force", "--month="], "exit": 2}
+]

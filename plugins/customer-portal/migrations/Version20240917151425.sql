@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS kimai2_shared_project_timesheets;
+DROP TABLE IF EXISTS bundle_migration_shared_project_timesheets;

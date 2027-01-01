@@ -1,0 +1,17 @@
+[
+  {"name": "page worker", "method": "GET", "path": "/kanban/"},
+  {"name": "board worker", "method": "GET", "path": "/kanban/project/1"},
+  {"name": "show worker", "method": "GET", "path": "/kanban/task/901"},
+  {"name": "create worker", "method": "POST", "path": "/kanban/list/901/task/create", "body": "title=x"},
+  {"name": "update worker", "method": "POST", "path": "/kanban/task/901/update", "body": "title=x"},
+  {"name": "delete list worker", "method": "POST", "path": "/kanban/list/903/delete", "body": ""},
+  {"name": "delete task worker", "method": "POST", "path": "/kanban/task/902/delete", "body": ""},
+  {"name": "start worker", "method": "POST", "path": "/kanban/task/901/start", "body": ""},
+  {"name": "unknown worker", "method": "POST", "path": "/kanban/task/9/update", "body": ""},
+  {"name": "create lead", "method": "POST", "path": "/kanban/list/901/task/create", "user": "lead", "body": "title=x"},
+  {"name": "update lead", "method": "POST", "path": "/kanban/task/901/update", "user": "lead", "body": "title=x"},
+  {"name": "delete list lead", "method": "POST", "path": "/kanban/list/903/delete", "user": "lead", "body": ""},
+  {"name": "delete task lead", "method": "POST", "path": "/kanban/task/902/delete", "user": "lead", "body": ""},
+  {"name": "start lead", "method": "POST", "path": "/kanban/task/901/start", "user": "lead", "body": ""},
+  {"name": "unknown lead", "method": "POST", "path": "/kanban/task/9/update", "user": "lead", "body": ""}
+]

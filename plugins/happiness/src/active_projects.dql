@@ -1,0 +1,7 @@
+SELECT p, c
+FROM App\Entity\Project p
+JOIN p.customer c
+WHERE p.visible = true
+    AND c.visible = true
+    AND (p.end IS NULL OR p.end >= :today)
+ORDER BY c.name ASC, p.name ASC

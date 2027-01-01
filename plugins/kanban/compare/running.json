@@ -1,0 +1,8 @@
+[
+  {"name": "pause", "method": "POST", "path": "/kanban/task/901/pause", "body": ""},
+  {"name": "pause of the lead", "method": "POST", "path": "/kanban/task/901/pause", "user": "lead", "body": ""},
+  {"name": "start again", "method": "POST", "path": "/kanban/task/901/start", "body": ""},
+  {"name": "delete the running log", "method": "POST", "path": "/kanban/task/901/log/190/delete", "body": ""},
+  {"name": "delete another log", "method": "POST", "path": "/kanban/task/902/log/187/delete", "body": ""},
+  {"name": "delete the task", "method": "POST", "path": "/kanban/task/901/delete", "body": ""}
+]

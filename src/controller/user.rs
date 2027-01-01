@@ -133,7 +133,7 @@ fn index(
     let result = repository::user::find(manager, &query).map_err(throwable)?;
     let preferences = preference::columns(Location::List).map_err(throwable)?;
     let table = DataTable {
-        name: "user_admin",
+        name: "user_admin".into(),
         query: query_object(
             "App\\Repository\\Query\\UserQuery",
             &query.base,

@@ -1,0 +1,5 @@
+kimai:
+    permissions:
+        roles:
+            ROLE_SUPER_ADMIN: ['view_contracts', 'edit_contracts', 'delete_contracts', 'view_contracts_licenses', 'edit_contracts_licenses', 'delete_contracts_licenses']
+            ROLE_ADMIN: ['view_contracts', 'edit_contracts', 'delete_contracts', 'view_contracts_licenses']

@@ -36,6 +36,7 @@ rust_xlsxwriter = "0.107.0"
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 symfony-cache = { package = "php2rs-rustfony-cache", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-clock = { package = "php2rs-rustfony-clock", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-console = { package = "php2rs-rustfony-console", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-doctrine-bridge = { package = "php2rs-rustfony-doctrine-bridge", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
@@ -44,6 +45,7 @@ symfony-http-client = { package = "php2rs-rustfony-http-client", git = "https://
 symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-mime = { package = "php2rs-rustfony-mime", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-password-hasher = { package = "php2rs-rustfony-password-hasher", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-options-resolver = { package = "php2rs-rustfony-options-resolver", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-routing = { package = "php2rs-rustfony-routing", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-security-core = { package = "php2rs-rustfony-security-core", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
@@ -184,6 +186,7 @@ workspace = true
 
 [dependencies]
 # The ported packages (MIT), by branch "main"; Cargo.lock records the commits.
+symfony-clock.workspace = true
 symfony-asset = { package = "php2rs-rustfony-asset", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-config = { package = "php2rs-rustfony-config", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-yaml = { package = "php2rs-rustfony-yaml", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
@@ -204,7 +207,7 @@ symfony-php-pdo = { package = "php2rs-ext-pdo", git = "https://github.com/php2ru
 symfony-error-handler = { package = "php2rs-rustfony-error-handler", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-rate-limiter = { package = "php2rs-rustfony-rate-limiter", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-runtime = { package = "php2rs-rustfony-runtime", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
-symfony-password-hasher = { package = "php2rs-rustfony-password-hasher", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-password-hasher.workspace = true
 symfony-property-access = { package = "php2rs-rustfony-property-access", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-routing.workspace = true
 symfony-security-core = { package = "php2rs-rustfony-security-core", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main", features = ["validator"] }

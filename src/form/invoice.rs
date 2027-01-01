@@ -98,13 +98,14 @@ fn statuses() -> PhpArray {
 }
 
 /// `getGroupBy($value, $label, $index)`: the group of a document.
-const fn group_of(renderer: Renderer) -> &'static str {
+fn group_of(renderer: Renderer) -> &'static str {
     match renderer {
         Renderer::Html => "HTML",
         Renderer::Pdf => "PDF",
         Renderer::Word => "Word",
         Renderer::Workbook => "Excel",
         Renderer::OpenWorkbook => "LibreOffice",
+        Renderer::Own(own) => own.0.group(),
     }
 }
 

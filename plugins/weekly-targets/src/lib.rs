@@ -12,10 +12,9 @@ mod form;
 use std::sync::Arc;
 
 use kimai_rs::command::command;
-use kimai_rs::configuration::SystemConfiguration;
 use kimai_rs::form::FormContext;
 use kimai_rs::form::fields::DURATION_TYPE;
-use kimai_rs::own_field::{Location, OwnField, Owner};
+use kimai_rs::own_field::{FieldContext, Location, OwnField, Owner};
 use kimai_rs::plugin::{Metadata, Plugin};
 use kimai_rs::reporting::Report;
 use kimai_rs::services::Services;
@@ -126,7 +125,7 @@ impl Plugin for WeeklyTargets {
 
     fn own_fields(
         &self,
-        _: &SystemConfiguration,
+        _: &FieldContext<'_>,
         owner: Owner,
         _: &Object,
     ) -> Result<Vec<OwnField>, Thrown> {

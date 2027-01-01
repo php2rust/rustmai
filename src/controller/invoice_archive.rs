@@ -78,7 +78,7 @@ fn edit_form(
     request: &RequestHandle,
     invoice: &Object,
 ) -> Result<FormRef, Throwable> {
-    own_field::load(&services.configuration, invoice).map_err(throwable)?;
+    services.load_own_fields(invoice)?;
     let id = id(invoice).map_err(throwable)?;
     let options = php_array![
         "action" => url(services, "admin_invoice_edit", php_array!["id" => id])?,
@@ -281,7 +281,7 @@ fn list(
     let result = invoice::find(manager, &query).map_err(throwable)?;
     let fields = own_field::columns(Owner::Invoice, Location::List).map_err(throwable)?;
     let table = DataTable {
-        name: "invoices",
+        name: "invoices".into(),
         query: query_object(
             "App\\Repository\\Query\\InvoiceArchiveQuery",
             &query.base,

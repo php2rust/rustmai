@@ -360,7 +360,12 @@ fn file(
     request: &RequestHandle,
     selection: &Selection,
 ) -> Result<Response, Throwable> {
-    let content = generate(services, request, &selection.entries)?;
+    let content = generate(
+        services,
+        request,
+        (&selection.project, &selection.days),
+        &selection.entries,
+    )?;
     let name = name(&selection.customer, &selection.project, &selection.days);
     let name = format!("attachment; filename=\"{}.pdf\"", name.map_err(throwable)?);
     let headers = ResponseHeaderBag::new([

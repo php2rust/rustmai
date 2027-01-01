@@ -1,0 +1,29 @@
+[package]
+name = "rustmai-kanban"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Kanban board and task lists (Trello-style, with checklists and native Kimai time tracking) for Kimai"
+homepage = "https://github.com/mattheusrocha2/kimai-kanban-bundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "kanban"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+php2rs-doctrine-orm.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

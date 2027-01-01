@@ -2,7 +2,9 @@
 
 use std::sync::{Arc, OnceLock, Weak};
 
+use php2rs_compatibility_tools::date::object::thrown;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
+use symfony_clock::NativeClock;
 use symfony_event_dispatcher::{
     EventDispatcher, EventDispatcherInterface, EventSubscriber, Listener,
 };
@@ -14,9 +16,10 @@ use symfony_http_foundation::session::storage::handler::pdo_session_handler::{
 };
 use symfony_http_foundation::session::storage::native_session_storage::SaveHandler;
 use symfony_http_foundation::session::storage::native_session_storage_factory::NativeSessionStorageFactory;
-use symfony_http_kernel::argument_resolver::ArgumentResolver;
+use symfony_http_kernel::argument_resolver::{ArgumentResolver, ValueResolverInterface};
 use symfony_http_kernel::controller::{ControllerResolverInterface, ResponseHandle};
 use symfony_http_kernel::controller_resolver::{ClassRegistry, ControllerResolver};
+use symfony_http_kernel::date_time_value_resolver::DateTimeValueResolver;
 use symfony_http_kernel::debug_handlers_listener::{DebugHandlersListener, WebMode};
 use symfony_http_kernel::disallow_robots_indexing_listener::DisallowRobotsIndexingListener;
 use symfony_http_kernel::error_listener::ErrorListener;
@@ -40,6 +43,17 @@ use crate::security::session_handler::SessionHandler;
 use crate::services::{Application, Services, session_options};
 use crate::trusted_hosts::trust;
 use crate::{controller, event_subscriber, locales, routing, security};
+
+/// The resolvers of Symfony, and the one for the dates in an address.
+fn argument_resolver() -> Result<ArgumentResolver, Throwable> {
+    let clock = NativeClock::new(None).map_err(|error| throwable(thrown(&error)))?;
+    let dates = DateTimeValueResolver::new(Some(Arc::new(clock)));
+    let dates: Arc<dyn ValueResolverInterface> = Arc::new(dates);
+    let defaults = ArgumentResolver::get_default_argument_value_resolvers();
+    let all = std::iter::once(dates).chain(defaults);
+    let all = all.map(|resolver| (None, resolver)).collect();
+    Ok(ArgumentResolver::new(None, all, None))
+}
 
 /// Runs after all other listeners of `kernel.request`.
 const NOT_PORTED_PRIORITY: i64 = -40;
@@ -94,7 +108,7 @@ impl Kernel {
             Arc::new(ControllerResolver::new(Arc::clone(&controllers), None)),
             KernelOptions {
                 request_stack: Some(services.request_stack.clone()),
-                argument_resolver: Arc::new(ArgumentResolver::default()),
+                argument_resolver: Arc::new(argument_resolver()?),
                 handle_all_throwables: true,
             },
         );

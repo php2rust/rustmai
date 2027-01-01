@@ -12,7 +12,7 @@ use php2rs_compatibility_tools::date::{
     DateTimeImmutable, DateTimeZone, date_default_timezone_get,
 };
 use php2rs_compatibility_tools::value::numeric::round;
-use php2rs_compatibility_tools::value::ops::to_float;
+use php2rs_compatibility_tools::value::ops::{to_float, to_int};
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use twig::Error;
 use twig::runtime::{Call, R};
@@ -146,6 +146,27 @@ pub fn date_weekday(call: &Call<'_>, arguments: Vec<Value>) -> R {
 /// `$date|report_date`.
 pub fn report_date(_: &Call<'_>, arguments: Vec<Value>) -> R {
     Ok(Value::from(required_date(&arguments)?.format("Y-m-d")))
+}
+
+/// `report_date($year, $month, $day)`: a day in the default time zone, with
+/// the time now.
+pub fn build_report_date(_: &Call<'_>, arguments: Vec<Value>) -> R {
+    let mut parts = [0; 3];
+    for (part, (name, range)) in [("year", 1980..=2100), ("month", 1..=12), ("day", 1..=31)]
+        .into_iter()
+        .enumerate()
+    {
+        let number = arguments.get(part).map_or(1, to_int);
+        if !range.contains(&number) {
+            let message = format!("Unknown {name}: {number}");
+            return Err(Thrown::new("InvalidArgumentException", message, 0).into());
+        }
+        parts[part] = number;
+    }
+    let [year, month, day] = parts;
+    let date = DateTimeImmutable::now().set_date(year, month, day);
+    let date = date.map_err(|error| thrown(&error))?;
+    Ok(DateTime::object(date))
 }
 
 /// `$date is weekend`.

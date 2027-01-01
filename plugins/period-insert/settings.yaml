@@ -1,0 +1,4 @@
+kimai:
+    permissions:
+        roles:
+            ROLE_SUPER_ADMIN: ['period_insert']

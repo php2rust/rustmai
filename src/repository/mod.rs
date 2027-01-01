@@ -4,13 +4,13 @@ pub mod activity;
 pub mod choices;
 pub mod configuration;
 pub mod customer;
-mod details;
+pub mod details;
 pub mod invoice;
 pub mod project;
 pub mod project_report;
 pub mod query;
 pub mod role;
-mod search;
+pub mod search;
 pub mod statistic;
 pub mod tag;
 pub mod team;
@@ -28,7 +28,8 @@ use crate::doctrine::entity::id_of;
 use crate::doctrine::mapping::TEAM;
 
 /// The ids as an array of PHP.
-fn list(ids: &[i64]) -> Value {
+#[must_use]
+pub fn list(ids: &[i64]) -> Value {
     Value::Array(PhpArray::list(ids.iter().copied().map(Value::Int)))
 }
 

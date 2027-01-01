@@ -12,11 +12,10 @@ mod service;
 
 use std::sync::Arc;
 
-use kimai_rs::configuration::SystemConfiguration;
 use kimai_rs::doctrine::entity::{id, read_text};
 use kimai_rs::form::FormContext;
 use kimai_rs::invoice::entity::{CANCELED, NEW, PAID, PENDING};
-use kimai_rs::own_field::{Location, OwnField, Owner};
+use kimai_rs::own_field::{FieldContext, Location, OwnField, Owner};
 use kimai_rs::page_actions::{Actions, Buttons};
 use kimai_rs::plugin::{Event, Kind, Metadata, Moment, Plugin};
 use kimai_rs::services::Services;
@@ -101,7 +100,7 @@ impl Plugin for InvoiceEmailer {
 
     fn own_fields(
         &self,
-        _: &SystemConfiguration,
+        _: &FieldContext<'_>,
         owner: Owner,
         _: &Object,
     ) -> Result<Vec<OwnField>, Thrown> {

@@ -1,0 +1,33 @@
+[package]
+name = "rustmai-quick-timer-bar"
+version = "1.2.3"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Quick start bar for Kimai: type what you are working on, pick a project and press start"
+homepage = "https://github.com/FaliseDotCom/kimai-quick-timer-bar-bundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "quick_timer_bar"
+
+[lints]
+workspace = true
+
+[dependencies]
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+php2rs-doctrine-orm.workspace = true
+rustmai-inline-edit = { path = "../inline-edit" }
+symfony-form.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-security-csrf.workspace = true
+symfony-translation-contracts.workspace = true
+symfony_twig_bridge.workspace = true
+twig.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

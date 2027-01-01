@@ -10,6 +10,7 @@ use kimai_rs::doctrine::mapping::PROJECT;
 use kimai_rs::error::throwable;
 use kimai_rs::export::filename::ascii;
 use kimai_rs::pdf::{self, Margins};
+use kimai_rs::plugin::plugins;
 use kimai_rs::repository::find_by_ids;
 use kimai_rs::repository::query::Viewer;
 use kimai_rs::services::Services;
@@ -43,16 +44,29 @@ pub(crate) fn name(customer: &Object, project: &Object, days: &Days) -> Result<S
     Ok(format!("{}_{}_{begin}_{end}", customer?, project?))
 }
 
+/// `summary($filter)`: the lines that other plugins add above the records.
+fn lines(services: &Services, project: &Object, days: &Days) -> Result<Vec<Value>, Thrown> {
+    let mut lines = Vec::new();
+    for plugin in plugins() {
+        let period = (&days.begin, &days.end);
+        let more = plugin.time_report_lines(&services.database, project, period)?;
+        lines.extend(more.into_iter().map(Value::from));
+    }
+    Ok(lines)
+}
+
 /// `generate($filter, $entries)`: the PDF of a project.
 pub(crate) fn generate(
     services: &Services,
     request: &RequestHandle,
+    (project, days): (&Object, &Days),
     entries: &[Object],
 ) -> Result<Vec<u8>, Throwable> {
+    let lines = lines(services, project, days).map_err(throwable)?;
     let entries = entries.iter().cloned().map(Value::Object);
     let parameters = php_array![
         "entries" => PhpArray::list(entries),
-        "summary" => PhpArray::new(),
+        "summary" => PhpArray::list(lines),
     ];
     let page = render_view(
         services,
@@ -119,7 +133,7 @@ pub(crate) fn archive(
             name = format!("{name}_{project}");
             names.insert(name.clone());
         }
-        let content = generate(services, request, &entries)?;
+        let content = generate(services, request, (entity, days), &entries)?;
         let options = SimpleFileOptions::default();
         let written = file
             .start_file(format!("{name}.pdf"), options)

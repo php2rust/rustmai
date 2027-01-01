@@ -1,0 +1,142 @@
+{% trans_default_domain 'timer_bar' %}
+{% set running = timer_bar.running %}
+{% set is_running = running is not empty %}
+{# In Kimai's "punch in/out" and "fixed start time" tracking modes, records start and stop now:
+   no date, times or manual mode. #}
+{% set can_enter_times = timer_bar.canEnterTimes %}
+{% set new_entry = {
+  description: '',
+  projectId: timer_bar.defaultProjectId,
+  activityId: timer_bar.defaultActivityId,
+  tagIds: [],
+  billableMode: 'auto'
+} %}
+<link rel="stylesheet" href="{{ path('timer_bar_asset', { 'name': 'timer-bar.css', 'v': timer_bar_version }) }}">
+<script src="{{ path('timer_bar_asset', { 'name': 'timer-bar.js', 'v': timer_bar_version }) }}" defer></script>
+
+{# The script restores the mode the user last chose, marks the running record in the record
+   lists below, and reloads the page when another tab or window starts or stops a record. #}
+<div class="card mb-3 timer-bar{% if is_running %} timer-bar-running{% endif %}" data-timer-bar data-mode="timer"
+  data-status-url="{{ path('timer_bar_status') }}"
+  {% if is_running %}data-timer-bar-running="{{ running.id }}" data-label-running="{{ 'timer_bar.running_row'|trans }}"{% endif %}>
+  {% if is_running %}
+    {# The running record, saved as it changes. Timer mode shows its clock and stop button;
+       manual mode an end time and a button that saves it as a finished record. #}
+    <form method="post" action="{{ path('timer_bar_update') }}" class="card-body timer-bar-form"
+      data-timer-bar-form data-state="running">
+      <input type="hidden" name="_token" value="{{ csrf_token('timer_bar') }}">
+      <input type="hidden" name="_target_path" value="{{ app.request.requestUri }}">
+      <input type="hidden" name="timesheet" value="{{ running.id }}">
+
+      {# Read-only when Kimai does not let the user change the record. #}
+      <fieldset class="timer-bar-fieldset"{% if not timer_bar.canEditRunning %} disabled{% endif %}>
+        {{ include('@QuickTimerBar/_fields.html.twig', { entry: running }) }}
+
+        <div class="timer-bar-times">
+          {% if can_enter_times %}
+            <input type="date" name="date" class="form-control timer-bar-date" value="{{ running.beginDate }}"
+              title="{{ 'timer_bar.date'|trans }}" aria-label="{{ 'timer_bar.date'|trans }}" required>
+            <input type="text" name="begin_time" class="form-control timer-bar-time" value="{{ running.beginTime }}"
+              data-timepicker="on" data-format="{{ timer_bar.timeFormat }}" placeholder="{{ 'timer_bar.begin'|trans }}"
+              title="{{ 'timer_bar.begin'|trans }}" aria-label="{{ 'timer_bar.begin'|trans }}" autocomplete="off">
+          {% endif %}
+          <time class="timer-bar-elapsed" datetime="{{ running.begin }}" data-timer-bar-begin="{{ running.begin }}" data-timer-bar-timer>0:00:00</time>
+          {% if can_enter_times %}
+            <span class="timer-bar-time-separator" aria-hidden="true" data-timer-bar-manual>&ndash;</span>
+            <input type="text" name="end_time" class="form-control timer-bar-time"
+              data-timepicker="on" data-format="{{ timer_bar.timeFormat }}" placeholder="{{ 'timer_bar.end'|trans }}"
+              title="{{ 'timer_bar.end'|trans }}" aria-label="{{ 'timer_bar.end'|trans }}" autocomplete="off"
+              data-timer-bar-manual data-timer-bar-end-time>
+          {% endif %}
+        </div>
+
+        {% if can_enter_times %}
+          {{ include('@QuickTimerBar/_mode_switch.html.twig') }}
+        {% endif %}
+      </fieldset>
+
+      {% if timer_bar.canStopRunning %}
+        <button type="submit" formaction="{{ path('timer_bar_stop') }}" class="btn btn-danger btn-icon timer-bar-button"
+          title="{{ 'timer_bar.stop'|trans }}" aria-label="{{ 'timer_bar.stop'|trans }}" data-timer-bar-stop data-timer-bar-timer>
+          <i class="{{ 'stop'|icon(true) }}"></i>
+        </button>
+      {% endif %}
+      {% if can_enter_times and timer_bar.canEditRunning %}
+        <button type="submit" formaction="{{ path('timer_bar_finish') }}" class="btn btn-success btn-icon timer-bar-button"
+          title="{{ 'timer_bar.finish'|trans }}" aria-label="{{ 'timer_bar.finish'|trans }}" data-timer-bar-finish data-timer-bar-manual>
+          <i class="fas fa-check"></i>
+        </button>
+      {% endif %}
+
+      <p class="timer-bar-error text-danger" role="alert" data-timer-bar-error hidden></p>
+    </form>
+  {% endif %}
+
+  {# Timer mode starts a record now, or from the entered date and start time; manual mode adds
+     a finished one from its date, start and end time. #}
+  <form method="post" action="{{ path('timer_bar_start') }}" class="card-body timer-bar-form"
+    data-timer-bar-form data-state="idle">
+    <input type="hidden" name="_token" value="{{ csrf_token('timer_bar') }}">
+    <input type="hidden" name="_target_path" value="{{ app.request.requestUri }}">
+
+    {{ include('@QuickTimerBar/_fields.html.twig', { entry: new_entry }) }}
+
+    <div class="timer-bar-times">
+      {% if can_enter_times %}
+        {# The script moves the date on to the new day when the page stays open past midnight. #}
+        <input type="date" name="date" class="form-control timer-bar-date" value="{{ timer_bar.today }}"
+          title="{{ 'timer_bar.date'|trans }}" aria-label="{{ 'timer_bar.date'|trans }}" required
+          data-timer-bar-today data-timezone="{{ timer_bar.timezone }}">
+        <input type="text" name="begin_time" class="form-control timer-bar-time"
+          data-timepicker="on" data-format="{{ timer_bar.timeFormat }}" placeholder="{{ 'timer_bar.begin'|trans }}"
+          title="{{ 'timer_bar.begin'|trans }}" aria-label="{{ 'timer_bar.begin'|trans }}" autocomplete="off"
+          data-timer-bar-begin-time data-timer-bar-required-manual>
+      {% endif %}
+      <span class="timer-bar-elapsed timer-bar-idle-clock" aria-hidden="true" data-timer-bar-timer>0:00:00</span>
+      {% if can_enter_times %}
+        <span class="timer-bar-time-separator" aria-hidden="true" data-timer-bar-manual>&ndash;</span>
+        <input type="text" name="end_time" class="form-control timer-bar-time"
+          data-timepicker="on" data-format="{{ timer_bar.timeFormat }}" placeholder="{{ 'timer_bar.end'|trans }}"
+          title="{{ 'timer_bar.end'|trans }}" aria-label="{{ 'timer_bar.end'|trans }}" autocomplete="off" data-timer-bar-manual>
+      {% endif %}
+    </div>
+
+    {% if can_enter_times %}
+      {{ include('@QuickTimerBar/_mode_switch.html.twig') }}
+    {% endif %}
+
+    <button type="submit" class="btn btn-success btn-icon timer-bar-button" data-timer-bar-submit
+      data-title-timer="{{ 'timer_bar.start'|trans }}" data-title-manual="{{ 'timer_bar.add'|trans }}"
+      title="{{ 'timer_bar.start'|trans }}" aria-label="{{ 'timer_bar.start'|trans }}">
+      <i class="{{ 'start'|icon(true) }}" data-timer-bar-icon="timer"></i>
+      <i class="{{ 'create'|icon(true) }}" data-timer-bar-icon="manual" hidden></i>
+    </button>
+
+    <p class="timer-bar-error text-danger" role="alert" data-timer-bar-error hidden></p>
+  </form>
+
+  <datalist id="timer-bar-suggestions">
+    {% for suggestion in timer_bar.suggestions %}
+      <option value="{{ suggestion.description }}" label="{{ suggestion.projectName }}"></option>
+    {% endfor %}
+  </datalist>
+  {% if timer_bar.quickCreate.project %}
+    <datalist id="timer-bar-customers">
+      {% for customer in timer_bar.quickCreate.customers %}
+        <option value="{{ customer }}"></option>
+      {% endfor %}
+    </datalist>
+  {% endif %}
+  {# JSON_HEX_TAG keeps names such as "<!--<script>" from ending or hiding the script element. #}
+  <script type="application/json" data-timer-bar-suggestions>{{ timer_bar.suggestions|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }}</script>
+
+  {% if show_continue %}
+    <form method="post" action="{{ path('timer_bar_continue') }}" hidden data-timer-bar-continue
+      data-label-timer="{{ 'timer_bar.continue'|trans }}" data-label-manual="{{ 'timer_bar.copy'|trans }}"
+      data-entry-url="{{ path('timer_bar_entry') }}">
+      <input type="hidden" name="_token" value="{{ csrf_token('timer_bar') }}">
+      <input type="hidden" name="_target_path" value="{{ app.request.requestUri }}">
+      <input type="hidden" name="timesheet" value="" data-timer-bar-continue-id>
+    </form>
+  {% endif %}
+</div>

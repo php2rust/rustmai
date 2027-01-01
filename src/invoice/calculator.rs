@@ -1,4 +1,5 @@
-//! `src/Invoice/Calculator/*.php`: how time records become the lines of an
+//! `src/Invoice/Calculator/*.php`: how time records and the entries of
+//! plugins become the lines of an
 //! invoice.
 
 use std::collections::HashMap;
@@ -7,10 +8,10 @@ use std::hash::Hash;
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 
+use super::entry::Entry;
 use super::item::Item;
 use crate::doctrine::entity::{id_of, read, read_text, text};
 use crate::plugin::plugins;
-use crate::timesheet::record::Timesheet;
 
 /// `CalculatorInterface`. A plugin adds its own with `invoice_calculators()`.
 pub trait Calculator: Send + Sync {
@@ -22,7 +23,7 @@ pub trait Calculator: Send + Sync {
     /// # Errors
     ///
     /// The calculator does not support a record.
-    fn lines(&self, records: &[Timesheet]) -> Result<Vec<Item>, Thrown>;
+    fn lines(&self, entries: &[Entry]) -> Result<Vec<Item>, Thrown>;
 }
 
 /// The part of a record that is the same for all records of a line.
@@ -113,33 +114,33 @@ fn rate_text(rate: Option<f64>) -> String {
 }
 
 /// The rate of a record: a fixed one, or the one for an hour.
-fn price(record: &Timesheet) -> Result<String, Thrown> {
-    Ok(match record.fixed_rate()? {
+fn price(entry: &Entry) -> String {
+    match entry.fixed_rate {
         Some(rate) => format!("fixed_{}", rate_text(Some(rate))),
-        None => format!("hourly_{}", rate_text(record.hourly_rate()?)),
-    })
+        None => format!("hourly_{}", rate_text(entry.hourly_rate)),
+    }
 }
 
 impl Key {
     /// `getIdentifiers($invoiceItem)`, one of them.
-    fn of(self, record: &Timesheet) -> Result<String, Thrown> {
-        let entity = |entity: Option<Object>| -> Result<String, Thrown> {
-            let id = entity.as_ref().map(id_of).transpose()?.flatten();
+    fn of(self, entry: &Entry) -> Result<String, Thrown> {
+        let entity = |entity: Option<&Object>| -> Result<String, Thrown> {
+            let id = entity.map(id_of).transpose()?.flatten();
             Ok(id.map_or_else(|| "__NULL__".to_owned(), |id| id.to_string()))
         };
         let date = |format: &str| -> Result<String, Thrown> {
             let message = "Cannot handle invoice items without start date";
             let missing = || Thrown::new("Exception", message, 0);
-            Ok(record.begin()?.ok_or_else(missing)?.format(format))
+            Ok(entry.begin.as_ref().ok_or_else(missing)?.format(format))
         };
         match self {
-            Self::Activity => entity(record.activity()?),
-            Self::Project => entity(record.project()?),
-            Self::User => entity(record.user()?),
+            Self::Activity => entity(entry.activity.as_ref()),
+            Self::Project => entity(entry.project.as_ref()),
+            Self::User => entity(entry.user.as_ref()),
             Self::Date => date("Y-m-d"),
             // The year of the week, which can have days of two years.
             Self::Week => date("o-W"),
-            Self::Price => price(record),
+            Self::Price => Ok(price(entry)),
         }
     }
 }
@@ -156,15 +157,15 @@ fn sort(items: &mut [Item]) {
 
 impl Sum {
     /// `mergeSumInvoiceItem($invoiceItem, $entry)`.
-    fn describe(&self, item: &mut Item, record: &Timesheet) -> Result<(), Thrown> {
+    fn describe(&self, item: &mut Item, entry: &Entry) -> Result<(), Thrown> {
         let entity = match self.description {
             Description::Records => return Ok(()),
-            Description::Activity => record.activity()?,
-            Description::Project => record.project()?,
+            Description::Activity => &entry.activity,
+            Description::Project => &entry.project,
         };
         if let Some(entity) = entity {
-            let own = text(&read(&entity, "invoiceText")?);
-            let name = || read_text(&entity, "name");
+            let own = text(&read(entity, "invoiceText")?);
+            let name = || read_text(entity, "name");
             item.description = Some(own.map_or_else(name, Ok)?);
         }
         Ok(())
@@ -176,13 +177,13 @@ impl Calculator for Sum {
         self.id
     }
 
-    fn lines(&self, records: &[Timesheet]) -> Result<Vec<Item>, Thrown> {
+    fn lines(&self, entries: &[Entry]) -> Result<Vec<Item>, Thrown> {
         // The original puts the parts together without a separator, so the
         // records of the ids 1 and 12 and of 11 and 2 are in one line there.
-        let keys = |record: &Timesheet| -> Result<Vec<String>, Thrown> {
-            self.keys.iter().map(|key| key.of(record)).collect()
+        let keys = |entry: &Entry| -> Result<Vec<String>, Thrown> {
+            self.keys.iter().map(|key| key.of(entry)).collect()
         };
-        sum(records, keys, |item, record| self.describe(item, record))
+        sum(entries, keys, |item, entry| self.describe(item, entry))
     }
 }
 
@@ -193,20 +194,20 @@ impl Calculator for Sum {
 ///
 /// What the two functions or the database report.
 pub fn sum<K: Hash + Eq>(
-    records: &[Timesheet],
-    key: impl Fn(&Timesheet) -> Result<K, Thrown>,
-    describe: impl Fn(&mut Item, &Timesheet) -> Result<(), Thrown>,
+    entries: &[Entry],
+    key: impl Fn(&Entry) -> Result<K, Thrown>,
+    describe: impl Fn(&mut Item, &Entry) -> Result<(), Thrown>,
 ) -> Result<Vec<Item>, Thrown> {
     let mut items: Vec<Item> = Vec::new();
     let mut places = HashMap::new();
-    for record in records {
-        let price = price(record)?;
-        let place = *places.entry((key(record)?, price)).or_insert(items.len());
+    for entry in entries {
+        let price = price(entry);
+        let place = *places.entry((key(entry)?, price)).or_insert(items.len());
         if place == items.len() {
             items.push(Item::default());
         }
-        items[place].add(record)?;
-        describe(&mut items[place], record)?;
+        items[place].add(entry)?;
+        describe(&mut items[place], entry)?;
     }
     sort(&mut items);
     Ok(items)
@@ -220,12 +221,12 @@ impl Calculator for Each {
         "default"
     }
 
-    fn lines(&self, records: &[Timesheet]) -> Result<Vec<Item>, Thrown> {
+    fn lines(&self, entries: &[Entry]) -> Result<Vec<Item>, Thrown> {
         let mut items = Vec::new();
-        for record in records {
+        for entry in entries {
             let mut item = Item::default();
-            item.add(record)?;
-            item.add_fields(record)?;
+            item.add(entry)?;
+            item.fields = entry.fields()?;
             items.push(item);
         }
         sort(&mut items);
@@ -241,18 +242,18 @@ impl Calculator for Short {
         "short"
     }
 
-    fn lines(&self, records: &[Timesheet]) -> Result<Vec<Item>, Thrown> {
-        if records.is_empty() {
+    fn lines(&self, entries: &[Entry]) -> Result<Vec<Item>, Thrown> {
+        if entries.is_empty() {
             return Ok(Vec::new());
         }
         let mut item = Item::default();
         let mut prices = Vec::new();
-        for record in records {
-            let price = price(record)?;
+        for entry in entries {
+            let price = price(entry);
             if !prices.contains(&price) {
                 prices.push(price);
             }
-            item.add(record)?;
+            item.add(entry)?;
         }
         // Records with different rates have no rate for an hour, so the line
         // is one thing with a price.

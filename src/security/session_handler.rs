@@ -6,8 +6,7 @@ use std::path::PathBuf;
 use std::thread::sleep;
 use std::time::Duration;
 
-use php2rs_compatibility_tools::value::{PhpString, php_array};
-use symfony_http_foundation::request::Request;
+use php2rs_compatibility_tools::value::PhpString;
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_http_foundation::session::storage::handler::pdo_session_handler::PdoSessionHandler;
 use symfony_http_foundation::session::storage::handler::{
@@ -15,11 +14,9 @@ use symfony_http_foundation::session::storage::handler::{
     SessionUpdateTimestampHandlerInterface,
 };
 use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
-use symfony_rate_limiter::rate_limiter_factory::RateLimiterFactory;
-use symfony_rate_limiter::rate_limiter_factory_interface::RateLimiterFactoryInterface as _;
 
-use crate::cache;
 use crate::error::throwable;
+use crate::security::client_limiter;
 
 /// The unknown ids that an address can send in an hour.
 const MAX_UNKNOWN_IDS: i64 = 250;
@@ -41,19 +38,10 @@ impl SessionHandler {
     /// `sessionPredictionLimiter`: whether the address can send another
     /// unknown id.
     fn is_accepted(&self) -> Result<bool, Throwable> {
-        let config = php_array![
-            "id" => "session_prediction",
-            "policy" => "fixed_window",
-            "limit" => MAX_UNKNOWN_IDS,
-            "interval" => "1 hour",
-        ];
-        let factory = RateLimiterFactory::new(&config, cache::limits(&self.data)?);
         let request = self.request_stack.get_main_request();
-        let address = request.map(|request| request.with_mut(Request::get_client_ip));
-        let address = address.transpose().map_err(throwable)?.flatten();
-        let address = address.map(|address| address.to_string_lossy().into_owned());
-        let limiter = factory.map_err(throwable)?.create(address.as_deref());
-        let limit = limiter.map_err(throwable)?.consume(1).map_err(throwable)?;
+        let name = "session_prediction";
+        let limiter = client_limiter(&self.data, name, MAX_UNKNOWN_IDS, request.as_ref())?;
+        let limit = limiter.consume(1).map_err(throwable)?;
         Ok(limit.is_accepted())
     }
 }

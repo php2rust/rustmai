@@ -4,7 +4,8 @@ use std::sync::Arc;
 
 use kimai_rs::controller::form_page::is_sent;
 use kimai_rs::controller::{
-    Body, action, deny_access_unless_granted, deny_access_unless_granted_on, render, signed_in, url,
+    Body, access_denied, action, deny_access_unless_granted, deny_access_unless_granted_on, render,
+    signed_in, url,
 };
 use kimai_rs::doctrine::entity::{read, text};
 use kimai_rs::doctrine::mapping::{TIMESHEET, USER};
@@ -483,8 +484,7 @@ fn save_duration(
     let token = CsrfToken::new(&name, Some(&token));
     let is_valid = services.csrf_tokens.is_token_valid(&token);
     if !is_valid.map_err(throwable)? {
-        let message = HttpArgs::message("Access Denied.");
-        return Err(throwable(HttpException::access_denied(message)));
+        return Err(access_denied("Access Denied."));
     }
     let minutes = sent(request, "minutes")?.unwrap_or_default();
     let Some(minutes) = minutes::parse(&minutes) else {

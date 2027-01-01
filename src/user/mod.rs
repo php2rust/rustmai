@@ -168,13 +168,20 @@ fn shared(password: Option<String>) -> Arc<Mutex<String>> {
 
 /// The names and the values of the stored preferences of a `User` entity.
 fn preferences_of(entity: &Object) -> Result<Vec<(String, Option<String>)>, Thrown> {
+    let preferences = preference_objects(entity)?;
+    let value = |(name, item): (String, Object)| Ok((name, text(&read(&item, "value")?)));
+    preferences.into_iter().map(value).collect()
+}
+
+/// The names and the entities of the preferences.
+fn preference_objects(entity: &Object) -> Result<Vec<(String, Object)>, Thrown> {
     let mut preferences = Vec::new();
     let collection = read(entity, "preferences")?;
     for item in run_now(collection_object::get_values(&collection))? {
         if let Value::Object(item) = item
             && let Some(name) = text(&read(&item, "name")?)
         {
-            preferences.push((name, text(&read(&item, "value")?)));
+            preferences.push((name, item));
         }
     }
     Ok(preferences)
@@ -211,9 +218,13 @@ const HIDDEN_PREFERENCES: [&str; 9] = [
 ///
 /// What the database reports.
 pub fn visible_preferences_of(entity: &Object) -> Result<Vec<(String, Option<String>)>, Thrown> {
-    let mut preferences = preferences_of(entity)?;
-    preferences
-        .retain(|(name, _)| !name.starts_with('_') && !HIDDEN_PREFERENCES.contains(&name.as_str()));
+    let mut preferences = Vec::new();
+    for (name, preference) in preference_objects(entity)? {
+        let is_hidden = name.starts_with('_') || HIDDEN_PREFERENCES.contains(&name.as_str());
+        if !is_hidden && read(&preference, "enabled")?.is_truthy() {
+            preferences.push((name, text(&read(&preference, "value")?)));
+        }
+    }
     Ok(preferences)
 }
 

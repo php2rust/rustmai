@@ -110,7 +110,7 @@ impl Plugin for SmallBusinessRule {
     fn change_invoice_sums(&self, model: &mut Model<'_>) -> Result<(), Thrown> {
         let name = read_text(&model.template, "calculator")?;
         if let Some(calculator) = calculator::find(&name) {
-            model.items = calculator.lines(&model.records)?;
+            model.items = calculator.lines(&model.entries)?;
         }
         let currency = model.currency()?;
         let round = |amount| round_money(amount, Some(&currency));

@@ -63,6 +63,7 @@ use symfony_mime::Email;
 use symfony_routing::url_generator::ReferenceType;
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 use symfony_security_http::authentication::authenticator_manager::AuthenticatorInterface;
+use symfony_validator::constraint_validator::ConstraintValidatorInterface;
 use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::exception::Error as ValidatorError;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
@@ -78,7 +79,8 @@ use crate::doctrine::RequestDatabase;
 use crate::export::OwnExporter;
 use crate::form::FormContext;
 use crate::invoice::calculator::Calculator;
-use crate::invoice::document::Document;
+use crate::invoice::document::{Document, OwnRenderer};
+use crate::invoice::entry::Entry;
 use crate::invoice::item::Item;
 use crate::invoice::model::Model;
 use crate::invoice::number::NumberGenerator;
@@ -87,10 +89,12 @@ use crate::json;
 use crate::mail::Mail;
 use crate::menu::{Checker, MainMenu, MenuItem};
 use crate::migrations::Migrations;
-use crate::own_field::{self, OwnField, Owner};
+use crate::own_field::{self, FieldContext, OwnField, Owner};
 use crate::page_actions::{Actions, Buttons};
 use crate::reporting::Report;
+use crate::repository::query::TimesheetQuery;
 use crate::routing::Router;
+use crate::security::permissions::RolePermissionManager;
 use crate::services::Services;
 use crate::system_setting::Section;
 use crate::timesheet::PluginMode;
@@ -214,6 +218,9 @@ pub struct PageView<'a> {
     pub user: Option<&'a User>,
     pub locale: &'a str,
     pub configuration: &'a SystemConfiguration,
+    pub database: &'a RequestDatabase,
+    /// What the roles permit. It also knows the teams of the user.
+    pub permissions: &'a RolePermissionManager,
     /// `DATA_DIR`.
     pub data: &'a Path,
     /// The name of the route.
@@ -417,7 +424,7 @@ pub trait Plugin: Send + Sync {
     /// What the plugin reports.
     fn own_fields(
         &self,
-        _: &SystemConfiguration,
+        _: &FieldContext<'_>,
         _: Owner,
         _: &Object,
     ) -> Result<Vec<OwnField>, Thrown> {
@@ -434,6 +441,30 @@ pub trait Plugin: Send + Sync {
         Ok(Vec::new())
     }
 
+    /// `InvoiceItemRepositoryInterface::getInvoiceItemsForQuery($query)`: more
+    /// things that an invoice bills, such as expenses.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn invoice_entries(
+        &self,
+        _: &RequestDatabase,
+        _: &TimesheetQuery,
+    ) -> Result<Vec<Entry>, Thrown> {
+        Ok(Vec::new())
+    }
+
+    /// `InvoiceItemRepositoryInterface::setExported($invoiceItems)`: the
+    /// entries of an invoice, also those of the program and of other plugins.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn export_invoice_entries(&self, _: &RequestDatabase, _: &[Entry]) -> Result<(), Thrown> {
+        Ok(())
+    }
+
     /// `CalculatorInterface` of the invoices: more ways to make the lines of an
     /// invoice.
     fn invoice_calculators(&self) -> &'static [&'static dyn Calculator] {
@@ -442,6 +473,11 @@ pub trait Plugin: Send + Sync {
 
     /// `NumberGeneratorInterface`.
     fn invoice_number_generators(&self) -> &'static [&'static dyn NumberGenerator] {
+        &[]
+    }
+
+    /// `RendererInterface`: more kinds of documents for invoices.
+    fn invoice_renderers(&self) -> &'static [&'static dyn OwnRenderer] {
         &[]
     }
 
@@ -582,6 +618,21 @@ pub trait Plugin: Send + Sync {
         _: Option<&(DateTimeImmutable, DateTimeImmutable)>,
         _user: Option<i64>,
     ) -> Result<Vec<(String, f64)>, Thrown> {
+        Ok(Vec::new())
+    }
+
+    /// `TimeReportSummaryEvent` of the plugin `FortnoxBundle`: lines above the
+    /// records in the report of a project.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn time_report_lines(
+        &self,
+        _: &RequestDatabase,
+        _project: &Object,
+        _: (&DateTimeImmutable, &DateTimeImmutable),
+    ) -> Result<Vec<String>, Thrown> {
         Ok(Vec::new())
     }
 
@@ -727,6 +778,14 @@ pub trait Plugin: Send + Sync {
     /// Each section has a title and the names of its permissions.
     fn change_permissions(&self, _: &mut Vec<(String, Vec<&'static str>)>) {}
 
+    /// The validators of the own constraints. Each has the name of its class.
+    fn validators(
+        &self,
+        _: &Arc<RuleContext>,
+    ) -> Vec<(String, Arc<dyn ConstraintValidatorInterface>)> {
+        Vec::new()
+    }
+
     /// `ThemeJavascriptTranslationsEvent`: texts for the scripts, each with its
     /// name in the scripts, its key and its translation domain.
     fn script_texts(&self) -> &'static [(&'static str, &'static str, &'static str)] {
@@ -770,6 +829,12 @@ pub trait Plugin: Send + Sync {
         Ok(())
     }
 
+    /// `tabler_bundle.icons`, which a compiler pass of a plugin changes: the
+    /// names of icons, with `_` in place of `-`, and their CSS classes.
+    fn icons(&self) -> &'static [(&'static str, &'static str)] {
+        &[]
+    }
+
     /// `ThemeEvent`: HTML for a place in a page.
     ///
     /// # Errors
@@ -779,9 +844,21 @@ pub trait Plugin: Send + Sync {
         Ok(String::new())
     }
 
+    /// The priority of the listener for a [`Place`]: a plugin with a larger
+    /// number comes first, and equal numbers keep the order of the plugins.
+    fn content_priority(&self) -> i32 {
+        0
+    }
+
     /// `Form/`: the types of the forms of the plugin.
     fn form_types(&self, _: &Arc<FormContext>) -> Vec<Arc<dyn FormTypeInterface>> {
         Vec::new()
+    }
+
+    /// The classes of the forms with the interface `ApiFormInterface`: those for
+    /// the data that a client of the API sends.
+    fn api_forms(&self) -> &'static [&'static str] {
+        &[]
     }
 
     /// `twig.form_themes`: the templates with the blocks of those types.
@@ -805,14 +882,14 @@ pub trait Plugin: Send + Sync {
 
     /// `TimesheetExportInterface`: more file formats for a list of time
     /// records. A format with the id of another one takes its place.
-    fn timesheet_exporters(&self) -> &'static [&'static dyn OwnExporter] {
-        &[]
+    fn timesheet_exporters(&self) -> Vec<Arc<dyn OwnExporter>> {
+        Vec::new()
     }
 
     /// `ExportRendererInterface`: more file formats for the export page. A
     /// format with the id of another one takes its place.
-    fn exporters(&self) -> &'static [&'static dyn OwnExporter] {
-        &[]
+    fn exporters(&self) -> Vec<Arc<dyn OwnExporter>> {
+        Vec::new()
     }
 
     /// Ways to sign in, for the pages. The program tries them after its own.

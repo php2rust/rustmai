@@ -204,7 +204,7 @@ fn index(
     let fields =
         own_field::columns(own_field::Owner::Project, Location::List).map_err(throwable)?;
     let table = DataTable {
-        name: "project_admin",
+        name: "project_admin".into(),
         query: query_object(
             "App\\Repository\\Query\\ProjectQuery",
             &query.base,

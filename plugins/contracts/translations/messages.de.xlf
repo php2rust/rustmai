@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="de" datatype="plaintext" original="messages.en.xliff">
+    <body>
+      <trans-unit id="922ba1b" resname="contracts.title">
+        <source>contracts.title</source>
+        <target>Verträge</target>
+      </trans-unit>
+      <trans-unit id="11477f7" resname="contracts.licenses">
+        <source>contracts.licenses</source>
+        <target>Lizenzen</target>
+      </trans-unit>
+      <trans-unit id="b6d2c84" resname="contracts.contract">
+        <source>contracts.contract</source>
+        <target>Vertrag</target>
+      </trans-unit>
+      <trans-unit id="62d204b" resname="contracts.comment">
+        <source>contracts.comment</source>
+        <target>Anmerkung</target>
+      </trans-unit>
+      <trans-unit id="1b6a93e" resname="contracts.customer_name">
+        <source>contracts.customer_name</source>
+        <target>Kunde (Text)</target>
+      </trans-unit>
+      <trans-unit id="5af0afc" resname="contracts.customer.help">
+        <source>contracts.customer.help</source>
+        <target>Optional: Kimai-Kunde verknüpfen, das Textfeld wird mit dessen Namen gefüllt.</target>
+      </trans-unit>
+      <trans-unit id="8955fd0" resname="contracts.start">
+        <source>contracts.start</source>
+        <target>Beginn</target>
+      </trans-unit>
+      <trans-unit id="aa7bf92" resname="contracts.end">
+        <source>contracts.end</source>
+        <target>Beendet</target>
+      </trans-unit>
+      <trans-unit id="e1c30aa" resname="contracts.visible">
+        <source>contracts.visible</source>
+        <target>Aktiv</target>
+      </trans-unit>
+      <trans-unit id="d100e49" resname="contracts.price">
+        <source>contracts.price</source>
+        <target>Betrag</target>
+      </trans-unit>
+      <trans-unit id="d9e1b33" resname="contracts.term_months">
+        <source>contracts.term_months</source>
+        <target>Laufzeit (Monate)</target>
+      </trans-unit>
+      <trans-unit id="27987e5" resname="contracts.term_months.help">
+        <source>contracts.term_months.help</source>
+        <target>Monate zwischen zwei Rechnungen, z. B. 12</target>
+      </trans-unit>
+      <trans-unit id="c58044c" resname="contracts.license_term.help">
+        <source>contracts.license_term.help</source>
+        <target>Leer für eine Lifetime-Lizenz</target>
+      </trans-unit>
+      <trans-unit id="c0dce18" resname="contracts.last_invoice_date">
+        <source>contracts.last_invoice_date</source>
+        <target>Letzte Rechnung</target>
+      </trans-unit>
+      <trans-unit id="db48a43" resname="contracts.due_date">
+        <source>contracts.due_date</source>
+        <target>Fällig</target>
+      </trans-unit>
+      <trans-unit id="b8295c4" resname="contracts.due">
+        <source>contracts.due</source>
+        <target>Fälligkeit</target>
+      </trans-unit>
+      <trans-unit id="200df86" resname="contracts.due_open">
+        <source>contracts.due_open</source>
+        <target>Offen</target>
+      </trans-unit>
+      <trans-unit id="bc3fa47" resname="contracts.due_this_month">
+        <source>contracts.due_this_month</source>
+        <target>Fällig diesen Monat</target>
+      </trans-unit>
+      <trans-unit id="5000035" resname="contracts.due_next_month">
+        <source>contracts.due_next_month</source>
+        <target>Fällig nächsten Monat</target>
+      </trans-unit>
+      <trans-unit id="f58ac0f" resname="contracts.price_total">
+        <source>contracts.price_total</source>
+        <target>Summe</target>
+      </trans-unit>
+      <trans-unit id="77f55ce" resname="contracts.due_until">
+        <source>contracts.due_until</source>
+        <target>Fällig bis</target>
+      </trans-unit>
+      <trans-unit id="70dcf04" resname="contracts.invoice_by_email">
+        <source>contracts.invoice_by_email</source>
+        <target>E-Mail Rechnung</target>
+      </trans-unit>
+      <trans-unit id="516e9dd" resname="contracts.license">
+        <source>contracts.license</source>
+        <target>Lizenz</target>
+      </trans-unit>
+      <trans-unit id="6cdf026" resname="contracts.external_id">
+        <source>contracts.external_id</source>
+        <target>Externe ID</target>
+      </trans-unit>
+      <trans-unit id="0dd59df" resname="contracts.vendor">
+        <source>contracts.vendor</source>
+        <target>Anbieter</target>
+      </trans-unit>
+      <trans-unit id="3e1fe4a" resname="contracts.purchase_price">
+        <source>contracts.purchase_price</source>
+        <target>Einkaufspreis</target>
+      </trans-unit>
+      <trans-unit id="56f5e3e" resname="contracts.renewal_date">
+        <source>contracts.renewal_date</source>
+        <target>Nächste Verlängerung</target>
+      </trans-unit>
+      <trans-unit id="3bf569f" resname="contracts.cancelled_date">
+        <source>contracts.cancelled_date</source>
+        <target>Gekündigt am</target>
+      </trans-unit>
+      <trans-unit id="9bc6859" resname="contracts.lifetime">
+        <source>contracts.lifetime</source>
+        <target>Lifetime</target>
+      </trans-unit>
+      <trans-unit id="6f5bd6f" resname="contracts.allow_duplicate">
+        <source>contracts.allow_duplicate</source>
+        <target>Trotzdem speichern</target>
+      </trans-unit>
+      <trans-unit id="acd9610" resname="contracts.duplicate_warning">
+        <source>contracts.duplicate_warning</source>
+        <target>Es gibt schon einen Vertrag mit gleichem Kunden, Namen und gleicher Anmerkung: %list%</target>
+      </trans-unit>
+      <trans-unit id="32767bc" resname="Contracts">
+        <source>Contracts</source>
+        <target>Verträge</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

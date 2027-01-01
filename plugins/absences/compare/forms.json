@@ -1,0 +1,693 @@
+[
+ {
+  "name": "a week",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "vacation",
+   "from": "2026-06-01",
+   "to": "2026-06-07"
+  }
+ },
+ {
+  "name": "a week over a holiday",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "vacation",
+   "from": "2026-03-30",
+   "to": "2026-04-07",
+   "comment": "  Some <b>text</b> "
+  }
+ },
+ {
+  "name": "a half holiday",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "study",
+   "from": "2026-03-24",
+   "to": "2026-03-24"
+  }
+ },
+ {
+  "name": "no last day",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "vacation",
+   "from": "2026-06-02",
+   "to": ""
+  }
+ },
+ {
+  "name": "some hours",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "sickness",
+   "from": "2026-06-02",
+   "to": "",
+   "mode": "hours",
+   "hours": "2,5"
+  }
+ },
+ {
+  "name": "hours on more days",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "vacation",
+   "from": "2026-06-01",
+   "to": "2026-06-07",
+   "mode": "hours",
+   "hours": "2"
+  }
+ },
+ {
+  "name": "no hours",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "vacation",
+   "from": "2026-06-02",
+   "to": "2026-06-02",
+   "mode": "hours",
+   "hours": ""
+  }
+ },
+ {
+  "name": "too many hours",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "vacation",
+   "from": "2026-06-02",
+   "to": "2026-06-02",
+   "mode": "hours",
+   "hours": "24.5"
+  }
+ },
+ {
+  "name": "hours with places",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "vacation",
+   "from": "2026-06-02",
+   "to": "2026-06-02",
+   "mode": "hours",
+   "hours": "1.555"
+  }
+ },
+ {
+  "name": "wrong type",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "x",
+   "from": "2026-06-01",
+   "to": "2026-06-07"
+  }
+ },
+ {
+  "name": "wrong order",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "vacation",
+   "from": "2026-06-07",
+   "to": "2026-06-01"
+  }
+ },
+ {
+  "name": "too long",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "vacation",
+   "from": "2026-01-01",
+   "to": "2027-01-03"
+  }
+ },
+ {
+  "name": "366 days",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "vacation",
+   "from": "2026-01-01",
+   "to": "2027-01-02"
+  }
+ },
+ {
+  "name": "wrong day",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "vacation",
+   "from": "2026-02-30",
+   "to": "2026-06-07"
+  }
+ },
+ {
+  "name": "no day",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "vacation",
+   "from": "",
+   "to": "2026-06-07"
+  }
+ },
+ {
+  "name": "wrong last day",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "vacation",
+   "from": "2026-06-01",
+   "to": "tomorrow"
+  }
+ },
+ {
+  "name": "the same day again",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "vacation",
+   "from": "2026-03-23",
+   "to": "2026-03-23",
+   "comment": "New"
+  }
+ },
+ {
+  "name": "full day to hours",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "vacation",
+   "from": "2026-03-23",
+   "to": "2026-03-23",
+   "mode": "hours",
+   "hours": "4"
+  }
+ },
+ {
+  "name": "hours to full day",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "sickness",
+   "from": "2026-03-25",
+   "to": "2026-03-25"
+  }
+ },
+ {
+  "name": "only a weekend",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "vacation",
+   "from": "2026-06-06",
+   "to": "2026-06-07"
+  }
+ },
+ {
+  "name": "wrong token",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "vacation",
+   "from": "2026-06-01",
+   "to": "2026-06-07",
+   "_token": "x"
+  }
+ },
+ {
+  "name": "another user without the right",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "user": "3",
+   "type": "vacation",
+   "from": "2026-06-01",
+   "to": "2026-06-02"
+  }
+ },
+ {
+  "name": "the summer time",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/es/absences/team?user=904&month=2026-03",
+  "form": "/es/absences/save",
+  "plain_fields": {
+   "type": "other",
+   "from": "2026-03-06",
+   "to": "2026-03-10"
+  }
+ },
+ {
+  "name": "a member of the team",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/en/absences/team?user=2&month=2026-06&year=2026",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "sickness",
+   "from": "2026-06-01",
+   "to": "2026-06-02"
+  }
+ },
+ {
+  "name": "a user of another team",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/en/absences/team?user=2",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "user": "905",
+   "type": "sickness",
+   "from": "2026-06-01",
+   "to": "2026-06-02"
+  }
+ },
+ {
+  "name": "a user without a contract",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/team?user=905",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "type": "sickness",
+   "from": "2026-06-01",
+   "to": "2026-06-02"
+  }
+ },
+ {
+  "name": "a disabled user",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/team",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "user": "903",
+   "type": "sickness",
+   "from": "2026-06-01",
+   "to": "2026-06-02"
+  }
+ },
+ {
+  "name": "a wrong month",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/team?user=2",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "month": "2026-6",
+   "type": "sickness",
+   "from": "2026-06-01",
+   "to": "2026-06-02"
+  }
+ },
+ {
+  "name": "the page of the team",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "back": "team",
+   "type": "sickness",
+   "from": "2026-06-01",
+   "to": "2026-06-02"
+  }
+ },
+ {
+  "name": "delete",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/901/delete",
+  "plain_fields": {}
+ },
+ {
+  "name": "delete with a wrong token",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/901/delete",
+  "plain_fields": {
+   "_token": "x"
+  }
+ },
+ {
+  "name": "delete of another user",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/901/delete",
+  "plain_fields": {},
+  "action": "/en/absences/910/delete"
+ },
+ {
+  "name": "delete nothing",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences?year=2026",
+  "form": "/en/absences/901/delete",
+  "plain_fields": {},
+  "action": "/en/absences/999/delete"
+ },
+ {
+  "name": "delete for a member",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/en/absences/team?user=2&year=2026&month=2026-03",
+  "form": "/en/absences/903/delete",
+  "plain_fields": {}
+ },
+ {
+  "name": "holiday",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/holidays?year=2026",
+  "form": "/en/absences/holidays/save",
+  "plain_fields": {
+   "date": "2026-08-15",
+   "name": "  Assumption "
+  }
+ },
+ {
+  "name": "half holiday",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/holidays?year=2026",
+  "form": "/en/absences/holidays/save",
+  "plain_fields": {
+   "date": "2026-08-15",
+   "name": "Half",
+   "half_day": "1"
+  }
+ },
+ {
+  "name": "another year",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/holidays?year=2026",
+  "form": "/en/absences/holidays/save",
+  "plain_fields": {
+   "date": "2028-08-15",
+   "name": "Later"
+  }
+ },
+ {
+  "name": "replace a holiday",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/holidays?year=2026",
+  "form": "/en/absences/holidays/save",
+  "plain_fields": {
+   "date": "2026-04-03",
+   "name": "Other"
+  }
+ },
+ {
+  "name": "holiday without a name",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/holidays?year=2026",
+  "form": "/en/absences/holidays/save",
+  "plain_fields": {
+   "date": "2026-08-15",
+   "name": " "
+  }
+ },
+ {
+  "name": "holiday with a long name",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/holidays?year=2026",
+  "form": "/en/absences/holidays/save",
+  "plain_fields": {
+   "date": "2026-08-15",
+   "name": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+  }
+ },
+ {
+  "name": "holiday with 150 letters",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/holidays?year=2026",
+  "form": "/en/absences/holidays/save",
+  "plain_fields": {
+   "date": "2026-08-15",
+   "name": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+  }
+ },
+ {
+  "name": "holiday with a wrong day",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/holidays?year=2026",
+  "form": "/en/absences/holidays/save",
+  "plain_fields": {
+   "date": "2026-02-29",
+   "name": "x"
+  }
+ },
+ {
+  "name": "holiday without a day",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/holidays?year=2026",
+  "form": "/en/absences/holidays/save",
+  "plain_fields": {
+   "date": "",
+   "name": "x"
+  }
+ },
+ {
+  "name": "holiday with a wrong token",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/holidays?year=2026",
+  "form": "/en/absences/holidays/save",
+  "plain_fields": {
+   "date": "2026-08-15",
+   "name": "x",
+   "_token": "x"
+  }
+ },
+ {
+  "name": "holiday without a year",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/holidays?year=2026",
+  "form": "/en/absences/holidays/save",
+  "plain_fields": {
+   "date": "x",
+   "name": "x",
+   "year": ""
+  }
+ },
+ {
+  "name": "copies of a year",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/holidays?year=2026&copy=1",
+  "form": "/en/absences/holidays/save",
+  "plain_fields": {
+   "holidays[0][selected]": "1",
+   "holidays[1][selected]": "1",
+   "holidays[1][date]": "2026-05-04",
+   "holidays[2][selected]": "1",
+   "holidays[2][name]": ""
+  }
+ },
+ {
+  "name": "delete a holiday",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/holidays?year=2026",
+  "form": "/en/absences/holidays/907/delete",
+  "plain_fields": {}
+ },
+ {
+  "name": "delete a holiday with a wrong token",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/holidays?year=2026",
+  "form": "/en/absences/holidays/907/delete",
+  "plain_fields": {
+   "_token": "x"
+  }
+ },
+ {
+  "name": "delete no holiday",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/holidays?year=2026",
+  "form": "/en/absences/holidays/907/delete",
+  "plain_fields": {},
+  "action": "/en/absences/holidays/999/delete"
+ },
+ {
+  "name": "days of vacation",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/entitlements",
+  "form": "/en/absences/entitlements",
+  "plain_fields": {
+   "days[1]": "30",
+   "days[2]": "",
+   "days[3]": "12,5"
+  }
+ },
+ {
+  "name": "the same days",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/entitlements",
+  "form": "/en/absences/entitlements",
+  "plain_fields": {}
+ },
+ {
+  "name": "one user",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/entitlements",
+  "form": "/en/absences/entitlements",
+  "plain_fields": {
+   "days[3]": ".5"
+  }
+ },
+ {
+  "name": "wrong numbers",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/entitlements",
+  "form": "/en/absences/entitlements",
+  "plain_fields": {
+   "days[1]": "30.25",
+   "days[2]": "x",
+   "days[3]": "61",
+   "days[904]": "0"
+  }
+ },
+ {
+  "name": "some wrong numbers",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/entitlements",
+  "form": "/en/absences/entitlements",
+  "plain_fields": {
+   "days[1]": "30",
+   "days[2]": "-1"
+  }
+ },
+ {
+  "name": "an unknown user",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/entitlements",
+  "form": "/en/absences/entitlements",
+  "plain_fields": {
+   "days[1]": "20",
+   "days[999]": "x",
+   "days[903]": "5"
+  }
+ },
+ {
+  "name": "a wrong token for the days",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/entitlements",
+  "form": "/en/absences/entitlements",
+  "plain_fields": {
+   "days[1]": "5",
+   "_token": "x"
+  }
+ },
+ {
+  "name": "other numbers",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/absences/entitlements",
+  "form": "/en/absences/entitlements",
+  "plain_fields": {
+   "days[1]": "1e1",
+   "days[2]": " 6 ",
+   "days[3]": "60"
+  }
+ },
+ {
+  "name": "days for a team leader",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/en/absences",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "days[2]": "9"
+  },
+  "action": "/en/absences/entitlements",
+  "denied": true
+ },
+ {
+  "name": "holiday for a worker",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/absences",
+  "form": "/en/absences/save",
+  "plain_fields": {
+   "date": "2026-08-15",
+   "name": "x"
+  },
+  "action": "/en/absences/holidays/save",
+  "denied": true
+ }
+]

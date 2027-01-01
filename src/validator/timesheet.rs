@@ -306,7 +306,11 @@ fn check_sign(
 
 /// `hasRecordForTime($timesheet)`: another record of the user that has ended
 /// has some of the time.
-fn has_record_for_time(rules: &RuleContext, record: &Timesheet) -> Result<bool, Thrown> {
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn has_record_for_time(rules: &RuleContext, record: &Timesheet) -> Result<bool, Thrown> {
     let owner = record.user()?.map_or(Ok(None), |owner| id_of(&owner))?;
     let Some(begin) = record.begin()? else {
         return Ok(false);

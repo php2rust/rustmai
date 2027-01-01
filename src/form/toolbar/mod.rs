@@ -40,7 +40,11 @@ use crate::search_term::SearchTerm;
 /// `addPageSizeChoice()`, `addHiddenPagination()`, `addOrder()` and
 /// `addOrderBy()`: the last fields of a search form. A column has a label and
 /// a name.
-fn add_page_and_order(
+///
+/// # Errors
+///
+/// What the form reports.
+pub fn add_page_and_order(
     builder: &dyn FormBuilderInterface,
     columns: impl IntoIterator<Item = (&'static str, &'static str)>,
 ) -> Result<(), Error> {
@@ -73,7 +77,11 @@ fn add_page_and_order(
 }
 
 /// `configureOptions()`: the options that each search form has.
-fn set_toolbar_defaults(resolver: &OptionsResolver) -> Result<(), Error> {
+///
+/// # Errors
+///
+/// What the form reports.
+pub fn set_toolbar_defaults(resolver: &OptionsResolver) -> Result<(), Error> {
     set_defaults(
         resolver,
         [
@@ -84,7 +92,7 @@ fn set_toolbar_defaults(resolver: &OptionsResolver) -> Result<(), Error> {
 }
 
 /// The data of the fields that each search form has.
-fn base_data(query: &BaseQuery) -> PhpArray {
+pub fn base_data(query: &BaseQuery) -> PhpArray {
     php_array![
         "searchTerm" => Value::Null,
         "size" => query.page_size,
@@ -204,7 +212,11 @@ fn is_valid(field: &FormRef) -> Result<bool, Error> {
 }
 
 /// The data of the fields without an error.
-fn valid_values(form: &FormRef) -> Result<PhpArray, Error> {
+///
+/// # Errors
+///
+/// What the form reports.
+pub fn valid_values(form: &FormRef) -> Result<PhpArray, Error> {
     let mut values = PhpArray::new();
     for (name, field) in form.all() {
         if is_valid(&field)? {
@@ -216,7 +228,7 @@ fn valid_values(form: &FormRef) -> Result<PhpArray, Error> {
 
 /// Puts the submitted data of the fields that each search form has in the
 /// query.
-fn apply_base(values: &PhpArray, query: &mut BaseQuery) {
+pub fn apply_base(values: &PhpArray, query: &mut BaseQuery) {
     let search = text_option(values, "searchTerm");
     query.search_term = (!search.is_empty()).then(|| SearchTerm::new(&search));
     let number = |name: &str| to_int(&option(values, name));

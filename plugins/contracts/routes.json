@@ -1,0 +1,255 @@
+{
+  "contracts": {
+    "path": "/{_locale}/contracts/",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "page": 1,
+      "_controller": "KimaiPlugin\\ContractsBundle\\Controller\\ContractController::indexAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "contracts_paginated": {
+    "path": "/{_locale}/contracts/page/{!page}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "page": 1,
+      "_controller": "KimaiPlugin\\ContractsBundle\\Controller\\ContractController::indexAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "page": "[1-9]\\d*",
+      "_locale": "%app_locales%"
+    }
+  },
+  "contracts_export": {
+    "path": "/{_locale}/contracts/export",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ContractsBundle\\Controller\\ContractController::exportAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "contracts_create": {
+    "path": "/{_locale}/contracts/create",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ContractsBundle\\Controller\\ContractController::createAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "contracts_edit": {
+    "path": "/{_locale}/contracts/{id}/edit",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ContractsBundle\\Controller\\ContractController::editAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "contracts_licenses": {
+    "path": "/{_locale}/contracts/licenses/",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "page": 1,
+      "_controller": "KimaiPlugin\\ContractsBundle\\Controller\\LicenseController::indexAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "contracts_licenses_paginated": {
+    "path": "/{_locale}/contracts/licenses/page/{!page}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "page": 1,
+      "_controller": "KimaiPlugin\\ContractsBundle\\Controller\\LicenseController::indexAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "page": "[1-9]\\d*",
+      "_locale": "%app_locales%"
+    }
+  },
+  "contracts_licenses_create": {
+    "path": "/{_locale}/contracts/licenses/create",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ContractsBundle\\Controller\\LicenseController::createAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "contracts_licenses_edit": {
+    "path": "/{_locale}/contracts/licenses/{id}/edit",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ContractsBundle\\Controller\\LicenseController::editAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "get_contracts": {
+    "path": "/api/contracts",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ContractsBundle\\API\\ContractController::cgetAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "get_contract": {
+    "path": "/api/contracts/{id}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ContractsBundle\\API\\ContractController::getAction"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "post_contract": {
+    "path": "/api/contracts",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ContractsBundle\\API\\ContractController::postAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "patch_contract": {
+    "path": "/api/contracts/{id}",
+    "methods": [
+      "PATCH"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ContractsBundle\\API\\ContractController::patchAction"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "delete_contract": {
+    "path": "/api/contracts/{id}",
+    "methods": [
+      "DELETE"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ContractsBundle\\API\\ContractController::deleteAction"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "get_contracts_licenses": {
+    "path": "/api/contracts/licenses",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ContractsBundle\\API\\LicenseController::cgetAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "get_contracts_license": {
+    "path": "/api/contracts/licenses/{id}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ContractsBundle\\API\\LicenseController::getAction"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "post_contracts_license": {
+    "path": "/api/contracts/licenses",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ContractsBundle\\API\\LicenseController::postAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "patch_contracts_license": {
+    "path": "/api/contracts/licenses/{id}",
+    "methods": [
+      "PATCH"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ContractsBundle\\API\\LicenseController::patchAction"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "delete_contracts_license": {
+    "path": "/api/contracts/licenses/{id}",
+    "methods": [
+      "DELETE"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ContractsBundle\\API\\LicenseController::deleteAction"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  }
+}

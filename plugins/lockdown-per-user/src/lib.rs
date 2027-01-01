@@ -167,6 +167,7 @@ impl Plugin for LockdownPerUser {
                 "required" => false,
             ],
             constraints: vec![Arc::new(SettingRule::new(SettingFormat::Date))],
+            is_enabled: true,
         };
         let zone = Field {
             name: TIMEZONE,
@@ -179,6 +180,7 @@ impl Plugin for LockdownPerUser {
                 "required" => false,
             ],
             constraints: Vec::new(),
+            is_enabled: true,
         };
         let start = "timesheet.rules.lockdown_period_start";
         let end = "timesheet.rules.lockdown_period_end";

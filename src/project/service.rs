@@ -1,6 +1,7 @@
 //! `src/Project/ProjectService.php`: creates, changes and deletes projects.
 
 use std::sync::Arc;
+use std::sync::atomic::AtomicI64;
 
 use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 use php2rs_doctrine_orm::entity_manager::EntityManager;
@@ -13,21 +14,27 @@ use crate::date_time_factory::DateTimeFactory;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{id_of, write};
 use crate::doctrine::mapping::{PROJECT, TEAM};
+use crate::number_generator;
 use crate::plugin::{Kind, Moment, Subject};
 use crate::repository::project as repository;
 use crate::validator::{RuleContext, SaveError, check};
-use crate::{number_generator, own_field};
 
 /// `ProjectService`.
 pub struct ProjectService {
     rules: Arc<RuleContext>,
     validator: Arc<RecursiveValidator>,
+    /// `$generatedNumbers`.
+    generated: AtomicI64,
 }
 
 impl ProjectService {
     /// The service with the rules for the user of a request.
     pub const fn new(rules: Arc<RuleContext>, validator: Arc<RecursiveValidator>) -> Self {
-        Self { rules, validator }
+        Self {
+            rules,
+            validator,
+            generated: AtomicI64::new(0),
+        }
     }
 
     fn manager(&self) -> Result<&Arc<EntityManager>, Thrown> {
@@ -47,7 +54,7 @@ impl ProjectService {
         if let Some(customer) = customer {
             write(&project, "customer", Value::Object(customer.clone()))?;
         }
-        own_field::load(&self.rules.configuration, &project)?;
+        self.rules.load_own_fields(&project)?;
         Subject::new(&self.rules.database, Kind::Project, &project).notify(Moment::Create)?;
         Ok(project)
     }
@@ -72,6 +79,7 @@ impl ProjectService {
             &format,
             "pc",
             &today,
+            &self.generated,
             || repository::count(manager),
             |number| Ok(!repository::ids_with_number(manager, number)?.is_empty()),
         )

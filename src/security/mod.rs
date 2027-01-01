@@ -18,6 +18,7 @@ pub mod timesheet;
 pub mod two_factor;
 mod voter;
 
+use std::path::Path;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::date::object::thrown;
@@ -25,8 +26,9 @@ use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 use php2rs_compatibility_tools::value::value::new_object;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
 use symfony_event_dispatcher::{EventDispatcherInterface, Listener, Object as ListenerObject};
+use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_matcher::path_request_matcher::PathRequestMatcher;
-use symfony_http_foundation::request_stack::RequestStack;
+use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::session::storage::mock_file_session_storage::register_classes;
 use symfony_http_kernel::event::ResponseEvent;
 use symfony_http_kernel::exception::Throwable;
@@ -38,7 +40,9 @@ use symfony_password_hasher::hasher::password_hasher_factory::{
 use symfony_property_access::property_accessor::{
     MAGIC_GET, MAGIC_SET, PropertyAccessor, THROW_ON_INVALID_PROPERTY_PATH,
 };
+use symfony_rate_limiter::limiter_interface::LimiterInterface;
 use symfony_rate_limiter::rate_limiter_factory::RateLimiterFactory;
+use symfony_rate_limiter::rate_limiter_factory_interface::RateLimiterFactoryInterface as _;
 use symfony_security_core::authentication::token::storage::TokenStorageInterface;
 use symfony_security_core::authorization::access_decision_manager::AccessDecisionManager;
 use symfony_security_core::authorization::strategy::{AllAbstain, UnanimousStrategy};
@@ -256,6 +260,31 @@ pub fn password_hashers() -> PasswordHasherFactory {
         USER,
         HasherConfig::options(php_array!["algorithm" => "auto"]),
     )])
+}
+
+/// `$limiter->create($request->getClientIp())`: a limit for the requests of one
+/// address in an hour, with this name.
+///
+/// # Errors
+///
+/// The address is not valid, or the cache cannot be used.
+pub fn client_limiter(
+    data: &Path,
+    name: &str,
+    limit: i64,
+    request: Option<&RequestHandle>,
+) -> Result<Arc<dyn LimiterInterface>, Throwable> {
+    let config = php_array![
+        "id" => name,
+        "policy" => "fixed_window",
+        "limit" => limit,
+        "interval" => "1 hour",
+    ];
+    let factory = RateLimiterFactory::new(&config, cache::limits(data)?).map_err(throwable)?;
+    let address = request.map(|request| request.with_mut(Request::get_client_ip));
+    let address = address.transpose().map_err(throwable)?.flatten();
+    let address = address.map(|address| address.to_string_lossy().into_owned());
+    factory.create(address.as_deref()).map_err(throwable)
 }
 
 /// Adds the listeners of a login and of a logout.

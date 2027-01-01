@@ -1,0 +1,5 @@
+SELECT IDENTITY(t.project) AS project, SUM(t.duration) AS spent
+FROM App\Entity\Timesheet t
+WHERE t.end IS NOT NULL
+    AND t.billable = true
+GROUP BY t.project

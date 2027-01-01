@@ -9,30 +9,38 @@ Each file `NAME.json` in `compare/api` has a list of requests, and the file
 `NAME.sql` next to it, if there is one, changes the settings first. A request
 has a method, a path, and perhaps a JSON body, more headers, and the kind of
 the session: `full` (after the sign-in form, the default), `remembered` (only
-the remember-me cookie) or `none`. The script compares the status, the headers
+the remember-me cookie) or `none`. For a script of a page, `page` and `after`
+tell where the token of the form is, and it takes the place of `{token}` in the
+body. `next` is a page to compare after the request. The script compares the status, the headers
 and the body of the answer and the rows of the database, and it brings the
 rows back after each request. `SHOW=1` also prints the answers of Kimai.
 Use only a test database.
 """
 
 import datetime
+import html
 import json
 import os
 import pathlib
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from forms import ROWS, forget, restore, snapshot
 from scenarios import FILES as SCENARIOS
-from scenarios import RANDOM_ID, SERVERS, Browser, change, sign_in, sql
+from scenarios import RANDOM_ID, SERVERS, Browser, change, plain, sign_in, sql
 from signed_in import remember_me
 
 FILES = pathlib.Path(__file__).resolve().parent / "api"
 # The headers that the web server adds, or that have a time.
 IGNORED = {"date", "server", "connection", "transfer-encoding", "content-length", "vary",
            "x-powered-by", "set-cookie", "keep-alive"}
+
+
+# The token in a page: a field of a form, or a value for a script.
+TOKEN = re.compile(r'(?:data-token|name="_token" value)="([^"]+)"')
 
 
 def without_now(body: str) -> str:
@@ -42,7 +50,7 @@ def without_now(body: str) -> str:
         age = datetime.datetime.now(datetime.timezone.utc) - moment
         return "now" if abs(age.total_seconds()) < 60 else time[0]
 
-    return re.sub(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d{4}", write, body)
+    return re.sub(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:?\d\d", write, body)
 
 
 def with_ordered_preferences(body: str) -> str:
@@ -55,6 +63,22 @@ def with_ordered_preferences(body: str) -> str:
         return f'"preferences":[{",".join(sorted(re.findall(item, found[1])))}]'
 
     return re.sub(rf'"preferences":\[({item}(?:,{item})*)\]', order, body)
+
+
+def with_token(opener: urllib.request.OpenerDirector, address: str, case: dict) -> dict:
+    """The request with the token of its page."""
+    with opener.open(address + case["page"]) as answer:
+        page = answer.read().decode()
+    token = TOKEN.search(page, max(page.find(case["after"]), 0))
+    if token is None:
+        raise SystemExit(f"{case['name']}: {address}{case['page']} has no token after {case['after']}")
+    return case | {"body": case["body"].replace("{token}", urllib.parse.quote(html.unescape(token[1])))}
+
+
+def next_page(opener: urllib.request.OpenerDirector, address: str, path: str) -> str:
+    """A page after the request, such as one with a message."""
+    with opener.open(address + path) as answer:
+        return "\n".join(plain(without_now(answer.read().decode())))
 
 
 def send(opener: urllib.request.OpenerDirector, address: str, case: dict) -> tuple[int, dict, str]:
@@ -90,7 +114,10 @@ def compare(name: str, case: dict, browsers: dict) -> bool:
     for address in SERVERS.values():
         opener = browsers[address, case.get("user", "worker"), case.get("session", "full")]
         try:
-            answers.append(send(opener, address, case))
+            sent = with_token(opener, address, case) if "page" in case else case
+            answers.append(send(opener, address, sent))
+            if "next" in case:
+                answers[-1] += (next_page(opener, address, case["next"]),)
             rows.append(RANDOM_ID.sub("UUID", sql(ROWS)))
         finally:
             restore()

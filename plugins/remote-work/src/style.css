@@ -1,0 +1,12 @@
+:root {
+    --kimai-homeoffice: var(--tblr-azure);
+    --kimai-homeoffice-bg: var(--tblr-azure-lt);
+    --kimai-business-trip: var(--tblr-orange);
+    --kimai-business-trip-bg: var(--tblr-orange-lt);
+}
+.homeoffice { color: var(--kimai-homeoffice); }
+.business-trip { color: var(--kimai-business-trip); }
+.bg-homeoffice { background-color: var(--kimai-homeoffice-bg); --tblr-table-bg: var(--kimai-homeoffice-bg); }
+.bg-homeoffice i.fas { color: var(--kimai-homeoffice); }
+.bg-business-trip { background-color: var(--kimai-business-trip-bg); --tblr-table-bg: var(--kimai-business-trip-bg); }
+.bg-business-trip i.fas { color: var(--kimai-business-trip); }

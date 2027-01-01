@@ -33,7 +33,11 @@ pub fn is_sent(request: &RequestHandle, form: &FormRef) -> Result<bool, Throwabl
 }
 
 /// `new Response()`: the user cannot see the page of the stored entity.
-pub(super) fn empty_response() -> Result<Response, Throwable> {
+///
+/// # Errors
+///
+/// The response is not valid.
+pub fn empty_response() -> Result<Response, Throwable> {
     let headers = ResponseHeaderBag::new(Vec::<(&str, &str)>::new()).map_err(throwable)?;
     Response::new(None::<&str>, 200, headers).map_err(throwable)
 }
@@ -78,7 +82,11 @@ pub(super) fn add_rule(
 }
 
 /// Shows the rules that a record breaks in the form.
-pub(super) fn add_violations(
+///
+/// # Errors
+///
+/// The form is not complete.
+pub fn add_violations(
     form: &FormRef,
     violations: &ConstraintViolationList,
 ) -> Result<(), Throwable> {
@@ -91,7 +99,11 @@ pub(super) fn add_violations(
 }
 
 /// `handleFormUpdateException($exception, $form)`.
-pub(super) fn show_save_error(
+///
+/// # Errors
+///
+/// What the form or the session reports.
+pub fn show_save_error(
     request: &RequestHandle,
     error: &SaveError,
     form: &FormRef,

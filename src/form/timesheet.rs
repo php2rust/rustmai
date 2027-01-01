@@ -95,11 +95,11 @@ pub(super) fn submitted_id(event: &FormEvent, name: &str) -> Option<i64> {
 
 /// What a record had when the form was made.
 #[derive(Clone, Default)]
-struct Selection {
-    is_new: bool,
-    customer: Option<Object>,
-    project: Option<Object>,
-    activity: Option<Object>,
+pub struct Selection {
+    pub is_new: bool,
+    pub customer: Option<Object>,
+    pub project: Option<Object>,
+    pub activity: Option<Object>,
 }
 
 impl Selection {
@@ -201,8 +201,48 @@ fn merged(mut options: PhpArray, more: &PhpArray) -> PhpArray {
     options
 }
 
-/// `FormTrait::addProject()`.
-fn add_project(
+/// The field for the customer, which limits the projects. With one customer,
+/// the user has nothing to select, so there is no field without `is_always`.
+/// `enabled` is the option `project_enabled`.
+///
+/// # Errors
+///
+/// What a type or the database reports.
+pub fn add_customer(
+    context: &FormContext,
+    builder: &dyn FormBuilderInterface,
+    customer: Option<&Object>,
+    is_always: bool,
+    enabled: Value,
+) -> Result<(), Error> {
+    let manager = context.database.manager()?;
+    let customers = choices::customers(manager, &context.viewer, &[], None)?;
+    let customers = run_now(customers.get_query()?.get_result(HYDRATE_OBJECT))?;
+    let count = match &customers {
+        Value::Array(customers) => customers.len(),
+        _ => 0,
+    };
+    if count < 2 && !is_always {
+        return Ok(());
+    }
+    let options = php_array![
+        "choices" => customers,
+        "data" => customer.cloned().map_or(Value::Null, Value::Object),
+        "required" => false,
+        "placeholder" => "",
+        "mapped" => false,
+        "project_enabled" => enabled,
+    ];
+    builder.add("customer".into(), Some(CUSTOMER_TYPE), options)?;
+    Ok(())
+}
+
+/// `FormTrait::addProject()`. `more` has other options for the field.
+///
+/// # Errors
+///
+/// What a type or the database reports.
+pub fn add_project(
     context: &Arc<FormContext>,
     builder: &dyn FormBuilderInterface,
     selection: &Selection,
@@ -237,8 +277,12 @@ fn add_project(
     builder.add_event_listener(form_events::PRE_SUBMIT, listener, 0)
 }
 
-/// `FormTrait::addActivity()`.
-fn add_activity(
+/// `FormTrait::addActivity()`. `more` has other options for the field.
+///
+/// # Errors
+///
+/// What a type or the database reports.
+pub fn add_activity(
     context: &Arc<FormContext>,
     builder: &dyn FormBuilderInterface,
     selection: &Selection,
@@ -619,35 +663,6 @@ struct TimesheetEditForm {
 }
 
 impl TimesheetEditForm {
-    /// The field for the customer, which limits the projects.
-    fn add_customer(
-        &self,
-        builder: &dyn FormBuilderInterface,
-        selection: &Selection,
-    ) -> Result<(), Error> {
-        let manager = self.context.database.manager()?;
-        let customers = choices::customers(manager, &self.context.viewer, &[], None)?;
-        let customers = run_now(customers.get_query()?.get_result(HYDRATE_OBJECT))?;
-        let count = match &customers {
-            Value::Array(customers) => customers.len(),
-            _ => 0,
-        };
-        // With one customer, the user has nothing to select.
-        if selection.is_new && count < 2 && !self.client.is_team() {
-            return Ok(());
-        }
-        let options = php_array![
-            "choices" => customers,
-            "data" => selection.customer.clone().map_or(Value::Null, Value::Object),
-            "required" => false,
-            "placeholder" => "",
-            "mapped" => false,
-            "project_enabled" => "customer",
-        ];
-        builder.add("customer".into(), Some(CUSTOMER_TYPE), options)?;
-        Ok(())
-    }
-
     /// The fields for the times.
     fn add_times(
         &self,
@@ -720,7 +735,15 @@ impl TimesheetEditForm {
 
         self.add_times(builder, options, &timezone, selection.is_new)?;
         if is_on(options, "customer") {
-            self.add_customer(builder, &selection)?;
+            let is_always = !selection.is_new || client.is_team();
+            let customer = selection.customer.as_ref();
+            add_customer(
+                &self.context,
+                builder,
+                customer,
+                is_always,
+                "customer".into(),
+            )?;
         }
         add_project(&self.context, builder, &selection, &required(true))?;
         add_activity(&self.context, builder, &selection, &required(true))?;

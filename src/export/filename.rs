@@ -9,15 +9,24 @@ use crate::constants;
 use crate::doctrine::entity::{read_text, related};
 use crate::user::display_name_of;
 
+/// The nearest Latin letters without accents.
+///
+/// # Errors
+///
+/// What the transliteration reports.
+pub fn transliterated(name: &str) -> Result<String, Thrown> {
+    let name = UnicodeString::new(name).ascii(&[]);
+    let name = name.map_err(|error| Thrown::new("RuntimeException", error.to_string(), 0))?;
+    Ok(name.to_string())
+}
+
 /// `convertToAsciiFilename($filename)`: words of ASCII letters and digits.
 ///
 /// # Errors
 ///
 /// What the transliteration reports.
 pub fn ascii(name: &str) -> Result<String, Thrown> {
-    let name = UnicodeString::new(name).ascii(&[]);
-    let name = name.map_err(|error| Thrown::new("RuntimeException", error.to_string(), 0))?;
-    let name = name.to_string();
+    let name = transliterated(name)?;
     // The delete character is permitted, as in Kimai.
     let is_permitted = |letter: char| letter.is_ascii_alphanumeric() || "-\u{7f}".contains(letter);
     let words = name.split(|letter| !is_permitted(letter));
