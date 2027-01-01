@@ -16,6 +16,7 @@ workspace = true
 [dependencies]
 kimai-rs.workspace = true
 rustmai-aak-saml = { path = "../aak-saml" }
+rustmai-abrechnung = { path = "../abrechnung" }
 rustmai-absences = { path = "../absences" }
 rustmai-activity-icon = { path = "../activity-icon" }
 rustmai-ai-assistant = { path = "../ai-assistant" }

@@ -1,0 +1,8 @@
+[
+  {"name": "English", "command": ["kimai:bundle:abrechnung:check-amounts"]},
+  {"name": "German", "command": ["kimai:bundle:abrechnung:check-amounts", "--locale=de"]},
+  {"name": "another language", "command": ["kimai:bundle:abrechnung:check-amounts", "--locale", "fr"]},
+  {"name": "no value", "command": ["kimai:bundle:abrechnung:check-amounts", "--locale"], "exit": 1},
+  {"name": "quiet", "command": ["kimai:bundle:abrechnung:check-amounts", "-q"]},
+  {"name": "help", "command": ["kimai:bundle:abrechnung:check-amounts", "--help"]}
+]

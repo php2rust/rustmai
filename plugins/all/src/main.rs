@@ -14,13 +14,16 @@ const VARIABLE: &str = "RUSTMAI_PLUGINS";
 fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
     Some(match name {
         "aak-saml" => Box::new(aak_saml::AakSaml),
+        "abrechnung" => Box::new(abrechnung::Abrechnung),
         "absences" => Box::new(absences::Absences),
         "activity-icon" => Box::new(activity_icon::CustomFields),
         "ai-assistant" => Box::new(ai_assistant::AiAssistant),
         "api-jwt" => Box::new(api_jwt::ApiJwt),
         "api-user-permissions" => Box::new(api_user_permissions::ApiUserPermissions),
         "app-push" => Box::new(app_push::AppPush),
-        "archive-timesheets-command" => Box::new(archive_timesheets_command::ArchiveTimesheetsCommand),
+        "archive-timesheets-command" => {
+            Box::new(archive_timesheets_command::ArchiveTimesheetsCommand)
+        }
         "asyntai-chatbot" => Box::new(asyntai_chatbot::AsyntaiChatbot),
         "auto-profile" => Box::new(auto_profile::AutoProfile),
         "auto-refresh" => Box::new(auto_refresh::AutoRefresh),
