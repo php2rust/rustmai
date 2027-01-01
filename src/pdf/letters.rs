@@ -11,9 +11,37 @@ pub const PROPERTY: &str = "text-transform";
 
 /// The blocks of `mpdf/src/Tag`. In a cell, mPDF ignores their styles.
 const BLOCKS: [&str; 31] = [
-    "address", "article", "aside", "blockquote", "center", "dd", "details", "div", "dl", "dt", "fieldset",
-    "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hgroup", "li",
-    "main", "nav", "ol", "p", "pre", "section", "ul",
+    "address",
+    "article",
+    "aside",
+    "blockquote",
+    "center",
+    "dd",
+    "details",
+    "div",
+    "dl",
+    "dt",
+    "fieldset",
+    "figcaption",
+    "figure",
+    "footer",
+    "form",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "header",
+    "hgroup",
+    "li",
+    "main",
+    "nav",
+    "ol",
+    "p",
+    "pre",
+    "section",
+    "ul",
 ];
 
 /// A value of the property.
@@ -29,7 +57,8 @@ impl Letters {
     /// The value in a `style` attribute.
     fn of(style: &str) -> Option<Self> {
         let declarations = style.split(';').filter_map(|part| part.split_once(':'));
-        let mut values = declarations.filter(|(name, _)| name.trim().eq_ignore_ascii_case(PROPERTY));
+        let mut values =
+            declarations.filter(|(name, _)| name.trim().eq_ignore_ascii_case(PROPERTY));
         let (_, value) = values.next_back()?;
         let value = value.split('!').next().unwrap_or_default().trim();
         match value.to_ascii_lowercase().as_str() {

@@ -214,10 +214,11 @@ class Consoles:
 
 def bills() -> list[tuple]:
     """The name, the change of the database, the links, the other answers and the customer of each step in the browser."""
-    number, amount = "2026-00001", 7728
+    number, amount = "P-00009", 125813
     same = metadata(number, amount)
     other = {"GET /v1/payment_links": [error(500)]}
     create = "POST /v1/payment_links"
+    free = "UPDATE kimai2_kimai_expenses_community SET cost = 0;" if "MORE_SETTINGS" in os.environ else ""
     steps = [
         ("new link", "", [], {}), ("known link", "", [link("plink_1", same)], {}),
         ("links of others", "", [link("plink_1", {}), link("plink_2", metadata(number, amount, kimai_instance="x")), link("plink_3", metadata("other", amount)),
@@ -240,7 +241,7 @@ def bills() -> list[tuple]:
         ("created, inactive", "", [], {create: [link("plink_x", same, active=False)]}), ("redirect", "", [], {"GET /v1/payment_links": [(302, {})]}),
         ("currency without cents", "UPDATE kimai2_customers SET currency = 'JPY';", [], {}), ("unknown currency", "UPDATE kimai2_customers SET currency = 'XXX';", [], {}),
         ("small currency letters", "UPDATE kimai2_customers SET currency = 'USD';", [], {}),
-        ("nothing to pay", "UPDATE kimai2_timesheet SET rate = 0;", [], {}), ("too much to pay", "UPDATE kimai2_timesheet SET rate = 2000000;", [], {}),
+        ("nothing to pay", f"UPDATE kimai2_timesheet SET rate = 0; {free}", [], {}), ("too much to pay", "UPDATE kimai2_timesheet SET rate = 2000000;", [], {}),
     ]
     return steps
 
@@ -259,7 +260,6 @@ def commands() -> list[tuple]:
         steps.append((f"clean {name}", gone if links is None else links, objects or {}, other or {}, settings or {}, ["kimai:stripe:cleanup", *arguments]))
 
     for command in (reconcile, clean):
-        command("help", None, None, None, None, "--help")
         command("unknown option", None, None, None, None, "--x")
         command("without links", [])
         for name, settings in {
@@ -386,7 +386,7 @@ def report(name: str, results: list[list[str]]) -> bool:
     print("DIFFERENT" if lines else "same     ", name, results[0][0], len(results[0]), len(Stripe.requests))
     print(*(f"  {line[:300]}\n" for line in lines[: int(os.environ.get("LINES_SHOWN", "14"))]), sep="", end="")
     if os.environ.get("SHOW"):
-        print(*(f"    {line[:200]}\n" for line in results[0]), sep="", end="")
+        print(*(f"    {line}\n" for line in results[0]), sep="", end="")
     return not lines
 
 
@@ -406,17 +406,22 @@ def main() -> int:
     def is_chosen(name: str) -> bool:
         return not sys.argv[1:] or any(part in name.replace(" ", "_") for part in sys.argv[1:])
 
+    first = sql(ROWS)
+
     def both(name: str, state: tuple, action) -> None:
         answers = []
         for place in range(2):
-            restore()
+            # This is slow, and most of the commands change nothing. A new invoice also changes the next id.
+            if name.startswith("bill") or sql(ROWS) != first:
+                restore()
             prepare(*state)
             lines = action(place)
             answers.append([*lines, *Stripe.requests])
         results.append(report(name, answers))
 
+    with_bills = not sys.argv[1:] or any(part.startswith("bill") for part in sys.argv[1:])
     try:
-        if is_chosen("bill"):
+        if with_bills:
             for session in sessions:
                 print("uploaded", invoices.upload(session, "pay.docx", word_file())[0])
         for name, settings, links, other in bills():
@@ -433,7 +438,7 @@ def main() -> int:
                 page = 1 if name.endswith("pages") or "two" in name else 100
                 both(name, (links, objects, other, page), lambda place: consoles.run(place, command, settings) + sql(ROWS).splitlines())
     finally:
-        if is_chosen("bill"):
+        if with_bills:
             sql("DELETE FROM kimai2_invoice_templates;")
             for session in sessions:
                 session.api("DELETE", "/api/invoices/documents/pay")

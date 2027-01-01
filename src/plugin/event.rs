@@ -71,7 +71,7 @@ pub struct Event<'a> {
 
 impl Event<'_> {
     /// The services of the request, such as the user who is signed in, the
-    /// settings and the request itself. A console command has none.
+    /// settings and the request itself. In a console command nobody is signed in.
     pub fn services(&self) -> Option<Arc<Services>> {
         self.database.services()
     }

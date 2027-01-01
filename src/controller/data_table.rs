@@ -200,7 +200,9 @@ impl PhpObject for DataTable {
             "hasBatchForm" => Value::Bool(self.batch_form.is_some()),
             "getSortedColumnNames" => self.sorted_column_names().into(),
             "getColumns" => self.columns.0.clone().into(),
-            "hasConfiguration" => Value::Bool(true),
+            // `deactivateConfiguration()`: a page that shows the rows itself
+            // gives no columns.
+            "hasConfiguration" => Value::Bool(!self.columns.0.is_empty()),
             "getPaginationRoute" => self.pagination_route.map_or(Value::Null, Value::from),
             "getOptions" => {
                 let mut options = php_array!["columnConfig" => false, "sticky" => true];

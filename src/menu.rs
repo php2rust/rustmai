@@ -28,6 +28,16 @@ pub struct MenuItem {
     /// The translation domain of the label, if it is not `messages`.
     domain: Option<&'static str>,
     is_active: bool,
+    badge: Option<Badge>,
+}
+
+/// `setBadge($badge)` and `setBadgeColor($color)`: a short text next to an
+/// item, such as a number.
+#[derive(Debug, Clone)]
+pub struct Badge {
+    pub text: String,
+    /// The name of a colour of Tabler.
+    pub color: &'static str,
 }
 
 impl MenuItem {
@@ -88,6 +98,10 @@ impl MenuItem {
         self
     }
 
+    pub(crate) fn set_badge(&mut self, badge: Badge) {
+        self.badge = Some(badge);
+    }
+
     /// `isExpanded()`: only the menu for the times is always open.
     fn is_expanded(&self) -> bool {
         self.identifier == TIMES
@@ -129,6 +143,7 @@ impl MenuItem {
     /// The item for a template.
     pub fn value(&self) -> Value {
         let children = PhpArray::list(self.children.iter().map(Self::value));
+        let badge = self.badge.as_ref();
         view_object(
             "App\\Utils\\MenuItemModel",
             [
@@ -144,8 +159,14 @@ impl MenuItem {
                 ("isExpanded", Value::Bool(self.is_expanded())),
                 ("isDivider", Value::Bool(false)),
                 ("isDisabled", Value::Bool(false)),
-                ("getBadge", Value::Null),
-                ("getBadgeColor", Value::Null),
+                (
+                    "getBadge",
+                    badge.map_or(Value::Null, |badge| badge.text.as_str().into()),
+                ),
+                (
+                    "getBadgeColor",
+                    badge.map_or(Value::Null, |badge| badge.color.into()),
+                ),
                 (
                     "getTranslationDomain",
                     Value::from(self.domain.unwrap_or("messages")),

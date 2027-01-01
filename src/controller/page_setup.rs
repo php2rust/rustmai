@@ -1,32 +1,37 @@
 //! `src/Utils/PageSetup.php`.
 
+use std::borrow::Cow;
+
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 
+use super::data_table::DataTable;
 use crate::twig::object::view_object;
 
 /// The title of a page, its page in the manual and its buttons, which the
 /// layout shows.
 pub struct PageSetup {
-    title: &'static str,
+    title: Cow<'static, str>,
     domain: &'static str,
     help: Option<&'static str>,
     actions: Option<&'static str>,
     view: &'static str,
     payload: PhpArray,
     pagination_form: Value,
+    table: Option<DataTable>,
 }
 
 impl PageSetup {
     /// `new PageSetup($title)`.
-    pub fn new(title: &'static str) -> Self {
+    pub fn new(title: impl Into<Cow<'static, str>>) -> Self {
         Self {
-            title,
+            title: title.into(),
             domain: "messages",
             help: None,
             actions: None,
             view: "index",
             payload: PhpArray::new(),
             pagination_form: Value::Null,
+            table: None,
         }
     }
 
@@ -76,12 +81,27 @@ impl PageSetup {
         }
     }
 
+    /// `setDataTable($dataTable)`: the list of a page whose template does not
+    /// get it itself.
+    #[must_use]
+    pub fn with_table(self, table: DataTable) -> Self {
+        Self {
+            table: Some(table),
+            ..self
+        }
+    }
+
     /// The object for a template.
-    pub fn value(&self) -> Value {
+    pub fn value(self) -> Value {
+        let has_table = self.table.is_some();
+        let has_search = self
+            .table
+            .as_ref()
+            .is_some_and(|table| table.search_form.is_some());
         view_object(
             "App\\Utils\\PageSetup",
             [
-                ("getTitle", Value::from(self.title)),
+                ("getTitle", Value::from(&*self.title)),
                 ("getTranslationDomain", Value::from(self.domain)),
                 ("getHelp", self.help.map_or(Value::Null, Value::from)),
                 (
@@ -91,7 +111,12 @@ impl PageSetup {
                 ("getActionView", Value::from(self.view)),
                 ("getActionPayload", Value::Array(self.payload.clone())),
                 ("isTableAction", Value::Bool(false)),
-                ("hasSearchForm", Value::Bool(false)),
+                ("hasDataTable", Value::Bool(has_table)),
+                (
+                    "getDataTable",
+                    self.table.map_or(Value::Null, Value::new_object),
+                ),
+                ("hasSearchForm", Value::Bool(has_search)),
                 (
                     "hasPaginationForm",
                     Value::Bool(!self.pagination_form.is_null()),

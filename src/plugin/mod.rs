@@ -87,7 +87,7 @@ use crate::invoice::number::NumberGenerator;
 use crate::invoice::picture::Picture;
 use crate::json;
 use crate::mail::Mail;
-use crate::menu::{Checker, MainMenu, MenuItem};
+use crate::menu::{Badge, Checker, MainMenu, MenuItem};
 use crate::migrations::Migrations;
 use crate::own_field::{self, FieldContext, OwnField, Owner};
 use crate::page_actions::{Actions, Buttons};
@@ -818,6 +818,16 @@ pub trait Plugin: Send + Sync {
         _: Checker<'_, Error>,
     ) -> Result<(), Error> {
         Ok(())
+    }
+
+    /// The badges for items of the main menu, by the name of the item. This is
+    /// not in [`Self::change_menu`], because only a page shows them.
+    ///
+    /// # Errors
+    ///
+    /// What a voter or the database reports.
+    fn menu_badges(&self, _: &PageView<'_>) -> Result<Vec<(&'static str, Badge)>, Error> {
+        Ok(Vec::new())
     }
 
     /// `PageActionsEvent`: changes the buttons of a page or a record.
