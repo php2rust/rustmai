@@ -1,0 +1,16 @@
+[
+  {"name": "this week for lead", "method": "GET", "path": "/api/work-report", "user": "lead"},
+  {"name": "?begin=2026-05-01&end=2026-05-31 for lead", "method": "GET", "path": "/api/work-report?begin=2026-05-01&end=2026-05-31", "user": "lead"},
+  {"name": "?begin=2026-05-01&end=2026-05-31&users=2 for lead", "method": "GET", "path": "/api/work-report?begin=2026-05-01&end=2026-05-31&users=2", "user": "lead"},
+  {"name": "?begin=2026-05-01&end=2026-05-31&users=3 for lead", "method": "GET", "path": "/api/work-report?begin=2026-05-01&end=2026-05-31&users=3", "user": "lead"},
+  {"name": "?begin=2026-05-01&end=2026-05-31&teams=901 for lead", "method": "GET", "path": "/api/work-report?begin=2026-05-01&end=2026-05-31&teams=901", "user": "lead"},
+  {"name": "?begin=2026-05-01&end=2026-05-31&customers=1&tags=901 for lead", "method": "GET", "path": "/api/work-report?begin=2026-05-01&end=2026-05-31&customers=1&tags=901", "user": "lead"},
+  {"name": "?begin=2026-05-01&end=2026-05-31&users=x for lead", "method": "GET", "path": "/api/work-report?begin=2026-05-01&end=2026-05-31&users=x", "user": "lead"},
+  {"name": "this week for worker", "method": "GET", "path": "/api/work-report", "user": "worker"},
+  {"name": "?begin=2026-05-01&end=2026-05-31 for worker", "method": "GET", "path": "/api/work-report?begin=2026-05-01&end=2026-05-31", "user": "worker"},
+  {"name": "?begin=2026-05-01&end=2026-05-31&users=2 for worker", "method": "GET", "path": "/api/work-report?begin=2026-05-01&end=2026-05-31&users=2", "user": "worker"},
+  {"name": "?begin=2026-05-01&end=2026-05-31&users=3 for worker", "method": "GET", "path": "/api/work-report?begin=2026-05-01&end=2026-05-31&users=3", "user": "worker"},
+  {"name": "?begin=2026-05-01&end=2026-05-31&teams=901 for worker", "method": "GET", "path": "/api/work-report?begin=2026-05-01&end=2026-05-31&teams=901", "user": "worker"},
+  {"name": "?begin=2026-05-01&end=2026-05-31&customers=1&tags=901 for worker", "method": "GET", "path": "/api/work-report?begin=2026-05-01&end=2026-05-31&customers=1&tags=901", "user": "worker"},
+  {"name": "?begin=2026-05-01&end=2026-05-31&users=x for worker", "method": "GET", "path": "/api/work-report?begin=2026-05-01&end=2026-05-31&users=x", "user": "worker"}
+]

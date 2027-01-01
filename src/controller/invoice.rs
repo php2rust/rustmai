@@ -34,7 +34,7 @@ use crate::form::invoice::INVOICE_CUSTOMER_FORM;
 use crate::form::toolbar::invoice::{self as toolbar, INVOICE_TOOLBAR_FORM};
 use crate::form::toolbar::timesheet::INCLUDE_USER;
 use crate::invoice::item::Item;
-use crate::invoice::model::{Model, Query};
+use crate::invoice::model::{Model, Purpose, Query};
 use crate::repository::invoice::has_template;
 use crate::repository::query::{Order, State, TimesheetQuery};
 use crate::services::Services;
@@ -328,6 +328,7 @@ fn preview(
         return redirect_to_route(services, request, ROUTE);
     }
     with_model(services, request, customer, |model| {
+        model.purpose = Purpose::Preview;
         invoice_file::preview(services, request, model)?.response(DISPOSITION_INLINE)
     })
 }

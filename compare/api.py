@@ -101,11 +101,11 @@ def send(opener: urllib.request.OpenerDirector, address: str, case: dict) -> tup
     # It is the time of the answer.
     if "expires" in kept:
         kept["expires"] = "now"
-    body = answer.read().decode()
+    body = answer.read().decode().replace(address, "")
     # Symfony 8 also gives the reason of a refused token in the body.
     if "www-authenticate" in kept:
         body, kept["content-type"] = "", ""
-    return answer.status, kept, with_ordered_preferences(without_now(body))
+    return answer.status, kept, with_ordered_preferences(without_now(RANDOM_ID.sub("UUID", body)))
 
 
 def compare(name: str, case: dict, browsers: dict) -> bool:

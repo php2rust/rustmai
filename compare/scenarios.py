@@ -34,7 +34,7 @@ RANDOM_ID = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3
                        r"|(?<=\bid\":\")[0-9a-f]{32}\b|(?<=\bid&quot;:&quot;)[0-9a-f]{32}\b"
                        r"|(?<=-id=\")[0-9a-f]{32}\b"
                        # The key of a page for guests, and the hash of a password.
-                       r"|(?<=[/\t])[0-9a-f]{20}\b|\$2y\$13\$[./0-9A-Za-z]{53}")
+                       r"|(?<=[/\t])(?:[0-9a-f]{20}|[0-9a-f]{32})\b|(?<=\btoken\":\")[0-9a-f]{32}\b|\$2y\$13\$[./0-9A-Za-z]{53}")
 FILES = pathlib.Path(__file__).resolve().parent / "scenarios"
 SERVERS = {
     "Kimai": os.environ.get("REFERENCE_URL", "http://127.0.0.1:8001"),

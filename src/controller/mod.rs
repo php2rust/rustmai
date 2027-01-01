@@ -331,7 +331,22 @@ pub fn render_view(
         texts: locale(request),
         formats: None,
     };
-    render_view_in(services, request, locales, template, parameters)
+    render_with(services, request, locales, template, parameters)
+}
+
+/// The same with the texts in another language than that of the request.
+pub fn render_view_in(
+    services: &Services,
+    request: &RequestHandle,
+    language: &str,
+    template: &str,
+    parameters: PhpArray,
+) -> Result<Vec<u8>, Throwable> {
+    let locales = Locales {
+        texts: language.to_owned(),
+        formats: None,
+    };
+    render_with(services, request, locales, template, parameters)
 }
 
 /// The language of a document that is not that of the request.
@@ -341,8 +356,8 @@ struct Locales {
     formats: Option<String>,
 }
 
-/// The same in another locale than that of the request.
-fn render_view_in(
+/// The page with these locales.
+fn render_with(
     services: &Services,
     request: &RequestHandle,
     locales: Locales,
