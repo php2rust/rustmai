@@ -9,7 +9,7 @@ use php2rs_doctrine_orm::run_now::run_now;
 use super::choices::{BOOLEAN, add_permissions};
 use super::query::CustomerQuery;
 use super::search::{self, MetaFields, add_search_term};
-use super::{details, load_teams, objects};
+use super::{details, loader, objects};
 use crate::doctrine::entity::text;
 use crate::doctrine::mapping::{CUSTOMER, CUSTOMER_COMMENT, CUSTOMER_META, CUSTOMER_RATE, PROJECT};
 use crate::pagination::Page;
@@ -76,7 +76,7 @@ pub fn query_builder(
 /// Loads the customers with their teams (`CustomerLoader`).
 fn load(manager: &EntityManager, builder: &QueryBuilder) -> Result<Vec<Object>, Thrown> {
     let customers = objects(builder)?;
-    load_teams(manager, CUSTOMER, &customers)?;
+    loader::customers(manager, &customers)?;
     Ok(customers)
 }
 
@@ -110,7 +110,7 @@ pub fn find(manager: &EntityManager, query: &CustomerQuery) -> Result<Page, Thro
 /// What the database reports.
 pub fn find_all(manager: &EntityManager, query: &CustomerQuery) -> Result<Vec<Object>, Thrown> {
     let customers = objects(&query_builder(manager, query)?)?;
-    load_teams(manager, CUSTOMER, &customers)?;
+    loader::customers(manager, &customers)?;
     Ok(customers)
 }
 

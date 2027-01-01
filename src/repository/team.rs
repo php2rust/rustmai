@@ -6,7 +6,7 @@ use php2rs_doctrine_orm::query_builder::QueryBuilder;
 
 use super::choices::add_lead;
 use super::query::TeamQuery;
-use super::{details, list, load_members, objects};
+use super::{details, list, loader, objects};
 use crate::doctrine::mapping::TEAM;
 use crate::pagination::Page;
 
@@ -62,7 +62,7 @@ pub fn find(manager: &EntityManager, query: &TeamQuery) -> Result<Page, Thrown> 
     let build = || query_builder(manager, query);
     details::page("t.id", build, base.page_size, base.page, |builder| {
         let teams = objects(&builder)?;
-        load_members(manager, &teams)?;
+        loader::teams(manager, &teams)?;
         Ok(teams)
     })
 }
@@ -74,7 +74,7 @@ pub fn find(manager: &EntityManager, query: &TeamQuery) -> Result<Page, Thrown> 
 /// What the database reports.
 pub fn find_all(manager: &EntityManager, query: &TeamQuery) -> Result<Vec<Object>, Thrown> {
     let teams = objects(&query_builder(manager, query)?)?;
-    load_members(manager, &teams)?;
+    loader::teams(manager, &teams)?;
     Ok(teams)
 }
 
@@ -94,6 +94,6 @@ pub fn with_ids(manager: &EntityManager, ids: &[i64]) -> Result<Vec<Object>, Thr
         .from(TEAM, "t", None)?
         .and_where(vec![is_wanted.into()])?;
     let teams = objects(&builder)?;
-    load_members(manager, &teams)?;
+    loader::teams(manager, &teams)?;
     Ok(teams)
 }

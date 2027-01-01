@@ -324,7 +324,7 @@ impl Context<'_> {
         query: &TimesheetQuery,
         write: fn(&Timesheet) -> Result<Value, Thrown>,
     ) -> Done {
-        let found = repository::timesheet::find(&self.services.database, query)?;
+        let found = repository::timesheet::find_page(&self.services.database, query)?;
         let records = each(&found.records, |one| {
             write(&Timesheet::from_object(one.clone()))
         })?;

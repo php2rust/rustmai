@@ -1,6 +1,6 @@
 //! `src/Repository/TimesheetRepository.php`: the query of a list.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::date::object::DateTime;
@@ -13,11 +13,11 @@ use php2rs_doctrine_orm::run_now::run_now;
 
 use super::query::{State, Team, TimesheetQuery, Viewer};
 use super::search::{self, MetaFields, add_search_term};
-use super::{find_by_ids as find_entities, list, objects};
+use super::{find_by_ids as find_entities, list, loader, objects};
 use crate::doctrine::RequestDatabase;
-use crate::doctrine::entity::{id, id_of, related};
-use crate::doctrine::mapping::{ACTIVITY, CUSTOMER, PROJECT, TIMESHEET, TIMESHEET_META};
-use crate::pagination::Pagination;
+use crate::doctrine::entity::id;
+use crate::doctrine::mapping::{CUSTOMER, TIMESHEET, TIMESHEET_META};
+use crate::pagination::{Page, Pagination};
 
 /// An entity that can be given to teams.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -327,15 +327,44 @@ pub fn find(database: &RequestDatabase, query: &TimesheetQuery) -> Result<Timesh
         Some(Value::Array(row)) => row.get(&Key::from(name)).map_or(0, to_int),
         _ => 0,
     };
-    let (count, duration) = (number("counter"), number("duration"));
+    let page = page_of(manager, query, &restricted, number("counter"))?;
+    Ok(TimesheetResult {
+        pagination: page.pagination,
+        duration: number("duration"),
+        records: page.records,
+    })
+}
 
+/// `getPagerfantaForQuery($query)`: as [`find`], without the sum of the
+/// seconds. The database needs much more time for the sum than for the number
+/// of records.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn find_page(database: &RequestDatabase, query: &TimesheetQuery) -> Result<Page, Thrown> {
+    let manager = database.manager()?;
+    let restricted = team_restrictions(database)?;
+    let mut counter = query_builder(manager, query, &restricted)?;
+    counter.reset_dql_part("orderBy");
+    counter.select(vec!["COUNT(t.id)".into()])?;
+    let count = run_now(counter.get_query()?.get_single_scalar_result())?;
+    page_of(manager, query, &restricted, to_int(&count))
+}
+
+/// The records of the page that the query names, of `count` records.
+fn page_of(
+    manager: &EntityManager,
+    query: &TimesheetQuery,
+    restricted: &[TeamEntity],
+    count: i64,
+) -> Result<Page, Thrown> {
     let pagination = Pagination::new(count, query.base.page_size, query.base.page);
-    let mut page = query_builder(manager, query, &restricted)?;
+    let mut page = query_builder(manager, query, restricted)?;
     page.set_first_result(Some(pagination.offset()))
         .set_max_results(Some(query.base.page_size))?;
-    Ok(TimesheetResult {
+    Ok(Page {
         pagination,
-        duration,
         records: records_of(manager, &page)?,
     })
 }
@@ -349,7 +378,9 @@ pub fn find(database: &RequestDatabase, query: &TimesheetQuery) -> Result<Timesh
 pub fn find_all(database: &RequestDatabase, query: &TimesheetQuery) -> Result<Vec<Object>, Thrown> {
     let manager = database.manager()?;
     let builder = query_builder(manager, query, &team_restrictions(database)?)?;
-    records_of(manager, &builder)
+    let records = records_of(manager, &builder)?;
+    loader::meta_of_records(manager, &records)?;
+    Ok(records)
 }
 
 /// `ExportableResultStatistic`: the records of one customer.
@@ -412,7 +443,9 @@ pub fn preview(
 
     let mut first = query_builder(manager, query, &restricted)?;
     first.set_max_results(Some(limit))?;
-    Ok((statistic.collect(), records_of(manager, &first)?))
+    let records = records_of(manager, &first)?;
+    loader::meta_of_records(manager, &records)?;
+    Ok((statistic.collect(), records))
 }
 
 /// `setExported($timesheets)`: marks records as exported.
@@ -437,57 +470,8 @@ pub fn set_exported(database: &RequestDatabase, ids: &[i64]) -> Result<(), Throw
 /// The records of a query, with what the lists show of them.
 fn records_of(manager: &EntityManager, builder: &QueryBuilder) -> Result<Vec<Object>, Thrown> {
     let records = objects(builder)?;
-    load_related(manager, &records)?;
+    loader::records(manager, &records)?;
     Ok(records)
-}
-
-/// The ids of the entities that a property names, each one time.
-fn related_ids(entities: &[Object], property: &str) -> Result<Vec<i64>, Thrown> {
-    let mut ids = BTreeSet::new();
-    for entity in entities {
-        let related = related(entity, property)?;
-        ids.extend(related.as_ref().map(id_of).transpose()?.flatten());
-    }
-    Ok(ids.into_iter().collect())
-}
-
-/// `TimesheetLoader`: loads the tags, the activities, the projects and their
-/// customers with one query each. Without it, each record would need a query
-/// for its tags.
-fn load_related(manager: &EntityManager, records: &[Object]) -> Result<(), Thrown> {
-    let ids: Vec<_> = records.iter().map(id_of).collect::<Result<_, _>>()?;
-    for (class, selection, joined, ids) in [
-        (
-            TIMESHEET,
-            "PARTIAL e.{id}",
-            Some("e.tags"),
-            ids.into_iter().flatten().collect(),
-        ),
-        (
-            PROJECT,
-            "e",
-            Some("e.customer"),
-            related_ids(records, "project")?,
-        ),
-        (ACTIVITY, "e", None, related_ids(records, "activity")?),
-    ] {
-        if ids.is_empty() {
-            continue;
-        }
-        let mut builder = manager.create_query_builder();
-        let is_wanted = builder.expr().r#in("e.id", list(&ids))?;
-        builder
-            .select(vec![Value::from(selection)])?
-            .from(class, "e", None)?
-            .and_where(vec![is_wanted.into()])?;
-        if let Some(property) = joined {
-            builder
-                .add_select(vec![Value::from("joined")])?
-                .left_join(property, "joined", None, None, None)?;
-        }
-        objects(&builder)?;
-    }
-    Ok(())
 }
 
 /// `getRecentActivityIds($user, $startFrom, $limit, $viewer)`: the newest record for

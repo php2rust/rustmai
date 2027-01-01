@@ -162,7 +162,14 @@ pub fn add_project(
     let projects = |context: &Arc<FormContext>, selected: Vec<i64>| {
         query(context, move |context| {
             let manager = context.database.manager()?;
-            choices::projects(manager, &context.viewer, &selected, &[], None, None)
+            choices::with_customers(choices::projects(
+                manager,
+                &context.viewer,
+                &selected,
+                &[],
+                None,
+                None,
+            )?)
         })
     };
     let mut all = options.clone();

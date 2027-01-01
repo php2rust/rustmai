@@ -27,7 +27,6 @@ use crate::date_time_factory::{DateTimeFactory, utc_date};
 use crate::doctrine::mapping::{ACTIVITY, CUSTOMER, PROJECT, USER};
 use crate::error::throwable;
 use crate::form::timesheet::TIMESHEET_API_EDIT_FORM;
-use crate::pagination::Page;
 use crate::plugin::plugins;
 use crate::repository::query::{State, TimesheetQuery};
 use crate::repository::tag;
@@ -236,11 +235,7 @@ fn list(
     let full = Rule::OneOf(&["0", "1", "true", "false"]);
     let full = parameters.text("full", full)?;
     let query = query_of(services, &parameters)?;
-    let result = timesheet::find(&services.database, &query).map_err(throwable)?;
-    let found = Page {
-        pagination: result.pagination,
-        records: result.records,
-    };
+    let found = timesheet::find_page(&services.database, &query).map_err(throwable)?;
     let listed = Listed::of_page(found, query.base.page)?;
     let is_full = full.is_some_and(|full| ["1", "true"].contains(&full.as_str()));
     let write: Write = if is_full {

@@ -8,7 +8,7 @@ use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use php2rs_doctrine_orm::run_now::run_now;
 
-use super::{load_members, objects};
+use super::{loader, objects};
 use crate::doctrine::entity::id;
 use crate::doctrine::mapping::TEAM;
 use crate::pagination::{Page, Pagination};
@@ -184,6 +184,6 @@ pub(super) fn teams(
         .order_by("t.name", Some("ASC".into()))?
         .set_parameter("owner", id(owner)?, None);
     let teams = objects(&builder)?;
-    load_members(manager, &teams)?;
+    loader::teams(manager, &teams)?;
     Ok(teams)
 }

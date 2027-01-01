@@ -8,7 +8,7 @@ use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use super::choices::{BOOLEAN, add_period, add_project_permissions};
 use super::query::{ProjectQuery, Viewer};
 use super::search::{self, MetaFields, add_search_term};
-use super::{details, list, load_teams, objects};
+use super::{details, list, loader, objects};
 use crate::doctrine::entity::id;
 use crate::doctrine::mapping::{
     ACTIVITY, PROJECT, PROJECT_COMMENT, PROJECT_META, PROJECT_RATE, TIMESHEET,
@@ -42,7 +42,7 @@ pub(super) fn load(
 ) -> Result<Vec<Object>, Thrown> {
     builder.add_select(vec![Value::from("c")])?;
     let projects = objects(&builder)?;
-    load_teams(manager, PROJECT, &projects)?;
+    loader::projects(manager, &projects)?;
     Ok(projects)
 }
 

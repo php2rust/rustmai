@@ -75,12 +75,6 @@ is corrected in the repository of that port, not here.
 
 `PLUGINS.md` has the list, and all that a plugin can do.
 
-## Not ported in the timesheet list
-
-- The queries of `TimesheetLoader` that load the teams of all projects before
-  the list needs them. The answers are the same, with more queries for a user
-  who does not see all data.
-
 ## Not ported in the timesheet forms
 
 - The options of `DatePickerType`, `TimePickerType` and `DurationType` that

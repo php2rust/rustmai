@@ -307,6 +307,17 @@ pub enum ActivityScope<'a> {
     },
 }
 
+/// `setWithCustomer(true)`: the query of [`projects`] loads the customers too.
+/// Without them, a form that shows all projects has a query for each customer.
+///
+/// # Errors
+///
+/// The query is not valid.
+pub fn with_customers(mut projects: QueryBuilder) -> Result<QueryBuilder, Thrown> {
+    projects.add_select(vec![Value::from("c")])?;
+    Ok(projects)
+}
+
 /// The activities for this user, without the `ignored` one.
 ///
 /// # Errors

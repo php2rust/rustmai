@@ -9,7 +9,7 @@ use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use super::choices::{BOOLEAN, add_permissions, includes_global};
 use super::query::{ActivityQuery, Viewer};
 use super::search::{self, MetaFields, add_search_term};
-use super::{details, list, load_teams, objects};
+use super::{details, list, loader, objects};
 use crate::doctrine::entity::{id, read, related};
 use crate::doctrine::mapping::{ACTIVITY, ACTIVITY_META, ACTIVITY_RATE, TIMESHEET};
 use crate::pagination::Page;
@@ -42,7 +42,7 @@ fn activities(manager: &EntityManager) -> Result<QueryBuilder, Thrown> {
 fn load(manager: &EntityManager, mut builder: QueryBuilder) -> Result<Vec<Object>, Thrown> {
     builder.add_select(vec![Value::from("p"), Value::from("c")])?;
     let activities = objects(&builder)?;
-    load_teams(manager, ACTIVITY, &activities)?;
+    loader::activities(manager, &activities)?;
     Ok(activities)
 }
 
