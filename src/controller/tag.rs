@@ -135,7 +135,7 @@ fn list(
     columns.add("visible", "d-none text-center w-min", SortBy::Name);
     columns.add("actions", "actions", SortBy::Name);
     let table = DataTable {
-        name: "admin_tags",
+        name: "admin_tags".into(),
         query: query_object(
             "App\\Repository\\Query\\TagQuery",
             &query.base,

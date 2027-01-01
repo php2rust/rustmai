@@ -104,7 +104,7 @@ fn list(
     let result = templates(manager, &query).map_err(throwable)?;
     let class = "App\\Repository\\Query\\BaseQuery";
     let table = DataTable {
-        name: "invoice_template",
+        name: "invoice_template".into(),
         query: query_object(class, &query, 0, &Search::default()),
         records: result.records,
         pagination: result.pagination,

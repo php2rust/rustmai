@@ -4,8 +4,8 @@ use std::sync::Arc;
 
 use kimai_rs::controller::form_page::is_sent;
 use kimai_rs::controller::{
-    Body, action, deny_access_unless_granted, flash, number_of, redirect_to, redirect_to_route,
-    render, signed_in, url,
+    Body, access_denied, action, deny_access_unless_granted, flash, number_of, redirect_to,
+    redirect_to_route, render, signed_in, url,
 };
 use kimai_rs::doctrine::entity::{text, write};
 use kimai_rs::error::throwable;
@@ -175,8 +175,7 @@ fn check_token(services: &Services, request: &RequestHandle, id: i64) -> Result<
     if is_valid.map_err(throwable)? {
         return Ok(());
     }
-    let message = HttpArgs::message("Token CSRF inválido.");
-    Err(throwable(HttpException::access_denied(message)))
+    Err(access_denied("Token CSRF inválido."))
 }
 
 /// `transition($id, $status)`.

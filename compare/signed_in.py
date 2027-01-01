@@ -64,6 +64,8 @@ NORMALIZERS = {
     "language": r"^zh[_-]Hant$",
     # The number for the browser changes when a file of a plugin changes.
     "file": r"(?<=[?;]v=)\d+(?=\")",
+    # A calendar file has the time now.
+    "event-time": r"(?:DTSTAMP|SEQUENCE):\d{8}\w*",
     "clock": r"\d\d:\d\d:\d\d GMT",
     "remember": COOKIE + r"=[^;]+; expires=[^;]+; Max-Age=\d+",
     "session": r"KIMAI_SESSION=[0-9a-f]+",

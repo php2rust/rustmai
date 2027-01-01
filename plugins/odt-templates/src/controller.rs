@@ -6,8 +6,8 @@ use std::sync::Arc;
 use kimai_rs::controller::form_page::{UPDATE_SUCCESS, flash_error, is_sent};
 use kimai_rs::controller::page_setup::PageSetup;
 use kimai_rs::controller::{
-    action, deny_access_unless_granted, flash, locale, redirect_to_route, render, send_file,
-    signed_in, url,
+    access_denied, action, deny_access_unless_granted, flash, locale, redirect_to_route, render,
+    send_file, signed_in, url,
 };
 use kimai_rs::error::throwable;
 use kimai_rs::services::Services;
@@ -188,7 +188,7 @@ fn delete(
     let is_valid = services.csrf_tokens.is_token_valid(&token);
     if !is_valid.map_err(throwable)? {
         let message = "Invalid security token for deleting a template.";
-        return Err(HttpException::access_denied(HttpArgs::message(message)).throwable());
+        return Err(access_denied(message));
     }
     let template = template(services, arguments)?;
     let result = if template.used_by.is_empty() {

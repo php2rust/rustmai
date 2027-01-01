@@ -273,9 +273,9 @@ fn index(
     let fields = own_field::columns(Owner::Timesheet, location).map_err(throwable)?;
     let table = DataTable {
         name: if records.is_team() {
-            "timesheet_admin"
+            "timesheet_admin".into()
         } else {
-            "timesheet"
+            "timesheet".into()
         },
         query: query_object(
             "App\\Repository\\Query\\TimesheetQuery",

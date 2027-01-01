@@ -5,8 +5,8 @@ use std::sync::Arc;
 
 use kimai_rs::controller::form_page::is_sent;
 use kimai_rs::controller::{
-    Body, action, deny_access_unless_granted, flash, has_token, redirect_to_route, render,
-    signed_in, url,
+    Body, access_denied, action, deny_access_unless_granted, flash, has_token, redirect_to_route,
+    render, signed_in, url,
 };
 use kimai_rs::doctrine::entity::{id_of, read, related, write};
 use kimai_rs::error::throwable;
@@ -62,10 +62,6 @@ pub(crate) fn classes(services: &Arc<Services>) -> Vec<Class> {
             ],
         ),
     ]
-}
-
-fn denied(message: &str) -> Throwable {
-    throwable(HttpException::access_denied(HttpArgs::message(message)))
 }
 
 /// The entity of the page.
@@ -151,7 +147,7 @@ fn create(
 ) -> Result<Response, Throwable> {
     deny_access_unless_granted(services, "create_kimai_expenses_community")?;
     let user = load(&services.database, &signed_in(services)?).map_err(throwable)?;
-    let user = user.ok_or_else(|| denied("A logged-in Kimai user is required."))?;
+    let user = user.ok_or_else(|| access_denied("A logged-in Kimai user is required."))?;
     let expense = new_expense(user).map_err(throwable)?;
     let action = url(services, "kimai_expenses_community_create", PhpArray::new())?;
     let form = expense_form(services, request, &expense, action)?;
@@ -171,13 +167,13 @@ fn find_expense(services: &Services, arguments: &[Value]) -> Result<(i64, Object
     let (id, expense) = find(services, EXPENSE, arguments, "Expense not found.")?;
     let is_exported = read(&expense, "exported").map_err(throwable)?;
     if is_exported.is_truthy() && !services.is_granted("edit_exported_kimai_expenses_community")? {
-        return Err(denied("Exported expenses cannot be changed."));
+        return Err(access_denied("Exported expenses cannot be changed."));
     }
     if !services.is_granted(VIEW_OTHERS)? {
         let owner = related(&expense, "user").map_err(throwable)?;
         let owner = owner.map(|owner| id_of(&owner)).transpose();
         if owner.map_err(throwable)?.flatten() != Some(signed_in(services)?.id()) {
-            return Err(denied("Access Denied."));
+            return Err(access_denied("Access Denied."));
         }
     }
     Ok((id, expense))
@@ -214,7 +210,7 @@ fn check_token(services: &Services, request: &RequestHandle, name: &str) -> Resu
     if has_token(services, request, name)? {
         return Ok(());
     }
-    Err(denied("Invalid CSRF token."))
+    Err(access_denied("Invalid CSRF token."))
 }
 
 /// `delete($id)` of an expense.

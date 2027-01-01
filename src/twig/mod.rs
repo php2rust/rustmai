@@ -90,11 +90,7 @@ fn default_themes() -> Vec<Value> {
 static TEMPLATES: LazyLock<Vec<CompiledEntry>> = LazyLock::new(|| {
     let plugins = plugins().iter().map(|plugin| plugin.templates());
     let known = [templates::TEMPLATES, form_themes()];
-    plugins
-        .chain(known)
-        .flatten()
-        .copied()
-        .collect()
+    plugins.chain(known).flatten().copied().collect()
 });
 
 /// The extension with the callables of `callables.rs`, and what they read.

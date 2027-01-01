@@ -36,6 +36,7 @@ rust_xlsxwriter = "0.107.0"
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 symfony-cache = { package = "php2rs-rustfony-cache", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-clock = { package = "php2rs-rustfony-clock", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-console = { package = "php2rs-rustfony-console", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-doctrine-bridge = { package = "php2rs-rustfony-doctrine-bridge", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
@@ -185,6 +186,7 @@ workspace = true
 
 [dependencies]
 # The ported packages (MIT), by branch "main"; Cargo.lock records the commits.
+symfony-clock.workspace = true
 symfony-asset = { package = "php2rs-rustfony-asset", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-config = { package = "php2rs-rustfony-config", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-yaml = { package = "php2rs-rustfony-yaml", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }

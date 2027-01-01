@@ -88,7 +88,7 @@ fn index(
     let query = BaseQuery::new("id", Order::Ascending);
     let portals = repository::find_all(&services.database, &query).map_err(throwable)?;
     let table = DataTable {
-        name: "shared_project_timesheets_manage",
+        name: "shared_project_timesheets_manage".into(),
         query: query_object(
             "App\\Repository\\Query\\BaseQuery",
             &query,

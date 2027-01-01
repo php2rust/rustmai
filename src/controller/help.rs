@@ -114,7 +114,7 @@ fn show(
     let size = i64::try_from(records.len()).unwrap_or(i64::MAX);
     let query = BaseQuery::new("id", Order::Ascending);
     let table = DataTable {
-        name: NAME,
+        name: NAME.into(),
         query: query_object(
             "App\\Repository\\Query\\BaseQuery",
             &query,

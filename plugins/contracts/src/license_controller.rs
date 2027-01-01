@@ -105,7 +105,7 @@ fn index(
     }
     let result = repository::license_page(&services.database, &query).map_err(throwable)?;
     let table = DataTable {
-        name: "contracts_licenses",
+        name: "contracts_licenses".into(),
         query: query_object(
             "KimaiPlugin\\ContractsBundle\\Repository\\Query\\LicenseQuery",
             &query,

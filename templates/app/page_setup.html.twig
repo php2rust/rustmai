@@ -13,7 +13,7 @@
                 {% endif %}
                 {% if form.user is defined %}
                     {{ form_widget(form.user) }}
-                {% elseif user is defined and app.user != user %}
+                {% elseif user is defined and app.user.id != user.id %}
                     {{ username(user) }}
                 {% endif %}
                 {% for field in form %}

@@ -1,0 +1,549 @@
+[
+ {
+  "name": "one day",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {}
+ },
+ {
+  "name": "a half day",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[halfDay]": "1",
+   "[comment]": "  Ä <b> "
+  }
+ },
+ {
+  "name": "a trip",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/business_trip/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[comment]": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+ },
+ {
+  "name": "a long comment",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/business_trip/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[comment]": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+ },
+ {
+  "name": "some days",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[end]": "6/14/2026"
+  }
+ },
+ {
+  "name": "the same day as the end",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[end]": "6/1/2026"
+  }
+ },
+ {
+  "name": "an end before the start",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[end]": "5/1/2026"
+  }
+ },
+ {
+  "name": "half days",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[end]": "6/4/2026",
+   "[halfDay]": "1"
+  }
+ },
+ {
+  "name": "no day",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[date]": ""
+  }
+ },
+ {
+  "name": "a wrong day",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[date]": "x"
+  }
+ },
+ {
+  "name": "a wrong end",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[end]": "x"
+  }
+ },
+ {
+  "name": "another year",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[date]": "6/1/2027"
+  }
+ },
+ {
+  "name": "an end in another year",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[end]": "1/3/2027"
+  }
+ },
+ {
+  "name": "an overlap",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[date]": "3/3/2026"
+  }
+ },
+ {
+  "name": "an overlap of days",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/business_trip/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[date]": "3/1/2026",
+   "[end]": "3/10/2026"
+  }
+ },
+ {
+  "name": "a permitted overlap",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/business_trip/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[date]": "3/1/2026",
+   "[end]": "3/10/2026"
+  },
+  "action": "/en/remote-work/create/business_trip/2/2026-06-01?ignore_warning=1"
+ },
+ {
+  "name": "an overlap and ignored",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/business_trip/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[date]": "3/3/2026"
+  },
+  "then": {
+   "form": "remote_work_form",
+   "fields": {},
+   "plain_fields": {
+    "ignore_warning": "1"
+   }
+  }
+ },
+ {
+  "name": "a weekend",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[date]": "6/6/2026",
+   "[end]": "6/7/2026"
+  }
+ },
+ {
+  "name": "a Saturday",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[date]": "6/6/2026"
+  }
+ },
+ {
+  "name": "a Friday without work",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[date]": "6/5/2026"
+  }
+ },
+ {
+  "name": "for another user",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {}
+ },
+ {
+  "name": "for a user of the form",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/1/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[user]": "3",
+   "[end]": "6/3/2026"
+  }
+ },
+ {
+  "name": "no user",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[user]": ""
+  }
+ },
+ {
+  "name": "for a user without a contract",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/901/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[end]": "6/10/2026"
+  }
+ },
+ {
+  "name": "a lead for a member",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {},
+  "denied": true
+ },
+ {
+  "name": "a year",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[date]": "1/1/2026",
+   "[end]": "12/31/2026"
+  },
+  "action": "/en/remote-work/create/homeoffice/2/2026-06-01"
+ },
+ {
+  "name": "change the comment",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/edit/905",
+  "form": "remote_work_form",
+  "fields": {
+   "[comment]": "Other"
+  }
+ },
+ {
+  "name": "no comment",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/edit/903",
+  "form": "remote_work_form",
+  "fields": {
+   "[comment]": ""
+  }
+ },
+ {
+  "name": "a long changed comment",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/edit/905",
+  "form": "remote_work_form",
+  "fields": {
+   "[comment]": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+  }
+ },
+ {
+  "name": "of another user",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/remote-work/edit/905",
+  "form": "remote_work_form",
+  "fields": {
+   "[comment]": "By the boss"
+  }
+ },
+ {
+  "name": "by the lead",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/en/remote-work/edit/905",
+  "form": "remote_work_form",
+  "fields": {},
+  "denied": true
+ },
+ {
+  "name": "approve",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/remote-work/?date=2026-01-01&user=2",
+  "form": "multi_update_table",
+  "fields": {
+   "[entities]": "905,906"
+  },
+  "action": "/en/remote-work/2026-01-01/2/batch-approve"
+ },
+ {
+  "name": "reject",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/remote-work/?date=2026-01-01&user=2",
+  "form": "multi_update_table",
+  "fields": {
+   "[entities]": "905,902"
+  },
+  "action": "/en/remote-work/2026-01-01/2/batch-reject"
+ },
+ {
+  "name": "approve again",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/remote-work/?date=2026-01-01&user=2",
+  "form": "multi_update_table",
+  "fields": {
+   "[entities]": "902"
+  },
+  "action": "/en/remote-work/2026-01-01/2/batch-approve"
+ },
+ {
+  "name": "approve by the lead",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/en/remote-work/?date=2026-01-01&user=2",
+  "form": "multi_update_table",
+  "fields": {
+   "[entities]": "905"
+  },
+  "action": "/en/remote-work/2026-01-01/2/batch-approve"
+ },
+ {
+  "name": "approve own by the lead",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/en/remote-work/?date=2026-01-01",
+  "form": "multi_update_table",
+  "fields": {
+   "[entities]": "910"
+  },
+  "action": "/en/remote-work/2026-01-01/3/batch-approve"
+ },
+ {
+  "name": "reject by the lead",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/en/remote-work/?date=2026-01-01&user=2",
+  "form": "multi_update_table",
+  "fields": {
+   "[entities]": "905"
+  },
+  "action": "/en/remote-work/2026-01-01/2/batch-reject"
+ },
+ {
+  "name": "delete",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/?date=2026-01-01",
+  "form": "multi_update_table",
+  "fields": {
+   "[entities]": "902,905"
+  },
+  "action": "/en/remote-work/2026-01-01/2/batch-delete"
+ },
+ {
+  "name": "delete none",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/?date=2026-01-01",
+  "form": "multi_update_table",
+  "fields": {
+   "[entities]": ""
+  },
+  "action": "/en/remote-work/2026-01-01/2/batch-delete"
+ },
+ {
+  "name": "approve none",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/remote-work/?date=2026-01-01&user=2",
+  "form": "multi_update_table",
+  "fields": {
+   "[entities]": ""
+  },
+  "action": "/en/remote-work/2026-01-01/2/batch-approve"
+ },
+ {
+  "name": "delete of another user in the list",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/?date=2026-01-01",
+  "form": "multi_update_table",
+  "fields": {
+   "[entities]": "902,910"
+  },
+  "action": "/en/remote-work/2026-01-01/2/batch-delete"
+ },
+ {
+  "name": "unknown ids",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/?date=2026-01-01",
+  "form": "multi_update_table",
+  "fields": {
+   "[entities]": "999,x"
+  },
+  "action": "/en/remote-work/2026-01-01/2/batch-delete"
+ },
+ {
+  "name": "approve own",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/?date=2026-01-01",
+  "form": "multi_update_table",
+  "fields": {
+   "[entities]": "905"
+  },
+  "action": "/en/remote-work/2026-01-01/2/batch-approve"
+ },
+ {
+  "name": "reject own",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/?date=2026-01-01",
+  "form": "multi_update_table",
+  "fields": {
+   "[entities]": "905"
+  },
+  "action": "/en/remote-work/2026-01-01/2/batch-reject"
+ },
+ {
+  "name": "approve of two users",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/remote-work/?date=2026-01-01&user=2",
+  "form": "multi_update_table",
+  "fields": {
+   "[entities]": "905,910"
+  },
+  "action": "/en/remote-work/2026-01-01/2/batch-approve"
+ },
+ {
+  "name": "delete by the boss",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/remote-work/?date=2026-01-01&user=2",
+  "form": "multi_update_table",
+  "fields": {
+   "[entities]": "905"
+  },
+  "action": "/en/remote-work/2026-01-01/2/batch-delete"
+ },
+ {
+  "name": "delete by the lead",
+  "user": "lead",
+  "signs_in": true,
+  "path": "/en/remote-work/?date=2026-01-01&user=2",
+  "form": "multi_update_table",
+  "fields": {
+   "[entities]": "905"
+  },
+  "action": "/en/remote-work/2026-01-01/2/batch-delete"
+ },
+ {
+  "name": "another year in the address",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/remote-work/?date=2026-01-01&user=2",
+  "form": "multi_update_table",
+  "fields": {
+   "[entities]": "905"
+  },
+  "action": "/en/remote-work/abc/2/batch-approve"
+ },
+ {
+  "name": "an unknown user in the address",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/remote-work/?date=2026-01-01&user=2",
+  "form": "multi_update_table",
+  "fields": {
+   "[entities]": "905"
+  },
+  "action": "/en/remote-work/2026-01-01/999/batch-approve",
+  "denied": true
+ },
+ {
+  "name": "the settings",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/admin/system-config/edit/remote_work",
+  "form": "system_configuration_form_remote_work",
+  "fields": {
+   "[configuration][0][value]": "0",
+   "[configuration][1][value]": "1",
+   "[configuration][2][value]": "https://example.com/{username}/",
+   "[configuration][3][value]": " me ",
+   "[configuration][4][value]": "secret"
+  },
+  "settings": true
+ },
+ {
+  "name": "empty settings",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/admin/system-config/edit/remote_work",
+  "form": "system_configuration_form_remote_work",
+  "fields": {
+   "[configuration][2][value]": "",
+   "[configuration][3][value]": "",
+   "[configuration][4][value]": ""
+  },
+  "settings": true
+ }
+]

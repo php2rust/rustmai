@@ -74,6 +74,7 @@ rustmai-quick-restart = { path = "../quick-restart" }
 rustmai-quick-timer-bar = { path = "../quick-timer-bar" }
 rustmai-recalculate-rates = { path = "../recalculate-rates" }
 rustmai-recurring-timesheet = { path = "../recurring-timesheet" }
+rustmai-remote-work = { path = "../remote-work" }
 rustmai-resizable-columns = { path = "../resizable-columns" }
 rustmai-running-balance = { path = "../running-balance" }
 rustmai-security-headers = { path = "../security-headers" }

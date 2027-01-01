@@ -1,0 +1,35 @@
+kimai:
+    permissions:
+        roles:
+            ROLE_USER:
+                - 'view_own_remote_work'
+                - 'create_own_remote_work'
+                - 'edit_own_remote_work'
+                - 'delete_own_remote_work'
+            ROLE_TEAMLEAD:
+                - 'view_own_remote_work'
+                - 'create_own_remote_work'
+                - 'edit_own_remote_work'
+                - 'delete_own_remote_work'
+                - 'view_other_remote_work'
+                - 'approve_remote_work'
+            ROLE_ADMIN:
+                - 'view_own_remote_work'
+                - 'create_own_remote_work'
+                - 'edit_own_remote_work'
+                - 'delete_own_remote_work'
+                - 'view_other_remote_work'
+                - 'edit_other_remote_work'
+                - 'delete_other_remote_work'
+                - 'approve_remote_work'
+                - 'remote_work_settings'
+            ROLE_SUPER_ADMIN:
+                - 'view_own_remote_work'
+                - 'create_own_remote_work'
+                - 'edit_own_remote_work'
+                - 'delete_own_remote_work'
+                - 'view_other_remote_work'
+                - 'edit_other_remote_work'
+                - 'delete_other_remote_work'
+                - 'approve_remote_work'
+                - 'remote_work_settings'

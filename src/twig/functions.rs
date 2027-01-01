@@ -169,11 +169,15 @@ fn icon(arguments: &[Value]) -> String {
     } else {
         ""
     };
-    let class = ICONS
-        .as_ref()
-        .ok()
-        .and_then(|icons| icons.get(&name.replace('-', "_")))
-        .and_then(serde_json::Value::as_str)
+    let alias = name.replace('-', "_");
+    let of_plugin = plugins()
+        .iter()
+        .flat_map(|plugin| plugin.icons())
+        .find(|(icon, _)| *icon == alias);
+    let of_program = || ICONS.as_ref().ok()?.get(&alias)?.as_str();
+    let class = of_plugin
+        .map(|(_, class)| *class)
+        .or_else(of_program)
         .map(str::to_owned);
     let class = class.unwrap_or_else(|| match arguments.get(2) {
         None | Some(Value::Null) => name,

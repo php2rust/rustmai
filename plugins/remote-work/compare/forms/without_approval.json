@@ -1,0 +1,60 @@
+[
+ {
+  "name": "one day",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {}
+ },
+ {
+  "name": "some days",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[end]": "6/14/2026"
+  }
+ },
+ {
+  "name": "half days",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[end]": "6/4/2026",
+   "[halfDay]": "1"
+  }
+ },
+ {
+  "name": "an overlap",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[date]": "3/3/2026"
+  }
+ },
+ {
+  "name": "a weekend",
+  "user": "worker",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {
+   "[date]": "6/6/2026",
+   "[end]": "6/7/2026"
+  }
+ },
+ {
+  "name": "for another user",
+  "user": "boss",
+  "signs_in": true,
+  "path": "/en/remote-work/create/homeoffice/2/2026-06-01",
+  "form": "remote_work_form",
+  "fields": {}
+ }
+]

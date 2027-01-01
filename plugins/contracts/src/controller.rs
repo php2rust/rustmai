@@ -177,7 +177,7 @@ fn index(
     let database = &services.database;
     let result = repository::contract_page(database, &query).map_err(throwable)?;
     let table = DataTable {
-        name: "contracts",
+        name: "contracts".into(),
         query: query_object(
             "KimaiPlugin\\ContractsBundle\\Repository\\Query\\ContractQuery",
             &query.base,

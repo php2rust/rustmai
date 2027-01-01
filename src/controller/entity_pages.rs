@@ -117,7 +117,11 @@ pub fn flash_thrown(request: &RequestHandle, error: &Thrown, key: &str) -> Resul
 
 /// `redirectToRouteAfterCreate($route, $parameters)`: a script that sent the
 /// form reads the address in a header.
-pub(super) fn redirect_after_create(url: &Value) -> Result<Response, Throwable> {
+///
+/// # Errors
+///
+/// The address is empty.
+pub fn redirect_after_create(url: &Value) -> Result<Response, Throwable> {
     let url = url.to_php_string().unwrap_or_default();
     let headers = [("x-modal-redirect", url.clone())];
     RedirectResponse::new(url, 201, headers)

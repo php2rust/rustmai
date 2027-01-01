@@ -1,0 +1,137 @@
+{
+  "remote_work": {
+    "path": "/{_locale}/remote-work/",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\RemoteWorkBundle\\Controller\\RemoteWorkController::index",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "remote_work_create": {
+    "path": "/{_locale}/remote-work/create/{type}/{profile}/{date}",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "profile": null,
+      "_controller": "KimaiPlugin\\RemoteWorkBundle\\Controller\\RemoteWorkController::create",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "remote_work_edit": {
+    "path": "/{_locale}/remote-work/edit/{id}",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\RemoteWorkBundle\\Controller\\RemoteWorkController::edit",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "remote_work_batch_delete": {
+    "path": "/{_locale}/remote-work/{year}/{user}/batch-delete",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\RemoteWorkBundle\\Controller\\RemoteWorkController::batchDelete",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "remote_work_batch_approve": {
+    "path": "/{_locale}/remote-work/{year}/{user}/batch-approve",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\RemoteWorkBundle\\Controller\\RemoteWorkController::batchApprove",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "remote_work_batch_reject": {
+    "path": "/{_locale}/remote-work/{year}/{user}/batch-reject",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\RemoteWorkBundle\\Controller\\RemoteWorkController::batchReject",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "remote_work_delete": {
+    "path": "/{_locale}/remote-work/delete/{id}",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\RemoteWorkBundle\\Controller\\RemoteWorkController::delete",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "remote_work_sync": {
+    "path": "/{_locale}/remote-work/sync/{year}/{month}/{profile}",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\RemoteWorkBundle\\Controller\\RemoteWorkController::syncToCalendar",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "remote_work_export": {
+    "path": "/{_locale}/remote-work/export/{year}/{profile}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\RemoteWorkBundle\\Controller\\RemoteWorkController::export",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "remote_work_ical": {
+    "path": "/{_locale}/remote-work/ical/{year}/{profile}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\RemoteWorkBundle\\Controller\\RemoteWorkController::icalExport",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}

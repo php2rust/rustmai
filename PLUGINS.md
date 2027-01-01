@@ -85,6 +85,7 @@ the comparison in `plugins/NAME/compare/`.
 | `WizardEvent` | `wizard_steps` |
 | `ConfigureMainMenuEvent` | `change_menu` |
 | `PageActionsEvent` | `change_actions` |
+| a compiler pass for `tabler_bundle.icons` | `icons` |
 | `ThemeEvent` | `content`, and `content_priority` for the priority of the listener |
 | `UserDetailsEvent` | `change_user_links` |
 | `EventSubscriberInterface` for the events of Symfony (`kernel.request` and others) | `listeners`, with `kimai_rs::event_subscriber::listen` |

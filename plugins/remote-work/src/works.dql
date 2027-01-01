@@ -1,0 +1,5 @@
+SELECT r FROM KimaiPlugin\RemoteWorkBundle\Entity\RemoteWork r
+WHERE r.user = :user
+    AND r.date >= :begin
+    AND r.date <= :end
+ORDER BY r.date DESC

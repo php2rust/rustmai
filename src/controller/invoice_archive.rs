@@ -281,7 +281,7 @@ fn list(
     let result = invoice::find(manager, &query).map_err(throwable)?;
     let fields = own_field::columns(Owner::Invoice, Location::List).map_err(throwable)?;
     let table = DataTable {
-        name: "invoices",
+        name: "invoices".into(),
         query: query_object(
             "App\\Repository\\Query\\InvoiceArchiveQuery",
             &query.base,

@@ -2976,6 +2976,7 @@ dependencies = [
  "php2rs-php-fig-container",
  "php2rs-rustfony-asset",
  "php2rs-rustfony-cache",
+ "php2rs-rustfony-clock",
  "php2rs-rustfony-config",
  "php2rs-rustfony-console",
  "php2rs-rustfony-doctrine-bridge",
@@ -7249,6 +7250,7 @@ dependencies = [
  "rustmai-quick-timer-bar",
  "rustmai-recalculate-rates",
  "rustmai-recurring-timesheet",
+ "rustmai-remote-work",
  "rustmai-resizable-columns",
  "rustmai-running-balance",
  "rustmai-security-headers",
@@ -7364,6 +7366,26 @@ dependencies = [
  "php2rs-rustfony-http-kernel",
  "php2rs-rustfony-options-resolver",
  "php2rs-rustfony-security-core",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+ "tracing",
+]
+
+[[package]]
+name = "rustmai-remote-work"
+version = "1.0.4"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-client",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-translation-contracts",
  "php2rs-rustfony-twig-bridge",
  "php2rs-rustfony-validator",
  "php2rs-twigphp-twig",

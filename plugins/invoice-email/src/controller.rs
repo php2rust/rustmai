@@ -3,8 +3,8 @@
 use std::sync::Arc;
 
 use kimai_rs::controller::{
-    action, deny_access_unless_granted, deny_access_unless_granted_on, flash, redirect_to_route,
-    render,
+    access_denied, action, deny_access_unless_granted, deny_access_unless_granted_on, flash,
+    redirect_to_route, render,
 };
 use kimai_rs::doctrine::entity::{id, related};
 use kimai_rs::doctrine::mapping::INVOICE;
@@ -126,8 +126,7 @@ fn send(
     let token = CsrfToken::new(&token_id(&invoice)?, Some(&token.to_string_lossy()));
     let is_valid = services.csrf_tokens.is_token_valid(&token);
     if !is_valid.map_err(throwable)? {
-        let message = HttpArgs::message("Invalid CSRF token.");
-        return Err(throwable(HttpException::access_denied(message)));
+        return Err(access_denied("Invalid CSRF token."));
     }
     match EmailService(services).send(&invoice) {
         Ok(()) => tell(services, request, "success", "invoice.emailer.submitted")?,

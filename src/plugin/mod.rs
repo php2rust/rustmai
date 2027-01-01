@@ -829,6 +829,12 @@ pub trait Plugin: Send + Sync {
         Ok(())
     }
 
+    /// `tabler_bundle.icons`, which a compiler pass of a plugin changes: the
+    /// names of icons, with `_` in place of `-`, and their CSS classes.
+    fn icons(&self) -> &'static [(&'static str, &'static str)] {
+        &[]
+    }
+
     /// `ThemeEvent`: HTML for a place in a page.
     ///
     /// # Errors

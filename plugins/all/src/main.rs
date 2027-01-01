@@ -20,7 +20,9 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "api-jwt" => Box::new(api_jwt::ApiJwt),
         "api-user-permissions" => Box::new(api_user_permissions::ApiUserPermissions),
         "app-push" => Box::new(app_push::AppPush),
-        "archive-timesheets-command" => Box::new(archive_timesheets_command::ArchiveTimesheetsCommand),
+        "archive-timesheets-command" => {
+            Box::new(archive_timesheets_command::ArchiveTimesheetsCommand)
+        }
         "asyntai-chatbot" => Box::new(asyntai_chatbot::AsyntaiChatbot),
         "auto-profile" => Box::new(auto_profile::AutoProfile),
         "auto-refresh" => Box::new(auto_refresh::AutoRefresh),
@@ -72,6 +74,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "quick-timer-bar" => Box::new(quick_timer_bar::QuickTimerBar),
         "recalculate-rates" => Box::new(recalculate_rates::RecalculateRates),
         "recurring-timesheet" => Box::new(recurring_timesheet::RecurringTimesheet),
+        "remote-work" => Box::new(remote_work::RemoteWork),
         "resizable-columns" => Box::new(resizable_columns::ResizableColumns),
         "running-balance" => Box::new(running_balance::RunningBalance),
         "security-headers" => Box::new(security_headers::KimaiSecurity),

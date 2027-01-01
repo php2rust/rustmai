@@ -1,5 +1,6 @@
 //! `src/Utils/DataTable.php`: a list as the templates show it.
 
+use std::borrow::Cow;
 use std::fmt;
 
 use php2rs_compatibility_tools::value::{
@@ -40,7 +41,7 @@ pub enum SortBy {
 
 /// `DataTable`.
 pub struct DataTable {
-    pub name: &'static str,
+    pub name: Cow<'static, str>,
     /// The object with the query, for the templates.
     pub query: Value,
     pub records: Vec<Object>,
@@ -192,7 +193,7 @@ impl PhpObject for DataTable {
         Some(Ok(match *known? {
             "hasResults" => Value::Bool(!self.records.is_empty()),
             "getPagination" => Value::new_object(self.pagination),
-            "getTableName" => self.name.into(),
+            "getTableName" => self.name.as_ref().into(),
             "getQuery" => self.query.clone(),
             "getSearchForm" => return Some(self.search_form()),
             "getBatchForm" => return Some(self.batch_form()),

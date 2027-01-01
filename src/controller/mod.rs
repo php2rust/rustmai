@@ -197,6 +197,12 @@ pub fn action(
     )
 }
 
+/// `createAccessDeniedException($message)`. A user whom only a remember-me
+/// cookie signed in goes to the sign-in form, as with a refused permission.
+pub fn access_denied(message: &str) -> Throwable {
+    throwable(SecurityError::access_denied(message))
+}
+
 /// `denyAccessUnlessGranted($attribute)`, and the attribute `IsGranted`.
 pub fn deny_access_unless_granted(services: &Services, attribute: &str) -> Result<(), Throwable> {
     deny_access_unless_granted_on(services, attribute, &Value::Null)
@@ -212,7 +218,7 @@ pub fn deny_access_unless_granted_on(
         return Ok(());
     }
     let message = format!("Access Denied by #[IsGranted(\"{attribute}\")] on controller");
-    Err(throwable(SecurityError::access_denied(message)))
+    Err(access_denied(&message))
 }
 
 /// `addFlash($type, $message)`: a message for the next page. The template

@@ -2,8 +2,7 @@
 //! `src/API/Serializer/ValidationFailedExceptionErrorHandler.php`.
 
 use std::error::Error;
-use std::fmt;
-use std::io;
+use std::{fmt, io};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
 use quick_xml::Writer;
@@ -129,7 +128,7 @@ fn to_xml(code: i64, message: &str) -> io::Result<String> {
             let code = code.to_string();
             let code = BytesText::new(&code);
             writer.create_element("code").write_text_content(code)?;
-                        let message = BytesCData::new(message);
+            let message = BytesCData::new(message);
             writer
                 .create_element("message")
                 .write_cdata_content(message)?;
@@ -162,7 +161,10 @@ impl ErrorRendererInterface for DataErrorRenderer {
                         "message" => message.as_str(),
                     ])
                 });
-                (CONTENT_TYPE, to_json(&body).map_err(|error| error.to_string()))
+                (
+                    CONTENT_TYPE,
+                    to_json(&body).map_err(|error| error.to_string()),
+                )
             }
             Format::Xml => {
                 let body = to_xml(flat.get_status_code(), &message);
