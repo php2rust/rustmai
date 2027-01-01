@@ -7,7 +7,7 @@ use php2rs_compatibility_tools::value::{Thrown, php_array};
 use php2rs_doctrine_orm::run_now::run_now;
 
 use super::year::Month;
-use super::{LATEST_APPROVAL, last_approved_day};
+use super::{LATEST_APPROVAL, latest_for_preference};
 use crate::date_time_factory::in_utc;
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::mapping::USER;
@@ -30,7 +30,7 @@ fn change_days(
     }
     run_now(manager.commit())?;
     if let Some(entity) = run_now(manager.find(USER, user.into()))? {
-        let day = last_approved_day(database, user)?;
+        let day = latest_for_preference(database, user)?;
         set_preference(&entity, LATEST_APPROVAL, day.as_deref())?;
         database.store(&entity)?;
     }

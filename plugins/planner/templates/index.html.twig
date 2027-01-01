@@ -1,0 +1,1667 @@
+{% extends 'page_setup.html.twig' %}
+{% import "macros/widgets.html.twig" as widgets %}
+
+{% block page_class %}planner-page{% endblock %}
+
+{% block main %}
+    <div class="page-header d-print-none">
+        <div class="container-fluid">
+            {# a row of its own, the navigation row below is already full #}
+            {% if is_granted('calendar_feed_planner') %}
+                <div class="row mb-2">
+                    <div class="col-auto ms-auto">
+                        <a href="{{ path('planner_calendar') }}" class="btn" title="{{ 'planner.calendar.intro'|trans }}">
+                            {{ icon('calendar', true) }}
+                            {{ 'planner.calendar.button'|trans }}
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+            <div class="row align-items-center">
+                <div class="col">
+                    <div class="btn-group week-picker-btn-group" role="group" aria-label="{{ 'planner.title'|trans }}">
+                        {# with one week shown, a period is a week and the single arrows already do it #}
+                        {% if weeks > 1 %}
+                            {% set periodLabel = 'planner.previous_period'|trans({'%count%': weeks}) %}
+                            <a href="{{ path('planner_week', {'date': prevPeriod}) }}" class="btn btn-icon" data-toggle="tooltip" data-placement="top" title="{{ periodLabel }}" aria-label="{{ periodLabel }}">
+                                {{ icon('left2') }}
+                            </a>
+                        {% endif %}
+                        <a href="{{ path('planner_week', {'date': prevWeek}) }}" class="btn btn-left btn-icon" data-toggle="tooltip" data-placement="top" title="{{ 'planner.previous_week'|trans }}" aria-label="{{ 'planner.previous_week'|trans }}">
+                            {{ icon('left') }}
+                        </a>
+                        <span class="btn btn-default pe-none">
+                            {{ currentWeek|month_name(true) }}
+                            -
+                            {{ 'stats.workingTimeWeekShort'|trans({'%week%': currentWeek|date('W')}) }}
+                            {% if weeks > 1 %}
+                                {% set lastWeek = currentWeek.modify('+' ~ (weeks - 1) ~ ' week') %}
+                                &ndash; {{ 'stats.workingTimeWeekShort'|trans({'%week%': lastWeek|date('W')}) }}
+                            {% endif %}
+                        </span>
+                        <a href="{{ path('planner_week', {'date': nextWeek}) }}" class="btn btn-right btn-icon" data-toggle="tooltip" data-placement="top" title="{{ 'planner.next_week'|trans }}" aria-label="{{ 'planner.next_week'|trans }}">
+                            {{ icon('right') }}
+                        </a>
+                        {% if weeks > 1 %}
+                            {% set periodLabel = 'planner.next_period'|trans({'%count%': weeks}) %}
+                            <a href="{{ path('planner_week', {'date': nextPeriod}) }}" class="btn btn-icon" data-toggle="tooltip" data-placement="top" title="{{ periodLabel }}" aria-label="{{ periodLabel }}">
+                                {{ icon('right2') }}
+                            </a>
+                        {% endif %}
+                    </div>
+                    <a href="{{ path('planner_week', {'date': todayWeek}) }}" class="btn">
+                        {{ icon('calendar', true) }}
+                        {{ 'planner.this_week'|trans }}
+                    </a>
+                    <div class="btn-group" role="group" aria-label="{{ 'planner.weeks'|trans }}" title="{{ 'planner.weeks'|trans }}">
+                        {% for option in weekOptions %}
+                            <a href="{{ path('planner_week', {'date': currentWeek|date('Y-m-d'), 'weeks': option}) }}" class="btn{% if option == weeks %} active{% endif %}">{{ 'planner.weeks_option'|trans({'%count%': option}) }}</a>
+                        {% endfor %}
+                    </div>
+                    <button type="button" class="btn planner-toggle-all planner-expand-all">
+                        {{ icon('fas fa-plus-minus', true) }}
+                        {{ 'planner.toggle_all'|trans }}
+                    </button>
+                </div>
+
+                <div class="col-auto ms-auto d-print-none d-flex gap-2 align-items-center">
+                    {% if toolbarForm is defined and toolbarForm is not null %}
+                        {% form_theme toolbarForm 'form/search.html.twig' %}
+                        {{ form_start(toolbarForm, {'attr': {'class': 'searchform d-flex align-items-center'}}) }}
+                        {% set filterCount = query.countFilter() %}
+                        <div class="input-group inline-search position-static">
+                            <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="false" aria-haspopup="true" aria-expanded="false" id="search-dropdown-btn" title="{{ 'search_filter'|trans }}">
+                                {{ icon('filter', true) }}
+                                {% if filterCount > 0 %}<span class="badge badge-notification bg-primary text-primary-fg ms-1 d-none d-sm-inline">{{ filterCount }}</span>{% endif %}
+                            </button>
+                            <div class="dropdown-menu p-3 search-dropdown" data-popper-placement="bottom-start" aria-labelledby="search-dropdown-btn">
+                                {{ form_rest(toolbarForm) }}
+                                <div class="row mt-3">
+                                    <div class="col-12 text-end">
+                                        <button type="submit" class="btn btn-primary">{{ 'search'|trans }}</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="input-group-text">
+                                {% set bookmarkToken = csrf_token('search') %}
+                                {% set searchBtnClass = 'btn btn-icon btn-sm btn-ghost-secondary p-1' %}
+                                <input type="hidden" name="_token" value="{{ bookmarkToken }}">
+                                <button type="submit" class="{{ searchBtnClass }}" data-toggle="tooltip" title="{{ 'search'|trans }}">
+                                    {{ icon('search') }}
+                                </button>
+
+                                {% if toolbarForm.vars.data.bookmark %}
+                                <a class="{{ searchBtnClass }} text-yellow" href="?_token={{ bookmarkToken }}&removeDefaultQuery={{ toolbarForm.vars.data.bookmark.name }}" data-toggle="tooltip" title="{{ 'remove_default'|trans }}" id="removeDefaultQuery">
+                                    {{ icon('bookmarked') }}
+                                </a>
+                                {% elseif filterCount > 0 %}
+                                <button class="{{ searchBtnClass }}" type="submit" id="setDefaultQuery" name="setDefaultQuery" data-toggle="tooltip" title="{{ 'set_as_default'|trans }}">
+                                    {{ icon('bookmark') }}
+                                </button>
+                                {% endif %}
+
+                                {% if filterCount > 0 and not toolbarForm.vars.data.isBookmarkSearch() %}
+                                    <a class="{{ searchBtnClass }} text-orange" href="{{ path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')) }}" data-toggle="tooltip" title="{{ 'remove_filter'|trans }}">
+                                        {{ icon('cancel') }}
+                                    </a>
+                                {% endif %}
+                            </span>
+                        </div>
+                        <input type="hidden" name="performSearch" value="performSearch" />
+                        {{ form_end(toolbarForm) }}
+                    {% endif %}
+
+                    {% if canCreate %}
+                    <div class="page-actions">
+                        {{ widgets.card_tool_button('create', {
+                            'class': 'modal-ajax-form',
+                            'title': 'planner.planned_activity',
+                            'combined': true,
+                            'url': path('planner_activity_create', {
+                                'date': currentWeek|date('Y-m-d')
+                            })
+                        }) }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-body">
+        <div class="container-fluid">
+            <section class="content">
+                <div class="card mt-2 mb-3">
+                    <div class="card-body p-0">
+                        <table class="table table-hover dataTable" data-planner-move-token="{{ csrf_token('planner_move') }}" data-planner-move-error="{{ 'planner.move_error'|trans }}" data-planner-split-title="{{ 'planner.split_here'|trans }}" data-planner-join-title="{{ 'planner.join_here'|trans }}"{% if canCreate %} data-planner-create-url="{{ path('planner_activity_create') }}" data-planner-day-off-question="{{ 'planner.day_off_question'|trans }}" data-planner-days-off-question="{{ 'planner.days_off_question'|trans }}"{% endif %}>
+                            <colgroup>
+                                <col span="2">
+                                {% for day in plannerData.dateHeaders %}
+                                    <col{% if day is today %} class="today"{% endif %}>
+                                {% endfor %}
+                            </colgroup>
+                            <thead class="sticky-top">
+                                {% set compact = weeks > 1 %}
+                                {% if compact %}
+                                    <tr>
+                                        <th class="border-bottom p-1" colspan="2"></th>
+                                        {% for week in plannerData.dateHeaders|batch(7) %}
+                                            <th class="text-center border-bottom border-start p-1" colspan="7">
+                                                {% set weekStart = week|first %}
+                                                {% set weekEnd = week|last %}
+                                                <span class="badge bg-blue-lt me-1">{{ 'planner.week_header'|trans({'%week%': weekStart|date('W')}) }}</span>
+                                                <span class="text-muted fw-normal">
+                                                    {%- if weekStart|date('n') == weekEnd|date('n') -%}
+                                                        {{ weekStart|date('j') }}-{{ weekEnd|date('j') }} {{ weekEnd|month_name|slice(0, 3)|lower }}
+                                                    {%- else -%}
+                                                        {{ weekStart|date('j') }} {{ weekStart|month_name|slice(0, 3)|lower }} - {{ weekEnd|date('j') }} {{ weekEnd|month_name|slice(0, 3)|lower }}
+                                                    {%- endif -%}
+                                                </span>
+                                            </th>
+                                        {% endfor %}
+                                    </tr>
+                                {% endif %}
+                                <tr>
+                                    <th class="w-avatar border-bottom p-1" colspan="2"></th>
+                                    {% for day in plannerData.dateHeaders %}
+                                        <th data-planner-day="{{ day|date('Y-m-d') }}" class="text-center border-bottom{% if loop.index0 % 7 == 0 %} border-start{% endif %}{% if day is weekend %} weekend{% endif %}{% if day is today %} today{% endif %} p-1" style="min-width: {{ compact ? 44 : 110 }}px;">
+                                            {{ day|date('j') }}
+                                        </th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set canPlanReservations = is_granted('plan_reservations_planner') %}
+                                {% for row in plannerData.rows %}
+                                    {# rows of users you may only look at offer no new planning #}
+                                    {% set canCreateRow = canCreate and row.user.id in creatableUsers %}
+                                    {# without a work contract every day counts as a day off, so nothing is worth confirming #}
+                                    {% set confirmDaysOff = row.days|filter(day => day.workingDay) is not empty %}
+                                    <tr class="planner-row planner-row-summary is-collapsed" data-user-id="{{ row.user.id }}" data-planner-user-name="{{ row.user.displayName }}">
+                                        <td class="w-avatar align-middle p-1 planner-user-cell">{{ widgets.user_avatar(row.user, false, 'avatar-sm') }}</td>
+                                        <td class="text-nowrap align-middle p-1 planner-user-cell planner-user-name">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <div>{{ row.user.displayName }}</div>
+                                                    {# explains the order while sorting by free hours #}
+                                                    {% if query.orderedByFreeHours %}
+                                                        {% set freeHours = row.freeHours %}
+                                                        {# tentative work is not subtracted, so it is named next to the free hours #}
+                                                        <div class="small {{ freeHours < 0 ? 'text-danger' : 'text-muted' }} planner-free-hours">
+                                                            {{- (freeHours < 0 ? 'planner.over_hours' : 'planner.free_hours')|trans({'%hours%': freeHours|abs}) -}}
+                                                            {%- set upcomingTentative = row.upcomingTentativeHours -%}
+                                                            {%- if upcomingTentative > 0 %} ({{ 'planner.tentative_hours_short'|trans({'%hours%': upcomingTentative}) }}){% endif -%}
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
+                                                <button type="button" class="btn btn-sm btn-icon btn-ghost-secondary planner-user-toggle m-2 p-0" aria-expanded="false" title="{{ 'planner.toggle_activities'|trans }}">
+                                                    <span class="toggle-icon d-inline-block">{{ icon('right') }}</span>
+                                                </button>
+                                            </div>
+                                        </td>
+                                        {% for week in row.weeks %}
+                                            {# amber with space left, green when full, red when overbooked, like the day cells below #}
+                                            {% if week.isOverAllocated %}
+                                                {% set barColorClass = 'planner-bar-danger' %}
+                                            {% elseif week.totalPlannedHours > 0 and week.isBalanced %}
+                                                {% set barColorClass = 'planner-bar-success' %}
+                                            {% elseif week.totalPlannedHours > 0 %}
+                                                {% set barColorClass = 'planner-bar-warning' %}
+                                            {% else %}
+                                                {% set barColorClass = 'planner-bar-muted' %}
+                                            {% endif %}
+                                            <td colspan="{{ week.days|length }}" class="planner-week-summary align-middle p-0{% if compact %} border-start{% endif %}">
+                                                <div class="planner-summary-bar {{ barColorClass }}">
+                                                    <div class="planner-summary-badge">
+                                                        <div class="planner-summary-pct">{{ week.plannedPercentage }}%</div>
+                                                        <div class="planner-summary-hours">
+                                                            {{ 'planner.week_hours'|trans({'%planned%': week.totalPlannedHours, '%expected%': week.totalCapacityHours, '%actual%': week.totalActualHours}) }}
+                                                        </div>
+                                                    </div>
+                                                    {# tentative work on top of the confirmed planning, it does not change the colour #}
+                                                    {% if week.totalTentativeHours > 0 %}
+                                                        <div class="planner-summary-tentative" style="flex-basis: {{ min(week.tentativePercentage, 100) }}%;" title="{{ 'planner.tentative_hours'|trans({'%hours%': week.totalTentativeHours}) }}">
+                                                            <span class="text-truncate">{{ 'planner.tentative_hours'|trans({'%hours%': week.totalTentativeHours}) }}</span>
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                        {% endfor %}
+                                    </tr>
+                                    {% set holidays = {} %}
+                                    {% for day in row.days|filter(day => day.holiday) %}
+                                        {% set holidays = holidays|merge({(day.date|date('Y-m-d')): day.holiday}) %}
+                                    {% endfor %}
+                                    {# planned against contract hours minus time off per day, aligned with the day columns and always visible #}
+                                    <tr class="planner-row-days">
+                                        <td colspan="2" class="p-0 border-top-0"></td>
+                                        {% for day in row.days %}
+                                            {# the cell fills up to the planned share of the day: amber with space left, green when full, red when overbooked #}
+                                            {% if day.isDayOff and day.plannedHours == 0 %}
+                                                {% set dayClass = 'planner-day-off' %}
+                                                {% set dayFill = 0 %}
+                                            {% elseif day.isOverAllocated %}
+                                                {% set dayClass = 'planner-day-danger' %}
+                                                {% set dayFill = 100 %}
+                                            {% elseif day.plannedHours > 0 and day.isBalanced %}
+                                                {% set dayClass = 'planner-day-success' %}
+                                                {% set dayFill = 100 %}
+                                            {% elseif day.plannedHours > 0 %}
+                                                {% set dayClass = 'planner-day-warning' %}
+                                                {% set dayFill = day.plannedPercentage %}
+                                            {% else %}
+                                                {% set dayClass = 'planner-day-muted' %}
+                                                {% set dayFill = 0 %}
+                                            {% endif %}
+                                            {% set dayHours = 'planner.day_hours'|trans({'%planned%': day.plannedHours, '%expected%': day.capacityHours, '%actual%': day.actualHours}) %}
+                                            {% if day.timeOffHours > 0 %}
+                                                {% set dayHours = dayHours ~ ', ' ~ 'planner.day_time_off'|trans({'%hours%': day.timeOffHours}) %}
+                                            {% endif %}
+                                            {# tentative work is a dashed band on top of the confirmed fill, it never changes the colour;
+                                               on a full day it overlaps the top of the fill, so overbooking if it is confirmed stays visible #}
+                                            {% set dayTentative = 0 %}
+                                            {% if day.tentativeHours > 0 %}
+                                                {% set dayHours = dayHours ~ ', ' ~ 'planner.tentative_hours'|trans({'%hours%': day.tentativeHours}) %}
+                                                {% if day.capacityHours > 0 %}
+                                                    {% set dayTentative = min(max((day.tentativeHours / day.capacityHours * 100)|round, 15), 100) %}
+                                                    {% set dayTentativeBottom = min(dayFill, 100 - dayTentative) %}
+                                                {% endif %}
+                                            {% endif %}
+                                            {% if day.holiday %}
+                                                {% set dayHours = day.holiday.name ~ ' (' ~ day.holiday.calendarName ~ ')' ~ (day.plannedHours > 0 ? ', ' ~ dayHours : '') %}
+                                            {% endif %}
+                                            <td class="planner-day-summary text-center border-top-0 {{ dayClass }}{% if day.holiday %} planner-holiday{% endif %}{% if loop.index0 % 7 == 0 %} border-start{% endif %}{% if day.date is weekend %} weekend{% endif %}{% if day.date is today %} today{% endif %}" style="--planner-day-fill: {{ dayFill }}%;{% if dayTentative > 0 %} --planner-day-tentative: {{ dayTentative }}%; --planner-day-tentative-bottom: {{ dayTentativeBottom }}%;{% endif %}" title="{{ dayHours }}"{% if day.holiday %} data-toggle="tooltip"{% endif %}>
+                                                {% if dayTentative > 0 %}<span class="planner-day-tentative"></span>{% endif %}
+                                                {% if day.holiday %}
+                                                    {# the name is cut off to fit the column, the tooltip has it in full #}
+                                                    <div class="planner-holiday-name text-truncate">{{ day.holiday.name }}</div>
+                                                    {% if day.plannedHours > 0 %}<div class="planner-day-pct">{{ day.plannedHours }}h</div>{% endif %}
+                                                {% elseif dayClass == 'planner-day-off' %}
+                                                    <div class="planner-day-pct">{{ compact ? '–' : 'planner.time_off'|trans }}</div>
+                                                {% elseif day.capacityHours > 0 %}
+                                                    {% if not compact %}<div class="planner-day-hours">{{ day.plannedHours }}/{{ day.capacityHours }}h</div>{% endif %}
+                                                    <div class="planner-day-pct">{{ day.plannedPercentage }}%</div>
+                                                {% elseif day.plannedHours > 0 %}
+                                                    <div class="planner-day-pct">{{ day.plannedHours }}h</div>
+                                                {% elseif day.tentativeHours > 0 %}
+                                                    <div class="planner-day-pct planner-tentative-hours">+{{ day.tentativeHours }}h</div>
+                                                {% else %}
+                                                    <div class="planner-day-pct">&ndash;</div>
+                                                {% endif %}
+                                            </td>
+                                        {% endfor %}
+                                    </tr>
+                                    {% set groups = row.groups %}
+                                    {% for group in groups %}
+                                        {# an archived reservation keeps its row and keeps counting, but offers nothing new #}
+                                        {% set offersReservation = group.reservation is not null and not group.reservation.archived and canPlanReservations %}
+                                        {# a reservation row that offers nothing (archived, or reserved time you may not plan) offers no new planning at all, rather than project work in its row #}
+                                        {% set offersPlanning = group.reservation is null or offersReservation %}
+                                        <tr class="planner-row planner-row-details is-collapsed" data-user-id="{{ row.user.id }}"{% if group.timeOff %} data-planner-off="1"{% endif %}{% if offersReservation %} data-reservation-id="{{ group.reservation.id }}"{% elseif not offersPlanning %} data-planner-no-drop{% endif %}{% if group.customer %} data-customer-id="{{ group.customer.id }}"{% endif %}{% if group.project %} data-project-id="{{ group.project.id }}"{% endif %}>
+                                            <td class="planner-group-cell p-1 border-top-0" colspan="2">
+                                                {% set groupName = group.timeOff ? 'planner.time_off'|trans : group.customerName %}
+                                                <div class="d-flex justify-content-between align-items-center planner-group-label" title="{{ groupName }}{% if group.projectName %} / {{ group.projectName }}{% endif %}">
+                                                    <div class="text-truncate">
+                                                        <span class="fw-bold small{% if group.reservation is not null and group.reservation.archived %} text-muted{% endif %}">{{ groupName }}</span>{% if group.projectName %}<span class="text-muted small"> / {{ group.projectName }}</span>{% endif %}
+                                                    </div>
+                                                    <span class="d-flex align-items-center flex-shrink-0 ms-2">
+                                                        {% set groupTentative = group.getTentativeHours(row.days) %}
+                                                        <span class="text-muted small">{{ group.getPlannedHours(row.days) }}h{% if groupTentative > 0 %} <span class="planner-tentative-hours" title="{{ 'planner.tentative_hours'|trans({'%hours%': groupTentative}) }}">+{{ groupTentative }}h</span>{% endif %}</span>
+                                                        {% if group.project and group.hasTentative and is_granted('edit_planner') %}
+                                                            <a href="{{ path('planner_confirm_tentative', {'id': group.project.id, 'date': currentWeek|date('Y-m-d')}) }}" class="btn btn-sm btn-icon btn-ghost-success modal-ajax-form ms-1 p-0" title="{{ 'planner.confirm_tentative'|trans }}">{{ icon('success') }}</a>
+                                                        {% endif %}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            {% for segment in group.getSegments(row.days) %}
+                                                {% set date = segment.date %}
+                                                <td colspan="{{ segment.span }}" class="position-relative align-middle border-1 day{% if segment.span == 1 and holidays[date|date('Y-m-d')] is defined %} planner-holiday{% endif %}{% if date is weekend %} weekend{% endif %}{% if date is today %} today{% endif %} p-1 {{ segment.activities is not empty ? 'has-activities' : 'no-activities' }}"{% if canCreateRow and offersPlanning and segment.activities is empty %} data-planner-date="{{ date|date('Y-m-d') }}"{% if confirmDaysOff and row.getDay(date) is not null and not row.getDay(date).workingDay %} data-planner-non-working{% endif %}{% endif %}>
+                                                    {% if canCreateRow and offersPlanning and segment.activities is empty %}
+                                                        {% set createParams = {'user': row.user.id, 'date': date|date('Y-m-d')}|merge(group.timeOff ? {'off': 1} : {})|merge(offersReservation ? {'reservation': group.reservation.id} : {}) %}
+                                                        {% if group.customer %}{% set createParams = createParams|merge({'customer': group.customer.id}) %}{% endif %}
+                                                        {% if group.project %}{% set createParams = createParams|merge({'project': group.project.id}) %}{% endif %}
+                                                        <a href="{{ path('planner_activity_create', createParams) }}"
+                                                           class="stretched-link cursor-crosshair modal-ajax-form"
+                                                           title="{{ 'planner.planned_activity'|trans }}"></a>
+                                                    {% endif %}
+                                                    {% set segmentEnd = date.modify('+' ~ (segment.span - 1) ~ ' day') %}
+                                                    {% if segment.span == 1 and group.isPlannedTwiceOn(date) %}
+                                                        <span class="planner-twice text-warning" title="{{ 'planner.planned_twice'|trans }}">{{ icon('warning') }}</span>
+                                                    {% endif %}
+                                                    {% for activity in segment.activities %}
+                                                        {% set canMove = is_granted('edit', activity) %}
+                                                        {# the next part of a split planning, joined back from the marker on the border between the two #}
+                                                        {% set joinable = canMove and activity.end|date('Y-m-d') == segmentEnd|date('Y-m-d') ? group.getJoinableAfter(activity) : null %}
+                                                        {% if joinable is not null and not is_granted('delete', joinable) %}
+                                                            {% set joinable = null %}
+                                                        {% endif %}
+                                                        {% set activityHours = activity.wholeDay ? 'planner.whole_day'|trans : activity.hoursPerDay ~ 'h' %}
+                                                        {# days off the bar crosses take no hours, so they are striped and the tooltip says so #}
+                                                        {% set uncountedDays = row.getUncountedDays(activity, date, segment.span) %}
+                                                        {% set activityLabel = (activity.tentative ? 'planner.tentative'|trans ~ ': ' : '') ~ (activity.timeOff ? 'planner.time_off'|trans : activity.name) ~ ' (' ~ activityHours ~ ')' ~ (uncountedDays is not empty ? ', ' ~ 'planner.days_off_not_counted'|trans : '') %}
+                                                        {% set activityNote = activity.hasComment ? activity.comment|u.truncate(1024, '...') : null %}
+                                                        {# a planning you may not change opens no dialog: the edit route would refuse it, and the tooltip already says everything #}
+                                                        {% set barTag = canMove ? 'a' : 'div' %}
+                                                        <{{ barTag }} {% if canMove %}href="{{ path('planner_activity_edit', {'id': activity.id, 'date': date|date('Y-m-d')}) }}"{% else %}tabindex="0"{% endif %}
+                                                           class="planner-activity position-relative z-2 d-flex justify-content-between align-items-center px-2 py-1 rounded text-decoration-none{% if canMove %} modal-ajax-form{% else %} planner-readonly{% endif %} shadow-sm{% if not loop.first %} mt-1{% endif %}{% if canMove %} planner-movable{% endif %}{% if activity.timeOff %} planner-activity-off{% endif %}{% if activity.tentative %} planner-tentative{% endif %}"
+                                                           {% if not activity.timeOff %}style="background-color: {{ activity.colorSafe }}; color: {{ activity.colorSafe|font_contrast }};"{% endif %}
+                                                           {% if canMove %}data-planner-move-url="{{ path('planner_activity_move', {'id': activity.id}) }}" data-planner-begin="{{ activity.begin|date('Y-m-d') }}" data-planner-end="{{ activity.end|date('Y-m-d') }}"{% if activity.daysCount > 1 %} data-planner-split-url="{{ path('planner_activity_split', {'id': activity.id}) }}"{% endif %}{% if joinable is not null %} data-planner-join-url="{{ path('planner_activity_join', {'id': activity.id, 'other': joinable.id}) }}" data-planner-join-day="{{ joinable.begin|date('Y-m-d') }}"{% endif %}{% endif %}
+                                                           {# shown by the planner's own tooltip below, quicker than a title and with the note on its own lines #}
+                                                           data-planner-tip="{{ activityLabel }}"{% if activityNote is not null %} data-planner-note="{{ activityNote }}"{% endif %}
+                                                           aria-label="{{ activityLabel }}{% if activityNote is not null %}: {{ activityNote }}{% endif %}">
+                                                            {% if canMove and activity.begin|date('Y-m-d') == date|date('Y-m-d') %}<span class="planner-handle planner-handle-start" data-planner-handle="start"></span>{% endif %}
+                                                            {% for offset in uncountedDays %}<span class="planner-day-uncounted" style="left: {{ offset / segment.span * 100 }}%; width: {{ 100 / segment.span }}%;" data-planner-day="{{ date.modify('+' ~ offset ~ ' day')|date('Y-m-d') }}" data-planner-from="{{ date|date('Y-m-d') }}" data-planner-to="{{ segmentEnd|date('Y-m-d') }}"></span>{% endfor %}
+                                                            {# per day first, then the whole booking, like Harvest; one day shows just the hours; the comment icon sits at the far right #}
+                                                            <span class="text-truncate small">{{ activityHours }}{% if activity.daysCount > 1 and not activity.wholeDay %}/d{% set bookingHours = row.getBookingHours(activity) %}{% if bookingHours is not null %} &middot; {{ bookingHours }}h{% endif %}{% endif %}</span>
+                                                            {% if activity.hasComment %}<span class="position-relative flex-shrink-0 ms-1">{{ icon('comment') }}</span>{% endif %}
+                                                            {% if canMove and activity.end|date('Y-m-d') == segmentEnd|date('Y-m-d') %}<span class="planner-handle planner-handle-end" data-planner-handle="end"></span>{% endif %}
+                                                        </{{ barTag }}>
+                                                    {% endfor %}
+                                                </td>
+                                            {% endfor %}
+                                        </tr>
+                                    {% endfor %}
+                                    {# always keep one empty row per user, so new planning can be dragged out #}
+                                    <tr class="planner-row planner-row-details is-collapsed" data-user-id="{{ row.user.id }}">
+                                        <td colspan="2" class="planner-group-cell p-1 border-top-0">
+                                            {% if canCreateRow %}
+                                                {# opens the same dialog as an empty day of this row: today when it is shown, else the first day #}
+                                                {% set addDate = row.days[('now'|date('Y-m-d'))] is defined ? 'now'|date('Y-m-d') : (row.days|first).date|date('Y-m-d') %}
+                                                <div class="planner-group-label">
+                                                    <a href="{{ path('planner_activity_create', {'user': row.user.id, 'date': addDate}) }}"
+                                                       class="btn btn-sm modal-ajax-form planner-add-project">
+                                                        {{ icon('create', true) }}{{ (groups is empty ? 'planner.add_project' : 'planner.add_another_project')|trans }}
+                                                    </a>
+                                                </div>
+                                            {% endif %}
+                                        </td>
+                                        {% for day in row.days %}
+                                            <td class="position-relative border-1 day{% if day.holiday %} planner-holiday{% endif %}{% if day.date is weekend %} weekend{% endif %}{% if day.date is today %} today{% endif %} p-1 no-activities"{% if canCreateRow %} data-planner-date="{{ day.date|date('Y-m-d') }}"{% if confirmDaysOff and not day.workingDay %} data-planner-non-working{% endif %}{% endif %}>
+                                                {% if canCreateRow %}
+                                                    <a href="{{ path('planner_activity_create', {'user': row.user.id, 'date': day.date|date('Y-m-d')}) }}"
+                                                       class="stretched-link cursor-crosshair modal-ajax-form"
+                                                       title="{{ 'planner.planned_activity'|trans }}"></a>
+                                                {% endif %}
+                                            </td>
+                                        {% endfor %}
+                                    </tr>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="{{ (plannerData.dateHeaders|length) + 2 }}" class="text-center p-4">
+                                            {{ widgets.nothing_found() }}
+                                            {% if query is defined and query.countFilter() > 0 %}
+                                                <div class="mt-2">
+                                                    <a href="{{ path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')) }}" class="btn btn-outline-secondary btn-sm">
+                                                        {{ icon('cancel') }} {{ 'remove_filter'|trans }}
+                                                    </a>
+                                                </div>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                            {% if plannerData.rows|length > 0 %}
+                                <tfoot>
+                                    <tr class="summary">
+                                        <td class="text-right p-1" colspan="2">
+                                            <div>{{ plannerData.totalPlannedHours }}h / {{ plannerData.totalCapacityHours }}h</div>
+                                            {% if plannerData.totalTentativeHours > 0 %}
+                                                <div class="small planner-tentative-hours fw-normal">{{ 'planner.tentative_hours'|trans({'%hours%': plannerData.totalTentativeHours}) }}</div>
+                                            {% endif %}
+                                            {% if plannerData.totalActualHours > 0 %}
+                                                <div class="small text-muted fw-normal">{{ 'planner.actual_hours'|trans }}: {{ plannerData.totalActualHours }}h</div>
+                                            {% endif %}
+                                        </td>
+                                        {% for day in plannerData.dateHeaders %}
+                                            {% set dayTotalPlanned = plannerData.getTotalPlannedHoursForDay(day) %}
+                                            {% set dayTotalActual = plannerData.getTotalActualHoursForDay(day) %}
+                                            {% set dayTotalTentative = plannerData.getTotalTentativeHoursForDay(day) %}
+                                            <td class="align-top text-center{% if day is today %} today{% endif %} p-1">
+                                                <div>{{ dayTotalPlanned }}h</div>
+                                                {% if dayTotalTentative > 0 %}
+                                                    <div class="small planner-tentative-hours fw-normal" title="{{ 'planner.tentative_hours'|trans({'%hours%': dayTotalTentative}) }}">+{{ dayTotalTentative }}h</div>
+                                                {% endif %}
+                                                {% if dayTotalActual > 0 %}
+                                                    <div class="small text-muted fw-normal">{{ dayTotalActual }}h</div>
+                                                {% endif %}
+                                            </td>
+                                        {% endfor %}
+                                    </tr>
+                                </tfoot>
+                            {% endif %}
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        td.day {
+            height: 36px;
+        }
+        tr.planner-row-details td.day {
+            height: 32px;
+        }
+        td.day[data-planner-date] {
+            user-select: none;
+        }
+        td.day.planner-drag-selected,
+        td.day.planner-drag-selected:hover {
+            background-color: transparent !important;
+        }
+        .planner-drag-preview {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 3;
+            pointer-events: none;
+            min-height: 1.75rem;
+            background-color: rgba(32, 107, 196, 0.55);
+            color: #fff;
+            border: 1px dashed #206bc4;
+        }
+        body.planner-dragging {
+            cursor: crosshair;
+            user-select: none;
+        }
+        /* The label takes the width of the name columns but adds none to them: the table sizes its columns by content,
+           so a long customer name would widen them when the details open and move the whole grid. */
+        .planner-group-label {
+            width: 0;
+            min-width: 100%;
+        }
+        /* room for the labels below, about what a name needs, so they are not cut off to nothing for short names */
+        .planner-user-name {
+            min-width: 11rem;
+        }
+        col.today {
+            background-color: var(--tblr-highlight-bg);
+        }
+        table.dataTable tbody td.today,
+        table.dataTable tfoot td.today {
+            background-color: var(--tblr-highlight-bg) !important;
+        }
+        table.dataTable tbody td.today:hover {
+            background-color: #ccc !important;
+        }
+        td.day:hover {
+            background-color: #ccc;
+        }
+        .planner-activity {
+            min-width: 100%;
+        }
+        .planner-activity.planner-movable {
+            cursor: grab;
+        }
+        .planner-activity.planner-readonly {
+            cursor: default;
+        }
+        /* a day off inside a bar: it takes no hours, so the bar is striped and lighter there */
+        .planner-day-uncounted {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            pointer-events: none;
+            background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0 4px, rgba(255, 255, 255, 0.25) 4px 8px);
+        }
+        .planner-activity > .text-truncate {
+            position: relative;
+        }
+        /* not confirmed yet: faded with a dashed border, the tooltip says so in words */
+        .planner-activity.planner-tentative {
+            opacity: 0.55;
+            border: 1px dashed currentColor;
+            box-shadow: none !important;
+        }
+        .planner-tentative-hours {
+            font-style: italic;
+            opacity: 0.75;
+        }
+        /* an empty placeholder next to the badge: as wide as the share of capacity the tentative work would take */
+        .planner-summary-tentative {
+            display: flex;
+            align-items: center;
+            flex-shrink: 1;
+            min-width: 5.5rem;
+            max-width: calc(100% - 140px);
+            padding: 0 8px;
+            border: 2px dashed rgba(255, 255, 255, 0.8);
+            border-left: 0;
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            font-size: 0.75rem;
+            white-space: nowrap;
+        }
+        .planner-handle {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 8px;
+            cursor: ew-resize;
+            background-color: rgba(0, 0, 0, 0.25);
+            opacity: 0;
+            transition: opacity 0.1s ease-in-out;
+        }
+        .planner-handle-start {
+            left: 0;
+            border-radius: 0.25rem 0 0 0.25rem;
+        }
+        .planner-handle-end {
+            right: 0;
+            border-radius: 0 0.25rem 0.25rem 0;
+        }
+        .planner-activity:hover .planner-handle,
+        body.planner-moving .planner-handle {
+            opacity: 1;
+        }
+        .planner-move-preview {
+            position: fixed;
+            z-index: 1100;
+            pointer-events: none;
+            background-color: rgba(32, 107, 196, 0.35);
+            border: 1px dashed #206bc4;
+            border-radius: 0.25rem;
+        }
+        body.planner-moving {
+            cursor: grabbing;
+            user-select: none;
+        }
+        body.planner-moving .planner-activity {
+            opacity: 0.6;
+        }
+        .planner-split-hint {
+            position: fixed;
+            z-index: 1050;
+            width: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .planner-split-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 7px;
+            border-left: 2px dashed var(--tblr-body-color);
+        }
+        .planner-join-hint .planner-split-line {
+            left: 3px;
+        }
+        .planner-split-hint i {
+            position: relative;
+            /* the icon is wider than a join marker: clicks beside the gap go to the bars and their handles */
+            pointer-events: none;
+            padding: 3px;
+            font-size: 0.65rem;
+            border-radius: 50%;
+            color: var(--tblr-body-color);
+            background-color: var(--tblr-bg-surface);
+            box-shadow: 0 0 0 1px var(--tblr-border-color);
+        }
+        td.planner-week-summary {
+            padding: 0 !important;
+            vertical-align: middle;
+        }
+        .planner-summary-bar {
+            width: 100%;
+            height: 100%;
+            min-height: 48px;
+            display: flex;
+            align-items: stretch;
+        }
+        .planner-bar-success {
+            background-color: #5fa675;
+        }
+        .planner-bar-warning {
+            background-color: #e0a43a;
+        }
+        .planner-bar-danger {
+            background-color: #db5c5c;
+        }
+        .planner-bar-muted {
+            background-color: #94a3b8;
+        }
+        .planner-summary-badge {
+            background-color: rgba(0, 0, 0, 0.35);
+            color: #ffffff;
+            padding: 4px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 140px;
+            flex-shrink: 0;
+        }
+        .planner-summary-pct {
+            font-weight: 700;
+            font-size: 1.1rem;
+            line-height: 1.2;
+        }
+        .planner-summary-hours {
+            font-size: 0.8rem;
+            line-height: 1.2;
+            white-space: nowrap;
+            color: rgba(255, 255, 255, 0.95);
+        }
+        td.planner-day-summary {
+            --planner-day-color: transparent;
+            padding: 2px 0 !important;
+            font-size: 0.75rem;
+            line-height: 1.2;
+            white-space: nowrap;
+            background-image: linear-gradient(to top, var(--planner-day-color) var(--planner-day-fill, 0%), transparent var(--planner-day-fill, 0%));
+            position: relative;
+        }
+        /* tentative work: an empty, dashed placeholder right on top of the planned fill, in the fill's own colour */
+        .planner-day-tentative {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: var(--planner-day-tentative-bottom, 0%);
+            height: var(--planner-day-tentative, 0%);
+            border: 1px dashed var(--planner-day-line, #94a3b8);
+            border-bottom: 0;
+            pointer-events: none;
+        }
+        /* the figures stay above the placeholder */
+        td.planner-day-summary > div {
+            position: relative;
+        }
+        .planner-day-pct {
+            font-weight: 600;
+        }
+        td.planner-day-success {
+            --planner-day-color: rgba(95, 166, 117, 0.35);
+            --planner-day-line: rgba(95, 166, 117, 0.9);
+            color: #2f6b42;
+        }
+        td.planner-day-warning {
+            --planner-day-color: rgba(240, 173, 78, 0.4);
+            --planner-day-line: rgba(240, 173, 78, 0.95);
+            color: #8a5a12;
+        }
+        td.planner-day-danger {
+            --planner-day-color: rgba(219, 92, 92, 0.4);
+            --planner-day-line: rgba(219, 92, 92, 0.9);
+            color: #a32626;
+        }
+        td.planner-day-muted {
+            color: #94a3b8;
+        }
+        td.planner-day-off {
+            color: #64748b;
+            background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgba(148, 163, 184, 0.25) 5px 10px);
+        }
+        .planner-activity-off {
+            color: #334155;
+            background-image: repeating-linear-gradient(135deg, #e2e8f0 0 6px, #cbd5e1 6px 12px);
+        }
+        /* the dark text above disappears on the tinted cells of the dark theme */
+        [data-bs-theme="dark"] td.planner-day-success,
+        [data-bs-theme="dark"] td.planner-day-warning,
+        [data-bs-theme="dark"] td.planner-day-danger {
+            color: #ffffff;
+        }
+        /* public holidays: a striped tint across the user's rows, unlike plain days off */
+        /* the same project planned twice on a day: a small mark in the corner, the blocks stay as they are */
+        .planner-twice {
+            position: absolute;
+            top: 1px;
+            right: 3px;
+            z-index: 3;
+            font-size: .6rem;
+            line-height: 1;
+        }
+        td.planner-holiday {
+            background-image: repeating-linear-gradient(135deg, rgba(var(--tblr-purple-rgb, 174, 62, 201), 0.12) 0 4px, transparent 4px 10px);
+        }
+        td.planner-day-summary.planner-holiday {
+            color: var(--tblr-purple, #ae3ec9);
+            max-width: 0;
+        }
+        td.planner-day-summary.planner-day-danger.planner-holiday {
+            background-image: linear-gradient(to top, var(--planner-day-color) var(--planner-day-fill, 0%), transparent var(--planner-day-fill, 0%)), repeating-linear-gradient(135deg, rgba(var(--tblr-purple-rgb, 174, 62, 201), 0.12) 0 4px, transparent 4px 10px);
+        }
+        .planner-holiday-name {
+            font-weight: 600;
+            padding: 0 2px;
+        }
+        [data-bs-theme="dark"] td.planner-day-off {
+            color: #cbd5e1;
+        }
+        .planner-user-cell {
+            cursor: pointer;
+            user-select: none;
+        }
+        .planner-user-toggle {
+            line-height: 1;
+        }
+        .planner-user-toggle .toggle-icon {
+            transition: transform 0.15s ease-in-out;
+        }
+        .planner-user-toggle[aria-expanded="true"] .toggle-icon,
+        tr.is-expanded .planner-user-toggle .toggle-icon {
+            transform: rotate(90deg);
+        }
+        tr.planner-row-summary {
+            display: table-row;
+        }
+        tr.planner-row-details.is-collapsed {
+            display: none;
+        }
+        tr.planner-row-details.is-expanded {
+            display: table-row;
+        }
+        /* the bars' tooltip: Bootstrap's own look, wider and left aligned, so a note reads like text */
+        .planner-tooltip {
+            position: fixed;
+            pointer-events: none;
+        }
+        /* Bootstrap leaves the arrow's position to Popper, which sets it inline; this tooltip places it itself */
+        .planner-tooltip .tooltip-arrow {
+            position: absolute;
+        }
+        .planner-tooltip .tooltip-inner {
+            max-width: 320px;
+            text-align: left;
+        }
+        .planner-tooltip-note {
+            margin-top: 2px;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+    </style>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script type="text/javascript">
+        function getPlannerUserToggleStates() {
+            try {
+                if (typeof KimaiStorage !== 'undefined') {
+                    return KimaiStorage.get('planner_user_toggle_states') || {};
+                }
+                const data = localStorage.getItem('planner_user_toggle_states');
+                return data ? JSON.parse(data) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function savePlannerUserToggleState(userId, isExpanded) {
+            try {
+                const states = getPlannerUserToggleStates();
+                states[userId] = isExpanded;
+                if (typeof KimaiStorage !== 'undefined') {
+                    KimaiStorage.set('planner_user_toggle_states', states);
+                } else {
+                    localStorage.setItem('planner_user_toggle_states', JSON.stringify(states));
+                }
+            } catch (e) {
+                // ignore storage error
+            }
+        }
+
+        function restorePlannerUserToggleStates() {
+            const states = getPlannerUserToggleStates();
+            document.querySelectorAll('.planner-row[data-user-id]').forEach(function(row) {
+                const userId = row.getAttribute('data-user-id');
+                if (userId && states[userId] !== undefined) {
+                    const isExpanded = !!states[userId];
+                    row.classList.toggle('is-expanded', isExpanded);
+                    row.classList.toggle('is-collapsed', !isExpanded);
+                    const toggleBtn = row.querySelector('.planner-user-toggle');
+                    if (toggleBtn) {
+                        toggleBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('kimai.initialized', function() {
+            // Soft reload (reloads content area without full browser refresh)
+            KimaiReloadPageWidget.create('kimai.plannerActivityUpdate');
+            restorePlannerUserToggleStates();
+        });
+
+        document.addEventListener('kimai.reloadPage', function() {
+            restorePlannerUserToggleStates();
+        });
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', restorePlannerUserToggleStates);
+        } else {
+            restorePlannerUserToggleStates();
+        }
+
+        document.addEventListener('click', function(e) {
+            const toggleAllBtn = e.target.closest('.planner-toggle-all, .planner-expand-all');
+            if (toggleAllBtn) {
+                e.preventDefault();
+                const detailsRows = Array.from(document.querySelectorAll('tr.planner-row-details[data-user-id]'));
+                const anyCollapsed = detailsRows.some(function(r) {
+                    return r.classList.contains('is-collapsed') || !r.classList.contains('is-expanded');
+                });
+                const willExpand = detailsRows.length === 0 || anyCollapsed;
+
+                const states = getPlannerUserToggleStates();
+                document.querySelectorAll('.planner-row[data-user-id]').forEach(function(r) {
+                    r.classList.toggle('is-expanded', willExpand);
+                    r.classList.toggle('is-collapsed', !willExpand);
+                    const toggleBtn = r.querySelector('.planner-user-toggle');
+                    if (toggleBtn) {
+                        toggleBtn.setAttribute('aria-expanded', willExpand ? 'true' : 'false');
+                    }
+                    const userId = r.getAttribute('data-user-id');
+                    if (userId) {
+                        states[userId] = willExpand;
+                    }
+                });
+                try {
+                    if (typeof KimaiStorage !== 'undefined') {
+                        KimaiStorage.set('planner_user_toggle_states', states);
+                    } else {
+                        localStorage.setItem('planner_user_toggle_states', JSON.stringify(states));
+                    }
+                } catch (err) {
+                    // ignore storage error
+                }
+                return;
+            }
+
+            const userCell = e.target.closest('.planner-user-cell');
+            if (!userCell) {
+                return;
+            }
+
+            if (e.target.closest('a')) {
+                return;
+            }
+
+            e.preventDefault();
+
+            const row = userCell.closest('tr');
+            if (!row) {
+                return;
+            }
+
+            const userId = row.getAttribute('data-user-id');
+            const isExpanded = row.classList.contains('is-expanded');
+            const willExpand = !isExpanded;
+
+            if (userId) {
+                document.querySelectorAll('.planner-row[data-user-id="' + userId + '"]').forEach(function(r) {
+                    r.classList.toggle('is-expanded', willExpand);
+                    r.classList.toggle('is-collapsed', !willExpand);
+                    const toggleBtn = r.querySelector('.planner-user-toggle');
+                    if (toggleBtn) {
+                        toggleBtn.setAttribute('aria-expanded', willExpand ? 'true' : 'false');
+                    }
+                });
+                savePlannerUserToggleState(userId, willExpand);
+            }
+        });
+
+        /*
+         * Drag over empty day cells of one row to create a planned activity spanning several days.
+         * A plain click (no drag) keeps opening the single-day dialog via the cell's link.
+         * Planning a day the user does not work by contract has to be confirmed first.
+         */
+        (function () {
+            const CELL = 'td.day[data-planner-date]';
+            let drag = null;
+            let suppressClick = false;
+            let confirmedClick = false;
+            let keepPreview = false;
+
+            function escapeHtml(text) {
+                const el = document.createElement('span');
+                el.textContent = text;
+                return el.innerHTML;
+            }
+
+            function confirmDaysOff(row, cells, proceed, cancel) {
+                const table = row.closest('table[data-planner-create-url]');
+                // time off on a day off is no mistake, it needs no confirmation
+                if (!table || row.dataset.plannerOff || !cells.every(function (cell) { return cell.hasAttribute('data-planner-non-working'); })) {
+                    proceed();
+                    return;
+                }
+                const summary = table.querySelector('tr.planner-row-summary[data-user-id="' + row.dataset.userId + '"]');
+                const name = summary ? summary.dataset.plannerUserName : '';
+                const question = cells.length > 1 ? table.dataset.plannerDaysOffQuestion : table.dataset.plannerDayOffQuestion;
+                const message = question.replace('%name%', function () { return name; });
+                if (!window.kimai) {
+                    if (window.confirm(message)) {
+                        proceed();
+                    } else {
+                        cancel();
+                    }
+                    return;
+                }
+                window.kimai.getPlugin('alert').question(escapeHtml(message), function (confirmed) {
+                    keepPreview = confirmed;
+                    if (confirmed) {
+                        proceed();
+                    } else {
+                        cancel();
+                    }
+                });
+            }
+
+            function cellsOf(row) {
+                return Array.from(row.querySelectorAll(CELL));
+            }
+
+            function range(d) {
+                return d.start <= d.current ? [d.start, d.current] : [d.current, d.start];
+            }
+
+            function paint(d) {
+                const bounds = range(d);
+                const selected = cellsOf(d.row).filter(function (cell) {
+                    const date = cell.dataset.plannerDate;
+                    const inRange = date >= bounds[0] && date <= bounds[1];
+                    cell.classList.toggle('planner-drag-selected', inRange);
+                    return inRange;
+                });
+                removePreview();
+                if (selected.length < 2) {
+                    return;
+                }
+                // one block spanning the selected cells, like a saved activity
+                const first = selected[0].getBoundingClientRect();
+                const last = selected[selected.length - 1].getBoundingClientRect();
+                const pad = 4;
+                const preview = document.createElement('div');
+                preview.className = 'planner-drag-preview d-flex align-items-center px-2 py-1 rounded shadow-sm';
+                preview.style.left = pad + 'px';
+                preview.style.width = (last.right - first.left - 2 * pad) + 'px';
+                selected[0].appendChild(preview);
+            }
+
+            function removePreview() {
+                document.querySelectorAll('.planner-drag-preview').forEach(function (el) {
+                    el.remove();
+                });
+            }
+
+            function reset() {
+                removePreview();
+                document.querySelectorAll('.planner-drag-selected').forEach(function (cell) {
+                    cell.classList.remove('planner-drag-selected');
+                });
+                document.body.classList.remove('planner-dragging');
+                drag = null;
+            }
+
+            function openCreateDialog(d) {
+                const table = d.row.closest('table[data-planner-create-url]');
+                if (!table) {
+                    return;
+                }
+                const bounds = range(d);
+                const params = new URLSearchParams({user: d.row.dataset.userId, date: bounds[0], end: bounds[1]});
+                if (d.row.dataset.plannerOff) {
+                    params.set('off', '1');
+                }
+                if (d.row.dataset.reservationId) {
+                    params.set('reservation', d.row.dataset.reservationId);
+                }
+                if (d.row.dataset.customerId) {
+                    params.set('customer', d.row.dataset.customerId);
+                }
+                if (d.row.dataset.projectId) {
+                    params.set('project', d.row.dataset.projectId);
+                }
+                // reuse Kimai's delegated click handler for modal links
+                const link = document.createElement('a');
+                link.className = 'modal-ajax-form';
+                link.href = table.dataset.plannerCreateUrl + '?' + params.toString();
+                link.style.display = 'none';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+            }
+
+            document.addEventListener('mousedown', function (e) {
+                if (e.button !== 0) {
+                    return;
+                }
+                const cell = e.target.closest(CELL);
+                if (!cell) {
+                    return;
+                }
+                reset();
+                drag = {row: cell.closest('tr'), start: cell.dataset.plannerDate, current: cell.dataset.plannerDate};
+            });
+
+            // the cell's stretched link would otherwise start a native link drag, which swallows mouseover and mouseup
+            document.addEventListener('dragstart', function (e) {
+                if (e.target.closest && e.target.closest(CELL)) {
+                    e.preventDefault();
+                }
+            });
+
+            document.addEventListener('mouseover', function (e) {
+                if (drag === null) {
+                    return;
+                }
+                const cell = e.target.closest(CELL);
+                if (!cell || cell.closest('tr') !== drag.row || cell.dataset.plannerDate === drag.current) {
+                    return;
+                }
+                drag.current = cell.dataset.plannerDate;
+                if (drag.current !== drag.start) {
+                    document.body.classList.add('planner-dragging');
+                }
+                paint(drag);
+            });
+
+            document.addEventListener('mouseup', function () {
+                if (drag === null) {
+                    return;
+                }
+                const finished = drag;
+                reset();
+                if (finished.start === finished.current) {
+                    return;
+                }
+                // keep the preview visible while the dialogs are open
+                paint(finished);
+                const bounds = range(finished);
+                const cells = cellsOf(finished.row).filter(function (cell) {
+                    return cell.dataset.plannerDate >= bounds[0] && cell.dataset.plannerDate <= bounds[1];
+                });
+                confirmDaysOff(finished.row, cells, function () {
+                    openCreateDialog(finished);
+                }, reset);
+                // the click event following mouseup must not open the single-day dialog as well
+                suppressClick = true;
+                setTimeout(function () { suppressClick = false; }, 0);
+            });
+
+            document.addEventListener('click', function (e) {
+                if (suppressClick) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            }, true);
+
+            // a single click on a day off asks before the cell's link opens the dialog
+            document.addEventListener('click', function (e) {
+                if (e.defaultPrevented || confirmedClick) {
+                    return;
+                }
+                const link = e.target.closest('td.day[data-planner-non-working] > a.modal-ajax-form');
+                if (!link) {
+                    return;
+                }
+                e.preventDefault();
+                e.stopPropagation();
+                confirmDaysOff(link.closest('tr'), [link.parentElement], function () {
+                    confirmedClick = true;
+                    link.click();
+                    confirmedClick = false;
+                }, function () {});
+            }, true);
+
+            document.addEventListener('hidden.bs.modal', function () {
+                // the confirmation closing must not remove the preview of the dialog it opens
+                if (keepPreview) {
+                    keepPreview = false;
+                    return;
+                }
+                if (drag === null) {
+                    reset();
+                }
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && drag !== null) {
+                    reset();
+                }
+            });
+        })();
+
+        /*
+         * Drag a planned activity to another day/row, or drag its left/right handle to extend or shorten it.
+         * Only whole days are moved, the hours per day of the activity stay the same.
+         * The pointer column is found through the day headers, because merged cells do not map to a single day.
+         */
+        (function () {
+            const THRESHOLD = 4;
+            let move = null;
+            let suppressClick = false;
+
+            function addDays(date, days) {
+                const d = new Date(date + 'T00:00:00Z');
+                d.setUTCDate(d.getUTCDate() + days);
+                return d.toISOString().slice(0, 10);
+            }
+
+            function diffDays(a, b) {
+                return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+            }
+
+            function headerAt(x) {
+                const headers = document.querySelectorAll('th[data-planner-day]');
+                for (let i = 0; i < headers.length; i++) {
+                    const r = headers[i].getBoundingClientRect();
+                    if (x >= r.left && x < r.right) {
+                        return headers[i];
+                    }
+                }
+                return null;
+            }
+
+            function headerOf(date) {
+                return document.querySelector('th[data-planner-day="' + date + '"]');
+            }
+
+            function rowAt(y) {
+                const rows = document.querySelectorAll('tr.planner-row-details');
+                for (let i = 0; i < rows.length; i++) {
+                    const r = rows[i].getBoundingClientRect();
+                    if (r.height > 0 && y >= r.top && y < r.bottom) {
+                        return rows[i];
+                    }
+                }
+                return null;
+            }
+
+            function removePreview() {
+                document.querySelectorAll('.planner-move-preview').forEach(function (el) {
+                    el.remove();
+                });
+            }
+
+            function reset() {
+                removePreview();
+                document.body.classList.remove('planner-moving');
+                move = null;
+            }
+
+            // new dates for the pointer position, null when the pointer is outside the day columns
+            function target(m, x, y) {
+                const header = headerAt(x);
+                const row = rowAt(y);
+                if (header === null || row === null) {
+                    return null;
+                }
+                const delta = diffDays(m.grabbedDay, header.dataset.plannerDay);
+                let begin = m.begin;
+                let end = m.end;
+                if (m.handle === 'start') {
+                    begin = addDays(m.begin, delta);
+                    if (begin > m.end) {
+                        begin = m.end;
+                    }
+                } else if (m.handle === 'end') {
+                    end = addDays(m.end, delta);
+                    if (end < m.begin) {
+                        end = m.begin;
+                    }
+                } else {
+                    begin = addDays(m.begin, delta);
+                    end = addDays(m.end, delta);
+                }
+                // a reservation row that offers nothing (archived, or reserved time you may not plan) takes no planning
+                // from other rows: without its reservation the move would only change the dates and stay what it was
+                if (m.handle === null && row !== m.row && row.hasAttribute('data-planner-no-drop')) {
+                    return null;
+                }
+                return {begin: begin, end: end, row: m.handle === null ? row : m.row};
+            }
+
+            function paint(m, t) {
+                removePreview();
+                if (t === null) {
+                    return;
+                }
+                const first = headerOf(t.begin);
+                const last = headerOf(t.end);
+                if (first === null && last === null) {
+                    return;
+                }
+                // a range reaching beyond the displayed weeks is cut at the edge of the grid
+                const all = document.querySelectorAll('th[data-planner-day]');
+                const rowRect = t.row.getBoundingClientRect();
+                const left = (first || all[0]).getBoundingClientRect().left;
+                const right = (last || all[all.length - 1]).getBoundingClientRect().right;
+                const preview = document.createElement('div');
+                preview.className = 'planner-move-preview';
+                preview.style.left = left + 'px';
+                preview.style.width = (right - left) + 'px';
+                preview.style.top = (rowRect.top + 2) + 'px';
+                preview.style.height = (rowRect.height - 4) + 'px';
+                document.body.appendChild(preview);
+            }
+
+            function save(m, t) {
+                const table = document.querySelector('table[data-planner-move-token]');
+                const body = new URLSearchParams({_token: table.dataset.plannerMoveToken, begin: t.begin, end: t.end});
+                if (t.row.dataset.userId !== m.row.dataset.userId) {
+                    body.set('user', t.row.dataset.userId);
+                }
+                // dropped on a reservation's row the planning becomes that reservation, on a project's row that project
+                if (t.row.dataset.reservationId && t.row.dataset.reservationId !== m.row.dataset.reservationId) {
+                    body.set('reservation', t.row.dataset.reservationId);
+                } else if (t.row.dataset.customerId && (t.row.dataset.customerId !== m.row.dataset.customerId || t.row.dataset.projectId !== m.row.dataset.projectId)) {
+                    body.set('customer', t.row.dataset.customerId);
+                    if (t.row.dataset.projectId) {
+                        body.set('project', t.row.dataset.projectId);
+                    }
+                }
+                fetch(m.url, {method: 'POST', body: body, headers: {'X-Requested-With': 'XMLHttpRequest'}})
+                    .then(function (response) {
+                        if (response.ok) {
+                            document.dispatchEvent(new CustomEvent('kimai.plannerActivityUpdate'));
+                            return null;
+                        }
+                        return response.json().catch(function () { return {}; }).then(function (data) {
+                            const message = response.status === 422 && data.message ? data.message : table.dataset.plannerMoveError;
+                            if (window.kimai) {
+                                window.kimai.getPlugin('alert').error(message);
+                            } else {
+                                window.alert(message);
+                            }
+                        });
+                    })
+                    .catch(function () {
+                        window.alert(table.dataset.plannerMoveError);
+                    });
+            }
+
+            document.addEventListener('mousedown', function (e) {
+                if (e.button !== 0) {
+                    return;
+                }
+                const activity = e.target.closest('.planner-activity[data-planner-move-url]');
+                const header = headerAt(e.clientX);
+                if (!activity || header === null) {
+                    return;
+                }
+                const handle = e.target.closest('[data-planner-handle]');
+                move = {
+                    url: activity.dataset.plannerMoveUrl,
+                    begin: activity.dataset.plannerBegin,
+                    end: activity.dataset.plannerEnd,
+                    handle: handle ? handle.dataset.plannerHandle : null,
+                    row: activity.closest('tr'),
+                    grabbedDay: header.dataset.plannerDay,
+                    startX: e.clientX,
+                    startY: e.clientY,
+                    active: false,
+                    target: null
+                };
+            });
+
+            // the activity is a link, a native link drag would swallow mousemove and mouseup
+            document.addEventListener('dragstart', function (e) {
+                if (e.target.closest && e.target.closest('.planner-movable')) {
+                    e.preventDefault();
+                }
+            });
+
+            document.addEventListener('mousemove', function (e) {
+                if (move === null) {
+                    return;
+                }
+                if (!move.active) {
+                    if (Math.abs(e.clientX - move.startX) < THRESHOLD && Math.abs(e.clientY - move.startY) < THRESHOLD) {
+                        return;
+                    }
+                    move.active = true;
+                    document.body.classList.add('planner-moving');
+                }
+                move.target = target(move, e.clientX, e.clientY);
+                paint(move, move.target);
+            });
+
+            document.addEventListener('mouseup', function () {
+                if (move === null) {
+                    return;
+                }
+                const finished = move;
+                reset();
+                if (!finished.active) {
+                    return;
+                }
+                // the click following mouseup must not open the edit dialog
+                suppressClick = true;
+                setTimeout(function () { suppressClick = false; }, 0);
+
+                const t = finished.target;
+                if (t === null || (t.begin === finished.begin && t.end === finished.end && t.row === finished.row)) {
+                    return;
+                }
+                save(finished, t);
+            });
+
+            document.addEventListener('click', function (e) {
+                if (suppressClick) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            }, true);
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && move !== null) {
+                    reset();
+                }
+            });
+        })();
+
+        /**
+         * Split a multi-day activity in two, or join two parts of a split planning back into one.
+         * Hovering the border between two days of an activity shows scissors, hovering the gap between two parts
+         * that are the same planning shows a link; a click splits or joins there. Each undoes the other, so there
+         * is no confirmation. The day borders come from the day headers, like moving does.
+         */
+        (function () {
+            const SPLIT_ZONE = 6;
+            // only the gap between the two bars (their cells' padding), so the resize handles next to it stay reachable
+            const JOIN_ZONE = 3;
+            let hint = null;
+
+            function removeHint() {
+                if (hint !== null) {
+                    hint.remove();
+                    hint = null;
+                }
+            }
+
+            function borderOf(day) {
+                const header = document.querySelector('th[data-planner-day="' + day + '"]');
+                return header === null ? null : header.getBoundingClientRect().left;
+            }
+
+            // the marker for the pointer position in a row: a border inside a bar (split) or between two parts (join)
+            function markerAt(row, x, y) {
+                const bars = row.querySelectorAll('.planner-activity[data-planner-split-url], .planner-activity[data-planner-join-url]');
+                for (let i = 0; i < bars.length; i++) {
+                    const bar = bars[i];
+                    const rect = bar.getBoundingClientRect();
+                    if (y < rect.top || y > rect.bottom) {
+                        continue;
+                    }
+                    if (bar.dataset.plannerJoinUrl) {
+                        const border = borderOf(bar.dataset.plannerJoinDay);
+                        if (border !== null && Math.abs(border - x) <= JOIN_ZONE) {
+                            return {type: 'join', bar: bar, day: bar.dataset.plannerJoinDay, x: border, rect: rect};
+                        }
+                    }
+                    if (bar.dataset.plannerSplitUrl && x > rect.left + SPLIT_ZONE && x < rect.right - SPLIT_ZONE) {
+                        const headers = document.querySelectorAll('th[data-planner-day]');
+                        for (let j = 0; j < headers.length; j++) {
+                            const day = headers[j].dataset.plannerDay;
+                            if (day <= bar.dataset.plannerBegin || day > bar.dataset.plannerEnd) {
+                                continue;
+                            }
+                            const border = headers[j].getBoundingClientRect().left;
+                            if (border > rect.left + SPLIT_ZONE && border < rect.right - SPLIT_ZONE && Math.abs(border - x) <= SPLIT_ZONE) {
+                                return {type: 'split', bar: bar, day: day, x: border, rect: rect};
+                            }
+                        }
+                    }
+                }
+                return null;
+            }
+
+            function showHint(marker) {
+                if (hint !== null && hint.plannerMarker.type === marker.type && hint.plannerMarker.bar === marker.bar && hint.plannerMarker.day === marker.day) {
+                    return;
+                }
+                removeHint();
+                const table = marker.bar.closest('table');
+                hint = document.createElement('div');
+                hint.className = 'planner-split-hint planner-' + marker.type + '-hint';
+                hint.title = marker.type === 'join' ? table.dataset.plannerJoinTitle : table.dataset.plannerSplitTitle;
+                hint.plannerMarker = marker;
+                const width = marker.type === 'join' ? 8 : 16;
+                hint.style.left = (marker.x - width / 2) + 'px';
+                hint.style.width = width + 'px';
+                hint.style.top = (marker.rect.top - 3) + 'px';
+                hint.style.height = (marker.rect.height + 6) + 'px';
+                const line = document.createElement('span');
+                line.className = 'planner-split-line';
+                const icon = document.createElement('i');
+                icon.className = marker.type === 'join' ? 'fas fa-link' : 'fas fa-scissors';
+                hint.append(line, icon);
+                document.body.appendChild(hint);
+            }
+
+            function send(marker) {
+                const table = marker.bar.closest('table');
+                const url = marker.type === 'join' ? marker.bar.dataset.plannerJoinUrl : marker.bar.dataset.plannerSplitUrl;
+                const body = new URLSearchParams({_token: table.dataset.plannerMoveToken});
+                if (marker.type === 'split') {
+                    body.set('date', marker.day);
+                }
+                fetch(url, {method: 'POST', body: body, headers: {'X-Requested-With': 'XMLHttpRequest'}})
+                    .then(function (response) {
+                        if (response.ok) {
+                            document.dispatchEvent(new CustomEvent('kimai.plannerActivityUpdate'));
+                        } else if (window.kimai) {
+                            window.kimai.getPlugin('alert').error(table.dataset.plannerMoveError);
+                        } else {
+                            window.alert(table.dataset.plannerMoveError);
+                        }
+                    })
+                    .catch(function () {
+                        window.alert(table.dataset.plannerMoveError);
+                    });
+            }
+
+            document.addEventListener('mousemove', function (e) {
+                // a slight movement while clicking the marker must not remove it
+                if (e.target.closest('.planner-split-hint')) {
+                    return;
+                }
+                if (e.buttons !== 0 || document.body.classList.contains('planner-moving') || document.body.classList.contains('planner-dragging')) {
+                    removeHint();
+                    return;
+                }
+                const row = e.target.closest('tr.planner-row-details');
+                const marker = row ? markerAt(row, e.clientX, e.clientY) : null;
+                if (marker === null) {
+                    removeHint();
+                    return;
+                }
+                showHint(marker);
+            });
+
+            document.addEventListener('click', function (e) {
+                const target = e.target.closest('.planner-split-hint');
+                if (target === null) {
+                    return;
+                }
+                e.preventDefault();
+                const marker = target.plannerMarker;
+                removeHint();
+                send(marker);
+            });
+
+            // the marker is positioned on the viewport
+            window.addEventListener('scroll', removeHint, true);
+            document.addEventListener('kimai.reloadPage', removeHint);
+        })();
+
+        // The template places the stripes over days off as equal shares of the bar, but the day columns are sized by
+        // their content, so a narrow weekend would leave the stripes over Friday and Monday. They are moved onto the
+        // real columns here, measured from the header cells, and again whenever a column changes its width.
+        (function () {
+            // the day cell's padding around the bar (p-1)
+            const PADDING = 4;
+            let pending = false;
+
+            function header(date) {
+                return document.querySelector('th[data-planner-day="' + date + '"]');
+            }
+
+            function place() {
+                pending = false;
+                document.querySelectorAll('.planner-day-uncounted[data-planner-day]').forEach(function (stripe) {
+                    const day = header(stripe.dataset.plannerDay);
+                    const from = header(stripe.dataset.plannerFrom);
+                    const to = header(stripe.dataset.plannerTo);
+                    if (!day || !from || !to) {
+                        return;
+                    }
+                    const start = from.getBoundingClientRect().left;
+                    const width = to.getBoundingClientRect().right - start - 2 * PADDING;
+                    if (width <= 0) {
+                        return;
+                    }
+                    // in percent of the bar, so it also holds in a collapsed row, where the bar has no size yet
+                    const rect = day.getBoundingClientRect();
+                    const left = Math.max(0, (rect.left - start - PADDING) / width * 100);
+                    const right = Math.min(100, (rect.right - start - PADDING) / width * 100);
+                    stripe.style.left = left + '%';
+                    stripe.style.width = Math.max(0, right - left) + '%';
+                });
+            }
+
+            function schedule() {
+                if (!pending) {
+                    pending = true;
+                    window.requestAnimationFrame(place);
+                }
+            }
+
+            const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
+
+            function observe() {
+                if (observer === null) {
+                    schedule();
+                    return;
+                }
+                observer.disconnect();
+                document.querySelectorAll('th[data-planner-day]').forEach(function (cell) {
+                    observer.observe(cell);
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', observe);
+            } else {
+                observe();
+            }
+            document.addEventListener('kimai.reloadPage', observe);
+            if (observer === null) {
+                window.addEventListener('resize', schedule);
+            }
+        })();
+
+        // A tooltip for the planned bars: what is planned, and the note on its own lines. Kimai's Bootstrap tooltips
+        // are only set up on the first page load, the planner reloads its content after every change, and Bootstrap's
+        // Tooltip class is not reachable from a plugin's template. So this one is delegated from the document and only
+        // places itself; the markup and every colour come from Kimai's own tooltip styles.
+        (function () {
+            const BAR = '.planner-activity[data-planner-tip]';
+            const DELAY = 150;
+            let bar = null;
+            let tip = null;
+            let timer = null;
+
+            function busy() {
+                return document.body.classList.contains('planner-dragging') || document.body.classList.contains('planner-moving');
+            }
+
+            function hide() {
+                clearTimeout(timer);
+                timer = null;
+                bar = null;
+                if (tip !== null) {
+                    tip.remove();
+                    tip = null;
+                }
+            }
+
+            function show() {
+                if (bar === null || !bar.isConnected || busy()) {
+                    return;
+                }
+                tip = document.createElement('div');
+                tip.className = 'tooltip planner-tooltip show';
+                tip.setAttribute('role', 'tooltip');
+                const arrow = document.createElement('div');
+                arrow.className = 'tooltip-arrow';
+                const inner = document.createElement('div');
+                inner.className = 'tooltip-inner';
+                const label = document.createElement('div');
+                label.className = 'fw-bold';
+                label.textContent = bar.dataset.plannerTip;
+                inner.appendChild(label);
+                if (bar.dataset.plannerNote) {
+                    const note = document.createElement('div');
+                    note.className = 'planner-tooltip-note';
+                    note.textContent = bar.dataset.plannerNote;
+                    inner.appendChild(note);
+                }
+                tip.append(arrow, inner);
+                document.body.appendChild(tip);
+
+                // above the bar, or below it when there is no room; kept inside the viewport
+                const rect = bar.getBoundingClientRect();
+                const width = tip.offsetWidth;
+                const height = tip.offsetHeight;
+                const margin = 4;
+                const center = rect.left + rect.width / 2;
+                const left = Math.max(margin, Math.min(center - width / 2, document.documentElement.clientWidth - width - margin));
+                // Bootstrap draws the arrow outside the box, so it needs its own room between the bar and the tooltip
+                tip.classList.add('bs-tooltip-top');
+                const gap = arrow.offsetHeight;
+                const above = rect.top - height - gap >= margin;
+                if (!above) {
+                    tip.classList.replace('bs-tooltip-top', 'bs-tooltip-bottom');
+                }
+                tip.style.left = left + 'px';
+                tip.style.top = (above ? rect.top - height - gap : rect.bottom + gap) + 'px';
+                arrow.style.left = Math.max(4, Math.min(center - left - arrow.offsetWidth / 2, width - arrow.offsetWidth - 4)) + 'px';
+            }
+
+            function schedule(target) {
+                hide();
+                if (busy()) {
+                    return;
+                }
+                bar = target;
+                timer = setTimeout(show, DELAY);
+            }
+
+            document.addEventListener('mouseover', function (e) {
+                const target = e.target.closest ? e.target.closest(BAR) : null;
+                if (target !== bar) {
+                    target !== null ? schedule(target) : hide();
+                }
+            });
+            document.addEventListener('mouseout', function (e) {
+                if (bar !== null && !(e.relatedTarget instanceof Node && bar.contains(e.relatedTarget))) {
+                    hide();
+                }
+            });
+            document.addEventListener('focusin', function (e) {
+                const target = e.target.closest ? e.target.closest(BAR) : null;
+                if (target !== null) {
+                    schedule(target);
+                }
+            });
+            document.addEventListener('focusout', hide);
+            // out of the way as soon as a bar is moved, stretched or clicked
+            document.addEventListener('mousedown', hide, true);
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    hide();
+                }
+            });
+            window.addEventListener('scroll', hide, true);
+            document.addEventListener('kimai.reloadPage', hide);
+        })();
+    </script>
+{% endblock %}

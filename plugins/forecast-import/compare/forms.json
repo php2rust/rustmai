@@ -1,0 +1,702 @@
+[
+  {
+    "name": "person 13: user",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/people/person/13",
+    "form": "person_mapping_form",
+    "fields": {
+      "action": "user",
+      "user": "3"
+    }
+  },
+  {
+    "name": "person 13: nobody",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/people/person/13",
+    "form": "person_mapping_form",
+    "fields": {
+      "action": "skip"
+    }
+  },
+  {
+    "name": "person 13: no user",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/people/person/13",
+    "form": "person_mapping_form",
+    "fields": {
+      "action": "user",
+      "user": ""
+    }
+  },
+  {
+    "name": "person 11: user",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/people/person/11",
+    "form": "person_mapping_form",
+    "fields": {
+      "action": "user",
+      "user": "3"
+    }
+  },
+  {
+    "name": "person 11: nobody",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/people/person/11",
+    "form": "person_mapping_form",
+    "fields": {
+      "action": "skip"
+    }
+  },
+  {
+    "name": "person 11: no user",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/people/person/11",
+    "form": "person_mapping_form",
+    "fields": {
+      "action": "user",
+      "user": ""
+    }
+  },
+  {
+    "name": "placeholder 22: user",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/people/placeholder/22",
+    "form": "person_mapping_form",
+    "fields": {
+      "action": "user",
+      "user": "3"
+    }
+  },
+  {
+    "name": "placeholder 22: nobody",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/people/placeholder/22",
+    "form": "person_mapping_form",
+    "fields": {
+      "action": "skip"
+    }
+  },
+  {
+    "name": "placeholder 22: no user",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/people/placeholder/22",
+    "form": "person_mapping_form",
+    "fields": {
+      "action": "user",
+      "user": ""
+    }
+  },
+  {
+    "name": "person: nothing changed",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/people/person/13",
+    "form": "person_mapping_form",
+    "fields": {}
+  },
+  {
+    "name": "person: unknown action",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/people/person/13",
+    "form": "person_mapping_form",
+    "fields": {
+      "action": "work"
+    }
+  },
+  {
+    "name": "person: skip with a user",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/people/person/11",
+    "form": "person_mapping_form",
+    "fields": {
+      "action": "skip",
+      "user": "2"
+    }
+  },
+  {
+    "name": "project 41: nothing changed",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/41",
+    "form": "project_mapping_form",
+    "fields": {}
+  },
+  {
+    "name": "project 41: work",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/41",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "work",
+      "customer": "1",
+      "project": "1",
+      "comment": " A\nB "
+    }
+  },
+  {
+    "name": "project 41: customer only",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/41",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "work",
+      "customer": "2",
+      "project": ""
+    }
+  },
+  {
+    "name": "project 41: time off",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/41",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "time_off",
+      "comment": ""
+    }
+  },
+  {
+    "name": "project 41: reservation",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/41",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "reservation",
+      "reservation": "902"
+    }
+  },
+  {
+    "name": "project 41: skip",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/41",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "skip",
+      "comment": "c"
+    }
+  },
+  {
+    "name": "project 42: nothing changed",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/42",
+    "form": "project_mapping_form",
+    "fields": {}
+  },
+  {
+    "name": "project 42: work",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/42",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "work",
+      "customer": "1",
+      "project": "1",
+      "comment": " A\nB "
+    }
+  },
+  {
+    "name": "project 42: customer only",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/42",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "work",
+      "customer": "2",
+      "project": ""
+    }
+  },
+  {
+    "name": "project 42: time off",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/42",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "time_off",
+      "comment": ""
+    }
+  },
+  {
+    "name": "project 42: reservation",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/42",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "reservation",
+      "reservation": "902"
+    }
+  },
+  {
+    "name": "project 42: skip",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/42",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "skip",
+      "comment": "c"
+    }
+  },
+  {
+    "name": "project 45: nothing changed",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/45",
+    "form": "project_mapping_form",
+    "fields": {}
+  },
+  {
+    "name": "project 45: work",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/45",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "work",
+      "customer": "1",
+      "project": "1",
+      "comment": " A\nB "
+    }
+  },
+  {
+    "name": "project 45: customer only",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/45",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "work",
+      "customer": "2",
+      "project": ""
+    }
+  },
+  {
+    "name": "project 45: time off",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/45",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "time_off",
+      "comment": ""
+    }
+  },
+  {
+    "name": "project 45: reservation",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/45",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "reservation",
+      "reservation": "902"
+    }
+  },
+  {
+    "name": "project 45: skip",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/45",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "skip",
+      "comment": "c"
+    }
+  },
+  {
+    "name": "project 47: nothing changed",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/47",
+    "form": "project_mapping_form",
+    "fields": {}
+  },
+  {
+    "name": "project 47: work",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/47",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "work",
+      "customer": "1",
+      "project": "1",
+      "comment": " A\nB "
+    }
+  },
+  {
+    "name": "project 47: customer only",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/47",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "work",
+      "customer": "2",
+      "project": ""
+    }
+  },
+  {
+    "name": "project 47: time off",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/47",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "time_off",
+      "comment": ""
+    }
+  },
+  {
+    "name": "project 47: reservation",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/47",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "reservation",
+      "reservation": "902"
+    }
+  },
+  {
+    "name": "project 47: skip",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/47",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "skip",
+      "comment": "c"
+    }
+  },
+  {
+    "name": "project 48: nothing changed",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/48",
+    "form": "project_mapping_form",
+    "fields": {}
+  },
+  {
+    "name": "project 48: work",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/48",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "work",
+      "customer": "1",
+      "project": "1",
+      "comment": " A\nB "
+    }
+  },
+  {
+    "name": "project 48: customer only",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/48",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "work",
+      "customer": "2",
+      "project": ""
+    }
+  },
+  {
+    "name": "project 48: time off",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/48",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "time_off",
+      "comment": ""
+    }
+  },
+  {
+    "name": "project 48: reservation",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/48",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "reservation",
+      "reservation": "902"
+    }
+  },
+  {
+    "name": "project 48: skip",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/48",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "skip",
+      "comment": "c"
+    }
+  },
+  {
+    "name": "project 49: nothing changed",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/49",
+    "form": "project_mapping_form",
+    "fields": {}
+  },
+  {
+    "name": "project 49: work",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/49",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "work",
+      "customer": "1",
+      "project": "1",
+      "comment": " A\nB "
+    }
+  },
+  {
+    "name": "project 49: customer only",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/49",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "work",
+      "customer": "2",
+      "project": ""
+    }
+  },
+  {
+    "name": "project 49: time off",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/49",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "time_off",
+      "comment": ""
+    }
+  },
+  {
+    "name": "project 49: reservation",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/49",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "reservation",
+      "reservation": "902"
+    }
+  },
+  {
+    "name": "project 49: skip",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/49",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "skip",
+      "comment": "c"
+    }
+  },
+  {
+    "name": "project: no customer",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/42",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "work",
+      "customer": "",
+      "project": ""
+    }
+  },
+  {
+    "name": "project: no customer with a project",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/42",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "work",
+      "customer": "",
+      "project": "1"
+    }
+  },
+  {
+    "name": "project: other customer",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/42",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "work",
+      "customer": "2",
+      "project": "1"
+    }
+  },
+  {
+    "name": "project: no reservation",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/42",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "reservation",
+      "reservation": ""
+    }
+  },
+  {
+    "name": "project: archived reservation",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/42",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "reservation",
+      "reservation": "903"
+    }
+  },
+  {
+    "name": "project: long comment",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/42",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "time_off",
+      "comment": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  },
+  {
+    "name": "project: hidden project",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/projects/42",
+    "form": "project_mapping_form",
+    "fields": {
+      "action": "work",
+      "customer": "3",
+      "project": "3"
+    }
+  },
+  {
+    "name": "tags: nothing changed",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/tentative",
+    "form": "tentative_tags_form",
+    "fields": {}
+  },
+  {
+    "name": "tags: one",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/tentative",
+    "form": "tentative_tags_form",
+    "fields": {
+      "tags": [
+        "tentative"
+      ]
+    }
+  },
+  {
+    "name": "tags: none",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/tentative",
+    "form": "tentative_tags_form",
+    "fields": {
+      "tags": []
+    }
+  },
+  {
+    "name": "tags: unknown",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import/tentative",
+    "form": "tentative_tags_form",
+    "fields": {
+      "tags": [
+        "zzz"
+      ]
+    }
+  },
+  {
+    "name": "connect: no token",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import",
+    "form": "connect_form",
+    "fields": {
+      "token": ""
+    }
+  },
+  {
+    "name": "connect: no account",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import",
+    "form": "connect_form",
+    "fields": {
+      "accountId": "",
+      "token": "x"
+    }
+  },
+  {
+    "name": "connect: wrong account",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import",
+    "form": "connect_form",
+    "fields": {
+      "accountId": "12a",
+      "token": "x"
+    }
+  },
+  {
+    "name": "connect: no dates",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import",
+    "form": "connect_form",
+    "fields": {
+      "begin": "",
+      "end": "",
+      "token": "x"
+    }
+  },
+  {
+    "name": "connect: wrong order",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/forecast-import",
+    "form": "connect_form",
+    "fields": {
+      "begin": "6/1/2026",
+      "end": "5/1/2026",
+      "token": "x"
+    }
+  }
+]

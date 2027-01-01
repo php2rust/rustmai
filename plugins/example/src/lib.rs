@@ -261,8 +261,12 @@ impl Plugin for Example {
         vec![calendar::google(user)]
     }
 
-    fn calendar_sources(&self, user: &User) -> Vec<CalendarSource> {
-        calendar::sources(user)
+    fn calendar_sources(
+        &self,
+        _: &Services,
+        user: &User,
+    ) -> Result<Vec<CalendarSource>, Throwable> {
+        Ok(calendar::sources(user))
     }
 
     fn change_drag_sources(

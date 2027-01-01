@@ -3,7 +3,7 @@
 
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
 
-use super::statistic::{Amounts, Statistic};
+use super::statistic::{Amounts, Statistic, Unit};
 use crate::doctrine::RequestDatabase;
 use crate::doctrine::entity::{id, related};
 use crate::doctrine::mapping::{ACTIVITY, PROJECT};
@@ -47,13 +47,14 @@ fn project_row(
     let (mut statistic, mut amounts) = (empty.clone(), Amounts::default());
     let mut rows = PhpArray::new();
     for (id, activity) in &work.activities {
-        statistic.add(activity);
         // The original adds the days one after the other.
-        for date in &activity.dates {
-            amounts.add(date.total);
+        let mut sum = Amounts::default();
+        for total in statistic.add(activity) {
+            amounts.add(total);
+            sum.add(total);
         }
         let found = entity(activities, *id)?.map_or(Value::Int(*id), Value::Object);
-        let mut row = row("activity", found, activity.sum());
+        let mut row = row("activity", found, sum);
         row.insert("data", activity.clone().into());
         rows.insert(Key::Int(*id), row.into());
     }
@@ -69,10 +70,23 @@ fn project_row(
 ///
 /// What the database reports.
 pub fn rows(database: &RequestDatabase, query: &StatisticQuery<'_>) -> Result<PhpArray, Thrown> {
+    rows_in(database, query, query.unit)
+}
+
+/// The same with other dates for the projects than for the activities.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn rows_in(
+    database: &RequestDatabase,
+    query: &StatisticQuery<'_>,
+    column: Unit,
+) -> Result<PhpArray, Thrown> {
     let manager = database.manager()?;
     let found = by_work(database, query)?;
     let user = query.users.first().map(|(_, user)| user.clone());
-    let empty = Statistic::new(query.unit, query.begin, query.end, user.unwrap_or_default())?;
+    let empty = Statistic::new(column, query.begin, query.end, user.unwrap_or_default())?;
     let ids: Vec<_> = found.iter().map(|work| work.project).collect();
     let customer = [("entity.customer", "customer")];
     let projects = find_by_ids(manager, PROJECT, &ids, &customer)?;

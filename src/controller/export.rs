@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value, php_array};
 use symfony_form::form_factory_interface::FormFactoryInterface;
 use symfony_form::form_interface::FormRef;
 use symfony_form::form_view::view_object as form_object;
@@ -28,13 +28,12 @@ use crate::date_time_factory::{
 };
 use crate::doctrine::entity::id;
 use crate::error::throwable;
-use crate::export::{Exporter, find, renderers};
+use crate::export::{Exporter, check_number, find, maximum, renderers};
 use crate::form::toolbar::export::{
     self as toolbar, EXPORT_TOOLBAR_FORM, ExportQuery, INCLUDE_EXPORT,
 };
 use crate::form::toolbar::timesheet::INCLUDE_USER;
 use crate::own_field::Location;
-use crate::plugin::plugins;
 use crate::repository::query::{Order, State, TimesheetQuery};
 use crate::repository::timesheet::{self, CustomerStatistic};
 use crate::services::Services;
@@ -140,13 +139,6 @@ fn buttons(exporters: &[Exporter]) -> PhpArray {
         groups.insert(group, Value::from(buttons));
     }
     groups
-}
-
-/// `getMaximumResults($query)`: the most records of an export, if a plugin sets
-/// a limit.
-fn maximum() -> Option<i64> {
-    let mut plugins = plugins().iter().rev();
-    plugins.find_map(|plugin| plugin.maximum_export_items())
 }
 
 /// `indexAction()`: the search form, the first records and the buttons.
@@ -255,18 +247,7 @@ fn export(
     complete_days(&mut query.records)?;
     services.prepare_preferences(&user, Location::Export)?;
     let records = timesheet::find_all(&services.database, &query.records).map_err(throwable)?;
-    if let Some(limit) = maximum()
-        && usize::try_from(limit).is_ok_and(|limit| records.len() > limit)
-    {
-        let text = format!(
-            "Limit reached! Found more than the allowed maximum of {limit} items for export."
-        );
-        return Err(throwable(Thrown::new(
-            "TooManyItemsExportException",
-            text,
-            0,
-        )));
-    }
+    check_number(records.len()).map_err(throwable)?;
     let ids = records.iter().map(id).collect::<Result<Vec<_>, _>>();
     let ids = ids.map_err(throwable)?;
     let export = Export {

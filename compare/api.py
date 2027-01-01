@@ -101,7 +101,7 @@ def send(opener: urllib.request.OpenerDirector, address: str, case: dict) -> tup
     # It is the time of the answer.
     if "expires" in kept:
         kept["expires"] = "now"
-    body = answer.read().decode().replace(address, "")
+    body = answer.read().decode().replace(address, "").replace(address.replace("/", r"\/"), "")
     # Symfony 8 also gives the reason of a refused token in the body.
     if "www-authenticate" in kept:
         body, kept["content-type"] = "", ""

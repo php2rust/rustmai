@@ -49,11 +49,13 @@ use std::sync::{Arc, OnceLock};
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
+use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::query_builder::QueryBuilder;
 use serde_json::{Map, Value as Json};
 use symfony_console::ConsoleError;
 use symfony_console::application::SharedCommand;
 use symfony_event_dispatcher::EventDispatcherInterface;
+use symfony_form::form_interface::FormRef;
 use symfony_form::form_type_extension_interface::FormTypeExtensionRef;
 use symfony_form::form_type_interface::FormTypeInterface;
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
@@ -92,9 +94,11 @@ use crate::migrations::Migrations;
 use crate::own_field::{self, FieldContext, OwnField, Owner};
 use crate::page_actions::{Actions, Buttons};
 use crate::reporting::Report;
+use crate::repository::project_report::Period;
 use crate::repository::query::TimesheetQuery;
 use crate::routing::Router;
 use crate::security::permissions::RolePermissionManager;
+pub use crate::security::voter::OwnVoter;
 use crate::services::Services;
 use crate::system_setting::Section;
 use crate::timesheet::PluginMode;
@@ -106,8 +110,8 @@ use crate::twig::translator::Messages;
 use crate::user::User;
 use crate::user::preference::Field;
 use crate::validator::RuleContext;
-use crate::widget::Widget;
 use crate::widget::dashboard::Usual;
+use crate::widget::{self, Widget};
 use crate::wizard::Step;
 use crate::working_time::mode::WorkingTimeMode;
 use crate::working_time::summary::YearSummary;
@@ -372,6 +376,16 @@ pub trait Plugin: Send + Sync {
         Vec::new()
     }
 
+    /// `setOption($name, $value)`: first values for the options of a box, also
+    /// one of the program. The options that the user stored replace them.
+    ///
+    /// # Errors
+    ///
+    /// A voter does not answer.
+    fn widget_options(&self, _: &widget::Context<'_>, _id: &str) -> Result<PhpArray, Thrown> {
+        Ok(PhpArray::new())
+    }
+
     /// `DashboardEvent`: changes the boxes of a user who selected none.
     fn change_dashboard(&self, _user: i64, _boxes: &mut Usual) {}
 
@@ -429,6 +443,13 @@ pub trait Plugin: Send + Sync {
         _: &Object,
     ) -> Result<Vec<OwnField>, Thrown> {
         Ok(Vec::new())
+    }
+
+    /// The priority of the listener for [`Plugin::own_fields`]: a plugin with a
+    /// larger number comes first, and equal numbers keep the order of the
+    /// plugins. Most of the plugins for Kimai have this one.
+    fn own_fields_priority(&self) -> i32 {
+        200
     }
 
     /// `CustomerMetaDisplayEvent`, `TimesheetMetaDisplayEvent` and others: the
@@ -562,8 +583,12 @@ pub trait Plugin: Send + Sync {
     }
 
     /// `CalendarSourceEvent`: more calendars.
-    fn calendar_sources(&self, _: &User) -> Vec<CalendarSource> {
-        Vec::new()
+    ///
+    /// # Errors
+    ///
+    /// A route does not exist, or a voter does not answer.
+    fn calendar_sources(&self, _: &Services, _: &User) -> Result<Vec<CalendarSource>, Throwable> {
+        Ok(Vec::new())
     }
 
     /// `CalendarDragAndDropSourceEvent`: changes the boxes with entries that
@@ -603,6 +628,30 @@ pub trait Plugin: Send + Sync {
     /// `ReportingEvent`: more reports.
     fn reports(&self) -> &'static [Report] {
         &[]
+    }
+
+    /// The priority of the listener for `ReportingEvent`: a plugin with a
+    /// higher one adds its reports first.
+    fn reports_priority(&self) -> i32 {
+        0
+    }
+
+    /// Changes the order of the reports that the user can see, or removes some.
+    fn change_reports(&self, _: &mut Vec<Report>) {}
+
+    /// The days of the records that the report about a project sums up. The
+    /// plugin adds a field to the form, which the user sent.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn project_period(
+        &self,
+        _: &Services,
+        _form: &FormRef,
+        _project: &Value,
+    ) -> Result<Option<Period>, Throwable> {
+        Ok(None)
     }
 
     /// `RevenueStatisticEvent`, and `UserRevenueStatisticEvent` with the id of
@@ -806,6 +855,13 @@ pub trait Plugin: Send + Sync {
         Ok(())
     }
 
+    /// The priority of the listener for `ConfigureMainMenuEvent`: a plugin
+    /// with a higher one changes the menu first. Most plugins for Kimai use
+    /// this number.
+    fn menu_priority(&self) -> i32 {
+        100
+    }
+
     /// `UserDetailsEvent`: changes the links in the menu of the account.
     ///
     /// # Errors
@@ -961,6 +1017,21 @@ pub trait Plugin: Send + Sync {
         _: &Arc<Services>,
         _: &dyn EventDispatcherInterface,
     ) -> Result<(), Throwable> {
+        Ok(())
+    }
+
+    /// Decides what a user can do with the entities of this plugin.
+    fn voters(&self) -> &'static [&'static dyn OwnVoter] {
+        &[]
+    }
+
+    /// `postPersist` and `postUpdate` of `Configuration`: a setting has
+    /// another value now.
+    ///
+    /// # Errors
+    ///
+    /// What the plugin reports.
+    fn setting_stored(&self, _: &EntityManager, _name: &str, _: &Value) -> Result<(), Thrown> {
         Ok(())
     }
 

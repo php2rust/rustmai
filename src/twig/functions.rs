@@ -11,6 +11,7 @@ use std::cmp::Reverse;
 use std::sync::{Arc, LazyLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
 use php2rs_compatibility_tools::value::random::random_bytes;
 use php2rs_compatibility_tools::value::url::bin2hex;
@@ -127,9 +128,11 @@ fn plugin_content(call: &Call<'_>, name: &str) -> Result<Value, Error> {
 /// `trigger($eventName)`: the event with the HTML that plugins add.
 pub fn trigger(call: &Call<'_>, arguments: Vec<Value>) -> R {
     let content = plugin_content(call, &text(&arguments, 0))?;
+    let payload = arguments.get(1).filter(|payload| !payload.is_null());
+    let payload = payload.cloned().unwrap_or_else(|| PhpArray::new().into());
     Ok(view_object(
         "App\\Event\\ThemeEvent",
-        [("getContent", content)],
+        [("getContent", content), ("getPayload", payload)],
     ))
 }
 
@@ -321,7 +324,7 @@ pub fn tabler_menu(call: &Call<'_>, _: Vec<Value>) -> R {
         };
         let is_granted =
             |attribute: &str, subject: &Value| extension.is_granted(attribute, subject);
-        let mut menu = MainMenu::new(&user_value(user), &is_granted)?;
+        let mut menu = MainMenu::new(&user_value(user), &extension.database, &is_granted)?;
         let page = page_view(call, extension, &is_granted);
         for plugin in plugins() {
             for (identifier, badge) in plugin.menu_badges(&page)? {
@@ -425,7 +428,7 @@ pub fn user_shortcuts(call: &Call<'_>, arguments: Vec<Value>) -> R {
     with_extension(call, |extension| {
         let is_granted =
             |attribute: &str, subject: &Value| extension.is_granted(attribute, subject);
-        let menu = MainMenu::new(&arguments[0], &is_granted)?;
+        let menu = MainMenu::new(&arguments[0], &extension.database, &is_granted)?;
         let items = menu.shortcuts(favorites);
         Ok(Value::Array(PhpArray::list(
             items.into_iter().map(MenuItem::value),
@@ -648,7 +651,13 @@ pub fn date_format(_: &Call<'_>, arguments: Vec<Value>) -> R {
             let formatted = date.call_method("format", &[format]);
             Ok(formatted.ok_or_else(|| Error::logic("date_format() needs a date."))??)
         }
-        Some(_) => Err(Error::logic("date_format() of a text is not ported.")),
+        Some(_) => {
+            let date = text(&arguments, 0);
+            let date = (!date.is_empty()).then(|| DateTimeImmutable::new(&date, None));
+            let date = date.and_then(Result::ok);
+            let formatted = date.map(|date| date.format(&text(&arguments, 1)));
+            Ok(Value::from(formatted.unwrap_or_default()))
+        }
     }
 }
 

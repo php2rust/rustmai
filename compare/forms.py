@@ -19,7 +19,9 @@ not reach its form or its action, and `settings` for one that changes the
 settings, which Kimai also keeps in its cache. The script reports each other submission that
 ends at a closed page, because two equal refusals say nothing about the form.
 In place of a form, `json` has the values
-that a script sends to `action` with the token of the page. The text
+that a script sends to `action` with the token of the page. A page without a
+form can have a token for its script: `token` is the expression that finds it, and
+`plain_fields` and `action` have it as `{token}`. The text
 `{password:worker}` in a field stands for the password of this account. See
 `scenarios.py` for the variables; `SHOW=1` also prints the errors and the new
 rows of Kimai, and `MORE_TABLES` has the tables of plugins. Use only a test database.
@@ -125,18 +127,29 @@ if os.environ.get("EXAMPLE_PLUGIN"):
     # Both servers have the example plugin, which writes the name of each event.
     TABLES.append("kimai2_ext_example")
     ROWS += "SELECT id, name, records, other FROM kimai2_ext_example ORDER BY id;"
+
+
+def shown(column: str, kind: str) -> str:
+    """The SQL for a value: without the time of the request, measured times and the address of the client."""
+    if kind == "datetime":
+        value = f"IF(TIMESTAMPDIFF(MINUTE, `{column}`, UTC_TIMESTAMP()) IN (0, 1), 'now', `{column}`)"
+    elif column.endswith("_ms") or column == "ip":
+        value = f"`{column}` IS NULL"
+    else:
+        value = f"`{column}`"
+    return f"{value} AS `{column}`"
+
+
 for table in filter(None, os.environ.get("MORE_TABLES", "").split(",")):
     # The tables of other plugins.
     TABLES.append(table)
     columns = [line.split("\t")[:2] for line in sql(f"SHOW COLUMNS FROM {table};").splitlines()[1:]]
-    ROWS += "SELECT " + ", ".join(
-        f"IF(TIMESTAMPDIFF(MINUTE, `{column}`, UTC_TIMESTAMP()) IN (0, 1), 'now', `{column}`) AS `{column}`"
-        if kind == "datetime" else f"`{column}`" for column, kind in columns) + f" FROM {table} ORDER BY 1, 2;"
+    ROWS += "SELECT " + ", ".join(shown(*column) for column in columns) + f" FROM {table} ORDER BY 1, 2;"
 FORM = "timesheet_edit_form"
 # The status that the port has for a page of a later phase.
 NOT_PORTED = 501
 # The time of a record that starts now.
-NOW = re.compile(f'(data-since="{datetime.datetime.now(datetime.UTC):%Y-%m-%d}T)[0-9:]{{8}}')
+NOW = re.compile(f'(data-since="{datetime.datetime.now(datetime.UTC):%Y-%m-%d}T|<td>{datetime.datetime.now(datetime.UTC):%d.%m.%Y} [0-9:]{{5}}:)[0-9:]{{2,8}}')
 
 # A token in an answer for a script.
 TOKEN = re.compile(r'"token":"[^"]+"')
@@ -269,6 +282,16 @@ def send(browser: Browser, submission: dict, page) -> list[tuple[int, str, str]]
         action = submission["action"].replace("{super_admin}", role[1] if role else "0")
         answer = request(browser, action, body, {"Content-Type": "application/json", **headers})
         return [(*answer[:2], TOKEN.sub('"token":"..."', answer[2]))]
+    if "token" in submission:
+        # The script or a link of the page sends this token.
+        token = re.search(submission["token"], page[2])
+        if token is None:
+            return [(page[0], page[1] or NO_FORM, page[2])]
+        fields = [(name, value.replace("{token}", token[1])) for name, value in submission["plain_fields"].items()]
+        answers = [request(browser, submission["action"].replace("{token}", token[1]), fields, headers)]
+        if answers[0][1].startswith("/"):
+            answers.append(request(browser, answers[0][1], None, {}))
+        return answers
     form = Fields(submission.get("form", FORM))
     form.feed(page[2])
     if form.action is None:

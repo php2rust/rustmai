@@ -1,0 +1,52 @@
+[package]
+name = "rustmai-mcp-oauth"
+version = "1.0.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "MCP + OAuth2 plugin for Kimai"
+homepage = "https://www.kimai.org/store/mcp-bundle.html"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "mcp_oauth"
+
+[lints]
+workspace = true
+
+[dependencies]
+aes = "0.9"
+base64.workspace = true
+ctr = "0.10"
+getrandom = { version = "0.4", features = ["sys_rng"] }
+hmac = "0.13"
+kimai-rs.workspace = true
+pbkdf2 = "0.13"
+pkcs8 = { version = "0.11", features = ["getrandom", "pem"] }
+php2rs-compatibility-tools.workspace = true
+php2rs-doctrine-orm.workspace = true
+regex = "1"
+rsa.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+sha2.workspace = true
+symfony-console.workspace = true
+symfony-doctrine-bridge.workspace = true
+symfony-event-dispatcher.workspace = true
+symfony-form.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-options-resolver.workspace = true
+symfony-password-hasher.workspace = true
+symfony-security-core.workspace = true
+symfony-security-http.workspace = true
+symfony-validator.workspace = true
+symfony_twig_bridge.workspace = true
+tempfile.workspace = true
+tracing.workspace = true
+twig.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

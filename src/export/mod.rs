@@ -35,6 +35,30 @@ use crate::timesheet::record::Timesheet;
 use crate::user::User;
 use crate::{json, locales, settings};
 
+/// `getMaximumResults($query)`: the most records of an export, if a plugin sets
+/// a limit.
+pub fn maximum() -> Option<i64> {
+    let mut plugins = plugins().iter().rev();
+    plugins.find_map(|plugin| plugin.maximum_export_items())
+}
+
+/// Checks the limit of the plugins for the records of an export.
+///
+/// # Errors
+///
+/// The export has more records than a plugin permits.
+pub fn check_number(records: usize) -> Result<(), Thrown> {
+    match maximum() {
+        Some(limit) if usize::try_from(limit).is_ok_and(|limit| records > limit) => {
+            let text = format!(
+                "Limit reached! Found more than the allowed maximum of {limit} items for export."
+            );
+            Err(Thrown::new("TooManyItemsExportException", text, 0))
+        }
+        _ => Ok(()),
+    }
+}
+
 /// A file that a spreadsheet program can read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FileFormat {

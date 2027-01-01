@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="nl" datatype="plaintext" original="none">
+    <body>
+      <trans-unit id="summary.title" resname="summary.title">
+        <source>summary.title</source>
+        <target>Samenvatting</target>
+      </trans-unit>
+      <trans-unit id="project_details.period" resname="project_details.period">
+        <source>project_details.period</source>
+        <target>Periode</target>
+      </trans-unit>
+      <trans-unit id="summary.all_users" resname="summary.all_users">
+        <source>summary.all_users</source>
+        <target>Alle gebruikers</target>
+      </trans-unit>
+      <trans-unit id="summary.group_by.project" resname="summary.group_by.project">
+        <source>summary.group_by.project</source>
+        <target>Per project</target>
+      </trans-unit>
+      <trans-unit id="summary.group_by.customer" resname="summary.group_by.customer">
+        <source>summary.group_by.customer</source>
+        <target>Per klant</target>
+      </trans-unit>
+      <trans-unit id="summary.group_by.activity" resname="summary.group_by.activity">
+        <source>summary.group_by.activity</source>
+        <target>Per activiteit</target>
+      </trans-unit>
+      <trans-unit id="summary.group_by.user" resname="summary.group_by.user">
+        <source>summary.group_by.user</source>
+        <target>Per gebruiker</target>
+      </trans-unit>
+      <trans-unit id="summary.total" resname="summary.total">
+        <source>summary.total</source>
+        <target>Totaal</target>
+      </trans-unit>
+      <trans-unit id="summary.billable" resname="summary.billable">
+        <source>summary.billable</source>
+        <target>Declarabel</target>
+      </trans-unit>
+      <trans-unit id="summary.amount" resname="summary.amount">
+        <source>summary.amount</source>
+        <target>Bedrag</target>
+      </trans-unit>
+      <trans-unit id="summary.no_description" resname="summary.no_description">
+        <source>summary.no_description</source>
+        <target>(geen omschrijving)</target>
+      </trans-unit>
+      <trans-unit id="summary.hidden_description" resname="summary.hidden_description">
+        <source>summary.hidden_description</source>
+        <target>(registraties buiten je teams)</target>
+      </trans-unit>
+      <trans-unit id="summary.more_descriptions" resname="summary.more_descriptions">
+        <source>summary.more_descriptions</source>
+        <target>nog %count% omschrijvingen</target>
+      </trans-unit>
+      <trans-unit id="summary.previous" resname="summary.previous">
+        <source>summary.previous</source>
+        <target>Vorige periode</target>
+      </trans-unit>
+      <trans-unit id="summary.next" resname="summary.next">
+        <source>summary.next</source>
+        <target>Volgende periode</target>
+      </trans-unit>
+      <trans-unit id="summary.chart.bar" resname="summary.chart.bar">
+        <source>summary.chart.bar</source>
+        <target>Tijd per periode</target>
+      </trans-unit>
+      <trans-unit id="summary.chart.doughnut" resname="summary.chart.doughnut">
+        <source>summary.chart.doughnut</source>
+        <target>Aandeel in de totale tijd</target>
+      </trans-unit>
+      <trans-unit id="summary.other" resname="summary.other">
+        <source>summary.other</source>
+        <target>Overig</target>
+      </trans-unit>
+      <trans-unit id="summary.view.label" resname="summary.view.label">
+        <source>summary.view.label</source>
+        <target>Andere overzichten</target>
+      </trans-unit>
+      <trans-unit id="summary.view.week" resname="summary.view.week">
+        <source>summary.view.week</source>
+        <target>Week</target>
+      </trans-unit>
+      <trans-unit id="summary.view.month" resname="summary.view.month">
+        <source>summary.view.month</source>
+        <target>Maand</target>
+      </trans-unit>
+      <trans-unit id="summary.view.year" resname="summary.view.year">
+        <source>summary.view.year</source>
+        <target>Jaar</target>
+      </trans-unit>
+      <trans-unit id="summary.view.quarter" resname="summary.view.quarter">
+        <source>summary.view.quarter</source>
+        <target>Kwartaal</target>
+      </trans-unit>
+      <trans-unit id="summary.view.period" resname="summary.view.period">
+        <source>summary.view.period</source>
+        <target>Periode</target>
+      </trans-unit>
+      <trans-unit id="period.report_user" resname="period.report_user">
+        <source>period.report_user</source>
+        <target>Periodeoverzicht voor één gebruiker</target>
+      </trans-unit>
+      <trans-unit id="overview.badge.period" resname="overview.badge.period">
+        <source>overview.badge.period</source>
+        <target>P</target>
+      </trans-unit>
+      <trans-unit id="summary.sort.customer" resname="summary.sort.customer">
+        <source>summary.sort.customer</source>
+        <target>Klant</target>
+      </trans-unit>
+      <trans-unit id="quarter.label" resname="quarter.label">
+        <source>quarter.label</source>
+        <target>K%quarter% %year%</target>
+      </trans-unit>
+      <trans-unit id="quarter.report_user" resname="quarter.report_user">
+        <source>quarter.report_user</source>
+        <target>Kwartaaloverzicht voor één gebruiker</target>
+      </trans-unit>
+      <trans-unit id="quarter.report_users" resname="quarter.report_users">
+        <source>quarter.report_users</source>
+        <target>Kwartaaloverzicht voor alle gebruikers</target>
+      </trans-unit>
+      <trans-unit id="overview.badge.week" resname="overview.badge.week">
+        <source>overview.badge.week</source>
+        <target>W</target>
+      </trans-unit>
+      <trans-unit id="overview.badge.month" resname="overview.badge.month">
+        <source>overview.badge.month</source>
+        <target>M</target>
+      </trans-unit>
+      <trans-unit id="overview.badge.quarter" resname="overview.badge.quarter">
+        <source>overview.badge.quarter</source>
+        <target>K</target>
+      </trans-unit>
+      <trans-unit id="overview.badge.year" resname="overview.badge.year">
+        <source>overview.badge.year</source>
+        <target>J</target>
+      </trans-unit>
+      <trans-unit id="widget.working_time" resname="widget.working_time">
+        <source>widget.working_time</source>
+        <target>Je werkuren per project per week</target>
+      </trans-unit>
+      <trans-unit id="widget.previous_week" resname="widget.previous_week">
+        <source>widget.previous_week</source>
+        <target>Vorige week</target>
+      </trans-unit>
+      <trans-unit id="widget.next_week" resname="widget.next_week">
+        <source>widget.next_week</source>
+        <target>Volgende week</target>
+      </trans-unit>
+      <trans-unit id="widget.no_hours" resname="widget.no_hours">
+        <source>widget.no_hours</source>
+        <target>Deze week zijn geen uren geregistreerd.</target>
+      </trans-unit>
+      <trans-unit id="widget.hours_overview" resname="widget.hours_overview">
+        <source>widget.hours_overview</source>
+        <target>Urenoverzicht</target>
+      </trans-unit>
+      <trans-unit id="widget.my_hours" resname="widget.my_hours">
+        <source>widget.my_hours</source>
+        <target>Mijn uren</target>
+      </trans-unit>
+      <trans-unit id="widget.all_hours" resname="widget.all_hours">
+        <source>widget.all_hours</source>
+        <target>Uren van iedereen</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

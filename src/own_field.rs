@@ -6,6 +6,7 @@
 //! form shows it, and the database does not have this. Without its plugin, a
 //! field is only a stored value (`isDefined()` is false).
 
+use std::cmp::Reverse;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
@@ -250,7 +251,9 @@ pub fn load(context: &FieldContext<'_>, entity: &Object) -> Result<(), Thrown> {
     let Some(owner) = Owner::of(entity) else {
         return Ok(());
     };
-    for plugin in plugins() {
+    let mut listeners: Vec<_> = plugins().iter().collect();
+    listeners.sort_by_key(|plugin| Reverse(plugin.own_fields_priority()));
+    for plugin in listeners {
         for field in plugin.own_fields(context, owner, entity)? {
             set_field(entity, &field.object(owner)?)?;
         }

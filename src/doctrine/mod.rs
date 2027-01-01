@@ -281,11 +281,7 @@ impl RequestDatabase {
     ///
     /// What the database reports.
     pub fn execute(&self, sql: &str, parameters: &PhpArray) -> Result<i64, Thrown> {
-        let types = ParameterTypes::default();
-        let connection = self.manager()?.get_connection();
-        poll_now(connection.execute_statement(sql, parameters, &types))
-            .ok_or_else(|| exception("the connection is not synchronous"))?
-            .map_err(|error| from_dbal(&error))
+        execute(self.manager()?, sql, parameters)
     }
 
     /// Stores an entity.
@@ -331,4 +327,20 @@ impl RequestDatabase {
             .ok_or_else(|| exception("the connection is not synchronous"))?
             .map_err(|error| from_dbal(&error))
     }
+}
+
+/// `Connection::executeStatement($sql, $parameters)`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn execute(manager: &EntityManager, sql: &str, parameters: &PhpArray) -> Result<i64, Thrown> {
+    let types = ParameterTypes::default();
+    poll_now(
+        manager
+            .get_connection()
+            .execute_statement(sql, parameters, &types),
+    )
+    .ok_or_else(|| exception("the connection is not synchronous"))?
+    .map_err(|error| from_dbal(&error))
 }

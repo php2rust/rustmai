@@ -23,6 +23,7 @@ rustmai-ai-assistant = { path = "../ai-assistant" }
 rustmai-api-jwt = { path = "../api-jwt" }
 rustmai-api-user-permissions = { path = "../api-user-permissions" }
 rustmai-app-push = { path = "../app-push" }
+rustmai-approval = { path = "../approval" }
 rustmai-archive-timesheets-command = { path = "../archive-timesheets-command" }
 rustmai-asyntai-chatbot = { path = "../asyntai-chatbot" }
 rustmai-auto-profile = { path = "../auto-profile" }
@@ -41,17 +42,21 @@ rustmai-dash-news = { path = "../dash-news" }
 rustmai-deduction-time = { path = "../deduction-time" }
 rustmai-description-suggestions = { path = "../description-suggestions" }
 rustmai-dompdf-renderer = { path = "../dompdf-renderer" }
+rustmai-drehzettel = { path = "../drehzettel" }
 rustmai-duration-rounding = { path = "../duration-rounding" }
 rustmai-easy-backup = { path = "../easy-backup" }
 rustmai-expenses = { path = "../expenses" }
 rustmai-fail2ban = { path = "../fail2ban" }
+rustmai-farbfaecher = { path = "../farbfaecher" }
 rustmai-favourite-timesheet-api = { path = "../favourite-timesheet-api" }
+rustmai-forecast-import = { path = "../forecast-import" }
 rustmai-fortnox = { path = "../fortnox" }
 rustmai-gitlab = { path = "../gitlab" }
 rustmai-google-calendar = { path = "../google-calendar" }
 rustmai-grades-reviews = { path = "../grades-reviews" }
 rustmai-guidelines = { path = "../guidelines" }
 rustmai-happiness = { path = "../happiness" }
+rustmai-holiday = { path = "../holiday" }
 rustmai-host-timezone = { path = "../host-timezone" }
 rustmai-inline-edit = { path = "../inline-edit" }
 rustmai-invoice-email = { path = "../invoice-email" }
@@ -62,6 +67,7 @@ rustmai-lockdown-per-user = { path = "../lockdown-per-user" }
 rustmai-login-alerts = { path = "../login-alerts" }
 rustmai-loopback-auth = { path = "../loopback-auth" }
 rustmai-management-reports = { path = "../management-reports" }
+rustmai-mcp-oauth = { path = "../mcp-oauth" }
 rustmai-mcp-server = { path = "../mcp-server" }
 rustmai-missing-hours = { path = "../missing-hours" }
 rustmai-mobile-gps = { path = "../mobile-gps" }
@@ -70,6 +76,7 @@ rustmai-oidc = { path = "../oidc" }
 rustmai-period-insert = { path = "../period-insert" }
 rustmai-personal-calendar-pref = { path = "../personal-calendar-pref" }
 rustmai-personal-tasks = { path = "../personal-tasks" }
+rustmai-planner = { path = "../planner" }
 rustmai-pomodoro = { path = "../pomodoro" }
 rustmai-project-context-report = { path = "../project-context-report" }
 rustmai-quick-restart = { path = "../quick-restart" }
@@ -77,6 +84,7 @@ rustmai-quick-timer-bar = { path = "../quick-timer-bar" }
 rustmai-recalculate-rates = { path = "../recalculate-rates" }
 rustmai-recurring-timesheet = { path = "../recurring-timesheet" }
 rustmai-remote-work = { path = "../remote-work" }
+rustmai-reporting-graphs = { path = "../reporting-graphs" }
 rustmai-resizable-columns = { path = "../resizable-columns" }
 rustmai-revenue = { path = "../revenue" }
 rustmai-running-balance = { path = "../running-balance" }

@@ -56,7 +56,20 @@ pub struct DataTable {
 
 /// The columns with their settings, in their order.
 #[derive(Debug, Clone, Default)]
-pub struct Columns(PhpArray);
+pub struct Columns {
+    all: PhpArray,
+    /// The user cannot choose the columns.
+    is_fixed: bool,
+    titles: Titles,
+}
+
+/// What the titles do when the rows move.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+enum Titles {
+    #[default]
+    Sticky,
+    Loose,
+}
 
 /// The result of a method that has no arguments.
 fn result(object: &Object, method: &str) -> Result<Value, Thrown> {
@@ -72,7 +85,24 @@ impl Columns {
             "title" => false,
             "batchUpdate" => true,
         ];
-        Self(php_array!["id" => select])
+        Self {
+            all: php_array!["id" => select],
+            ..Self::default()
+        }
+    }
+
+    /// `deactivateConfiguration()`: the user cannot choose the columns.
+    #[must_use]
+    pub fn fixed(mut self) -> Self {
+        self.is_fixed = true;
+        self
+    }
+
+    /// `setSticky(false)`: the titles do not stay at the top.
+    #[must_use]
+    pub fn with_loose_titles(mut self) -> Self {
+        self.titles = Titles::Loose;
+        self
     }
 
     /// `addColumn($name, ['class' => $class, 'orderBy' => $sort])`.
@@ -88,7 +118,7 @@ impl Columns {
 
     /// `addColumn($name, $column)`.
     pub fn add_column(&mut self, name: &str, column: PhpArray) {
-        self.0.insert(name, column.into());
+        self.all.insert(name, column.into());
     }
 
     /// Adds a hidden column for each field or preference of a plugin.
@@ -105,7 +135,8 @@ impl Columns {
                 "data" => Value::Object(field.clone()),
             ];
             let name = text(&result(field, "getName")?).unwrap_or_default();
-            self.0.insert(format!("mf_{name}").as_str(), column.into());
+            self.all
+                .insert(format!("mf_{name}").as_str(), column.into());
         }
         Ok(())
     }
@@ -116,7 +147,7 @@ impl Columns {
             SortBy::Field(field) => column.insert("orderBy", field.into()),
             SortBy::Nothing => column.insert("orderBy", false.into()),
         }
-        self.0.insert(name, column.into());
+        self.all.insert(name, column.into());
     }
 }
 
@@ -154,7 +185,7 @@ impl DataTable {
     /// `getSortedColumnNames()`: the names with the data of the columns that
     /// plugins add.
     fn sorted_column_names(&self) -> PhpArray {
-        let columns = self.columns.0.iter().map(|(name, column)| {
+        let columns = self.columns.all.iter().map(|(name, column)| {
             let column = column.as_array();
             let data = column.and_then(|column| column.get(&Key::from("data")).cloned());
             (name.clone(), data.unwrap_or_else(|| PhpArray::new().into()))
@@ -199,13 +230,17 @@ impl PhpObject for DataTable {
             "getBatchForm" => return Some(self.batch_form()),
             "hasBatchForm" => Value::Bool(self.batch_form.is_some()),
             "getSortedColumnNames" => self.sorted_column_names().into(),
-            "getColumns" => self.columns.0.clone().into(),
-            // `deactivateConfiguration()`: a page that shows the rows itself
-            // gives no columns.
-            "hasConfiguration" => Value::Bool(!self.columns.0.is_empty()),
+            "getColumns" => self.columns.all.clone().into(),
+            // A page that shows the rows itself gives no columns.
+            "hasConfiguration" => {
+                Value::Bool(!self.columns.all.is_empty() && !self.columns.is_fixed)
+            }
             "getPaginationRoute" => self.pagination_route.map_or(Value::Null, Value::from),
             "getOptions" => {
-                let mut options = php_array!["columnConfig" => false, "sticky" => true];
+                let mut options = php_array![
+                    "columnConfig" => false,
+                    "sticky" => self.columns.titles == Titles::Sticky,
+                ];
                 if !self.reload_events.is_empty() {
                     options.insert("reload", self.reload_events.into());
                 }

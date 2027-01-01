@@ -1,0 +1,270 @@
+{
+  "add_to_approve": {
+    "path": "/{_locale}/approval/add_to_approve",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ApprovalBundle\\Controller\\ApprovalController::addToApprove",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "approve": {
+    "path": "/{_locale}/approval/approve/{approveId}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "approveId": 0,
+      "_controller": "KimaiPlugin\\ApprovalBundle\\Controller\\ApprovalController::approveAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "not_approved": {
+    "path": "/{_locale}/approval/not_approved/{approveId}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "approveId": 0,
+      "_controller": "KimaiPlugin\\ApprovalBundle\\Controller\\ApprovalController::notApprovedAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "denied": {
+    "path": "/{_locale}/approval/denied/{approveId}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "approveId": 0,
+      "_controller": "KimaiPlugin\\ApprovalBundle\\Controller\\ApprovalController::deniedAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "overtime_all_report": {
+    "path": "/{_locale}/approval/overtime_by_all",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ApprovalBundle\\Controller\\OvertimeAllReportController::overtimeByUser",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "overtime_bundle_report": {
+    "path": "/{_locale}/approval/overtime_by_user",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ApprovalBundle\\Controller\\OvertimeReportController::overtimeByUser",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "approval_settings_overtime_history": {
+    "path": "/{_locale}/approval/settings_overtime",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ApprovalBundle\\Controller\\SettingsOvertimeController::settingsOvertime",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "approval_create_overtime_history": {
+    "path": "/{_locale}/approval/create_overtime_history",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ApprovalBundle\\Controller\\SettingsOvertimeController::createOvertimeHistory",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "delete_overtime_history": {
+    "path": "/{_locale}/approval/deleteOvertimeHistory",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ApprovalBundle\\Controller\\SettingsOvertimeController::deleteOvertimeHistoryAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "approval_bundle_report": {
+    "path": "/{_locale}/approval/week_by_user",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ApprovalBundle\\Controller\\WeekReportController::weekByUser",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "approval_bundle_to_approve": {
+    "path": "/{_locale}/approval/to_approve",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ApprovalBundle\\Controller\\WeekReportController::toApprove",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "approval_bundle_settings": {
+    "path": "/{_locale}/approval/settings",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ApprovalBundle\\Controller\\WeekReportController::settings",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "approval_bundle_settings_workday": {
+    "path": "/{_locale}/approval/settings_workday_history",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ApprovalBundle\\Controller\\WeekReportController::settingsWorkdayHistory",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "approval_create_workday_history": {
+    "path": "/{_locale}/approval/create_workday_history",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ApprovalBundle\\Controller\\WeekReportController::createWorkdayHistory",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "delete_workday_history": {
+    "path": "/{_locale}/approval/deleteWorkdayHistory",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ApprovalBundle\\Controller\\WeekReportController::deleteWorkdayHistoryAction",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kimaiplugin_approval_api_approvalbundleapi_submitweek": {
+    "path": "/api/approval-bundle/add_to_approve",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ApprovalBundle\\API\\ApprovalBundleApiController::submitWeekAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kimaiplugin_approval_api_approvalnextweekapi_nextweek": {
+    "path": "/api/approval-bundle/next-week",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ApprovalBundle\\API\\ApprovalNextWeekApiController::nextWeekAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kimaiplugin_approval_api_approvalovertime_overtimeforyearuntil": {
+    "path": "/api/approval-bundle/overtime_year",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ApprovalBundle\\API\\ApprovalOvertimeController::overtimeForYearUntil"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kimaiplugin_approval_api_approvalovertimeweekly_weeklyovertime": {
+    "path": "/api/approval-bundle/weekly_overtime",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ApprovalBundle\\API\\ApprovalOvertimeWeeklyController::weeklyOvertime"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "kimaiplugin_approval_api_approvalstatusapi_submitweek": {
+    "path": "/api/approval-bundle/week-status",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ApprovalBundle\\API\\ApprovalStatusApiController::submitWeekAction"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}

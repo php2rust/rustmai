@@ -1,0 +1,9 @@
+[
+  {
+    "name": "no data",
+    "command": [
+      "kimai:forecast-import"
+    ],
+    "exit": 1
+  }
+]

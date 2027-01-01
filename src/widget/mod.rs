@@ -51,6 +51,11 @@ pub trait Widget: Send + Sync {
     /// `getTitle()`: the key of the text.
     fn title(&self) -> &'static str;
 
+    /// `getTranslationDomain()`: the messages with the title.
+    fn domain(&self) -> &'static str {
+        "messages"
+    }
+
     /// `getWidth()`.
     fn width(&self) -> i64 {
         2
@@ -155,7 +160,11 @@ impl WidgetObject {
     ///
     /// See [`Widget::data`].
     pub fn variables(&self, context: &Context<'_>, options: &PhpArray) -> Result<PhpArray, Thrown> {
-        let options = merged(self.options.clone(), options);
+        let mut first = PhpArray::new();
+        for plugin in plugins() {
+            first = merged(first, &plugin.widget_options(context, self.widget.id())?);
+        }
+        let options = merged(merged(first, &self.options), options);
         let options = self.widget.options(context, &options)?;
         let mut variables = PhpArray::new();
         variables.insert("data", self.widget.data(context, &options)?);
@@ -196,7 +205,7 @@ impl PhpObject for WidgetObject {
         Some(Ok(match name {
             "getId" => self.widget.id().into(),
             "getTitle" => self.widget.title().into(),
-            "getTranslationDomain" => "messages".into(),
+            "getTranslationDomain" => self.widget.domain().into(),
             "getWidth" => self.widget.width().into(),
             "getHeight" => self.widget.height().into(),
             // No box of Kimai has a form for its options.

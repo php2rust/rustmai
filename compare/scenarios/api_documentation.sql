@@ -1,0 +1,4 @@
+-- The documentation of the API.
+-- /api/doc
+-- /api/doc?area=x
+-- /api/doc/

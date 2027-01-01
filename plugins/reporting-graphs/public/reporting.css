@@ -1,0 +1,316 @@
+/* Summary report for Kimai. Builds on Kimai's Tabler theme and its colour variables. */
+
+/* Toolbar: period arrows around the date range, then the filters */
+.summary-toolbar
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.summary-period
+{
+  display: flex;
+  flex: 1 1 18rem;
+  max-width: 26rem;
+}
+
+.summary-period input
+{
+  border-radius: 0;
+  text-align: center;
+}
+
+.summary-filter
+{
+  flex: 0 1 14rem;
+  min-width: 10rem;
+}
+
+/* Period on Kimai's project details report, placed next to its project picker by reporting.js */
+.project-details-period
+{
+  flex: 0 1 18rem;
+  min-width: 14rem;
+}
+
+/* Charts: the canvas fills a box with a fixed height */
+.summary-chart
+{
+  position: relative;
+  width: 100%;
+}
+
+.summary-chart-bar
+{
+  height: 18rem;
+}
+
+.summary-chart-doughnut
+{
+  height: 16rem;
+  container-type: size;
+}
+
+/* Total time in the hole of the doughnut; the canvas stacks above it for the tooltips */
+.summary-chart-doughnut > canvas
+{
+  position: relative;
+}
+
+.summary-chart-center
+{
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+}
+
+.summary-chart-total
+{
+  font-size: clamp(1rem, 12cqmin, 2rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* On the user reports the bar chart grows to the height of the doughnut card next to it */
+.summary-chart-fill
+{
+  display: flex;
+  flex-direction: column;
+}
+
+.summary-chart-fill > .summary-chart
+{
+  flex: 1 1 auto;
+  min-height: 18rem;
+}
+
+/* Breakdown: one expandable row per group, with its descriptions inside */
+.summary-group
+{
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.summary-group-header,
+.summary-description
+{
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.summary-group-header
+{
+  cursor: pointer;
+  list-style: none;
+}
+
+.summary-group-header::-webkit-details-marker
+{
+  display: none;
+}
+
+.summary-swatch
+{
+  flex: 0 0 auto;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+}
+
+.summary-group-name,
+.summary-description-text
+{
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.summary-group-duration
+{
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.summary-group-percent,
+.summary-group-rate
+{
+  flex: 0 0 4.5rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Legend under the doughnut chart on the user reports */
+.summary-legend
+{
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary-legend-item
+{
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.125rem 0;
+}
+
+.summary-legend-name
+{
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.summary-descriptions
+{
+  margin: 0.5rem 0 0;
+  padding: 0 0 0 1.5rem;
+  list-style: none;
+}
+
+.summary-description
+{
+  padding: 0.25rem 0;
+  border-top: 1px solid var(--tblr-border-color);
+}
+
+.summary-description .summary-group-duration
+{
+  font-weight: normal;
+}
+
+@media (max-width: 575.98px)
+{
+  .summary-period,
+  .summary-filter,
+  .project-details-period
+  {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .summary-group-percent
+  {
+    display: none;
+  }
+}
+
+/* Kimai's weekly, monthly and yearly user reports: indent projects under their customer and
+   activities under their project, so the levels of the table stand apart */
+#reporting-content .dataTable tr.project > td:first-child
+{
+  padding-left: 2rem;
+}
+
+#reporting-content .dataTable tr.activity > td:first-child
+{
+  padding-left: 3.5rem;
+}
+
+/* Customer and project names in the user reports link to their detail pages */
+.summary-detail-link
+{
+  color: inherit;
+}
+
+.summary-detail-link:hover
+{
+  text-decoration: underline;
+}
+
+/* Sort buttons in the header of the user reports' table, styled like the heading they replace */
+.summary-sort
+{
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.summary-sort:hover,
+th[aria-sort="ascending"] > .summary-sort,
+th[aria-sort="descending"] > .summary-sort
+{
+  color: var(--tblr-primary);
+}
+
+.summary-sort:focus-visible
+{
+  border-radius: var(--tblr-border-radius-sm);
+  outline: 2px solid var(--tblr-primary);
+  outline-offset: 2px;
+}
+
+.summary-sort-icon
+{
+  opacity: 0.6;
+}
+
+/* Dashboard widget: totals in the footer link to the user reports */
+.summary-widget-total
+{
+  display: block;
+  color: inherit;
+}
+
+a.summary-widget-total:hover
+{
+  color: var(--tblr-primary);
+  text-decoration: none;
+}
+
+.summary-widget-empty
+{
+  margin: 0;
+  padding-top: 1rem;
+}
+
+/* Dashboard hours overview: "My hours" and "Everyone's hours", each a row of cards */
+.summary-hours-heading
+{
+  margin: 0 0 0.75rem;
+}
+
+.summary-hours-overview > .row + .summary-hours-heading
+{
+  margin-top: 1.5rem;
+}
+
+/* Reporting overview: a period letter in the corner of the period reports' icon */
+.report-period-icon
+{
+  position: relative;
+}
+
+.report-period-badge
+{
+  position: absolute;
+  right: -0.375rem;
+  bottom: -0.375rem;
+  min-width: 1.125rem;
+  padding: 0.125rem 0.25rem;
+  border: 1px solid var(--tblr-border-color);
+  border-radius: 100rem;
+  background: var(--tblr-bg-surface);
+  color: var(--tblr-body-color);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}

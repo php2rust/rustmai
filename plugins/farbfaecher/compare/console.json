@@ -1,0 +1,93 @@
+[
+  {
+    "name": "clashes",
+    "command": [
+      "kimai:farbfaecher:analyze"
+    ]
+  },
+  {
+    "name": "limit",
+    "command": [
+      "kimai:farbfaecher:analyze",
+      "--limit=2"
+    ]
+  },
+  {
+    "name": "negative limit",
+    "command": [
+      "kimai:farbfaecher:analyze",
+      "--limit=-1"
+    ]
+  },
+  {
+    "name": "limit is a text",
+    "command": [
+      "kimai:farbfaecher:analyze",
+      "--limit",
+      "x"
+    ]
+  },
+  {
+    "name": "plan missing",
+    "command": [
+      "kimai:farbfaecher:analyze",
+      "--plan",
+      "missing"
+    ]
+  },
+  {
+    "name": "plan clashes",
+    "command": [
+      "kimai:farbfaecher:analyze",
+      "--plan",
+      "clashes"
+    ]
+  },
+  {
+    "name": "plan all",
+    "command": [
+      "kimai:farbfaecher:analyze",
+      "--plan",
+      "all"
+    ]
+  },
+  {
+    "name": "plan x",
+    "command": [
+      "kimai:farbfaecher:analyze",
+      "--plan",
+      "x"
+    ]
+  },
+  {
+    "name": "distinct plan",
+    "command": [
+      "kimai:farbfaecher:analyze",
+      "--plan=all",
+      "--strategy=distinct"
+    ]
+  },
+  {
+    "name": "unknown strategy",
+    "command": [
+      "kimai:farbfaecher:analyze",
+      "--plan=all",
+      "--strategy=x"
+    ]
+  },
+  {
+    "name": "help",
+    "command": [
+      "kimai:farbfaecher:analyze",
+      "--help"
+    ]
+  },
+  {
+    "name": "no value",
+    "command": [
+      "kimai:farbfaecher:analyze",
+      "--plan"
+    ],
+    "exit": 1
+  }
+]

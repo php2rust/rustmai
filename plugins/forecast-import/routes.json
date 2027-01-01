@@ -1,0 +1,210 @@
+{
+  "forecast_import": {
+    "path": "/{_locale}/admin/forecast-import",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ForecastImportBundle\\Controller\\ForecastImportController::index",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "forecast_import_people": {
+    "path": "/{_locale}/admin/forecast-import/people",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ForecastImportBundle\\Controller\\ForecastImportController::people",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "forecast_import_edit_person": {
+    "path": "/{_locale}/admin/forecast-import/people/{kind}/{id}",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ForecastImportBundle\\Controller\\ForecastImportController::editPerson",
+      "_locale": "en"
+    },
+    "requirements": {
+      "kind": "person|placeholder",
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "forecast_import_person_row": {
+    "path": "/{_locale}/admin/forecast-import/people/{kind}/{id}/row",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ForecastImportBundle\\Controller\\ForecastImportController::personRow",
+      "_locale": "en"
+    },
+    "requirements": {
+      "kind": "person|placeholder",
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "forecast_import_project_row": {
+    "path": "/{_locale}/admin/forecast-import/projects/{id}/row",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ForecastImportBundle\\Controller\\ForecastImportController::projectRow",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "forecast_import_steps": {
+    "path": "/{_locale}/admin/forecast-import/steps/{active}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ForecastImportBundle\\Controller\\ForecastImportController::stepBar",
+      "_locale": "en"
+    },
+    "requirements": {
+      "active": "read|people|projects|tentative|preview",
+      "_locale": "%app_locales%"
+    }
+  },
+  "forecast_import_projects": {
+    "path": "/{_locale}/admin/forecast-import/projects",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ForecastImportBundle\\Controller\\ForecastImportController::projects",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "forecast_import_accept": {
+    "path": "/{_locale}/admin/forecast-import/projects/accept",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ForecastImportBundle\\Controller\\ForecastImportController::acceptSuggestions",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "forecast_import_edit_project": {
+    "path": "/{_locale}/admin/forecast-import/projects/{id}",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ForecastImportBundle\\Controller\\ForecastImportController::editProject",
+      "_locale": "en"
+    },
+    "requirements": {
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "forecast_import_reset": {
+    "path": "/{_locale}/admin/forecast-import/reset/{kind}/{id}",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ForecastImportBundle\\Controller\\ForecastImportController::reset",
+      "_locale": "en"
+    },
+    "requirements": {
+      "kind": "person|placeholder|project",
+      "id": "\\d+",
+      "_locale": "%app_locales%"
+    }
+  },
+  "forecast_import_tentative": {
+    "path": "/{_locale}/admin/forecast-import/tentative",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ForecastImportBundle\\Controller\\ForecastImportController::tentative",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "forecast_import_preview": {
+    "path": "/{_locale}/admin/forecast-import/preview",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ForecastImportBundle\\Controller\\ForecastImportController::preview",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "forecast_import_run": {
+    "path": "/{_locale}/admin/forecast-import/run",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ForecastImportBundle\\Controller\\ForecastImportController::run",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "forecast_import_clear_token": {
+    "path": "/{_locale}/admin/forecast-import/token/clear",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ForecastImportBundle\\Controller\\ForecastImportController::clearToken",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "forecast_import_remove": {
+    "path": "/{_locale}/admin/forecast-import/remove",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ForecastImportBundle\\Controller\\ForecastImportController::removeAll",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}

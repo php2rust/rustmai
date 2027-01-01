@@ -1,0 +1,48 @@
+[
+  {
+    "name": "admin-not-submitted-users",
+    "command": [
+      "kimai:bundle:approval:admin-not-submitted-users"
+    ]
+  },
+  {
+    "name": "admin-not-submitted-users: help",
+    "command": [
+      "kimai:bundle:approval:admin-not-submitted-users",
+      "--help"
+    ]
+  },
+  {
+    "name": "teamlead-not-submitted-last-week",
+    "command": [
+      "kimai:bundle:approval:teamlead-not-submitted-last-week"
+    ]
+  },
+  {
+    "name": "teamlead-not-submitted-last-week: each user has one team",
+    "command": [
+      "kimai:bundle:approval:teamlead-not-submitted-last-week"
+    ],
+    "sql": "DELETE FROM kimai2_users_teams WHERE id = 985"
+  },
+  {
+    "name": "teamlead-not-submitted-last-week: help",
+    "command": [
+      "kimai:bundle:approval:teamlead-not-submitted-last-week",
+      "--help"
+    ]
+  },
+  {
+    "name": "user-not-submitted-weeks",
+    "command": [
+      "kimai:bundle:approval:user-not-submitted-weeks"
+    ]
+  },
+  {
+    "name": "user-not-submitted-weeks: help",
+    "command": [
+      "kimai:bundle:approval:user-not-submitted-weeks",
+      "--help"
+    ]
+  }
+]

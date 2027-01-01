@@ -332,9 +332,11 @@ fn index(
     let first = first_day(services, &profile.user).map_err(throwable)?;
     let viewer = services.viewer(&profile.viewer)?;
     let months = || {
-        let now = DateTimeFactory::for_user(&profile.viewer)?.date("now")?;
+        let dates = DateTimeFactory::for_user(&profile.viewer)?;
+        let now = dates.date("now")?;
+        // `createStartOfYear()` takes the day into the zone of the viewer.
         let begin = match &first {
-            Some(day) => day.clone(),
+            Some(day) => dates.date(&day.format("Y-m-d H:i:s"))?,
             None => start_of_month(&now)?,
         };
         // The chart always has all months of a year.
@@ -458,7 +460,8 @@ pub(super) fn prepare_preferences(services: &Services, user: &Object) -> Result<
         let is_granted = services.is_granted_on(attribute, subject);
         is_granted.map_err(|error| Error::logic(error.to_string()))
     };
-    let menu = MainMenu::new(&Value::new_object(signed_in(services)?), &check);
+    let viewer = Value::new_object(signed_in(services)?);
+    let menu = MainMenu::new(&viewer, &services.database, &check);
     let menu = menu.map_err(|error| message(error.to_string()))?;
     let is_granted = |attribute: &str, subject: &Value| services.is_granted_on(attribute, subject);
     let rates = is_granted("hourly-rate", &Value::Object(user.clone()))?.into();

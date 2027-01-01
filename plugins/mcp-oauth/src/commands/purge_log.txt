@@ -1,0 +1,6 @@
+Deletes MCP audit log entries older than the retention window configured under
+<info>System → System Configuration → MCP</info>. Use <info>--days</info> to override the
+configured window for a single run (useful for ad-hoc cleanups), or
+<info>--dry-run</info> to preview the impact.
+
+Suggested cron schedule: daily during off-peak hours.

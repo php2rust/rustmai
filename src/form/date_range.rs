@@ -20,7 +20,7 @@ use symfony_form::form_type_interface::FormTypeInterface;
 use symfony_form::form_view::FormViewRef;
 use symfony_options_resolver::OptionsResolver;
 
-use super::{FormContext, define, is_on, merge_attributes, set_defaults};
+use super::{FormContext, define, is_on, merge_attributes, set_defaults, text_option};
 use crate::date_time_factory::{
     DateTimeFactory, end_of_day, end_of_month, modify, start_of_day, start_of_month,
 };
@@ -271,6 +271,8 @@ impl FormTypeInterface for DateRangeType {
             resolver,
             [("label", "daterange".into()), ("attr", attributes.into())],
         )?;
+        let timezone = self.context.timezone.as_str();
+        define(resolver, "timezone", &["string"], timezone)?;
         define(resolver, "allow_empty", &["bool"], true)?;
         define(resolver, "with_presets", &["bool"], true)
     }
@@ -282,7 +284,7 @@ impl FormTypeInterface for DateRangeType {
     ) -> Result<(), Error> {
         let text = Arc::new(RangeText {
             locale: self.context.locale.clone(),
-            timezone: self.context.timezone.clone(),
+            timezone: text_option(options, "timezone"),
             pattern: self.pattern.clone(),
             allows_empty: is_on(options, "allow_empty"),
         });

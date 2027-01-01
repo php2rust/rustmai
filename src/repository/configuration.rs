@@ -5,8 +5,9 @@ use php2rs_doctrine_orm::entity_manager::EntityManager;
 use php2rs_doctrine_orm::object::construct;
 use php2rs_doctrine_orm::run_now::run_now;
 
-use crate::doctrine::entity::write;
+use crate::doctrine::entity::{read, write};
 use crate::doctrine::mapping::CONFIGURATION;
+use crate::plugin::plugins;
 
 /// `setValue($value)`: each value is stored as a text.
 fn stored(value: &Value) -> Value {
@@ -22,9 +23,10 @@ fn stored(value: &Value) -> Value {
 ///
 /// # Errors
 ///
-/// What the database reports.
+/// What the database or a plugin reports.
 pub fn save(manager: &EntityManager, settings: &[(&str, Value)]) -> Result<(), Thrown> {
     let repository = manager.get_repository(CONFIGURATION)?;
+    let mut changes = Vec::new();
     for (name, value) in settings {
         let known = run_now(repository.find_one_by(&php_array!["name" => *name], None))?;
         let entity = match known {
@@ -39,8 +41,19 @@ pub fn save(manager: &EntityManager, settings: &[(&str, Value)]) -> Result<(), T
                 entity
             }
         };
-        write(&entity, "value", stored(value))?;
+        let value = stored(value);
+        if manager.contains(&entity)? && read(&entity, "value")? == value {
+            continue;
+        }
+        write(&entity, "value", value.clone())?;
         manager.persist(&entity)?;
+        changes.push((*name, value));
     }
-    run_now(manager.flush())
+    run_now(manager.flush())?;
+    for (name, value) in &changes {
+        for plugin in plugins() {
+            plugin.setting_stored(manager, name, value)?;
+        }
+    }
+    Ok(())
 }

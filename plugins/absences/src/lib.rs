@@ -116,6 +116,10 @@ impl Plugin for Absences {
         })
     }
 
+    fn reports_priority(&self) -> i32 {
+        100
+    }
+
     fn reports(&self) -> &'static [Report] {
         &[REPORT]
     }
@@ -165,5 +169,9 @@ impl Plugin for Absences {
         }
         menu.main.push(section);
         Ok(())
+    }
+
+    fn menu_priority(&self) -> i32 {
+        90
     }
 }

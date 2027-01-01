@@ -1,0 +1,10 @@
+kimai:
+    permissions:
+        roles:
+            ROLE_SUPER_ADMIN: &manager
+                - drehzettel
+                - drehzettel_manage
+            ROLE_ADMIN: *manager
+            ROLE_TEAMLEAD: &member
+                - drehzettel
+            ROLE_USER: *member

@@ -30,6 +30,7 @@ use symfony_http_kernel::exception::Throwable;
 
 pub use self::information::cells;
 use crate::constants;
+use crate::error::exception;
 use crate::plugin::plugins;
 
 /// What a command gives, or why it fails.
@@ -189,12 +190,6 @@ pub fn application() -> Result<Application> {
 )]
 fn runtime(message: impl ToString) -> ConsoleError {
     ConsoleError::Thrown(Thrown::new("RuntimeException", message.to_string(), 0))
-}
-
-/// The exception of a service.
-fn exception(error: &Throwable) -> Thrown {
-    let thrown = error.downcast_ref::<Thrown>().cloned();
-    thrown.unwrap_or_else(|| Thrown::new("RuntimeException", error.to_string(), 0))
 }
 
 /// An error of a service as the error of a command.

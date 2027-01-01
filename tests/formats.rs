@@ -107,6 +107,19 @@ fn weeks(
     assert_eq!(FORMATS["weeks"][first_day][day], json!(week));
 }
 
+/// The answers of `createDateTime($text)->format('T')` of Kimai.
+#[rstest]
+#[case::military("x", "X")]
+#[case::military_after_time("10:00 a", "A")]
+#[case::abbreviation("now EST", "EST")]
+#[case::none("10:00", "CET")]
+#[case::date("2026-01-01", "CET")]
+fn zone_of_a_text(#[case] text: &str, #[case] zone: &str) {
+    let now = date("2026-03-05 13:14:15", "Europe/Berlin");
+    let moment = DateTimeFactory::new(now, false).date(text).unwrap();
+    assert_eq!(moment.format("T"), zone);
+}
+
 #[rstest]
 #[case::empty(0, 50, 1)]
 #[case::one_full_page(50, 50, 1)]

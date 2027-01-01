@@ -143,6 +143,10 @@ impl Plugin for WeeklyTargets {
         Ok(has_target(owner).then(target_field).into_iter().collect())
     }
 
+    fn reports_priority(&self) -> i32 {
+        100
+    }
+
     fn reports(&self) -> &'static [Report] {
         &REPORTS
     }

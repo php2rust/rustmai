@@ -13,7 +13,7 @@ use symfony_form::callable::Callable;
 use symfony_form::callback_transformer::CallbackTransformer;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::{
-    choice_type, email_type, money_type, textarea_type, timezone_type,
+    choice_type, color_type, email_type, money_type, textarea_type, timezone_type,
 };
 use symfony_form::form_builder_interface::FormBuilderInterface;
 use symfony_form::form_interface::FormRef;
@@ -30,7 +30,7 @@ use crate::configuration::SystemConfiguration;
 use crate::doctrine::entity::text;
 use crate::doctrine::mapping::{INVOICE_TEMPLATE, TEAM};
 use crate::repository::choices;
-use crate::{format, locales};
+use crate::{color, format, locales};
 
 /// `MailType::class`.
 pub const MAIL_TYPE: &str = "App\\Form\\Type\\MailType";
@@ -52,6 +52,8 @@ const BILLABLE_TYPE: &str = "App\\Form\\Type\\BillableType";
 const BUDGET_TYPE: &str = "App\\Form\\Type\\BudgetType";
 /// `ColorChoiceType::class`.
 pub const COLOR_CHOICE_TYPE: &str = "App\\Form\\Type\\ColorChoiceType";
+/// `ColorPickerType::class`.
+pub const COLOR_PICKER_TYPE: &str = "App\\Form\\Type\\ColorPickerType";
 
 /// The types of this file.
 pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
@@ -83,6 +85,7 @@ pub fn types(context: &Arc<FormContext>) -> Vec<FormTypeRef> {
         Arc::new(UserLanguageType),
         Arc::new(UserLocaleType(Arc::clone(context))),
         Arc::new(ColorChoiceType(context.configuration.clone())),
+        Arc::new(ColorPickerType),
         Arc::new(InvoiceTemplateType(Arc::clone(context))),
         Arc::new(TeamType(Arc::clone(context))),
     ]
@@ -433,6 +436,51 @@ impl FormTypeInterface for ColorChoiceType {
     fn build_view(&self, view: &FormViewRef, _: &FormRef, _: &PhpArray) -> Result<(), Error> {
         merge_attributes(view, [("data-renderer", Value::from("color"))]);
         Ok(())
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `ColorPickerType`: any color.
+struct ColorPickerType;
+
+impl FormTypeInterface for ColorPickerType {
+    fn class(&self) -> &'static str {
+        COLOR_PICKER_TYPE
+    }
+
+    fn get_parent(&self) -> Option<String> {
+        Some(color_type::CLASS.to_owned())
+    }
+
+    fn build_form(&self, builder: &dyn FormBuilderInterface, _: &PhpArray) -> Result<(), Error> {
+        let transformer = CallbackTransformer::new(
+            |color| {
+                let shown = text(color).filter(|color| !color.is_empty());
+                Ok(shown.unwrap_or_else(|| color::DEFAULT.to_owned()).into())
+            },
+            |color| {
+                Ok(if color.is_null() {
+                    color::DEFAULT.into()
+                } else {
+                    color.clone()
+                })
+            },
+        );
+        builder.add_view_transformer(Arc::new(transformer), false)?;
+        Ok(())
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        set_defaults(
+            resolver,
+            [
+                ("label", "color".into()),
+                ("empty_data", Value::Null.into()),
+            ],
+        )
     }
 
     fn as_any(&self) -> &dyn Any {

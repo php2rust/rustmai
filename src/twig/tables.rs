@@ -155,6 +155,22 @@ pub fn datatable_column_class(call: &Call<'_>, arguments: Vec<Value>) -> R {
     })
 }
 
+/// Sets a value in the arrays with these keys.
+fn insert_at(values: &mut PhpArray, place: &[Key], value: Value) {
+    match place {
+        [] => {}
+        [name] => {
+            values.insert(name.clone(), value);
+        }
+        [name, rest @ ..] => {
+            let inner = values.get(name).and_then(Value::as_array);
+            let mut inner = inner.cloned().unwrap_or_default();
+            insert_at(&mut inner, rest, value);
+            values.insert(name.clone(), inner.into());
+        }
+    }
+}
+
 /// `pagination($pager, $options)`: the links to the pages of a list.
 pub fn pagination(call: &Call<'_>, arguments: Vec<Value>) -> R {
     let pager = arguments.first().and_then(Value::as_object);
@@ -183,10 +199,19 @@ pub fn pagination(call: &Call<'_>, arguments: Vec<Value>) -> R {
         Some(Value::Array(parameters)) => parameters,
         _ => &empty,
     };
+    let place = option("pageParameter").map_or_else(
+        || "[page]".to_owned(),
+        |place| place.to_string_lossy().into_owned(),
+    );
+    let place: Vec<Key> = place
+        .split(['[', ']'])
+        .filter(|name| !name.is_empty())
+        .map(Key::from)
+        .collect();
     with_extension(call, |extension| {
         let html = pager.render(&class, |page| {
             let mut parameters = parameters.clone();
-            parameters.insert("page", Value::Int(page));
+            insert_at(&mut parameters, &place, page.into());
             let url = extension
                 .router
                 .generate(route.as_bytes(), parameters, ReferenceType::AbsolutePath)

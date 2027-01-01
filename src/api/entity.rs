@@ -5,10 +5,11 @@
 
 use php2rs_compatibility_tools::date::DateTimeZone;
 use php2rs_compatibility_tools::date::object::{date_of, thrown};
-use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 
 use crate::color;
 use crate::doctrine::entity::{id_of, items, read, read_text, related, text};
+use crate::doctrine::mapping::{CUSTOMER, USER};
 use crate::invoice::entity::{created_at, is_overdue};
 use crate::plugin::plugins;
 use crate::timesheet::record::{Timesheet, elements};
@@ -39,7 +40,11 @@ pub(super) fn add(fields: &mut PhpArray, entity: &Object, names: &[&str]) -> Res
 }
 
 /// `getColorSafe()`: the color of the entity, or one that comes from the name.
-pub(super) fn safe_color(entity: &Object, name: &str) -> Result<Value, Thrown> {
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn safe_color(entity: &Object, name: &str) -> Result<Value, Thrown> {
     let color = text(&read(entity, "color")?).filter(|color| color != color::DEFAULT);
     Ok(color.map_or_else(|| color::for_text(name).into(), Value::from))
 }
@@ -239,6 +244,28 @@ pub(super) fn finished(entity: &Object, mut fields: PhpArray) -> Result<PhpArray
         plugin.change_api_answer(entity, &mut fields)?;
     }
     Ok(fields)
+}
+
+/// The values of a part of an entity of a plugin, or `null`.
+///
+/// # Errors
+///
+/// What the database reports.
+pub fn part(entity: Option<Object>) -> Result<Value, Thrown> {
+    entity.map_or(Ok(Value::Null), |entity| {
+        let fields = match entity.class() {
+            USER => user(&entity),
+            CUSTOMER => customer(&entity),
+            _ => {
+                let mut fields = project(&entity)?;
+                // The serializer writes a customer only for a request that
+                // wants all parts.
+                fields.remove(&Key::from("customer"));
+                Ok(fields)
+            }
+        };
+        fields.map(Value::Array)
+    })
 }
 
 /// `User`.

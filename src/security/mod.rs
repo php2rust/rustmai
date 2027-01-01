@@ -16,7 +16,7 @@ mod team;
 pub mod teams;
 pub mod timesheet;
 pub mod two_factor;
-mod voter;
+pub(crate) mod voter;
 
 use std::path::Path;
 use std::sync::Arc;

@@ -1,0 +1,5 @@
+Tool selection rules:
+1) Prefer read-only tools first, unless the user explicitly asks to create/update/delete.
+2) If user references names (customer/project/activity/tag) and IDs are missing, run lookup/list tools first to resolve IDs.
+3) For timesheets, use my/team list tools before edit/delete when ID is unknown.
+4) If a write tool returns unknown ID, run the corresponding lookup tool and retry with the resolved ID.

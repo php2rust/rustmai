@@ -147,6 +147,10 @@ impl Plugin for Abrechnung {
         Ok(())
     }
 
+    fn menu_priority(&self) -> i32 {
+        -10
+    }
+
     /// The number of open records.
     fn menu_badges(&self, page: &PageView<'_>) -> Result<Vec<(&'static str, Badge)>, Error> {
         let Some(user) = page.user else {

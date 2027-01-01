@@ -164,7 +164,7 @@ fn show(
         "config" => calendar::configuration(&services.configuration, &current),
         "dragAndDrop" => drag_and_drop,
         "google" => calendar::google(&services.configuration, &profile.user),
-        "sources" => calendar::sources(&profile.user),
+        "sources" => calendar::sources(services, &profile.user)?,
         "now" => DateTime::object(now),
         "defaultStartTime" => default_start,
         "is_punch_mode" => is_punch_mode,

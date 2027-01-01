@@ -1,0 +1,282 @@
+[
+ {
+  "name": "due mails",
+  "command": [
+   "drehzettel:mail:due"
+  ],
+  "exit": 0,
+  "lines": {
+   "mails": 10
+  },
+  "sql": "UPDATE kimai2_ext_drehzettel_mail_recipient SET last_slot = NULL"
+ },
+ {
+  "name": "week",
+  "command": [
+   "drehzettel:week",
+   "worker",
+   "1",
+   "2026",
+   "6"
+  ],
+  "exit": 0
+ },
+ {
+  "name": "week after midnight",
+  "command": [
+   "drehzettel:week",
+   "worker",
+   "1",
+   "2026",
+   "7"
+  ],
+  "exit": 0
+ },
+ {
+  "name": "week of the lead",
+  "command": [
+   "drehzettel:week",
+   "lead",
+   "2",
+   "2026",
+   "6"
+  ],
+  "exit": 0
+ },
+ {
+  "name": "own rules",
+  "command": [
+   "drehzettel:week",
+   "boss",
+   "1",
+   "2026",
+   "6"
+  ],
+  "exit": 0
+ },
+ {
+  "name": "short week",
+  "command": [
+   "drehzettel:week",
+   "worker",
+   "1",
+   "2026",
+   "8"
+  ],
+  "exit": 0
+ },
+ {
+  "name": "empty week",
+  "command": [
+   "drehzettel:week",
+   "worker",
+   "1",
+   "2026",
+   "19"
+  ],
+  "exit": 0
+ },
+ {
+  "name": "reduced",
+  "command": [
+   "drehzettel:week",
+   "worker",
+   "2",
+   "2026",
+   "3"
+  ],
+  "exit": 0
+ },
+ {
+  "name": "week: unknown user",
+  "command": [
+   "drehzettel:week",
+   "nobody",
+   "1",
+   "2026",
+   "6"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "week: unknown project",
+  "command": [
+   "drehzettel:week",
+   "worker",
+   "99",
+   "2026",
+   "6"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "week: no engagement",
+  "command": [
+   "drehzettel:week",
+   "lead",
+   "1",
+   "2026",
+   "6"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "week: no arguments",
+  "command": [
+   "drehzettel:week"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "week: text",
+  "command": [
+   "drehzettel:week",
+   "worker",
+   "1",
+   "x",
+   "6"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "pdf: week",
+  "command": [
+   "drehzettel:pdf",
+   "worker",
+   "1",
+   "--week",
+   "2026-6",
+   "--out",
+   "{directory}"
+  ],
+  "exit": 0,
+  "lines": {
+   "file 0": 20
+  }
+ },
+ {
+  "name": "pdf: month",
+  "command": [
+   "drehzettel:pdf",
+   "worker",
+   "1",
+   "--month",
+   "2026-02",
+   "--out",
+   "{directory}"
+  ],
+  "exit": 0,
+  "lines": {
+   "file 0": 20
+  }
+ },
+ {
+  "name": "pdf: range",
+  "command": [
+   "drehzettel:pdf",
+   "worker",
+   "1",
+   "--from",
+   "2026-02-05",
+   "--to",
+   "2026-02-12",
+   "--out",
+   "{directory}"
+  ],
+  "exit": 0,
+  "lines": {
+   "file 0": 20
+  }
+ },
+ {
+  "name": "pdf: German",
+  "command": [
+   "drehzettel:pdf",
+   "worker",
+   "1",
+   "--week",
+   "2026-07",
+   "--locale",
+   "de",
+   "--out",
+   "{directory}"
+  ],
+  "exit": 0,
+  "lines": {
+   "file 0": 20
+  }
+ },
+ {
+  "name": "pdf: options",
+  "command": [
+   "drehzettel:pdf",
+   "worker",
+   "1",
+   "--week",
+   "2026-06",
+   "--with",
+   "pay, under",
+   "--without",
+   "break,notes",
+   "--out",
+   "{directory}"
+  ],
+  "exit": 0,
+  "lines": {
+   "file 0": 20
+  }
+ },
+ {
+  "name": "pdf: no period",
+  "command": [
+   "drehzettel:pdf",
+   "worker",
+   "1"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "pdf: one date",
+  "command": [
+   "drehzettel:pdf",
+   "worker",
+   "1",
+   "--from",
+   "2026-02-05"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "pdf: unknown user",
+  "command": [
+   "drehzettel:pdf",
+   "nobody",
+   "1",
+   "--week",
+   "2026-6"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "pdf: no engagement",
+  "command": [
+   "drehzettel:pdf",
+   "worker",
+   "3",
+   "--week",
+   "2026-6"
+  ],
+  "exit": 1
+ },
+ {
+  "name": "pdf: wrong option name",
+  "command": [
+   "drehzettel:pdf",
+   "worker",
+   "1",
+   "--weeks",
+   "1"
+  ],
+  "exit": 1
+ }
+]

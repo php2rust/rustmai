@@ -1,0 +1,540 @@
+[
+  {
+    "name": "settings: unchanged",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/system-config/edit/farbfaecher",
+    "form": "system_configuration_form_farbfaecher",
+    "fields": {}
+  },
+  {
+    "name": "settings: all",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/system-config/edit/farbfaecher",
+    "form": "system_configuration_form_farbfaecher",
+    "fields": {
+      "[configuration][0][value]": "20",
+      "[configuration][1][value]": "30",
+      "[configuration][2][value]": "distinct",
+      "[configuration][3][value]": "free",
+      "[configuration][4][value]": "40",
+      "[configuration][5][value]": null,
+      "[configuration][6][value]": null,
+      "[configuration][7][value]": "1",
+      "[configuration][8][value]": "1",
+      "[configuration][9][value]": null
+    }
+  },
+  {
+    "name": "settings: smallest",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/system-config/edit/farbfaecher",
+    "form": "system_configuration_form_farbfaecher",
+    "fields": {
+      "[configuration][0][value]": "2",
+      "[configuration][1][value]": "7",
+      "[configuration][2][value]": "hierarchical",
+      "[configuration][3][value]": "theme",
+      "[configuration][4][value]": "0",
+      "[configuration][5][value]": "1",
+      "[configuration][6][value]": "1",
+      "[configuration][7][value]": null,
+      "[configuration][8][value]": null,
+      "[configuration][9][value]": "1"
+    }
+  },
+  {
+    "name": "settings: too small",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/system-config/edit/farbfaecher",
+    "form": "system_configuration_form_farbfaecher",
+    "fields": {
+      "[configuration][0][value]": "1",
+      "[configuration][1][value]": "6",
+      "[configuration][2][value]": "distinct",
+      "[configuration][3][value]": "theme",
+      "[configuration][4][value]": "-1"
+    }
+  },
+  {
+    "name": "settings: too large",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/system-config/edit/farbfaecher",
+    "form": "system_configuration_form_farbfaecher",
+    "fields": {
+      "[configuration][0][value]": "51",
+      "[configuration][1][value]": "731",
+      "[configuration][2][value]": "x",
+      "[configuration][3][value]": "y",
+      "[configuration][4][value]": "301"
+    }
+  },
+  {
+    "name": "settings: no values",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/system-config/edit/farbfaecher",
+    "form": "system_configuration_form_farbfaecher",
+    "fields": {
+      "[configuration][0][value]": "",
+      "[configuration][1][value]": "",
+      "[configuration][2][value]": "",
+      "[configuration][3][value]": "",
+      "[configuration][4][value]": ""
+    }
+  },
+  {
+    "name": "settings: text",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/system-config/edit/farbfaecher",
+    "form": "system_configuration_form_farbfaecher",
+    "fields": {
+      "[configuration][0][value]": "a",
+      "[configuration][1][value]": "b"
+    }
+  },
+  {
+    "name": "customer: unchanged",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/customer/901/edit",
+    "form": "customer_edit_form",
+    "fields": {}
+  },
+  {
+    "name": "customer: another color",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/customer/901/edit",
+    "form": "customer_edit_form",
+    "fields": {
+      "color": "#123ABC"
+    }
+  },
+  {
+    "name": "customer: short color",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/customer/901/edit",
+    "form": "customer_edit_form",
+    "fields": {
+      "color": "#abc"
+    }
+  },
+  {
+    "name": "customer: no #",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/customer/901/edit",
+    "form": "customer_edit_form",
+    "fields": {
+      "color": " 3a7bd5 "
+    }
+  },
+  {
+    "name": "customer: no color",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/customer/901/edit",
+    "form": "customer_edit_form",
+    "fields": {
+      "color": ""
+    }
+  },
+  {
+    "name": "customer: color of Kimai",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/customer/901/edit",
+    "form": "customer_edit_form",
+    "fields": {
+      "color": "#d2d6de"
+    }
+  },
+  {
+    "name": "customer: wrong color",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/customer/901/edit",
+    "form": "customer_edit_form",
+    "fields": {
+      "color": "red"
+    }
+  },
+  {
+    "name": "customer: color with a wrong length",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/customer/901/edit",
+    "form": "customer_edit_form",
+    "fields": {
+      "color": "#12345"
+    }
+  },
+  {
+    "name": "customer: color with markup",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/customer/901/edit",
+    "form": "customer_edit_form",
+    "fields": {
+      "color": "<b>"
+    }
+  },
+  {
+    "name": "customer: locked",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/customer/901/edit",
+    "form": "customer_edit_form",
+    "fields": {
+      "[metaFields][0][value]": "1",
+      "color": "#111111"
+    },
+    "opens": [
+      "/en/admin/farbfaecher"
+    ]
+  },
+  {
+    "name": "customer: new",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/customer/create",
+    "form": "customer_edit_form",
+    "fields": {
+      "name": "New one"
+    }
+  },
+  {
+    "name": "customer: new with a color",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/customer/create",
+    "form": "customer_edit_form",
+    "fields": {
+      "name": "New one",
+      "color": "#abcdef"
+    }
+  },
+  {
+    "name": "customer: new with the color of Kimai",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/customer/create",
+    "form": "customer_edit_form",
+    "fields": {
+      "name": "New one",
+      "color": "#d2d6de"
+    }
+  },
+  {
+    "name": "project: unchanged",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/project/901/edit",
+    "form": "project_edit_form",
+    "fields": {}
+  },
+  {
+    "name": "project: another color",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/project/901/edit",
+    "form": "project_edit_form",
+    "fields": {
+      "color": "#123ABC"
+    }
+  },
+  {
+    "name": "project: short color",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/project/901/edit",
+    "form": "project_edit_form",
+    "fields": {
+      "color": "#abc"
+    }
+  },
+  {
+    "name": "project: no #",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/project/901/edit",
+    "form": "project_edit_form",
+    "fields": {
+      "color": " 3a7bd5 "
+    }
+  },
+  {
+    "name": "project: no color",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/project/901/edit",
+    "form": "project_edit_form",
+    "fields": {
+      "color": ""
+    }
+  },
+  {
+    "name": "project: color of Kimai",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/project/901/edit",
+    "form": "project_edit_form",
+    "fields": {
+      "color": "#d2d6de"
+    }
+  },
+  {
+    "name": "project: wrong color",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/project/901/edit",
+    "form": "project_edit_form",
+    "fields": {
+      "color": "red"
+    }
+  },
+  {
+    "name": "project: color with a wrong length",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/project/901/edit",
+    "form": "project_edit_form",
+    "fields": {
+      "color": "#12345"
+    }
+  },
+  {
+    "name": "project: color with markup",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/project/901/edit",
+    "form": "project_edit_form",
+    "fields": {
+      "color": "<b>"
+    }
+  },
+  {
+    "name": "project: locked",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/project/901/edit",
+    "form": "project_edit_form",
+    "fields": {
+      "[metaFields][0][value]": "1",
+      "color": "#111111"
+    },
+    "opens": [
+      "/en/admin/farbfaecher"
+    ]
+  },
+  {
+    "name": "project: new",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/project/create",
+    "form": "project_edit_form",
+    "fields": {
+      "name": "New one",
+      "customer": "901"
+    }
+  },
+  {
+    "name": "project: new with a color",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/project/create",
+    "form": "project_edit_form",
+    "fields": {
+      "name": "New one",
+      "color": "#abcdef",
+      "customer": "901"
+    }
+  },
+  {
+    "name": "project: new with the color of Kimai",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/project/create",
+    "form": "project_edit_form",
+    "fields": {
+      "name": "New one",
+      "color": "#d2d6de",
+      "customer": "901"
+    }
+  },
+  {
+    "name": "activity: unchanged",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/activity/901/edit",
+    "form": "activity_edit_form",
+    "fields": {}
+  },
+  {
+    "name": "activity: another color",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/activity/901/edit",
+    "form": "activity_edit_form",
+    "fields": {
+      "color": "#123ABC"
+    }
+  },
+  {
+    "name": "activity: short color",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/activity/901/edit",
+    "form": "activity_edit_form",
+    "fields": {
+      "color": "#abc"
+    }
+  },
+  {
+    "name": "activity: no #",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/activity/901/edit",
+    "form": "activity_edit_form",
+    "fields": {
+      "color": " 3a7bd5 "
+    }
+  },
+  {
+    "name": "activity: no color",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/activity/901/edit",
+    "form": "activity_edit_form",
+    "fields": {
+      "color": ""
+    }
+  },
+  {
+    "name": "activity: color of Kimai",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/activity/901/edit",
+    "form": "activity_edit_form",
+    "fields": {
+      "color": "#d2d6de"
+    }
+  },
+  {
+    "name": "activity: wrong color",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/activity/901/edit",
+    "form": "activity_edit_form",
+    "fields": {
+      "color": "red"
+    }
+  },
+  {
+    "name": "activity: color with a wrong length",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/activity/901/edit",
+    "form": "activity_edit_form",
+    "fields": {
+      "color": "#12345"
+    }
+  },
+  {
+    "name": "activity: color with markup",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/activity/901/edit",
+    "form": "activity_edit_form",
+    "fields": {
+      "color": "<b>"
+    }
+  },
+  {
+    "name": "activity: locked",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/activity/901/edit",
+    "form": "activity_edit_form",
+    "fields": {
+      "[metaFields][0][value]": "1",
+      "color": "#111111"
+    },
+    "opens": [
+      "/en/admin/farbfaecher"
+    ]
+  },
+  {
+    "name": "activity: new",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/activity/create",
+    "form": "activity_edit_form",
+    "fields": {
+      "name": "New one",
+      "project": "901"
+    }
+  },
+  {
+    "name": "activity: new with a color",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/activity/create",
+    "form": "activity_edit_form",
+    "fields": {
+      "name": "New one",
+      "color": "#abcdef",
+      "project": "901"
+    }
+  },
+  {
+    "name": "activity: new with the color of Kimai",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/activity/create",
+    "form": "activity_edit_form",
+    "fields": {
+      "name": "New one",
+      "color": "#d2d6de",
+      "project": "901"
+    }
+  },
+  {
+    "name": "project: new for another customer",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/project/create",
+    "form": "project_edit_form",
+    "fields": {
+      "name": "Other",
+      "customer": "905"
+    }
+  },
+  {
+    "name": "activity: new for all projects",
+    "user": "boss",
+    "signs_in": true,
+    "path": "/en/admin/activity/create",
+    "form": "activity_edit_form",
+    "fields": {
+      "name": "Other"
+    }
+  },
+  {
+    "name": "project: color by a team lead",
+    "user": "lead",
+    "signs_in": true,
+    "path": "/en/admin/project/1/edit",
+    "form": "project_edit_form",
+    "fields": {
+      "color": "#123456"
+    }
+  }
+]

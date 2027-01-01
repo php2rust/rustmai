@@ -7,7 +7,7 @@ mod budget;
 mod customer;
 mod details;
 pub mod export_template;
-mod hex_color;
+pub mod hex_color;
 pub mod invoice;
 pub mod meta_field;
 pub mod password;

@@ -1,0 +1,4 @@
+kimai:
+    permissions:
+        roles:
+            ROLE_SUPER_ADMIN: ['import_forecast_planner']

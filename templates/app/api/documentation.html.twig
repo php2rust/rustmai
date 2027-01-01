@@ -1,0 +1,31 @@
+{# `templates/Stoplight/index.html.twig` of nelmio/api-doc-bundle #}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>{{ swagger_data.spec.info.title }}</title>
+
+    <script src="https://cdn.jsdelivr.net/gh/nelmio/NelmioApiDocBundle/public/stoplight/web-components.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/nelmio/NelmioApiDocBundle/public/stoplight/styles.min.css">
+    <style>
+        #mosaic-provider-react-aria-0-1 > div > div > div > div.sl-flex > div.sl-flex.sl-overflow-y-auto.sl-flex-col.sl-sticky.sl-inset-y-0.sl-pt-8.sl-bg-canvas-100.sl-border-r > a {
+            display: none;
+        }
+    </style>
+</head>
+<body style="height: 100vh;">
+    <elements-api id="docs"/>
+    <script defer>
+        const docs = document.getElementById('docs');
+
+        docs.apiDescriptionDocument = {{ swagger_data|json_encode(65)|raw }}.spec;
+
+        const config = {{ stoplight_config|json_encode(65)|raw }};
+
+        Object.keys(config).forEach(key => {
+            docs[key] = config[key];
+        });
+    </script>
+</body>
+</html>

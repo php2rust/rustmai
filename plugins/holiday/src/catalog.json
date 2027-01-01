@@ -1,0 +1,373 @@
+[
+    {
+        "id": "de-bundesweit",
+        "label": "holiday.public_holiday.ics.de_bundesweit",
+        "country": "DE",
+        "region": null,
+        "url": "https://ics.tools/Feiertage/bundesweit.ics"
+    },
+    {
+        "id": "de-alle",
+        "label": "holiday.public_holiday.ics.de_alle",
+        "country": "DE",
+        "region": null,
+        "url": "https://ics.tools/Feiertage/alle.ics"
+    },
+    {
+        "id": "de-bw",
+        "label": "holiday.public_holiday.ics.de_bw",
+        "country": "DE",
+        "region": "BW",
+        "url": "https://ics.tools/Feiertage/baden-w%C3%BCrttemberg.ics"
+    },
+    {
+        "id": "de-by",
+        "label": "holiday.public_holiday.ics.de_by",
+        "country": "DE",
+        "region": "BY",
+        "url": "https://ics.tools/Feiertage/bayern.ics"
+    },
+    {
+        "id": "de-be",
+        "label": "holiday.public_holiday.ics.de_be",
+        "country": "DE",
+        "region": "BE",
+        "url": "https://ics.tools/Feiertage/berlin.ics"
+    },
+    {
+        "id": "de-bb",
+        "label": "holiday.public_holiday.ics.de_bb",
+        "country": "DE",
+        "region": "BB",
+        "url": "https://ics.tools/Feiertage/brandenburg.ics"
+    },
+    {
+        "id": "de-hb",
+        "label": "holiday.public_holiday.ics.de_hb",
+        "country": "DE",
+        "region": "HB",
+        "url": "https://ics.tools/Feiertage/bremen.ics"
+    },
+    {
+        "id": "de-hh",
+        "label": "holiday.public_holiday.ics.de_hh",
+        "country": "DE",
+        "region": "HH",
+        "url": "https://ics.tools/Feiertage/hamburg.ics"
+    },
+    {
+        "id": "de-he",
+        "label": "holiday.public_holiday.ics.de_he",
+        "country": "DE",
+        "region": "HE",
+        "url": "https://ics.tools/Feiertage/hessen.ics"
+    },
+    {
+        "id": "de-mv",
+        "label": "holiday.public_holiday.ics.de_mv",
+        "country": "DE",
+        "region": "MV",
+        "url": "https://ics.tools/Feiertage/mecklenburg-vorpommern.ics"
+    },
+    {
+        "id": "de-ni",
+        "label": "holiday.public_holiday.ics.de_ni",
+        "country": "DE",
+        "region": "NI",
+        "url": "https://ics.tools/Feiertage/niedersachsen.ics"
+    },
+    {
+        "id": "de-nw",
+        "label": "holiday.public_holiday.ics.de_nw",
+        "country": "DE",
+        "region": "NW",
+        "url": "https://ics.tools/Feiertage/nordrhein-westfalen.ics"
+    },
+    {
+        "id": "de-rp",
+        "label": "holiday.public_holiday.ics.de_rp",
+        "country": "DE",
+        "region": "RP",
+        "url": "https://ics.tools/Feiertage/rheinland-pfalz.ics"
+    },
+    {
+        "id": "de-sl",
+        "label": "holiday.public_holiday.ics.de_sl",
+        "country": "DE",
+        "region": "SL",
+        "url": "https://ics.tools/Feiertage/saarland.ics"
+    },
+    {
+        "id": "de-sn",
+        "label": "holiday.public_holiday.ics.de_sn",
+        "country": "DE",
+        "region": "SN",
+        "url": "https://ics.tools/Feiertage/sachsen.ics"
+    },
+    {
+        "id": "de-st",
+        "label": "holiday.public_holiday.ics.de_st",
+        "country": "DE",
+        "region": "ST",
+        "url": "https://ics.tools/Feiertage/sachsen-anhalt.ics"
+    },
+    {
+        "id": "de-sh",
+        "label": "holiday.public_holiday.ics.de_sh",
+        "country": "DE",
+        "region": "SH",
+        "url": "https://ics.tools/Feiertage/schleswig-holstein.ics"
+    },
+    {
+        "id": "de-th",
+        "label": "holiday.public_holiday.ics.de_th",
+        "country": "DE",
+        "region": "TH",
+        "url": "https://ics.tools/Feiertage/th%C3%BCringen.ics"
+    },
+    {
+        "id": "at",
+        "label": "holiday.public_holiday.ics.at",
+        "country": "AT",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.austrian%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "at-de",
+        "label": "holiday.public_holiday.ics.at_de",
+        "country": "AT",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/de.austrian%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "ch",
+        "label": "holiday.public_holiday.ics.ch",
+        "country": "CH",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.ch%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "ch-de",
+        "label": "holiday.public_holiday.ics.ch_de",
+        "country": "CH",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/de.ch%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "fr",
+        "label": "holiday.public_holiday.ics.fr",
+        "country": "FR",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.french%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "nl",
+        "label": "holiday.public_holiday.ics.nl",
+        "country": "NL",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.dutch%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "be",
+        "label": "holiday.public_holiday.ics.be",
+        "country": "BE",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.be%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "lu",
+        "label": "holiday.public_holiday.ics.lu",
+        "country": "LU",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.lu%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "gb",
+        "label": "holiday.public_holiday.ics.gb",
+        "country": "GB",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.uk%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "ie",
+        "label": "holiday.public_holiday.ics.ie",
+        "country": "IE",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.irish%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "it",
+        "label": "holiday.public_holiday.ics.it",
+        "country": "IT",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.italian%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "es",
+        "label": "holiday.public_holiday.ics.es",
+        "country": "ES",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.spain%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "pt",
+        "label": "holiday.public_holiday.ics.pt",
+        "country": "PT",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.portuguese%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "pl",
+        "label": "holiday.public_holiday.ics.pl",
+        "country": "PL",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.polish%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "cz",
+        "label": "holiday.public_holiday.ics.cz",
+        "country": "CZ",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.czech%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "hu",
+        "label": "holiday.public_holiday.ics.hu",
+        "country": "HU",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.hungarian%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "ro",
+        "label": "holiday.public_holiday.ics.ro",
+        "country": "RO",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.romanian%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "gr",
+        "label": "holiday.public_holiday.ics.gr",
+        "country": "GR",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.greek%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "tr",
+        "label": "holiday.public_holiday.ics.tr",
+        "country": "TR",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.turkish%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "se",
+        "label": "holiday.public_holiday.ics.se",
+        "country": "SE",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.swedish%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "no",
+        "label": "holiday.public_holiday.ics.no",
+        "country": "NO",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.norwegian%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "dk",
+        "label": "holiday.public_holiday.ics.dk",
+        "country": "DK",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.danish%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "fi",
+        "label": "holiday.public_holiday.ics.fi",
+        "country": "FI",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.finnish%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "us",
+        "label": "holiday.public_holiday.ics.us",
+        "country": "US",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.usa%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "ca",
+        "label": "holiday.public_holiday.ics.ca",
+        "country": "CA",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.canadian%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "mx",
+        "label": "holiday.public_holiday.ics.mx",
+        "country": "MX",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.mexican%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "br",
+        "label": "holiday.public_holiday.ics.br",
+        "country": "BR",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.brazilian%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "au",
+        "label": "holiday.public_holiday.ics.au",
+        "country": "AU",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.australian%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "nz",
+        "label": "holiday.public_holiday.ics.nz",
+        "country": "NZ",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.new_zealand%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "jp",
+        "label": "holiday.public_holiday.ics.jp",
+        "country": "JP",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.japanese%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "kr",
+        "label": "holiday.public_holiday.ics.kr",
+        "country": "KR",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.south_korea%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "cn",
+        "label": "holiday.public_holiday.ics.cn",
+        "country": "CN",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.china%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "in",
+        "label": "holiday.public_holiday.ics.in",
+        "country": "IN",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.indian%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "il",
+        "label": "holiday.public_holiday.ics.il",
+        "country": "IL",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.jewish%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    },
+    {
+        "id": "za",
+        "label": "holiday.public_holiday.ics.za",
+        "country": "ZA",
+        "region": null,
+        "url": "https://calendar.google.com/calendar/ical/en.sa%23holiday%40group.v.calendar.google.com/public/basic.ics"
+    }
+]

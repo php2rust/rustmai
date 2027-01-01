@@ -1,0 +1,163 @@
+{% extends 'base.html.twig' %}
+
+{% block main %}
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <a class="btn btn-outline-secondary" href="{{ path('mcp_admin_index') }}">Back to OAuth Console</a>
+        </div>
+        <div class="col-md-6">
+            <div class="d-flex flex-wrap justify-content-md-end gap-2">
+                <form class="d-inline-flex gap-2" method="get" action="{{ path('mcp_admin_grants') }}">
+                    <select class="form-select" name="client">
+                        <option value="">All clients</option>
+                        {% for client in clients %}
+                            <option value="{{ client.id }}" {% if selected_client and selected_client.id == client.id %}selected{% endif %}>{{ client.name }} ({{ client.clientId }})</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn-primary" type="submit">Filter</button>
+                </form>
+                <form method="post" action="{{ path('mcp_admin_grants_cleanup') }}" onsubmit="return confirm('Remove expired/revoked records from the current token view?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('mcp_grants_cleanup') }}">
+                    {% if selected_client %}
+                        <input type="hidden" name="client" value="{{ selected_client.id }}">
+                    {% endif %}
+                    <button class="btn btn-outline-danger" type="submit">Remove expired/revoked</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3 class="card-title">Authorization codes</h3>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Client</th>
+                    <th>User</th>
+                    <th>Created</th>
+                    <th>Expires</th>
+                    <th>Used</th>
+                    <th>Scope</th>
+                    <th>PKCE</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for code in authorization_codes %}
+                    <tr>
+                        <td>{{ code.id }}</td>
+                        <td>{{ code.client.name }}<br><small><code>{{ code.client.clientId }}</code></small></td>
+                        <td>{{ code.user.displayName }}</td>
+                        <td>{{ code.createdAt|date('Y-m-d H:i:s') }}</td>
+                        <td>{{ code.expiresAt|date('Y-m-d H:i:s') }}</td>
+                        <td>{{ code.usedAt ? code.usedAt|date('Y-m-d H:i:s') : 'active' }}</td>
+                        <td>{{ code.scope ?: '-' }}</td>
+                        <td>{{ code.codeChallengeMethod ?: '-' }}</td>
+                        <td>
+                            <form method="post" action="{{ path('mcp_admin_code_revoke', {'id': code.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('mcp_code_revoke_' ~ code.id) }}">
+                                <button class="btn btn-sm btn-outline-warning" type="submit">Revoke</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="9">No authorization codes found.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3 class="card-title">Refresh tokens</h3>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Client</th>
+                    <th>User</th>
+                    <th>Created</th>
+                    <th>Expires</th>
+                    <th>Revoked</th>
+                    <th>Scope</th>
+                    <th>Access token ID</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for refresh in refresh_tokens %}
+                    <tr>
+                        <td>{{ refresh.id }}</td>
+                        <td>{{ refresh.client.name }}<br><small><code>{{ refresh.client.clientId }}</code></small></td>
+                        <td>{{ refresh.user.displayName }}</td>
+                        <td>{{ refresh.createdAt|date('Y-m-d H:i:s') }}</td>
+                        <td>{{ refresh.expiresAt|date('Y-m-d H:i:s') }}</td>
+                        <td>{{ refresh.revokedAt ? refresh.revokedAt|date('Y-m-d H:i:s') : 'active' }}</td>
+                        <td>{{ refresh.scope ?: '-' }}</td>
+                        <td>{{ refresh.accessToken ? refresh.accessToken.id : '-' }}</td>
+                        <td>
+                            <form method="post" action="{{ path('mcp_admin_refresh_revoke', {'id': refresh.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('mcp_refresh_revoke_' ~ refresh.id) }}">
+                                <button class="btn btn-sm btn-outline-warning" type="submit">Revoke</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="9">No refresh tokens found.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">OAuth-issued access tokens (metadata only)</h3>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
+                <tr>
+                    <th>Access token ID</th>
+                    <th>Client</th>
+                    <th>User</th>
+                    <th>Issued (from refresh record)</th>
+                    <th>Expires</th>
+                    <th>Last usage</th>
+                    <th>Refresh status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for link in access_token_links %}
+                    {% set access = link.accessToken %}
+                    <tr>
+                        <td>{{ access.id }}</td>
+                        <td>{{ link.client.name }}<br><small><code>{{ link.client.clientId }}</code></small></td>
+                        <td>{{ link.user.displayName }}</td>
+                        <td>{{ link.createdAt|date('Y-m-d H:i:s') }}</td>
+                        <td>{{ access.expiresAt ? access.expiresAt|date('Y-m-d H:i:s') : 'never' }}</td>
+                        <td>{{ access.lastUsage ? access.lastUsage|date('Y-m-d H:i:s') : '-' }}</td>
+                        <td>{{ link.revokedAt ? 'refresh revoked' : 'refresh active' }}</td>
+                        <td>
+                            <form method="post" action="{{ path('mcp_admin_access_revoke', {'id': access.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('mcp_access_revoke_' ~ access.id) }}">
+                                <button class="btn btn-sm btn-outline-warning" type="submit">Revoke</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="8">No OAuth-issued access tokens found.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,2873 @@
+[
+  {
+    "name": "kimai.get_me",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "description": "Use when you need current authenticated user details. Do not use for timesheet/project/customer queries.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.list_active_timesheets",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "description": "Use when the user asks for running timers, active timers, or timers \"in corso\". Do not use for historical entries.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "description": "Returned Kimai records."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  {
+    "name": "kimai.stop_timesheet",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Entity ID"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "description": "Use when the user explicitly asks to stop a running timer and provides (or can resolve) a timesheet ID. Do not use to edit descriptions or dates.",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.list_customers",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "searchTerm": {
+          "type": "string",
+          "description": "Free-text search term (alias: search_term)"
+        },
+        "search_term": {
+          "type": "string",
+          "description": "Free-text search term (alias: searchTerm)"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Page number (1-based)"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Page size, max 200"
+        },
+        "order": {
+          "type": "string",
+          "enum": [
+            "ASC",
+            "DESC",
+            "asc",
+            "desc"
+          ],
+          "description": "Sort direction"
+        },
+        "orderBy": {
+          "type": "string",
+          "description": "Sort field (alias: order_by)",
+          "enum": [
+            "name",
+            "description",
+            "comment",
+            "country",
+            "number",
+            "homepage",
+            "email",
+            "mobile",
+            "fax",
+            "phone",
+            "currency",
+            "contact",
+            "company",
+            "vat_id",
+            "budget",
+            "timeBudget",
+            "visible",
+            "invoice_email"
+          ]
+        },
+        "order_by": {
+          "type": "string",
+          "description": "Sort field (alias: orderBy)",
+          "enum": [
+            "name",
+            "description",
+            "comment",
+            "country",
+            "number",
+            "homepage",
+            "email",
+            "mobile",
+            "fax",
+            "phone",
+            "currency",
+            "contact",
+            "company",
+            "vat_id",
+            "budget",
+            "timeBudget",
+            "visible",
+            "invoice_email"
+          ]
+        },
+        "visibility": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "visible",
+                "hidden",
+                "both",
+                "yes",
+                "no"
+              ]
+            }
+          ]
+        },
+        "country": {
+          "type": "string",
+          "description": "Filter by country code (ISO-3166 alpha-2)"
+        }
+      },
+      "additionalProperties": false
+    },
+    "description": "Use to browse/filter customers with toolbar-compatible filters. Do not use when you need an exact ID from a name; use kimai.lookup_customers first.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "description": "Returned Kimai records."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  {
+    "name": "kimai.list_projects",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "searchTerm": {
+          "type": "string",
+          "description": "Free-text search term (alias: search_term)"
+        },
+        "search_term": {
+          "type": "string",
+          "description": "Free-text search term (alias: searchTerm)"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Page number (1-based)"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Page size, max 200"
+        },
+        "order": {
+          "type": "string",
+          "enum": [
+            "ASC",
+            "DESC",
+            "asc",
+            "desc"
+          ],
+          "description": "Sort direction"
+        },
+        "orderBy": {
+          "type": "string",
+          "description": "Sort field (alias: order_by)",
+          "enum": [
+            "name",
+            "description",
+            "comment",
+            "project_number",
+            "number",
+            "customer",
+            "orderNumber",
+            "orderDate",
+            "project_start",
+            "project_end",
+            "project_locked_until",
+            "lockedUntil",
+            "budget",
+            "timeBudget",
+            "visible"
+          ]
+        },
+        "order_by": {
+          "type": "string",
+          "description": "Sort field (alias: orderBy)",
+          "enum": [
+            "name",
+            "description",
+            "comment",
+            "project_number",
+            "number",
+            "customer",
+            "orderNumber",
+            "orderDate",
+            "project_start",
+            "project_end",
+            "project_locked_until",
+            "lockedUntil",
+            "budget",
+            "timeBudget",
+            "visible"
+          ]
+        },
+        "visibility": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "visible",
+                "hidden",
+                "both",
+                "yes",
+                "no"
+              ]
+            }
+          ]
+        },
+        "customer_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Filter by customer IDs"
+        },
+        "customers": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Alias for customer_ids"
+        }
+      },
+      "additionalProperties": false
+    },
+    "description": "Use to browse/filter projects with toolbar-compatible filters. Do not use when you need an exact ID from a name; use kimai.lookup_projects first.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "description": "Returned Kimai records."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  {
+    "name": "kimai.list_activities",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "searchTerm": {
+          "type": "string",
+          "description": "Free-text search term (alias: search_term)"
+        },
+        "search_term": {
+          "type": "string",
+          "description": "Free-text search term (alias: searchTerm)"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Page number (1-based)"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Page size, max 200"
+        },
+        "order": {
+          "type": "string",
+          "enum": [
+            "ASC",
+            "DESC",
+            "asc",
+            "desc"
+          ],
+          "description": "Sort direction"
+        },
+        "orderBy": {
+          "type": "string",
+          "description": "Sort field (alias: order_by)",
+          "enum": [
+            "name",
+            "description",
+            "comment",
+            "activity_number",
+            "number",
+            "customer",
+            "project",
+            "budget",
+            "timeBudget",
+            "visible"
+          ]
+        },
+        "order_by": {
+          "type": "string",
+          "description": "Sort field (alias: orderBy)",
+          "enum": [
+            "name",
+            "description",
+            "comment",
+            "activity_number",
+            "number",
+            "customer",
+            "project",
+            "budget",
+            "timeBudget",
+            "visible"
+          ]
+        },
+        "visibility": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "visible",
+                "hidden",
+                "both",
+                "yes",
+                "no"
+              ]
+            }
+          ]
+        },
+        "customer_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Filter by customer IDs"
+        },
+        "customers": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Alias for customer_ids"
+        },
+        "project_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Filter by project IDs"
+        },
+        "projects": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Alias for project_ids"
+        },
+        "globals_only": {
+          "type": "boolean",
+          "description": "Only global activities (without project)"
+        },
+        "globalsOnly": {
+          "type": "boolean",
+          "description": "Alias for globals_only"
+        }
+      },
+      "additionalProperties": false
+    },
+    "description": "Use to browse/filter activities with toolbar-compatible filters. Do not use when you need an exact ID from a name; use kimai.lookup_activities first.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "description": "Returned Kimai records."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  {
+    "name": "kimai.list_tags",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "searchTerm": {
+          "type": "string",
+          "description": "Free-text search term (alias: search_term)"
+        },
+        "search_term": {
+          "type": "string",
+          "description": "Free-text search term (alias: searchTerm)"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Page number (1-based)"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Page size, max 200"
+        },
+        "order": {
+          "type": "string",
+          "enum": [
+            "ASC",
+            "DESC",
+            "asc",
+            "desc"
+          ],
+          "description": "Sort direction"
+        },
+        "orderBy": {
+          "type": "string",
+          "description": "Sort field (alias: order_by)",
+          "enum": [
+            "name",
+            "amount"
+          ]
+        },
+        "order_by": {
+          "type": "string",
+          "description": "Sort field (alias: orderBy)",
+          "enum": [
+            "name",
+            "amount"
+          ]
+        },
+        "visibility": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "visible",
+                "hidden",
+                "both",
+                "yes",
+                "no"
+              ]
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "description": "Use to browse/filter tags. Do not use when you need quick ID resolution by keyword; use kimai.lookup_tags first.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "description": "Returned Kimai records."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  {
+    "name": "kimai.list_my_times",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "searchTerm": {
+          "type": "string",
+          "description": "Free-text search term (alias: search_term)"
+        },
+        "search_term": {
+          "type": "string",
+          "description": "Free-text search term (alias: searchTerm)"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Page number (1-based)"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Page size, max 200"
+        },
+        "order": {
+          "type": "string",
+          "enum": [
+            "ASC",
+            "DESC",
+            "asc",
+            "desc"
+          ],
+          "description": "Sort direction"
+        },
+        "orderBy": {
+          "type": "string",
+          "description": "Sort field (alias: order_by)",
+          "enum": [
+            "begin",
+            "end",
+            "duration",
+            "rate",
+            "hourlyRate",
+            "customer",
+            "project",
+            "activity",
+            "description",
+            "billable",
+            "exported"
+          ]
+        },
+        "order_by": {
+          "type": "string",
+          "description": "Sort field (alias: orderBy)",
+          "enum": [
+            "begin",
+            "end",
+            "duration",
+            "rate",
+            "hourlyRate",
+            "customer",
+            "project",
+            "activity",
+            "description",
+            "billable",
+            "exported"
+          ]
+        },
+        "daterange": {
+          "type": "string",
+          "description": "Date range as \"YYYY-MM-DD - YYYY-MM-DD\""
+        },
+        "begin": {
+          "type": "string",
+          "description": "Start date or datetime"
+        },
+        "end": {
+          "type": "string",
+          "description": "End date or datetime"
+        },
+        "customer_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "customers": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "project_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "projects": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "activity_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "activities": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "tag_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "tag_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tags": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "state": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "all",
+                "running",
+                "stopped"
+              ]
+            }
+          ]
+        },
+        "billable": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "all",
+                "yes",
+                "no",
+                "true",
+                "false"
+              ]
+            }
+          ],
+          "description": "Filter by billable state"
+        },
+        "exported": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "enum": [
+                1,
+                4,
+                5
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "all",
+                "yes",
+                "no"
+              ]
+            }
+          ],
+          "description": "Filter by export state"
+        }
+      },
+      "additionalProperties": false
+    },
+    "description": "Use for own timesheet history (\"my times\", \"my entries\"). Do not use for team/company-wide times.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "description": "Returned Kimai records."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  {
+    "name": "kimai.list_all_times",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "searchTerm": {
+          "type": "string",
+          "description": "Free-text search term (alias: search_term)"
+        },
+        "search_term": {
+          "type": "string",
+          "description": "Free-text search term (alias: searchTerm)"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Page number (1-based)"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Page size, max 200"
+        },
+        "order": {
+          "type": "string",
+          "enum": [
+            "ASC",
+            "DESC",
+            "asc",
+            "desc"
+          ],
+          "description": "Sort direction"
+        },
+        "orderBy": {
+          "type": "string",
+          "description": "Sort field (alias: order_by)",
+          "enum": [
+            "begin",
+            "end",
+            "duration",
+            "rate",
+            "hourlyRate",
+            "customer",
+            "project",
+            "activity",
+            "description",
+            "billable",
+            "exported",
+            "user"
+          ]
+        },
+        "order_by": {
+          "type": "string",
+          "description": "Sort field (alias: orderBy)",
+          "enum": [
+            "begin",
+            "end",
+            "duration",
+            "rate",
+            "hourlyRate",
+            "customer",
+            "project",
+            "activity",
+            "description",
+            "billable",
+            "exported",
+            "user"
+          ]
+        },
+        "daterange": {
+          "type": "string",
+          "description": "Date range as \"YYYY-MM-DD - YYYY-MM-DD\""
+        },
+        "begin": {
+          "type": "string",
+          "description": "Start date or datetime"
+        },
+        "end": {
+          "type": "string",
+          "description": "End date or datetime"
+        },
+        "customer_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "customers": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "project_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "projects": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "activity_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "activities": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "tag_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "tag_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tags": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "state": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "all",
+                "running",
+                "stopped"
+              ]
+            }
+          ]
+        },
+        "billable": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "all",
+                "yes",
+                "no",
+                "true",
+                "false"
+              ]
+            }
+          ],
+          "description": "Filter by billable state"
+        },
+        "exported": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "enum": [
+                1,
+                4,
+                5
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "all",
+                "yes",
+                "no"
+              ]
+            }
+          ],
+          "description": "Filter by export state"
+        },
+        "user_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "users": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "team_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "teams": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "description": "Use for team/admin timesheets (\"all times\", \"team times\"). Do not use for only current user history.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "description": "Returned Kimai records."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  {
+    "name": "kimai.lookup_customers",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "term": {
+          "type": "string",
+          "description": "Name or keyword to search"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum number of matches"
+        },
+        "visibility": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "visible",
+                "hidden",
+                "both",
+                "yes",
+                "no"
+              ]
+            }
+          ],
+          "description": "Visibility filter"
+        }
+      },
+      "required": [
+        "term"
+      ],
+      "additionalProperties": false
+    },
+    "description": "Use to resolve customer IDs from names/keywords before create/update/delete operations.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "description": "Returned Kimai records."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  {
+    "name": "kimai.lookup_projects",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "term": {
+          "type": "string",
+          "description": "Name or keyword to search"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum number of matches"
+        },
+        "visibility": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "visible",
+                "hidden",
+                "both",
+                "yes",
+                "no"
+              ]
+            }
+          ],
+          "description": "Visibility filter"
+        },
+        "customer_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Optional customer filter"
+        },
+        "customers": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Alias for customer_ids"
+        }
+      },
+      "required": [
+        "term"
+      ],
+      "additionalProperties": false
+    },
+    "description": "Use to resolve project IDs from names/keywords before create/update/delete operations.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "description": "Returned Kimai records."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  {
+    "name": "kimai.lookup_activities",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "term": {
+          "type": "string",
+          "description": "Name or keyword to search"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum number of matches"
+        },
+        "visibility": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "visible",
+                "hidden",
+                "both",
+                "yes",
+                "no"
+              ]
+            }
+          ],
+          "description": "Visibility filter"
+        },
+        "customer_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Optional customer filter"
+        },
+        "customers": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Alias for customer_ids"
+        },
+        "project_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Optional project filter"
+        },
+        "projects": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Alias for project_ids"
+        },
+        "globals_only": {
+          "type": "boolean",
+          "description": "Only global activities"
+        },
+        "globalsOnly": {
+          "type": "boolean",
+          "description": "Alias for globals_only"
+        }
+      },
+      "required": [
+        "term"
+      ],
+      "additionalProperties": false
+    },
+    "description": "Use to resolve activity IDs from names/keywords before create/update/delete operations.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "description": "Returned Kimai records."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  {
+    "name": "kimai.lookup_tags",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "term": {
+          "type": "string",
+          "description": "Name or keyword to search"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum number of matches"
+        },
+        "visibility": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "visible",
+                "hidden",
+                "both",
+                "yes",
+                "no"
+              ]
+            }
+          ],
+          "description": "Visibility filter"
+        }
+      },
+      "required": [
+        "term"
+      ],
+      "additionalProperties": false
+    },
+    "description": "Use to resolve tag IDs from names/keywords before timesheet/tag write operations.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "description": "Returned Kimai records."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  {
+    "name": "kimai.get_customer",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Entity ID"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "description": "Use when a specific customer ID is known and details are needed.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.create_customer",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Customer ID (required for update)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Customer name"
+        },
+        "number": {
+          "type": "string",
+          "description": "Optional customer number/code"
+        },
+        "description": {
+          "type": "string",
+          "description": "Customer description/comment"
+        },
+        "comment": {
+          "type": "string",
+          "description": "Alias for description"
+        },
+        "visible": {
+          "type": "boolean",
+          "description": "Visibility flag"
+        },
+        "billable": {
+          "type": "boolean",
+          "description": "Default billable flag"
+        },
+        "company": {
+          "type": "string"
+        },
+        "vat_id": {
+          "type": "string"
+        },
+        "vatId": {
+          "type": "string"
+        },
+        "contact": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "fax": {
+          "type": "string"
+        },
+        "mobile": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "homepage": {
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "description": "Use when user explicitly asks to create/add a customer.",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.update_customer",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Customer ID (required for update)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Customer name"
+        },
+        "number": {
+          "type": "string",
+          "description": "Optional customer number/code"
+        },
+        "description": {
+          "type": "string",
+          "description": "Customer description/comment"
+        },
+        "comment": {
+          "type": "string",
+          "description": "Alias for description"
+        },
+        "visible": {
+          "type": "boolean",
+          "description": "Visibility flag"
+        },
+        "billable": {
+          "type": "boolean",
+          "description": "Default billable flag"
+        },
+        "company": {
+          "type": "string"
+        },
+        "vat_id": {
+          "type": "string"
+        },
+        "vatId": {
+          "type": "string"
+        },
+        "contact": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "fax": {
+          "type": "string"
+        },
+        "mobile": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "homepage": {
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "description": "Use when user explicitly asks to modify an existing customer and ID is known.",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.delete_customer",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Entity ID"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "description": "Use only when user explicitly asks to delete a customer (destructive).",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.get_project",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Entity ID"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "description": "Use when a specific project ID is known and details are needed.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.create_project",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Project ID (required for update)"
+        },
+        "customer_id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Customer ID (required for create)"
+        },
+        "customerId": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Alias for customer_id"
+        },
+        "name": {
+          "type": "string",
+          "description": "Project name"
+        },
+        "number": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "billable": {
+          "type": "boolean"
+        },
+        "order_number": {
+          "type": "string"
+        },
+        "orderNumber": {
+          "type": "string"
+        },
+        "order_date": {
+          "type": "string"
+        },
+        "orderDate": {
+          "type": "string"
+        },
+        "project_start": {
+          "type": "string"
+        },
+        "projectStart": {
+          "type": "string"
+        },
+        "project_end": {
+          "type": "string"
+        },
+        "projectEnd": {
+          "type": "string"
+        },
+        "global_activities": {
+          "type": "boolean"
+        },
+        "globalActivities": {
+          "type": "boolean"
+        },
+        "color": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "customer_id"
+          ]
+        },
+        {
+          "required": [
+            "customerId"
+          ]
+        }
+      ]
+    },
+    "description": "Use when user explicitly asks to create/add a project.",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.update_project",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Project ID (required for update)"
+        },
+        "customer_id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Customer ID (required for create)"
+        },
+        "customerId": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Alias for customer_id"
+        },
+        "name": {
+          "type": "string",
+          "description": "Project name"
+        },
+        "number": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "billable": {
+          "type": "boolean"
+        },
+        "order_number": {
+          "type": "string"
+        },
+        "orderNumber": {
+          "type": "string"
+        },
+        "order_date": {
+          "type": "string"
+        },
+        "orderDate": {
+          "type": "string"
+        },
+        "project_start": {
+          "type": "string"
+        },
+        "projectStart": {
+          "type": "string"
+        },
+        "project_end": {
+          "type": "string"
+        },
+        "projectEnd": {
+          "type": "string"
+        },
+        "global_activities": {
+          "type": "boolean"
+        },
+        "globalActivities": {
+          "type": "boolean"
+        },
+        "color": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "description": "Use when user explicitly asks to modify an existing project and ID is known.",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.delete_project",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Entity ID"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "description": "Use only when user explicitly asks to delete a project (destructive).",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.get_activity",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Entity ID"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "description": "Use when a specific activity ID is known and details are needed.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.create_activity",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Activity ID (required for update)"
+        },
+        "project_id": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Project ID, or null for global activity"
+        },
+        "projectId": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Alias for project_id"
+        },
+        "name": {
+          "type": "string",
+          "description": "Activity name"
+        },
+        "number": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "billable": {
+          "type": "boolean"
+        },
+        "color": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "description": "Use when user explicitly asks to create/add an activity.",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.update_activity",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Activity ID (required for update)"
+        },
+        "project_id": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Project ID, or null for global activity"
+        },
+        "projectId": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Alias for project_id"
+        },
+        "name": {
+          "type": "string",
+          "description": "Activity name"
+        },
+        "number": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "billable": {
+          "type": "boolean"
+        },
+        "color": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "description": "Use when user explicitly asks to modify an existing activity and ID is known.",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.delete_activity",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Entity ID"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "description": "Use only when user explicitly asks to delete an activity (destructive).",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.get_tag",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Entity ID"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "description": "Use when a specific tag ID is known and details are needed.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.create_tag",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Tag ID (required for delete)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Tag name"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "color": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "description": "Use when user explicitly asks to create/add a tag.",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.delete_tag",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Entity ID"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "description": "Use only when user explicitly asks to delete a tag (destructive).",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.get_timesheet",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Entity ID"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "description": "Use when a specific timesheet ID is known and full details are needed.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.create_timesheet",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Timesheet ID (required for update/delete/get)"
+        },
+        "project_id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Project ID"
+        },
+        "projectId": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Alias for project_id"
+        },
+        "activity_id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Activity ID"
+        },
+        "activityId": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Alias for activity_id"
+        },
+        "user_id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Owner user ID (requires permission for other users)"
+        },
+        "userId": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Alias for user_id"
+        },
+        "begin": {
+          "type": "string",
+          "description": "Begin datetime"
+        },
+        "end": {
+          "type": "string",
+          "description": "End datetime; null/empty means running"
+        },
+        "description": {
+          "type": "string"
+        },
+        "billable": {
+          "type": "boolean"
+        },
+        "exported": {
+          "type": "boolean"
+        },
+        "break": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hourly_rate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "hourlyRate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fixed_rate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fixedRate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "internal_rate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "internalRate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tags": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          ]
+        },
+        "tag_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "tag_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "required": [
+                "project_id",
+                "activity_id"
+              ]
+            },
+            {
+              "required": [
+                "project_id",
+                "activityId"
+              ]
+            },
+            {
+              "required": [
+                "projectId",
+                "activity_id"
+              ]
+            },
+            {
+              "required": [
+                "projectId",
+                "activityId"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "description": "Use when user explicitly asks to create/start a new timesheet entry.",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.update_timesheet",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Timesheet ID (required for update/delete/get)"
+        },
+        "project_id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Project ID"
+        },
+        "projectId": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Alias for project_id"
+        },
+        "activity_id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Activity ID"
+        },
+        "activityId": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Alias for activity_id"
+        },
+        "user_id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Owner user ID (requires permission for other users)"
+        },
+        "userId": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Alias for user_id"
+        },
+        "begin": {
+          "type": "string",
+          "description": "Begin datetime"
+        },
+        "end": {
+          "type": "string",
+          "description": "End datetime; null/empty means running"
+        },
+        "description": {
+          "type": "string"
+        },
+        "billable": {
+          "type": "boolean"
+        },
+        "exported": {
+          "type": "boolean"
+        },
+        "break": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hourly_rate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "hourlyRate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fixed_rate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fixedRate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "internal_rate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "internalRate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tags": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          ]
+        },
+        "tag_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "tag_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "description": "Use when user explicitly asks to edit a timesheet (description/tags/dates/etc.) and ID is known.",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.delete_timesheet",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Entity ID"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "description": "Use only when user explicitly asks to delete a timesheet (destructive).",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.restart_timesheet",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Timesheet ID to restart"
+        },
+        "copy": {
+          "type": "boolean",
+          "description": "If true, copy description/rates/tags from source"
+        },
+        "begin": {
+          "type": "string",
+          "description": "Optional restart begin datetime"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "description": "Use when user asks to restart/reopen an existing timesheet as a new running one.",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.duplicate_timesheet",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Entity ID"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "description": "Use when user asks to duplicate/copy an existing timesheet.",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.toggle_timesheet_export",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Entity ID"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "description": "Use when user explicitly asks to mark/unmark export state for one timesheet.",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured Kimai result for this tool."
+    }
+  },
+  {
+    "name": "kimai.list_recent_timesheets",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Number of results"
+        },
+        "begin": {
+          "type": "string",
+          "description": "Optional begin datetime filter"
+        }
+      },
+      "additionalProperties": false
+    },
+    "description": "Use to suggest/fetch recent work combinations for quick restart or reference.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "description": "Returned Kimai records."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+]

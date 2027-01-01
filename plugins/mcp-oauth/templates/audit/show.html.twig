@@ -1,0 +1,70 @@
+{% extends 'base.html.twig' %}
+
+{% block main %}
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title">Audit log entry #{{ log.id }}</h3>
+            <a href="{{ path('mcp_admin_audit_index') }}" class="btn btn-sm btn-outline-secondary">← back to list</a>
+        </div>
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">When</dt>
+                <dd class="col-sm-9"><code>{{ log.createdAt|date('Y-m-d H:i:s P') }}</code></dd>
+
+                <dt class="col-sm-3">User</dt>
+                <dd class="col-sm-9">{{ log.user.displayName ?? log.user.userIdentifier }} <small class="text-body-secondary">(#{{ log.user.id }})</small></dd>
+
+                <dt class="col-sm-3">OAuth client</dt>
+                <dd class="col-sm-9">
+                    {% if log.client %}
+                        {{ log.client.name }} <small class="text-body-secondary">({{ log.client.clientId }})</small>
+                    {% elseif log.clientLabel %}
+                        <span class="text-body-secondary">{{ log.clientLabel }} (deleted)</span>
+                    {% else %}
+                        <span class="text-body-secondary">—</span>
+                    {% endif %}
+                </dd>
+
+                <dt class="col-sm-3">Tool</dt>
+                <dd class="col-sm-9"><code>{{ log.toolName }}</code></dd>
+
+                <dt class="col-sm-3">Status</dt>
+                <dd class="col-sm-9">
+                    {% if log.status == 'success' %}
+                        <span class="badge bg-success-lt">success</span>
+                    {% elseif log.status == 'unauthorized' %}
+                        <span class="badge bg-warning-lt">unauthorized</span>
+                    {% else %}
+                        <span class="badge bg-danger-lt">error</span>
+                    {% endif %}
+                </dd>
+
+                {% if log.errorMessage %}
+                    <dt class="col-sm-3">Error</dt>
+                    <dd class="col-sm-9"><code class="text-danger">{{ log.errorMessage }}</code></dd>
+                {% endif %}
+
+                <dt class="col-sm-3">Duration</dt>
+                <dd class="col-sm-9">{{ log.durationMs is null ? '—' : log.durationMs ~ ' ms' }}</dd>
+
+                <dt class="col-sm-3">IP</dt>
+                <dd class="col-sm-9"><code>{{ log.ip ?? '—' }}</code></dd>
+
+                <dt class="col-sm-3">User-Agent</dt>
+                <dd class="col-sm-9"><small>{{ log.userAgent ?? '—' }}</small></dd>
+
+                <dt class="col-sm-3">Request ID</dt>
+                <dd class="col-sm-9"><code>{{ log.requestId ?? '—' }}</code></dd>
+
+                <dt class="col-sm-3">Arguments</dt>
+                <dd class="col-sm-9">
+                    {% if log.arguments %}
+                        <pre class="bg-body-tertiary text-body p-2 rounded mb-0" style="white-space: pre-wrap; word-break: break-word;">{{ log.arguments|json_encode(constant('JSON_PRETTY_PRINT') b-or constant('JSON_UNESCAPED_UNICODE')) }}</pre>
+                    {% else %}
+                        <span class="text-body-secondary">—</span>
+                    {% endif %}
+                </dd>
+            </dl>
+        </div>
+    </div>
+{% endblock %}

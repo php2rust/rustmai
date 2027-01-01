@@ -1,0 +1,45 @@
+[package]
+name = "rustmai-drehzettel"
+version = "0.4.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+description = "Kimai plugin: Drehzettel, film crew timesheets with TV FFS rules, weekly and monthly PDF"
+homepage = "https://github.com/shrippen/kimai-drehzettel-bundle"
+
+[lib]
+# There is no unit test; `compare/` has the cases.
+test = false
+doctest = false
+name = "drehzettel"
+
+[lints]
+workspace = true
+
+[dependencies]
+base64.workspace = true
+imagesize = "0.14"
+kimai-rs.workspace = true
+php2rs-compatibility-tools.workspace = true
+php2rs-doctrine-orm.workspace = true
+psr-cache.workspace = true
+rustmai-holiday = { path = "../holiday" }
+serde_json.workspace = true
+symfony-console.workspace = true
+symfony-event-dispatcher.workspace = true
+symfony-form.workspace = true
+symfony-http-foundation.workspace = true
+symfony-http-kernel.workspace = true
+symfony-mime.workspace = true
+symfony-options-resolver.workspace = true
+symfony-routing.workspace = true
+symfony-security-core.workspace = true
+symfony-security-csrf.workspace = true
+symfony-translation-contracts.workspace = true
+symfony-validator.workspace = true
+symfony_twig_bridge.workspace = true
+tracing.workspace = true
+twig.workspace = true
+
+[build-dependencies]
+plugin-build.workspace = true

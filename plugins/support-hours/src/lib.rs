@@ -90,6 +90,10 @@ impl Plugin for SupportHours {
         Ok(vec![command(command::Export)?])
     }
 
+    fn reports_priority(&self) -> i32 {
+        100
+    }
+
     fn reports(&self) -> &'static [Report] {
         &REPORTS
     }

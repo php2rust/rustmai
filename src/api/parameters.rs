@@ -24,6 +24,8 @@ pub enum Rule {
     DateTime,
     /// The same, or `Y-m-d`.
     DateOrDateTime,
+    /// `new DateTime(format: 'Y-m-d')`.
+    Date,
     /// `\d{4}-\d{2}-\d{2}`.
     Day,
 }
@@ -47,6 +49,7 @@ impl Rule {
                 });
                 parts.eq([Some(4), Some(2), Some(2)])
             }
+            Self::Date => is_date(text, "Y-m-d"),
             Self::DateTime => is_date(text, DATE_FORMAT),
             Self::DateOrDateTime => is_date(text, DATE_FORMAT) || is_date(text, "Y-m-d"),
         }

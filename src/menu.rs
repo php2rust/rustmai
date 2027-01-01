@@ -3,10 +3,13 @@
 //! `UserDetailsSubscriber.php`.
 
 use std::borrow::Cow;
+use std::cmp::Reverse;
+use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use twig::Error;
 
+use crate::doctrine::RequestDatabase;
 use crate::plugin::plugins;
 use crate::twig::object::view_object;
 use crate::user::User;
@@ -186,6 +189,8 @@ pub struct MainMenu {
     pub apps: MenuItem,
     pub admin: MenuItem,
     pub system: MenuItem,
+    /// For a plugin whose items depend on its data.
+    pub database: Arc<RequestDatabase>,
 }
 
 impl MainMenu {
@@ -194,15 +199,25 @@ impl MainMenu {
     /// # Errors
     ///
     /// What the checker or a plugin reports.
-    pub fn new(user: &Value, is_granted: Checker<'_, Error>) -> Result<Self, Error> {
-        let mut menu = Self::without_plugins(user, is_granted)?;
-        for plugin in plugins() {
+    pub fn new(
+        user: &Value,
+        database: &Arc<RequestDatabase>,
+        is_granted: Checker<'_, Error>,
+    ) -> Result<Self, Error> {
+        let mut menu = Self::without_plugins(user, database, is_granted)?;
+        let mut listeners: Vec<_> = plugins().iter().collect();
+        listeners.sort_by_key(|plugin| Reverse(plugin.menu_priority()));
+        for plugin in listeners {
             plugin.change_menu(&mut menu, is_granted)?;
         }
         Ok(menu)
     }
 
-    fn without_plugins<E>(user: &Value, is_granted: Checker<'_, E>) -> Result<Self, E> {
+    fn without_plugins<E>(
+        user: &Value,
+        database: &Arc<RequestDatabase>,
+        is_granted: Checker<'_, E>,
+    ) -> Result<Self, E> {
         let can = |attribute: &str| is_granted(attribute, &Value::Null);
         let mut main = vec![
             MenuItem::page("dashboard", "dashboard.title", "dashboard", "dashboard"),
@@ -234,6 +249,7 @@ impl MainMenu {
         }
         main.push(invoices(can)?);
         Ok(Self {
+            database: Arc::clone(database),
             main,
             apps: MenuItem::group("apps", "menu.apps", "applications"),
             admin: administration(is_granted)?,

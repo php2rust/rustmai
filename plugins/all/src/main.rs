@@ -11,6 +11,7 @@ use kimai_rs::plugin::Plugin;
 const VARIABLE: &str = "RUSTMAI_PLUGINS";
 
 /// The plugin with a name.
+#[expect(clippy::too_many_lines, reason = "one arm for each plugin")]
 fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
     Some(match name {
         "aak-saml" => Box::new(aak_saml::AakSaml),
@@ -21,6 +22,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "api-jwt" => Box::new(api_jwt::ApiJwt),
         "api-user-permissions" => Box::new(api_user_permissions::ApiUserPermissions),
         "app-push" => Box::new(app_push::AppPush),
+        "approval" => Box::new(approval::Approval),
         "archive-timesheets-command" => {
             Box::new(archive_timesheets_command::ArchiveTimesheetsCommand)
         }
@@ -41,17 +43,21 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "deduction-time" => Box::new(deduction_time::DeductionTime),
         "description-suggestions" => Box::new(description_suggestions::DescriptionSuggestions),
         "dompdf-renderer" => Box::new(dompdf_renderer::DompdfRenderer),
+        "drehzettel" => Box::new(drehzettel::Drehzettel),
         "duration-rounding" => Box::new(duration_rounding::GlorpenDuration),
         "easy-backup" => Box::new(easy_backup::EasyBackup),
         "expenses" => Box::new(expenses::Expenses),
         "fail2ban" => Box::new(fail2ban::Fail2Ban),
+        "farbfaecher" => Box::new(farbfaecher::Farbfaecher),
         "favourite-timesheet-api" => Box::new(favourite_timesheet_api::FavouriteTimesheetApi),
+        "forecast-import" => Box::new(forecast_import::ForecastImport),
         "fortnox" => Box::new(fortnox::Fortnox),
         "gitlab" => Box::new(gitlab::GitLab),
         "google-calendar" => Box::new(google_calendar::GoogleCalendar),
         "grades-reviews" => Box::new(grades_reviews::GradesReviews),
         "guidelines" => Box::new(guidelines::Guidelines),
         "happiness" => Box::new(happiness::Happiness),
+        "holiday" => Box::new(holiday::Holiday),
         "host-timezone" => Box::new(host_timezone::HostTimezone),
         "inline-edit" => Box::new(inline_edit::InlineTimesheetEdit),
         "invoice-email" => Box::new(invoice_email::InvoiceEmail),
@@ -62,6 +68,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "login-alerts" => Box::new(login_alerts::LoginAlerts),
         "loopback-auth" => Box::new(loopback_auth::LoopbackAuth),
         "management-reports" => Box::new(management_reports::ManagementReports),
+        "mcp-oauth" => Box::new(mcp_oauth::Mcp),
         "mcp-server" => Box::new(mcp_server::Mcp),
         "missing-hours" => Box::new(missing_hours::MissingHours),
         "mobile-gps" => Box::new(mobile_gps::KimaiMobileGPSInfo),
@@ -70,6 +77,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "period-insert" => Box::new(period_insert::PeriodInsert),
         "personal-calendar-pref" => Box::new(personal_calendar_pref::PersonalCalendarPref),
         "personal-tasks" => Box::new(personal_tasks::PersonalTasks),
+        "planner" => Box::new(planner::Planner),
         "pomodoro" => Box::new(pomodoro::Pomodoro),
         "project-context-report" => Box::new(project_context_report::ProjectContextReport),
         "quick-restart" => Box::new(quick_restart::QuickRestart),
@@ -77,6 +85,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "recalculate-rates" => Box::new(recalculate_rates::RecalculateRates),
         "recurring-timesheet" => Box::new(recurring_timesheet::RecurringTimesheet),
         "remote-work" => Box::new(remote_work::RemoteWork),
+        "reporting-graphs" => Box::new(reporting_graphs::ReportingGraphs),
         "resizable-columns" => Box::new(resizable_columns::ResizableColumns),
         "revenue" => Box::new(revenue::Revenue),
         "running-balance" => Box::new(running_balance::RunningBalance),

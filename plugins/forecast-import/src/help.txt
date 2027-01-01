@@ -1,0 +1,5 @@
+The Harvest personal access token is read from the FORECAST_TOKEN environment variable, else the token
+saved (encrypted) on the import screen is used, else it is asked for without echoing it. The command
+never saves a token itself. --account-id defaults to the account of the saved token.
+
+  FORECAST_TOKEN=... bin/console kimai:forecast-import --fetch --account-id=123456 --dry-run

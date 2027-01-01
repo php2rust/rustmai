@@ -1,0 +1,106 @@
+{
+  "reporting_bundle_asset": {
+    "path": "/{_locale}/reporting/bundle-assets/{name}",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ReportingGraphsBundle\\Controller\\AssetController::asset",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "report_quarterly_users": {
+    "path": "/{_locale}/reporting/users/quarter",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ReportingGraphsBundle\\Controller\\ReportUsersQuarterController::report",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "report_quarterly_users_export": {
+    "path": "/{_locale}/reporting/users/quarter_export",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ReportingGraphsBundle\\Controller\\ReportUsersQuarterController::export",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "summary_report": {
+    "path": "/{_locale}/reporting/summary",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ReportingGraphsBundle\\Controller\\SummaryController::index",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "report_user_period": {
+    "path": "/{_locale}/reporting/user/period",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ReportingGraphsBundle\\Controller\\UserPeriodController::periodByUser",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "report_user_period_export": {
+    "path": "/{_locale}/reporting/user/period_export",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ReportingGraphsBundle\\Controller\\UserPeriodController::export",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "report_user_quarter": {
+    "path": "/{_locale}/reporting/user/quarter",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ReportingGraphsBundle\\Controller\\UserQuarterController::quarterByUser",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "report_user_quarter_export": {
+    "path": "/{_locale}/reporting/user/quarter_export",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\ReportingGraphsBundle\\Controller\\UserQuarterController::export",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}

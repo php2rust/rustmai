@@ -7,6 +7,7 @@ mod activity;
 mod activity_details;
 mod activity_form;
 mod api_actions;
+mod api_documentation;
 mod api_entity;
 mod api_entity_details;
 mod api_entity_lists;
@@ -107,6 +108,7 @@ pub fn registry(services: &Arc<Services>) -> Result<Arc<ClassRegistry>, Throwabl
     let classes = [
         about::class(services),
         api_actions::class(services),
+        api_documentation::class(services),
         api_tag::class(services),
         api_team::class(services),
         activity::class(services),
