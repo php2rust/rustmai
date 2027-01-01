@@ -6,6 +6,7 @@
 use std::collections::HashMap;
 
 use php2rs_compatibility_tools::dom_html::{Attribute, Document, Kind, LoadError, load_html};
+use unicode_normalization::UnicodeNormalization;
 
 /// The start and the end of a comment for mPDF.
 const MARKER: &str = "mpdf";
@@ -16,7 +17,8 @@ const PAGE: &str = "{PAGENO}";
 /// The count of all pages in a header or footer.
 const PAGES: &str = "{nb}";
 
-/// Reads HTML of any language.
+/// Reads HTML of any language. A letter and its mark become one sign, because
+/// the text of the PDF file would lose a mark that stands alone.
 ///
 /// # Errors
 ///
@@ -24,7 +26,7 @@ const PAGES: &str = "{nb}";
 pub fn parse(html: &str) -> Result<Document, LoadError> {
     // The parser takes only ASCII letters.
     let mut source = String::with_capacity(html.len());
-    for letter in html.chars() {
+    for letter in html.nfc() {
         if letter.is_ascii() {
             source.push(letter);
         } else {

@@ -3045,6 +3045,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "umya-spreadsheet",
+ "unicode-normalization",
  "unicode-width",
  "uppsala",
  "zip 9.10.1",

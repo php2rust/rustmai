@@ -45,8 +45,6 @@ pub const ROLE_ADMIN: &str = "ROLE_ADMIN";
 pub const ROLE_SUPER_ADMIN: &str = "ROLE_SUPER_ADMIN";
 /// `User::PREFERENCE_PASSWORD_RESET`.
 pub const PASSWORD_RESET: &str = "__pw_reset__";
-/// `date_default_timezone_get()` of the container image of Kimai.
-const DEFAULT_TIMEZONE: &str = "UTC";
 /// The time in seconds before a new login changes `last_login` again.
 const LAST_LOGIN_INTERVAL: i64 = 15 * 60;
 
@@ -72,14 +70,13 @@ fn default_preferences(
         let value = text(&configuration.find(name));
         Some(value.unwrap_or_else(|| default.to_owned()))
     };
+    // The time zone of the person who looks at the user, not that of the server.
+    let timezone = default_timezone();
     let fixed = |value: &str| Some(value.to_owned());
     let mut preferences = vec![
         ("hourly_rate", fixed("0")),
         ("internal_rate", None),
-        (
-            "timezone",
-            configured("defaults.user.timezone", DEFAULT_TIMEZONE),
-        ),
+        ("timezone", configured("defaults.user.timezone", &timezone)),
         (
             "language",
             configured("defaults.user.language", locales::DEFAULT),

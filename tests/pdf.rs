@@ -144,3 +144,11 @@ fn letters_of_a_style(#[case] style: &str, #[case] text: &str, #[case] shown: &s
     let text = file(&html, &Options::default()).extract_text(&[1]).unwrap();
     assert_eq!(text.split_whitespace().collect::<Vec<_>>().join(" "), shown);
 }
+
+/// The text of the file has the mark, so that a reader can search and copy it.
+#[test]
+fn a_mark_after_its_letter() {
+    let html = "<html><body><p>Gru\u{308}\u{df}e, U\u{308}berweisung</p></body></html>";
+    let text = file(html, &Options::default()).extract_text(&[1]).unwrap();
+    assert_eq!(text.trim(), "Gr\u{fc}\u{df}e, \u{dc}berweisung");
+}
