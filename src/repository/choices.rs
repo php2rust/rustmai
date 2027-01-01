@@ -263,7 +263,7 @@ pub fn projects(
     let mut builder = manager.create_query_builder();
     let expr = builder.expr();
     builder
-        .select(vec![Value::from("p"), Value::from("c")])?
+        .select(vec![Value::from("p")])?
         .from(PROJECT, "p", None)?
         .left_join("p.customer", "c", None, None, None)?
         .add_order_by("c.name", Some("ASC".into()))?
@@ -275,6 +275,7 @@ pub fn projects(
         expr.eq("c.visible", ":customer_visible").into(),
     ])?;
     if let Some(day) = day {
+        builder.add_select(vec![Value::from("c")])?;
         add_period(&mut builder, &main, Some(day), Some(day))?;
     }
     if !customers.is_empty() {
@@ -304,6 +305,17 @@ pub enum ActivityScope<'a> {
         /// them (`isGlobalActivities()`).
         includes_global: bool,
     },
+}
+
+/// `setWithCustomer(true)`: the query of [`projects`] loads the customers too.
+/// Without them, a form that shows all projects has a query for each customer.
+///
+/// # Errors
+///
+/// The query is not valid.
+pub fn with_customers(mut projects: QueryBuilder) -> Result<QueryBuilder, Thrown> {
+    projects.add_select(vec![Value::from("c")])?;
+    Ok(projects)
 }
 
 /// The activities for this user, without the `ignored` one.

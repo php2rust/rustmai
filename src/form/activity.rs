@@ -105,7 +105,14 @@ impl ActivityEditForm {
         let (selected, customers) = (ids(project)?, ids(customer)?);
         let projects = query(&self.0, move |context| {
             let manager = context.database.manager()?;
-            choices::projects(manager, &context.viewer, &selected, &customers, None, None)
+            choices::with_customers(choices::projects(
+                manager,
+                &context.viewer,
+                &selected,
+                &customers,
+                None,
+                None,
+            )?)
         });
         let options = php_array![
             "required" => false,
