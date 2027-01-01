@@ -31,6 +31,11 @@ pub struct MenuItem {
 }
 
 impl MenuItem {
+    /// `getIdentifier()`.
+    pub const fn identifier(&self) -> &'static str {
+        self.identifier
+    }
+
     /// An item with a page.
     pub fn page(
         identifier: &'static str,

@@ -1,0 +1,8 @@
+revenue:
+    auto_pending: false
+
+kimai:
+    permissions:
+        roles:
+            ROLE_SUPER_ADMIN:
+                - 'view_invoice_revenue'

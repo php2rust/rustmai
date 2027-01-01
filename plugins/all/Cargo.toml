@@ -76,6 +76,7 @@ rustmai-recalculate-rates = { path = "../recalculate-rates" }
 rustmai-recurring-timesheet = { path = "../recurring-timesheet" }
 rustmai-remote-work = { path = "../remote-work" }
 rustmai-resizable-columns = { path = "../resizable-columns" }
+rustmai-revenue = { path = "../revenue" }
 rustmai-running-balance = { path = "../running-balance" }
 rustmai-security-headers = { path = "../security-headers" }
 rustmai-simple-accounting = { path = "../simple-accounting" }
@@ -93,6 +94,7 @@ rustmai-user-activity-report = { path = "../user-activity-report" }
 rustmai-user-preference = { path = "../user-preference" }
 rustmai-weekend-tracking = { path = "../weekend-tracking" }
 rustmai-weekly-overview = { path = "../weekly-overview" }
+rustmai-weekly-planning = { path = "../weekly-planning" }
 rustmai-weekly-targets = { path = "../weekly-targets" }
 rustmai-whatsapp-reminders = { path = "../whatsapp-reminders" }
 rustmai-working-time-lock = { path = "../working-time-lock" }

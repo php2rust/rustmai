@@ -20,9 +20,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "api-jwt" => Box::new(api_jwt::ApiJwt),
         "api-user-permissions" => Box::new(api_user_permissions::ApiUserPermissions),
         "app-push" => Box::new(app_push::AppPush),
-        "archive-timesheets-command" => {
-            Box::new(archive_timesheets_command::ArchiveTimesheetsCommand)
-        }
+        "archive-timesheets-command" => Box::new(archive_timesheets_command::ArchiveTimesheetsCommand),
         "asyntai-chatbot" => Box::new(asyntai_chatbot::AsyntaiChatbot),
         "auto-profile" => Box::new(auto_profile::AutoProfile),
         "auto-refresh" => Box::new(auto_refresh::AutoRefresh),
@@ -76,6 +74,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "recurring-timesheet" => Box::new(recurring_timesheet::RecurringTimesheet),
         "remote-work" => Box::new(remote_work::RemoteWork),
         "resizable-columns" => Box::new(resizable_columns::ResizableColumns),
+        "revenue" => Box::new(revenue::Revenue),
         "running-balance" => Box::new(running_balance::RunningBalance),
         "security-headers" => Box::new(security_headers::KimaiSecurity),
         "simple-accounting" => Box::new(simple_accounting::SimpleAccounting),
@@ -93,6 +92,7 @@ fn plugin(name: &str) -> Option<Box<dyn Plugin>> {
         "user-preference" => Box::new(user_preference::UserPreference),
         "weekend-tracking" => Box::new(weekend_tracking::WeekendTracking),
         "weekly-overview" => Box::new(weekly_overview::WeeklyOverview),
+        "weekly-planning" => Box::new(weekly_planning::WeeklyPlanning),
         "weekly-targets" => Box::new(weekly_targets::WeeklyTargets),
         "whatsapp-reminders" => Box::new(whatsapp_reminders::WhatsappReminders),
         "working-time-lock" => Box::new(working_time_lock::WorkingTimeLock),

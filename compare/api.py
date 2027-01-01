@@ -40,7 +40,7 @@ IGNORED = {"date", "server", "connection", "transfer-encoding", "content-length"
 
 
 # The token in a page: a field of a form, or a value for a script.
-TOKEN = re.compile(r'(?:data-token|name="_token" value)="([^"]+)"')
+TOKEN = re.compile(r'(?:data-token|name="_token" value|id="status-token" data-value)="([^"]+)"')
 
 
 def without_now(body: str) -> str:

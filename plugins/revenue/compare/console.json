@@ -1,0 +1,15 @@
+[
+ {
+  "name": "dry run",
+  "command": [
+   "kimai:revenue:backfill",
+   "--dry-run"
+  ]
+ },
+ {
+  "name": "backfill",
+  "command": [
+   "kimai:revenue:backfill"
+  ]
+ }
+]

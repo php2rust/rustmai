@@ -1,0 +1,572 @@
+{% extends 'base.html.twig' %}
+{% import "macros/widgets.html.twig" as widgets %}
+
+{% macro mode(field, width) %}
+    <select class="form-select" style="flex: 0 0 {{ width }}; width: {{ width }}" name="{{ field.vars.full_name }}" aria-label="{{ 'revenue.mode'|trans }}">
+        {% for choice in field.vars.choices %}
+            <option value="{{ choice.value }}"{% if choice.value == field.vars.value %} selected{% endif %}>{{ choice.label|trans }}</option>
+        {% endfor %}
+    </select>
+    {% do field.setRendered() %}
+{% endmacro %}
+
+{% macro filter_row(row) %}
+    <div class="row g-2 mt-0 revenue-filter">
+        <div class="col-md-6 col-xl-5">
+            <div class="input-group">
+                {{ _self.mode(row.commentMode, "12rem") }}
+                <input type="text" class="form-control" name="{{ row.comment.vars.full_name }}" value="{{ row.comment.vars.value }}" placeholder="{{ 'revenue.search_term'|trans }}" aria-label="{{ 'revenue.search_in'|trans }}">
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-4">
+            <div class="input-group">
+                {{ _self.mode(row.userMode, "8rem") }}
+                <select class="form-select" name="{{ row.user.vars.full_name }}" aria-label="{{ 'revenue.creator'|trans }}">
+                    <option value="">{{ 'revenue.all_users'|trans }}</option>
+                    {% for choice in row.user.vars.choices %}
+                        <option value="{{ choice.value }}"{% if choice.value == row.user.vars.value %} selected{% endif %}>{{ choice.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="col">
+            <div class="input-group">
+                <input type="text" inputmode="decimal" class="form-control{% if not row.costs.vars.valid %} is-invalid{% endif %}" name="{{ row.costs.vars.full_name }}" value="{{ row.costs.vars.value }}" placeholder="{{ 'revenue.costs_short'|trans }}" aria-label="{{ 'revenue.costs'|trans }}">
+                <span class="input-group-text">{{ row.costs.vars.money_pattern|replace({'{{ widget }}': ''})|trim }}</span>
+            </div>
+        </div>
+        <div class="col-auto">
+            <button type="button" class="btn btn-icon revenue-filter-remove" title="{{ 'revenue.filter_remove'|trans }}" aria-label="{{ 'revenue.filter_remove'|trans }}">&times;</button>
+        </div>
+        {% for name in ['comment', 'user', 'costs'] %}
+            {% for error in row[name].vars.errors %}<div class="col-12"><div class="invalid-feedback d-block">{{ error.message }}</div></div>{% endfor %}
+        {% endfor %}
+    </div>
+    {% do row.setRendered() %}
+{% endmacro %}
+
+{% macro without_date(invoices, text) %}
+    <details class="revenue-without-date">
+        <summary>{{ (text ?? 'revenue.without_date')|trans({'%count%': invoices|length}) }}</summary>
+        <div class="table-responsive bg-body text-body mt-2">
+            <table class="table table-sm table-vcenter table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>{{ 'invoice.number'|trans }}</th>
+                        <th>{{ 'revenue.invoice_date_title'|trans }}</th>
+                        <th>{{ 'customer'|trans }}</th>
+                        <th class="text-end">{{ 'revenue.gross'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for invoice in invoices %}
+                        <tr{% if is_granted('edit_invoice', invoice) %} class="modal-ajax-form open-edit" data-href="{{ path('admin_invoice_edit', {'id': invoice.id}) }}"{% endif %}>
+                            <td class="text-nowrap">{{ invoice.invoiceNumber }}</td>
+                            <td class="text-nowrap">{{ invoice.createdAt|date_short }}</td>
+                            <td>{{ invoice.customer.name }}</td>
+                            <td class="text-end text-nowrap">{{ invoice.total|money(invoice.currency) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </details>
+{% endmacro %}
+
+{% macro canceled_row(invoice, warning, is_correction, paid_at, date_missing) %}
+    <tr{% if is_granted('edit_invoice', invoice) %} class="modal-ajax-form open-edit" data-href="{{ path('admin_invoice_edit', {'id': invoice.id}) }}"{% endif %}>
+        <td class="text-nowrap">{% if is_correction %}<span class="ps-3 text-body-secondary">&#8627;</span> {% endif %}{{ invoice.invoiceNumber }}{% if is_correction %} <span class="text-body-secondary">({{ 'revenue.correction'|trans }})</span>{% endif %}</td>
+        <td class="text-nowrap">{{ invoice.createdAt|date_short }}</td>
+        <td>{{ invoice.customer.name }}</td>
+        <td>{{ ('status.' ~ invoice.status)|trans }}{% if warning %} <span class="text-warning">({{ warning|trans }})</span>{% endif %}</td>
+        <td class="text-nowrap">{% if paid_at %}{{ (is_correction ? 'revenue.canceled_refunded' : 'revenue.canceled_paid')|trans({'%date%': paid_at|date_short}) }}{% elseif date_missing %}<span class="text-warning">{{ 'revenue.canceled_date_missing'|trans }}</span>{% else %}{{ 'revenue.canceled_unpaid'|trans }}{% endif %}</td>
+        <td class="text-end text-nowrap">{{ invoice.total|money(invoice.currency) }}</td>
+    </tr>
+{% endmacro %}
+
+{% block main %}
+    <div class="card mb-3">
+        <div class="card-body">
+            {{ form_start(form, {'attr': {'id': 'revenue-form'}}) }}
+            {% if year != current_year %}<input type="hidden" name="year" value="{{ year }}">{% endif %}
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">{{ form_row(form.daterange, {'row_attr': {'class': 'mb-0'}}) }}</div>
+                <div class="col-md">
+                    <div class="form-label">{{ 'status'|trans }}</div>
+                    <div class="d-flex flex-wrap column-gap-3 py-2">
+                        {% for option in form.status %}
+                            <label class="form-check form-check-inline mb-0">
+                                <input type="checkbox" class="form-check-input" name="{{ option.vars.full_name }}" value="{{ option.vars.value }}"{% if option.vars.checked %} checked{% endif %}>
+                                <span class="form-check-label">{{ option.vars.label }}</span>
+                            </label>
+                        {% endfor %}
+                        {% do form.status.setRendered() %}
+                        {{ form_errors(form.status) }}
+                    </div>
+                </div>
+            </div>
+            <div class="row g-2 mt-2 d-none d-xl-flex" aria-hidden="true">
+                <div class="col-xl-5"><div class="form-label mb-0">{{ 'revenue.search_in'|trans }}</div></div>
+                <div class="col-xl-4"><div class="form-label mb-0">{{ 'revenue.creator'|trans }}</div></div>
+                <div class="col-xl"><div class="form-label mb-0">{{ 'revenue.costs'|trans }}</div></div>
+            </div>
+            {% set prototype = _self.filter_row(form.filters.vars.prototype) %}
+            {% set next = form.filters.children|length > 0 ? max(form.filters.children|keys) + 1 : 0 %}
+            <div id="revenue-filters" data-index="{{ next + 1 }}" data-prototype="{{ prototype|e('html_attr') }}">
+                {% for row in form.filters %}
+                    {{ _self.filter_row(row) }}
+                {% else %}
+                    {{ prototype|replace({'__name__': next})|raw }}
+                {% endfor %}
+            </div>
+            {% do form.filters.setRendered() %}
+            <div class="d-flex flex-wrap gap-3 align-items-center mt-3">
+                <button type="button" class="btn" id="revenue-filter-add"><i class="fas fa-plus me-2"></i>{{ 'revenue.filter_add'|trans }}</button>
+                <div class="text-body-secondary small" style="flex: 1 1 0; min-width: 14rem">{{ 'revenue.filter_hint'|trans }}</div>
+                <button type="submit" class="btn btn-primary">{{ 'revenue.show'|trans }}</button>
+            </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
+
+    {% if valid %}
+        {% if canceled is not empty %}
+            {{ widgets.alert('info', 'revenue.canceled'|trans({'%count%': canceled|length, '%numbers%': canceled|slice(0, 10)|join(', ') ~ (canceled|length > 10 ? ' …' : '')})) }}
+        {% endif %}
+
+        {% if query.status is empty %}
+            {{ widgets.alert('info', 'revenue.no_status'|trans) }}
+        {% elseif positions is empty %}
+            {% if revenue_status is not empty %}{{ widgets.nothing_found() }}{% endif %}
+        {% else %}
+            {% for currency, sums in currencies %}
+                <div class="row row-cards mb-3">
+                    {% for label, value in {'revenue.net': sums.total.net, 'revenue.tax': sums.total.tax, 'revenue.gross': sums.total.gross} %}
+                        <div class="col-sm-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="text-body-secondary">{{ label|trans }}{% if currencies|length > 1 %} ({{ currency }}){% endif %}</div>
+                                    <div class="h1 mb-0">{{ value|money(currency) }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {% if query.costs > 0 and currency == cost_currency %}
+                    <div class="row row-cards mb-3 revenue-costs">
+                        {% for label, value in {'revenue.costs': -query.costs, 'revenue.after_costs': sums.total.net - query.costs} %}
+                            <div class="{{ loop.first ? 'col-sm-4' : 'col-sm-8' }}">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="text-body-secondary">{{ label|trans }}</div>
+                                        <div class="h1 mb-0{% if value < 0 and not loop.first %} text-danger{% endif %}">{{ value|money(currency) }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% if filters|length > 1 %}
+                    {% set lines = filters|filter(f => f.selecting) %}
+                    {% set others = filters|filter(f => not f.selecting and f.costs > 0) %}
+                    {% set show_costs = query.costs > 0 and currency == cost_currency %}
+                    <div class="card mb-3">
+                        <div class="table-responsive">
+                            <table class="table card-table table-vcenter revenue-filter-sums">
+                                <thead>
+                                    <tr>
+                                        <th>{{ 'revenue.filter_line'|trans }}</th>
+                                        <th class="text-end">{{ 'revenue.count'|trans }}</th>
+                                        <th class="text-end">{{ 'revenue.gross'|trans }}</th>
+                                        <th class="text-end">{{ 'revenue.net'|trans }}</th>
+                                        {% if show_costs %}
+                                            <th class="text-end">{{ 'revenue.costs'|trans }}</th>
+                                            <th class="text-end">{{ 'revenue.after_costs'|trans }}</th>
+                                        {% endif %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for index, line in lines is empty ? {(-1): {'label': 'revenue.filter_all'|trans, 'costs': 0}} : lines %}
+                                        {% set sum = filter_sums[currency][index] ?? null %}
+                                        <tr>
+                                            <td>{{ line.label }}</td>
+                                            <td class="text-end">{{ sum ? sum.count : 0 }}</td>
+                                            <td class="text-end">{{ (sum ? sum.gross : 0)|money(currency) }}</td>
+                                            <td class="text-end">{{ (sum ? sum.net : 0)|money(currency) }}</td>
+                                            {% if show_costs %}
+                                                <td class="text-end">{{ (0 - line.costs)|money(currency) }}</td>
+                                                <td class="text-end">{{ ((sum ? sum.net : 0) - line.costs)|money(currency) }}</td>
+                                            {% endif %}
+                                        </tr>
+                                    {% endfor %}
+                                    {% if show_costs %}
+                                        {% for line in others %}
+                                            <tr>
+                                                <td colspan="4">{{ line.label ?: 'revenue.filter_costs_only'|trans }}</td>
+                                                <td class="text-end">{{ (0 - line.costs)|money(currency) }}</td>
+                                                <td class="text-end">{{ (0 - line.costs)|money(currency) }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    {% endif %}
+                                </tbody>
+                                <tfoot>
+                                    <tr class="fw-bold">
+                                        <td>{{ 'revenue.total'|trans }}</td>
+                                        <td class="text-end">{{ sums.total.count }}</td>
+                                        <td class="text-end">{{ sums.total.gross|money(currency) }}</td>
+                                        <td class="text-end">{{ sums.total.net|money(currency) }}</td>
+                                        {% if show_costs %}
+                                            <td class="text-end">{{ (0 - query.costs)|money(currency) }}</td>
+                                            <td class="text-end">{{ (sums.total.net - query.costs)|money(currency) }}</td>
+                                        {% endif %}
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if revenue_status|length > 1 %}
+                    <div class="card mb-3">
+                        <div class="table-responsive">
+                            <table class="table card-table table-vcenter revenue-status">
+                                <thead>
+                                    <tr>
+                                        <th>{{ 'status'|trans }}</th>
+                                        <th class="text-end">{{ 'revenue.count'|trans }}</th>
+                                        <th class="text-end">{{ 'revenue.net'|trans }}</th>
+                                        <th class="text-end">{{ 'revenue.tax'|trans }}</th>
+                                        <th class="text-end">{{ 'revenue.gross'|trans }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for name, label in labels|filter((l, n) => sums.status[n] is defined) %}
+                                        <tr>
+                                            <td>{{ label }}</td>
+                                            <td class="text-end">{{ sums.status[name].count }}</td>
+                                            <td class="text-end">{{ sums.status[name].net|money(currency) }}</td>
+                                            <td class="text-end">{{ sums.status[name].tax|money(currency) }}</td>
+                                            <td class="text-end">{{ sums.status[name].gross|money(currency) }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                    <tr class="fw-bold">
+                                        <td>{{ 'revenue.total'|trans }}</td>
+                                        <td class="text-end">{{ sums.total.count }}</td>
+                                        <td class="text-end">{{ sums.total.net|money(currency) }}</td>
+                                        <td class="text-end">{{ sums.total.tax|money(currency) }}</td>
+                                        <td class="text-end">{{ sums.total.gross|money(currency) }}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+            {% if has_open or has_partial %}
+                <p class="text-body-secondary">
+                    {% if has_open %}{{ 'revenue.hint_open'|trans }}{% endif %}
+                    {% if has_partial %}{{ 'revenue.hint_partial'|trans }}{% endif %}
+                </p>
+            {% endif %}
+        {% endif %}
+
+        {% if without_date is not empty %}
+            <div class="alert alert-warning d-block" id="revenue-undated">{{ _self.without_date(without_date) }}</div>
+        {% endif %}
+
+        {% if faulty is not empty %}
+            <div class="alert alert-danger d-block" id="revenue-faulty">{{ _self.without_date(faulty, 'revenue.faulty') }}</div>
+        {% endif %}
+    {% endif %}
+
+    {% if write_offs is not null %}
+        <div class="card mb-3" id="revenue-write-off">
+            <div class="card-header"><h3 class="card-title">{{ 'revenue.write_off'|trans }} ({{ write_offs.rows|length }})</h3></div>
+            {% if write_offs.rows is not empty %}
+                <div class="table-responsive">
+                    <table class="table table-sm card-table table-vcenter table-hover dataTable revenue-sortable revenue-write-off" data-name="write-off">
+                        <thead>
+                            <tr>
+                                <th>{{ 'invoice_payment.write_off_date'|trans }}</th>
+                                <th>{{ 'invoice.number'|trans }}</th>
+                                <th>{{ 'revenue.invoice_date_title'|trans }}</th>
+                                <th>{{ 'customer'|trans }}</th>
+                                <th class="text-end">{{ 'invoice_payment.paid_amount'|trans }}</th>
+                                <th class="text-end">{{ 'revenue.net'|trans }}</th>
+                                <th class="text-end">{{ 'revenue.tax'|trans }}</th>
+                                <th class="text-end">{{ 'revenue.gross'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in write_offs.rows %}
+                                <tr{% if is_granted('edit_invoice', row.invoice) %} class="modal-ajax-form open-edit" data-href="{{ path('admin_invoice_edit', {'id': row.invoice.id}) }}"{% endif %}>
+                                    <td class="text-nowrap" data-sort="{{ row.date|date('Y-m-d', false) }}">{{ row.date|date_short }}</td>
+                                    <td class="text-nowrap">{{ row.invoice.invoiceNumber }}</td>
+                                    <td class="text-nowrap" data-sort="{{ row.invoice.createdAt|date('Y-m-d', false) }}">{{ row.invoice.createdAt|date_short }}</td>
+                                    <td>{{ row.invoice.customer.name }}{% if row.invoice.comment is not empty %}<div class="text-body-secondary small">{{ row.invoice.comment|u.truncate(80, '…') }}</div>{% endif %}</td>
+                                    <td class="text-end text-nowrap" data-sort="{{ row.paid }}">{{ row.paid|money(row.invoice.currency) }}</td>
+                                    <td class="text-end text-nowrap" data-sort="{{ (row.gross - row.tax) }}">{{ (row.gross - row.tax)|money(row.invoice.currency) }}</td>
+                                    <td class="text-end text-nowrap" data-sort="{{ row.tax }}">{{ row.tax|money(row.invoice.currency) }}</td>
+                                    <td class="text-end text-nowrap" data-sort="{{ row.gross }}">{{ row.gross|money(row.invoice.currency) }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            {% for currency, sum in write_offs.totals %}
+                                <tr class="fw-bold">
+                                    <td colspan="5">{{ 'revenue.write_off_total'|trans }}</td>
+                                    <td class="text-end">{{ sum.net|money(currency) }}</td>
+                                    <td class="text-end">{{ sum.tax|money(currency) }}</td>
+                                    <td class="text-end">{{ sum.gross|money(currency) }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tfoot>
+                    </table>
+                </div>
+            {% endif %}
+            <div class="card-footer text-body-secondary">{{ 'revenue.write_off_hint'|trans }}</div>
+        </div>
+    {% endif %}
+
+    {% if cancellations is not null %}
+        <div class="card mb-3" id="revenue-canceled">
+            <div class="card-header"><h3 class="card-title">{{ 'revenue.canceled_invoices'|trans }} ({{ cancellations.rows|length }})</h3></div>
+            {% if cancellations.rows is not empty %}
+                <div class="table-responsive">
+                    <table class="table table-sm card-table table-vcenter table-hover revenue-canceled">
+                        <thead>
+                            <tr>
+                                <th>{{ 'invoice.number'|trans }}</th>
+                                <th>{{ 'revenue.invoice_date_title'|trans }}</th>
+                                <th>{{ 'customer'|trans }}</th>
+                                <th>{{ 'status'|trans }}</th>
+                                <th>{{ 'revenue.canceled_payment'|trans }}</th>
+                                <th class="text-end">{{ 'revenue.gross'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in cancellations.rows %}
+                                {{ _self.canceled_row(row.invoice, row.corrections is empty and row.invoice.total > 0 ? 'revenue.canceled_missing' : null, false, row.paid_at, row.paid) }}
+                                {% for correction in row.corrections %}
+                                    {{ _self.canceled_row(correction, null, true, correction.isPending or correction.isNew ? null : correction.paymentDate, row.paid and not (correction.isPending or correction.isNew)) }}
+                                {% endfor %}
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            {% for currency, value in cancellations.difference %}
+                                <tr class="fw-bold">
+                                    <td colspan="5">{{ 'revenue.canceled_difference'|trans }}</td>
+                                    <td class="text-end">{{ value|money(currency) }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tfoot>
+                    </table>
+                </div>
+            {% endif %}
+            <div class="card-footer text-body-secondary">
+                {{ 'revenue.canceled_hint'|trans }}
+                {% if cancellations.unlinked is not empty %}
+                    <div class="mt-2" id="revenue-unlinked">{{ _self.without_date(cancellations.unlinked, 'revenue.canceled_unlinked') }}</div>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
+    {# Monatsübersicht: immer sichtbar, ganzes Jahr, sonst mit denselben Filtern wie die Auswahl #}
+    {% set selection = app.request.query.all|filter((v, k) => k in ['daterange', 'status', 'filters', 'comment', 'commentMode', 'user', 'userMode', 'costs']) %}
+    <div class="card mb-3" id="revenue-year">
+        <div class="card-header">
+            <h3 class="card-title">{{ 'revenue.by_month'|trans({'%year%': year}) }}</h3>
+            <div class="card-actions btn-list">
+                <a class="btn btn-sm" href="{{ path('invoice_revenue', selection|merge({'year': year - 1})) }}#revenue-year">&lsaquo; {{ year - 1 }}</a>
+                <a class="btn btn-sm" href="{{ path('invoice_revenue', selection|merge({'year': year + 1})) }}#revenue-year">{{ year + 1 }} &rsaquo;</a>
+            </div>
+        </div>
+        {% for currency, data in monthly.currencies %}
+            <div class="table-responsive">
+                <table class="table table-sm card-table table-vcenter revenue-months">
+                    <thead>
+                        <tr>
+                            <th>{{ 'revenue.month'|trans }}{% if monthly.currencies|length > 1 %} ({{ currency }}){% endif %}</th>
+                            <th class="text-end">{{ 'revenue.net'|trans }}</th>
+                            <th class="text-end">{{ 'revenue.tax'|trans }}</th>
+                            <th class="text-end">{{ 'revenue.gross'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for month, sum in data.months %}
+                            <tr{% if sum.count == 0 %} class="text-body-secondary"{% endif %}>
+                                <td>{{ date(year ~ '-' ~ month ~ '-01')|month_name }}</td>
+                                <td class="text-end">{{ sum.net|money(currency) }}</td>
+                                <td class="text-end">{{ sum.tax|money(currency) }}</td>
+                                <td class="text-end">{{ sum.gross|money(currency) }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="fw-bold">
+                            <td>{{ 'revenue.total'|trans }} {{ year }}</td>
+                            <td class="text-end">{{ data.total.net|money(currency) }}</td>
+                            <td class="text-end">{{ data.total.tax|money(currency) }}</td>
+                            <td class="text-end">{{ data.total.gross|money(currency) }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        {% endfor %}
+        <div class="card-footer text-body-secondary">
+            {% set active = filters|filter(f => f.label is not empty) %}
+            {% if active is not empty %}<strong>{{ 'revenue.filtered'|trans }}: {{ active|map(f => f.label)|join('; ') }}.</strong>{% endif %}
+            {% if revenue_status is empty %}
+                {{ 'revenue.month_no_status'|trans({'%status%': labels|filter((l, n) => n not in ['canceled', 'written_off'])|join(', ')}) }}
+            {% else %}
+                {{ 'revenue.by_month_hint'|trans({'%status%': labels|filter((l, n) => n in revenue_status)|join(', ')}) }}
+                {% if has_open %}{{ 'revenue.hint_open'|trans }}{% endif %}
+                {% if has_partial %}{{ 'revenue.hint_partial_month'|trans }}{% endif %}
+            {% endif %}
+            {% if monthly.canceled is not empty %}
+                {{ 'revenue.canceled'|trans({'%count%': monthly.canceled|length, '%numbers%': monthly.canceled|slice(0, 10)|join(', ') ~ (monthly.canceled|length > 10 ? ' …' : '')}) }}
+            {% endif %}
+        </div>
+    </div>
+
+    {% if valid and positions is not empty %}
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">{{ 'revenue.invoices'|trans }} ({{ positions|length }})</h3></div>
+            <div class="table-responsive">
+                <table class="table card-table table-vcenter table-hover dataTable revenue-sortable revenue-invoices" data-name="invoices">
+                    <thead>
+                        <tr>
+                            <th>{{ (not has_open ? 'invoice.payment_date' : (has_payments ? 'revenue.date' : 'revenue.invoice_date_title'))|trans }}</th>
+                            <th>{{ 'invoice.number'|trans }}</th>
+                            <th>{{ 'customer'|trans }}</th>
+                            <th>{{ 'revenue.creator'|trans }}</th>
+                            <th>{{ 'status'|trans }}</th>
+                            <th class="text-end">{{ 'revenue.net'|trans }}</th>
+                            <th class="text-end">{{ 'revenue.tax'|trans }}</th>
+                            <th class="text-end">{{ 'revenue.gross'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in positions %}
+                            <tr{% if is_granted('edit_invoice', row.invoice) %} class="modal-ajax-form open-edit" data-href="{{ path('admin_invoice_edit', {'id': row.invoice.id}) }}"{% endif %}>
+                                <td class="text-nowrap" data-sort="{{ row.date|date('Y-m-d', false) }}">{{ row.date|date_short }}{% if not row.byPayment and has_payments %} <span class="text-body-secondary">({{ 'revenue.invoice_date'|trans }})</span>{% endif %}</td>
+                                <td class="text-nowrap">{{ row.invoice.invoiceNumber }}{% if row.invoice.metaField('credit_note').value ?? null == '1' %}<div class="text-body-secondary small">{{ 'invoice_payment.credit_badge'|trans }}</div>{% endif %}{% if row.correctionOf %}<div class="text-body-secondary small">{{ 'revenue.correction_of'|trans({'%number%': row.correctionOf}) }}</div>{% endif %}</td>
+                                <td>{{ row.invoice.customer.name }}{% if row.invoice.comment is not empty %}<div class="text-body-secondary small">{{ row.invoice.comment|u.truncate(80, '…') }}</div>{% endif %}</td>
+                                <td>{{ row.invoice.user.displayName }}</td>
+                                <td>{{ labels[row.status] }}{% if row.isRest %} <span class="text-body-secondary">({{ (row.byPayment ? 'revenue.final_payment' : 'revenue.rest')|trans }})</span>{% elseif row.isOverpayment %} <span class="text-body-secondary">({{ 'revenue.overpayment'|trans }})</span>{% elseif row.isInstallment and row.status == 'paid' %} <span class="text-body-secondary">({{ 'invoice_payment.status.partial'|trans }})</span>{% endif %}{% if faulty[row.invoice.id] is defined %} <span class="badge bg-danger text-white" title="{{ 'revenue.faulty_title'|trans }}">{{ 'revenue.faulty_badge'|trans }}</span>{% endif %}</td>
+                                <td class="text-end text-nowrap" data-sort="{{ row.net }}">{{ row.net|money(row.invoice.currency) }}</td>
+                                <td class="text-end text-nowrap" data-sort="{{ row.tax }}">{{ row.tax|money(row.invoice.currency) }}</td>
+                                <td class="text-end text-nowrap" data-sort="{{ row.gross }}">{{ row.gross|money(row.invoice.currency) }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        // Filterzeilen hinzufügen und entfernen
+        (() => {
+            const list = document.getElementById('revenue-filters');
+            const add = () => {
+                list.insertAdjacentHTML('beforeend', list.dataset.prototype.replaceAll('__name__', list.dataset.index++));
+                return list.lastElementChild;
+            };
+            document.getElementById('revenue-filter-add').addEventListener('click', () => add().querySelector('input').focus());
+            list.addEventListener('click', (event) => {
+                const button = event.target.closest('.revenue-filter-remove');
+                if (button === null) {
+                    return;
+                }
+                button.closest('.revenue-filter').remove();
+                if (list.querySelector('.revenue-filter') === null) {
+                    add();
+                }
+            });
+        })();
+
+        // Sortieren per Klick auf die Spaltenüberschrift, Darstellung wie in der Rechnungshistorie.
+        // Die Klasse "sortable" fehlt absichtlich, sonst würde Kimais Filterleiste reagieren.
+        document.querySelectorAll('.revenue-sortable').forEach((table) => {
+            const key = 'revenue.sort.' + table.dataset.name;
+            const headers = [...table.tHead.rows[0].cells];
+            const body = table.tBodies[0];
+            const rows = [...body.rows];
+            const collator = new Intl.Collator(document.documentElement.lang || 'en', {numeric: true, sensitivity: 'base'});
+            const value = (row, column) => row.cells[column].dataset.sort ?? row.cells[column].textContent.trim();
+            const isNumber = (column) => headers[column].classList.contains('text-end');
+
+            const sort = (column, direction) => {
+                const factor = direction === 'asc' ? 1 : -1;
+                // bei Gleichstand bleibt die ursprüngliche Reihenfolge
+                body.append(...[...rows].sort((a, b) => factor * (isNumber(column)
+                    ? Number(value(a, column)) - Number(value(b, column))
+                    : collator.compare(value(a, column), value(b, column)))));
+                headers.forEach((header, index) => {
+                    header.classList.remove('sorting', 'sorting_asc', 'sorting_desc');
+                    header.classList.add(index === column ? 'sorting_' + direction : 'sorting');
+                    if (index === column) {
+                        header.setAttribute('aria-sort', direction === 'asc' ? 'ascending' : 'descending');
+                    } else {
+                        header.removeAttribute('aria-sort');
+                    }
+                });
+            };
+
+            headers.forEach((header, column) => {
+                header.tabIndex = 0;
+                const toggle = () => {
+                    const direction = header.classList.contains('sorting_asc') ? 'desc' : 'asc';
+                    sort(column, direction);
+                    try {
+                        window.sessionStorage.setItem(key, JSON.stringify([column, direction]));
+                    } catch (error) {
+                        // ohne Speicher gilt die Sortierung nur bis zum Neuladen
+                    }
+                };
+                header.addEventListener('click', toggle);
+                header.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        toggle();
+                    }
+                });
+            });
+
+            // ohne eigene Wahl: neuestes Datum zuerst, so liefert es der Server
+            let saved = null;
+            try {
+                saved = JSON.parse(window.sessionStorage.getItem(key));
+            } catch (error) {
+                // siehe oben
+            }
+            if (Array.isArray(saved) && headers[saved[0]] !== undefined && ['asc', 'desc'].includes(saved[1])) {
+                sort(saved[0], saved[1]);
+            } else {
+                sort(0, 'desc');
+            }
+        });
+
+        // nach dem Speichern im Dialog neu laden und die zuvor geöffnete Liste wieder aufklappen
+        document.addEventListener('kimai.invoiceUpdate', () => {
+            const open = document.querySelector('.revenue-without-date[open]');
+            if (open !== null) {
+                window.location.hash = open.parentElement.id;
+            }
+            window.location.reload();
+        });
+        if (window.location.hash.startsWith('#revenue-undated')) {
+            document.getElementById(window.location.hash.substring(1))?.querySelector('details')?.setAttribute('open', 'open');
+        }
+    </script>
+{% endblock %}

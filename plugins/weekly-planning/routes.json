@@ -1,0 +1,93 @@
+{
+  "weekly_planning_assignments": {
+    "path": "/{_locale}/weekly-planning/assignments",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\WeeklyPlanningBundle\\Controller\\AssignmentsController::index",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "weekly_planning_assignments_export": {
+    "path": "/{_locale}/weekly-planning/assignments/export",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\WeeklyPlanningBundle\\Controller\\AssignmentsController::export",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "weekly_planning_deviations": {
+    "path": "/{_locale}/weekly-planning/deviations",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\WeeklyPlanningBundle\\Controller\\DeviationsController::index",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "weekly_planning_deviations_export": {
+    "path": "/{_locale}/weekly-planning/deviations/export",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\WeeklyPlanningBundle\\Controller\\DeviationsController::export",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "weekly_planning": {
+    "path": "/{_locale}/weekly-planning",
+    "methods": [
+      "GET"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\WeeklyPlanningBundle\\Controller\\PlanningController::index",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "weekly_planning_save": {
+    "path": "/{_locale}/weekly-planning/save",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\WeeklyPlanningBundle\\Controller\\PlanningController::save",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  },
+  "weekly_planning_status": {
+    "path": "/{_locale}/weekly-planning/status",
+    "methods": [
+      "POST"
+    ],
+    "defaults": {
+      "_controller": "KimaiPlugin\\WeeklyPlanningBundle\\Controller\\PlanningController::status",
+      "_locale": "en"
+    },
+    "requirements": {
+      "_locale": "%app_locales%"
+    }
+  }
+}

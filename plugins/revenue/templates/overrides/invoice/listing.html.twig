@@ -1,0 +1,16 @@
+{# Rechnungshistorie: ergänzt unter der Rechnungsnummer die verknüpfte Korrektur bzw. das Original.
+   Alles andere kommt unverändert aus Kimais Vorlage. Sieht die Nummer dort einmal anders aus, fehlt nur der Zusatz. #}
+{% extends '@KimaiCore/invoice/listing.html.twig' %}
+
+{% block datatable_row %}
+    {% import "macros/widgets.html.twig" as widgets %}
+    {% set row %}{{ parent() }}{% endset %}
+    {% set note = entry.metaField('correction_note').value ?? '' %}
+    {% if note != '' %}
+        {% set number = widgets.label(entry.invoiceNumber, 'default')|trim %}
+        {% set hint %}<div class="invoice-correction text-body-secondary small text-nowrap mt-1">{{ note }}</div>{% endset %}
+        {{ row|replace({(number): number ~ hint})|raw }}
+    {% else %}
+        {{ row }}
+    {% endif %}
+{% endblock %}

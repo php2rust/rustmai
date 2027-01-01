@@ -7252,6 +7252,7 @@ dependencies = [
  "rustmai-recurring-timesheet",
  "rustmai-remote-work",
  "rustmai-resizable-columns",
+ "rustmai-revenue",
  "rustmai-running-balance",
  "rustmai-security-headers",
  "rustmai-simple-accounting",
@@ -7269,6 +7270,7 @@ dependencies = [
  "rustmai-user-preference",
  "rustmai-weekend-tracking",
  "rustmai-weekly-overview",
+ "rustmai-weekly-planning",
  "rustmai-weekly-targets",
  "rustmai-whatsapp-reminders",
  "rustmai-working-time-lock",
@@ -7399,6 +7401,29 @@ version = "1.0.1"
 dependencies = [
  "kimai-rs",
  "php2rs-twigphp-twig",
+]
+
+[[package]]
+name = "rustmai-revenue"
+version = "1.0.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-options-resolver",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-rustfony-validator",
+ "php2rs-twigphp-string-extra",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+ "serde",
+ "serde_json",
+ "unicode-normalization",
 ]
 
 [[package]]
@@ -7617,6 +7642,25 @@ dependencies = [
  "php2rs-doctrine-orm",
  "php2rs-rustfony-http-foundation",
  "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-twig-bridge",
+ "php2rs-twigphp-twig",
+ "plugin-build",
+]
+
+[[package]]
+name = "rustmai-weekly-planning"
+version = "0.3.0"
+dependencies = [
+ "kimai-rs",
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-routing",
+ "php2rs-rustfony-security-csrf",
+ "php2rs-rustfony-translation",
+ "php2rs-rustfony-translation-contracts",
  "php2rs-rustfony-twig-bridge",
  "php2rs-twigphp-twig",
  "plugin-build",

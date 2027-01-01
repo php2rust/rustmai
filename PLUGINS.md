@@ -65,7 +65,7 @@ the comparison in `plugins/NAME/compare/`.
 | `Resources/config/routes.yaml` | `routes`, as JSON |
 | `Controller/` | `controllers` |
 | `Resources/views/` | `templates`; `build.rs` compiles the directory `templates` |
-| a template of Kimai that the plugin replaces with its own | the same path below `templates/overrides/`, such as `templates/overrides/timesheet/index.html.twig` |
+| a template of Kimai that the plugin replaces with its own | the same path below `templates/overrides/`, such as `templates/overrides/timesheet/index.html.twig`. It can extend the replaced one as `@KimaiCore/timesheet/index.html.twig` |
 | `getFunctions()` of a Twig extension | `plugin_build::plugin_with_functions` in `build.rs`, in place of `plugin` |
 | `twig.form_themes` that `prepend()` adds | `form_themes` |
 | `Resources/translations/` | `translations`; `build.rs` lists the directory `translations` |

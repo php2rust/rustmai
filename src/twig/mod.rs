@@ -84,13 +84,29 @@ fn default_themes() -> Vec<Value> {
     themes.map(Value::from).collect()
 }
 
+/// The namespace with the templates of the application that plugins replace.
+const CORE: &[u8] = b"@KimaiCore/";
+
 /// The templates of the application and of the plugins, and the form themes of
 /// Symfony. The loader takes the first one with a name, so a plugin can replace
-/// a template of the application.
+/// a template of the application. The replaced one is still in [`CORE`], so the
+/// plugin can extend it.
 static TEMPLATES: LazyLock<Vec<CompiledEntry>> = LazyLock::new(|| {
-    let plugins = plugins().iter().map(|plugin| plugin.templates());
+    let plugins = plugins().iter().flat_map(|plugin| plugin.templates());
+    let plugins: Vec<CompiledEntry> = plugins.copied().collect();
+    let replaced: HashSet<&[u8]> = plugins.iter().map(|entry| entry.0).collect();
+    let originals = templates::TEMPLATES.iter();
+    let originals = originals.filter(|entry| replaced.contains(entry.0));
+    let originals: Vec<CompiledEntry> = originals
+        .map(|&(name, index, template, source)| {
+            // The program has each template one time.
+            let name: &'static [u8] = [CORE, name].concat().leak();
+            (name, index, template, source)
+        })
+        .collect();
     let known = [templates::TEMPLATES, form_themes()];
-    plugins.chain(known).flatten().copied().collect()
+    let known = known.into_iter().flatten().copied();
+    plugins.into_iter().chain(known).chain(originals).collect()
 });
 
 /// The extension with the callables of `callables.rs`, and what they read.

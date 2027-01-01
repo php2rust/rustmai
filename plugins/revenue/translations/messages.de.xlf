@@ -1,0 +1,435 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="de" datatype="plaintext" original="messages.en.xlf">
+    <body>
+      <trans-unit id="invoice_payment.add" resname="invoice_payment.add">
+        <source>invoice_payment.add</source>
+        <target>Weitere Zahlung</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.amount" resname="invoice_payment.amount">
+        <source>invoice_payment.amount</source>
+        <target>Betrag</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.error.amount_required" resname="invoice_payment.error.amount_required">
+        <source>invoice_payment.error.amount_required</source>
+        <target>Bitte einen Betrag größer als 0 eingeben.</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.error.date_required" resname="invoice_payment.error.date_required">
+        <source>invoice_payment.error.date_required</source>
+        <target>Bitte das Datum der Zahlung eingeben.</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.error.fully_paid" resname="invoice_payment.error.fully_paid">
+        <source>invoice_payment.error.fully_paid</source>
+        <target>Die Zahlungen ergeben den vollen Rechnungsbetrag. Bitte den Status „Bezahlt“ wählen.</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.error.payment_required" resname="invoice_payment.error.payment_required">
+        <source>invoice_payment.error.payment_required</source>
+        <target>Bitte mindestens eine Zahlung mit Datum und Betrag eintragen.</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.error.payments_exist" resname="invoice_payment.error.payments_exist">
+        <source>invoice_payment.error.payments_exist</source>
+        <target>Zu dieser Rechnung sind Zahlungen erfasst. Bitte „Teilzahlung“ wählen oder die Zahlungen entfernen.</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.open_amount" resname="invoice_payment.open_amount">
+        <source>invoice_payment.open_amount</source>
+        <target>Offener Betrag</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.paid_amount" resname="invoice_payment.paid_amount">
+        <source>invoice_payment.paid_amount</source>
+        <target>Bezahlter Betrag</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.payments" resname="invoice_payment.payments">
+        <source>invoice_payment.payments</source>
+        <target>Zahlungen</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.payments_help" resname="invoice_payment.payments_help">
+        <source>invoice_payment.payments_help</source>
+        <target>Jede eingegangene Zahlung mit Datum und Betrag erfassen, der Status passt sich an. Beim Status „Bezahlt“ wird der offene Betrag mit dem heutigen Datum ergänzt, das Datum bitte bei Bedarf ändern.</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.remove" resname="invoice_payment.remove">
+        <source>invoice_payment.remove</source>
+        <target>Zahlung entfernen</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.status.partial" resname="invoice_payment.status.partial">
+        <source>invoice_payment.status.partial</source>
+        <target>Teilzahlung</target>
+      </trans-unit>
+      <trans-unit id="revenue.canceled" resname="revenue.canceled">
+        <source>revenue.canceled</source>
+        <target>Stornierte Rechnungen ohne verknüpfte Korrekturrechnung, aber mit Zahlungen im Zeitraum, nicht enthalten: %count% (%numbers%).</target>
+      </trans-unit>
+      <trans-unit id="revenue.count" resname="revenue.count">
+        <source>revenue.count</source>
+        <target>Anzahl</target>
+      </trans-unit>
+      <trans-unit id="revenue.date" resname="revenue.date">
+        <source>revenue.date</source>
+        <target>Datum</target>
+      </trans-unit>
+      <trans-unit id="revenue.final_payment" resname="revenue.final_payment">
+        <source>revenue.final_payment</source>
+        <target>Restzahlung</target>
+      </trans-unit>
+      <trans-unit id="revenue.gross" resname="revenue.gross">
+        <source>revenue.gross</source>
+        <target>Brutto</target>
+      </trans-unit>
+      <trans-unit id="revenue.hint_open" resname="revenue.hint_open">
+        <source>revenue.hint_open</source>
+        <target>Unbezahlte Beträge haben noch kein Zahlungsdatum und stehen deshalb im Monat ihres Rechnungsdatums.</target>
+      </trans-unit>
+      <trans-unit id="revenue.hint_partial" resname="revenue.hint_partial">
+        <source>revenue.hint_partial</source>
+        <target>Teilzahlungen werden nach dem Datum des Zahlungseingangs erfasst. Begleichen alle Teilzahlungen im gewählten Zeitraum die Rechnung vollständig, werden sie dem Status „Bezahlt“ zugeordnet.</target>
+      </trans-unit>
+      <trans-unit id="revenue.invoice_date" resname="revenue.invoice_date">
+        <source>revenue.invoice_date</source>
+        <target>Rechnungsdatum</target>
+      </trans-unit>
+      <trans-unit id="revenue.invoices" resname="revenue.invoices">
+        <source>revenue.invoices</source>
+        <target>Posten im ausgewählten Zeitraum</target>
+      </trans-unit>
+      <trans-unit id="revenue.net" resname="revenue.net">
+        <source>revenue.net</source>
+        <target>Netto</target>
+      </trans-unit>
+      <trans-unit id="revenue.no_status" resname="revenue.no_status">
+        <source>revenue.no_status</source>
+        <target>Bitte mindestens einen Rechnungsstatus auswählen.</target>
+      </trans-unit>
+      <trans-unit id="revenue.rest" resname="revenue.rest">
+        <source>revenue.rest</source>
+        <target>offener Rest</target>
+      </trans-unit>
+      <trans-unit id="revenue.show" resname="revenue.show">
+        <source>revenue.show</source>
+        <target>Anzeigen</target>
+      </trans-unit>
+      <trans-unit id="revenue.tax" resname="revenue.tax">
+        <source>revenue.tax</source>
+        <target>USt</target>
+      </trans-unit>
+      <trans-unit id="revenue.title" resname="revenue.title">
+        <source>revenue.title</source>
+        <target>Umsatz</target>
+      </trans-unit>
+      <trans-unit id="revenue.total" resname="revenue.total">
+        <source>revenue.total</source>
+        <target>Gesamt</target>
+      </trans-unit>
+      <trans-unit id="revenue.without_date" resname="revenue.without_date">
+        <source>revenue.without_date</source>
+        <target>Nicht enthalten, weil das Zahlungsdatum fehlt: %count% Rechnungen. Liste anzeigen und zum Nachtragen eine Zeile anklicken.</target>
+      </trans-unit>
+      <trans-unit id="revenue.month" resname="revenue.month">
+        <source>revenue.month</source>
+        <target>Monat</target>
+      </trans-unit>
+      <trans-unit id="revenue.by_month" resname="revenue.by_month">
+        <source>revenue.by_month</source>
+        <target>Umsatz %year% nach Monaten</target>
+      </trans-unit>
+      <trans-unit id="revenue.by_month_hint" resname="revenue.by_month_hint">
+        <source>revenue.by_month_hint</source>
+        <target>Berücksichtigter Status: %status%. Der oben gewählte Zeitraum gilt hier nicht, angezeigt wird immer das ganze Jahr.</target>
+      </trans-unit>
+      <trans-unit id="revenue.mode" resname="revenue.mode">
+        <source>revenue.mode</source>
+        <target>Filterart</target>
+      </trans-unit>
+      <trans-unit id="revenue.mode.contains" resname="revenue.mode.contains">
+        <source>revenue.mode.contains</source>
+        <target>enthält</target>
+      </trans-unit>
+      <trans-unit id="revenue.mode.contains_not" resname="revenue.mode.contains_not">
+        <source>revenue.mode.contains_not</source>
+        <target>enthält nicht</target>
+      </trans-unit>
+      <trans-unit id="revenue.mode.only" resname="revenue.mode.only">
+        <source>revenue.mode.only</source>
+        <target>nur</target>
+      </trans-unit>
+      <trans-unit id="revenue.mode.exclude" resname="revenue.mode.exclude">
+        <source>revenue.mode.exclude</source>
+        <target>ohne</target>
+      </trans-unit>
+      <trans-unit id="revenue.creator" resname="revenue.creator">
+        <source>revenue.creator</source>
+        <target>Erstellt von</target>
+      </trans-unit>
+      <trans-unit id="revenue.all_users" resname="revenue.all_users">
+        <source>revenue.all_users</source>
+        <target>Alle Benutzer</target>
+      </trans-unit>
+      <trans-unit id="revenue.costs" resname="revenue.costs">
+        <source>revenue.costs</source>
+        <target>Kosten (netto)</target>
+      </trans-unit>
+      <trans-unit id="revenue.after_costs" resname="revenue.after_costs">
+        <source>revenue.after_costs</source>
+        <target>Netto nach Abzug der Kosten</target>
+      </trans-unit>
+      <trans-unit id="revenue.filtered" resname="revenue.filtered">
+        <source>revenue.filtered</source>
+        <target>Gefiltert</target>
+      </trans-unit>
+      <trans-unit id="revenue.filter.comment_only" resname="revenue.filter.comment_only">
+        <source>revenue.filter.comment_only</source>
+        <target>Beschreibung oder Kunde enthält „%text%“</target>
+      </trans-unit>
+      <trans-unit id="revenue.filter.comment_exclude" resname="revenue.filter.comment_exclude">
+        <source>revenue.filter.comment_exclude</source>
+        <target>Beschreibung und Kunde enthalten nicht „%text%“</target>
+      </trans-unit>
+      <trans-unit id="revenue.filter.user_only" resname="revenue.filter.user_only">
+        <source>revenue.filter.user_only</source>
+        <target>nur erstellt von %name%</target>
+      </trans-unit>
+      <trans-unit id="revenue.filter.user_exclude" resname="revenue.filter.user_exclude">
+        <source>revenue.filter.user_exclude</source>
+        <target>nicht erstellt von %name%</target>
+      </trans-unit>
+      <trans-unit id="revenue.invoice_date_title" resname="revenue.invoice_date_title">
+        <source>revenue.invoice_date_title</source>
+        <target>Rechnungsdatum</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.correction" resname="invoice_payment.correction">
+        <source>invoice_payment.correction</source>
+        <target>Korrektur</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.correction_of" resname="invoice_payment.correction_of">
+        <source>invoice_payment.correction_of</source>
+        <target>Korrektur zu Rechnung</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.correction_of_help" resname="invoice_payment.correction_of_help">
+        <source>invoice_payment.correction_of_help</source>
+        <target>Die Rechnung, die mit dieser Korrekturrechnung ganz oder teilweise aufgehoben wird. Bei vollem Betrag werden beide auf „Storniert“ gesetzt. Ist auf die Rechnung schon Geld eingegangen, steht sie auf „Bezahlt“ und die Korrektur bleibt bis zur Erstattung „Ausstehend“. Ohne Bezug zu einer Rechnung bitte „Gutschrift ohne Rechnungsbezug“ wählen.</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.correction_none" resname="invoice_payment.correction_none">
+        <source>invoice_payment.correction_none</source>
+        <target>Keine Verknüpfung</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.correction_same_amount" resname="invoice_payment.correction_same_amount">
+        <source>invoice_payment.correction_same_amount</source>
+        <target>Gleicher Betrag</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.correction_others" resname="invoice_payment.correction_others">
+        <source>invoice_payment.correction_others</source>
+        <target>Weitere Rechnungen des Kunden</target>
+      </trans-unit>
+      <trans-unit id="revenue.correction" resname="revenue.correction">
+        <source>revenue.correction</source>
+        <target>Korrektur</target>
+      </trans-unit>
+      <trans-unit id="revenue.correction_of" resname="revenue.correction_of">
+        <source>revenue.correction_of</source>
+        <target>Korrektur zu %number%</target>
+      </trans-unit>
+      <trans-unit id="revenue.canceled_invoices" resname="revenue.canceled_invoices">
+        <source>revenue.canceled_invoices</source>
+        <target>Stornierte Rechnungen im ausgewählten Zeitraum</target>
+      </trans-unit>
+      <trans-unit id="revenue.canceled_missing" resname="revenue.canceled_missing">
+        <source>revenue.canceled_missing</source>
+        <target>ohne Korrekturrechnung</target>
+      </trans-unit>
+      <trans-unit id="revenue.canceled_difference" resname="revenue.canceled_difference">
+        <source>revenue.canceled_difference</source>
+        <target>Differenz</target>
+      </trans-unit>
+      <trans-unit id="revenue.canceled_hint" resname="revenue.canceled_hint">
+        <source>revenue.canceled_hint</source>
+        <target>Nur zur Information, die Beträge dieser Tabelle zählen nicht zum Umsatz. Maßgeblich ist das Rechnungsdatum.</target>
+      </trans-unit>
+      <trans-unit id="revenue.canceled_unlinked" resname="revenue.canceled_unlinked">
+        <source>revenue.canceled_unlinked</source>
+        <target>Korrekturrechnungen ohne Verknüpfung, alle Zeiträume: %count%. Liste anzeigen und zum Verknüpfen eine Zeile anklicken.</target>
+      </trans-unit>
+      <trans-unit id="revenue.month_no_status" resname="revenue.month_no_status">
+        <source>revenue.month_no_status</source>
+        <target>Bitte oben einen Umsatz-Status auswählen: %status%.</target>
+      </trans-unit>
+      <trans-unit id="revenue.filter_add" resname="revenue.filter_add">
+        <source>revenue.filter_add</source>
+        <target>Weitere Filterzeile</target>
+      </trans-unit>
+      <trans-unit id="revenue.filter_remove" resname="revenue.filter_remove">
+        <source>revenue.filter_remove</source>
+        <target>Filterzeile entfernen</target>
+      </trans-unit>
+      <trans-unit id="revenue.filter_hint" resname="revenue.filter_hint">
+        <source>revenue.filter_hint</source>
+        <target>Gesucht werden ganze Wörter, * steht für beliebige Zeichen: „tax*“ findet auch „Taxi“. Alle Zeilen werden zusammengezählt, jede Rechnung nur einmal. Innerhalb einer Zeile müssen alle Angaben zutreffen.</target>
+      </trans-unit>
+      <trans-unit id="revenue.search_term" resname="revenue.search_term">
+        <source>revenue.search_term</source>
+        <target>Suchbegriff, z. B. tax oder tax*</target>
+      </trans-unit>
+      <trans-unit id="revenue.costs_short" resname="revenue.costs_short">
+        <source>revenue.costs_short</source>
+        <target>Kosten</target>
+      </trans-unit>
+      <trans-unit id="revenue.filter_line" resname="revenue.filter_line">
+        <source>revenue.filter_line</source>
+        <target>Filterzeile</target>
+      </trans-unit>
+      <trans-unit id="revenue.filter_all" resname="revenue.filter_all">
+        <source>revenue.filter_all</source>
+        <target>Alle Rechnungen</target>
+      </trans-unit>
+      <trans-unit id="revenue.filter_costs_only" resname="revenue.filter_costs_only">
+        <source>revenue.filter_costs_only</source>
+        <target>Nur Kosten</target>
+      </trans-unit>
+      <trans-unit id="revenue.unpaid" resname="revenue.unpaid">
+        <source>revenue.unpaid</source>
+        <target>Unbezahlt</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.auto_pending" resname="invoice_payment.auto_pending">
+        <source>invoice_payment.auto_pending</source>
+        <target>Neue Rechnungen automatisch auf „Ausstehend“ setzen</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.auto_pending_help" resname="invoice_payment.auto_pending_help">
+        <source>invoice_payment.auto_pending_help</source>
+        <target>Gilt für Rechnungen, die ab jetzt erstellt werden. Vorhandene Rechnungen bleiben unverändert. Eingeschaltet zeigt die Umsatzübersicht „Neu“ und „Ausstehend“ zusammen als „Unbezahlt“, ausgeschaltet getrennt.</target>
+      </trans-unit>
+      <trans-unit id="revenue.canceled_payment" resname="revenue.canceled_payment">
+        <source>revenue.canceled_payment</source>
+        <target>Zahlung</target>
+      </trans-unit>
+      <trans-unit id="revenue.canceled_paid" resname="revenue.canceled_paid">
+        <source>revenue.canceled_paid</source>
+        <target>bezahlt am %date%</target>
+      </trans-unit>
+      <trans-unit id="revenue.canceled_refunded" resname="revenue.canceled_refunded">
+        <source>revenue.canceled_refunded</source>
+        <target>erstattet am %date%</target>
+      </trans-unit>
+      <trans-unit id="revenue.canceled_unpaid" resname="revenue.canceled_unpaid">
+        <source>revenue.canceled_unpaid</source>
+        <target>unbezahlt</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.date_help_correction" resname="invoice_payment.date_help_correction">
+        <source>invoice_payment.date_help_correction</source>
+        <target>Tag der Rückzahlung. Korrektur: leer lassen, wenn kein Geld geflossen ist, sie mindert dann nur den offenen Betrag der Rechnung. Gutschrift: Tag der Auszahlung oder Verrechnung eintragen.</target>
+      </trans-unit>
+      <trans-unit id="revenue.canceled_date_missing" resname="revenue.canceled_date_missing">
+        <source>revenue.canceled_date_missing</source>
+        <target>Zahlungsdatum fehlt</target>
+      </trans-unit>
+      <trans-unit id="revenue.faulty" resname="revenue.faulty">
+        <source>revenue.faulty</source>
+        <target>Fehlerhaft, weil ein Zahlungsdatum, aber kein bezahlter Betrag erfasst ist (alle Zeiträume): %count%. Liste anzeigen und zum Korrigieren eine Zeile anklicken.</target>
+      </trans-unit>
+      <trans-unit id="revenue.faulty_badge" resname="revenue.faulty_badge">
+        <source>revenue.faulty_badge</source>
+        <target>fehlerhaft</target>
+      </trans-unit>
+      <trans-unit id="revenue.faulty_title" resname="revenue.faulty_title">
+        <source>revenue.faulty_title</source>
+        <target>Zahlungsdatum erfasst, aber kein bezahlter Betrag</target>
+      </trans-unit>
+      <trans-unit id="revenue.hint_partial_month" resname="revenue.hint_partial_month">
+        <source>revenue.hint_partial_month</source>
+        <target>Für die Zuordnung von Teilzahlungen zu „Bezahlt“ gilt hier jeder Monat als eigener Zeitraum.</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.error.overpaid" resname="invoice_payment.error.overpaid">
+        <source>invoice_payment.error.overpaid</source>
+        <target>Überzahlung von %amount%: Bitte den Grund in der Beschreibung angeben oder ergänzen, z. B. Verzugszinsen.</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.overpaid_hint" resname="invoice_payment.overpaid_hint">
+        <source>invoice_payment.overpaid_hint</source>
+        <target>Überzahlung von %amount%. Bitte oben im Feld „Beschreibung“ den Grund angeben, z. B. Verzugszinsen.</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.overpaid_badge" resname="invoice_payment.overpaid_badge">
+        <source>invoice_payment.overpaid_badge</source>
+        <target>Überzahlung %amount%</target>
+      </trans-unit>
+      <trans-unit id="revenue.overpayment" resname="revenue.overpayment">
+        <source>revenue.overpayment</source>
+        <target>Überzahlung</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.status.written_off" resname="invoice_payment.status.written_off">
+        <source>invoice_payment.status.written_off</source>
+        <target>Ausgebucht</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.write_off_date" resname="invoice_payment.write_off_date">
+        <source>invoice_payment.write_off_date</source>
+        <target>Ausgebucht am</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.write_off_hint" resname="invoice_payment.write_off_hint">
+        <source>invoice_payment.write_off_hint</source>
+        <target>%amount% werden ausgebucht. Bitte den Grund oben im Feld „Beschreibung“ angeben, z. B. Kunde insolvent.</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.error.write_off_reason" resname="invoice_payment.error.write_off_reason">
+        <source>invoice_payment.error.write_off_reason</source>
+        <target>Ausbuchung von %amount%: Bitte den Grund in der Beschreibung angeben oder ergänzen, z. B. Kunde insolvent.</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.error.write_off_date_required" resname="invoice_payment.error.write_off_date_required">
+        <source>invoice_payment.error.write_off_date_required</source>
+        <target>Bitte das Datum der Ausbuchung angeben.</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.error.nothing_to_write_off" resname="invoice_payment.error.nothing_to_write_off">
+        <source>invoice_payment.error.nothing_to_write_off</source>
+        <target>Es ist nichts mehr offen, was ausgebucht werden könnte. Bitte den Status „Bezahlt“ wählen.</target>
+      </trans-unit>
+      <trans-unit id="revenue.write_off" resname="revenue.write_off">
+        <source>revenue.write_off</source>
+        <target>Im ausgewählten Zeitraum ausgebucht</target>
+      </trans-unit>
+      <trans-unit id="revenue.write_off_total" resname="revenue.write_off_total">
+        <source>revenue.write_off_total</source>
+        <target>Ausgebucht gesamt</target>
+      </trans-unit>
+      <trans-unit id="revenue.write_off_hint" resname="revenue.write_off_hint">
+        <source>revenue.write_off_hint</source>
+        <target>Nur zur Information, die Beträge dieser Tabelle zählen nicht zum Umsatz. Maßgeblich ist das Datum der Ausbuchung.</target>
+      </trans-unit>
+      <trans-unit id="revenue.search_in" resname="revenue.search_in">
+        <source>revenue.search_in</source>
+        <target>Beschreibung oder Kunde</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.error.rest_required" resname="invoice_payment.error.rest_required">
+        <source>invoice_payment.error.rest_required</source>
+        <target>Die Zahlungen ergeben weniger als den Rechnungsbetrag. Bitte die Restzahlung ergänzen oder den Status „Teilzahlung“ oder „Ausgebucht“ wählen.</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.claim_hint" resname="invoice_payment.claim_hint">
+        <source>invoice_payment.claim_hint</source>
+        <target>Korrekturrechnung %number% ist abgezogen: Zu zahlen sind %claim% statt %total%. Wurde mehr gezahlt, bitte bei der Korrekturrechnung den Tag der Erstattung eintragen.</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.offset_badge" resname="invoice_payment.offset_badge">
+        <source>invoice_payment.offset_badge</source>
+        <target>%amount% verrechnet</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.write_off_badge" resname="invoice_payment.write_off_badge">
+        <source>invoice_payment.write_off_badge</source>
+        <target>%amount% ausgebucht</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.write_off_status" resname="invoice_payment.write_off_status">
+        <source>invoice_payment.write_off_status</source>
+        <target>Status in der Rechnungshistorie</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.write_off_status_help" resname="invoice_payment.write_off_status_help">
+        <source>invoice_payment.write_off_status_help</source>
+        <target>„Bezahlt“, wenn nur ein kleiner Rest fehlt, z. B. wegen Bankgebühren. Der ausgebuchte Betrag bleibt in beiden Fällen sichtbar.</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.credit" resname="invoice_payment.credit">
+        <source>invoice_payment.credit</source>
+        <target>Gutschrift ohne Rechnungsbezug</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.credit_badge" resname="invoice_payment.credit_badge">
+        <source>invoice_payment.credit_badge</source>
+        <target>Gutschrift</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.note.corrects" resname="invoice_payment.note.corrects">
+        <source>invoice_payment.note.corrects</source>
+        <target>Korrektur zu %number%</target>
+      </trans-unit>
+      <trans-unit id="invoice_payment.note.corrected_by" resname="invoice_payment.note.corrected_by">
+        <source>invoice_payment.note.corrected_by</source>
+        <target>korrigiert durch %number%</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>
