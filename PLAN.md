@@ -264,4 +264,5 @@ Each one has a workaround here, which goes away when the port is corrected.
 
 ## Before users can use it on a network
 
-- A test by users with real data.
+- A test by users with real data. `compare/crawl.py` compares the pages with the
+  demo data of Kimai, which is the nearest public data.

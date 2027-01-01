@@ -246,6 +246,7 @@ totp-rs = { version = "6.0.0", default-features = false, features = ["alloc"] }
 tower-http = { version = "0.7.1", features = ["fs"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+unicode-normalization.workspace = true
 unicode-width = "0.2.3"
 fulgur = "0.46.0"
 lopdf = "0.45.0"

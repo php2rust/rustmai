@@ -271,3 +271,24 @@ projects and 400000 records. `large.py --load` loads it in a scratch database
 and compares the pages that the file names, with the time that each server
 needs for a page. Nothing removes the data, so make the database again after
 it. Use a release build of the program to compare the times.
+
+## Any database
+
+`crawl.py` needs no cases. It signs in, follows the links of the pages and the
+entities of the API, and compares each answer. It sends no forms. So it can use
+data that was not made for these scripts: the copy of a real database, or the
+demo data of Kimai, which `bin/console kimai:reset:dev` of its source code
+makes. It opens four pages of each kind, unless `PAGES_OF_A_KIND` has another
+number.
+
+    COMPARE_USERS=susan_super:password:en,anna_admin:password:de \
+        python3 compare/crawl.py
+
+Two differences are known with the demo data:
+
+- The list of the records has the running record without the name of its
+  activity or project in Kimai. Kimai loads this record before the list, and
+  the loader of the list then marks its activity and project as loaded. The
+  port shows the names.
+- The amounts in IDR have two decimals with ICU 76, which the image of Kimai
+  has, and none with ICU 78, which the port follows.
